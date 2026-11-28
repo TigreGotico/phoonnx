@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.140.3a2](https://github.com/TigreGotico/phoonnx/tree/1.140.3a2) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.3a1...1.140.3a2)
+
+**Merged pull requests:**
+
+- ci: add the informational docs standard check [\#1218](https://github.com/TigreGotico/phoonnx/pull/1218) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.140.3a1](https://github.com/TigreGotico/phoonnx/tree/1.140.3a1) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.2a6...1.140.3a1)
@@ -367,11 +375,6 @@
 ## [1.137.12a1](https://github.com/TigreGotico/phoonnx/tree/1.137.12a1) (2026-11-24)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.11a3...1.137.12a1)
-
-**Merged pull requests:**
-
-- fix: build the Matcha and ZipVoice vocoder from vocoder\_type alone [\#1076](https://github.com/TigreGotico/phoonnx/pull/1076) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: keep a 1.x speaker\_id or lang\_id through a JSON round trip [\#1075](https://github.com/TigreGotico/phoonnx/pull/1075) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.137.11a3](https://github.com/TigreGotico/phoonnx/tree/1.137.11a3) (2026-11-24)
 
