@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.140.6a1](https://github.com/TigreGotico/phoonnx/tree/1.140.6a1) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.5a1...1.140.6a1)
+
+## [1.140.5a1](https://github.com/TigreGotico/phoonnx/tree/1.140.5a1) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.4a2...1.140.5a1)
+
+## [1.140.4a2](https://github.com/TigreGotico/phoonnx/tree/1.140.4a2) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.4a1...1.140.4a2)
+
+**Merged pull requests:**
+
+- fix\(supertonic\): the pace asked for, by a time stretch, with stretch\_pace on [\#1219](https://github.com/TigreGotico/phoonnx/pull/1219) ([goldyfruit](https://github.com/goldyfruit))
+
+## [1.140.4a1](https://github.com/TigreGotico/phoonnx/tree/1.140.4a1) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.3a2...1.140.4a1)
+
+**Merged pull requests:**
+
+- perf\(audio\_fx\): a WSOLA overlap search 4.5 times faster, same scores [\#1217](https://github.com/TigreGotico/phoonnx/pull/1217) ([goldyfruit](https://github.com/goldyfruit))
+- fix\(supertonic\): speak the language asked for \(request lang, SSML lang\) [\#1216](https://github.com/TigreGotico/phoonnx/pull/1216) ([goldyfruit](https://github.com/goldyfruit))
+- fix\(opm\): a \<speak\> document with attributes keeps its markup [\#1215](https://github.com/TigreGotico/phoonnx/pull/1215) ([goldyfruit](https://github.com/goldyfruit))
+
 ## [1.140.3a2](https://github.com/TigreGotico/phoonnx/tree/1.140.3a2) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.3a1...1.140.3a2)
@@ -336,33 +362,17 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.17a1...1.137.18a1)
 
-**Merged pull requests:**
-
-- fix: write the OptiSpeech training table into the exported voice config [\#1083](https://github.com/TigreGotico/phoonnx/pull/1083) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.137.17a1](https://github.com/TigreGotico/phoonnx/tree/1.137.17a1) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.16a1...1.137.17a1)
-
-**Merged pull requests:**
-
-- fix: stop the vocoder build on an unknown vocoder\_type [\#1081](https://github.com/TigreGotico/phoonnx/pull/1081) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.137.16a1](https://github.com/TigreGotico/phoonnx/tree/1.137.16a1) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.15a1...1.137.16a1)
 
-**Merged pull requests:**
-
-- fix: give each Mixer-TTS token one frame at least at inference [\#1082](https://github.com/TigreGotico/phoonnx/pull/1082) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.137.15a1](https://github.com/TigreGotico/phoonnx/tree/1.137.15a1) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.14a1...1.137.15a1)
-
-**Merged pull requests:**
-
-- fix: the config schema accepts the misaki alphabet [\#1084](https://github.com/TigreGotico/phoonnx/pull/1084) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.137.14a1](https://github.com/TigreGotico/phoonnx/tree/1.137.14a1) (2026-11-24)
 
