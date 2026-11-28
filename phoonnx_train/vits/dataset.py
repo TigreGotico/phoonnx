@@ -319,8 +319,12 @@ class UtteranceCollate:
 
 def _pad(sequences: List[Optional[LongTensor]]):
     """*sequences* padded with 0 into one tensor, and their lengths; (None, None) when the field is absent."""
-    if any(seq is None for seq in sequences):
+    missing = sum(seq is None for seq in sequences)
+    if missing == len(sequences):
         return None, None
+    if missing:
+        raise ValueError(f"{missing} of {len(sequences)} rows in the batch have no PhoneVITS fields: "
+                         "preprocess the whole dataset with --phonevits")
     lengths = LongTensor([seq.size(0) for seq in sequences])
     padded = LongTensor(len(sequences), int(lengths.max())).zero_()
     for index, seq in enumerate(sequences):

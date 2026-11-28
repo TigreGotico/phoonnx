@@ -114,8 +114,13 @@ class TestPhoneVitsPreprocess(unittest.TestCase):
     def tearDownClass(cls):
         cls._tmp.cleanup()
 
-    def test_config_declares_mixed_input(self):
-        self.assertEqual(self.config["phoneme_type"], "mixed")
+    def test_config_names_the_engine_and_keeps_the_phonemizer(self):
+        self.assertEqual((self.config["engine"], self.config["phoneme_type"]), ("phonevits", "graphemes"))
+
+    def test_config_loads(self):
+        from phoonnx.config import Engine, PhonemeType, VoiceConfig
+        config = VoiceConfig.from_dict(self.config)
+        self.assertEqual((config.engine, config.phoneme_type), (Engine.PHONEVITS, PhonemeType.GRAPHEMES))
 
     def test_grapheme_ids_follow_the_last_phone_id(self):
         phone_ids = set(self.config["phoneme_id_map"].values())
@@ -183,6 +188,36 @@ class TestPhoneVitsPreprocess(unittest.TestCase):
         self.assertIn("PhoneVITS: 3 utterances in, 3 out, 2 mixable, 1 not mixable", self.result.output)
 
 
+class TestNfc(unittest.TestCase):
+    def test_nfc_and_nfd_give_the_same_text_ids(self):
+        nfc, nfd = "caf\u00e9", "cafe\u0301"
+        text_ids = []
+        for text in (nfc, nfd):
+            with TemporaryDirectory() as tmp:
+                tmp = Path(tmp)
+                src = tmp / "metadata.jsonl"
+                src.write_text(json.dumps({"text": text, "audio": "a.wav"}, ensure_ascii=False) + "\n",
+                               encoding="utf-8")
+                args = ["-i", str(src), "-o", str(tmp / "out"), "-l", "pt-PT",
+                        "--phoneme-type", "graphemes", "--alphabet", "unicode",
+                        "--skip-audio", "--max-workers", "1", "--phonevits"]
+                with patch.object(preprocess, "Process", multiprocessing.get_context("fork").Process):
+                    result = click.testing.CliRunner().invoke(preprocess.cli, args)
+                self.assertEqual(result.exit_code, 0, result.output)
+                rows, config = _outputs(tmp)
+            id_to_grapheme = {i: c for c, i in config["grapheme_id_map"].items()}
+            text_ids.append("".join(id_to_grapheme.get(i, "|") for i in rows[0]["text_ids"]))
+        # BOS and EOS are not graphemes; the four letters between them are the NFC form
+        self.assertEqual(text_ids, ["|caf\u00e9|", "|caf\u00e9|"])
+
+
+class TestPhoneVitsInference(unittest.TestCase):
+    def test_a_phonevits_voice_is_not_synthesised_as_vits(self):
+        from phoonnx.engines import detect_engine
+        with self.assertRaisesRegex(ValueError, "'phonevits' engine has no inference adapter"):
+            detect_engine(config={"engine": "phonevits", "phoneme_type": "graphemes"})
+
+
 class TestWithoutPhoneVits(unittest.TestCase):
     def test_output_equals_dev(self):
         with TemporaryDirectory() as tmp:
@@ -230,3 +265,11 @@ class TestDatasetFields(unittest.TestCase):
             batch = UtteranceCollate(False, 8192)([dataset[0], dataset[1]])
         self.assertEqual((batch.text_ids, batch.phone_ids, batch.word_spans), (None, None, None))
         self.assertEqual(batch.phoneme_ids.tolist(), [[1, 5, 0, 6, 2], [1, 5, 0, 6, 0]])
+
+    def test_a_batch_with_some_phonevits_rows_raises(self):
+        from phoonnx_train.vits.dataset import UtteranceCollate
+        with TemporaryDirectory() as tmp:
+            with_fields = self._utterances(Path(tmp), phonevits=True)[0]
+            without = self._utterances(Path(tmp), phonevits=False)[1]
+            with self.assertRaisesRegex(ValueError, "1 of 2 rows in the batch have no PhoneVITS fields"):
+                UtteranceCollate(False, 8192)([with_fields, without])

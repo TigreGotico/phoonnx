@@ -30,6 +30,8 @@ LOG = logging.getLogger(__name__)
 _REGISTRY: Dict[str, Type[BaseOnnxAdapter]] = {}
 _DETECT_ORDER: List[str] = []
 _PRIORITIES: Dict[str, int] = {}
+# Engines that a config can name but that have no adapter: never fall back to VITS.
+_TRAINING_ONLY = {"phonevits"}
 
 
 def register_engine(
@@ -95,6 +97,9 @@ def detect_engine(
         name = named.strip().lower()
         LOG.debug("Using the engine named by the voice config: %s", name)
         return _REGISTRY[name]()
+    if isinstance(named, str) and named.strip().lower() in _TRAINING_ONLY:
+        raise ValueError(f"The {named!r} engine has no inference adapter: "
+                         "phoonnx cannot synthesise this voice")
 
     for name in _DETECT_ORDER:
         cls = _REGISTRY[name]

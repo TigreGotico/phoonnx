@@ -26,6 +26,7 @@ class Engine(str, Enum):
     VITS = "vits"  # single-graph VITS, the adapter the format names below fall back to
     VITS_STREAMING = "vits_streaming"  # VITS split at the flow/HiFiGAN boundary
     VITS_PRIOR_SPLIT = "vits_prior_split"  # VITS split at the prior boundary
+    PHONEVITS = "phonevits"  # VITS on mixed grapheme and phone ids; training only, no adapter
     PIPER = "piper"
     MIMIC3 = "mimic3"
     COQUI = "coqui"
