@@ -133,6 +133,33 @@ These options drop the utterances whose metric is outside `[MIN, MAX]`. You can 
 | `--metrics-in FILE` | none | Read a metrics file that `--metrics-out` wrote. With `--filter-from-columns`, its values come before a new calculation |
 | `--filter-from-columns` | off | Make `--filter` use the value from a dataset column of the same name, or from `--metrics-in`, before it calculates the metric |
 
+## PhoneVITS fields
+
+`--phonevits` writes the data for a PhoneVITS model, which reads text, phonemes, or a mix of the two. Without the flag, `config.json` and `dataset.jsonl` do not change.
+
+Each row of `dataset.jsonl` gets three more fields:
+
+| Field | Content |
+|---|---|
+| `text_ids` | The text after the frontend stages (normalization, casing, diacritics), without the phonemizer. It has one grapheme id for each character, between the BOS and EOS ids. Whitespace takes the word blank id |
+| `phone_ids` | The phoneme ids. They are equal to `phoneme_ids` |
+| `word_spans` | For each word, its `[start, end)` range in `text_ids` and in `phone_ids`, as `{"text": [s, e], "phone": [s, e]}`. A phone range starts on the first id of the word and ends after its last id, so the blanks between symbols are in the range |
+
+Text words split on whitespace. Phoneme words split on the word blank symbol. When the two word counts are different, `word_spans` is `null`. That row can train on text only and on phonemes only, but not on a mix. Punctuation that the phonemizer removes, such as a dash between spaces, gives a different count.
+
+`config.json` gets these fields:
+
+| Field | Content |
+|---|---|
+| `phoneme_type` | `"mixed"` |
+| `grapheme_id_map` | The grapheme ids. They start after the last phone id, so one embedding table holds both kinds. A grapheme and a phone with the same character have different ids |
+| `symbol_kinds` | The kind of each id: `"grapheme"` or `"phone"`. The special ids (pad, BOS, EOS, word blank) are of the `"phone"` kind, because they come from the phoneme map. Both kinds of sequence use them |
+| `num_symbols` | The number of phone ids plus the number of grapheme ids |
+
+At the end, the command prints the number of utterances in, the number out, and how many of them are mixable.
+
+`--phonevits` cannot be used with `--prev-config` or `--resume`, because the grapheme range and the word spans cover the full corpus.
+
 ## Cross-machine paths
 
 To preprocess on one machine and train on another, rewrite the paths in `dataset.jsonl`:
