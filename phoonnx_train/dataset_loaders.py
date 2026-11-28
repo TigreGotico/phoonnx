@@ -69,6 +69,8 @@ class Utterance:
     phonemes_precomputed: bool = False
     # Frames in the cached spectrogram, filled in by the worker that wrote it
     spec_frames: Optional[int] = None
+    # The text after the frontend stages, without the phonemizer (--phonevits)
+    prepared_text: Optional[str] = None
     # unmapped source columns, carried through into dataset.jsonl
     extras: Dict[str, Any] = field(default_factory=dict)
 
@@ -79,11 +81,13 @@ class Utterance:
         spectrogram frame count are dropped: bytes are not JSON serializable and
         only exist to feed audio processing, the flag is a processing detail,
         not training data, and the cached spectrogram already carries the count.
+        The prepared text goes into ``text_ids``, not into a field of its own.
         """
         data = dataclasses.asdict(self)
         data.pop("audio_bytes", None)
         data.pop("phonemes_precomputed", None)
         data.pop("spec_frames", None)
+        data.pop("prepared_text", None)
         for key, value in data.items():
             if isinstance(value, Path):
                 data[key] = str(value)
@@ -118,6 +122,8 @@ class PreprocessorConfig:
     phonemes_column: Optional[str] = None
     lang_column: Optional[str] = None
     segment_map: bool = False
+    # also keep the normalised text of each row (Utterance.prepared_text)
+    phonevits: bool = False
 
 
 # -----------------------------------------------------------------------------
