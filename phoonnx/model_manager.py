@@ -1163,6 +1163,23 @@ class TTSModelInfo:
         """
         return _file_bytes(*self.artifact_urls())
 
+    def _fetch_config_graphs(self, config_dict: Dict[str, Any],
+                             entry_params: Dict[str, Any]) -> Dict[str, Any]:
+        """Download each file that the config names by a relative ``*_path`` in its engine_params.
+
+        The file comes from the folder of ``config_url``, at its revision. A path that the
+        index entry supplies wins, so it is not fetched.
+        """
+        params = config_dict.get("engine_params") or {}
+        relative = {key: value for key, value in params.items()
+                    if key.endswith("_path") and key not in entry_params
+                    and isinstance(value, str) and value and not os.path.isabs(value)}
+        if not relative:
+            return config_dict
+        folder = self.config_url.split("?")[0].rsplit("/", 1)[0]
+        fetched = {key: str(_resolve(f"{folder}/{value}")) for key, value in relative.items()}
+        return {**config_dict, "engine_params": {**params, **fetched}}
+
     @_in_voice_scope
     def load(self, providers: Optional[Sequence[ProviderSpec]] = None,
              precision: Optional[str] = None, threads: Optional[int] = None) -> TTSVoice:
@@ -1192,6 +1209,7 @@ class TTSModelInfo:
         config_dict = self.download_config()
         config_dir = str(self.hub_path(self.config_url).parent) if config_dict else ""
         entry_params = self.engine_params()
+        config_dict = self._fetch_config_graphs(config_dict, entry_params)
         model_path, config_params, streams = streaming_graphs(model_path, config_dict, config_dir, entry_params)
         resolved_providers = resolve_providers(providers)
         resolved_threads = resolve_threads(threads)
