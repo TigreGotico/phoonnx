@@ -981,6 +981,7 @@ LOADERS: List[Type[ConfigLoader]] = [
     _raw_text_loader(Engine.MAGPIE, 22050),
     _raw_text_loader(Engine.ARKTTS, 44100),
     _raw_text_loader(Engine.QWEN3TTS, 24000),
+    _raw_text_loader(Engine.LIBRATTS, 24000),
     _raw_text_loader(Engine.OUTETTS, 24000),
     PhoonnxLoader,
     VoskLoader,

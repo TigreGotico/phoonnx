@@ -149,6 +149,7 @@ def _register_builtins() -> None:
     from phoonnx.engines.pockettts import PocketTTSAdapter
     from phoonnx.engines.sparktts import SparkTTSAdapter
     from phoonnx.engines.qwen3tts import Qwen3TTSAdapter
+    from phoonnx.engines.libratts import LibraTTSAdapter
     from phoonnx.engines.outetts import OuteTTSAdapter
     from phoonnx.engines.arktts import ArkTTSAdapter
     from phoonnx.engines.omnivoice import OmniVoiceAdapter
@@ -199,6 +200,8 @@ def _register_builtins() -> None:
     register_engine("pockettts", PocketTTSAdapter, detect_priority=26)
     register_engine("sparktts", SparkTTSAdapter, detect_priority=25)
     register_engine("qwen3tts", Qwen3TTSAdapter, detect_priority=24)
+    # authoritative-only: detect() requires engine="libratts"
+    register_engine("libratts", LibraTTSAdapter, detect_priority=24)
     register_engine("outetts", OuteTTSAdapter, detect_priority=23)
     register_engine("arktts", ArkTTSAdapter, detect_priority=22)
     register_engine("omnivoice", OmniVoiceAdapter, detect_priority=21)

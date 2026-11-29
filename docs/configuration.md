@@ -72,7 +72,7 @@ config = VoiceConfig.from_dict(my_config_dict)
 
 `VoiceConfig.from_dict()` gives the config to the loaders of `phoonnx.compat.LOADERS`, in this order, and uses the first loader that accepts it:
 
-1. `ChatterboxLoader` and the raw-text loaders accept a config whose `engine` is `chatterbox`, `llasa`, `neutts`, `orpheus`, `mosstts`, `supertonic`, `pockettts`, `sparktts`, `indic_parler`, `omnivoice`, `magpie`, `arktts`, `qwen3tts` or `outetts`. These engines read text with their own tokenizer, and use no phonemizer. Chatterbox needs a BPE `tokenizer.json`.
+1. `ChatterboxLoader` and the raw-text loaders accept a config whose `engine` is `chatterbox`, `llasa`, `neutts`, `orpheus`, `mosstts`, `supertonic`, `pockettts`, `sparktts`, `indic_parler`, `omnivoice`, `magpie`, `arktts`, `qwen3tts`, `libratts` or `outetts`. These engines read text with their own tokenizer, and use no phonemizer. Chatterbox needs a BPE `tokenizer.json`.
 2. `PhoonnxLoader` accepts a config with `phoonnx_version`.
 3. `VoskLoader` accepts a config with `engine: "vosk"`, or a `phoneme_id_map` with the vosk symbols `a0` and `sch` and no `phoneme_type`.
 4. `PiperLoader` accepts a config with `piper_version`. It also accepts a config whose `phoneme_type` is a Piper phonemizer, such as `espeak` or `text`, and whose `phoneme_id_map` values are all lists.
@@ -380,6 +380,7 @@ The adapter registry itself is described in [Engines](engines.md).
 | `pockettts` | Flow-matching codec LM with explicit stream state, raw-text (no phonemizer) | [Pocket TTS](pockettts.md) |
 | `sparktts` | Autoregressive codec-LM (Qwen2 + BiCodec), en/zh | [Spark-TTS](training/engines/sparktts.md) |
 | `qwen3tts` | Two-stage codec LM (talker + code predictor), 10 languages | [Qwen3-TTS](training/engines/qwen3tts.md) |
+| `libratts` | Distilled Qwen3-TTS talker on the upstream ONNX graphs, 8 voices, 16 languages | [Libra-TTS](training/engines/libratts.md) |
 | `outetts` | Autoregressive codec-LM (Qwen3 or Llama-3.2 + DAC.speech), raw-text, 23 languages | [OuteTTS](training/engines/outetts.md) |
 | `arktts` | Two-stage codec LM (slow AR + fast AR), Basque or 11 languages, 44.1 kHz | [ArkTTS](training/engines/arktts.md) |
 | `llasa` | Autoregressive XCodec2 LM (LLaMA-3.2), preset cloning, en/zh @16 kHz | [Cloning](cloning.md) |

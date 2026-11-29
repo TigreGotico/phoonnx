@@ -127,6 +127,7 @@ Each row is a name in the inference registry. A voice selects the adapter when i
 | `pockettts` | `PocketTTSAdapter` | `phoonnx/engines/pockettts.py` | the inputs `sequence`, `text_embeddings`, `state_0` and `state_1`. See [Pocket TTS](pockettts.md). |
 | `sparktts` | `SparkTTSAdapter` | `phoonnx/engines/sparktts.py` | only the engine name. See [Spark-TTS](training/engines/sparktts.md). |
 | `qwen3tts` | `Qwen3TTSAdapter` | `phoonnx/engines/qwen3tts.py` | only the engine name. See [Qwen3-TTS](training/engines/qwen3tts.md). |
+| `libratts` | `LibraTTSAdapter` | `phoonnx/engines/libratts.py` | only the engine name. See [Libra-TTS](training/engines/libratts.md). |
 | `outetts` | `OuteTTSAdapter` | `phoonnx/engines/outetts.py` | only the engine name. See [OuteTTS](training/engines/outetts.md). |
 | `arktts` | `ArkTTSAdapter` | `phoonnx/engines/arktts.py` | only the engine name. See [ArkTTS](training/engines/arktts.md). |
 | `llasa` | `LlasaAdapter` | `phoonnx/engines/llasa.py` | only the engine name. Llasa-1B with the XCodec2 decoder, 16 kHz. |
@@ -288,6 +289,7 @@ The table has one row for each name in the inference registry (`phoonnx.engines.
 | `fastpitch` | `FastPitchAdapter` | `fastpitch`, `speedyspeech` | `export_onnx`, `scripts/conversion/coqui_fastpitch_export` | 4 | no |  |
 | `glowtts` | `GlowTTSAdapter` | `glowtts` | `export_onnx`, `scripts/conversion/coqui_glowtts_export` | 58 | no |  |
 | `indic_parler` | `IndicParlerAdapter` | R4.8 | `scripts/conversion/indicparler` | 33 | no |  |
+| `libratts` | `LibraTTSAdapter` | none | none | 13 | no |  |
 | `llasa` | `LlasaAdapter` | R4.8 | `scripts/conversion/llasa` | 4 | no |  |
 | `magpie` | `MagpieAdapter` | R4.8 | `scripts/conversion/magpie` | 30 | no |  |
 | `matcha` | `MatchaAdapter` | `matcha` | `export_onnx` | 13 | no |  |

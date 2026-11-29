@@ -1297,7 +1297,7 @@ class TTSModelManager:
         "coqui_community.json", "vits2.json", "styletts2.json", "f5tts.json",
         "coqui_vits.json", "BSC.json", "shami.json", "chatterbox.json",
         "supertonic.json", "neutts.json", "pockettts.json", "sparktts.json",
-        "qwen3tts.json",
+        "qwen3tts.json", "libratts.json",
         "outetts.json", "arktts.json", "omnivoice.json", "indic_parler.json",
         "parlertts.json", "llasa.json", "orpheus.json", "mosstts.json", "vosk.json",
         "ghananlp.json", "rapido.json",
