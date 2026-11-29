@@ -1,6 +1,6 @@
 ## Supported Voices
 
-**Total Voices:** 3259
+**Total Voices:** 3326
 **Total Languages:** 1822
 
 > ⚠️ some languages are duplicated, either using a different script or less specific language code (eg. Kurdish is available in latin, cyrillic and arabic scripts)
@@ -107,6 +107,7 @@
 | `habibi/ar-unified` | `ar` | `f5tts` | `f5tts_char` |
 | `hf_community/wasmdashai/vits-ar` | `ar` | `transformers` | `graphemes` |
 | `hf_community/wasmdashai/vits-ar-ye-sa` | `ar` | `transformers` | `graphemes` |
+| `libratts/aliya/ar` | `ar` | `libratts` | `unicode` |
 | `magpie/Aria/ar` | `ar` | `magpie` | `unicode` |
 | `magpie/Jason/ar` | `ar` | `magpie` | `unicode` |
 | `magpie/John/ar` | `ar` | `magpie` | `unicode` |
@@ -539,6 +540,7 @@
 | `facebook/mms-tts-ddn-Dendi` | `ddn` | `transformers` | `graphemes` |
 | `coqui/de-thorsten-vits` | `de` | `coqui` | `gruut` |
 | `facebook/mms-tts-deu-German, Standard` | `de` | `transformers` | `graphemes` |
+| `libratts/omar/de` | `de` | `libratts` | `unicode` |
 | `mosstts/nano/de` | `de` | `mosstts` | `unicode` |
 | `omnivoice/de` | `de` | `omnivoice` | `unicode` |
 | `pockettts/de/alba` | `de` | `pockettts` | `unicode` |
@@ -689,6 +691,9 @@
 | `facebook/mms-tts-emp-Emberá, Northern` | `emp` | `transformers` | `graphemes` |
 | `facebook/mms-tts-eng-English` | `en` | `transformers` | `graphemes` |
 | `hf_community/wasmdashai/vits-en-v1` | `en` | `transformers` | `graphemes` |
+| `libratts/bob/en` | `en` | `libratts` | `unicode` |
+| `libratts/nina/en` | `en` | `libratts` | `unicode` |
+| `libratts/sofia/en` | `en` | `libratts` | `unicode` |
 | `mosstts/nano/en` | `en` | `mosstts` | `unicode` |
 | `omnivoice/en` | `en` | `omnivoice` | `unicode` |
 | `orpheus/canopylabs/en/dan` | `en` | `orpheus` | `unicode` |
@@ -701,6 +706,60 @@
 | `orpheus/canopylabs/en/zoe` | `en` | `orpheus` | `unicode` |
 | `piper_community/agentvibe/en_16Speakers` | `en` | `piper` | `espeak` |
 | `piper_community/jstlntchh/en_Scaramouche` | `en` | `piper` | `espeak` |
+| `pockettts/en/18m/alba` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/anna` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/azelma` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/bill_boerst` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/caro_davy` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/charles` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/cosette` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/daan` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/eponine` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/estelle` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/eve` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/fantine` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/george` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/giovanni` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/jane` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/javert` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/jean` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/juergen` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/lola` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/marius` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/mary` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/michael` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/paul` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/peter_yearsley` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/rafael` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/stuart_bell` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/vera` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/alba` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/anna` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/azelma` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/bill_boerst` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/caro_davy` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/charles` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/cosette` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/daan` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/eponine` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/estelle` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/eve` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/fantine` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/george` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/giovanni` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/jane` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/javert` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/jean` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/juergen` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/lola` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/marius` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/mary` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/michael` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/paul` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/peter_yearsley` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/rafael` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/stuart_bell` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/vera` | `en` | `pockettts` | `unicode` |
 | `pockettts/en/alba` | `en` | `pockettts` | `unicode` |
 | `pockettts/en/anna` | `en` | `pockettts` | `unicode` |
 | `pockettts/en/bill_boerst` | `en` | `pockettts` | `unicode` |
@@ -979,6 +1038,7 @@
 | `kokoro/ef_dora` | `es` | `styletts2` | `espeak` |
 | `kokoro/em_alex` | `es` | `styletts2` | `espeak` |
 | `kokoro/em_santa` | `es` | `styletts2` | `espeak` |
+| `libratts/jon/es` | `es` | `libratts` | `unicode` |
 | `mosstts/nano/es` | `es` | `mosstts` | `unicode` |
 | `omnivoice/es` | `es` | `omnivoice` | `unicode` |
 | `pockettts/es/alba` | `es` | `pockettts` | `unicode` |
@@ -1147,6 +1207,7 @@
 | `coqui/fr-css10-vits` | `fr` | `coqui` | `graphemes` |
 | `facebook/mms-tts-fra-French` | `fr` | `transformers` | `graphemes` |
 | `kokoro/ff_siwis` | `fr` | `styletts2` | `espeak` |
+| `libratts/nina/fr` | `fr` | `libratts` | `unicode` |
 | `magpie/Aria/fr` | `fr` | `magpie` | `unicode` |
 | `magpie/Jason/fr` | `fr` | `magpie` | `unicode` |
 | `magpie/John/fr` | `fr` | `magpie` | `unicode` |
@@ -1356,6 +1417,7 @@
 | `kokoro/hf_beta` | `hi` | `styletts2` | `espeak` |
 | `kokoro/hm_omega` | `hi` | `styletts2` | `espeak` |
 | `kokoro/hm_psi` | `hi` | `styletts2` | `espeak` |
+| `libratts/omar/hi` | `hi` | `libratts` | `unicode` |
 | `omnivoice/hi` | `hi` | `omnivoice` | `unicode` |
 | `supertonic/F1/hi` | `hi` | `supertonic` | `unicode` |
 | `supertonic/F2/hi` | `hi` | `supertonic` | `unicode` |
@@ -1572,6 +1634,7 @@
 | `facebook/mms-tts-ixl-dialect_santamarianebaj-Ixil` | `ixl-x-santamar-ianebaj` | `transformers` | `graphemes` |
 | `facebook/mms-tts-izr-Izere` | `izr` | `transformers` | `graphemes` |
 | `facebook/mms-tts-izz-Izii` | `izz` | `transformers` | `graphemes` |
+| `libratts/maya/ja` | `ja` | `libratts` | `unicode` |
 | `mosstts/nano/ja` | `ja` | `mosstts` | `unicode` |
 | `omnivoice/ja` | `ja` | `omnivoice` | `unicode` |
 | `supertonic/F1/ja` | `ja` | `supertonic` | `unicode` |
@@ -1719,6 +1782,7 @@
 | `facebook/mms-tts-knk-Kuranko` | `knk` | `transformers` | `graphemes` |
 | `omnivoice/knn` | `knn` | `omnivoice` | `unicode` |
 | `facebook/mms-tts-kno-Kono` | `kno` | `transformers` | `graphemes` |
+| `libratts/sam/ko` | `ko` | `libratts` | `unicode` |
 | `magpie/Aria/ko` | `ko` | `magpie` | `unicode` |
 | `magpie/Jason/ko` | `ko` | `magpie` | `unicode` |
 | `magpie/John/ko` | `ko` | `magpie` | `unicode` |
@@ -2278,6 +2342,7 @@
 | `facebook/mms-tts-pan-Punjabi, Eastern` | `pa` | `transformers` | `graphemes` |
 | `indic_parler/divjot/pa` | `pa` | `indic_parler` | `unicode` |
 | `indic_parler/gurpreet/pa` | `pa` | `indic_parler` | `unicode` |
+| `libratts/bob/pa` | `pa` | `libratts` | `unicode` |
 | `omnivoice/pa` | `pa` | `omnivoice` | `unicode` |
 | `facebook/mms-tts-pab-Parecís` | `pab` | `transformers` | `graphemes` |
 | `facebook/mms-tts-pad-Paumarí` | `pad` | `transformers` | `graphemes` |
@@ -2367,6 +2432,7 @@
 | `facebook/mms-tts-pss-Kaulong` | `pss` | `transformers` | `graphemes` |
 | `omnivoice/pst` | `pst` | `omnivoice` | `unicode` |
 | `coqui/pt-cv-vits` | `pt` | `coqui` | `graphemes` |
+| `libratts/sofia/pt` | `pt` | `libratts` | `unicode` |
 | `mosstts/nano/pt` | `pt` | `mosstts` | `unicode` |
 | `omnivoice/pt` | `pt` | `omnivoice` | `unicode` |
 | `pockettts/pt/alba` | `pt` | `pockettts` | `unicode` |
@@ -3215,6 +3281,7 @@
 | `kokoro/zm_yunxi` | `zh` | `styletts2` | `misaki_zh` |
 | `kokoro/zm_yunxia` | `zh` | `styletts2` | `misaki_zh` |
 | `kokoro/zm_yunyang` | `zh` | `styletts2` | `misaki_zh` |
+| `libratts/aliya/zh` | `zh` | `libratts` | `unicode` |
 | `mosstts/nano/zh` | `zh` | `mosstts` | `unicode` |
 | `omnivoice/zh` | `zh` | `omnivoice` | `unicode` |
 | `arktts/audio8-antton/zh` | `zh-CN` | `arktts` | `unicode` |
