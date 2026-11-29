@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.142.3a2](https://github.com/TigreGotico/phoonnx/tree/1.142.3a2) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.3a1...1.142.3a2)
+
+## [1.142.3a1](https://github.com/TigreGotico/phoonnx/tree/1.142.3a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.2a1...1.142.3a1)
+
+**Merged pull requests:**
+
+- chore\(schema\): list the scriptconv tinyvoca\_ru phonemizer [\#1238](https://github.com/TigreGotico/phoonnx/pull/1238) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: offline error names an incomplete pinned snapshot [\#1237](https://github.com/TigreGotico/phoonnx/pull/1237) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.142.2a1](https://github.com/TigreGotico/phoonnx/tree/1.142.2a1) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.1a1...1.142.2a1)
@@ -343,17 +356,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.3a2...1.138.4a1)
 
-**Merged pull requests:**
-
-- fix\(index\): point the voices with no config at their phoonnx.json [\#1105](https://github.com/TigreGotico/phoonnx/pull/1105) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.138.3a2](https://github.com/TigreGotico/phoonnx/tree/1.138.3a2) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.3a1...1.138.3a2)
-
-**Merged pull requests:**
-
-- docs: state the config.json text path rule in two stale texts [\#1106](https://github.com/TigreGotico/phoonnx/pull/1106) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.138.3a1](https://github.com/TigreGotico/phoonnx/tree/1.138.3a1) (2026-11-25)
 
