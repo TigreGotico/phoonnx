@@ -448,8 +448,6 @@ def test_bench_latency_says_when_it_uses_the_fallback_config(tmp_path, capsys):
 
 # --- log-domain duration outputs read as frame counts ----------------------
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="log-duration-outputs: Matcha reads a 'logw' output as frame counts")
 def test_matcha_does_not_read_logw_as_frame_counts():
     from phoonnx.engines.matcha import MatchaAdapter
 
@@ -458,8 +456,6 @@ def test_matcha_does_not_read_logw_as_frame_counts():
     assert found is None or np.allclose(found, frames), found
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="log-duration-outputs: Mixer-TTS reads a 'log_durations' output as frame counts")
 def test_mixertts_does_not_read_log_durations_as_frame_counts():
     from phoonnx.engines.mixertts import MixerTTSAdapter
 
