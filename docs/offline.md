@@ -107,7 +107,11 @@ A later phoonnx release can pin a later commit of the same voice. Online, phoonn
 <repo> is not cached at the pinned commit <commit> and the hub cannot be reached; loading the cached snapshot <snapshot> instead
 ```
 
-All files of one voice come from the same snapshot, so a model and its config always match. When the pinned snapshot holds only part of the files, as after an interrupted download, phoonnx does not mix commits. The load fails, and a download while online repairs it.
+All files of one voice come from the same snapshot, so a model and its config always match. When the pinned snapshot holds only part of the files, as after an interrupted download, phoonnx does not mix commits. The load fails, and a download while online repairs it. The error says that the cached snapshot of the pinned commit is incomplete:
+
+```
+<file> of <repo> at commit <commit> is not in the hub cache, and the hub cannot be reached. The cached snapshot of that commit is incomplete, as after an interrupted download, so phoonnx does not mix it with another commit. A download while online repairs it.
+```
 
 A later release can also name a file that no cached snapshot holds, for example the native `phoonnx.json` config of a voice. Offline, that voice then fails with the error of the previous section, which names the file. So after an upgrade, load each voice once while online. A download while online fetches only the files that changed.
 

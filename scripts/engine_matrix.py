@@ -53,6 +53,7 @@ CONVERSION_DIRS = {
     "neutts": "neutts",
     "orpheus": None,  # parity checks of the upstream graphs
     "outetts": "outetts",
+    "pockettts": "pockettts",
     "qwen3tts": "qwen3tts",
     "shami_tts": "shami",
     "styletts2": "styletts2",
