@@ -59,6 +59,7 @@ phoonnx runs text-to-speech voices from many ecosystems through ONNX Runtime, an
 - [Datasets](training/datasets.md): the input formats that preprocess accepts, and how to filter out bad clips.
 - [Preprocess reference](training/preprocess.md): every `phoonnx_train.preprocess` flag and the files it writes.
 - [Training reference](training/training.md): every `phoonnx_train.train` flag, the training engines and the multi-stage recipes.
+- [PhoneVITS](training/phonevits.md): train a VITS model that reads text, IPA, or text with IPA words.
 - [Export to ONNX](training/export.md): convert a checkpoint to an ONNX voice and check it.
 
 Each engine has its own page, with what it is, the extra it needs, how to get or train a voice, and an example:
