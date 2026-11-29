@@ -1,6 +1,6 @@
 ## Supported Voices
 
-**Total Voices:** 3272
+**Total Voices:** 3326
 **Total Languages:** 1822
 
 > ⚠️ some languages are duplicated, either using a different script or less specific language code (eg. Kurdish is available in latin, cyrillic and arabic scripts)
@@ -706,6 +706,60 @@
 | `orpheus/canopylabs/en/zoe` | `en` | `orpheus` | `unicode` |
 | `piper_community/agentvibe/en_16Speakers` | `en` | `piper` | `espeak` |
 | `piper_community/jstlntchh/en_Scaramouche` | `en` | `piper` | `espeak` |
+| `pockettts/en/18m/alba` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/anna` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/azelma` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/bill_boerst` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/caro_davy` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/charles` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/cosette` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/daan` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/eponine` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/estelle` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/eve` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/fantine` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/george` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/giovanni` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/jane` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/javert` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/jean` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/juergen` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/lola` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/marius` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/mary` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/michael` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/paul` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/peter_yearsley` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/rafael` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/stuart_bell` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/18m/vera` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/alba` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/anna` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/azelma` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/bill_boerst` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/caro_davy` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/charles` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/cosette` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/daan` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/eponine` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/estelle` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/eve` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/fantine` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/george` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/giovanni` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/jane` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/javert` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/jean` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/juergen` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/lola` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/marius` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/mary` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/michael` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/paul` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/peter_yearsley` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/rafael` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/stuart_bell` | `en` | `pockettts` | `unicode` |
+| `pockettts/en/7m/vera` | `en` | `pockettts` | `unicode` |
 | `pockettts/en/alba` | `en` | `pockettts` | `unicode` |
 | `pockettts/en/anna` | `en` | `pockettts` | `unicode` |
 | `pockettts/en/bill_boerst` | `en` | `pockettts` | `unicode` |

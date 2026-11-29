@@ -301,7 +301,7 @@ The table has one row for each name in the inference registry (`phoonnx.engines.
 | `orpheus` | `OrpheusAdapter` | R4.8 | none | 8 | no |  |
 | `outetts` | `OuteTTSAdapter` | R4.8 | `scripts/conversion/outetts` | 23 | no |  |
 | `phonevits` | none | `phonevits` | none: [PhoneVITS step 3](training/phonevits.md) | 0 | no |  |
-| `pockettts` | `PocketTTSAdapter` | R4.8 | `scripts/conversion/pockettts` | 156 | no |  |
+| `pockettts` | `PocketTTSAdapter` | R4.8 | `scripts/conversion/pockettts` | 210 | no |  |
 | `qwen3tts` | `Qwen3TTSAdapter` | R4.8 | `scripts/conversion/qwen3tts` | 15 | no |  |
 | `rapido` | `RapidoAdapter` | `rapido` | `export_onnx` | 1 | no |  |
 | `shami` | `ShamiAdapter` | R4.8 | `scripts/conversion/shami_tts` | 1 | no |  |
