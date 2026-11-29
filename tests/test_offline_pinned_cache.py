@@ -122,6 +122,19 @@ class TestOfflineFallback(_Cache):
                          f"cannot be reached. Connect once so that phoonnx can download it. After a "
                          f"phoonnx upgrade, the voice index can name a file that no cached snapshot holds.")
 
+    def test_a_partly_cached_pinned_snapshot_names_the_incomplete_snapshot(self):
+        """An interrupted download leaves the pinned folder with part of the files. An older
+        snapshot holds the file, but phoonnx does not mix commits, and the error says why."""
+        self.snapshot(OLD, {"config.json": b"old"}, mtime=1000, main=True)
+        self.snapshot(NEW, {"model.onnx": b"partial"}, mtime=2000)
+        with self.assertRaises(LocalEntryNotFoundError) as caught:
+            _hf_fetch(url("config.json"))
+        self.assertEqual(str(caught.exception),
+                         f"config.json of {REPO} at commit {NEW} is not in the hub cache, and the hub "
+                         f"cannot be reached. The cached snapshot of that commit is incomplete, as after "
+                         f"an interrupted download, so phoonnx does not mix it with another commit. "
+                         f"A download while online repairs it.")
+
     def test_an_old_repo_id_cache_falls_back_too(self):
         self.snapshot(OLD, {"config.json": b"old"}, mtime=1000, repo="OpenVoiceOS/a-repo", main=True)
         path = _hf_fetch(url("config.json"))
