@@ -334,7 +334,7 @@ class PhoonnxTTSPlugin(TTS):
         ``piper/en_US-lessac-medium``. A speaker suffix (``#3``) is dropped from any of the three
         spellings. A short name that several languages share (``mls-medium``)
         goes to the one that fits ``lang`` (default: the plugin's language): the same locale, then
-        the same language. If none fits it is ambiguous and nothing is chosen.
+        the same language. A tie below the locale rank is ambiguous and nothing is chosen.
         """
         name = str(name or "").split("#", 1)[0].strip()      # "name#3" is a Piper speaker suffix
         voices = self.model_manager.voices
@@ -359,7 +359,7 @@ class PhoonnxTTSPlugin(TTS):
 
         best = min(rank(vid) for vid in candidates)
         chosen = sorted(vid for vid in candidates if rank(vid) == best)
-        if best == 2 and len(chosen) > 1:
+        if best > 0 and len(chosen) > 1:
             return None
         return chosen[0]
 
