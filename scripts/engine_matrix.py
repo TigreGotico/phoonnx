@@ -60,11 +60,11 @@ CONVERSION_DIRS = {
     "zipvoice": None,  # the mel front end only
 }
 
+# A training engine whose export_onnx raises until its export step lands.
+EXPORT_TASKS: dict = {}
+
 # The roadmap task that closes a gap: an architecture with no training engine,
 # or an inference engine with no index voice.
-# A training engine whose export_onnx raises until its export step lands.
-EXPORT_TASKS = {"phonevits": "none: [PhoneVITS step 3](training/phonevits.md)"}
-
 TRAINING_TASKS = {name: "R4.8" for name in (
     "arktts", "chatterbox", "f5tts", "indic_parler", "llasa", "magpie", "mosstts", "neutts",
     "omnivoice", "orpheus", "outetts", "pockettts", "qwen3tts", "sparktts", "tinyvoca", "xvits",

@@ -73,6 +73,7 @@ python -m phoonnx_train.export_onnx CHECKPOINT --config CONFIG [options]
 | `-t, --generate-tokens` | off | Also write a `tokens.txt` in the `<symbol> <id>` format of sherpa-onnx |
 | `-p, --piper` | off | Also write a Piper config |
 | `-a, --add-phoneme-alignment` | off | Add the phoneme duration tensor as an extra ONNX output (VITS only). See [Phoneme alignment](../alignment.md#exporting-a-model-with-alignment-support) |
+| `--g2p` | off | `phonevits` only. Also write `<stem>.g2p.onnx`, the text encoder and the IPA head. See [PhoneVITS export](phonevits.md#export) |
 
 `--engine` selects the export procedure and the metadata format of that engine. The output file names depend on the engine. `<checkpoint>` is the file name of the checkpoint, and `<stem>` is that name without `.ckpt`:
 

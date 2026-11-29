@@ -1,9 +1,10 @@
 """PhoneVITS training engine: VITS that reads graphemes, phones, or a mix.
 
-The dataset comes from ``preprocess --phonevits``. Export to ONNX is step 3
-of the PhoneVITS plan and is not available yet.
+The dataset comes from ``preprocess --phonevits``. The export bakes the mixed
+input layer into one id embedding, so ``model.onnx`` has the VITS signature.
 """
 import json
+import logging
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -14,6 +15,48 @@ from phoonnx_train.engines.vits import VitsTrainingEngine
 CONFIG_FIELDS = ("phoneme_id_map", "grapheme_id_map", "symbol_kinds")
 #: dataset.jsonl fields of each row.
 ROW_FIELDS = ("text_ids", "phone_ids", "word_spans")
+#: Values of the ``input_modes`` metadata: the inputs that a PhoneVITS voice reads.
+INPUT_MODES = ["text", "ipa", "mixed"]
+#: Hyperparameters of PhoneVitsModel that a plain VitsModel does not take.
+PHONEVITS_HPARAMS = ("symbol_kinds", "grapheme_id_map", "phoneme_id_map", "phone_features", "c_ctc",
+                     "c_cons", "cons_warmup_steps", "cons_every_n", "modality_probs", "mix_word_ratio")
+
+_LOG = logging.getLogger(__name__)
+
+
+def _single_id(symbol: str, value: Any) -> int:
+    ids = value if isinstance(value, list) else [value]
+    if len(ids) != 1:
+        raise ValueError(f"symbol {symbol!r} has the ids {ids}; a PhoneVITS map gives one id to each symbol")
+    return int(ids[0])
+
+
+def symbol_kind_list(dataset_config: Dict[str, Any]) -> List[int]:
+    """The kind of each id, 0 for a phone and 1 for a grapheme.
+
+    Raise ValueError when two symbols share an id, when an id in
+    ``range(num_symbols)`` has no symbol, or when ``symbol_kinds`` does not
+    agree with the map that holds the id.
+    """
+    owner: Dict[int, str] = {}
+    kinds: Dict[int, int] = {}
+    for kind, key in enumerate(("phoneme_id_map", "grapheme_id_map")):
+        for symbol, value in dataset_config[key].items():
+            i = _single_id(symbol, value)
+            if i in owner:
+                raise ValueError(f"id {i} is given to {owner[i]} and to {key} {symbol!r}")
+            owner[i] = f"{key} {symbol!r}"
+            kinds[i] = kind
+    num_symbols = dataset_config["num_symbols"]
+    if gaps := sorted(set(range(num_symbols)) - set(kinds)):
+        raise ValueError(f"no symbol has the ids {gaps} of the {num_symbols} ids")
+    if extra := sorted(set(kinds) - set(range(num_symbols))):
+        raise ValueError(f"the ids {extra} are not below num_symbols {num_symbols}")
+    declared = {int(i): ("phone", "grapheme").index(k) for i, k in dataset_config["symbol_kinds"].items()}
+    if declared != kinds:
+        wrong = sorted(i for i in kinds if declared.get(i) != kinds[i])
+        raise ValueError(f"symbol_kinds does not agree with the maps for the ids {wrong}")
+    return [kinds[i] for i in range(num_symbols)]
 
 
 def check_dataset(dataset_config: Dict[str, Any], dataset_files: List[Path]) -> None:
@@ -58,7 +101,88 @@ class PhoneVitsTrainingEngine(VitsTrainingEngine):
         )
 
     def export_onnx(self, checkpoint_path: Path, config_path: Path, output_dir: Path, **kwargs: Any) -> Path:
-        raise NotImplementedError("PhoneVITS export is step 3 of the PhoneVITS plan and is not available yet")
+        """Export ``<ckpt>.onnx``, ``<stem>.baked.ckpt``, ``<stem>.json`` and, with ``g2p=True``, ``<stem>.g2p.onnx``.
+
+        The IPA head is not part of ``<ckpt>.onnx``.
+        """
+        with open(config_path, encoding="utf-8") as f:
+            model_config = json.load(f)
+        check_dataset(model_config, [])
+        symbol_kind_list(model_config)
+        onnx_path = super().export_onnx(checkpoint_path, config_path, output_dir, **kwargs)
+        if kwargs.get("g2p"):
+            self.export_g2p(checkpoint_path, output_dir)
+        return onnx_path
+
+    def _load_for_export(self, checkpoint_path: Path):
+        from phoonnx_train.phonevits.lightning import PhoneVitsModel
+        return PhoneVitsModel.load_from_checkpoint(checkpoint_path, dataset=None)
+
+    def _after_bake(self, model, model_config: Dict[str, Any], output_dir: Path, stem: str) -> None:
+        """Write the generator with its baked embedding, in the key names and hyperparameters of VITS."""
+        import torch
+
+        hparams = {k: v for k, v in model.hparams.items() if k not in PHONEVITS_HPARAMS}
+        hparams.update(input_layer="ids", input_features=None, dataset=None)
+        state = {f"model_g.{k}": v for k, v in model.model_g.state_dict().items()}
+        path = output_dir / f"{stem}.baked.ckpt"
+        torch.save({"state_dict": state, "hyper_parameters": hparams}, path)
+        _LOG.info("Wrote the baked VITS checkpoint: %s", path)
+
+    def _extra_metadata(self, model_config: Dict[str, Any]) -> Dict[str, Any]:
+        return {
+            "model_type": "phonevits",
+            "symbol_kinds": json.dumps(symbol_kind_list(model_config)),
+            "word_blank_id": _single_id(" ", model_config["phoneme_id_map"][" "]),
+            "input_modes": json.dumps(INPUT_MODES),
+            "grapheme_id_map": json.dumps(model_config["grapheme_id_map"]),
+        }
+
+    def _export_config(self, model_config: Dict[str, Any]) -> Dict[str, Any]:
+        return {**model_config, "engine": "phonevits", "input_modes": INPUT_MODES,
+                "text_casing": model_config.get("text_casing", "ignore")}
+
+    def export_g2p(self, checkpoint_path: Path, output_dir: Path) -> Path:
+        """Export the text encoder and the IPA head as ``<stem>.g2p.onnx``.
+
+        Inputs ``input`` and ``input_lengths``; output ``logits``, ``[batch, 2 * ids, phones + 1]``.
+        The last class is the CTC blank, and class ``i`` below it is phone id ``i``.
+        """
+        import onnx
+        import torch
+
+        from phoonnx_train.engines.vits import OPSET_VERSION
+        from phoonnx_train.torch_compat import onnx_export_kwargs
+
+        model = self._load_for_export(checkpoint_path).eval()
+        model.model_g.enc_p.bake_input()
+
+        class G2p(torch.nn.Module):
+            def __init__(self, enc_p, head):
+                super().__init__()
+                self.enc_p, self.head = enc_p, head
+
+            def forward(self, ids, lengths):
+                hidden = self.enc_p(ids, lengths)[0]
+                return self.head(hidden.transpose(1, 2)).repeat_interleave(2, dim=1)
+
+        device = next(model.parameters()).device
+        ids = torch.randint(0, model.model_g.n_vocab, (1, 20), device=device)
+        path = output_dir / f"{checkpoint_path.stem}.g2p.onnx"
+        torch.onnx.export(G2p(model.model_g.enc_p, model.ipa_head), (ids, torch.LongTensor([20]).to(device)),
+                          str(path), opset_version=OPSET_VERSION, input_names=["input", "input_lengths"],
+                          output_names=["logits"], dynamic_axes={"input": {0: "batch_size", 1: "ids"},
+                                                                 "input_lengths": {0: "batch_size"},
+                                                                 "logits": {0: "batch_size", 1: "frames"}},
+                          **onnx_export_kwargs())
+        graph = onnx.load(str(path))
+        for key, value in {"model_type": "phonevits_g2p", "blank_id": model.num_phones,
+                           "phoneme_id_map": json.dumps(model.hparams.phoneme_id_map)}.items():
+            meta = graph.metadata_props.add()
+            meta.key, meta.value = key, str(value)
+        onnx.save(graph, str(path))
+        _LOG.info("Exported the PhoneVITS G2P graph to %s", path)
+        return path
 
     def load_checkpoint(self, model, checkpoint_path: Path, discard_encoder: bool = False,
                         resume_from_single_speaker_checkpoint: bool = False):

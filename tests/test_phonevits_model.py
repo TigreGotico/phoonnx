@@ -329,9 +329,140 @@ def test_the_engine_refuses_a_dataset_without_phonevits_fields(tmp_path):
         get_engine("phonevits").create_model(_engine_config(), [tmp_path])
 
 
-def test_export_is_not_available_yet(tmp_path):
-    with pytest.raises(NotImplementedError, match="step 3"):
-        get_engine("phonevits").export_onnx(tmp_path / "x.ckpt", tmp_path / "config.json", tmp_path)
+# --- Export -------------------------------------------------------------------
+
+VITS_INPUTS = ["input", "input_lengths", "scales"]
+EXPORT_IDS = torch.tensor([[1, 9, 3, 11, 9, 12, 3, 0, 6, 0, 4, 0, 7, 2]])
+
+
+def _export_config(**overrides):
+    config = {"engine": "phonevits", "audio": {"sample_rate": 16000}, "phoneme_type": "orthography2ipa",
+              "text_casing": "lower", "phoneme_id_map": {k: [v] for k, v in PHONE_MAP.items()},
+              "grapheme_id_map": GRAPHEME_MAP, "symbol_kinds": SYMBOL_KINDS, "num_symbols": NUM_SYMBOLS}
+    config.update(overrides)
+    return config
+
+
+def _trained_checkpoint(tmp_path):
+    """A random model with random input and head weights, saved as a Lightning checkpoint."""
+    model = build_model().eval()
+    with torch.no_grad():
+        for p in [*model.model_g.enc_p.input_layer.parameters(), *model.ipa_head.parameters()]:
+            p.normal_()
+    path = tmp_path / "pv.ckpt"
+    torch.save({"state_dict": model.state_dict(), "hyper_parameters": dict(model.hparams),
+                "pytorch-lightning_version": "0.0.0", "global_step": 0, "epoch": 0}, path)
+    return model, path
+
+
+def _export(tmp_path, config=None, **kwargs):
+    model, ckpt = _trained_checkpoint(tmp_path)
+    config_path = tmp_path / "config.json"
+    config_path.write_text(json.dumps(config or _export_config()), encoding="utf-8")
+    out = tmp_path / "out"
+    out.mkdir()
+    return model, get_engine("phonevits").export_onnx(ckpt, config_path, out, **kwargs)
+
+
+def _vits_output(model_g, ids):
+    with torch.no_grad():
+        return model_g.infer(ids, torch.tensor([ids.size(1)]), noise_scale=0.0, length_scale=1.0,
+                             noise_scale_w=0.0)[0].squeeze().numpy()
+
+
+def test_onnx_output_equals_the_torch_model(tmp_path):
+    import numpy as np
+    import onnxruntime
+    model, onnx_path = _export(tmp_path)
+    expected = _vits_output(model.model_g, EXPORT_IDS)
+    sess = onnxruntime.InferenceSession(str(onnx_path))
+    got = sess.run(None, {"input": EXPORT_IDS.numpy(), "input_lengths": np.array([EXPORT_IDS.size(1)]),
+                          "scales": np.array([0.0, 1.0, 0.0], dtype=np.float32)})[0].squeeze()
+    assert [i.name for i in sess.get_inputs()] == VITS_INPUTS
+    assert [o.name for o in sess.get_outputs()] == ["output"]
+    assert got.shape == expected.shape
+    assert float(np.abs(got - expected).max()) < 1e-4
+
+
+def test_onnx_metadata_values(tmp_path):
+    import onnx
+    _, onnx_path = _export(tmp_path)
+    meta = {p.key: p.value for p in onnx.load(str(onnx_path)).metadata_props}
+    assert meta["model_type"] == "phonevits"
+    assert json.loads(meta["symbol_kinds"]) == [0] * 9 + [1] * 5
+    assert meta["word_blank_id"] == "3"
+    assert json.loads(meta["input_modes"]) == ["text", "ipa", "mixed"]
+    assert json.loads(meta["grapheme_id_map"]) == GRAPHEME_MAP
+    assert json.loads(meta["phoneme_id_map"]) == {k: [v] for k, v in PHONE_MAP.items()}
+    assert meta["n_vocab"] == "14"
+
+
+def test_the_graph_has_no_ipa_head(tmp_path):
+    import onnx
+    _, onnx_path = _export(tmp_path)
+    shapes = {tuple(t.dims) for t in onnx.load(str(onnx_path)).graph.initializer}
+    # the IPA head weight is [phones + 1, hidden]
+    assert (10, TINY["hidden_channels"]) not in shapes
+    assert (NUM_SYMBOLS, TINY["hidden_channels"]) in shapes
+
+
+def test_exported_config_fields(tmp_path):
+    _, onnx_path = _export(tmp_path)
+    config = json.loads((onnx_path.parent / "pv.json").read_text(encoding="utf-8"))
+    assert config["engine"] == "phonevits"
+    assert config["phoneme_type"] == "orthography2ipa"
+    assert config["input_modes"] == ["text", "ipa", "mixed"]
+    assert config["text_casing"] == "lower"
+    assert config["num_symbols"] == NUM_SYMBOLS
+    assert config["grapheme_id_map"] == GRAPHEME_MAP
+    assert config["symbol_kinds"] == SYMBOL_KINDS
+
+
+def test_baked_checkpoint_loads_into_a_plain_vits_generator(tmp_path):
+    from phoonnx_train.vits.lightning import VitsModel
+    model, onnx_path = _export(tmp_path)
+    saved = torch.load(onnx_path.parent / "pv.baked.ckpt", weights_only=False)
+    vits = VitsModel(**saved["hyper_parameters"]).eval()
+    assert vits.model_g.enc_p.input_layer is None
+    vits.model_g.load_state_dict({k[len("model_g."):]: v for k, v in saved["state_dict"].items()})
+    live = model.model_g.enc_p.input_layer(torch.arange(NUM_SYMBOLS)).detach()
+    baked = vits.model_g.enc_p.emb.weight * TINY["hidden_channels"] ** 0.5
+    torch.testing.assert_close(baked, live, rtol=1e-5, atol=1e-5)
+    np_close = _vits_output(vits.model_g, EXPORT_IDS) - _vits_output(model.model_g, EXPORT_IDS)
+    assert abs(np_close).max() < 1e-5
+
+
+@pytest.mark.parametrize("change, message", [
+    (dict(grapheme_id_map={**GRAPHEME_MAP, "c": 4}), "id 4 is given to"),
+    (dict(num_symbols=NUM_SYMBOLS + 1), r"no symbol has the ids \[14\]"),
+    (dict(symbol_kinds={**SYMBOL_KINDS, "9": "phone"}), r"symbol_kinds does not agree .* \[9\]"),
+])
+def test_export_refuses_an_id_clash_a_gap_or_a_wrong_kind(tmp_path, change, message):
+    with pytest.raises(ValueError, match=message):
+        _export(tmp_path, _export_config(**change))
+    assert not list((tmp_path / "out").iterdir())
+
+
+def test_g2p_graph_gives_the_logits_of_the_ipa_head(tmp_path):
+    import numpy as np
+    import onnx
+    import onnxruntime
+    model, onnx_path = _export(tmp_path, g2p=True)
+    g2p_path = onnx_path.parent / "pv.g2p.onnx"
+    with torch.no_grad():
+        hidden = model.model_g.enc_p(EXPORT_IDS, torch.tensor([EXPORT_IDS.size(1)]))[0]
+        expected = model.ipa_head(hidden.transpose(1, 2)).repeat_interleave(2, dim=1).numpy()
+    sess = onnxruntime.InferenceSession(str(g2p_path))
+    got = sess.run(None, {"input": EXPORT_IDS.numpy(), "input_lengths": np.array([EXPORT_IDS.size(1)])})[0]
+    assert got.shape == (1, 2 * EXPORT_IDS.size(1), 10)
+    assert float(np.abs(got - expected).max()) < 1e-4
+    meta = {p.key: p.value for p in onnx.load(str(g2p_path)).metadata_props}
+    assert meta["blank_id"] == "9"
+
+
+def test_g2p_graph_is_written_only_with_the_flag(tmp_path):
+    _, onnx_path = _export(tmp_path)
+    assert not (onnx_path.parent / "pv.g2p.onnx").exists()
 
 
 def test_train_refuses_a_dataset_without_phonevits_fields(tmp_path):
