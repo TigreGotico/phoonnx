@@ -208,7 +208,7 @@ def test_ssml_rate_stretches_by_the_rate_whatever_the_voices_own_length_scale(in
     assert spoken == [pytest.approx(SECONDS / 0.6, abs=0.01), pytest.approx(SECONDS, abs=0.01)]
 
 
-NO_PACE = {"arktts", "chatterbox", "indic_parler", "llasa", "magpie", "mosstts", "neutts",
+NO_PACE = {"arktts", "chatterbox", "indic_parler", "libratts", "llasa", "magpie", "mosstts", "neutts",
            "orpheus", "outetts", "pockettts", "qwen3tts", "sparktts", "shami"}
 
 
