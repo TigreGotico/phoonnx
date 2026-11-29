@@ -62,6 +62,9 @@ CONVERSION_DIRS = {
 
 # The roadmap task that closes a gap: an architecture with no training engine,
 # or an inference engine with no index voice.
+# A training engine whose export_onnx raises until its export step lands.
+EXPORT_TASKS = {"phonevits": "none: [PhoneVITS step 3](training/phonevits.md)"}
+
 TRAINING_TASKS = {name: "R4.8" for name in (
     "arktts", "chatterbox", "f5tts", "indic_parler", "llasa", "magpie", "mosstts", "neutts",
     "omnivoice", "orpheus", "outetts", "pockettts", "qwen3tts", "sparktts", "tinyvoca", "xvits",
@@ -120,7 +123,7 @@ def render_table() -> str:
     ]
     for arch in sorted(set(inference) | set(training)):
         names = training.get(arch, [])
-        export = ["`export_onnx`"] if names else []
+        export = [EXPORT_TASKS[arch]] if arch in EXPORT_TASKS else ["`export_onnx`"] if names else []
         if arch in CONVERTERS:
             export.append(CONVERTERS[arch])
         export += [f"`scripts/conversion/{folder}`" for folder, target in CONVERSION_DIRS.items() if target == arch]
