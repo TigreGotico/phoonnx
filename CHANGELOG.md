@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.142.2a1](https://github.com/TigreGotico/phoonnx/tree/1.142.2a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.1a1...1.142.2a1)
+
+## [1.142.1a1](https://github.com/TigreGotico/phoonnx/tree/1.142.1a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.0a2...1.142.1a1)
+
+**Merged pull requests:**
+
+- fix: piper\_alias refuses a tie between two locales of one language [\#1236](https://github.com/TigreGotico/phoonnx/pull/1236) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.142.0a2](https://github.com/TigreGotico/phoonnx/tree/1.142.0a2) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.0a1...1.142.0a2)
@@ -346,10 +358,6 @@
 ## [1.138.3a1](https://github.com/TigreGotico/phoonnx/tree/1.138.3a1) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.2a2...1.138.3a1)
-
-**Merged pull requests:**
-
-- fix: read the native config of 66 voice repos from phoonnx.json [\#1100](https://github.com/TigreGotico/phoonnx/pull/1100) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.138.2a2](https://github.com/TigreGotico/phoonnx/tree/1.138.2a2) (2026-11-25)
 
