@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.141.1a1](https://github.com/TigreGotico/phoonnx/tree/1.141.1a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.141.0a1...1.141.1a1)
+
+**Merged pull requests:**
+
+- fix\(train\): a PhoneVITS config loads; NFC text; mixed batches raise [\#1229](https://github.com/TigreGotico/phoonnx/pull/1229) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.141.0a1](https://github.com/TigreGotico/phoonnx/tree/1.141.0a1) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.6a1...1.141.0a1)
@@ -361,10 +369,6 @@
 ## [1.138.0a1](https://github.com/TigreGotico/phoonnx/tree/1.138.0a1) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.18a1...1.138.0a1)
-
-**Merged pull requests:**
-
-- feat: accept the misaki alphabet from scriptconv [\#1089](https://github.com/TigreGotico/phoonnx/pull/1089) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.137.18a1](https://github.com/TigreGotico/phoonnx/tree/1.137.18a1) (2026-11-25)
 
