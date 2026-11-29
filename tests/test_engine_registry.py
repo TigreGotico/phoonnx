@@ -2,7 +2,7 @@
 import unittest
 
 from phoonnx.config import ENGINE_ALIASES, Engine
-from phoonnx.engines import _REGISTRY, _register_builtins
+from phoonnx.engines import _REGISTRY, _TRAINING_ONLY, _register_builtins
 from phoonnx.engines.base import BaseOnnxAdapter
 from phoonnx.engines.vits import VitsAdapter
 
@@ -19,7 +19,11 @@ class TestEngineEnumMatchesRegistry(unittest.TestCase):
         self.assertEqual(set(_REGISTRY) - {e.value for e in Engine}, set())
 
     def test_every_enum_member_is_registered_or_a_config_format(self):
-        self.assertEqual({e.value for e in Engine} - set(_REGISTRY), FORMAT_NAMES)
+        self.assertEqual({e.value for e in Engine} - set(_REGISTRY), FORMAT_NAMES | {"phonevits"})
+
+    def test_training_only_engines_have_no_adapter(self):
+        self.assertEqual(_TRAINING_ONLY, {"phonevits"})
+        self.assertEqual(_TRAINING_ONLY & set(_REGISTRY), set())
 
     def test_kokoro_is_the_one_alias_and_not_a_registry_name(self):
         self.assertEqual(ENGINE_ALIASES, {"kokoro": "styletts2"})

@@ -357,6 +357,7 @@ The adapter registry itself is described in [Engines](engines.md).
 | `vits` | Single-graph VITS: the shared adapter | [Engines](engines.md) |
 | `vits_streaming` | VITS split at the flow/HiFi-GAN boundary | [Streaming](streaming.md) |
 | `vits_prior_split` | VITS split at the prior boundary | [Engines](engines.md) |
+| `phonevits` | PhoneVITS training config; no inference adapter | [Preprocessing](training/preprocess.md) |
 | `piper` | VITS (shared adapter) | [Engines](engines.md) |
 | `mimic3` | VITS (shared adapter) | [Engines](engines.md) |
 | `coqui` | VITS (shared adapter) | [Engines](engines.md) |

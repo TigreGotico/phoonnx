@@ -8,6 +8,7 @@ import logging
 import os
 import queue
 import re
+import unicodedata
 from collections import Counter
 from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, packages_distributions, version
@@ -21,7 +22,7 @@ from tqdm import tqdm
 
 from phoonnx.config import PhonemeType, _voice_phonemizer, get_text_casing, Alphabet, voice_frontend
 from scriptconv.diacritics import diacritize
-from scriptconv.frontend import Stages, TextFrontend
+from scriptconv.frontend import Chunk, Stages, TextFrontend
 from phoonnx.tokenizer import TTSTokenizer, DEFAULT_IPA_PHONEME_ID_MAP, DEFAULT_PAD_TOKEN, DEFAULT_BOS_TOKEN, \
     phoneme_map_seed, untrained_map_symbols, \
     DEFAULT_EOS_TOKEN, DEFAULT_BLANK_WORD_TOKEN
@@ -168,8 +169,10 @@ def phonemize_worker(
                     if config.phonevits:
                         if frontend is None:
                             frontend = make_frontend()
-                        utt.prepared_text = frontend.prepare(
-                            utt.text, Stages(diacritize=config.add_diacritics, casing=casing))
+                        # NFC: a combining mark must not take a grapheme id of its own
+                        utt.prepared_text = unicodedata.normalize("NFC", frontend.prepare(
+                            utt.text, Stages(diacritize=config.add_diacritics, casing=casing,
+                                             chunk=Chunk.SENTENCE)))
 
                     # Process audio if not skipping
                     if not config.skip_audio:
@@ -1237,13 +1240,14 @@ def phonevits_symbols(config_data: Dict[str, Any], utterances: List[Utterance]) 
     ids, so the graphemes have a map of their own. Whitespace takes the shared
     word blank id, and text ids use the shared BOS and EOS ids. The special ids
     (pad, BOS, EOS, word blank) have the kind "phone": they come from the
-    phoneme map, and both kinds of sequence use them.
+    phoneme map, and both kinds of sequence use them. ``phoneme_type`` keeps
+    the phonemizer that labelled the phone ids.
     """
     phone_map: Dict[str, int] = config_data["phoneme_id_map"]
     first = max(phone_map.values()) + 1
     graphemes = sorted({c for utt in utterances for c in utt.prepared_text or "" if not c.isspace()})
     grapheme_map = {c: first + i for i, c in enumerate(graphemes)}
-    config_data["phoneme_type"] = "mixed"
+    config_data["engine"] = "phonevits"
     config_data["grapheme_id_map"] = grapheme_map
     config_data["symbol_kinds"] = {
         **{str(i): "phone" for i in sorted(phone_map.values())},
