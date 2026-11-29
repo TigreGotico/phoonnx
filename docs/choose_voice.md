@@ -135,6 +135,7 @@ The engine of a voice sets the size of its download. The table gives the downloa
 | `mosstts` | `mosstts/nano/zh` | 762 MB |
 | `f5tts` | `f5tts/v1-base` | 1453 MB |
 | `qwen3tts` | `qwen3tts/vivian/zh` | 4417 MB |
+| `libratts` | `libratts/nina/en` | 1754 MB |
 | `matcha` | `proxectonos/icia-matcha-phonemes` | 131 MB |
 | `neutts` | `neutts/akiti/twi/abena` | 1307 MB |
 | `orpheus` | `orpheus/canopylabs/en/tara` | 13339 MB |
