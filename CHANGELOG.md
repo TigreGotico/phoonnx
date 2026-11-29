@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.144.0a1](https://github.com/TigreGotico/phoonnx/tree/1.144.0a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.143.1a2...1.144.0a1)
+
+**Merged pull requests:**
+
+- feat: Libra-TTS engine \(upstream ONNX, 8 voices, 16 languages\) [\#1233](https://github.com/TigreGotico/phoonnx/pull/1233) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.143.1a2](https://github.com/TigreGotico/phoonnx/tree/1.143.1a2) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.143.1a1...1.143.1a2)
@@ -336,10 +344,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.6a1...1.138.7a1)
 
-**Merged pull requests:**
-
-- fix: point 172 Piper voices at configs that split ç as Piper does [\#1120](https://github.com/TigreGotico/phoonnx/pull/1120) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.138.6a1](https://github.com/TigreGotico/phoonnx/tree/1.138.6a1) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.5a1...1.138.6a1)
@@ -355,10 +359,6 @@
 ## [1.138.4a3](https://github.com/TigreGotico/phoonnx/tree/1.138.4a3) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.4a2...1.138.4a3)
-
-**Merged pull requests:**
-
-- test: add a German Piper voice that reads ç to the id parity fixture [\#1116](https://github.com/TigreGotico/phoonnx/pull/1116) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.138.4a2](https://github.com/TigreGotico/phoonnx/tree/1.138.4a2) (2026-11-25)
 
