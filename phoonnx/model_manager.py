@@ -567,6 +567,14 @@ def _hf_fetch(url: str, timeout: int = 120) -> Optional[Path]:
         # offline, or the hub did not answer, and the cache lacks this commit
         fallback = _offline_snapshot(repo_id, revision, path)
         if fallback is None:
+            pinned_folder = (Path(HF_HUB_CACHE) / f"models--{repo_id.replace('/', '--')}"
+                             / "snapshots" / revision / posixpath.dirname(path))
+            if pinned_folder.is_dir() and any(entry.is_file() for entry in pinned_folder.iterdir()):
+                raise LocalEntryNotFoundError(
+                    f"{path} of {repo_id} at commit {revision} is not in the hub cache, and the hub "
+                    f"cannot be reached. The cached snapshot of that commit is incomplete, as after "
+                    f"an interrupted download, so phoonnx does not mix it with another commit. "
+                    f"A download while online repairs it.") from error
             # after an upgrade the index can name a file, such as phoonnx.json, that no
             # cached snapshot holds; the hub client's own message does not say so
             raise LocalEntryNotFoundError(
