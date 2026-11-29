@@ -104,6 +104,11 @@
     "keep_punctuation": {
       "type": "boolean"
     },
+    "grapheme_id_map": {
+      "type": "object",
+      "additionalProperties": {"type": "integer"},
+      "description": "The id of each grapheme of a PhoneVITS voice."
+    },
     "text_casing": {
       "enum": [
         "ignore",

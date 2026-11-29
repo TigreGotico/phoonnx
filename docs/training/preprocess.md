@@ -153,7 +153,7 @@ Text words split on whitespace. Phoneme words split on the word blank symbol. Wh
 
 | Field | Content |
 |---|---|
-| `engine` | `"phonevits"`. phoonnx has no inference adapter for this engine, so a synthesis load of the voice raises an error. `phoneme_type` keeps the phonemizer that made the phone ids |
+| `engine` | `"phonevits"`. phoonnx synthesises the voice with the PhoneVITS adapter (see [PhoneVITS synthesis](phonevits.md#synthesis)). `phoneme_type` keeps the phonemizer that made the phone ids |
 | `grapheme_id_map` | The grapheme ids. They start after the last phone id, so one embedding table holds both kinds. A grapheme and a phone with the same character have different ids |
 | `symbol_kinds` | The kind of each id: `"grapheme"` or `"phone"`. The special ids (pad, BOS, EOS, word blank) are of the `"phone"` kind, because they come from the phoneme map. Both kinds of sequence use them |
 | `num_symbols` | The number of phone ids plus the number of grapheme ids |

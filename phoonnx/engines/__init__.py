@@ -30,8 +30,6 @@ LOG = logging.getLogger(__name__)
 _REGISTRY: Dict[str, Type[BaseOnnxAdapter]] = {}
 _DETECT_ORDER: List[str] = []
 _PRIORITIES: Dict[str, int] = {}
-# Engines that a config can name but that have no adapter: never fall back to VITS.
-_TRAINING_ONLY = {"phonevits"}
 
 
 def register_engine(
@@ -97,9 +95,6 @@ def detect_engine(
         name = named.strip().lower()
         LOG.debug("Using the engine named by the voice config: %s", name)
         return _REGISTRY[name]()
-    if isinstance(named, str) and named.strip().lower() in _TRAINING_ONLY:
-        raise ValueError(f"The {named!r} engine has no inference adapter: "
-                         "phoonnx cannot synthesise this voice")
 
     for name in _DETECT_ORDER:
         cls = _REGISTRY[name]
@@ -160,6 +155,7 @@ def _register_builtins() -> None:
     from phoonnx.engines.rapido import RapidoAdapter
     from phoonnx.engines.tinyvoca import TinyVocaAdapter
     from phoonnx.engines.xvits import XVitsAdapter
+    from phoonnx.engines.phonevits import PhoneVitsAdapter
 
     # OptiSpeech shares VITS-like x/x_lengths/scales inputs with Matcha, but has
     # a distinctive metadata + wav/durations output signature — check it first.
@@ -173,6 +169,8 @@ def _register_builtins() -> None:
     # detected purely by the duration graph's output signature, so it must be
     # probed before the plain single-graph vits adapter.
     register_engine("vits_prior_split", VitsPriorSplitAdapter, detect_priority=49)
+    # PhoneVITS has the VITS graph inputs; detect() requires engine="phonevits".
+    register_engine("phonevits", PhoneVitsAdapter, detect_priority=47)
     register_engine("vits", VitsAdapter, detect_priority=50)
     # alphacep vosk-tts voices are plain VITS exports (input/input_lengths/
     # scales[/sid]) - VitsAdapter.detect() matches them the same as any other

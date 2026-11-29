@@ -1,14 +1,14 @@
 # PhoneVITS
 
 <!-- agent-hint
-covers: what the phonevits training engine trains, its train.py flags, its two training-only losses, the modality sampler, the ONNX export and its metadata, and what it does not do yet (inference)
-source: phoonnx_train/phonevits/lightning.py:PhoneVitsModel, phoonnx_train/phonevits/sampler.py:ModalitySampler, phoonnx_train/phonevits/input_layer.py:MixedInput, phoonnx_train/engines/phonevits.py:PhoneVitsTrainingEngine.export_onnx, phoonnx_train/train.py:_phonevits_extra
+covers: what the phonevits training engine trains, its train.py flags, its two training-only losses, the modality sampler, the ONNX export and its metadata, the text, IPA and mixed input of synthesis, and what it does not do yet
+source: phoonnx_train/phonevits/lightning.py:PhoneVitsModel, phoonnx_train/phonevits/sampler.py:ModalitySampler, phoonnx_train/phonevits/input_layer.py:MixedInput, phoonnx_train/engines/phonevits.py:PhoneVitsTrainingEngine.export_onnx, phoonnx_train/train.py:_phonevits_extra, phoonnx/engines/phonevits.py:PhoneVitsAdapter
 generated: no
 verify: .venv/bin/python -W ignore -c "import re, sys, inspect, subprocess; from phoonnx_train.phonevits.lightning import PhoneVitsModel; p = open('docs/training/phonevits.md').read(); rows = dict(re.findall(r'^\| \x60(--[a-z-]+)[^\x60]*\x60 \| \x60([^\x60]+)\x60 \|', p, re.M)); sig = inspect.signature(PhoneVitsModel).parameters; want = {'--' + n.replace('_', '-'): ','.join(map(str, d)) if isinstance(d, tuple) else str(d) for n in ('c_ctc', 'c_cons', 'cons_warmup_steps', 'cons_every_n', 'modality_probs', 'mix_word_ratio') for d in [sig[n].default]}; helptext = subprocess.run([sys.executable, '-W', 'ignore', '-m', 'phoonnx_train.train', '--help'], capture_output=True, text=True).stdout; bad = [f for f in want if rows.get(f) != want[f] or f not in helptext]; print(bad, rows); sys.exit(bool(bad))"
 see: preprocess.md, training.md, export.md
 -->
 
-PhoneVITS is a VITS model that reads plain text, IPA, or text with some words in IPA. It does not need a phonemizer at synthesis time. Text normalization still applies in every mode. This page shows how to train a PhoneVITS model and export it to ONNX. Synthesis is not available yet.
+PhoneVITS is a VITS model that reads plain text, IPA, or text with some words in IPA. It does not need a phonemizer at synthesis time. Text normalization still applies in every mode. This page shows how to train a PhoneVITS model, export it to ONNX, and synthesise speech with it.
 
 ## What it trains
 
@@ -107,9 +107,45 @@ The export stops with an error, before it writes a file, when two symbols have t
 
 `<stem>.g2p.onnx` has the inputs `input` and `input_lengths` and the output `logits`, with the shape `[batch, 2 × ids, phones + 1]`. Class `i` is phone id `i`, and the last class is the CTC blank. Its metadata key `blank_id` gives that class. A greedy CTC decode of `logits` gives the phone ids.
 
+## Synthesis
+
+A voice config with `"engine": "phonevits"` selects `PhoneVitsAdapter`. The adapter gives the ids to the graph with the inputs of a VITS model. Two input modes are available:
+
+| Mode | Phonemizer | Ids |
+|---|---|---|
+| `text` | Does not run | BOS, one grapheme id for each character, EOS. Whitespace gives the word blank id. A `[[...]]` block gives the phone ids of its symbols |
+| `ipa` | Runs on all the text | The phone ids, with BOS, EOS and blanks as a `vits` voice gives them |
+
+In each mode, text normalisation and the `text_casing` of the voice apply first. The `text` mode is the default. `engine_params["input_mode"]` sets another default for the voice, and the `input_mode` key of `SynthesisConfig.extra` sets the mode of one call. Another value gives a `ValueError`.
+
+In `text` mode, the adapter changes the text to Unicode NFC before it reads the characters, as preprocessing does. It puts no blank between two grapheme ids. A `[[...]]` block takes the ids of its symbols from the first symbol id to the last symbol id, with the blanks between the symbols that the voice config sets. This is the phone span of a word in preprocessing. A character that `grapheme_id_map` does not have is dropped with a warning, as a `vits` voice drops an unknown phone. When the tokenizer has an unknown id, the character gets that id. No mode changes a phone into a grapheme or a grapheme into a phone.
+
+The ids of a voice with the maps `{"_": 0, "^": 1, "$": 2, " ": 3, "a": 4, "b": 5, "k": 6, "t": 7, "o": 8}` (phones, with a blank between two phones) and `{"a": 9, "b": 10, "c": 11, "t": 12, "o": 13, "é": 14}` (graphemes), and `"text_casing": "lower"`:
+
+| Input | Mode | Ids |
+|---|---|---|
+| `cab` | `text` | `[1, 11, 9, 10, 2]` |
+| `a cat` | `text` | `[1, 9, 3, 11, 9, 12, 2]` |
+| `Cat` | `text` | `[1, 11, 9, 12, 2]` |
+| `te` + U+0301 | `text` | `[1, 12, 14, 2]` |
+| `a [[kat]]` | `text` | `[1, 9, 3, 6, 0, 4, 0, 7, 2]` |
+| `[[bo]] cat` | `text` | `[1, 5, 0, 8, 3, 11, 9, 12, 2]` |
+| `cxab` | `text` | `[1, 11, 9, 10, 2]` |
+| `a bat` | `ipa` | `[1, 0, 4, 0, 3, 0, 5, 0, 4, 0, 7, 0, 2]` |
+
+`tests/test_phonevits_inference.py` holds this table.
+
+```python
+from phoonnx.config import SynthesisConfig
+from phoonnx.voice import TTSVoice
+
+voice = TTSVoice.load("export/epoch=99.onnx", "export/epoch=99.json")
+text = [chunk.audio_float_array for chunk in voice.synthesize("a [[kat]]")]
+ipa = [chunk.audio_float_array for chunk in voice.synthesize("a cat", SynthesisConfig(extra={"input_mode": "ipa"}))]
+```
+
 ## Not available yet
 
-- Synthesis. phoonnx has no inference adapter for the `phonevits` engine.
 - In-training evaluation (`--eval-sentences`), because it needs synthesis.
 
 ---
