@@ -87,7 +87,8 @@ The command writes these files in the output folder:
 | File | Contents |
 |---|---|
 | `<checkpoint>.onnx` | The synthesis graph |
-| `<stem>.baked.ckpt` | The generator with the baked embedding, in the key names (`model_g.*`) and the hyperparameters of a `vits` model |
+| `<stem>.baked.ckpt` | The generator with the baked embedding, in the key names (`model_g.*`) and the hyperparameters of a `vits` model, and the key `pytorch-lightning_version` |
+| `<stem>.baked.ckpt.json` | The same voice config as `<stem>.json`, at the path that loom-exporter reads beside the checkpoint |
 | `<stem>.json` | The voice config, with `engine`, `phoneme_type`, `phoneme_id_map`, `grapheme_id_map`, `symbol_kinds`, `num_symbols`, `input_modes` and `text_casing` |
 | `<stem>.g2p.onnx` | With `--g2p` only. The text encoder and the IPA head |
 

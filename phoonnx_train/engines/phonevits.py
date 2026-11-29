@@ -101,7 +101,7 @@ class PhoneVitsTrainingEngine(VitsTrainingEngine):
         )
 
     def export_onnx(self, checkpoint_path: Path, config_path: Path, output_dir: Path, **kwargs: Any) -> Path:
-        """Export ``<ckpt>.onnx``, ``<stem>.baked.ckpt``, ``<stem>.json`` and, with ``g2p=True``, ``<stem>.g2p.onnx``.
+        """Export ``<ckpt>.onnx``, ``<stem>.baked.ckpt`` (+ ``.json``), ``<stem>.json`` and, with ``g2p=True``, ``<stem>.g2p.onnx``.
 
         The IPA head is not part of ``<ckpt>.onnx``.
         """
@@ -120,13 +120,18 @@ class PhoneVitsTrainingEngine(VitsTrainingEngine):
 
     def _after_bake(self, model, model_config: Dict[str, Any], output_dir: Path, stem: str) -> None:
         """Write the generator with its baked embedding, in the key names and hyperparameters of VITS."""
+        import pytorch_lightning as pl
         import torch
 
         hparams = {k: v for k, v in model.hparams.items() if k not in PHONEVITS_HPARAMS}
         hparams.update(input_layer="ids", input_features=None, dataset=None)
         state = {f"model_g.{k}": v for k, v in model.model_g.state_dict().items()}
         path = output_dir / f"{stem}.baked.ckpt"
-        torch.save({"state_dict": state, "hyper_parameters": hparams}, path)
+        torch.save({"state_dict": state, "hyper_parameters": hparams,
+                    "pytorch-lightning_version": pl.__version__}, path)
+        # loom-exporter looks for the config at the checkpoint path plus ".json"
+        with open(f"{path}.json", "w", encoding="utf-8") as f:
+            json.dump(self._export_config(model_config), f, indent=2, ensure_ascii=False)
         _LOG.info("Wrote the baked VITS checkpoint: %s", path)
 
     def _extra_metadata(self, model_config: Dict[str, Any]) -> Dict[str, Any]:

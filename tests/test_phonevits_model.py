@@ -421,7 +421,12 @@ def test_exported_config_fields(tmp_path):
 def test_baked_checkpoint_loads_into_a_plain_vits_generator(tmp_path):
     from phoonnx_train.vits.lightning import VitsModel
     model, onnx_path = _export(tmp_path)
+    import pytorch_lightning as pl
     saved = torch.load(onnx_path.parent / "pv.baked.ckpt", weights_only=False)
+    assert saved["pytorch-lightning_version"] == pl.__version__
+    beside = json.loads((onnx_path.parent / "pv.baked.ckpt.json").read_text(encoding="utf-8"))
+    assert beside == json.loads((onnx_path.parent / "pv.json").read_text(encoding="utf-8"))
+    assert beside["engine"] == "phonevits"
     vits = VitsModel(**saved["hyper_parameters"]).eval()
     assert vits.model_g.enc_p.input_layer is None
     vits.model_g.load_state_dict({k[len("model_g."):]: v for k, v in saved["state_dict"].items()})
