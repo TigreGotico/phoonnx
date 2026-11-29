@@ -118,7 +118,7 @@ def test_required_alphabet_enum_members_exist():
 
 # scriptconv lists these members, but the scriptconv-copyleft alpha that holds
 # their backend is not published yet. Remove PAWP once a scriptconv-copyleft
-# alpha ships scriptconv_copyleft.phonemizers.pawp.
+# floor is scriptconv-copyleft>=0.5.0a1, the alpha with phonemizers.pawp.
 _BACKEND_UNPUBLISHED = {"PAWP"}
 
 
