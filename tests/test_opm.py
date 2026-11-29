@@ -667,6 +667,24 @@ class TestPiperVoiceNames(unittest.TestCase):
         self.assertEqual(self._plugin("en-US").get_voice_info("alan-medium").voice_id,
                          "piper/en_GB-alan-medium")
 
+    def _two_locales(self, lang):
+        ids = ["piper/en_GB-x-medium", "piper/en_US-x-medium"]
+        plugin, _ = _make_plugin({"lang": lang}, voices=[_FakeVoiceInfo(v) for v in ids])
+        return plugin
+
+    def test_two_locales_of_the_language_are_ambiguous(self):
+        with self.assertRaises(Exception) as ctx:
+            self._two_locales("en-AU").get_voice_info("x-medium")
+        self.assertIn("Unknown voice", str(ctx.exception))
+
+    def test_the_exact_locale_wins_over_another_locale_of_the_language(self):
+        self.assertEqual(self._two_locales("en-US").get_voice_info("x-medium").voice_id,
+                         "piper/en_US-x-medium")
+
+    def test_a_single_voice_of_the_language_resolves(self):
+        self.assertEqual(self._plugin("en-AU").get_voice_info("alan-medium").voice_id,
+                         "piper/en_GB-alan-medium")
+
     def test_a_catalog_id_that_is_not_piper_is_left_alone(self):
         self.assertEqual(self._plugin().get_voice_info("supertonic/F1/en").voice_id,
                          "supertonic/F1/en")
