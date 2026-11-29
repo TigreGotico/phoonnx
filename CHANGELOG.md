@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.142.0a1](https://github.com/TigreGotico/phoonnx/tree/1.142.0a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.141.1a1...1.142.0a1)
+
+**Merged pull requests:**
+
+- feat\(train\): PhoneVITS model \(mixed input, IPA CTC head, consistency loss\) [\#1231](https://github.com/TigreGotico/phoonnx/pull/1231) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.141.1a1](https://github.com/TigreGotico/phoonnx/tree/1.141.1a1) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.141.0a1...1.141.1a1)
@@ -346,25 +354,13 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.1a2...1.138.2a1)
 
-**Merged pull requests:**
-
-- fix: warn on a different index phonemizer\_model, and on a plain string [\#1095](https://github.com/TigreGotico/phoonnx/pull/1095) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.138.1a2](https://github.com/TigreGotico/phoonnx/tree/1.138.1a2) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.1a1...1.138.1a2)
 
-**Merged pull requests:**
-
-- refactor: read voice config fields directly in the engine adapters [\#1091](https://github.com/TigreGotico/phoonnx/pull/1091) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.138.1a1](https://github.com/TigreGotico/phoonnx/tree/1.138.1a1) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.0a1...1.138.1a1)
-
-**Merged pull requests:**
-
-- fix: a voice with a config.json reads its text path from that file [\#1093](https://github.com/TigreGotico/phoonnx/pull/1093) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.138.0a1](https://github.com/TigreGotico/phoonnx/tree/1.138.0a1) (2026-11-25)
 
