@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.145.0a1](https://github.com/TigreGotico/phoonnx/tree/1.145.0a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.144.0a1...1.145.0a1)
+
+**Merged pull requests:**
+
+- feat: Pocket TTS english 7m and 18m voices [\#1241](https://github.com/TigreGotico/phoonnx/pull/1241) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.144.0a1](https://github.com/TigreGotico/phoonnx/tree/1.144.0a1) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.143.1a2...1.144.0a1)
@@ -347,10 +355,6 @@
 ## [1.138.6a1](https://github.com/TigreGotico/phoonnx/tree/1.138.6a1) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.5a1...1.138.6a1)
-
-**Merged pull requests:**
-
-- fix: load every index voice through the VoiceConfig of its entry [\#1121](https://github.com/TigreGotico/phoonnx/pull/1121) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.138.5a1](https://github.com/TigreGotico/phoonnx/tree/1.138.5a1) (2026-11-25)
 
