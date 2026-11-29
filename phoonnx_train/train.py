@@ -52,6 +52,48 @@ def _resumes_training_state(path: str) -> bool:
     return "pytorch-lightning_version" in checkpoint
 
 
+def _floats(flag: str, text: str, count: int) -> list:
+    try:
+        values = [float(v) for v in text.split(",")]
+    except ValueError:
+        values = []
+    if len(values) != count:
+        raise click.BadParameter(f"needs {count} numbers separated by commas; got {text!r}", param_hint=flag)
+    return values
+
+
+def _phonevits_extra(dataset_config: dict, dataset_path: Path, num_symbols: int,
+                     input_features: Optional[str], *, modality_probs: str, mix_word_ratio: str,
+                     **losses) -> dict:
+    """The PhoneVITS part of the engine extra bag: the config symbols, the phone feature table and the flags.
+
+    Without ``--input-features`` the phone features come from phonematcher.
+    """
+    from phoonnx_train.engines.phonevits import check_dataset
+    from phoonnx_train.vits.input_features import input_features_from_table
+
+    try:
+        check_dataset(dataset_config, [dataset_path / "dataset.jsonl"])
+    except (ValueError, FileNotFoundError) as e:
+        raise click.UsageError(str(e))
+    phoneme_id_map = dataset_config["phoneme_id_map"]
+    if input_features:
+        phone_features = load_input_features(Path(input_features), phoneme_id_map, num_symbols)
+    else:
+        from phoonnx_train.features_json import build_features
+        table, _, _ = build_features(phoneme_id_map, "phonematcher")
+        phone_features = input_features_from_table(table, phoneme_id_map, num_symbols)
+    return {
+        "phoneme_id_map": phoneme_id_map,
+        "grapheme_id_map": dataset_config["grapheme_id_map"],
+        "symbol_kinds": dataset_config["symbol_kinds"],
+        "phone_features": phone_features,
+        "modality_probs": _floats("--modality-probs", modality_probs, 3),
+        "mix_word_ratio": _floats("--mix-word-ratio", mix_word_ratio, 2),
+        **losses,
+    }
+
+
 def _validate_engine(ctx, param, value):
     available = list_engines()
     if value.lower() not in [e.lower() for e in available]:
@@ -99,6 +141,19 @@ def _validate_engine(ctx, param, value):
 @click.option('--input-features', type=click.Path(exists=True, dir_okay=False), default=None,
               help='features.json table for the residual or composition input layer; it must '
                    'be made from the dataset config\'s phoneme_id_map')
+# PhoneVITS (--engine phonevits)
+@click.option('--c-ctc', type=float, default=0.1,
+              help='PhoneVITS: weight of the IPA head CTC loss (default: 0.1)')
+@click.option('--c-cons', type=float, default=0.1,
+              help='PhoneVITS: weight of the text/IPA consistency loss (default: 0.1)')
+@click.option('--cons-warmup-steps', type=int, default=0,
+              help='PhoneVITS: steps of the linear ramp of the consistency weight (default: 0, no ramp)')
+@click.option('--cons-every-n', type=int, default=1,
+              help='PhoneVITS: compute the consistency loss every N steps (default: 1)')
+@click.option('--modality-probs', default='0.4,0.3,0.3',
+              help='PhoneVITS: probabilities of text, IPA and mixed input (default: 0.4,0.3,0.3)')
+@click.option('--mix-word-ratio', default='0.3,0.5',
+              help='PhoneVITS: range of the fraction of words a mixed input replaces (default: 0.3,0.5)')
 # In-training evaluation / early stopping (all opt-in; default = off)
 @click.option('--eval-sentences', type=click.Path(exists=True, dir_okay=False), default=None,
               help='Held-out sentences file (one per line); enables in-training scoring')
@@ -140,6 +195,12 @@ def main(
     discard_encoder: bool,
     input_layer: str,
     input_features: Optional[str],
+    c_ctc: float,
+    c_cons: float,
+    cons_warmup_steps: int,
+    cons_every_n: int,
+    modality_probs: str,
+    mix_word_ratio: str,
     eval_sentences: Optional[str],
     eval_every: int,
     early_stop_patience: int,
@@ -206,7 +267,19 @@ def main(
         num_workers=num_workers,
         log_audio_samples=log_audio_samples,
     )
-    if input_layer != "ids" or input_features:
+    phonevits_flags = ("c_ctc", "c_cons", "cons_warmup_steps", "cons_every_n", "modality_probs", "mix_word_ratio")
+    if engine == "phonevits":
+        if input_layer != "ids":
+            raise click.UsageError("the phonevits engine builds its own input layer: do not pass --input-layer")
+        extra.update(_phonevits_extra(dataset_config, dataset_path, num_symbols, input_features,
+                                      c_ctc=c_ctc, c_cons=c_cons, cons_warmup_steps=cons_warmup_steps,
+                                      cons_every_n=cons_every_n, modality_probs=modality_probs,
+                                      mix_word_ratio=mix_word_ratio))
+    elif given := [n for n in phonevits_flags
+                   if click.get_current_context().get_parameter_source(n).name == "COMMANDLINE"]:
+        raise click.UsageError(f"{', '.join('--' + n.replace('_', '-') for n in given)} "
+                               "apply to the phonevits engine only")
+    if engine != "phonevits" and (input_layer != "ids" or input_features):
         if engine != "vits":
             raise click.UsageError("--input-layer and --input-features apply to the vits engine only")
         if input_layer == "ids" or not input_features:

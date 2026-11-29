@@ -58,7 +58,13 @@ To turn a single-speaker model into a multi-speaker model, give its checkpoint t
 | `--resume-from-single-speaker-checkpoint PATH` | none | Change a single-speaker checkpoint into a multi-speaker model and continue |
 | `--discard-encoder` | off | Do not load the encoder weights of the base checkpoint. Not every engine supports it |
 | `--input-layer ids\|residual\|composition` | `ids` | The input of the VITS text encoder. `ids` learns one vector per id. `residual` and `composition` read `--input-features` (see [Training with a feature table](#training-with-a-feature-table)) |
-| `--input-features PATH` | none | A `features.json` made from the `phoneme_id_map` of this dataset. It needs `--input-layer residual` or `composition`, and only `vits` reads it |
+| `--input-features PATH` | none | A `features.json` made from the `phoneme_id_map` of this dataset. For `vits`, it needs `--input-layer residual` or `composition`. For `phonevits`, it is optional: without it, the phone features come from phonematcher. The other engines do not read it |
+| `--c-ctc FLOAT` | `0.1` | `phonevits` only. The weight of the IPA head CTC loss (see [PhoneVITS](phonevits.md)) |
+| `--c-cons FLOAT` | `0.1` | `phonevits` only. The weight of the consistency loss |
+| `--cons-warmup-steps INT` | `0` | `phonevits` only. The number of steps over which the consistency weight increases linearly to `--c-cons`. `0` gives the full weight at once |
+| `--cons-every-n INT` | `1` | `phonevits` only. Calculate the consistency loss on every Nth step |
+| `--modality-probs T,I,M` | `0.4,0.3,0.3` | `phonevits` only. The probabilities of text, IPA and mixed input for each utterance |
+| `--mix-word-ratio LOW,HIGH` | `0.3,0.5` | `phonevits` only. The range of the fraction of words that a mixed input replaces with phones |
 | `--log-audio-samples / --no-log-audio-samples` | off | Log synthesized validation audio after each epoch. It needs a TensorBoard logger |
 | `--compile` | off | Compile the model with `torch.compile`. If the compilation fails, training continues without it |
 | `--compile-mode {default,reduce-overhead,max-autotune,max-autotune-no-cudagraphs}` | `default` | The `torch.compile` mode. It applies only with `--compile` |
@@ -79,6 +85,7 @@ There is no `--learning-rate` flag. The engine and its quality preset set the op
 | `--engine` | Architecture | Notes |
 |---|---|---|
 | `vits` | VITS, end to end | The default. One graph that gives the waveform |
+| `phonevits` | PhoneVITS, VITS that reads text, IPA or a mix | Needs `preprocess --phonevits`. See [PhoneVITS](phonevits.md). No export yet |
 | `glowtts` | GlowTTS, flow-based mel | Two stages. See the [GlowTTS guide](engines/glowtts.md) |
 | `matcha` | Matcha, flow-matching mel | Two stages. See the [Matcha guide](engines/matcha.md) |
 | `fastpitch` | ForwardTTS, FastPitch variant | Two stages. See the [FastPitch guide](engines/fastpitch.md) |
@@ -98,7 +105,7 @@ There is no `--learning-rate` flag. The engine and its quality preset set the op
 
 | Presets | Engines |
 |---|---|
-| `x-low`, `medium`, `high` | `vits`, `glowtts`, `matcha`, `fastpitch`, `speedyspeech`, `mixer`, `mixertts`, `optispeech`, `yourtts` |
+| `x-low`, `medium`, `high` | `vits`, `phonevits`, `glowtts`, `matcha`, `fastpitch`, `speedyspeech`, `mixer`, `mixertts`, `optispeech`, `yourtts` |
 | `low`, `medium`, `high` | `styletts2` |
 | `base`, `low` | `zipvoice`, `supertonic`, `rapido` |
 | `low`, `medium` | `styletts2-aligner`, `styletts2-plbert` |
@@ -443,4 +450,4 @@ The [Configuration reference](../configuration.md) describes the full loaded for
 
 ---
 
-[← Preprocess reference](preprocess.md) · [Home](../index.md) · [Export to ONNX →](export.md)
+[← Preprocess reference](preprocess.md) · [Home](../index.md) · [PhoneVITS →](phonevits.md)
