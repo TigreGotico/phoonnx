@@ -65,8 +65,6 @@ def make_adapter(onnx_dir, voice):
 
 @torch.no_grad()
 def torch_latents(tts, state, tokens, noise, frames_after_eos, frame_limit):
-    from pocket_tts.modules.stateful_module import increment_steps  # noqa: F401
-
     queue = []
     original = torch.nn.init.normal_
 
