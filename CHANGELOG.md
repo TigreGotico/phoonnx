@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.143.1a2](https://github.com/TigreGotico/phoonnx/tree/1.143.1a2) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.143.1a1...1.143.1a2)
+
+**Merged pull requests:**
+
+- test: pawp is published in scriptconv [\#1250](https://github.com/TigreGotico/phoonnx/pull/1250) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.143.1a1](https://github.com/TigreGotico/phoonnx/tree/1.143.1a1) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.143.0a1...1.143.1a1)
@@ -324,10 +332,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.7a1...1.138.7a2)
 
-**Merged pull requests:**
-
-- docs: show the current index pins in five examples [\#1114](https://github.com/TigreGotico/phoonnx/pull/1114) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.138.7a1](https://github.com/TigreGotico/phoonnx/tree/1.138.7a1) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.6a1...1.138.7a1)
@@ -359,10 +363,6 @@
 ## [1.138.4a2](https://github.com/TigreGotico/phoonnx/tree/1.138.4a2) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.4a1...1.138.4a2)
-
-**Merged pull requests:**
-
-- test: follow scriptconv 0.0.4a174 and linguatag 0.4.3 in three tests [\#1113](https://github.com/TigreGotico/phoonnx/pull/1113) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.138.4a1](https://github.com/TigreGotico/phoonnx/tree/1.138.4a1) (2026-11-25)
 
