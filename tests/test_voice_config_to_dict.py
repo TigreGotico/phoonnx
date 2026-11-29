@@ -165,7 +165,7 @@ def test_unset_scales_stay_out_of_the_inference_block():
 # Phonemizers the schema lists before a scriptconv alpha publishes them. Remove a name
 # once the scriptconv floor in pyproject.toml includes it, and give it a row in
 # docs/phonemizers.md.
-SCRIPTCONV_PENDING: set = {"pawp"}
+SCRIPTCONV_PENDING: set = {"pawp", "tinyvoca_ru"}
 ALPHABET_PENDING: set = set()
 
 
