@@ -21,6 +21,7 @@ NO_INDEX_VOICE = {
     "zipvoice": "clones per request; no converted model in the Phoonnx organisation",
     "tinyvoca": "the Phoonnx/tinyvoca-en_us mirror is not public",
     "xvits": "the fdemelo/x-vits weights are not mirrored yet",
+    "phonevits": "no PhoneVITS voice is trained yet",
 }
 
 

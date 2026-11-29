@@ -211,13 +211,6 @@ class TestNfc(unittest.TestCase):
         self.assertEqual(text_ids, ["|caf\u00e9|", "|caf\u00e9|"])
 
 
-class TestPhoneVitsInference(unittest.TestCase):
-    def test_a_phonevits_voice_is_not_synthesised_as_vits(self):
-        from phoonnx.engines import detect_engine
-        with self.assertRaisesRegex(ValueError, "'phonevits' engine has no inference adapter"):
-            detect_engine(config={"engine": "phonevits", "phoneme_type": "graphemes"})
-
-
 class TestWithoutPhoneVits(unittest.TestCase):
     def test_output_equals_dev(self):
         with TemporaryDirectory() as tmp:

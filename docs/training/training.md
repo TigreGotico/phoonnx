@@ -85,7 +85,7 @@ There is no `--learning-rate` flag. The engine and its quality preset set the op
 | `--engine` | Architecture | Notes |
 |---|---|---|
 | `vits` | VITS, end to end | The default. One graph that gives the waveform |
-| `phonevits` | PhoneVITS, VITS that reads text, IPA or a mix | Needs `preprocess --phonevits`. See [PhoneVITS](phonevits.md). No export yet |
+| `phonevits` | PhoneVITS, VITS that reads text, IPA or a mix | Needs `preprocess --phonevits`. See [PhoneVITS](phonevits.md) |
 | `glowtts` | GlowTTS, flow-based mel | Two stages. See the [GlowTTS guide](engines/glowtts.md) |
 | `matcha` | Matcha, flow-matching mel | Two stages. See the [Matcha guide](engines/matcha.md) |
 | `fastpitch` | ForwardTTS, FastPitch variant | Two stages. See the [FastPitch guide](engines/fastpitch.md) |

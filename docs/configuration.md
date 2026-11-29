@@ -42,6 +42,7 @@ The default is the value that `VoiceConfig.from_dict` gives when a native config
 | `phonemizer_model` | `str` \| `None` | `None` | Model path/id or variant selector for phonemizers that take one (ByT5, AhoTTS, Cotovia, arbtok) |
 | `keep_punctuation` | `bool` | `False` (`True` for Piper configs) | The model was trained with clause punctuation (`, . ? ! : ;`), so synthesis keeps it. A phoonnx config without the key, or a Piper side-car phoonnx exported (`piper_version` starting with `phoonnx`, or an `alphabet` key), was trained without it |
 | `text_casing` | `str` | `"ignore"` | The casing training applied to the text: `lower`, `upper`, `casefold` or `ignore`. Synthesis applies the same casing after normalisation. A backend that normalises its own text, such as tugaphone, euskaphone, dizione or tltk, receives no casing, and scriptconv logs a warning. A config without the key keeps the text as written |
+| `grapheme_id_map` | `dict` | `{}` | The id of each grapheme of a `phonevits` voice. The ids follow the ids of `phoneme_id_map`. See [PhoneVITS](training/phonevits.md#synthesis) |
 | `phonemizer_identity` | `dict` \| `None` | `None` | The phonemizer that made the training phonemes. See [Phonemizer provenance](#phonemizer-provenance) |
 | `speaker_id_map` | `dict` | `{}` | Maps speaker names to integer IDs |
 | `default_speaker_id` | `int` \| `None` | `None` | The speaker of a multi-speaker voice when the call names none. `None` is speaker 0 |
@@ -357,7 +358,7 @@ The adapter registry itself is described in [Engines](engines.md).
 | `vits` | Single-graph VITS: the shared adapter | [Engines](engines.md) |
 | `vits_streaming` | VITS split at the flow/HiFi-GAN boundary | [Streaming](streaming.md) |
 | `vits_prior_split` | VITS split at the prior boundary | [Engines](engines.md) |
-| `phonevits` | PhoneVITS training config; no inference adapter | [Preprocessing](training/preprocess.md) |
+| `phonevits` | VITS that reads grapheme ids, phone ids or a mix | [PhoneVITS](training/phonevits.md#synthesis) |
 | `piper` | VITS (shared adapter) | [Engines](engines.md) |
 | `mimic3` | VITS (shared adapter) | [Engines](engines.md) |
 | `coqui` | VITS (shared adapter) | [Engines](engines.md) |

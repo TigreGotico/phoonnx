@@ -26,7 +26,7 @@ class Engine(str, Enum):
     VITS = "vits"  # single-graph VITS, the adapter the format names below fall back to
     VITS_STREAMING = "vits_streaming"  # VITS split at the flow/HiFiGAN boundary
     VITS_PRIOR_SPLIT = "vits_prior_split"  # VITS split at the prior boundary
-    PHONEVITS = "phonevits"  # VITS on mixed grapheme and phone ids; training only, no adapter
+    PHONEVITS = "phonevits"  # VITS on grapheme ids, phone ids or a mix
     PIPER = "piper"
     MIMIC3 = "mimic3"
     COQUI = "coqui"
@@ -239,6 +239,10 @@ class VoiceConfig:
     config without the key was trained without it.
     """
 
+    grapheme_id_map: Dict[str, int] = field(default_factory=dict)
+    """The id of each grapheme of a PhoneVITS voice. Its ids follow the phone ids of
+    ``phoneme_id_map``. Empty for every other engine."""
+
     text_casing: str = "ignore"
     """The casing training applied to the text before phonemization: ``lower``,
     ``upper``, ``casefold`` or ``ignore``. Synthesis applies the same casing,
@@ -403,6 +407,8 @@ class VoiceConfig:
             "blank_between": self.blank_between.value,
             "engine_params": {k: v for k, v in self.engine_params.items() if k not in ("providers", "threads")},
         }
+        if self.grapheme_id_map:
+            native["grapheme_id_map"] = dict(self.grapheme_id_map)
         if self.phonemizer_identity is not None:
             native["phonemizer_identity"] = dict(self.phonemizer_identity)
         return native
