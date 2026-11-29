@@ -776,6 +776,7 @@ class TestLoad(HubTestCase):
         self.hub.stage(f"{HUB}/model.onnx", b"onnxdata")
         self.hub.stage(f"{HUB}/config.json", {"audio": {"sample_rate": 22050},
                                               "engine_params": {"decoder_path": "decoder.onnx"}})
+        self.hub.stage(f"{HUB}/decoder.onnx", b"decoderdata")
         self.hub.stage(f"{HUB}/tokens.txt", "a\nb\n")
         info = self.make_info(config_url=f"{HUB}/config.json", tokens_url=f"{HUB}/tokens.txt")
         with patch("phoonnx.model_manager.TTSVoice") as voice_cls, \
@@ -783,6 +784,36 @@ class TestLoad(HubTestCase):
             info.load()
         decoder = voice_cls.call_args.kwargs["config"].engine_params["decoder_path"]
         self.assertEqual(Path(decoder), info.hub_path(info.config_url).parent / "decoder.onnx")
+
+    def test_a_decoder_graph_the_config_names_is_downloaded_at_the_config_revision(self):
+        rev = "0123456789abcdef0123456789abcdef01234567"
+        pinned = f"https://huggingface.co/an-org/a-repo/resolve/{rev}"
+        self.hub.stage(f"{pinned}/model.onnx", b"onnxdata")
+        self.hub.stage(f"{pinned}/config.json", {"audio": {"sample_rate": 22050},
+                                                 "engine_params": {"decoder_path": "decoder.onnx"}})
+        self.hub.stage(f"{pinned}/decoder.onnx", b"decoderdata")
+        info = self.make_info(model_url=f"{pinned}/model.onnx", config_url=f"{pinned}/config.json")
+        with patch("phoonnx.model_manager.TTSVoice") as voice_cls, \
+                patch("phoonnx.model_manager.make_session"):
+            info.load()
+        self.assertIn(("an-org/a-repo", "decoder.onnx", rev), self.hub.downloads)
+        decoder = Path(voice_cls.call_args.kwargs["config"].engine_params["decoder_path"])
+        self.assertEqual(decoder, info.hub_path(info.config_url).parent / "decoder.onnx")
+        self.assertEqual(decoder.read_bytes(), b"decoderdata")
+
+    def test_an_entry_decoder_graph_wins_over_the_config_one(self):
+        self.hub.stage(f"{HUB}/model.onnx", b"onnxdata")
+        self.hub.stage(f"{HUB}/config.json", {"audio": {"sample_rate": 22050},
+                                              "engine_params": {"decoder_path": "decoder.onnx"}})
+        self.hub.stage(f"{HUB}/entry_decoder.bin", b"entry")
+        info = self.make_info(config_url=f"{HUB}/config.json",
+                              aux_model_urls={"decoder_path": f"{HUB}/entry_decoder.bin"})
+        with patch("phoonnx.model_manager.TTSVoice") as voice_cls, \
+                patch("phoonnx.model_manager.make_session"):
+            info.load()
+        self.assertNotIn("decoder.onnx", [name for _, name, _ in self.hub.downloads])
+        decoder = Path(voice_cls.call_args.kwargs["config"].engine_params["decoder_path"])
+        self.assertEqual(decoder.read_bytes(), b"entry")
 
     def test_a_vocabulary_larger_than_the_embedding_is_refused(self):
         from phoonnx.errors import VoiceLoadError

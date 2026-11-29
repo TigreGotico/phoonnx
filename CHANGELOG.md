@@ -1,5 +1,47 @@
 # Changelog
 
+## [1.142.3a2](https://github.com/TigreGotico/phoonnx/tree/1.142.3a2) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.3a1...1.142.3a2)
+
+## [1.142.3a1](https://github.com/TigreGotico/phoonnx/tree/1.142.3a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.2a1...1.142.3a1)
+
+**Merged pull requests:**
+
+- chore\(schema\): list the scriptconv tinyvoca\_ru phonemizer [\#1238](https://github.com/TigreGotico/phoonnx/pull/1238) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: offline error names an incomplete pinned snapshot [\#1237](https://github.com/TigreGotico/phoonnx/pull/1237) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.142.2a1](https://github.com/TigreGotico/phoonnx/tree/1.142.2a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.1a1...1.142.2a1)
+
+## [1.142.1a1](https://github.com/TigreGotico/phoonnx/tree/1.142.1a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.0a2...1.142.1a1)
+
+**Merged pull requests:**
+
+- fix: piper\_alias refuses a tie between two locales of one language [\#1236](https://github.com/TigreGotico/phoonnx/pull/1236) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.142.0a2](https://github.com/TigreGotico/phoonnx/tree/1.142.0a2) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.0a1...1.142.0a2)
+
+**Merged pull requests:**
+
+- fix: Matcha and Mixer-TTS take no log-domain duration output [\#1235](https://github.com/TigreGotico/phoonnx/pull/1235) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- chore\(schema\): list the scriptconv pawp phonemizer [\#1234](https://github.com/TigreGotico/phoonnx/pull/1234) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.142.0a1](https://github.com/TigreGotico/phoonnx/tree/1.142.0a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.141.1a1...1.142.0a1)
+
+**Merged pull requests:**
+
+- feat\(train\): PhoneVITS model \(mixed input, IPA CTC head, consistency loss\) [\#1231](https://github.com/TigreGotico/phoonnx/pull/1231) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.141.1a1](https://github.com/TigreGotico/phoonnx/tree/1.141.1a1) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.141.0a1...1.141.1a1)
@@ -314,57 +356,29 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.3a2...1.138.4a1)
 
-**Merged pull requests:**
-
-- fix\(index\): point the voices with no config at their phoonnx.json [\#1105](https://github.com/TigreGotico/phoonnx/pull/1105) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.138.3a2](https://github.com/TigreGotico/phoonnx/tree/1.138.3a2) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.3a1...1.138.3a2)
-
-**Merged pull requests:**
-
-- docs: state the config.json text path rule in two stale texts [\#1106](https://github.com/TigreGotico/phoonnx/pull/1106) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.138.3a1](https://github.com/TigreGotico/phoonnx/tree/1.138.3a1) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.2a2...1.138.3a1)
 
-**Merged pull requests:**
-
-- fix: read the native config of 66 voice repos from phoonnx.json [\#1100](https://github.com/TigreGotico/phoonnx/pull/1100) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.138.2a2](https://github.com/TigreGotico/phoonnx/tree/1.138.2a2) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.2a1...1.138.2a2)
-
-**Merged pull requests:**
-
-- refactor: keep only the current reason in the pyproject comments [\#1097](https://github.com/TigreGotico/phoonnx/pull/1097) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.138.2a1](https://github.com/TigreGotico/phoonnx/tree/1.138.2a1) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.1a2...1.138.2a1)
 
-**Merged pull requests:**
-
-- fix: warn on a different index phonemizer\_model, and on a plain string [\#1095](https://github.com/TigreGotico/phoonnx/pull/1095) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.138.1a2](https://github.com/TigreGotico/phoonnx/tree/1.138.1a2) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.1a1...1.138.1a2)
 
-**Merged pull requests:**
-
-- refactor: read voice config fields directly in the engine adapters [\#1091](https://github.com/TigreGotico/phoonnx/pull/1091) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.138.1a1](https://github.com/TigreGotico/phoonnx/tree/1.138.1a1) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.0a1...1.138.1a1)
-
-**Merged pull requests:**
-
-- fix: a voice with a config.json reads its text path from that file [\#1093](https://github.com/TigreGotico/phoonnx/pull/1093) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.138.0a1](https://github.com/TigreGotico/phoonnx/tree/1.138.0a1) (2026-11-25)
 
