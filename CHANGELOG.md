@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.146.0a1](https://github.com/TigreGotico/phoonnx/tree/1.146.0a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.145.0a1...1.146.0a1)
+
+**Merged pull requests:**
+
+- feat\(train\): PhoneVITS ONNX export [\#1242](https://github.com/TigreGotico/phoonnx/pull/1242) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.145.0a1](https://github.com/TigreGotico/phoonnx/tree/1.145.0a1) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.144.0a1...1.145.0a1)
