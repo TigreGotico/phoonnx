@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.146.1a1](https://github.com/TigreGotico/phoonnx/tree/1.146.1a1) (2026-11-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.146.0a1...1.146.1a1)
+
+**Merged pull requests:**
+
+- fix\(deps\): require scriptconv-copyleft\>=0.5.0a1 for the pawp backend [\#1257](https://github.com/TigreGotico/phoonnx/pull/1257) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.146.0a1](https://github.com/TigreGotico/phoonnx/tree/1.146.0a1) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.145.0a1...1.146.0a1)
@@ -350,7 +358,6 @@
 **Merged pull requests:**
 
 - fix: point the two Kabyle o2i voices at native phoonnx.json configs [\#1130](https://github.com/TigreGotico/phoonnx/pull/1130) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: point the 42 chatterbox voices at native phoonnx.json configs [\#1128](https://github.com/TigreGotico/phoonnx/pull/1128) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.138.7a2](https://github.com/TigreGotico/phoonnx/tree/1.138.7a2) (2026-11-25)
 
