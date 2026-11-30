@@ -10,6 +10,8 @@ reads the tokens of the dizione phonemizer, with one stress value per token:
            speed        (float32, [1])   1.0 as predicted; larger is faster
            pitch_shift  (float32, [1])   added to log F0; 0.058 is about a semitone
            pitch_range  (float32, [1])   scales pitch movement around the mean
+           pitch_offset (float32, [1, N]) per-token log F0 offset, zero; only
+                                          in region23/tiny-vanya graphs
   Outputs: audio        (float32, [1, samples])  24 kHz
            durations    (int64, [1, N])  frames of 256 samples per token
 
@@ -121,6 +123,7 @@ class TinyVocaAdapter(BaseOnnxAdapter):
             "speed": np.array([1.0 / float(params.get("length_scale", 1.0))], dtype=np.float32),
             "pitch_shift": np.array([float(params.get("pitch_shift", 0.0))], dtype=np.float32),
             "pitch_range": np.array([float(params.get("pitch_range", 1.0))], dtype=np.float32),
+            "pitch_offset": np.zeros(request.phoneme_ids.shape, dtype=np.float32),
         }
         return self._filter_inputs(args, session)
 
