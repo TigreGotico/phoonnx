@@ -116,12 +116,6 @@ def test_required_alphabet_enum_members_exist():
     assert not missing, f"scriptconv.phonemizers.enums.Alphabet missing: {missing}"
 
 
-# scriptconv lists these members, but the scriptconv-copyleft alpha that holds
-# their backend is not published yet. Remove PAWP once phoonnx can require
-# scriptconv-copyleft>=0.5.0a1, the alpha with phonemizers.pawp.
-_BACKEND_UNPUBLISHED = {"PAWP"}
-
-
 def test_phoonnx_phonemetype_is_scriptconv_registry_complete():
     """Every phoonnx.config.PhonemeType member must resolve in scriptconv's
     phonemizer registry (get_phonemizer_class must not raise)."""
@@ -129,8 +123,6 @@ def test_phoonnx_phonemetype_is_scriptconv_registry_complete():
     from scriptconv.phonemizers.registry import get_phonemizer_class
     failures = {}
     for member in PhonemeType:
-        if member.name in _BACKEND_UNPUBLISHED:
-            continue
         try:
             get_phonemizer_class(member)
         except Exception as e:  # noqa: BLE001 - collecting all failures is the point
