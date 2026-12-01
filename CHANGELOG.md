@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.146.2a1](https://github.com/TigreGotico/phoonnx/tree/1.146.2a1) (2026-11-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.146.1a1...1.146.2a1)
+
+**Merged pull requests:**
+
+- fix\(tinyvoca\): feed a zero pitch\_offset to graphs that require it [\#1258](https://github.com/TigreGotico/phoonnx/pull/1258) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.146.1a1](https://github.com/TigreGotico/phoonnx/tree/1.146.1a1) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.146.0a1...1.146.1a1)
@@ -335,10 +343,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.9a2...1.138.10a1)
 
-**Merged pull requests:**
-
-- fix: give each index voice load its own config, and split streaming voices [\#1132](https://github.com/TigreGotico/phoonnx/pull/1132) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.138.9a2](https://github.com/TigreGotico/phoonnx/tree/1.138.9a2) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.9a1...1.138.9a2)
@@ -354,10 +358,6 @@
 ## [1.138.8a1](https://github.com/TigreGotico/phoonnx/tree/1.138.8a1) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.7a2...1.138.8a1)
-
-**Merged pull requests:**
-
-- fix: point the two Kabyle o2i voices at native phoonnx.json configs [\#1130](https://github.com/TigreGotico/phoonnx/pull/1130) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.138.7a2](https://github.com/TigreGotico/phoonnx/tree/1.138.7a2) (2026-11-25)
 
