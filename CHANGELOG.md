@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.147.0a1](https://github.com/TigreGotico/phoonnx/tree/1.147.0a1) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.146.2a1...1.147.0a1)
+
+**Merged pull requests:**
+
+- feat: accept the tiny\_vanya phonemizer in config.schema.json [\#1261](https://github.com/TigreGotico/phoonnx/pull/1261) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.146.2a1](https://github.com/TigreGotico/phoonnx/tree/1.146.2a1) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.146.1a1...1.146.2a1)
@@ -262,10 +270,6 @@
 ## [1.139.0a1](https://github.com/TigreGotico/phoonnx/tree/1.139.0a1) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a10...1.139.0a1)
-
-**Merged pull requests:**
-
-- feat: give a voice another text frontend with TTSVoice.with\_frontend [\#1137](https://github.com/TigreGotico/phoonnx/pull/1137) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.138.10a10](https://github.com/TigreGotico/phoonnx/tree/1.138.10a10) (2026-11-26)
 
