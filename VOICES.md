@@ -1,6 +1,6 @@
 ## Supported Voices
 
-**Total Voices:** 3326
+**Total Voices:** 3330
 **Total Languages:** 1822
 
 > ⚠️ some languages are duplicated, either using a different script or less specific language code (eg. Kurdish is available in latin, cyrillic and arabic scripts)
@@ -704,6 +704,8 @@
 | `orpheus/canopylabs/en/tara` | `en` | `orpheus` | `unicode` |
 | `orpheus/canopylabs/en/zac` | `en` | `orpheus` | `unicode` |
 | `orpheus/canopylabs/en/zoe` | `en` | `orpheus` | `unicode` |
+| `pawp-tts-1.5m/en` | `en` | `pawp` | `pawp` |
+| `pawp-tts-300k/en` | `en` | `pawp` | `pawp` |
 | `piper_community/agentvibe/en_16Speakers` | `en` | `piper` | `espeak` |
 | `piper_community/jstlntchh/en_Scaramouche` | `en` | `piper` | `espeak` |
 | `pockettts/en/18m/alba` | `en` | `pockettts` | `unicode` |
@@ -2192,6 +2194,8 @@
 | `facebook/mms-tts-ndy-Lutos` | `ndy` | `transformers` | `graphemes` |
 | `facebook/mms-tts-ndz-Ndogo` | `ndz` | `transformers` | `graphemes` |
 | `indic_parler/amrita/ne` | `ne` | `indic_parler` | `unicode` |
+| `pawp-tts-1.5m/ne` | `ne` | `pawp` | `pawp` |
+| `pawp-tts-300k/ne` | `ne` | `pawp` | `pawp` |
 | `mimic3/ne_NP/ne-google_low` | `ne-NP` | `mimic3` | `espeak` |
 | `piper/ne_NP-chitwan-medium` | `ne-NP` | `piper` | `espeak` |
 | `piper/ne_NP-chitwan-medium-v2` | `ne-NP` | `piper` | `espeak` |

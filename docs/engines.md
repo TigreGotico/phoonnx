@@ -156,7 +156,7 @@ Each other registered adapter loads at least one voice of `phoonnx/voice_index/`
 
 #### PAWP-TTS
 
-[PAWP-TTS](https://github.com/Firojpaudel/PAWP_TTS) is a small English and Nepali model with an iSTFT waveform decoder. Its code is Apache-2.0. The weights in [Firoj112/pawp-tts-300k](https://huggingface.co/Firoj112/pawp-tts-300k) and [Firoj112/pawp-tts-1.5m](https://huggingface.co/Firoj112/pawp-tts-1.5m) are CC BY 4.0.
+[PAWP-TTS](https://github.com/Firojpaudel/PAWP_TTS), by Firoj Paudel, is a small English and Nepali model with an iSTFT waveform decoder. Its code is Apache-2.0. The weights in [Firoj112/pawp-tts-300k](https://huggingface.co/Firoj112/pawp-tts-300k) and [Firoj112/pawp-tts-1.5m](https://huggingface.co/Firoj112/pawp-tts-1.5m) are CC BY 4.0.
 
 The index gives four voices: `pawp-tts-300k/en`, `pawp-tts-300k/ne`, `pawp-tts-1.5m/en` and `pawp-tts-1.5m/ne`. Each voice loads the folded graphs of its language from the model repository at a fixed commit.
 
