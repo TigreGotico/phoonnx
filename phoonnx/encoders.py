@@ -11,9 +11,10 @@ model and stays in the adapter. Two encoders cover the engines of the package:
 ``adapter.make_encoder`` builds the encoder of a voice.
 """
 from dataclasses import dataclass, field, replace
-from typing import Any, Callable, Iterator, List, Mapping, Optional, Protocol, Sequence, Tuple
+from typing import Any, Callable, Iterable, Iterator, List, Mapping, Optional, Protocol, Sequence, Tuple
 
-from scriptconv.frontend import Stages, TextFrontend
+from scriptconv.frontend import Chunk, Stages, TextFrontend
+from scriptconv.phonemizers.base import Segment
 
 from phoonnx.config import SynthesisConfig, _LegacyId
 
@@ -63,6 +64,37 @@ def stages_of(config: SynthesisConfig) -> Stages:
     return config.stages
 
 
+def _bounded_sentences(segments: Iterable[Segment]) -> Iterator[Segment]:
+    """*segments* with the bounded clauses of one sentence joined into one segment.
+
+    A backend that does not read whole text gives one bounded segment per
+    clause. A model such as Tiny Vanya reads one sentence per call, so the
+    inner end and start symbols go, with their stream values.
+    """
+    held: Optional[Segment] = None
+    for segment in segments:
+        if held is not None:
+            if segment.bounded and segment.phonemes:
+                held = replace(
+                    held, phonemes=held.phonemes[:-1] + segment.phonemes[1:],
+                    streams={name: tuple(values[:-1]) + tuple(segment.streams[name][1:])
+                             for name, values in held.streams.items()},
+                    ends_sentence=segment.ends_sentence, ends_paragraph=segment.ends_paragraph,
+                    text=" ".join(t for t in (held.text, segment.text) if t) or held.text)
+                if held.ends_sentence:
+                    yield held
+                    held = None
+                continue
+            yield held
+            held = None
+        if segment.bounded and segment.phonemes and not segment.ends_sentence:
+            held = segment
+        else:
+            yield segment
+    if held is not None:
+        yield held
+
+
 @dataclass(frozen=True)
 class SymbolEncoder:
     """Frontend symbol chunks, tokenized by the voice's vocabulary tokenizer."""
@@ -71,7 +103,11 @@ class SymbolEncoder:
     tokenizer: Any
 
     def encode(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
-        for segment in self.frontend.segments(text, stages_of(config)):
+        stages = stages_of(config)
+        segments = self.frontend.segments(text, stages)
+        if stages.chunk in (None, Chunk.SENTENCE):
+            segments = _bounded_sentences(segments)
+        for segment in segments:
             if not segment.phonemes:
                 continue
             streams = {name: list(values) for name, values in segment.streams.items()

@@ -76,3 +76,53 @@ def test_graph_gets_the_speaker_of_its_index_entry():
     assert adapter.build_feed_dict(request, session)["voice"].tolist() == [1]
     request.speaker_id = 0
     assert adapter.build_feed_dict(request, session)["voice"].tolist() == [0]
+
+
+def _graph_calls(text):
+    """The tokens fed to the graph, one list per call, through the real adapter and a stand-in graph."""
+    session = MagicMock()
+    session.get_inputs.return_value = [SimpleNamespace(name=n) for n in (
+        "tokens", "stress", "voice", "speed", "pitch_shift", "pitch_range", "pitch_offset")]
+    session.get_outputs.return_value = [SimpleNamespace(name="audio"), SimpleNamespace(name="durations")]
+    session.run.side_effect = lambda _, feed: [
+        np.zeros((1, feed["tokens"].shape[1]), np.float32),
+        np.ones((1, feed["tokens"].shape[1]), np.int64)]
+    adapter = TinyVocaAdapter()
+    voice = TTSVoice(session=session, config=_config(), adapter=adapter)
+    list(voice.synthesize(text, SynthesisConfig(audio=AudioPost(normalize=False), stages=Stages())))
+    return [(c.args[1]["tokens"][0].tolist(), c.args[1]["stress"][0].tolist()) for c in session.run.call_args_list]
+
+
+def test_a_sentence_with_a_comma_is_one_graph_call():
+    # upstream tiny_vanya 0.4.11 onnx_infer.Speech: one call for the sentence, ids of phonemize("Привет, как дела?")
+    assert _graph_calls("Привет, как дела?") == [
+        ([1, 17, 51, 76, 47, 75, 19, 5, 21, 71, 21, 3, 43, 76, 34, 71, 7, 2],
+         [0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0])]
+
+
+def test_a_sentence_with_a_colon_is_one_graph_call():
+    # upstream segments.finished() adds the full stop (6): phonemize("Он сказал: «да».")
+    assert _graph_calls("Он сказал: «да»") == [
+        ([1, 80, 31, 3, 25, 21, 70, 26, 71, 34, 10, 11, 20, 71, 11, 6, 2],
+         [0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0])]
+
+
+def test_a_sentence_over_the_token_limit_is_cut_at_a_comma():
+    calls = _graph_calls("Мы шли домой, " * 50 + "и пришли.")
+    assert len(calls) > 1
+    for tokens, stress in calls:
+        assert len(tokens) <= TinyVocaAdapter.max_input_tokens and len(stress) == len(tokens)
+        assert tokens[0] == 1 and tokens[-1] == 2 and 2 not in tokens[1:-1] and 1 not in tokens[1:-1]
+    assert calls[0][0][-2] == 5  # the first call ends at a comma
+
+
+def test_clause_chunks_stay_one_call_per_clause():
+    session = MagicMock()
+    session.get_inputs.return_value = [SimpleNamespace(name=n) for n in ("tokens", "stress")]
+    session.get_outputs.return_value = [SimpleNamespace(name="audio"), SimpleNamespace(name="durations")]
+    session.run.side_effect = lambda _, feed: [np.zeros((1, feed["tokens"].shape[1]), np.float32),
+                                               np.ones((1, feed["tokens"].shape[1]), np.int64)]
+    voice = TTSVoice(session=session, config=_config(), adapter=TinyVocaAdapter())
+    list(voice.synthesize("Привет, как дела?",
+                          SynthesisConfig(audio=AudioPost(normalize=False), stages=Stages(chunk="clause"))))
+    assert session.run.call_count == 2
