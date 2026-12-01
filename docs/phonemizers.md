@@ -78,6 +78,7 @@ Each value below is a member of `PhonemeType`. A backend for one language needs 
 | `openjtalk_prosody` | Open JTalk IPA with accent rise, fall and phrase marks | Japanese |
 | `tltk` | TLTK IPA with a tone digit after each syllable | Thai |
 | `pawp` | PAWP-TTS frontend for English and Nepali, vendored in scriptconv-copyleft | English, Nepali |
+| `tinyvoca_ru` | tiny-voca-ru G2P (yilbegan/tiny-voca-ru), vendored in scriptconv | Russian |
 
 ## Alphabet Reference
 

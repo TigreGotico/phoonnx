@@ -125,6 +125,10 @@ def test_phoonnx_phonemetype_is_scriptconv_registry_complete():
     for member in PhonemeType:
         try:
             get_phonemizer_class(member)
+        except ImportError as e:
+            # registered, but its backing package is an optional extra CI does not install
+            if "needs a missing backing package" not in str(e):
+                failures[member.name] = repr(e)
         except Exception as e:  # noqa: BLE001 - collecting all failures is the point
             failures[member.name] = repr(e)
     assert not failures, f"PhonemeType members unresolvable in scriptconv registry: {failures}"
