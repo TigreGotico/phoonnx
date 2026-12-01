@@ -102,6 +102,7 @@ The `Phoneme Type` line tells you which extra to install. The table lists each p
 | `ORTHOGRAPHY2IPA` | `o2i` |
 | `PHONIKUD` | `he` |
 | `SHAMI` | none |
+| `PAWP` | `espeak` |
 
 To count the voices of one type, filter the verbose list. For example, `phoonnx-voices list-voices --verbose | grep -c 'Phonemizer.ESPEAK$'` counts the eSpeak voices.
 
@@ -147,6 +148,7 @@ The engine of a voice sets the size of its download. The table gives the downloa
 | `vosk` | `vosk/tamara` | 171 MB |
 | `shami` | `Tushe/shami-tts` | 113 MB |
 | `rapido` | `edwixx/pt-BR-rapido` | 267 MB |
+| `pawp` | `pawp-tts-300k/en` | 1 MB |
 
 `scripts/download_sizes.py` writes these sizes to `docs/data/download_sizes.json` from the pinned files of each voice, and `tests/test_docs_verify.py` compares the table with that file.
 

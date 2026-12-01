@@ -138,6 +138,7 @@ Each row is a name in the inference registry. A voice selects the adapter when i
 | `mosstts` | `MossTTSNanoAdapter` | `phoonnx/engines/mosstts.py` | only the engine name. 48 kHz, cloning from a reference clip alone. See [MOSS-TTS-Nano](training/engines/mosstts.md). |
 | `xvits` | `XVitsAdapter` | `phoonnx/engines/xvits.py` | a graph with only the inputs `ids` and `lengths` and only the outputs `x` and `x_mask`. See [x-vits](training/engines/xvits.md). |
 | `rapido` | `RapidoAdapter` | `phoonnx/engines/rapido.py` | only the engine name. See [Rápido](training/engines/rapido.md). |
+| `pawp` | `PawpAdapter` | `phoonnx/engines/pawp.py` | the inputs `phoneme_ids`, `lang_ids`, `stress_ids` and `boundary_flags`. See [PAWP-TTS](#pawp-tts). |
 
 #### Engines with no index voice
 
@@ -152,6 +153,30 @@ Each other registered adapter loads at least one voice of `phoonnx/voice_index/`
 | `xvits` | The weights of `fdemelo/x-vits` are CC BY-NC 4.0, and the Phoonnx organisation has no mirror of them. |
 
 `tests/test_engine_coverage.py` fails when an adapter has no voice and is not in this table.
+
+#### PAWP-TTS
+
+[PAWP-TTS](https://github.com/Firojpaudel/PAWP_TTS), by Firoj Paudel, is a small English and Nepali model with an iSTFT waveform decoder. Its code is Apache-2.0. The weights in [Firoj112/pawp-tts-300k](https://huggingface.co/Firoj112/pawp-tts-300k) and [Firoj112/pawp-tts-1.5m](https://huggingface.co/Firoj112/pawp-tts-1.5m) are CC BY 4.0.
+
+The index gives four voices: `pawp-tts-300k/en`, `pawp-tts-300k/ne`, `pawp-tts-1.5m/en` and `pawp-tts-1.5m/ne`. Each voice loads the folded graphs of its language from the model repository at a fixed commit.
+
+| File | Index key | What it holds |
+| --- | --- | --- |
+| `onnx/pawp_<lang>_encoder_dur.onnx` | `model_url` | The text encoder and the duration predictor |
+| `onnx/pawp_<lang>_frame_decoder.onnx` | `aux_model_urls.decoder_path` | The frame decoder, which gives the real and imaginary spectra |
+| `onnx/pawp_<lang>_progress.npz` | `aux_model_urls.progress_path` | The weight and bias of the progress projection |
+
+The `pawp` phonemizer of scriptconv-copyleft reads the text. It gives each token a language, a stress level and four boundary flags. The adapter maps the tokens to the ids of the upstream vocabulary. Each sentence is one engine call.
+
+The adapter does the steps of the upstream ONNX runner:
+
+1. It multiplies the predicted durations by `length_scale`. The default is 1.04, the upstream pacing factor.
+2. It repeats the state of each token for its frames and adds the progress term.
+3. It decodes the frames in chunks of 3 and then 32, with 24 frames of context before each chunk and 11 after.
+4. It converts each chunk to audio with a Hann-window inverse STFT. The FFT size comes from the decoder output: 512 for the 300k model and 1024 for the 1.5m model.
+5. It adds 80 ms of silence before and after the audio.
+
+Each graph pair has the weights of one language. Text in the other script still goes to the graph of the voice.
 
 #### Magpie sub-tokenizers
 
@@ -300,6 +325,7 @@ The table has one row for each name in the inference registry (`phoonnx.engines.
 | `optispeech` | `OptiSpeechAdapter` | `optispeech` | `export_onnx` | 3 | no |  |
 | `orpheus` | `OrpheusAdapter` | R4.8 | none | 8 | no |  |
 | `outetts` | `OuteTTSAdapter` | R4.8 | `scripts/conversion/outetts` | 23 | no |  |
+| `pawp` | `PawpAdapter` | none | none | 4 | no |  |
 | `phonevits` | none | `phonevits` | `export_onnx` | 0 | no |  |
 | `pockettts` | `PocketTTSAdapter` | R4.8 | `scripts/conversion/pockettts` | 210 | no |  |
 | `qwen3tts` | `Qwen3TTSAdapter` | R4.8 | `scripts/conversion/qwen3tts` | 15 | no |  |

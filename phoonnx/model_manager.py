@@ -1300,7 +1300,7 @@ class TTSModelManager:
         "qwen3tts.json", "libratts.json",
         "outetts.json", "arktts.json", "omnivoice.json", "indic_parler.json",
         "parlertts.json", "llasa.json", "orpheus.json", "mosstts.json", "vosk.json",
-        "ghananlp.json", "rapido.json",
+        "ghananlp.json", "rapido.json", "pawp.json",
     )
 
     @classmethod

@@ -180,6 +180,7 @@ RAW_TEXT_ENGINES = [
     (Engine.QWEN3TTS, 24000, Alphabet.GRAPHEMES),
     (Engine.LIBRATTS, 24000, Alphabet.GRAPHEMES),
     (Engine.OUTETTS, 24000, Alphabet.GRAPHEMES),
+    (Engine.PAWP, 24000, Alphabet.IPA),
 ]
 
 

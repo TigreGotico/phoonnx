@@ -23,7 +23,7 @@ source. It fetches nothing from the network. The package holds 39 sources:
 ['arktts', 'BSC', 'chatterbox', 'coqui_community', 'coqui_vits', 'f5tts', 'fastpitch',
  'ghananlp', 'glowtts', 'indic_parler', 'inflect', 'libratts', 'llasa', 'magpie', 'mimic3', 'mixertts',
  'MMS', 'mosstts', 'neurlang', 'neutts', 'omnivoice', 'optispeech', 'orpheus', 'outetts',
- 'OVOS', 'parlertts', 'phonikud', 'piper', 'piper_community', 'pockettts', 'proxectonos',
+ 'OVOS', 'parlertts', 'pawp', 'phonikud', 'piper', 'piper_community', 'pockettts', 'proxectonos',
  'qwen3tts', 'rapido', 'shami', 'sparktts', 'styletts2', 'supertonic',
  'transformers_community', 'vits2', 'vosk']
 
@@ -78,7 +78,7 @@ download anything:
 ```python
 >>> by_source = manager.get_available_voice_ids_by_source()
 >>> len(by_source), "OpenVoiceOS/phoonnx_an_dii_unicode" in by_source["ovos"]
-(40, True)
+(41, True)
 
 ```
 

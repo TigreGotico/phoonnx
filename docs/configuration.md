@@ -391,6 +391,7 @@ The adapter registry itself is described in [Engines](engines.md).
 | `magpie` | Encoder-decoder codec LM (NVIDIA Magpie-TTS), 8 codebooks | [Engines](engines.md) |
 | `rapido` | Flow-matching DiT over VoxCPM2 AudioVAE latents @48 kHz | [Rápido](training/engines/rapido.md) |
 | `xvits` | Piper/VITS with flow-matching prosody and word emphasis, 5 graphs | [x-vits](training/engines/xvits.md) |
+| `pawp` | PAWP-TTS encoder and iSTFT frame decoder, English and Nepali, 24 kHz | [Engines](engines.md#pawp-tts) |
 
 ## Execution Providers
 
