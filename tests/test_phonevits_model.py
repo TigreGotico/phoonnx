@@ -441,6 +441,12 @@ def test_baked_checkpoint_loads_into_a_plain_vits_generator(tmp_path):
     (dict(grapheme_id_map={**GRAPHEME_MAP, "c": 4}), "id 4 is given to"),
     (dict(num_symbols=NUM_SYMBOLS + 1), r"no symbol has the ids \[14\]"),
     (dict(symbol_kinds={**SYMBOL_KINDS, "9": "phone"}), r"symbol_kinds does not agree .* \[9\]"),
+    (dict(num_symbols=NUM_SYMBOLS - 1, symbol_kinds={k: v for k, v in SYMBOL_KINDS.items() if k != "13"}),
+     r"the ids \[13\] are not below num_symbols 13"),
+    (dict(phoneme_id_map={**{k: [v] for k, v in PHONE_MAP.items() if k != "o"}, "o": [13]},
+          grapheme_id_map={**GRAPHEME_MAP, "o": 8}),
+     r"the grapheme ids \[8, 9, 10, 11, 12\] are below the last phone id 13"),
+    (dict(symbol_kinds={**SYMBOL_KINDS, "14": "grapheme"}), r"symbol_kinds does not agree .* \[14\]"),
 ])
 def test_export_refuses_an_id_clash_a_gap_or_a_wrong_kind(tmp_path, change, message):
     with pytest.raises(ValueError, match=message):
