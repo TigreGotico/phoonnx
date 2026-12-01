@@ -67,6 +67,8 @@ class TinyVocaAdapter(BaseOnnxAdapter):
         self.marks = {vocab[m] for m in MARKS}
         self.closing = {vocab[c] for c in CLOSING}
         self.clause_marks = {vocab[m] for m in CLAUSE_MARKS}
+        # region23/tiny-vanya ships one graph per voice; its index entry names the voice the graph wants
+        self.speaker_id = int((voice_config.engine_params or {}).get("speaker_id", 0))
 
     def synthesize(
         self,
@@ -119,7 +121,8 @@ class TinyVocaAdapter(BaseOnnxAdapter):
         args = {
             "tokens": request.phoneme_ids,
             "stress": stress,
-            "voice": np.array([int(request.speaker_id or 0)], dtype=np.int64),
+            "voice": np.array([self.speaker_id if request.speaker_id is None else int(request.speaker_id)],
+                              dtype=np.int64),
             "speed": np.array([1.0 / float(params.get("length_scale", 1.0))], dtype=np.float32),
             "pitch_shift": np.array([float(params.get("pitch_shift", 0.0))], dtype=np.float32),
             "pitch_range": np.array([float(params.get("pitch_range", 1.0))], dtype=np.float32),

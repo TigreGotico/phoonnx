@@ -746,8 +746,8 @@ def _voice_phonemizer(phoneme_type: PhonemeType,
     phoneme_type = PhonemeType(phoneme_type)
 
     from scriptconv.phonemizers import get_phonemizer as _sc_get
-    # dizione gives the voice its own tokens, with the ids and stress of each segment
-    options = {"tokens": True} if phoneme_type == PhonemeType.DIZIONE else {}
+    # dizione and tiny_vanya give the voice its own tokens, with the ids and stress of each segment
+    options = {"tokens": True} if phoneme_type in (PhonemeType.DIZIONE, PhonemeType.TINY_VANYA) else {}
     try:
         phonemizer = _sc_get(phoneme_type, alphabet=alphabet, model=model, **options)
     except KeyError:
