@@ -35,8 +35,8 @@ def symbol_kind_list(dataset_config: Dict[str, Any]) -> List[int]:
     """The kind of each id, 0 for a phone and 1 for a grapheme.
 
     Raise ValueError when two symbols share an id, when an id in
-    ``range(num_symbols)`` has no symbol, or when ``symbol_kinds`` does not
-    agree with the map that holds the id.
+    ``range(num_symbols)`` has no symbol, when a grapheme id is below a phone
+    id, or when ``symbol_kinds`` does not agree with the map that holds the id.
     """
     owner: Dict[int, str] = {}
     kinds: Dict[int, int] = {}
@@ -52,9 +52,12 @@ def symbol_kind_list(dataset_config: Dict[str, Any]) -> List[int]:
         raise ValueError(f"no symbol has the ids {gaps} of the {num_symbols} ids")
     if extra := sorted(set(kinds) - set(range(num_symbols))):
         raise ValueError(f"the ids {extra} are not below num_symbols {num_symbols}")
+    last_phone = max(i for i, kind in kinds.items() if kind == 0)
+    if low := sorted(i for i, kind in kinds.items() if kind == 1 and i < last_phone):
+        raise ValueError(f"the grapheme ids {low} are below the last phone id {last_phone}")
     declared = {int(i): ("phone", "grapheme").index(k) for i, k in dataset_config["symbol_kinds"].items()}
     if declared != kinds:
-        wrong = sorted(i for i in kinds if declared.get(i) != kinds[i])
+        wrong = sorted(i for i in kinds.keys() | declared.keys() if declared.get(i) != kinds.get(i))
         raise ValueError(f"symbol_kinds does not agree with the maps for the ids {wrong}")
     return [kinds[i] for i in range(num_symbols)]
 
