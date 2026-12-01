@@ -161,6 +161,7 @@ def _register_builtins() -> None:
     from phoonnx.engines.rapido import RapidoAdapter
     from phoonnx.engines.tinyvoca import TinyVocaAdapter
     from phoonnx.engines.xvits import XVitsAdapter
+    from phoonnx.engines.pawp import PawpAdapter
 
     # OptiSpeech shares VITS-like x/x_lengths/scales inputs with Matcha, but has
     # a distinctive metadata + wav/durations output signature — check it first.
@@ -219,6 +220,8 @@ def _register_builtins() -> None:
     # x-vits is the only voice whose primary graph is an encoder taking ids + lengths and
     # giving x + x_mask; its other four graphs load from engine_params.
     register_engine("xvits", XVitsAdapter, detect_priority=38)
+    # PAWP-TTS is the only encoder with the inputs lang_ids, stress_ids and boundary_flags.
+    register_engine("pawp", PawpAdapter, detect_priority=39)
 
 
 _register_builtins()

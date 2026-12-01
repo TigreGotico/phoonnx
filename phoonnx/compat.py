@@ -960,6 +960,13 @@ class CanonicalLoader(ConfigLoader):
         )
 
 
+class PawpLoader(RawTextLoader):
+    """PAWP-TTS: the adapter reads IPA tokens from the ``pawp`` phonemizer and holds the model's vocabulary."""
+
+    ENGINE = Engine.PAWP
+    ALPHABET = Alphabet.IPA
+
+
 def _raw_text_loader(engine: Engine, sample_rate: int) -> Type[RawTextLoader]:
     """A :class:`RawTextLoader` for an engine that differs only in sample rate."""
     return type(f"{engine.name.title()}Loader", (RawTextLoader,),
@@ -983,6 +990,7 @@ LOADERS: List[Type[ConfigLoader]] = [
     _raw_text_loader(Engine.QWEN3TTS, 24000),
     _raw_text_loader(Engine.LIBRATTS, 24000),
     _raw_text_loader(Engine.OUTETTS, 24000),
+    PawpLoader,
     PhoonnxLoader,
     VoskLoader,
     PiperLoader,

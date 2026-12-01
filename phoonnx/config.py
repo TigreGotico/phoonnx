@@ -60,6 +60,7 @@ class Engine(str, Enum):
     RAPIDO = "rapido"  # Rápido: flow-matching DiT over VoxCPM2 AudioVAE latents @48kHz
     TINYVOCA = "tinyvoca"  # tiny-voca: dizione tokens + stress, source-filter waveform head
     XVITS = "xvits"  # x-vits: Piper/VITS with flow-matching prosody and word emphasis (5 graphs)
+    PAWP = "pawp"  # PAWP-TTS: folded encoder + iSTFT frame decoder, English and Nepali
 
     @classmethod
     def _missing_(cls, value: object) -> Optional["Engine"]:
