@@ -765,6 +765,25 @@ class TestPiperVoiceNames(unittest.TestCase):
         self.assertEqual(plugin.voice_cache.resident_bytes(), 300 * self.MB,
                          "the byte budget counts the voice once")
 
+    def test_a_zero_request_value_enters_the_cache_identity(self):
+        plugin, _ = self._counted_plugin(lang="en-US")
+
+        def tts_id(**request):
+            return plugin._get_ctxt(
+                dict(voice="piper/en_US-lessac-medium", lang="en-US", **request)).tts_id
+
+        base = tts_id()
+        self.assertEqual(base, "ovos-tts-plugin-phoonnx/piper/en_US-lessac-medium/en-US")
+        self.assertNotEqual(tts_id(speaker_id=0), base)
+        self.assertNotEqual(tts_id(noise_scale=0.0), base)
+        self.assertNotEqual(tts_id(noise_w_scale=0), base)
+        for unset in ({"speaker_reference": ""}, {"ref_text": ""}, {"speaker": ""},
+                      {"speaker_id": False}, {"speaker_reference": []}):
+            self.assertEqual(tts_id(**unset), base, unset)
+        self.assertNotEqual(tts_id(speaker_id=0), tts_id(speaker_id=1))
+        self.assertEqual(tts_id(speaker_id=1),
+                         "ovos-tts-plugin-phoonnx/piper/en_US-lessac-medium#0304d7b3fddd/en-US")
+
     def test_two_spellings_of_one_pin_are_one_pin(self):
         plugin, voices = self._counted_plugin(
             pinned_voices=["lessac-medium", "piper/en_US-lessac-medium"], max_loaded_voices=1)
