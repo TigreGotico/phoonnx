@@ -1,11 +1,25 @@
 # Changelog
 
+## [1.149.6a1](https://github.com/TigreGotico/phoonnx/tree/1.149.6a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.5a1...1.149.6a1)
+
+**Merged pull requests:**
+
+- refactor: remove defensive attribute checks [\#1275](https://github.com/TigreGotico/phoonnx/pull/1275) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.149.5a1](https://github.com/TigreGotico/phoonnx/tree/1.149.5a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.4a3...1.149.5a1)
+
 ## [1.149.4a3](https://github.com/TigreGotico/phoonnx/tree/1.149.4a3) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.4a2...1.149.4a3)
 
 **Merged pull requests:**
 
+- test: make the BPE merge-loop timing test robust [\#1288](https://github.com/TigreGotico/phoonnx/pull/1288) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: cache 0.1 s of silence for a sentence with no audio [\#1283](https://github.com/TigreGotico/phoonnx/pull/1283) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix: write each stream at one sample rate [\#1281](https://github.com/TigreGotico/phoonnx/pull/1281) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.149.4a2](https://github.com/TigreGotico/phoonnx/tree/1.149.4a2) (2026-12-02)
@@ -315,7 +329,6 @@
 
 - docs: generated voice QA table for the leader languages [\#1187](https://github.com/TigreGotico/phoonnx/pull/1187) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - feat\(ssml\): pitch and range made by the engine where it has the controls [\#1178](https://github.com/TigreGotico/phoonnx/pull/1178) ([goldyfruit](https://github.com/goldyfruit))
-- feat: stretch\_pace, a time-stretch fallback for engines without pace control [\#1172](https://github.com/TigreGotico/phoonnx/pull/1172) ([goldyfruit](https://github.com/goldyfruit))
 
 ## [1.139.1a1](https://github.com/TigreGotico/phoonnx/tree/1.139.1a1) (2026-11-26)
 
@@ -342,25 +355,13 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a9...1.138.10a10)
 
-**Merged pull requests:**
-
-- chore: require scriptconv 0.0.4a185 [\#1177](https://github.com/TigreGotico/phoonnx/pull/1177) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.138.10a9](https://github.com/TigreGotico/phoonnx/tree/1.138.10a9) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a8...1.138.10a9)
 
-**Merged pull requests:**
-
-- test: Shami frontend tests read Shami's own script languages [\#1174](https://github.com/TigreGotico/phoonnx/pull/1174) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.138.10a8](https://github.com/TigreGotico/phoonnx/tree/1.138.10a8) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a7...1.138.10a8)
-
-**Merged pull requests:**
-
-- test: Shami voices normalise each script run in its own language [\#1173](https://github.com/TigreGotico/phoonnx/pull/1173) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.138.10a7](https://github.com/TigreGotico/phoonnx/tree/1.138.10a7) (2026-11-26)
 
