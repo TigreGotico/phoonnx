@@ -128,6 +128,19 @@ def _unlink(path: str) -> None:
         os.unlink(path)
 
 
+@dataclass
+class _SuperResolutionRun:
+    """The super-resolution engine of one call and what it did so far.
+
+    A call writes one stream at one rate: once one chunk is upscaled, a later
+    failure is an error, and a failure before any upscale turns the stage off
+    for the rest of the call.
+    """
+    engine: Any
+    upscaled: bool = False
+    failed: bool = False
+
+
 class _VoiceConversion:
     """A loaded voiceclonnx cloner together with the reference WAV it reads.
 
@@ -963,25 +976,32 @@ class TTSVoice:
         return self._sr_engine
 
     @staticmethod
-    def _maybe_upscale(audio: np.ndarray, sr_engine, in_sr: int):
+    def _maybe_upscale(audio: np.ndarray, run: Optional[_SuperResolutionRun], in_sr: int):
         """
-        Upscale ``audio`` via the super-resolution engine, if one is loaded.
+        Upscale ``audio`` via the super-resolution engine of ``run``, if one is loaded.
 
-        Returns ``(audio, sample_rate)`` — untouched when ``sr_engine`` is None, and
-        the upscaled audio together with the rate the engine reports otherwise, so the
-        caller always emits a sample rate that matches the samples it got. Falls back
-        to the native audio/rate (with a warning) if the engine raises mid-stream: a
-        runtime SR failure must never break synthesis that is already underway.
+        Returns ``(audio, sample_rate)`` — untouched when ``run`` is None or has been
+        turned off, and the upscaled audio together with the rate the engine reports
+        otherwise, so the caller always emits a sample rate that matches the samples
+        it got. When the engine raises before any chunk of the call was upscaled, the
+        stage is off for the rest of the call and the whole stream keeps the native
+        rate. When it raises after an upscaled chunk, the error propagates: the
+        stream would otherwise hold two rates.
         """
-        if sr_engine is None:
+        if run is None or run.engine is None or run.failed:
             return audio, in_sr
         try:
-            up, out_sr = sr_engine.upscale(audio, in_sr)
-            return up.astype(np.float32), out_sr
+            up, out_sr = run.engine.upscale(audio, in_sr)
         except Exception as exc:
-            LOG.warning(f"Super-resolution failed ({exc}); yielding native "
-                        f"{in_sr} Hz audio instead")
+            if run.upscaled:
+                LOG.error(f"Super-resolution failed ({exc}) after an upscaled chunk")
+                raise
+            run.failed = True
+            LOG.warning(f"Super-resolution failed ({exc}); this call keeps the native "
+                        f"{in_sr} Hz rate")
             return audio, in_sr
+        run.upscaled = True
+        return up.astype(np.float32), out_sr
 
     def _load_voice_conversion(
             self, syn_config: SynthesisConfig) -> Optional[_VoiceConversion]:
@@ -1071,8 +1091,8 @@ class TTSVoice:
         is stateless across calls and conditions only on the reference, so a
         per-sentence application is equivalent to a whole-utterance one while keeping
         synthesis streaming. Sentences shorter than roughly 0.3 s carry too little
-        content for the content encoders and pass through unconverted rather than
-        turning into artefacts.
+        content for the content encoders and are not converted rather than turning
+        into artefacts; they are resampled to the cloner rate so the stream keeps one rate.
 
         Unlike super-resolution, a runtime failure is not swallowed: returning the
         source speaker after the caller asked for a different one is a wrong answer,
@@ -1081,8 +1101,9 @@ class TTSVoice:
         if vc is None:
             return audio, in_sr
         if audio.size < int(0.3 * in_sr):
-            LOG.debug("chunk too short for voice conversion; passing through")
-            return audio, in_sr
+            LOG.debug("chunk too short for voice conversion; resampling to the cloner rate")
+            target = vc.cloner.sample_rate
+            return audio_fx.resample_rate(audio, in_sr, target), target
 
         tmpdir = tempfile.mkdtemp(prefix="phoonnx_vc_")
         try:
@@ -1099,6 +1120,8 @@ class TTSVoice:
             text: str,
             syn_config: Optional[SynthesisConfig] = None,
             include_alignments: bool = False,
+            *,
+            _sr_run: Optional[_SuperResolutionRun] = None,
     ) -> Iterable[AudioChunk]:
         """
         Synthesize speech from input text, yielding one AudioChunk per sentence.
@@ -1125,10 +1148,10 @@ class TTSVoice:
         if syn_config is None:
             syn_config = SynthesisConfig()
         # Loaded before the text is read, so a missing extra or reference fails first.
-        sr_engine = self._load_super_resolution(syn_config)
+        sr_run = _sr_run or _SuperResolutionRun(self._load_super_resolution(syn_config))
         vc = self._load_voice_conversion(syn_config)
         for utterance in self.prepare(text, syn_config):
-            yield self._render(utterance, syn_config, include_alignments, sr_engine, vc)
+            yield self._render(utterance, syn_config, include_alignments, sr_run, vc)
 
     def stream(self, text: str, config: Optional[SynthesisConfig] = None) -> Iterator[AudioChunk]:
         """Synthesize *text* and yield its audio as the engine makes it.
@@ -1141,14 +1164,14 @@ class TTSVoice:
         """
         if config is None:
             config = SynthesisConfig()
-        sr_engine = self._load_super_resolution(config)
+        sr_run = _SuperResolutionRun(self._load_super_resolution(config))
         vc = self._load_voice_conversion(config)
         whole_sentence = (config.audio.normalize or config.audio.target_loudness is not None
-                          or sr_engine is not None or vc is not None
+                          or sr_run.engine is not None or vc is not None
                           or self._pace_stretch(config) != 1.0)
         for utterance in self.prepare(text, config):
             if whole_sentence:
-                yield self._render(utterance, config, False, sr_engine, vc)
+                yield self._render(utterance, config, False, sr_run, vc)
                 continue
             phonemes, ids = list(utterance.symbols or []), list(utterance.ids)
             request = self._request(utterance.ids, self._with_params(config, utterance),
@@ -1178,10 +1201,11 @@ class TTSVoice:
         if config is None:
             config = SynthesisConfig()
         return self._render(utterance, config, alignments,
-                            self._load_super_resolution(config), self._load_voice_conversion(config))
+                            _SuperResolutionRun(self._load_super_resolution(config)),
+                            self._load_voice_conversion(config))
 
     def _render(self, utterance: Utterance, syn_config: SynthesisConfig, include_alignments: bool,
-                sr_engine, vc: Optional[_VoiceConversion]) -> AudioChunk:
+                sr_run: _SuperResolutionRun, vc: Optional[_VoiceConversion]) -> AudioChunk:
         """:meth:`render` with the super-resolution engine and the voice conversion already loaded."""
         # Special-token ids for alignment reconstruction, read only when alignments are requested.
         _idx2char: dict = {}
@@ -1232,7 +1256,7 @@ class TTSVoice:
         # report the rate that came back with them, not the voice's native one
         audio, chunk_sr = self._maybe_convert(
             audio, vc, self.config.sample_rate)
-        audio, chunk_sr = self._maybe_upscale(audio, sr_engine, chunk_sr)
+        audio, chunk_sr = self._maybe_upscale(audio, sr_run, chunk_sr)
 
         return AudioChunk(
             sample_rate=chunk_sr,
@@ -1438,6 +1462,7 @@ class TTSVoice:
             same samples. Without it they use the defaults of :mod:`phoonnx.audio_fx`.
         """
         base = syn_config or SynthesisConfig()
+        sr_run = _SuperResolutionRun(self._load_super_resolution(base))  # one for all pieces: one rate
         base_length = base.length_scale
         if base_length is None:
             # the voice's own length scale, in the order _request merges it
@@ -1548,7 +1573,7 @@ class TTSVoice:
                 # listener should not wait for the model to hear the pause they asked for.
                 yield from before_audio(rate)
             spoken = self.synthesize(piece.text, syn_config=piece_config,
-                                     include_alignments=include_alignments)
+                                     include_alignments=include_alignments, _sr_run=sr_run)
             if piece.duration_ms is not None or piece.max_duration_ms is not None:
                 spoken = self._fitted(list(spoken), piece)
             for index, chunk in enumerate(spoken):
