@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.149.1a1](https://github.com/TigreGotico/phoonnx/tree/1.149.1a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.0a1...1.149.1a1)
+
+## [1.149.0a1](https://github.com/TigreGotico/phoonnx/tree/1.149.0a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.148.1a1...1.149.0a1)
+
+**Merged pull requests:**
+
+- fix: pass the clip sample rate to the speaker embedder [\#1271](https://github.com/TigreGotico/phoonnx/pull/1271) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- feat: index the Tiny Vanya Russian voices [\#1268](https://github.com/TigreGotico/phoonnx/pull/1268) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.148.1a1](https://github.com/TigreGotico/phoonnx/tree/1.148.1a1) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.148.0a1...1.148.1a1)
@@ -331,17 +344,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a4...1.138.10a5)
 
-**Merged pull requests:**
-
-- docs: README, docs index, navigation and agent hints [\#1158](https://github.com/TigreGotico/phoonnx/pull/1158) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.138.10a4](https://github.com/TigreGotico/phoonnx/tree/1.138.10a4) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a3...1.138.10a4)
-
-**Merged pull requests:**
-
-- refactor: mark VITS-graph adapters with one VITS\_GRAPH attribute [\#1157](https://github.com/TigreGotico/phoonnx/pull/1157) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.138.10a3](https://github.com/TigreGotico/phoonnx/tree/1.138.10a3) (2026-11-26)
 
