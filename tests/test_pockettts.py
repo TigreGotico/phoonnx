@@ -702,11 +702,12 @@ def test_voice_index_entries_carry_every_auxiliary_graph():
         assert required <= set(entry["aux_model_urls"])
 
 
-def test_voice_index_urls_point_at_the_mirror():
+def test_voice_index_urls_point_at_one_pocket_tts_repo():
     for entry in _index().values():
         urls = [entry["model_url"], *entry["aux_model_urls"].values()]
-        assert all(u.startswith("https://huggingface.co/Phoonnx/phoonnx-pocket-tts/")
-                   for u in urls)
+        repo = entry["model_url"].split("/resolve/")[0]
+        assert repo.startswith("https://huggingface.co/Phoonnx/pocket-tts-")
+        assert all(u.split("/resolve/")[0] == repo for u in urls)
 
 
 def test_voice_index_auxiliary_filenames_do_not_collide():

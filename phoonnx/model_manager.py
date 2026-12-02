@@ -7,7 +7,7 @@ import threading
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Optional, Dict, List, Any, Sequence
+from typing import Optional, Dict, List, Any, Sequence, Tuple
 import requests
 from huggingface_hub import hf_hub_download
 from huggingface_hub.constants import HF_HUB_CACHE
@@ -213,23 +213,29 @@ _NO_SUCH_FILE = (EntryNotFoundError, OfflineModeIsEnabled, LocalEntryNotFoundErr
 # tool fetched under the new id does not cut the voice off from its cache. Drop this once
 # a stable release has shipped the Phoonnx URLs for a full release cycle.
 _MOVED_FROM = {"Phoonnx": "OpenVoiceOS"}
-# Each model of a Phoonnx mirror repo (Phoonnx/phoonnx-<family>) also has a repo of its own, which
-# keeps the mirror's file paths. A voice fetched from the mirror is fetched through it in the same way.
-_SPLIT_FROM: Dict[str, str] = json.loads((Path(__file__).parent / "split_repos.json").read_text(encoding="utf-8"))
+# Each model of a Phoonnx mirror repo (Phoonnx/phoonnx-<family>) also has a repo of its own, with the
+# model's folder at the repo root; a file shared from another folder keeps its mirror path ("kept").
+# A voice fetched from the mirror is fetched through it, at the file's mirror path, in the same way.
+_SPLIT_FROM: Dict[str, Dict] = json.loads((Path(__file__).parent / "split_repos.json").read_text(encoding="utf-8"))
 
 
-def _earlier_ids(repo_id: str) -> List[str]:
-    """The repo ids that served this repo's files before, oldest first."""
-    source = _SPLIT_FROM.get(repo_id, repo_id)
-    org, name = source.split("/", 1)
-    earlier = [f"{_MOVED_FROM[org]}/{name}"] if org in _MOVED_FROM else []
-    return earlier + ([source] if source != repo_id else [])
+def _earlier_sources(repo_id: str, path: str) -> List[Tuple[str, str]]:
+    """The (repo id, path) pairs that served this file before, oldest first."""
+    split = _SPLIT_FROM.get(repo_id)
+    if split:
+        repo_id = split["from"]
+        path = path if path in split.get("kept", ()) else f"{split['folder']}/{path}"
+    org, name = repo_id.split("/", 1)
+    moved = [(f"{_MOVED_FROM[org]}/{name}", path)] if org in _MOVED_FROM else []
+    return moved + ([(repo_id, path)] if split else [])
 
 
-def _repo_cached_before_move(repo_id: str) -> Optional[str]:
-    """The oldest earlier repo id that the cache holds, if any. Reads no network."""
+def _fetch_source(repo_id: str, path: str) -> Tuple[str, str]:
+    """The repo id and path to fetch a file through: the oldest earlier repo that the cache
+    holds, else the URL's own. Reads no network."""
     cache = Path(HF_HUB_CACHE)
-    return next((old for old in _earlier_ids(repo_id) if (cache / f"models--{old.replace('/', '--')}").is_dir()), None)
+    return next(((old, old_path) for old, old_path in _earlier_sources(repo_id, path)
+                 if (cache / f"models--{old.replace('/', '--')}").is_dir()), (repo_id, path))
 
 
 def _hf_fetch(url: str, timeout: int = 120) -> Optional[Path]:
@@ -246,8 +252,9 @@ def _hf_fetch(url: str, timeout: int = 120) -> Optional[Path]:
     match = _HF_URL.match(url.split("?")[0])
     if not match:
         return None
-    return Path(hf_hub_download(repo_id=_repo_cached_before_move(match["repo"]) or match["repo"],
-                                filename=match["path"],
+    repo_id, path = _fetch_source(match["repo"], match["path"])
+    return Path(hf_hub_download(repo_id=repo_id,
+                                filename=path,
                                 revision=match["rev"],
                                 etag_timeout=min(timeout, _ETAG_TIMEOUT)))
 
@@ -268,9 +275,10 @@ def _cached_path(url: str) -> Optional[Path]:
         return None
     match = _HF_URL.match(url.split("?")[0])
     if match:
+        repo_id, path = _fetch_source(match["repo"], match["path"])
         try:
-            return Path(hf_hub_download(repo_id=_repo_cached_before_move(match["repo"]) or match["repo"],
-                                        filename=match["path"],
+            return Path(hf_hub_download(repo_id=repo_id,
+                                        filename=path,
                                         revision=match["rev"],
                                         local_files_only=True))
         except Exception:

@@ -6,7 +6,7 @@ asks for comes from the index or from nowhere, and ``lang`` here is the only
 record of which voice speaks Twi, Chichewa or Makhuwa.
 
 The model files come from one repository per voice, ``Phoonnx/vits-<folder>``,
-split from ``Phoonnx/phoonnx-vits`` with the folder path kept.
+split from ``Phoonnx/phoonnx-vits``, with the voice's files at the repository root.
 Upstream publishes two of the three as a zip on a GitHub release only, which
 phoonnx cannot read, and the third from an account that carries no licence
 file. That mirror is the one stable url for all three.
@@ -20,7 +20,7 @@ from phoonnx.model_manager import TTSModelManager
 INDEX = "piper_community.json"
 
 
-# voice id -> the language tag, and the folder of the voice in its repository
+# voice id -> the language tag, and the mirror folder that names the voice's repository
 EXPECTED = {
     "piper_community/ghananlpcommunity/kasanoma-twi": ("tw", "tw-kasanoma"),
     "piper_community/michsethowusu/kasanoma-chichewa": ("ny", "ny-kasanoma"),
@@ -64,13 +64,11 @@ class TestKasanomaIndex(unittest.TestCase):
                 self.assertEqual(entry["phoneme_type"], "espeak")
                 self.assertEqual(entry["engine"], "piper")
 
-    def test_each_one_reads_from_its_folder_in_the_architecture_repository(self):
-        # A VITS voice resolves out of Phoonnx/phoonnx-vits and never out
-        # of a repository of its own.
+    def test_each_one_reads_from_the_root_of_its_own_repository(self):
         entries = _entries()
         for voice_id, (_, folder) in EXPECTED.items():
             with self.subTest(voice_id):
                 entry = entries[voice_id]
-                base = f"https://huggingface.co/Phoonnx/vits-{folder}/resolve/main/{folder}/"
+                base = f"https://huggingface.co/Phoonnx/vits-{folder}/resolve/main/"
                 self.assertEqual(entry["model_url"], base + "model.onnx")
                 self.assertEqual(entry["config_url"], base + "model.onnx.json")

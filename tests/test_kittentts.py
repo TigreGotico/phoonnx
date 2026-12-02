@@ -170,12 +170,11 @@ def test_kittentts_voice_index_well_formed():
         assert entry["phoneme_type"] == "espeak"
         assert entry["alphabet"] == "ipa"
         assert entry["lang"] == "en-US"
-        assert entry["model_url"].startswith(
-            "https://huggingface.co/Phoonnx/phoonnx-kitten-tts/resolve/main/")
-        assert entry["config_url"].startswith(
-            "https://huggingface.co/Phoonnx/phoonnx-kitten-tts/resolve/main/")
-        assert entry["style_url"] and entry["style_url"].endswith(".bin")
         tier = vid.split("/", 1)[1].rsplit("-expr-voice", 1)[0]
+        repo = f"https://huggingface.co/Phoonnx/kitten-tts-{tier}/resolve/main/"
+        assert entry["model_url"] == repo + "model.onnx"
+        assert entry["config_url"] == repo + "config.json"
+        assert entry["style_url"] and entry["style_url"].startswith(repo) and entry["style_url"].endswith(".bin")
         for t in tiers:
             if vid.startswith(f"kittentts/{t}-"):
                 seen_tiers.add(t)

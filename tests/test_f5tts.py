@@ -253,8 +253,10 @@ def test_f5tts_voice_index_catalog():
         info = TTSModelInfo(**entry)
         assert info.engine == "f5tts"
         assert set(info.aux_model_urls) == {"preprocess_path", "decode_path"}
+        repo = info.model_url.split("/resolve/")[0]
+        assert repo.startswith("https://huggingface.co/Phoonnx/f5tts-")
         for url in info.aux_model_urls.values():
-            assert url.startswith("https://huggingface.co/Phoonnx/phoonnx-f5tts/")
+            assert url.split("/resolve/")[0] == repo
 
 
 def test_aux_model_urls_resolved_in_engine_params(tmp_path, monkeypatch):
@@ -314,7 +316,7 @@ def test_silma_voice_index_entries():
     for info in (ar, en):
         assert info.engine == "f5tts"
         assert info.phoneme_type == "graphemes"
-        assert "/silma-tts-v1/" in info.model_url
+        assert "/Phoonnx/f5tts-silma-tts-v1/resolve/main/" in info.model_url
         assert info.model_url.endswith("model.onnx")
         assert info.aux_model_urls["preprocess_path"].endswith("F5_Preprocess.onnx")
         assert info.aux_model_urls["decode_path"].endswith("F5_Decode.onnx")
@@ -354,7 +356,7 @@ def test_namaa_saudi_voice_index_entry():
     assert info.engine == "f5tts"
     assert info.lang == "ar-SA"
     assert info.phoneme_type == "graphemes"
-    assert "/namaa-saudi-tts-v2/" in info.model_url
+    assert "/Phoonnx/f5tts-namaa-saudi-tts-v2/resolve/main/" in info.model_url
     assert info.model_url.endswith("model.onnx")
     assert info.aux_model_urls["preprocess_path"].endswith("F5_Preprocess.onnx")
     assert info.aux_model_urls["decode_path"].endswith("F5_Decode.onnx")

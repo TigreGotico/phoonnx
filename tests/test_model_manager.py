@@ -1367,18 +1367,21 @@ class TestCopyCachedBeforeTheMove(unittest.TestCase):
 
 
 class TestCopyCachedFromTheMirror(unittest.TestCase):
-    """A voice fetched from a Phoonnx mirror repo is fetched through it after the voice gets its own repo."""
+    """A voice fetched from a Phoonnx mirror repo is fetched through it, at its mirror path,
+    after the voice gets its own repo with the model's folder at the root."""
 
     setUp = TestCopyCachedBeforeTheMove.setUp
     _download = TestCopyCachedBeforeTheMove._download
     cached = TestCopyCachedBeforeTheMove.cached
 
-    URL = "https://huggingface.co/Phoonnx/kitten-tts-mini-0.1/resolve/main/mini-0.1/model.onnx"
+    URL = "https://huggingface.co/Phoonnx/kitten-tts-mini-0.1/resolve/main/model.onnx"
     TARGET = "Phoonnx/kitten-tts-mini-0.1"
     MIRROR = "Phoonnx/phoonnx-kitten-tts"
     MIRROR_BEFORE_MOVE = "OpenVoiceOS/phoonnx-kitten-tts"
+    # a codec file copied into a voice repo keeps its mirror path
+    KEPT_URL = ("https://huggingface.co/Phoonnx/outetts-0.6B/resolve/main/dac/decoder_model.onnx")
 
-    def test_a_voice_cached_from_the_mirror_is_fetched_through_it(self):
+    def test_a_voice_cached_from_the_mirror_is_fetched_through_it_at_its_folder_path(self):
         self.cached(self.MIRROR)
         self.assertEqual(_hf_fetch(self.URL), Path(f"/fetched/{self.MIRROR}/mini-0.1/model.onnx"))
 
@@ -1386,18 +1389,28 @@ class TestCopyCachedFromTheMirror(unittest.TestCase):
         self.cached(self.MIRROR, self.MIRROR_BEFORE_MOVE)
         self.assertEqual(_hf_fetch(self.URL), Path(f"/fetched/{self.MIRROR_BEFORE_MOVE}/mini-0.1/model.onnx"))
 
-    def test_a_split_repo_with_nothing_cached_uses_its_own_id(self):
+    def test_a_split_repo_with_nothing_cached_uses_its_own_id_and_root_path(self):
         self.cached(self.TARGET)
-        self.assertEqual(_hf_fetch(self.URL), Path(f"/fetched/{self.TARGET}/mini-0.1/model.onnx"))
+        self.assertEqual(_hf_fetch(self.URL), Path(f"/fetched/{self.TARGET}/model.onnx"))
 
-    def test_every_split_repo_names_a_mirror_repo(self):
+    def test_a_kept_file_is_fetched_from_the_mirror_at_the_same_path(self):
+        self.cached("Phoonnx/phoonnx-outetts")
+        self.assertEqual(_hf_fetch(self.KEPT_URL), Path("/fetched/Phoonnx/phoonnx-outetts/dac/decoder_model.onnx"))
+
+    def test_a_cached_check_of_a_split_url_reads_the_mirror_cache(self):
+        from phoonnx.model_manager import _cached_path
+        self.cached(self.MIRROR)
+        self.assertEqual(_cached_path(self.URL), Path(f"/cache/{self.MIRROR}/mini-0.1/model.onnx"))
+
+    def test_every_split_repo_names_its_mirror_and_folder(self):
         from phoonnx.model_manager import _SPLIT_FROM
         self.assertEqual(len(_SPLIT_FROM), 1730)
-        self.assertTrue(all(source.startswith("Phoonnx/phoonnx-") for source in _SPLIT_FROM.values()))
-        self.assertEqual(_SPLIT_FROM[self.TARGET], self.MIRROR)
+        self.assertTrue(all(entry["from"].startswith("Phoonnx/phoonnx-") for entry in _SPLIT_FROM.values()))
+        self.assertEqual(_SPLIT_FROM[self.TARGET], {"from": self.MIRROR, "folder": "mini-0.1"})
 
-    def test_every_index_url_of_a_split_repo_keeps_the_mirror_path(self):
-        """The fallback asks the mirror for the same path, so every split-repo URL must name a mirror folder."""
+    def test_no_index_url_of_a_split_repo_keeps_the_folder_prefix(self):
+        """The fallback adds the folder back, so an index URL that still names it would be fetched
+        from the mirror at <folder>/<folder>/... ."""
         from phoonnx.model_manager import _HF_URL, _SPLIT_FROM, TTSModelManager
 
         def urls(value):
@@ -1413,6 +1426,8 @@ class TestCopyCachedFromTheMirror(unittest.TestCase):
                 for url in urls(entry):
                     match = _HF_URL.match(url)
                     if match and match["repo"] in _SPLIT_FROM:
-                        self.assertIn("/", match["path"], url)
+                        split = _SPLIT_FROM[match["repo"]]
+                        if match["path"] not in split.get("kept", ()):
+                            self.assertFalse(match["path"].startswith(split["folder"] + "/"), url)
                         checked += 1
         self.assertEqual(checked, 5600)
