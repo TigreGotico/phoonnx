@@ -420,6 +420,7 @@ version = {attr = "phoonnx.version.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["."]
+include = ["phoonnx*", "phoonnx_train*"]
 
 [tool.setuptools.package-data]
 "phoonnx" = ["**/*"]
