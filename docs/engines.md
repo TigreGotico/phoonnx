@@ -120,7 +120,7 @@ Each row is a name in the inference registry. A voice selects the adapter when i
 | `zipvoice` | `ZipVoiceAdapter` | `phoonnx/engines/zipvoice.py` | only the engine name. It clones in context from a clip and its transcript. See [ZipVoice](training/engines/zipvoice.md). |
 | `f5tts` | `F5TTSAdapter` | `phoonnx/engines/f5tts.py` | `engine` set to `f5-tts` or `habibi`, a `preprocess_path` with `nfe`, or the F5-TTS transformer inputs. See [F5-TTS](training/engines/f5tts.md). |
 | `shami` | `ShamiAdapter` | `phoonnx/engines/shami.py` | `engine` set to `hams`, or the inputs `phoneme_ids` and `language_ids`. See [Shami](training/engines/shami.md). |
-| `tinyvoca` | `TinyVocaAdapter` | `phoonnx/engines/tinyvoca.py` | the inputs `tokens`, `stress`, `voice` and `pitch_range`. American English from dizione tokens, 24 kHz, at most 500 tokens per engine call. |
+| `tinyvoca` | `TinyVocaAdapter` | `phoonnx/engines/tinyvoca.py` | the inputs `tokens`, `stress`, `voice` and `pitch_range`. American English from dizione tokens, or Russian from tiny_vanya tokens, 24 kHz, at most 500 tokens per engine call. See [Tiny Vanya](#tiny-vanya). |
 | `chatterbox` | `ChatterboxAdapter` | `phoonnx/engines/chatterbox.py` | only the engine name. See [Chatterbox](training/engines/chatterbox.md). |
 | `supertonic` | `SuperTonicAdapter` | `phoonnx/engines/supertonic.py` | the SuperTonic flow-matching inputs (`noisy_latent`, `text_emb`, `style_ttl` and others). See [SuperTonic](training/engines/supertonic.md). |
 | `neutts` | `NeuTTSAdapter` | `phoonnx/engines/neutts.py` | only the engine name. NeuTTS Air, VieNeu and Akiti-TTS checkpoints, 24 kHz. See [NeuTTS front end](#neutts-front-end). |
@@ -142,17 +142,31 @@ Each row is a name in the inference registry. A voice selects the adapter when i
 
 #### Engines with no index voice
 
-Each other registered adapter loads at least one voice of `phoonnx/voice_index/`. The voices in the `phoonnx`, `piper`, `mimic3`, `coqui` and `transformers` formats load with the VITS adapter, and the Inflect entries load with the prior-split VITS adapter. Five adapters have no voice of their own:
+Each other registered adapter loads at least one voice of `phoonnx/voice_index/`. The voices in the `phoonnx`, `piper`, `mimic3`, `coqui` and `transformers` formats load with the VITS adapter, and the Inflect entries load with the prior-split VITS adapter. Four adapters have no voice of their own:
 
 | Adapter | Why no index voice |
 | --- | --- |
 | `vits_streaming` | It is a mode of a VITS voice, not a voice. A config with `"streaming": true` selects it, and phoonnx splits the model on the first load. See [streaming](streaming.md). |
 | `yourtts` | `Phoonnx/yourtts-multi-graphemes` holds the model and six fixed-speaker configs, in English and Portuguese. The index has no entry for them. |
 | `zipvoice` | It clones from a reference clip and its transcript on each request, and the Phoonnx organisation has no converted ZipVoice model. |
-| `tinyvoca` | The mirror `Phoonnx/tinyvoca-en_us` is not public. |
 | `xvits` | The weights of `fdemelo/x-vits` are CC BY-NC 4.0, and the Phoonnx organisation has no mirror of them. |
 
 `tests/test_engine_coverage.py` fails when an adapter has no voice and is not in this table.
+
+#### Tiny Vanya
+
+[Tiny Vanya](https://huggingface.co/region23/tiny-vanya), by region23, is a Russian tiny-voca model with two voices, M1 and F1. Its code is Apache-2.0. Its weights are under the Dialogs OpenRAIL licence, which allows commercial use with the use restrictions in its Section 2.
+
+The index gives two voices: `tiny-vanya/M1/ru` and `tiny-vanya/F1/ru`. Each voice loads its own graph and metadata from `onnx/` of the model repository at a fixed commit. The `tinyvoca` adapter reads both graphs.
+
+| File | Index field | Contents |
+| --- | --- | --- |
+| `onnx/m1.onnx`, `onnx/f1.onnx` | `model_url` | The text-to-waveform graph of one voice |
+| `onnx/m1.json`, `onnx/f1.json` | `config_url` | The upstream metadata: symbols, voices, sample rate and hop |
+
+`phoonnx.compat` reads the upstream metadata. A token id is the place of the token in `symbols`, and a speaker id is the place of the voice in `voices` (F1 is 0, M1 is 1). The `speaker_id` of `engine_options` selects the voice that each graph was made for.
+
+The `tiny_vanya` phonemizer of scriptconv-copyleft reads the text. It gives the ids and the stress of each clause, from `<bos>` to `<eos>`. Latin words go through dizione. Install the `espeak` extra for it.
 
 #### PAWP-TTS
 
@@ -334,7 +348,7 @@ The table has one row for each name in the inference registry (`phoonnx.engines.
 | `sparktts` | `SparkTTSAdapter` | R4.8 | none | 4 | no |  |
 | `styletts2` | `StyleTTS2Adapter` | `styletts2`, `styletts2-aligner`, `styletts2-plbert`, `styletts2-pitch` | `export_onnx`, `scripts/conversion/styletts2` | 228 | no |  |
 | `supertonic` | `SuperTonicAdapter` | `supertonic` | `export_onnx` | 310 | no |  |
-| `tinyvoca` | `TinyVocaAdapter` | R4.8 | none | 0 | no | R3.4 |
+| `tinyvoca` | `TinyVocaAdapter` | R4.8 | none | 2 | no |  |
 | `vits` | `VitsAdapter` | `vits` | `export_onnx`, `export_piper`, `export_sherpa`, `scripts/conversion/coqui_vits_export`, `scripts/conversion/inflect` | 1601 | yes |  |
 | `vits_prior_split` | `VitsPriorSplitAdapter` | R4.8 | none | 2 | no |  |
 | `vits_streaming` | `VitsStreamingAdapter` | R4.8 | `ensure_split_vits` on a `vits` export | 0 | no | R2.7 |

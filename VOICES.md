@@ -1,6 +1,6 @@
 ## Supported Voices
 
-**Total Voices:** 3330
+**Total Voices:** 3332
 **Total Languages:** 1822
 
 > ⚠️ some languages are duplicated, either using a different script or less specific language code (eg. Kurdish is available in latin, cyrillic and arabic scripts)
@@ -2618,6 +2618,8 @@
 | `supertonic/M3/ru` | `ru` | `supertonic` | `unicode` |
 | `supertonic/M4/ru` | `ru` | `supertonic` | `unicode` |
 | `supertonic/M5/ru` | `ru` | `supertonic` | `unicode` |
+| `tiny-vanya/F1/ru` | `ru` | `tinyvoca` | `tiny_vanya` |
+| `tiny-vanya/M1/ru` | `ru` | `tinyvoca` | `tiny_vanya` |
 | `chatterbox/multilingual/ru` | `ru-RU` | `chatterbox` | `unicode` |
 | `hf_community/utrobinmv/tts_ru_free_hf_vits_low_multispeaker` | `ru-RU` | `transformers` | `graphemes` |
 | `larynx/ru-ru-hajdurova-glow_tts` | `ru-RU` | `glowtts` | `gruut` |

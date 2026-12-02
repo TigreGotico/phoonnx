@@ -77,9 +77,8 @@ test = [
     "scriptconv[espeak,gl,eu,ar-phonemizers,pt-phonemizers]>=0.0.4a198",
     # >=0.2.1a1: mantoq reads a very long digit run digit by digit, not as one int
     "scriptconv-nonfree>=0.2.1a1",
-    # >=0.3.1a1: the eSpeak wrapper gives espeak-ng the text on stdin, so a line
-    # over 999 bytes is read whole
-    "scriptconv-copyleft>=0.5.0a1",
+    # >=0.7.0a1: the tiny_vanya phonemizer gives the ids and stress of each clause
+    "scriptconv-copyleft>=0.7.0a1",
     # the model card tests render the text stack that the cards recommend, from
     # these libraries' own language list, call names and default model
     "text2spoken>=0.0.2a175",
@@ -129,8 +128,9 @@ test = [
 # a pre-split ("+RT") voice streams without it
 streaming = ["onnx"]
 # The eSpeak wrapper is in scriptconv-copyleft (GPL), so an eSpeak voice needs
-# this extra even when the espeak-ng binary is installed.
-espeak = ["scriptconv[espeak]>=0.0.4a198", "scriptconv-copyleft>=0.5.0a1", "espyak>=0.0.3a1"]
+# this extra even when the espeak-ng binary is installed. The tiny_vanya
+# phonemizer of the Tiny Vanya voices is in scriptconv-copyleft too.
+espeak = ["scriptconv[espeak]>=0.0.4a198", "scriptconv-copyleft>=0.7.0a1", "espyak>=0.0.3a1"]
 matcha = [
     "scipy",
 ]
@@ -251,26 +251,26 @@ ar = ["epitran", "scriptconv[ar-phonemizers]>=0.0.4a198", "scriptconv-nonfree>=0
 ca = ["epitran", "gruut[ca]>=2.3.0"]
 gl = ["scriptconv[gl]>=0.0.4a198", "pycotovia>=0.4.0a1", "epitran"]
 cs = ["epitran", "gruut[cs]>=2.3.0"]
-de = ["epitran", "gruut[de]>=2.3.0", "scriptconv[espeak]>=0.0.4a198", "scriptconv-copyleft>=0.5.0a1", "espyak>=0.0.3a1"]
+de = ["epitran", "gruut[de]>=2.3.0", "scriptconv[espeak]>=0.0.4a198", "scriptconv-copyleft>=0.7.0a1", "espyak>=0.0.3a1"]
 # scriptconv-copyleft holds the misaki wrappers. The scriptconv[misaki] extra
 # would also install the Japanese, Korean and Chinese misaki engines.
 # spacy<4.0 in the en, ja, vi and zh extras: see the spacy comment in the test extra.
-en = ["epitran", "gruut[en]>=2.3.0", "scriptconv-copyleft>=0.5.0a1", "misaki[en]", "spacy>=3.7,<4.0"]
-es = ["epitran", "gruut[es]>=2.3.0", "scriptconv[espeak]>=0.0.4a198", "scriptconv-copyleft>=0.5.0a1", "espyak>=0.0.3a1"]
+en = ["epitran", "gruut[en]>=2.3.0", "scriptconv-copyleft>=0.7.0a1", "misaki[en]", "spacy>=3.7,<4.0"]
+es = ["epitran", "gruut[es]>=2.3.0", "scriptconv[espeak]>=0.0.4a198", "scriptconv-copyleft>=0.7.0a1", "espyak>=0.0.3a1"]
 eu = ["scriptconv[eu]>=0.0.4a198", "ahotts-g2p>=0.1.0", "euskaphone", "epitran"]
 fa = ["epitran", "scriptconv[fa]>=0.0.4a198"]
-fr = ["epitran", "gruut[fr]>=2.3.0", "scriptconv[espeak]>=0.0.4a198", "scriptconv-copyleft>=0.5.0a1", "espyak>=0.0.3a1"]
+fr = ["epitran", "gruut[fr]>=2.3.0", "scriptconv[espeak]>=0.0.4a198", "scriptconv-copyleft>=0.7.0a1", "espyak>=0.0.3a1"]
 he = ["epitran", "phonikud_onnx", "phonikud", "scriptconv[he]>=0.0.4a198"]
-it = ["epitran", "gruut[it]>=2.3.0", "scriptconv[espeak]>=0.0.4a198", "scriptconv-copyleft>=0.5.0a1", "espyak>=0.0.3a1"]
+it = ["epitran", "gruut[it]>=2.3.0", "scriptconv[espeak]>=0.0.4a198", "scriptconv-copyleft>=0.7.0a1", "espyak>=0.0.3a1"]
 ja = ["epitran", "gruut[ja]>=2.3.0", "scriptconv[ja-phonemizers]>=0.0.4a198", "misaki", "fugashi", "jaconv", "mojimoji", "spacy>=3.7,<4.0", "pyopenjtalk-plus[onnxruntime]>=0.4.1.post10", "pykakasi", "cutlet", "unidic-lite"]
 ko = ["epitran", "scriptconv[ko]>=0.0.4a198", "g2pk", "misaki[ko]"]
 mwl = ["scriptconv[mwl]"]
-pt = ["epitran", "scriptconv[o2i]", "tugaphone>=3.6.0a3", "gruut[pt]>=2.3.0", "scriptconv[espeak]>=0.0.4a198", "scriptconv-copyleft>=0.5.0a1", "espyak>=0.0.3a1"]
+pt = ["epitran", "scriptconv[o2i]", "tugaphone>=3.6.0a3", "gruut[pt]>=2.3.0", "scriptconv[espeak]>=0.0.4a198", "scriptconv-copyleft>=0.7.0a1", "espyak>=0.0.3a1"]
 ru = ["epitran", "gruut[ru]>=2.3.0"]
 sv = ["epitran", "gruut[sv]>=2.3.0"]
 sw = ["epitran", "gruut[sw]>=2.3.0"]
-vi = ["epitran", "gruut[vi]>=2.3.0", "scriptconv[vi]>=0.0.4a198", "scriptconv-copyleft>=0.5.0a1", "misaki[vi]", "spacy>=3.7,<4.0", "viphoneme", "underthesea", "eng_to_ipa", "vinorm"]
-zh = ["scriptconv[zh-phonemizers]>=0.0.4a198", "epitran", "gruut[zh]>=2.3.0", "scriptconv-copyleft>=0.5.0a1", "misaki[zh]", "spacy>=3.7,<4.0", "g2pM", "pypinyin", "xpinyin", "pinyin_to_ipa", "jieba", "cn2an"]
+vi = ["epitran", "gruut[vi]>=2.3.0", "scriptconv[vi]>=0.0.4a198", "scriptconv-copyleft>=0.7.0a1", "misaki[vi]", "spacy>=3.7,<4.0", "viphoneme", "underthesea", "eng_to_ipa", "vinorm"]
+zh = ["scriptconv[zh-phonemizers]>=0.0.4a198", "epitran", "gruut[zh]>=2.3.0", "scriptconv-copyleft>=0.7.0a1", "misaki[zh]", "spacy>=3.7,<4.0", "g2pM", "pypinyin", "xpinyin", "pinyin_to_ipa", "jieba", "cn2an"]
 aa = ["epitran"]
 aii = ["epitran"]
 am = ["epitran"]
@@ -310,7 +310,7 @@ lez = ["epitran"]
 lij = ["epitran"]
 lo = ["epitran"]
 lsm = ["epitran"]
-lt = ["epitran", "scriptconv[espeak]>=0.0.4a198", "scriptconv-copyleft>=0.5.0a1", "espyak>=0.0.3a1"]
+lt = ["epitran", "scriptconv[espeak]>=0.0.4a198", "scriptconv-copyleft>=0.7.0a1", "espyak>=0.0.3a1"]
 luy = ["epitran"]
 lv = ["epitran"]
 mi = ["epitran"]
@@ -320,7 +320,7 @@ ms = ["epitran"]
 mt = ["epitran"]
 my = ["epitran"]
 nan = ["epitran"]
-nl = ["gruut[nl]>=2.3.0", "scriptconv[espeak]>=0.0.4a198", "scriptconv-copyleft>=0.5.0a1", "espyak>=0.0.3a1"]
+nl = ["gruut[nl]>=2.3.0", "scriptconv[espeak]>=0.0.4a198", "scriptconv-copyleft>=0.7.0a1", "espyak>=0.0.3a1"]
 ny = ["epitran"]
 om = ["epitran"]
 or = ["epitran"]
@@ -381,7 +381,7 @@ all = [
     # tltk, the Thai backend, needs gensim, which has no wheel for Python 3.14
     "scriptconv[th]>=0.0.4a198; python_version < '3.14'",
     "scriptconv-nonfree>=0.2.1a1",
-    "scriptconv-copyleft>=0.5.0a1",
+    "scriptconv-copyleft>=0.7.0a1",
     # the BCP-47 language resolver, which scriptconv[stress] also requires
     "stressonnx>=0.0.3a2",
     "text2tashkeel>=0.3.1a3",
