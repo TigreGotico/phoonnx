@@ -776,6 +776,10 @@ class TestPiperVoiceNames(unittest.TestCase):
         self.assertEqual(base, "ovos-tts-plugin-phoonnx/piper/en_US-lessac-medium/en-US")
         self.assertNotEqual(tts_id(speaker_id=0), base)
         self.assertNotEqual(tts_id(noise_scale=0.0), base)
+        self.assertNotEqual(tts_id(noise_w_scale=0), base)
+        for unset in ({"speaker_reference": ""}, {"ref_text": ""}, {"speaker": ""},
+                      {"speaker_id": False}, {"speaker_reference": []}):
+            self.assertEqual(tts_id(**unset), base, unset)
         self.assertNotEqual(tts_id(speaker_id=0), tts_id(speaker_id=1))
         self.assertEqual(tts_id(speaker_id=1),
                          "ovos-tts-plugin-phoonnx/piper/en_US-lessac-medium#0304d7b3fddd/en-US")

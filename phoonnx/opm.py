@@ -427,7 +427,8 @@ class PhoonnxTTSPlugin(TTS):
              "speaker_reference_lang", "ref_lang",
              "speaker_id", "speaker",
              "length_scale", "noise_scale", "noise_w_scale"))
-        if any(value is not None for value in reference):
+        if any(value or (isinstance(value, (int, float)) and not isinstance(value, bool))
+               for value in reference):
             digest = hashlib.sha1(
                 repr(reference).encode("utf-8")).hexdigest()[:12]
             ctxt.voice = f"{ctxt.voice}#{digest}"
