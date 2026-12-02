@@ -624,6 +624,19 @@ class PhoonnxTTSPlugin(TTS):
                     with suppress(Exception):
                         wav_out.close()
                     raise
+                # A sentence with nothing to say (punctuation only) yields a WAV
+                # with no frames. Callers wait on the audio file, so it gets a
+                # short silence instead of an error.
+                with wave.open(tmp_file, "rb") as written:
+                    params = written.getparams()
+                if params.nframes == 0:
+                    with wave.open(tmp_file, "wb") as silent:
+                        silent.setnchannels(params.nchannels)
+                        silent.setsampwidth(params.sampwidth)
+                        silent.setframerate(params.framerate)
+                        silent.writeframes(
+                            bytes(params.nchannels * params.sampwidth
+                                  * round(0.1 * params.framerate)))
                 os.replace(tmp_file, wav_file)
             except BaseException:
                 with suppress(OSError):
