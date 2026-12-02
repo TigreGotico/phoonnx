@@ -388,8 +388,7 @@
   "asr_floor": 0.246,
   "manual": {
    "class": "FAIL",
-   "error": "RuntimeError: SuperTonic voice missing unicode_indexer_path in engine_params",
-   "issue": "https://github.com/TigreGotico/phoonnx/issues/1186"
+   "error": "RuntimeError: SuperTonic voice missing unicode_indexer_path in engine_params"
   },
   "index": {
    "wer": [
