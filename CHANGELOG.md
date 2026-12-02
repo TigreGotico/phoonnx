@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.148.0a1](https://github.com/TigreGotico/phoonnx/tree/1.148.0a1) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.147.0a1...1.148.0a1)
+
+**Merged pull requests:**
+
+- feat: add the PAWP-TTS engine with English and Nepali voices [\#1263](https://github.com/TigreGotico/phoonnx/pull/1263) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.147.0a1](https://github.com/TigreGotico/phoonnx/tree/1.147.0a1) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.146.2a1...1.147.0a1)
