@@ -55,10 +55,7 @@ class MixerTTSAdapter(BaseOnnxAdapter):
     _num_speakers: int = 1
 
     def configure(self, voice_config: Any) -> None:
-        try:
-            self._num_speakers = int(getattr(voice_config, "num_speakers", 1) or 1)
-        except (TypeError, ValueError):
-            self._num_speakers = 1
+        self._num_speakers = voice_config.num_speakers or 1
         self.configure_from_params(voice_config.engine_params)
 
     def configure_from_params(self, engine_params: Dict[str, Any]) -> None:
