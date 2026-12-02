@@ -8,12 +8,12 @@ mocked so the tests stay fast and hermetic.
 import os
 import tempfile
 import unittest
+import wave
 from unittest.mock import MagicMock, patch
 
 from linguatag import default_region
 
 import phoonnx.opm as opm
-from phoonnx.errors import EmptyAudioError
 from phoonnx.ssml import parse_ssml
 from phoonnx.voice import SynthesisConfig
 
@@ -238,7 +238,7 @@ class TestGetTts(unittest.TestCase):
             out = plugin.get_tts("hello world", "/tmp/out.wav")
         self.assertEqual(out, ("/tmp/out.wav", None))
 
-    def test_empty_audio_is_not_cached(self):
+    def test_empty_audio_is_cached_as_tenth_of_a_second_of_silence(self):
         def write_no_samples(text, wav_out, config):
             wav_out.setnchannels(1)
             wav_out.setsampwidth(2)
@@ -250,10 +250,11 @@ class TestGetTts(unittest.TestCase):
         for text in ("", "   ", "...", "?!"):
             with self.subTest(text=text), tempfile.TemporaryDirectory() as tmp:
                 out = os.path.join(tmp, "out.wav")
-                with self.assertRaises(EmptyAudioError) as raised:
-                    plugin.get_tts(text, out)
-                self.assertEqual(raised.exception.sentence, text)
-                self.assertEqual(os.listdir(tmp), [])
+                self.assertEqual(plugin.get_tts(text, out), (out, None))
+                self.assertEqual(os.listdir(tmp), ["out.wav"])
+                with wave.open(out, "rb") as cached:
+                    self.assertEqual(cached.getnframes(), 2205)
+                    self.assertEqual(cached.readframes(2205), bytes(2 * 2205))
 
     def test_a_one_sample_file_is_cached(self):
         def write_one_sample(text, wav_out, config):
