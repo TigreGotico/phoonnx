@@ -70,3 +70,22 @@ def _join_provenance_threads():
 def pytest_configure(config):
     config.addinivalue_line(
         "markers", "slow: a test that can take over 60 s on one CPU thread; CI runs it")
+
+
+# TEMPORARY memory probe (removed before merge)
+def _memprobe_line(tag):
+    import resource
+    with open("/proc/self/status") as f:
+        rss = next(l.split()[1] for l in f if l.startswith("VmRSS"))
+    with open("/proc/meminfo") as f:
+        avail = next(l.split()[1] for l in f if l.startswith("MemAvailable"))
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    child = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    return (f"MEMPROBE {tag} rss_mb={int(rss)//1024} peak_mb={peak//1024} "
+            f"child_peak_mb={child//1024} avail_mb={int(avail)//1024}")
+
+
+def pytest_runtest_teardown(item, nextitem):
+    if nextitem is None or nextitem.path != item.path:
+        tr = item.config.pluginmanager.get_plugin("terminalreporter")
+        tr.write_line(_memprobe_line(item.path.name))
