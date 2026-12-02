@@ -1542,7 +1542,7 @@ class TTSVoice:
                 settings["extra"] = {**base.extra, **native}
             piece_config = replace(base, **settings) if settings else base
             # The engine made the prosody pitch itself: only the vocal tract is left to the audio.
-            effects_piece = replace(piece, pitch=getattr(piece, "tract", 0.0)) if shifted else piece
+            effects_piece = replace(piece, pitch=piece.tract) if shifted else piece
             if rate is not None:
                 # The silence and the marks ahead of this speech do not wait for it to be made: a
                 # listener should not wait for the model to hear the pause they asked for.
@@ -1575,8 +1575,8 @@ class TTSVoice:
         the engine: it moves the formants too, which only the audio shift does.
         """
         # pitch and tract are each within +-12 st, so their difference can reach 24
-        semitones = max(-12.0, min(12.0, piece.pitch - getattr(piece, "tract", 0.0)))
-        pitch_range = getattr(piece, "pitch_range", 1.0)
+        semitones = max(-12.0, min(12.0, piece.pitch - piece.tract))
+        pitch_range = piece.pitch_range
         if not semitones and pitch_range == 1.0:
             return {}, False
         params = {**self.adapter.default_params(),
@@ -1712,10 +1712,9 @@ class TTSVoice:
         """Whether this voice speaks the language *code* when a call asks for it as
         ``SynthesisConfig.language``, through an engine that is told the tag itself
         (SuperTonic). A voice with a ``lang_id_map`` takes the codes of its map instead."""
-        if not code or getattr(self.config, "lang_id_map", None):
+        if not code or self.config.lang_id_map:
             return False
-        asks = getattr(self.adapter, "takes_language", None)
-        return callable(asks) and asks(code) is True
+        return self.adapter.takes_language(code) is True
 
     def _lang_id_for(self, tag: Optional[str]) -> Optional[int]:
         """The language id of a multilingual voice for *tag*, or None (monolingual, or unknown)."""
