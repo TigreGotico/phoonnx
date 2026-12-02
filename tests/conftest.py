@@ -8,6 +8,9 @@ multi-hundred-MB model files; these are transient network conditions, not
 test bugs, so we retry a bounded number of times before letting the error
 propagate.
 """
+import ctypes
+import gc
+import sys
 import threading
 import time
 
@@ -67,6 +70,20 @@ def _join_provenance_threads():
 
 
 
+@pytest.fixture(autouse=True, scope="module")
+def _release_memory_after_module(request):
+    """Return a module's freed torch and onnxruntime memory before the next module starts.
+
+    CI runners have about 16 GB and the suite otherwise holds every module's peak.
+    """
+    yield
+    gc.collect()
+    if sys.platform == "linux":
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    request.config.pluginmanager.get_plugin("terminalreporter").write_line(
+        _memprobe_line(request.path.name))  # TEMPORARY probe
+
+
 def pytest_configure(config):
     config.addinivalue_line(
         "markers", "slow: a test that can take over 60 s on one CPU thread; CI runs it")
@@ -85,7 +102,12 @@ def _memprobe_line(tag):
             f"child_peak_mb={child//1024} avail_mb={int(avail)//1024}")
 
 
+_last = [0]
+
+
 def pytest_runtest_teardown(item, nextitem):
-    if nextitem is None or nextitem.path != item.path:
+    cur = int(_memprobe_line("x").split("rss_mb=")[1].split()[0])
+    if cur - _last[0] >= 100:
         tr = item.config.pluginmanager.get_plugin("terminalreporter")
-        tr.write_line(_memprobe_line(item.path.name))
+        tr.write_line(f"MEMTEST {item.nodeid} +{cur - _last[0]}")
+    _last[0] = cur
