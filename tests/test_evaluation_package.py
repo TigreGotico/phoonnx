@@ -347,6 +347,22 @@ class TestScorerDeterminism(unittest.TestCase):
                                  (w2 / f"utt{i:02d}.wav").read_bytes())
 
 
+class TestSpeakerSimilaritySampleRate(unittest.TestCase):
+    def test_embedder_gets_the_clip_sample_rate(self):
+        from phoonnx_train.evaluation.scorer import speaker_similarity
+        calls = []
+
+        class FakeEmbedder:
+            def embed(self, source, **kwargs):
+                calls.append(kwargs)
+                return np.array([1.0, 0.0], dtype=np.float32)
+
+        wav = np.zeros(22050, dtype=np.float32)
+        sim = speaker_similarity(FakeEmbedder(), np.array([1.0, 0.0], dtype=np.float32), wav, 22050)
+        self.assertEqual(calls, [{"sample_rate": 22050}])
+        self.assertAlmostEqual(sim, 1.0, places=5)
+
+
 class TestBuildEncoder(unittest.TestCase):
     def test_builds_its_frontend_without_a_deprecated_api(self):
         from phoonnx.version import VERSION_STR

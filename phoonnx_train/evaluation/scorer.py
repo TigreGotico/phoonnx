@@ -135,9 +135,7 @@ def load_speaker_reference(ref_dir: Optional[Path], num_ref_wavs: int):
 
 
 def speaker_similarity(emb, ref, wav: np.ndarray, sr: int) -> float:
-    # speakeronnx SpeakerEmbedder.embed accepts a waveform array (as used by
-    # quality_filter.speaker_consistency_score).
-    v = np.asarray(emb.embed(wav), dtype=np.float32)
+    v = np.asarray(emb.embed(wav, sample_rate=sr), dtype=np.float32)
     v /= np.linalg.norm(v) + 1e-9
     return float(np.dot(v, ref))
 

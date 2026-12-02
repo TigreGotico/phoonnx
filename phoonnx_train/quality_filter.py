@@ -522,7 +522,7 @@ def speaker_consistency_score(audio: object, sr: int, text: str, duration: float
         start = i * window_len
         end = start + window_len if i < num_windows - 1 else len(audio)
         window = np.asarray(audio[start:end])
-        embeddings.append(embedder.embed(window))
+        embeddings.append(embedder.embed(window, sample_rate=sr))
     similarities = [
         _cosine_similarity(embeddings[i], embeddings[j])
         for i in range(len(embeddings))
