@@ -197,7 +197,7 @@ train-eval = [
     "speechmos",
     "torchaudio",
     "soundfile",
-    "speakeronnx>=0.0.5a1",
+    "speakeronnx>=0.0.7a5",
     "vadonnx",
     "onnx-asr",
     "pandas",
