@@ -1,0 +1,115 @@
+"""A stream is written at one sample rate, also when voice conversion or
+super-resolution change the rate of some chunks."""
+import io
+import os
+import unittest
+import wave
+from unittest.mock import MagicMock, patch
+
+import numpy as np
+
+from phoonnx.audio import write_wav
+from phoonnx.config import Alphabet, AudioPost, SynthesisConfig
+from phoonnx.voice import TTSVoice, Utterance, _VoiceConversion, _write_wav
+
+VOICE_RATE = 22050
+CLONER_RATE = 16000
+
+
+def _voice():
+    v = TTSVoice.__new__(TTSVoice)
+    v.config = MagicMock(sample_rate=VOICE_RATE, alphabet=Alphabet.IPA)
+    v.phonetic_spellings = None
+    v._sr_engine = None
+    v._sr_loaded = False
+    v._vc = None
+    return v
+
+
+def _synthesize(lengths, vc=None, sr_engine=None):
+    """Chunks of ``lengths`` samples at the voice rate, through VC and SR fakes."""
+    audios = iter(np.full(n, 0.3, dtype=np.float32) for n in lengths)
+    utterances = [Utterance(f"s{i}", ("a",), (1, 2, 3)) for i in range(len(lengths))]
+    with patch.object(TTSVoice, "prepare", return_value=iter(utterances)), \
+            patch.object(TTSVoice, "_infer", side_effect=lambda *a, **k: (next(audios), None)), \
+            patch.object(TTSVoice, "_load_voice_conversion", return_value=vc), \
+            patch.object(TTSVoice, "_load_super_resolution", return_value=sr_engine):
+        return list(TTSVoice.synthesize(_voice(), "x", SynthesisConfig()))
+
+
+def _cloner():
+    """A cloner that writes a 16 kHz file of the length it was given, as seconds."""
+    cloner = MagicMock(name="cloner")
+    cloner.sample_rate = CLONER_RATE
+
+    def clone(src, ref, dst):
+        with wave.open(src) as w:
+            seconds = w.getnframes() / w.getframerate()
+        _write_wav(dst, np.zeros(round(seconds * CLONER_RATE), dtype=np.float32), CLONER_RATE)
+
+    cloner.clone_voice.side_effect = clone
+    return cloner
+
+
+def _header_rate(chunks):
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        write_wav(chunks, w)
+    buf.seek(0)
+    with wave.open(buf) as w:
+        return w.getframerate()
+
+
+class _SuperResolution:
+    """Doubles the rate; raises on the call numbers in ``fail_on`` (1-based)."""
+
+    def __init__(self, fail_on):
+        self.fail_on = fail_on
+        self.calls = 0
+
+    def upscale(self, audio, sr):
+        self.calls += 1
+        if self.calls in self.fail_on:
+            raise RuntimeError("boom")
+        return np.zeros(len(audio) * 2, dtype=np.float32), sr * 2
+
+
+class TestEveryChunkOfAStreamHasTheHeaderRate(unittest.TestCase):
+    def test_every_chunk_of_a_stream_has_the_header_rate(self):
+        """A chunk under 0.3 s is resampled to the cloner rate, as the long one is."""
+        chunks = _synthesize([VOICE_RATE, 1000], vc=_VoiceConversion(_cloner(), "/ref.wav"))
+        self.assertEqual([c.sample_rate for c in chunks], [CLONER_RATE, CLONER_RATE])
+        self.assertEqual(_header_rate(chunks), CLONER_RATE)
+        self.assertEqual(len(chunks[1].audio_float_array), round(1000 * CLONER_RATE / VOICE_RATE))
+
+    def test_a_failure_after_an_upscaled_chunk_raises(self):
+        with self.assertRaises(RuntimeError):
+            _synthesize([100, 100, 100], sr_engine=_SuperResolution(fail_on={2}))
+
+    def test_a_failure_before_any_upscaled_chunk_keeps_the_voice_rate(self):
+        engine = _SuperResolution(fail_on={1})
+        chunks = _synthesize([100, 100, 100], sr_engine=engine)
+        self.assertEqual([c.sample_rate for c in chunks], [VOICE_RATE] * 3)
+        self.assertEqual(_header_rate(chunks), VOICE_RATE)
+        self.assertEqual(engine.calls, 1)
+
+    def test_super_resolution_gives_one_rate_when_it_works(self):
+        chunks = _synthesize([100, 100], sr_engine=_SuperResolution(fail_on=set()))
+        self.assertEqual([c.sample_rate for c in chunks], [VOICE_RATE * 2] * 2)
+
+
+class TestWriteWavRefusesTwoRates(unittest.TestCase):
+    def test_a_chunk_at_another_rate_raises_and_names_both(self):
+        from phoonnx.voice import AudioChunk
+        chunks = [AudioChunk(sample_rate=r, sample_width=2, sample_channels=1,
+                             audio_float_array=np.zeros(10, dtype=np.float32))
+                  for r in (16000, 22050)]
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as w, self.assertRaises(ValueError) as ctx:
+            write_wav(chunks, w)
+        self.assertIn("22050", str(ctx.exception))
+        self.assertIn("16000", str(ctx.exception))
+
+
+if __name__ == "__main__":
+    unittest.main()
