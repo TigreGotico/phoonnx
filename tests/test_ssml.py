@@ -132,7 +132,7 @@ class RecordingVoice(TTSVoice):
                                       lang_id_map=lang_id_map or {})
         self.calls = []
 
-    def synthesize(self, text, syn_config=None, include_alignments=False):
+    def synthesize(self, text, syn_config=None, include_alignments=False, **_):
         self.calls.append((text, syn_config))
         audio = np.full(2205, 0.1, dtype=np.float32)
         yield AudioChunk(sample_rate=22050, sample_width=2, sample_channels=1, audio_float_array=audio)
@@ -218,7 +218,7 @@ def test_silence_before_speech_uses_the_speech_rate():
 
     voice.config = _Config()
 
-    def fake_synthesize(text, syn_config=None, include_alignments=False):
+    def fake_synthesize(text, syn_config=None, include_alignments=False, **_):
         yield AudioChunk(sample_rate=48000, sample_width=2, sample_channels=1,
                          audio_float_array=np.ones(480, dtype=np.float32) * 0.1)
 

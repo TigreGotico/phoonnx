@@ -149,7 +149,7 @@ def test_stream_yields_a_stretched_sentence_as_one_chunk():
 def test_ssml_rate_reaches_a_codec_engine_as_a_stretch():
     voice = _voice(_Codec())
 
-    def synthesize(text, syn_config=None, include_alignments=False):
+    def synthesize(text, syn_config=None, include_alignments=False, **_):
         yield voice.render(Utterance(text=text, symbols=("a",), ids=(3,)), syn_config)
 
     voice.synthesize = synthesize
@@ -197,7 +197,7 @@ def test_only_one_channel_is_stretched(shape, stretched):
 def test_ssml_rate_stretches_by_the_rate_whatever_the_voices_own_length_scale(inference, engine_params):
     voice = _voice(_Codec(), inference=inference, engine_params=engine_params)
 
-    def synthesize(text, syn_config=None, include_alignments=False):
+    def synthesize(text, syn_config=None, include_alignments=False, **_):
         yield voice.render(Utterance(text=text, symbols=("a",), ids=(3,)), syn_config)
 
     voice.synthesize = synthesize
@@ -289,7 +289,7 @@ def test_ssml_rate_on_an_approximate_engine_is_exact():
     adapter = _Approximate()
     voice = _voice(adapter)
 
-    def synthesize(text, syn_config=None, include_alignments=False):
+    def synthesize(text, syn_config=None, include_alignments=False, **_):
         yield voice.render(Utterance(text=text, symbols=("a",), ids=(3,)), syn_config)
 
     voice.synthesize = synthesize

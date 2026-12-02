@@ -988,7 +988,7 @@ class TTSVoice:
         rate. When it raises after an upscaled chunk, the error propagates: the
         stream would otherwise hold two rates.
         """
-        if run is None or run.failed:
+        if run is None or run.engine is None or run.failed:
             return audio, in_sr
         try:
             up, out_sr = run.engine.upscale(audio, in_sr)
@@ -1120,6 +1120,8 @@ class TTSVoice:
             text: str,
             syn_config: Optional[SynthesisConfig] = None,
             include_alignments: bool = False,
+            *,
+            _sr_run: Optional[_SuperResolutionRun] = None,
     ) -> Iterable[AudioChunk]:
         """
         Synthesize speech from input text, yielding one AudioChunk per sentence.
@@ -1146,7 +1148,7 @@ class TTSVoice:
         if syn_config is None:
             syn_config = SynthesisConfig()
         # Loaded before the text is read, so a missing extra or reference fails first.
-        sr_run = _SuperResolutionRun(self._load_super_resolution(syn_config))
+        sr_run = _sr_run or _SuperResolutionRun(self._load_super_resolution(syn_config))
         vc = self._load_voice_conversion(syn_config)
         for utterance in self.prepare(text, syn_config):
             yield self._render(utterance, syn_config, include_alignments, sr_run, vc)
@@ -1460,6 +1462,7 @@ class TTSVoice:
             same samples. Without it they use the defaults of :mod:`phoonnx.audio_fx`.
         """
         base = syn_config or SynthesisConfig()
+        sr_run = _SuperResolutionRun(self._load_super_resolution(base))  # one for all pieces: one rate
         base_length = base.length_scale
         if base_length is None:
             # the voice's own length scale, in the order _request merges it
@@ -1570,7 +1573,7 @@ class TTSVoice:
                 # listener should not wait for the model to hear the pause they asked for.
                 yield from before_audio(rate)
             spoken = self.synthesize(piece.text, syn_config=piece_config,
-                                     include_alignments=include_alignments)
+                                     include_alignments=include_alignments, _sr_run=sr_run)
             if piece.duration_ms is not None or piece.max_duration_ms is not None:
                 spoken = self._fitted(list(spoken), piece)
             for index, chunk in enumerate(spoken):

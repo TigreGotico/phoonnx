@@ -37,6 +37,27 @@ def _synthesize(lengths, vc=None, sr_engine=None):
         return list(TTSVoice.synthesize(_voice(), "x", SynthesisConfig()))
 
 
+def _ssml_voice():
+    v = _voice()
+    v.adapter = MagicMock(PACE_CONTROL=False, takes_symbols=False)
+    v.adapter.default_params.return_value = {"length_scale": 1.0}
+    v.config.length_scale = 1.0
+    v.config.engine_params = {}
+    return v
+
+
+def _synthesize_ssml(engine):
+    ssml = '<speak>One.<break time="500ms"/>Two.<break time="500ms"/>Three.</speak>'
+    with patch.object(TTSVoice, "prepare",
+                      side_effect=lambda *a, **k: iter([Utterance("s", ("a",), (1, 2, 3))])), \
+            patch.object(TTSVoice, "_infer",
+                         side_effect=lambda *a, **k: (np.full(2000, 0.3, dtype=np.float32), None)), \
+            patch.object(TTSVoice, "frontend", None), \
+            patch.object(TTSVoice, "_load_voice_conversion", return_value=None), \
+            patch.object(TTSVoice, "_load_super_resolution", return_value=engine):
+        return list(_ssml_voice().synthesize_ssml(ssml, SynthesisConfig()))
+
+
 def _cloner():
     """A cloner that writes a 16 kHz file of the length it was given, as seconds."""
     cloner = MagicMock(name="cloner")
@@ -96,6 +117,31 @@ class TestEveryChunkOfAStreamHasTheHeaderRate(unittest.TestCase):
     def test_super_resolution_gives_one_rate_when_it_works(self):
         chunks = _synthesize([100, 100], sr_engine=_SuperResolution(fail_on=set()))
         self.assertEqual([c.sample_rate for c in chunks], [VOICE_RATE * 2] * 2)
+
+
+class TestSuperResolutionOff(unittest.TestCase):
+    def test_no_engine_logs_no_warning(self):
+        with patch("phoonnx.voice.LOG") as log:
+            chunks = _synthesize([100, 100])
+        log.warning.assert_not_called()
+        self.assertEqual([c.sample_rate for c in chunks], [VOICE_RATE] * 2)
+
+
+class TestSsmlOneRate(unittest.TestCase):
+    def test_a_failure_in_a_later_piece_after_an_upscaled_one_raises(self):
+        with self.assertRaises(RuntimeError):
+            _synthesize_ssml(_SuperResolution(fail_on={2}))
+
+    def test_a_failure_in_the_first_piece_keeps_every_piece_at_the_voice_rate(self):
+        engine = _SuperResolution(fail_on={1})
+        chunks = _synthesize_ssml(engine)
+        self.assertEqual({c.sample_rate for c in chunks}, {VOICE_RATE})
+        self.assertEqual(engine.calls, 1)
+        self.assertGreaterEqual(len(chunks), 5)
+
+    def test_super_resolution_gives_every_chunk_one_rate(self):
+        chunks = _synthesize_ssml(_SuperResolution(fail_on=set()))
+        self.assertEqual({c.sample_rate for c in chunks}, {VOICE_RATE * 2})
 
 
 class TestWriteWavRefusesTwoRates(unittest.TestCase):

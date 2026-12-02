@@ -422,7 +422,7 @@ def test_ssml_rate_reaches_supertonic_as_its_speed():
         def __init__(self):  # no model: the engine call is recorded
             self.config, self.adapter, self.session = config, SuperTonicAdapter(), None
 
-        def synthesize(self, text, syn_config=None, include_alignments=False):
+        def synthesize(self, text, syn_config=None, include_alignments=False, **_):
             self._infer([3], syn_config or SynthesisConfig())
             yield AudioChunk(sample_rate=44100, sample_width=2, sample_channels=1,
                              audio_float_array=np.full(441, 0.1, dtype=np.float32))
@@ -614,7 +614,7 @@ def test_ssml_lang_and_the_call_language_reach_supertonic():
                                           lang_id_map=None, engine_params={})
             self.adapter = adapter
 
-        def synthesize(self, text, syn_config=None, include_alignments=False):
+        def synthesize(self, text, syn_config=None, include_alignments=False, **_):
             asked.append((text, syn_config.language))
             return iter(())
 
