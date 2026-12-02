@@ -20,6 +20,22 @@ PAGE = ROOT / "docs/voices.md"
 PATHS = ("manual", "index", "plugin")
 
 
+def figure_data(records: list) -> list:
+    """One row per language with a voice: the mean WER of the plugin path and the pass limit."""
+    return [{"lang": r["lang"], "wer": r["plugin"]["mean"],
+             "limit": LOW_RESOURCE_PASS_WER if r["lang"] in LOW_RESOURCE else PASS_WER}
+            for r in records if r.get("class") != "NO-VOICE"]
+
+
+def alt_text(rows: list) -> str:
+    worst = max(rows, key=lambda r: r["wer"])
+    zero = sum(1 for r in rows if r["wer"] == 0)
+    under = sum(1 for r in rows if r["wer"] <= r["limit"])
+    return (f"Mean WER of the plugin path for {len(rows)} voices, {under} at or under the pass limit. "
+            f"{zero} voices score 0.00. The highest is {worst['lang']} at {worst['wer']:.2f}, "
+            f"against a limit of {worst['limit']}.")
+
+
 def cell(result: dict) -> str:
     label = result["class"]
     if "wer" in result:
@@ -66,6 +82,15 @@ def render(records: list) -> str:
         f"clips of real speech. A WER of {PASS_WER} or less passes, and {LOW_RESOURCE_PASS_WER} or less for "
         f"{', '.join(LOW_RESOURCE[:-1])} and {LOW_RESOURCE[-1]}. "
         f"When the floor is above {MAX_FLOOR}, the cell is ASR-UNVERIFIED and gives no WER.",
+        "",
+        "<picture>",
+        '  <source media="(prefers-color-scheme: dark)" srcset="img/voice-qa-wer-dark.svg">',
+        f'  <img alt="{alt_text(figure_data(records))}" src="img/voice-qa-wer.svg">',
+        "</picture>",
+        "",
+        "`img/plot_voice_qa.py` makes this figure from `docs/data/voice_qa.json`. "
+        "The WER of a voice says how well the ASR model recognizes the audio. It does not rate the voice. "
+        "The ASR floor of pt-PT and pt-BR comes from pt_br clips, so it does not measure European Portuguese.",
         "",
         "| Language | Voice | Engine | Phonemes / alphabet | ASR model | ASR floor | Manual | Index | Plugin | Note |",
         "| :--- | :--- | :--- | :--- | :--- | ---: | :--- | :--- | :--- | :--- |",

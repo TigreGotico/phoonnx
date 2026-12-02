@@ -181,7 +181,7 @@ and 1.37 GB for a French voice, whose model has 24 layers. The voices of one lan
 their graphs, so a second voice of the same language downloads only its voice state.
 
 **After an upgrade, offline:** a device that downloaded a voice with the 8-bit graphs only has
-those in its cache, and `precision="auto"` now asks for the full graphs. Offline, that load
+those in its cache, and `precision="auto"` asks for the full graphs. Offline, that load
 fails. To keep using the 8-bit files, set `PHOONNX_PRECISION=int8` or load with
 `precision="int8"` (the OVOS plugin's `precision` key). To use the full graphs, download the
 voice again while online.
