@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.148.1a1](https://github.com/TigreGotico/phoonnx/tree/1.148.1a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.148.0a1...1.148.1a1)
+
+**Merged pull requests:**
+
+- fix: refuse a PhoneVITS id layout with a grapheme below a phone [\#1265](https://github.com/TigreGotico/phoonnx/pull/1265) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.148.0a1](https://github.com/TigreGotico/phoonnx/tree/1.148.0a1) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.147.0a1...1.148.0a1)
@@ -358,10 +366,6 @@
 ## [1.138.9a2](https://github.com/TigreGotico/phoonnx/tree/1.138.9a2) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.9a1...1.138.9a2)
-
-**Merged pull requests:**
-
-- test: use the public scriptconv names for ARPAbet, Buckwalter and the Shami symbols [\#1142](https://github.com/TigreGotico/phoonnx/pull/1142) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.138.9a1](https://github.com/TigreGotico/phoonnx/tree/1.138.9a1) (2026-11-25)
 
