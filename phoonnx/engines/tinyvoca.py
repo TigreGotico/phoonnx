@@ -59,6 +59,7 @@ class TinyVocaAdapter(BaseOnnxAdapter):
     takes_symbols = False
     # upstream's limit for one call: max_tokens (512) less a margin of 12
     max_input_tokens = 500
+    speaker_id = 0
 
     def configure(self, voice_config: Any) -> None:
         vocab = voice_config.tokenizer.vocabulary.char2idx
