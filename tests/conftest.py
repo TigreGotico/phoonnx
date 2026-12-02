@@ -70,6 +70,12 @@ def _join_provenance_threads():
 
 
 
+def release_memory():
+    gc.collect()
+    if sys.platform == "linux":
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+
+
 @pytest.fixture(autouse=True, scope="module")
 def _release_memory_after_module(request):
     """Return a module's freed torch and onnxruntime memory before the next module starts.
@@ -77,11 +83,17 @@ def _release_memory_after_module(request):
     CI runners have about 16 GB and the suite otherwise holds every module's peak.
     """
     yield
-    gc.collect()
-    if sys.platform == "linux":
-        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    release_memory()
     request.config.pluginmanager.get_plugin("terminalreporter").write_line(
         _memprobe_line(request.path.name))  # TEMPORARY probe
+
+
+@pytest.fixture
+def release_memory_each_test():
+    """For a file whose tests each build a model: torch memory is outside the Python
+    allocation counters, so the cyclic collector does not run between tests."""
+    yield
+    release_memory()
 
 
 def pytest_configure(config):

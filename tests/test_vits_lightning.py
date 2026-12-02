@@ -34,6 +34,11 @@ _TINY_KWARGS = dict(
 )
 
 
+import pytest  # noqa: E402
+
+pytestmark = pytest.mark.usefixtures("release_memory_each_test")
+
+
 def _write_dataset_jsonl(path: Path, n: int) -> None:
     with open(path, "w", encoding="utf-8") as f:
         for i in range(n):

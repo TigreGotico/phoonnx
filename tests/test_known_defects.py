@@ -25,6 +25,9 @@ import soundfile as sf
 REPO = Path(__file__).resolve().parent.parent
 
 
+pytestmark = pytest.mark.usefixtures("release_memory_each_test")
+
+
 def _wav(path: Path, seconds: float = 0.5, sr: int = 22050) -> Path:
     tone = 0.2 * np.sin(2 * np.pi * 220 * np.arange(int(sr * seconds)) / sr)
     path.parent.mkdir(parents=True, exist_ok=True)

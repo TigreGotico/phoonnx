@@ -39,6 +39,9 @@ D_VECTOR_DIM = 16
 GIN_CHANNELS = 8
 
 
+pytestmark = pytest.mark.usefixtures("release_memory_each_test")
+
+
 def _tiny_model(**overrides):
     kwargs = dict(TINY_KWARGS)
     kwargs.update(overrides)
