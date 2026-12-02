@@ -13,6 +13,7 @@ from unittest.mock import MagicMock, patch
 from linguatag import default_region
 
 import phoonnx.opm as opm
+from phoonnx.errors import EmptyAudioError
 from phoonnx.ssml import parse_ssml
 from phoonnx.voice import SynthesisConfig
 
@@ -236,6 +237,38 @@ class TestGetTts(unittest.TestCase):
         with patch.object(opm, "wave"):
             out = plugin.get_tts("hello world", "/tmp/out.wav")
         self.assertEqual(out, ("/tmp/out.wav", None))
+
+    def test_empty_audio_is_not_cached(self):
+        def write_no_samples(text, wav_out, config):
+            wav_out.setnchannels(1)
+            wav_out.setsampwidth(2)
+            wav_out.setframerate(22050)
+
+        v = _FakeVoiceInfo("OpenVoiceOS/v")
+        plugin, _ = _make_plugin(voices=[v])
+        v.tts_voice.synthesize_wav.side_effect = write_no_samples
+        for text in ("", "   ", "...", "?!"):
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as tmp:
+                out = os.path.join(tmp, "out.wav")
+                with self.assertRaises(EmptyAudioError) as raised:
+                    plugin.get_tts(text, out)
+                self.assertEqual(raised.exception.sentence, text)
+                self.assertEqual(os.listdir(tmp), [])
+
+    def test_a_one_sample_file_is_cached(self):
+        def write_one_sample(text, wav_out, config):
+            wav_out.setnchannels(1)
+            wav_out.setsampwidth(2)
+            wav_out.setframerate(22050)
+            wav_out.writeframes(b"\x00\x00")
+
+        v = _FakeVoiceInfo("OpenVoiceOS/v")
+        plugin, _ = _make_plugin(voices=[v])
+        v.tts_voice.synthesize_wav.side_effect = write_one_sample
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "out.wav")
+            self.assertEqual(plugin.get_tts("hi", out), (out, None))
+            self.assertEqual(os.listdir(tmp), ["out.wav"])
 
     def test_get_tts_leaves_unset_scales_to_the_loaded_voice(self):
         # The index entry's scales can differ from the loaded voice's (x-vits takes

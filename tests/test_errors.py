@@ -27,7 +27,7 @@ class TestErrorTaxonomy(unittest.TestCase):
              "UnsupportedConfigError", "ExportNotSupported", "PrecisionUnavailable",
              "UnsupportedVoiceLanguage", "VoiceExceedsMemoryBudget",
              "UnsupportedTokenizer", "UnsupportedSentencePieceModel", "NonFiniteAudioError",
-             "UnknownVoice"},
+             "UnknownVoice", "EmptyAudioError"},
         )
 
     def test_resource_refusal_is_distinguishable_from_a_config_defect(self):
@@ -70,6 +70,11 @@ class TestErrorsPickle(unittest.TestCase):
         self.assertRoundTrips(errors.NonFiniteAudioError("m.onnx"),
                               "model 'm.onnx' returned non-finite audio samples (NaN or inf)",
                               model_path="m.onnx")
+
+    def test_empty_audio_keeps_its_message(self):
+        self.assertRoundTrips(errors.EmptyAudioError("hi"),
+                              "synthesis of 'hi' produced no audio samples",
+                              sentence="hi")
 
     def test_a_worker_process_error_reaches_the_parent(self):
         with ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn")) as pool:

@@ -50,6 +50,7 @@ if TYPE_CHECKING:
     from scriptconv.phonemizers.enums import Phonemizer as PhonemeType
 
 __all__ = [
+    "EmptyAudioError",
     "ExportNotSupported",
     "FrontendMismatchError",
     "NonFiniteAudioError",
@@ -115,6 +116,14 @@ class UnknownVoice(PhoonnxError, KeyError):
 class ExportNotSupported(PhoonnxError):
     """The export target cannot hold this voice, for example a phonemizer or
     an engine the target lacks."""
+
+
+class EmptyAudioError(PhoonnxError, ValueError):
+    """Synthesis finished with an audio file that holds no samples."""
+
+    def __init__(self, sentence: str):
+        self.sentence = sentence
+        super().__init__(f"synthesis of {sentence!r} produced no audio samples")
 
 
 class NonFiniteAudioError(PhoonnxError, RuntimeError):

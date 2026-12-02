@@ -24,6 +24,7 @@ from linguatag import standardize_lang
 from ovos_plugin_manager.templates.tts import TTS, TTSContext
 from scriptconv.frontend import Stages
 
+from phoonnx.errors import EmptyAudioError
 from phoonnx.config import AudioPost, SpeakerReference
 from phoonnx.model_manager import TTSModelManager, TTSModelInfo, _lookup_distance, choose_precision, resolve_precision
 from phoonnx.ssml import SUPPORTED_TAGS, looks_like_ssml
@@ -623,6 +624,9 @@ class PhoonnxTTSPlugin(TTS):
                     with suppress(Exception):
                         wav_out.close()
                     raise
+                with wave.open(tmp_file, "rb") as written:
+                    if written.getnframes() == 0:
+                        raise EmptyAudioError(sentence)
                 os.replace(tmp_file, wav_file)
             except BaseException:
                 with suppress(OSError):
