@@ -1,5 +1,36 @@
 # Changelog
 
+## [1.149.4a3](https://github.com/TigreGotico/phoonnx/tree/1.149.4a3) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.4a2...1.149.4a3)
+
+**Merged pull requests:**
+
+- fix: write each stream at one sample rate [\#1281](https://github.com/TigreGotico/phoonnx/pull/1281) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.149.4a2](https://github.com/TigreGotico/phoonnx/tree/1.149.4a2) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.4a1...1.149.4a2)
+
+## [1.149.4a1](https://github.com/TigreGotico/phoonnx/tree/1.149.4a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.3a1...1.149.4a1)
+
+## [1.149.3a1](https://github.com/TigreGotico/phoonnx/tree/1.149.3a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.2a1...1.149.3a1)
+
+## [1.149.2a1](https://github.com/TigreGotico/phoonnx/tree/1.149.2a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.1a2...1.149.2a1)
+
+**Merged pull requests:**
+
+- fix: ship only phoonnx and phoonnx\_train in the wheel [\#1277](https://github.com/TigreGotico/phoonnx/pull/1277) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: put every named request value in the audio cache key [\#1276](https://github.com/TigreGotico/phoonnx/pull/1276) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: refuse a reference URL that resolves to a non-global address [\#1274](https://github.com/TigreGotico/phoonnx/pull/1274) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: voice QA figure and timeless wording [\#1273](https://github.com/TigreGotico/phoonnx/pull/1273) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.149.1a2](https://github.com/TigreGotico/phoonnx/tree/1.149.1a2) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.1a1...1.149.1a2)
@@ -334,10 +365,6 @@
 ## [1.138.10a7](https://github.com/TigreGotico/phoonnx/tree/1.138.10a7) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a6...1.138.10a7)
-
-**Merged pull requests:**
-
-- test: warm the mocks before the concurrent cache test [\#1170](https://github.com/TigreGotico/phoonnx/pull/1170) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.138.10a6](https://github.com/TigreGotico/phoonnx/tree/1.138.10a6) (2026-11-26)
 
