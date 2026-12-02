@@ -139,7 +139,7 @@ phoonnx.errors.FrontendMismatchError: the frontend gives alphabet <Alphabet.IPA:
 phoonnx.errors.FrontendMismatchError: the frontend gives symbols that the voice vocabulary lacks: ['q', 'u']
 ```
 
-The new voice keeps its frontend. A later change to `voice.phonemizer` does not reach it.
+The returned voice keeps its frontend. A later change to `voice.phonemizer` does not reach it.
 
 ## Synthesizing Speech
 

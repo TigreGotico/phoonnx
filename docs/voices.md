@@ -12,6 +12,13 @@ This table shows how well the default voice of each leader language speaks. `too
 
 The WER of each language comes from its own onnx-asr model, the one that the ovos-stt-plugin-onnx-asr registry names. The ASR floor is the WER of that model on two clips of real speech. A WER of 0.35 or less passes, and 0.5 or less for kab, hi-IN and bn-IN. When the floor is above 0.25, the cell is ASR-UNVERIFIED and gives no WER.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/voice-qa-wer-dark.svg">
+  <img alt="Mean WER of the plugin path for 11 voices, 11 at or under the pass limit. 4 voices score 0.00. The highest is kab at 0.33, against a limit of 0.5." src="img/voice-qa-wer.svg">
+</picture>
+
+`img/plot_voice_qa.py` makes this figure from `docs/data/voice_qa.json`. The WER of a voice says how well the ASR model recognizes the audio. It does not rate the voice. The ASR floor of pt-PT and pt-BR comes from pt_br clips, so it does not measure European Portuguese.
+
 | Language | Voice | Engine | Phonemes / alphabet | ASR model | ASR floor | Manual | Index | Plugin | Note |
 | :--- | :--- | :--- | :--- | :--- | ---: | :--- | :--- | :--- | :--- |
 | pt-PT | `OpenVoiceOS/phoonnx_pt-PT_miro_unicode` | phoonnx | unicode / unicode | `OpenVoiceOS/yuriyvnv-parakeet-tdt-0.6b-pt-onnx` | 0.02 | PASS 0.11 | PASS 0.11 | PASS 0.11 |  |

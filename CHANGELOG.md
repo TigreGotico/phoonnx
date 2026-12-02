@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.149.1a2](https://github.com/TigreGotico/phoonnx/tree/1.149.1a2) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.1a1...1.149.1a2)
+
+**Merged pull requests:**
+
+- chore: raise the scriptconv-copyleft floor to 0.7.1a1 [\#1272](https://github.com/TigreGotico/phoonnx/pull/1272) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.149.1a1](https://github.com/TigreGotico/phoonnx/tree/1.149.1a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.0a1...1.149.1a1)
+
+## [1.149.0a1](https://github.com/TigreGotico/phoonnx/tree/1.149.0a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.148.1a1...1.149.0a1)
+
+**Merged pull requests:**
+
+- fix: pass the clip sample rate to the speaker embedder [\#1271](https://github.com/TigreGotico/phoonnx/pull/1271) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- feat: index the Tiny Vanya Russian voices [\#1268](https://github.com/TigreGotico/phoonnx/pull/1268) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.148.1a1](https://github.com/TigreGotico/phoonnx/tree/1.148.1a1) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.148.0a1...1.148.1a1)
@@ -264,7 +285,6 @@
 - docs: generated voice QA table for the leader languages [\#1187](https://github.com/TigreGotico/phoonnx/pull/1187) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - feat\(ssml\): pitch and range made by the engine where it has the controls [\#1178](https://github.com/TigreGotico/phoonnx/pull/1178) ([goldyfruit](https://github.com/goldyfruit))
 - feat: stretch\_pace, a time-stretch fallback for engines without pace control [\#1172](https://github.com/TigreGotico/phoonnx/pull/1172) ([goldyfruit](https://github.com/goldyfruit))
-- fix: SSML rate reaches SuperTonic, F5-TTS and ZipVoice [\#1161](https://github.com/TigreGotico/phoonnx/pull/1161) ([goldyfruit](https://github.com/goldyfruit))
 
 ## [1.139.1a1](https://github.com/TigreGotico/phoonnx/tree/1.139.1a1) (2026-11-26)
 
@@ -323,41 +343,21 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a5...1.138.10a6)
 
-**Merged pull requests:**
-
-- test: check each docs page, the download table and the Orpheus speed against their sources [\#1162](https://github.com/TigreGotico/phoonnx/pull/1162) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.138.10a5](https://github.com/TigreGotico/phoonnx/tree/1.138.10a5) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a4...1.138.10a5)
-
-**Merged pull requests:**
-
-- docs: README, docs index, navigation and agent hints [\#1158](https://github.com/TigreGotico/phoonnx/pull/1158) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.138.10a4](https://github.com/TigreGotico/phoonnx/tree/1.138.10a4) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a3...1.138.10a4)
 
-**Merged pull requests:**
-
-- refactor: mark VITS-graph adapters with one VITS\_GRAPH attribute [\#1157](https://github.com/TigreGotico/phoonnx/pull/1157) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.138.10a3](https://github.com/TigreGotico/phoonnx/tree/1.138.10a3) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a2...1.138.10a3)
 
-**Merged pull requests:**
-
-- test: pin the und clause of check\_lang\_supported [\#1163](https://github.com/TigreGotico/phoonnx/pull/1163) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.138.10a2](https://github.com/TigreGotico/phoonnx/tree/1.138.10a2) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a1...1.138.10a2)
-
-**Merged pull requests:**
-
-- test: follow the provenance revision, scriptconv Shami runs and bifonia trema marks [\#1159](https://github.com/TigreGotico/phoonnx/pull/1159) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.138.10a1](https://github.com/TigreGotico/phoonnx/tree/1.138.10a1) (2026-11-26)
 

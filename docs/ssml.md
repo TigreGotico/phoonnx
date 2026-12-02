@@ -143,7 +143,7 @@ The engine's keys build on the voice's own and the call's `extra`: a voice that 
 always stays on the audio, because it is meant to move the formants. Measured on real models:
 a +4 st and a -4 st shift land within 0.4 st on tiny-voca and Mixer-TTS, and the spectral
 envelope moves by 0 to 5 % against 19 to 24 % for the audio shift. A wider range works (x-high
-widens the pitch movement 1.6 to 1.7 times); a narrower one works only in part (x-low narrows it
+widens the pitch movement 1.6 to 1.7 times). A narrower one works only in part (x-low narrows it
 to 0.86 to 0.92 of the voice's), because part of the movement comes from the decoder, not the
 predicted pitch. OptiSpeech's `p_factor` is not used: on the voice measured it moved the mean
 pitch with the range (+3.1 st at x-high, against 0.04 st on Mixer-TTS).
@@ -181,7 +181,7 @@ model ends it, so a length scale cannot reach them: ArkTTS, Chatterbox, Indic Pa
 Llasa, Magpie, MOSS-TTS-Nano, NeuTTS, Orpheus, OuteTTS, Pocket TTS, Qwen3-TTS and Spark-TTS.
 Shami has its speed fixed inside the exported graph. Their adapters set `PACE_CONTROL = False`.
 Indic Parler-TTS can also be asked for a pace in its description text, such as "a moderate
-speed"; that is separate from SSML.
+speed". That is separate from SSML.
 
 On these engines a rate is dropped, unless `SynthesisConfig.audio.stretch_pace` is on. Then the
 finished audio of each sentence is time-stretched (WSOLA, the pitch kept) by the call's length
@@ -202,7 +202,7 @@ A call that names `speed` still goes to the model, and with `stretch_pace` off a
 
 Measured on `supertonic/F1/en`, three sentences in English and three in French, 14 or 15
 clips per rate. The ratio is the time from the first sound to the last, over the same sentence
-at the normal pace; the word error rate is a speech recogniser's (Parakeet TDT 0.6b v3):
+at the normal pace. The word error rate comes from a speech recogniser (Parakeet TDT 0.6b v3):
 
 | Rate | Asked | Model speed: ratio (min to max), word errors | Stretch: ratio (min to max), word errors |
 | --- | --- | --- | --- |
