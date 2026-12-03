@@ -103,6 +103,7 @@
   "alphabet": "graphemes",
   "engine": "arktts",
   "lang": "nl-NL",
+  "phonemizer_lang": "nl-NL",
   "aux_model_urls": {
    "fast_ar_path": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode/resolve/42ce4528f26466f9bfd8a21022c84666e2dc8a99/fast_ar_fp16.onnx",
    "codec_decoder_path": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode/resolve/42ce4528f26466f9bfd8a21022c84666e2dc8a99/codec_decoder_fp16.onnx",
