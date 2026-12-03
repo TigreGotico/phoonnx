@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.149.6a2](https://github.com/TigreGotico/phoonnx/tree/1.149.6a2) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.6a1...1.149.6a2)
+
+**Merged pull requests:**
+
+- docs: stop linking the da-DK load error to a closed issue [\#1289](https://github.com/TigreGotico/phoonnx/pull/1289) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.149.6a1](https://github.com/TigreGotico/phoonnx/tree/1.149.6a1) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.5a1...1.149.6a1)
@@ -328,7 +336,6 @@
 **Merged pull requests:**
 
 - docs: generated voice QA table for the leader languages [\#1187](https://github.com/TigreGotico/phoonnx/pull/1187) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat\(ssml\): pitch and range made by the engine where it has the controls [\#1178](https://github.com/TigreGotico/phoonnx/pull/1178) ([goldyfruit](https://github.com/goldyfruit))
 
 ## [1.139.1a1](https://github.com/TigreGotico/phoonnx/tree/1.139.1a1) (2026-11-26)
 
