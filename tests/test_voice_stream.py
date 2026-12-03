@@ -4,7 +4,9 @@ import pytest
 
 from phoonnx.config import SynthesisConfig, VoiceConfig, AudioPost, SpeakerReference
 from phoonnx.engines.vits import VitsAdapter
-from phoonnx.voice import TTSVoice, Utterance
+from unittest.mock import MagicMock
+
+from phoonnx.voice import TTSVoice, Utterance, _VoiceConversion
 from tests.test_pockettts_stream import DECODE_CHUNK_FRAMES, _RecordingFlowLM, _voice as _pocket_adapter
 from tests.test_prepare_render import CONFIG, _session, _text_voice
 
@@ -76,7 +78,9 @@ def test_a_whole_sentence_step_gives_one_chunk_per_sentence(config):
     for voice in voices:
         voice._sr_engine, voice._sr_loaded = _PassThroughSR(), True
         # a clip shorter than 0.3 s passes voice conversion untouched
-        voice._load_voice_conversion = lambda syn_config: object() if syn_config.audio.voice_conversion else None
+        cloner = MagicMock(sample_rate=voice.config.sample_rate)
+        voice._load_voice_conversion = lambda syn_config: (
+            _VoiceConversion(cloner, "target.wav") if syn_config.audio.voice_conversion else None)
     whole = list(voices[0].synthesize(TEXT, config))
     parts = list(voices[1].stream(TEXT, config))
     assert len(parts) == len(whole) == 2

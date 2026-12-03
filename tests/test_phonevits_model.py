@@ -40,6 +40,9 @@ TINY = dict(
 )
 
 
+pytestmark = pytest.mark.usefixtures("release_memory_each_test")
+
+
 def phone_features():
     table, _, _ = build_features(PHONE_MAP, "phonematcher")
     return input_features_from_table(table, PHONE_MAP, NUM_SYMBOLS)

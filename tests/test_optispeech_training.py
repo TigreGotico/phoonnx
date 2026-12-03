@@ -33,6 +33,11 @@ TMEL = 24
 TTEXT = 8
 
 
+import pytest  # noqa: E402
+
+pytestmark = pytest.mark.usefixtures("release_memory_each_test")
+
+
 def _tiny_extra(**over):
     extra = {
         "quality": "x-low",

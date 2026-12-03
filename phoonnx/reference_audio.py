@@ -190,6 +190,6 @@ def load_reference_audio(ref: Any) -> Tuple[np.ndarray, int]:
         audio, sr = sf.read(str(ref), dtype="float32")
     except ImportError:
         audio, sr = _read_pcm_wav(ref)
-    if getattr(audio, "ndim", 1) > 1:
+    if audio.ndim > 1:
         audio = audio.mean(axis=1)
     return np.asarray(audio, dtype=np.float32).reshape(-1), int(sr)

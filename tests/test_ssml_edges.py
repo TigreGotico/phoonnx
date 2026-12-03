@@ -243,7 +243,7 @@ class FakeVoice(TTSVoice):
         self.rate, self.seconds, self.sentences, self.edge = rate, seconds, sentences, edge
         self.calls: list[str] = []
 
-    def synthesize(self, text, syn_config=None, include_alignments=False):
+    def synthesize(self, text, syn_config=None, include_alignments=False, **_):
         self.calls.append(text)
         for _ in range(self.sentences):
             audio = burst(self.seconds, self.rate)
@@ -405,7 +405,7 @@ def test_a_pitch_shifted_and_stretched_piece_keeps_its_effects_order_and_length(
 
 def test_a_piece_with_no_speech_still_pays_its_pause_and_marks():
     class Silent(FakeVoice):
-        def synthesize(self, text, syn_config=None, include_alignments=False):
+        def synthesize(self, text, syn_config=None, include_alignments=False, **_):
             return iter(())
 
     chunks, marks = run(Silent(), '<speak>a<break time="1s"/><mark name="m"/>b</speak>')
@@ -432,9 +432,9 @@ def test_the_length_scale_for_a_rate_is_never_outside_the_clamp():
     configs: list[float] = []
     original = voice.synthesize
 
-    def spy(text, syn_config=None, include_alignments=False):
+    def spy(text, syn_config=None, include_alignments=False, **kw):
         configs.append(syn_config.length_scale)
-        return original(text, syn_config, include_alignments)
+        return original(text, syn_config, include_alignments, **kw)
 
     voice.synthesize = spy
     run(voice, '<speak><prosody rate="99999%">a</prosody><prosody rate="0.0001%">b</prosody></speak>',
@@ -474,7 +474,7 @@ def test_a_multilingual_voice_takes_its_language_id_from_voice_languages_with_an
     voice = FakeVoice()
     voice.config.lang_id_map = {"en": 0, "fr": 1}
     settings = []
-    voice.synthesize = lambda text, syn_config=None, include_alignments=False: settings.append(syn_config) or iter(())
+    voice.synthesize = lambda text, syn_config=None, include_alignments=False, **_: settings.append(syn_config) or iter(())
     list(voice.synthesize_ssml('<speak>hello <voice languages="fr:pt">bonjour</voice></speak>'))
     assert [c.language for c in settings] == [0, 1]
 
@@ -485,7 +485,7 @@ def test_a_multilingual_voice_takes_its_language_id_from_voice_languages_with_an
 class AligningVoice(FakeVoice):
     """A FakeVoice whose chunks carry alignments that sum to their audio, as a model's do."""
 
-    def synthesize(self, text, syn_config=None, include_alignments=False):
+    def synthesize(self, text, syn_config=None, include_alignments=False, **_):
         for chunk in super().synthesize(text, syn_config, include_alignments):
             n = len(chunk.audio_float_array)
             ids = np.array([n // 8, n // 4, n // 8, n - 2 * (n // 8) - n // 4], dtype=np.int64)

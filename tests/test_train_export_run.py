@@ -40,6 +40,9 @@ from phoonnx_train.engines.base import TrainingEngineConfig
 from tests import train_roundtrip as rt
 
 
+pytestmark = pytest.mark.usefixtures("release_memory_each_test")
+
+
 @pytest.fixture(autouse=True)
 def _timed(request):
     start = time.monotonic()
