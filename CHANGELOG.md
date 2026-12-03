@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.149.7a1](https://github.com/TigreGotico/phoonnx/tree/1.149.7a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.6a2...1.149.7a1)
+
+**Merged pull requests:**
+
+- fix\(tests\): free torch memory between heavy tests so the CI runner survives [\#1294](https://github.com/TigreGotico/phoonnx/pull/1294) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.149.6a2](https://github.com/TigreGotico/phoonnx/tree/1.149.6a2) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.6a1...1.149.6a2)
@@ -352,7 +360,6 @@
 **Merged pull requests:**
 
 - test: strict xfail for Bengali digits read as written \(\#1182\) [\#1183](https://github.com/TigreGotico/phoonnx/pull/1183) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(index\): Pocket TTS loads its full-precision graphs, int8 as a variant [\#1180](https://github.com/TigreGotico/phoonnx/pull/1180) ([goldyfruit](https://github.com/goldyfruit))
 
 ## [1.139.0a1](https://github.com/TigreGotico/phoonnx/tree/1.139.0a1) (2026-11-26)
 
