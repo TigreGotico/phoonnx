@@ -475,8 +475,8 @@ class TTSVoice:
                     # architectures (tokens in, waveform out) and share the vits adapter.
                     self.adapter = get_adapter("vits")
             except KeyError:
-                # Fall back to auto-detection
-                self.adapter = detect_engine(session=self.session)
+                # A training-only engine is refused here; any other name probes the session.
+                self.adapter = detect_engine(config={"engine": engine_name}, session=self.session)
 
         # Let the adapter set up engine-specific runtime state (e.g. Matcha
         # building its vocoder from config.engine_params).
