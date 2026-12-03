@@ -380,6 +380,32 @@ def check_num_symbols(config: VoiceConfig, adapter: BaseOnnxAdapter, source: obj
                              f"has num_symbols={config.num_symbols}")
 
 
+def _check_vc_reference(ref: Any) -> None:
+    if isinstance(ref, (str, Path)) and not str(ref).lower().startswith(
+            ("http://", "https://")) and not os.path.isfile(str(ref)):
+        raise FileNotFoundError(
+            f"audio.voice_conversion points at no readable file: {str(ref)!r}")
+
+
+def _resolve_references(config: SynthesisConfig) -> SynthesisConfig:
+    """*config* with each reference clip read once, as an ``(samples, rate)`` tuple.
+
+    A tuple passes through :func:`load_reference_audio` unchanged, so the stages
+    below a public entry point do not fetch the clip again. The result belongs to
+    one request: nothing is cached across requests.
+    """
+    reference = config.reference
+    if reference is not None and reference.audio is not None:
+        reference = replace(reference, audio=load_reference_audio(reference.audio))
+    target = config.audio.voice_conversion
+    if target is not None and target.audio is not None:
+        _check_vc_reference(target.audio)
+        target = replace(target, audio=load_reference_audio(target.audio))
+    if reference is config.reference and target is config.audio.voice_conversion:
+        return config
+    return replace(config, reference=reference, audio=replace(config.audio, voice_conversion=target))
+
+
 @dataclass
 class TTSVoice:
     session: onnxruntime.InferenceSession
@@ -1024,8 +1050,8 @@ class TTSVoice:
         that produced them, because a path is not a stable identity for a
         recording: a reference rewritten in place under the same name is a
         different speaker, and serving the previous one would be a wrong answer.
-        The cost of that is reading — and for a URL, fetching — the reference once
-        per synthesis call.
+        A public entry point resolves the reference once per request with
+        :func:`_resolve_references`, so this call reads a reference that is already samples.
 
         A missing install raises an ImportError naming the extra. A missing or
         unreadable reference raises rather than degrading: skipping the conversion
@@ -1041,11 +1067,7 @@ class TTSVoice:
             return None
 
         engine = syn_config.audio.voice_conversion_engine or "openvoice"
-        if isinstance(ref, (str, Path)) and not str(ref).lower().startswith(
-                ("http://", "https://")) and not os.path.isfile(str(ref)):
-            raise FileNotFoundError(
-                f"audio.voice_conversion points at no readable file: {str(ref)!r}")
-
+        _check_vc_reference(ref)
         audio, sr = load_reference_audio(ref)
         key = (engine, hashlib.sha1(audio.tobytes()).hexdigest(), int(sr))
         cached = self._vc
@@ -1145,8 +1167,7 @@ class TTSVoice:
         Returns:
             Iterable[AudioChunk]: An iterable that yields one AudioChunk per synthesized sentence. Each AudioChunk contains a float32 audio array, sample rate taken from the voice config, 2-byte sample width, and 1 channel.
         """
-        if syn_config is None:
-            syn_config = SynthesisConfig()
+        syn_config = _resolve_references(syn_config or SynthesisConfig())
         # Loaded before the text is read, so a missing extra or reference fails first.
         sr_run = _sr_run or _SuperResolutionRun(self._load_super_resolution(syn_config))
         vc = self._load_voice_conversion(syn_config)
@@ -1162,8 +1183,7 @@ class TTSVoice:
         the whole sentence, so with any of them on each sentence is one chunk. The first
         part of a sentence carries its phonemes and ids.
         """
-        if config is None:
-            config = SynthesisConfig()
+        config = _resolve_references(config or SynthesisConfig())
         sr_run = _SuperResolutionRun(self._load_super_resolution(config))
         vc = self._load_voice_conversion(config)
         whole_sentence = (config.audio.normalize or config.audio.target_loudness is not None
@@ -1198,8 +1218,7 @@ class TTSVoice:
         :param alignments: As ``include_alignments`` in :meth:`synthesize`.
         :return: One chunk, also when the model gives no durations.
         """
-        if config is None:
-            config = SynthesisConfig()
+        config = _resolve_references(config or SynthesisConfig())
         return self._render(utterance, config, alignments,
                             _SuperResolutionRun(self._load_super_resolution(config)),
                             self._load_voice_conversion(config))
@@ -1461,7 +1480,7 @@ class TTSVoice:
         :param seed: Seeds the noise of whispers and breaths: the same markup and seed give the
             same samples. Without it they use the defaults of :mod:`phoonnx.audio_fx`.
         """
-        base = syn_config or SynthesisConfig()
+        base = _resolve_references(syn_config or SynthesisConfig())
         sr_run = _SuperResolutionRun(self._load_super_resolution(base))  # one for all pieces: one rate
         base_length = base.length_scale
         if base_length is None:
