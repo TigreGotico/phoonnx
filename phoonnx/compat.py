@@ -516,7 +516,10 @@ class PhoonnxLoader(ConfigLoader):
     @classmethod
     def load(cls, request: LoadRequest) -> LoadedFields:
         config = request.config
-        inference = config.get("inference", {})
+        for field in ("phoneme_type", "blank_between", "alphabet"):
+            if field in config and config[field] is None:
+                raise ValueError(f"config field {field} is null")
+        inference = config.get("inference") or {}
         # before any config write: an unknown alphabet raises, and the caller's
         # dict must come back untouched when it does
         alphabet = request.alphabet or Alphabet(config.get("alphabet", "ipa"))
@@ -1053,6 +1056,20 @@ def load_voice_fields(request: LoadRequest) -> LoadedFields:
     raise RuntimeError("no config loader matched")  # pragma: no cover
 
 
+DEFAULT_SAMPLE_RATE = 16000
+
+
+def _required_section(config: Dict[str, Any], name: str) -> Dict[str, Any]:
+    section = config.get(name, {})
+    if section is None:
+        raise ValueError(f"config field {name} is null")
+    return section
+
+
+def _default_if_null(value, default):
+    return default if value is None else value
+
+
 def build_voice_config(config: Dict[str, Any],
                        vocab: Optional[Dict[str, Any]] = None,
                        tokenizer_config: Optional[Dict[str, Any]] = None,
@@ -1088,13 +1105,22 @@ def build_voice_config(config: Dict[str, Any],
     ))
     LOG.debug(f"phonemizer: {loaded.phoneme_type}")
 
-    inference = config.get("inference", {})
+    inference = config.get("inference") or {}
+    audio = _required_section(config, "audio")
+    if "sample_rate" not in audio:
+        LOG.warning(f"config has no audio.sample_rate, using {DEFAULT_SAMPLE_RATE}")
+    sample_rate = audio.get("sample_rate", DEFAULT_SAMPLE_RATE)
+    if sample_rate is None:
+        raise ValueError("config field audio.sample_rate is null")
+    num_speakers = config.get("num_speakers", 1)
+    if num_speakers is None:
+        raise ValueError("config field num_speakers is null")
     return VoiceConfig(
         tokenizer=loaded.tokenizer,
-        num_langs=config.get("num_langs", 1),
-        num_symbols=config.get("num_symbols", 256),
-        num_speakers=config.get("num_speakers", 1),
-        sample_rate=config.get("audio", {}).get("sample_rate", 16000),
+        num_langs=_default_if_null(config.get("num_langs"), 1),
+        num_symbols=_default_if_null(config.get("num_symbols"), 256),
+        num_speakers=num_speakers,
+        sample_rate=sample_rate,
         noise_scale=inference.get("noise_scale"),
         length_scale=inference.get("length_scale"),
         noise_w_scale=inference.get("noise_w"),
