@@ -20,9 +20,6 @@ import torch
 _ROOT = Path(__file__).parent.parent
 
 
-pytestmark = pytest.mark.usefixtures("release_memory_each_test")
-
-
 def _load(path: Path, name: str):
     spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)

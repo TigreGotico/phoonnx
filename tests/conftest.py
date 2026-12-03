@@ -93,7 +93,7 @@ def release_memory_each_test():
     """For a file whose tests each build a model: torch memory is outside the Python
     allocation counters, so the cyclic collector does not run between tests."""
     yield
-    release_memory()
+    gc.collect()
 
 
 def pytest_configure(config):

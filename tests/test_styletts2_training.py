@@ -56,11 +56,6 @@ TINY_MODEL_PARAMS = {
 }
 
 
-import pytest  # noqa: E402
-
-pytestmark = pytest.mark.usefixtures("release_memory_each_test")
-
-
 def tiny_config(stage: str) -> StyleTTS2Config:
     return StyleTTS2Config(
         stage=stage,
