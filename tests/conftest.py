@@ -10,6 +10,9 @@ propagate.
 """
 import ctypes
 import gc
+import json
+import os
+import resource
 import sys
 import threading
 import time
@@ -83,6 +86,7 @@ def _release_memory_after_module():
     CI runners have about 16 GB and the suite otherwise holds every module's peak.
     """
     yield
+    _memprobe_sample()  # TEMP MEMPROBE
     release_memory()
 
 
@@ -97,3 +101,47 @@ def release_memory_each_test():
 def pytest_configure(config):
     config.addinivalue_line(
         "markers", "slow: a test that can take over 60 s on one CPU thread; CI runs it")
+
+
+# TEMP MEMPROBE: per-worker peak RSS and minimum MemAvailable, printed at session end.
+_MEMPROBE_DIR = os.environ.get("PHOONNX_MEMPROBE_DIR")
+_memprobe_min_available = [None]
+
+
+def _memprobe_sample():  # TEMP MEMPROBE
+    if not _MEMPROBE_DIR:
+        return
+    with open("/proc/meminfo") as meminfo:
+        for line in meminfo:
+            if line.startswith("MemAvailable:"):
+                mb = int(line.split()[1]) // 1024
+                low = _memprobe_min_available[0]
+                _memprobe_min_available[0] = mb if low is None else min(low, mb)
+
+
+def pytest_sessionfinish(session, exitstatus):  # TEMP MEMPROBE
+    if not _MEMPROBE_DIR:
+        return
+    worker = os.environ.get("PYTEST_XDIST_WORKER", "main")
+    record = {
+        "worker": worker,
+        "maxrss_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024,
+        "min_mem_available_mb": _memprobe_min_available[0],
+    }
+    os.makedirs(_MEMPROBE_DIR, exist_ok=True)
+    with open(os.path.join(_MEMPROBE_DIR, worker + ".json"), "w") as out:
+        json.dump(record, out)
+
+
+def pytest_terminal_summary(terminalreporter):  # TEMP MEMPROBE
+    if not _MEMPROBE_DIR or not os.path.isdir(_MEMPROBE_DIR):
+        return
+    records = [json.load(open(os.path.join(_MEMPROBE_DIR, name)))
+               for name in sorted(os.listdir(_MEMPROBE_DIR))]
+    for record in records:
+        terminalreporter.write_line("MEMPROBE worker=%(worker)s maxrss_mb=%(maxrss_mb)s "
+                                    "min_mem_available_mb=%(min_mem_available_mb)s" % record)
+    workers = [r for r in records if r["worker"] != "main"]
+    lows = [r["min_mem_available_mb"] for r in records if r["min_mem_available_mb"] is not None]
+    terminalreporter.write_line("MEMPROBE sum_worker_maxrss_mb=%d min_mem_available_mb=%s"
+                                % (sum(r["maxrss_mb"] for r in workers), min(lows) if lows else None))
