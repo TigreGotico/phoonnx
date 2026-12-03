@@ -178,7 +178,9 @@ RAW_TEXT_ENGINES = [
     (Engine.MAGPIE, 22050, Alphabet.GRAPHEMES),
     (Engine.ARKTTS, 44100, Alphabet.GRAPHEMES),
     (Engine.QWEN3TTS, 24000, Alphabet.GRAPHEMES),
+    (Engine.LIBRATTS, 24000, Alphabet.GRAPHEMES),
     (Engine.OUTETTS, 24000, Alphabet.GRAPHEMES),
+    (Engine.PAWP, 24000, Alphabet.IPA),
 ]
 
 

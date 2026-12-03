@@ -2,7 +2,7 @@ import json
 import logging
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, List, Optional, Sequence, Union
+from typing import Dict, Iterable, List, Optional, Sequence, Union
 
 import torch
 from torch import FloatTensor, LongTensor
@@ -23,6 +23,12 @@ class Utterance:
     d_vector_path: Optional[Path] = None
     # YourTTS: numeric language id for the additive language embedding.
     language_id: Optional[int] = None
+    # PhoneVITS (preprocess --phonevits): grapheme ids, phone ids, and per word
+    # its [start, end) range in each ({"text": [s, e], "phone": [s, e]}).
+    # word_spans is None when the word counts of the two sequences differ.
+    text_ids: Optional[List[int]] = None
+    phone_ids: Optional[List[int]] = None
+    word_spans: Optional[List[Dict[str, List[int]]]] = None
 
 
 @dataclass
@@ -34,6 +40,9 @@ class UtteranceTensors:
     text: Optional[str] = None
     d_vector: Optional[FloatTensor] = None
     language_id: Optional[LongTensor] = None
+    text_ids: Optional[LongTensor] = None
+    phone_ids: Optional[LongTensor] = None
+    word_spans: Optional[List[Dict[str, List[int]]]] = None
 
     @property
     def spec_length(self) -> int:
@@ -51,6 +60,12 @@ class Batch:
     speaker_ids: Optional[LongTensor] = None
     d_vectors: Optional[FloatTensor] = None
     language_ids: Optional[LongTensor] = None
+    # PhoneVITS fields, padded with 0, in the same order as the other fields
+    text_ids: Optional[LongTensor] = None
+    text_lengths: Optional[LongTensor] = None
+    phone_ids: Optional[LongTensor] = None
+    phone_lengths: Optional[LongTensor] = None
+    word_spans: Optional[List[Optional[List[Dict[str, List[int]]]]]] = None
 
 
 class PhoonnxDataset(Dataset):
@@ -110,6 +125,9 @@ class PhoonnxDataset(Dataset):
             language_id=LongTensor([utt.language_id])
             if utt.language_id is not None
             else None,
+            text_ids=LongTensor(utt.text_ids) if utt.text_ids is not None else None,
+            phone_ids=LongTensor(utt.phone_ids) if utt.phone_ids is not None else None,
+            word_spans=utt.word_spans,
         )
 
     @staticmethod
@@ -172,6 +190,9 @@ class PhoonnxDataset(Dataset):
             if utt_dict.get("d_vector_path")
             else None,
             language_id=utt_dict.get("language_id"),
+            text_ids=utt_dict.get("text_ids"),
+            phone_ids=utt_dict.get("phone_ids"),
+            word_spans=utt_dict.get("word_spans"),
         )
 
 
@@ -276,6 +297,8 @@ class UtteranceCollate:
                 assert utt.language_id is not None, "Missing language_id"
                 language_ids[utt_idx] = utt.language_id
 
+        text_ids, text_lengths = _pad([u.text_ids for u in sorted_utterances])
+        phone_ids, phone_lengths = _pad([u.phone_ids for u in sorted_utterances])
         return Batch(
             phoneme_ids=phonemes_padded,
             phoneme_lengths=phoneme_lengths,
@@ -286,4 +309,24 @@ class UtteranceCollate:
             speaker_ids=speaker_ids,
             d_vectors=d_vectors,
             language_ids=language_ids,
+            text_ids=text_ids,
+            text_lengths=text_lengths,
+            phone_ids=phone_ids,
+            phone_lengths=phone_lengths,
+            word_spans=[u.word_spans for u in sorted_utterances] if text_ids is not None else None,
         )
+
+
+def _pad(sequences: List[Optional[LongTensor]]):
+    """*sequences* padded with 0 into one tensor, and their lengths; (None, None) when the field is absent."""
+    missing = sum(seq is None for seq in sequences)
+    if missing == len(sequences):
+        return None, None
+    if missing:
+        raise ValueError(f"{missing} of {len(sequences)} rows in the batch have no PhoneVITS fields: "
+                         "preprocess the whole dataset with --phonevits")
+    lengths = LongTensor([seq.size(0) for seq in sequences])
+    padded = LongTensor(len(sequences), int(lengths.max())).zero_()
+    for index, seq in enumerate(sequences):
+        padded[index, :seq.size(0)] = seq
+    return padded, lengths

@@ -167,6 +167,12 @@ class BaseOnnxAdapter(ABC):
     # stretches its audio instead.
     PACE_CONTROL: bool = True
 
+    # True for an adapter whose own pace control does not make the speech at the pace asked
+    # for. With ``AudioPost.stretch_pace`` the engine then speaks at the voice's own pace and
+    # its audio is stretched, as for an engine without pace control. A call that names the
+    # engine's own speed key still goes to the engine.
+    PACE_BY_STRETCH: bool = False
+
     # The most ids one model call reads. ``None`` means the engine is never cut.
     # An engine that sets it also sets ``bos``, ``eos``, ``word_gap`` and
     # ``clause_marks`` (a set of ids) in ``configure``; :meth:`_cut` reads them.
@@ -280,6 +286,16 @@ class BaseOnnxAdapter(ABC):
         sets this to False has no symbol input at all.
         """
         return type(self).encode_text is BaseOnnxAdapter.encode_text
+
+    def takes_language(self, code: str) -> bool:
+        """Whether a call may ask this engine to speak the language *code* (a BCP-47 tag).
+
+        For a model that speaks several languages and is told which by the tag itself, on a
+        voice with no ``lang_id_map``. The tag then reaches the adapter as
+        ``SynthesisConfig.language``. False for every other engine, whose voice speaks the
+        language it was made for.
+        """
+        return False
 
     def encode_text(self, text: str, voice: Any, syn_config: Any) -> List[List[int]]:
         """Turn text into the model's input token-id sequences, one per sentence.

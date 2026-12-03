@@ -17,6 +17,7 @@
   "mosstts/nano/zh": 762266876,
   "f5tts/v1-base": 1453220886,
   "qwen3tts/vivian/zh": 4417413380,
+  "libratts/nina/en": 1753571693,
   "proxectonos/icia-matcha-phonemes": 131148180,
   "neutts/akiti/twi/abena": 1306967207,
   "orpheus/canopylabs/en/tara": 13339093867,
@@ -27,5 +28,7 @@
   "hf_community/mush42/optispeech-lightspeech-en-us-emily": 40340249,
   "vosk/tamara": 171452611,
   "Tushe/shami-tts": 113101260,
-  "edwixx/pt-BR-rapido": 267296434
+  "edwixx/pt-BR-rapido": 267296434,
+  "pawp-tts-300k/en": 1354487,
+  "tiny-vanya/M1/ru": 154360776
 }

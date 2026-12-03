@@ -36,16 +36,27 @@ Run the test files one at a time. CI installs `.[test,train,train-styletts2,trai
 ## Rules the repository enforces
 
 - Every Hugging Face URL in the voice index names a commit sha, not a branch or a tag. Test: `tests/test_voice_index_pinned.py`. See [Voice manager](docs/voice_manager.md).
+
 - Every index entry matches `phoonnx/index_schema.py`. Test: `tests/test_index_schema.py`.
+
 - `VoiceConfig.to_dict()` gives a native `config.json` that validates against `phoonnx/config.schema.json`. Test: `tests/test_voice_config_to_dict.py`. See [Configuration reference](docs/configuration.md).
+
 - [Phonemizers](docs/phonemizers.md) has a row for each phoneme type that the schema lists. Test: `tests/test_voice_config_to_dict.py`.
+
 - Each registered inference adapter has an index voice, or a row in the "Engines with no index voice" table of [Engine architecture](docs/engines.md). Test: `tests/test_engine_coverage.py`.
+
 - The architecture table in [Engine architecture](docs/engines.md) is the output of `scripts/engine_matrix.py`. Edit the script, not the table. Test: `tests/test_engine_matrix.py`.
+
 - `VOICES.md` is the output of `scripts/voices_md.py`. Test: `tests/test_voices_md.py`.
+
 - The support table of [SSML](docs/ssml.md) has one row per case that `tests/test_ssml_audit.py` checks.
+
 - phoonnx never depends on an espeak-ng wrapper library, such as `piper-phonemize` or `phonemizer`. Test: `tests/test_no_wrapper_deps.py`. See [Installation](docs/installation.md).
+
 - The base install imports `phoonnx.cli` and `phoonnx.model_manager`. Test: `tests/test_base_deps.py`.
+
 - Python 3.11 is the floor (`requires-python` in `pyproject.toml`).
+
 - The release workflow writes `phoonnx/version.py` (`version_file` in `.github/workflows/release_workflow.yml`). Do not edit it.
 
 ## Agent hints in the docs

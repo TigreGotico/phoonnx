@@ -334,7 +334,7 @@ class PhoonnxTTSPlugin(TTS):
         ``piper/en_US-lessac-medium``. A speaker suffix (``#3``) is dropped from any of the three
         spellings. A short name that several languages share (``mls-medium``)
         goes to the one that fits ``lang`` (default: the plugin's language): the same locale, then
-        the same language. If none fits it is ambiguous and nothing is chosen.
+        the same language. A tie below the locale rank is ambiguous and nothing is chosen.
         """
         name = str(name or "").split("#", 1)[0].strip()      # "name#3" is a Piper speaker suffix
         voices = self.model_manager.voices
@@ -359,7 +359,7 @@ class PhoonnxTTSPlugin(TTS):
 
         best = min(rank(vid) for vid in candidates)
         chosen = sorted(vid for vid in candidates if rank(vid) == best)
-        if best == 2 and len(chosen) > 1:
+        if best > 0 and len(chosen) > 1:
             return None
         return chosen[0]
 
@@ -427,7 +427,8 @@ class PhoonnxTTSPlugin(TTS):
              "speaker_reference_lang", "ref_lang",
              "speaker_id", "speaker",
              "length_scale", "noise_scale", "noise_w_scale"))
-        if any(reference):
+        if any(value or (isinstance(value, (int, float)) and not isinstance(value, bool))
+               for value in reference):
             digest = hashlib.sha1(
                 repr(reference).encode("utf-8")).hexdigest()[:12]
             ctxt.voice = f"{ctxt.voice}#{digest}"
@@ -453,6 +454,25 @@ class PhoonnxTTSPlugin(TTS):
                 # directory another request may be reading from would trade a
                 # bounded dictionary for a much worse bug.
                 TTSContext._caches.pop(oldest, None)
+
+    def validate_ssml(self, utterance: str) -> str:
+        """An SSML document goes to :meth:`get_tts` as it was written.
+
+        phoonnx reads SSML itself and never says a tag. The base class tidies a document for
+        an engine that cannot: it looks for ``<speak>`` written exactly so, and one with
+        attributes (``<speak xml:lang="fr-FR">``, or the namespace and version of SSML 1.1)
+        gets a second, unclosed ``<speak>`` in front of it. That document does not parse, so
+        all of its markup was lost: no pause, pace or ``say-as`` was heard.
+
+        Parameters:
+            utterance (str): Text or SSML to speak.
+
+        Returns:
+            str: A document unchanged; anything else as the base class leaves it.
+        """
+        if looks_like_ssml(utterance):
+            return utterance
+        return super().validate_ssml(utterance)
 
     def get_tts(self, sentence, wav_file, lang=None, voice=None,
                 speaker_reference=None, speaker_reference_text=None,
@@ -527,6 +547,9 @@ class PhoonnxTTSPlugin(TTS):
                 lang=speaker_reference_lang or self._cfg_opt(
                     None, "speaker_reference_lang", "ref_lang"))
             synth_params = SynthesisConfig(
+                # A voice of a model that is told its language as a tag (SuperTonic) speaks
+                # the language the call asks for; every other voice keeps its own.
+                language=lang if lang and model.takes_language(lang) is True else None,
                 # speaker selection for multi-speaker voices (e.g. the Catalan
                 # multiaccent matxa model). ``speaker_id`` (int) or ``speaker``
                 # (name via the voice's speaker_id_map); ignored by single-speaker
@@ -601,6 +624,19 @@ class PhoonnxTTSPlugin(TTS):
                     with suppress(Exception):
                         wav_out.close()
                     raise
+                # A sentence with nothing to say (punctuation only) yields a WAV
+                # with no frames. Callers wait on the audio file, so it gets a
+                # short silence instead of an error.
+                with wave.open(tmp_file, "rb") as written:
+                    params = written.getparams()
+                if params.nframes == 0:
+                    with wave.open(tmp_file, "wb") as silent:
+                        silent.setnchannels(params.nchannels)
+                        silent.setsampwidth(params.sampwidth)
+                        silent.setframerate(params.framerate)
+                        silent.writeframes(
+                            bytes(params.nchannels * params.sampwidth
+                                  * round(0.1 * params.framerate)))
                 os.replace(tmp_file, wav_file)
             except BaseException:
                 with suppress(OSError):

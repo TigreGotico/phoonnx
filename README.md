@@ -61,7 +61,7 @@ each command.
 | Install the extra that a voice needs, and set up a GPU runtime | [Installation](docs/installation.md) |
 | Find a voice for a language and download it | [Choose a voice](docs/choose_voice.md), [Voice manager](docs/voice_manager.md) |
 | Synthesize to a file or a stream, on CPU or GPU | [Usage](docs/usage.md), [Streaming](docs/streaming.md) |
-| Run 31 synthesis engines behind one adapter registry | [Engines](docs/engines.md) |
+| Run 33 synthesis engines behind one adapter registry | [Engines](docs/engines.md) |
 | Clone a speaker from a reference clip | [Cloning](docs/cloning.md) |
 | Speak with no network | [Use phoonnx offline](docs/offline.md) |
 | Train and export your own voice | [Training quickstart](docs/training/quickstart.md) |

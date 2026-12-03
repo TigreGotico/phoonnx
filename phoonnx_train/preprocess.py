@@ -7,6 +7,8 @@ import json
 import logging
 import os
 import queue
+import re
+import unicodedata
 from collections import Counter
 from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, packages_distributions, version
@@ -20,7 +22,7 @@ from tqdm import tqdm
 
 from phoonnx.config import PhonemeType, _voice_phonemizer, get_text_casing, Alphabet, voice_frontend
 from scriptconv.diacritics import diacritize
-from scriptconv.frontend import Stages, TextFrontend
+from scriptconv.frontend import Chunk, Stages, TextFrontend
 from phoonnx.tokenizer import TTSTokenizer, DEFAULT_IPA_PHONEME_ID_MAP, DEFAULT_PAD_TOKEN, DEFAULT_BOS_TOKEN, \
     phoneme_map_seed, untrained_map_symbols, \
     DEFAULT_EOS_TOKEN, DEFAULT_BLANK_WORD_TOKEN
@@ -164,6 +166,13 @@ def phonemize_worker(
                             utt.text, Stages(diacritize=config.add_diacritics, casing=casing))
                         if not utt.phonemes:
                             raise RuntimeError(f"Phonemes not found for '{utt.text}'")
+                    if config.phonevits:
+                        if frontend is None:
+                            frontend = make_frontend()
+                        # NFC: a combining mark must not take a grapheme id of its own
+                        utt.prepared_text = unicodedata.normalize("NFC", frontend.prepare(
+                            utt.text, Stages(diacritize=config.add_diacritics, casing=casing,
+                                             chunk=Chunk.SENTENCE)))
 
                     # Process audio if not skipping
                     if not config.skip_audio:
@@ -410,6 +419,14 @@ def next_result(result_queue: Queue, task_queue: JoinableQueue,
     help="Do not preprocess or cache audio files.",
 )
 @click.option(
+    "--phonevits",
+    "phonevits",
+    is_flag=True,
+    help="Also write text_ids, phone_ids and word_spans per utterance, and a "
+         "grapheme id range after the phone ids, for a PhoneVITS model. See "
+         "docs/training/preprocess.md.",
+)
+@click.option(
     "--debug",
     "debug",
     is_flag=True,
@@ -563,6 +580,7 @@ def cli(
     dataset_name: Optional[str],
     audio_quality: Optional[str],
     skip_audio: bool,
+    phonevits: bool,
     debug: bool,
     add_diacritics: bool,
     keep_punctuation: bool,
@@ -654,6 +672,7 @@ def cli(
         phonemes_column=phonemes_column,
         lang_column=lang_column,
         segment_map=segment_map,
+        phonevits=phonevits,
     )
 
     # Setup logging
@@ -675,6 +694,9 @@ def cli(
             "config's phoneme map is kept, and its own tokenizer reads the corpus.")
     # the default seed table holds single code points, not segments
     corpus_only_map = corpus_only_map or segment_map
+    if phonevits and (prev_config or resume):
+        raise click.UsageError("--phonevits cannot be combined with --prev-config or --resume: "
+                               "the grapheme id range and the word spans cover the whole corpus.")
     if resume and corpus_only_map:
         raise click.UsageError(
             "--resume cannot be combined with --corpus-only-map: resuming "
@@ -847,7 +869,7 @@ def cli(
                                    config.phonemizer_model,
                                    keep_punctuation=keep_punctuation)
 
-    if any(not utt.phonemes_precomputed for utt in utterances):
+    if phonevits or any(not utt.phonemes_precomputed for utt in utterances):
         # A worker that cannot build its frontend (an unsupported language, a
         # missing backend) dies before it reads a task, and the run would wait
         # for its results forever.
@@ -1047,6 +1069,10 @@ def cli(
     written_from_column: int = 0
 
     tokenizer = TTSTokenizer.from_phoonnx_config(config_data)
+    grapheme_id_map: Dict[str, int] = {}
+    if phonevits:
+        grapheme_id_map = phonevits_symbols(config_data, processed_utterances)
+    mixable_count: int = 0
 
     dataset_tmp = config.output_dir / "dataset.jsonl.tmp"
     with open(dataset_tmp, "w", encoding="utf-8") as dataset_file:
@@ -1111,6 +1137,9 @@ def cli(
             if audio_base is not None and str(utt.audio_path) != ".":
                 utt.audio_path = Path(jsonl_audio_path) / utt.audio_path.absolute().relative_to(audio_base)
             row = utt.asdict()
+            if phonevits:
+                row.update(phonevits_fields(utt, tokenizer, grapheme_id_map))
+                mixable_count += row["word_spans"] is not None
             if jsonl_audio_spec_path:
                 for key in _CACHE_PATH_FIELDS:
                     if row[key] and Path(row[key]).is_relative_to(cache_base):
@@ -1195,9 +1224,75 @@ def cli(
     config_tmp.rename(config.output_dir / "config.json")
 
     _LOGGER.info("Preprocessing complete. Wrote %d valid utterances to dataset.jsonl.", valid_utterances_count)
+    if phonevits:
+        click.echo(f"PhoneVITS: {len(utterances)} utterances in, {valid_utterances_count} out, "
+                   f"{mixable_count} mixable, {valid_utterances_count - mixable_count} not mixable "
+                   "(the word counts of the text and the phonemes differ)")
 
 
 # -----------------------------------------------------------------------------
+
+def phonevits_symbols(config_data: Dict[str, Any], utterances: List[Utterance]) -> Dict[str, int]:
+    """Add the PhoneVITS grapheme range and symbol kinds to *config_data*; return the grapheme map.
+
+    The grapheme ids follow the last phone id, so one embedding table holds
+    both kinds. A grapheme and a phone with the same character have different
+    ids, so the graphemes have a map of their own. Whitespace takes the shared
+    word blank id, and text ids use the shared BOS and EOS ids. The special ids
+    (pad, BOS, EOS, word blank) have the kind "phone": they come from the
+    phoneme map, and both kinds of sequence use them. ``phoneme_type`` keeps
+    the phonemizer that labelled the phone ids.
+    """
+    phone_map: Dict[str, int] = config_data["phoneme_id_map"]
+    first = max(phone_map.values()) + 1
+    graphemes = sorted({c for utt in utterances for c in utt.prepared_text or "" if not c.isspace()})
+    grapheme_map = {c: first + i for i, c in enumerate(graphemes)}
+    config_data["engine"] = "phonevits"
+    config_data["grapheme_id_map"] = grapheme_map
+    config_data["symbol_kinds"] = {
+        **{str(i): "phone" for i in sorted(phone_map.values())},
+        **{str(i): "grapheme" for i in grapheme_map.values()},
+    }
+    config_data["num_symbols"] = first + len(grapheme_map)
+    return grapheme_map
+
+
+def phonevits_fields(utt: Utterance, tokenizer: TTSTokenizer,
+                     grapheme_map: Dict[str, int]) -> Dict[str, Any]:
+    """The ``text_ids``, ``phone_ids`` and ``word_spans`` of one utterance.
+
+    Each word span holds the [start, end) range of the word in ``text_ids``
+    and in ``phone_ids``. Text words split on whitespace, phone words on the
+    word blank symbol. A phone range starts on the first id of the word and
+    ends after its last id, so the blanks that the tokenizer puts between
+    symbols are inside it. ``word_spans`` is None when the word counts differ.
+    """
+    text = utt.prepared_text or ""
+    vocabulary = tokenizer.vocabulary
+    bos, eos, blank = vocabulary.bos_id, vocabulary.eos_id, vocabulary.char2idx[DEFAULT_BLANK_WORD_TOKEN]
+    text_ids = [bos] + [blank if c.isspace() else grapheme_map[c] for c in text] + [eos]
+    text_words = [(m.start() + 1, m.end() + 1) for m in re.finditer(r"\S+", text)]
+
+    # word number of each phoneme symbol, from 1; 0 on a word blank
+    word_of, count = [], 0
+    for prev, sym in zip([DEFAULT_BLANK_WORD_TOKEN, *utt.phonemes], utt.phonemes):
+        if sym == DEFAULT_BLANK_WORD_TOKEN:
+            word_of.append(0)
+        else:
+            count += prev == DEFAULT_BLANK_WORD_TOKEN
+            word_of.append(count)
+    phone_ids, streams = tokenizer.tokenize_with_streams(utt.phonemes, {"word": word_of})
+    phone_words: Dict[int, List[int]] = {}
+    for index, word in enumerate(streams["word"]):
+        if word:
+            phone_words.setdefault(word, [index, index])[1] = index
+
+    spans: Optional[List[Dict[str, List[int]]]] = None
+    if len(text_words) == count == len(phone_words):
+        spans = [{"text": [ts, te], "phone": [phone_words[w][0], phone_words[w][1] + 1]}
+                 for w, (ts, te) in enumerate(text_words, 1)]
+    return {"text_ids": text_ids, "phone_ids": phone_ids, "word_spans": spans}
+
 
 def _row_key(row: Dict[str, Any]) -> str:
     """Resume identity for an existing dataset.jsonl row: row_id or audio path."""

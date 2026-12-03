@@ -374,6 +374,10 @@ class VitsModel(pl.LightningModule):
             batch.spectrogram_lengths,
             batch.speaker_ids if batch.speaker_ids is not None else None,
         )
+        outputs = self.model_g(
+            x, x_lengths, spec, spec_lengths, sid=speaker_ids,
+            speaker_embedding=batch.d_vectors, lid=batch.language_ids,
+        )
         (
             y_hat,
             l_length,
@@ -382,10 +386,7 @@ class VitsModel(pl.LightningModule):
             _x_mask,
             z_mask,
             (_z, z_p, m_p, logs_p, _m_q, logs_q),
-        ) = self.model_g(
-            x, x_lengths, spec, spec_lengths, sid=speaker_ids,
-            speaker_embedding=batch.d_vectors, lid=batch.language_ids,
-        )
+        ) = outputs
         self._y_hat = y_hat
 
         mel = spec_to_mel_torch(
@@ -431,6 +432,9 @@ class VitsModel(pl.LightningModule):
             loss_fm = feature_loss(fmap_r, fmap_g)
             loss_gen, _losses_gen = generator_loss(y_d_hat_g)
             loss_gen_all = loss_gen + loss_fm + loss_mel + loss_dur + loss_kl
+            loss_extra = self._extra_generator_loss(batch, outputs)
+            if loss_extra is not None:
+                loss_gen_all = loss_gen_all + loss_extra
 
             loss_scl = self._speaker_consistency_loss(y, y_hat)
             if loss_scl is not None:
@@ -440,6 +444,10 @@ class VitsModel(pl.LightningModule):
             self.log("loss_gen_all", loss_gen_all)
 
             return loss_gen_all
+
+    def _extra_generator_loss(self, batch: Batch, outputs: tuple) -> Optional[torch.Tensor]:
+        """A weighted loss that a subclass adds to the generator loss; *outputs* is the ``model_g`` result."""
+        return None
 
     def _speaker_consistency_loss(self, y: torch.Tensor,
                                   y_hat: torch.Tensor) -> Optional[torch.Tensor]:

@@ -72,7 +72,7 @@ config = VoiceConfig.from_dict(my_config_dict)
 
 `VoiceConfig.from_dict()` gives the config to the loaders of `phoonnx.compat.LOADERS`, in this order, and uses the first loader that accepts it:
 
-1. `ChatterboxLoader` and the raw-text loaders accept a config whose `engine` is `chatterbox`, `llasa`, `neutts`, `orpheus`, `mosstts`, `supertonic`, `pockettts`, `sparktts`, `indic_parler`, `omnivoice`, `magpie`, `arktts`, `qwen3tts` or `outetts`. These engines read text with their own tokenizer, and use no phonemizer. Chatterbox needs a BPE `tokenizer.json`.
+1. `ChatterboxLoader` and the raw-text loaders accept a config whose `engine` is `chatterbox`, `llasa`, `neutts`, `orpheus`, `mosstts`, `supertonic`, `pockettts`, `sparktts`, `indic_parler`, `omnivoice`, `magpie`, `arktts`, `qwen3tts`, `libratts` or `outetts`. These engines read text with their own tokenizer, and use no phonemizer. Chatterbox needs a BPE `tokenizer.json`.
 2. `PhoonnxLoader` accepts a config with `phoonnx_version`.
 3. `VoskLoader` accepts a config with `engine: "vosk"`, or a `phoneme_id_map` with the vosk symbols `a0` and `sch` and no `phoneme_type`.
 4. `PiperLoader` accepts a config with `piper_version`. It also accepts a config whose `phoneme_type` is a Piper phonemizer, such as `espeak` or `text`, and whose `phoneme_id_map` values are all lists.
@@ -161,7 +161,7 @@ A scale comes from the first of these that sets it: the call's `SynthesisConfig`
 | `super_resolution_model` | `str` \| `None` | `None` | The `audiosronnx` engine, such as `"novasr"` or `"lavasr"`. `None` selects `"novasr"`. Ignored unless `super_resolution` is `True` |
 | `voice_conversion` | `SpeakerReference` \| `None` | `None` | Target-speaker clip, in its `audio` field, for [voice conversion](voice_conversion.md) after synthesis. It works with every engine. `None` means no conversion |
 | `voice_conversion_engine` | `str` \| `None` | `None` | The voiceclonnx engine for `voice_conversion`. `None` selects `"openvoice"` |
-| `stretch_pace` | `bool` | `False` | Time-stretch the audio of an engine that cannot change its pace (the codec language models and Shami) to the call's `length_scale`, `<prosody rate>` or `<emphasis>`, against the voice's own length scale. The pitch is kept, within 0.5x and 2x. Other engines change their pace themselves and are not stretched. [SSML](ssml.md#engines-without-pace-control) lists the engines |
+| `stretch_pace` | `bool` | `False` | Time-stretch the audio of an engine that cannot change its pace (the codec language models and Shami), or whose own pace control is not exact (SuperTonic), to the call's `length_scale`, `<prosody rate>` or `<emphasis>`, against the voice's own length scale. The pitch is kept, within 0.5x and 2x. Other engines change their pace themselves and are not stretched. [SSML](ssml.md#engines-without-pace-control) lists the engines |
 
 ### Plain data
 
@@ -169,7 +169,7 @@ A scale comes from the first of these that sets it: the call's `SynthesisConfig`
 
 ### 1.x names
 
-The flat names of phoonnx 1.x still work as keywords, attributes, `dataclasses.replace()` keywords and `SynthesisConfig.from_dict` keys. Positional arguments in the 1.x field order work too. Each use raises a `DeprecationWarning` that names the new field and points at the caller's line. A string in `speaker_id` or `lang_id` goes to the engine as it is, as in 1.x: no voice map and no text stage reads it. Most engines read it with `int()`, so `speaker_id="40"` is the id 40, and Magpie reads it as a voice name. In the new `speaker` and `language` fields a string is a name or a code first, so `speaker="40"` is the speaker named `40`. `to_dict()` writes a 1.x string under its 1.x key, so the config keeps that meaning after `from_dict()`. The names and the positional form stop working in phoonnx 2.0.0.
+The flat names of phoonnx 1.x still work as keywords, attributes, `dataclasses.replace()` keywords and `SynthesisConfig.from_dict` keys. Positional arguments in the 1.x field order work too. Each use raises a `DeprecationWarning` that names the replacement field and points at the caller's line. A string in `speaker_id` or `lang_id` goes to the engine as it is, as in 1.x: no voice map and no text stage reads it. Most engines read it with `int()`, so `speaker_id="40"` is the id 40, and Magpie reads it as a voice name. In the `speaker` and `language` fields a string is a name or a code first, so `speaker="40"` is the speaker named `40`. `to_dict()` writes a 1.x string under its 1.x key, so the config keeps that meaning after `from_dict()`. The names and the positional form stop working in phoonnx 2.0.0.
 
 | Flat name | Field |
 |-----------|-------|
@@ -357,6 +357,7 @@ The adapter registry itself is described in [Engines](engines.md).
 | `vits` | Single-graph VITS: the shared adapter | [Engines](engines.md) |
 | `vits_streaming` | VITS split at the flow/HiFi-GAN boundary | [Streaming](streaming.md) |
 | `vits_prior_split` | VITS split at the prior boundary | [Engines](engines.md) |
+| `phonevits` | PhoneVITS training config; no inference adapter | [Preprocessing](training/preprocess.md) |
 | `piper` | VITS (shared adapter) | [Engines](engines.md) |
 | `mimic3` | VITS (shared adapter) | [Engines](engines.md) |
 | `coqui` | VITS (shared adapter) | [Engines](engines.md) |
@@ -379,6 +380,7 @@ The adapter registry itself is described in [Engines](engines.md).
 | `pockettts` | Flow-matching codec LM with explicit stream state, raw-text (no phonemizer) | [Pocket TTS](pockettts.md) |
 | `sparktts` | Autoregressive codec-LM (Qwen2 + BiCodec), en/zh | [Spark-TTS](training/engines/sparktts.md) |
 | `qwen3tts` | Two-stage codec LM (talker + code predictor), 10 languages | [Qwen3-TTS](training/engines/qwen3tts.md) |
+| `libratts` | Distilled Qwen3-TTS talker on the upstream ONNX graphs, 8 voices, 16 languages | [Libra-TTS](training/engines/libratts.md) |
 | `outetts` | Autoregressive codec-LM (Qwen3 or Llama-3.2 + DAC.speech), raw-text, 23 languages | [OuteTTS](training/engines/outetts.md) |
 | `arktts` | Two-stage codec LM (slow AR + fast AR), Basque or 11 languages, 44.1 kHz | [ArkTTS](training/engines/arktts.md) |
 | `llasa` | Autoregressive XCodec2 LM (LLaMA-3.2), preset cloning, en/zh @16 kHz | [Cloning](cloning.md) |
@@ -389,6 +391,7 @@ The adapter registry itself is described in [Engines](engines.md).
 | `magpie` | Encoder-decoder codec LM (NVIDIA Magpie-TTS), 8 codebooks | [Engines](engines.md) |
 | `rapido` | Flow-matching DiT over VoxCPM2 AudioVAE latents @48 kHz | [Rápido](training/engines/rapido.md) |
 | `xvits` | Piper/VITS with flow-matching prosody and word emphasis, 5 graphs | [x-vits](training/engines/xvits.md) |
+| `pawp` | PAWP-TTS encoder and iSTFT frame decoder, English and Nepali, 24 kHz | [Engines](engines.md#pawp-tts) |
 
 ## Execution Providers
 
@@ -510,7 +513,7 @@ Its message names the voice and the value that loads it.
    `DmlExecutionProvider` and `CoreMLExecutionProvider`.
 
 In every other case `auto` loads the full files. A voice that has only int8
-files loads them under `auto`; no voice in the bundled index has only int8
+files loads them under `auto`. No voice in the bundled index has only int8
 files.
 
 ### Precision in the voice index

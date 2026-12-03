@@ -12,7 +12,7 @@ from unittest.mock import MagicMock, patch
 import numpy as np
 
 from phoonnx.config import SynthesisConfig, AudioPost
-from phoonnx.voice import TTSVoice
+from phoonnx.voice import TTSVoice, _SuperResolutionRun
 
 
 def _bare_voice():
@@ -111,7 +111,7 @@ class TestMaybeUpscale(unittest.TestCase):
         engine = MagicMock()
         engine.upscale.return_value = (np.zeros(480, dtype=np.float64), 48000)
         audio = np.linspace(-0.5, 0.5, 220, dtype=np.float32)
-        out, sr = TTSVoice._maybe_upscale(audio, engine, 22050)
+        out, sr = TTSVoice._maybe_upscale(audio, _SuperResolutionRun(engine), 22050)
         self.assertEqual(sr, 48000)
         self.assertEqual(out.dtype, np.float32)
         self.assertEqual(out.shape[0], 480)
@@ -121,7 +121,7 @@ class TestMaybeUpscale(unittest.TestCase):
         engine = MagicMock()
         engine.upscale.side_effect = RuntimeError("boom")
         audio = np.ones(5, dtype=np.float32)
-        out, sr = TTSVoice._maybe_upscale(audio, engine, 16000)
+        out, sr = TTSVoice._maybe_upscale(audio, _SuperResolutionRun(engine), 16000)
         self.assertIs(out, audio)
         self.assertEqual(sr, 16000)
 
@@ -139,7 +139,7 @@ class TestChunkAndWavSampleRate(unittest.TestCase):
         engine = MagicMock()
         engine.upscale.return_value = (np.zeros(480, dtype=np.float32), 48000)
         _, sr = TTSVoice._maybe_upscale(
-            np.zeros(220, dtype=np.float32), engine, 22050)
+            np.zeros(220, dtype=np.float32), _SuperResolutionRun(engine), 22050)
         self.assertEqual(sr, 48000)
 
     def test_synthesize_wav_header_follows_the_chunk(self):
@@ -174,7 +174,7 @@ class TestSuperResolutionE2E(unittest.TestCase):
 
         t = np.linspace(0, 0.25, 4000, endpoint=False, dtype=np.float32)
         audio = (0.2 * np.sin(2 * np.pi * 220 * t)).astype(np.float32)
-        out, sr = TTSVoice._maybe_upscale(audio, engine, 16000)
+        out, sr = TTSVoice._maybe_upscale(audio, _SuperResolutionRun(engine), 16000)
         self.assertEqual(sr, 48000)
         self.assertGreater(out.shape[0], audio.shape[0])
         self.assertEqual(out.dtype, np.float32)

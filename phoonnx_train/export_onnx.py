@@ -146,6 +146,11 @@ def _validate_engine(ctx, param, value):
     help="Expose the phoneme duration tensor as an extra ONNX output for "
          "alignment (VITS only; may break piper-style single-output consumers).",
 )
+@click.option(
+    "--g2p",
+    is_flag=True,
+    help="PhoneVITS only: also export the text encoder and the IPA head as <stem>.g2p.onnx.",
+)
 def cli(
     checkpoint: Path,
     config: Path,
@@ -154,6 +159,7 @@ def cli(
     generate_tokens: bool,
     piper: bool,
     add_phoneme_alignment: bool,
+    g2p: bool,
 ) -> None:
     torch.manual_seed(1234)
 
@@ -170,6 +176,7 @@ def cli(
         output_dir=output_dir,
         generate_tokens=generate_tokens,
         piper=piper,
+        g2p=g2p,
     )
 
     if add_phoneme_alignment:

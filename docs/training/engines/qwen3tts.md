@@ -126,4 +126,4 @@ The model is Apache-2.0, the licence of the upstream model. The weights, the arc
 
 ---
 
-[← Spark-TTS](sparktts.md) · [Home](../../index.md) · [ArkTTS →](arktts.md)
+[← Spark-TTS](sparktts.md) · [Home](../../index.md) · [Libra-TTS →](libratts.md)

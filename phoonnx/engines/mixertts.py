@@ -41,7 +41,7 @@ class MixerTTSAdapter(BaseOnnxAdapter):
     # so a future re-export exposing it lights up alignment automatically;
     # with today's typical exports this resolves to None (see
     # docs/alignment.md).
-    DURATION_OUTPUT_NAMES = ["durations", "dur", "log_durations"]
+    DURATION_OUTPUT_NAMES = ["durations", "dur"]
 
     def __init__(self, vocoder: Optional[BaseVocoder] = None):
         self.vocoder = vocoder
@@ -55,10 +55,7 @@ class MixerTTSAdapter(BaseOnnxAdapter):
     _num_speakers: int = 1
 
     def configure(self, voice_config: Any) -> None:
-        try:
-            self._num_speakers = int(getattr(voice_config, "num_speakers", 1) or 1)
-        except (TypeError, ValueError):
-            self._num_speakers = 1
+        self._num_speakers = voice_config.num_speakers or 1
         self.configure_from_params(voice_config.engine_params)
 
     def configure_from_params(self, engine_params: Dict[str, Any]) -> None:

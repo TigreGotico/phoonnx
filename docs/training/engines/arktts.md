@@ -112,4 +112,4 @@ The three checkpoints are Apache-2.0. The `maider` and `antton` clips come from 
 
 ---
 
-[← Qwen3-TTS](qwen3tts.md) · [Home](../../index.md) · [F5-TTS →](f5tts.md)
+[← Libra-TTS](libratts.md) · [Home](../../index.md) · [F5-TTS →](f5tts.md)

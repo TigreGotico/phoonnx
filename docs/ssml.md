@@ -143,7 +143,7 @@ The engine's keys build on the voice's own and the call's `extra`: a voice that 
 always stays on the audio, because it is meant to move the formants. Measured on real models:
 a +4 st and a -4 st shift land within 0.4 st on tiny-voca and Mixer-TTS, and the spectral
 envelope moves by 0 to 5 % against 19 to 24 % for the audio shift. A wider range works (x-high
-widens the pitch movement 1.6 to 1.7 times); a narrower one works only in part (x-low narrows it
+widens the pitch movement 1.6 to 1.7 times). A narrower one works only in part (x-low narrows it
 to 0.86 to 0.92 of the voice's), because part of the movement comes from the decoder, not the
 predicted pitch. OptiSpeech's `p_factor` is not used: on the voice measured it moved the mean
 pitch with the range (+3.1 st at x-high, against 0.04 st on Mixer-TTS).
@@ -164,7 +164,11 @@ pitch with the range (+3.1 st at x-high, against 0.04 st on Mixer-TTS).
   raises.
 * An unknown element is read as its words. `desc`, `metadata`, `meta` and `lexicon` describe
   the document, so they are not read.
-* `xml:lang` on any element sets the language of its content, and of a `say-as` in it.
+* `xml:lang` on any element sets the language of its content, and of a `say-as` in it. The
+  words are then spoken in that language by a multilingual voice that has it in its
+  `lang_id_map`, and by an engine that is told the language tag itself: every SuperTonic voice
+  speaks the 31 languages of its model, whatever the language in its name. Any other voice, and
+  a language the model lacks, keeps the voice's own language.
 * `say-as` goes to `TextFrontend.say_as` of the voice with its written value,
   `interpret-as`, `format`, `detail` and the language in force. phoonnx holds no reading
   rule. text2spoken reads the value.
@@ -177,7 +181,7 @@ model ends it, so a length scale cannot reach them: ArkTTS, Chatterbox, Indic Pa
 Llasa, Magpie, MOSS-TTS-Nano, NeuTTS, Orpheus, OuteTTS, Pocket TTS, Qwen3-TTS and Spark-TTS.
 Shami has its speed fixed inside the exported graph. Their adapters set `PACE_CONTROL = False`.
 Indic Parler-TTS can also be asked for a pace in its description text, such as "a moderate
-speed"; that is separate from SSML.
+speed". That is separate from SSML.
 
 On these engines a rate is dropped, unless `SynthesisConfig.audio.stretch_pace` is on. Then the
 finished audio of each sentence is time-stretched (WSOLA, the pitch kept) by the call's length
@@ -186,6 +190,31 @@ speech: the pauses and breaths get longer or shorter with the words. A speech re
 stretched Piper speech as well as Piper's own slower and faster speech, from 0.5x to 2x.
 `TTSVoice.stream` yields a stretched sentence as one chunk. `<prosody duration>` fits the
 stretched audio, as it fits any other.
+
+## SuperTonic's pace
+
+SuperTonic has a `speed` of its own, but its speech does not follow it closely. At a slow rate
+a good part of the extra time comes out as silence, in an amount that differs from call to call,
+and from about 1.5x it drops words. So with `audio.stretch_pace` on, a SuperTonic voice speaks
+at its own pace and the audio is stretched, as above. Its adapter sets `PACE_BY_STRETCH = True`.
+A call that names `speed` still goes to the model, and with `stretch_pace` off a rate sets
+`speed` as before.
+
+Measured on `supertonic/F1/en`, three sentences in English and three in French, 14 or 15
+clips per rate. The ratio is the time from the first sound to the last, over the same sentence
+at the normal pace. The word error rate comes from a speech recogniser (Parakeet TDT 0.6b v3):
+
+| Rate | Asked | Model speed: ratio (min to max), word errors | Stretch: ratio (min to max), word errors |
+| --- | --- | --- | --- |
+| `50%` | 2.00 | 1.78 (1.03 to 3.10), 10.3% | 2.01 (1.99 to 2.05), 1.4% |
+| `x-slow` | 1.67 | 1.58 (1.02 to 2.57), 9.6% | 1.68 (1.66 to 1.70), 5.5% |
+| `70%` | 1.43 | 1.34 (1.03 to 1.83), 8.2% | 1.44 (1.41 to 1.46), 6.2% |
+| `slow` | 1.25 | 1.17 (0.95 to 1.31), 6.8% | 1.26 (1.25 to 1.27), 8.2% |
+| `125%` | 0.80 | 0.92 (0.81 to 1.23), 9.1% | 0.81 (0.80 to 0.83), 9.1% |
+| `150%` | 0.67 | 0.81 (0.66 to 1.02), 11.4% | 0.67 (0.67 to 0.70), 9.1% |
+| `200%` | 0.50 | 0.44 (0.18 to 0.84), 56.8% | 0.51 (0.49 to 0.52), 11.4% |
+
+The normal pace itself had 8.2% word errors.
 
 ## Time
 
@@ -231,7 +260,7 @@ the reader slow down more than that.
 The markup elements that change the text or the model settings cost nothing after the model:
 `<prosody rate>`, `volume`, `<emphasis>`, `<break>`, `<mark>`, `say-as`, `sub` and `phoneme`.
 With `audio.stretch_pace` on, `<prosody rate>` and `<emphasis>` on an engine without pace
-control run a WSOLA time stretch (below).
+control, or on SuperTonic, run a WSOLA time stretch (below).
 The effects below run on the finished audio with numpy. Their cost grows in proportion to the
 length of the audio, and it does not include the model:
 
@@ -239,7 +268,7 @@ length of the audio, and it does not include the model:
 | --- | --- |
 | `<prosody pitch>` (unless the [engine makes it](#pitch-made-by-the-engine)), `vocal-tract-length` | a pitch shift (resample and time stretch) |
 | `<prosody duration>`, `amazon:max-duration` | a WSOLA time stretch |
-| `<prosody rate>`, `<emphasis>` with `stretch_pace`, on an [engine without pace control](#engines-without-pace-control) | a WSOLA time stretch, 15 to 30 ms per 2 s of 24 kHz audio |
+| `<prosody rate>`, `<emphasis>` with `stretch_pace`, on an [engine without pace control](#engines-without-pace-control) or [SuperTonic](#supertonics-pace) | a WSOLA time stretch, 15 to 30 ms per 2 s of 24 kHz audio |
 | `<amazon:effect name="whispered">`, `phonation="soft"` | shaped breath noise from a short-time Fourier transform |
 | `<amazon:effect name="drc">` | a dynamic range compressor, under 1 ms per second of audio |
 | `<amazon:auto-breaths>`, `<amazon:breath>` | a short generated breath |

@@ -5146,5 +5146,1787 @@
                 }
             }
         }
+    },
+    "pockettts/en/7m/alba": {
+        "voice_id": "pockettts/en/7m/alba",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/alba.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Alba",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/anna": {
+        "voice_id": "pockettts/en/7m/anna",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/anna.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Anna",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/azelma": {
+        "voice_id": "pockettts/en/7m/azelma",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/azelma.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Azelma",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/bill_boerst": {
+        "voice_id": "pockettts/en/7m/bill_boerst",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/bill_boerst.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Bill Boerst",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/caro_davy": {
+        "voice_id": "pockettts/en/7m/caro_davy",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/caro_davy.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Caro Davy",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/charles": {
+        "voice_id": "pockettts/en/7m/charles",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/charles.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Charles",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/cosette": {
+        "voice_id": "pockettts/en/7m/cosette",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/cosette.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Cosette",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/daan": {
+        "voice_id": "pockettts/en/7m/daan",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/daan.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Daan",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/eponine": {
+        "voice_id": "pockettts/en/7m/eponine",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/eponine.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Eponine",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/estelle": {
+        "voice_id": "pockettts/en/7m/estelle",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/estelle.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Estelle",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/eve": {
+        "voice_id": "pockettts/en/7m/eve",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/eve.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Eve",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/fantine": {
+        "voice_id": "pockettts/en/7m/fantine",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/fantine.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Fantine",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/george": {
+        "voice_id": "pockettts/en/7m/george",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/george.safetensors"
+        },
+        "display_name": "Pocket TTS 7M George",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/giovanni": {
+        "voice_id": "pockettts/en/7m/giovanni",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/giovanni.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Giovanni",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/jane": {
+        "voice_id": "pockettts/en/7m/jane",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/jane.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Jane",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/javert": {
+        "voice_id": "pockettts/en/7m/javert",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/javert.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Javert",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/jean": {
+        "voice_id": "pockettts/en/7m/jean",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/jean.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Jean",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/juergen": {
+        "voice_id": "pockettts/en/7m/juergen",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/juergen.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Juergen",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/lola": {
+        "voice_id": "pockettts/en/7m/lola",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/lola.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Lola",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/marius": {
+        "voice_id": "pockettts/en/7m/marius",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/marius.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Marius",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/mary": {
+        "voice_id": "pockettts/en/7m/mary",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/mary.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Mary",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/michael": {
+        "voice_id": "pockettts/en/7m/michael",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/michael.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Michael",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/paul": {
+        "voice_id": "pockettts/en/7m/paul",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/paul.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Paul",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/peter_yearsley": {
+        "voice_id": "pockettts/en/7m/peter_yearsley",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/peter_yearsley.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Peter Yearsley",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/rafael": {
+        "voice_id": "pockettts/en/7m/rafael",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/rafael.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Rafael",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/stuart_bell": {
+        "voice_id": "pockettts/en/7m/stuart_bell",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/stuart_bell.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Stuart Bell",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/7m/vera": {
+        "voice_id": "pockettts/en/7m/vera",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/voices/vera.safetensors"
+        },
+        "display_name": "Pocket TTS 7M Vera",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/alba": {
+        "voice_id": "pockettts/en/18m/alba",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/alba.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Alba",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/anna": {
+        "voice_id": "pockettts/en/18m/anna",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/anna.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Anna",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/azelma": {
+        "voice_id": "pockettts/en/18m/azelma",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/azelma.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Azelma",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/bill_boerst": {
+        "voice_id": "pockettts/en/18m/bill_boerst",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/bill_boerst.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Bill Boerst",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/caro_davy": {
+        "voice_id": "pockettts/en/18m/caro_davy",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/caro_davy.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Caro Davy",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/charles": {
+        "voice_id": "pockettts/en/18m/charles",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/charles.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Charles",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/cosette": {
+        "voice_id": "pockettts/en/18m/cosette",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/cosette.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Cosette",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/daan": {
+        "voice_id": "pockettts/en/18m/daan",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/daan.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Daan",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/eponine": {
+        "voice_id": "pockettts/en/18m/eponine",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/eponine.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Eponine",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/estelle": {
+        "voice_id": "pockettts/en/18m/estelle",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/estelle.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Estelle",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/eve": {
+        "voice_id": "pockettts/en/18m/eve",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/eve.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Eve",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/fantine": {
+        "voice_id": "pockettts/en/18m/fantine",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/fantine.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Fantine",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/george": {
+        "voice_id": "pockettts/en/18m/george",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/george.safetensors"
+        },
+        "display_name": "Pocket TTS 18M George",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/giovanni": {
+        "voice_id": "pockettts/en/18m/giovanni",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/giovanni.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Giovanni",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/jane": {
+        "voice_id": "pockettts/en/18m/jane",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/jane.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Jane",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/javert": {
+        "voice_id": "pockettts/en/18m/javert",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/javert.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Javert",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/jean": {
+        "voice_id": "pockettts/en/18m/jean",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/jean.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Jean",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/juergen": {
+        "voice_id": "pockettts/en/18m/juergen",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/juergen.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Juergen",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/lola": {
+        "voice_id": "pockettts/en/18m/lola",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/lola.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Lola",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/marius": {
+        "voice_id": "pockettts/en/18m/marius",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/marius.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Marius",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/mary": {
+        "voice_id": "pockettts/en/18m/mary",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/mary.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Mary",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/michael": {
+        "voice_id": "pockettts/en/18m/michael",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/michael.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Michael",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/paul": {
+        "voice_id": "pockettts/en/18m/paul",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/paul.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Paul",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/peter_yearsley": {
+        "voice_id": "pockettts/en/18m/peter_yearsley",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/peter_yearsley.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Peter Yearsley",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/rafael": {
+        "voice_id": "pockettts/en/18m/rafael",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/rafael.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Rafael",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/stuart_bell": {
+        "voice_id": "pockettts/en/18m/stuart_bell",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/stuart_bell.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Stuart Bell",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
+    },
+    "pockettts/en/18m/vera": {
+        "voice_id": "pockettts/en/18m/vera",
+        "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main.onnx",
+        "config_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/phoonnx.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "pockettts",
+        "lang": "en",
+        "aux_model_urls": {
+            "bundle_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bundle.json",
+            "tokenizer_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/tokenizer.model",
+            "bos_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/bos_before_voice.npy",
+            "text_conditioner_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/text_conditioner.onnx",
+            "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow.onnx",
+            "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder.onnx",
+            "mimi_encoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_encoder.onnx",
+            "voice_state_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/voices/vera.safetensors"
+        },
+        "display_name": "Pocket TTS 18M Vera",
+        "variants": {
+            "int8": {
+                "model_url": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_main_int8.onnx",
+                "aux_model_urls": {
+                    "flow_lm_flow_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/flow_lm_flow_int8.onnx",
+                    "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
+                }
+            }
+        }
     }
 }

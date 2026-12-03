@@ -98,6 +98,7 @@ The base class gives a default for each hook below. Override a hook only when th
 | `configure(voice_config)` | Does nothing. | The engine loads auxiliary graphs or reads `engine_params` one time at load. |
 | `length_scale_params(length_scale)` | Returns nothing: the engine reads `length_scale` itself. | The engine has a speed key of its own, such as `speed` or `pace`. Return that key for the length scale, scaled the way the engine reads it. |
 | `PACE_CONTROL` | `True` | The engine cannot change its pace at all: it reads neither `length_scale` nor a speed key, as a codec language model does. Set it to `False`, and `audio.stretch_pace` then time-stretches its audio. See [SSML](ssml.md#engines-without-pace-control). |
+| `PACE_BY_STRETCH` | `False` | The engine has a pace control that does not make the speech at the pace asked for. Set it to `True`, and `audio.stretch_pace` then has the engine speak at the voice's own pace and time-stretches its audio, unless the call names the engine's speed key. See [SSML](ssml.md#supertonics-pace). |
 
 ### Existing adapters
 
@@ -119,13 +120,14 @@ Each row is a name in the inference registry. A voice selects the adapter when i
 | `zipvoice` | `ZipVoiceAdapter` | `phoonnx/engines/zipvoice.py` | only the engine name. It clones in context from a clip and its transcript. See [ZipVoice](training/engines/zipvoice.md). |
 | `f5tts` | `F5TTSAdapter` | `phoonnx/engines/f5tts.py` | `engine` set to `f5-tts` or `habibi`, a `preprocess_path` with `nfe`, or the F5-TTS transformer inputs. See [F5-TTS](training/engines/f5tts.md). |
 | `shami` | `ShamiAdapter` | `phoonnx/engines/shami.py` | `engine` set to `hams`, or the inputs `phoneme_ids` and `language_ids`. See [Shami](training/engines/shami.md). |
-| `tinyvoca` | `TinyVocaAdapter` | `phoonnx/engines/tinyvoca.py` | the inputs `tokens`, `stress`, `voice` and `pitch_range`. American English from dizione tokens, 24 kHz, at most 500 tokens per engine call. |
+| `tinyvoca` | `TinyVocaAdapter` | `phoonnx/engines/tinyvoca.py` | the inputs `tokens`, `stress`, `voice` and `pitch_range`. American English from dizione tokens, or Russian from tiny_vanya tokens, 24 kHz, at most 500 tokens per engine call. See [Tiny Vanya](#tiny-vanya). |
 | `chatterbox` | `ChatterboxAdapter` | `phoonnx/engines/chatterbox.py` | only the engine name. See [Chatterbox](training/engines/chatterbox.md). |
 | `supertonic` | `SuperTonicAdapter` | `phoonnx/engines/supertonic.py` | the SuperTonic flow-matching inputs (`noisy_latent`, `text_emb`, `style_ttl` and others). See [SuperTonic](training/engines/supertonic.md). |
 | `neutts` | `NeuTTSAdapter` | `phoonnx/engines/neutts.py` | only the engine name. NeuTTS Air, VieNeu and Akiti-TTS checkpoints, 24 kHz. See [NeuTTS front end](#neutts-front-end). |
 | `pockettts` | `PocketTTSAdapter` | `phoonnx/engines/pockettts.py` | the inputs `sequence`, `text_embeddings`, `state_0` and `state_1`. See [Pocket TTS](pockettts.md). |
 | `sparktts` | `SparkTTSAdapter` | `phoonnx/engines/sparktts.py` | only the engine name. See [Spark-TTS](training/engines/sparktts.md). |
 | `qwen3tts` | `Qwen3TTSAdapter` | `phoonnx/engines/qwen3tts.py` | only the engine name. See [Qwen3-TTS](training/engines/qwen3tts.md). |
+| `libratts` | `LibraTTSAdapter` | `phoonnx/engines/libratts.py` | only the engine name. See [Libra-TTS](training/engines/libratts.md). |
 | `outetts` | `OuteTTSAdapter` | `phoonnx/engines/outetts.py` | only the engine name. See [OuteTTS](training/engines/outetts.md). |
 | `arktts` | `ArkTTSAdapter` | `phoonnx/engines/arktts.py` | only the engine name. See [ArkTTS](training/engines/arktts.md). |
 | `llasa` | `LlasaAdapter` | `phoonnx/engines/llasa.py` | only the engine name. Llasa-1B with the XCodec2 decoder, 16 kHz. |
@@ -136,20 +138,59 @@ Each row is a name in the inference registry. A voice selects the adapter when i
 | `mosstts` | `MossTTSNanoAdapter` | `phoonnx/engines/mosstts.py` | only the engine name. 48 kHz, cloning from a reference clip alone. See [MOSS-TTS-Nano](training/engines/mosstts.md). |
 | `xvits` | `XVitsAdapter` | `phoonnx/engines/xvits.py` | a graph with only the inputs `ids` and `lengths` and only the outputs `x` and `x_mask`. See [x-vits](training/engines/xvits.md). |
 | `rapido` | `RapidoAdapter` | `phoonnx/engines/rapido.py` | only the engine name. See [Rápido](training/engines/rapido.md). |
+| `pawp` | `PawpAdapter` | `phoonnx/engines/pawp.py` | the inputs `phoneme_ids`, `lang_ids`, `stress_ids` and `boundary_flags`. See [PAWP-TTS](#pawp-tts). |
 
 #### Engines with no index voice
 
-Each other registered adapter loads at least one voice of `phoonnx/voice_index/`. The voices in the `phoonnx`, `piper`, `mimic3`, `coqui` and `transformers` formats load with the VITS adapter, and the Inflect entries load with the prior-split VITS adapter. Five adapters have no voice of their own:
+Each other registered adapter loads at least one voice of `phoonnx/voice_index/`. The voices in the `phoonnx`, `piper`, `mimic3`, `coqui` and `transformers` formats load with the VITS adapter, and the Inflect entries load with the prior-split VITS adapter. Four adapters have no voice of their own:
 
 | Adapter | Why no index voice |
 | --- | --- |
 | `vits_streaming` | It is a mode of a VITS voice, not a voice. A config with `"streaming": true` selects it, and phoonnx splits the model on the first load. See [streaming](streaming.md). |
 | `yourtts` | `Phoonnx/yourtts-multi-graphemes` holds the model and six fixed-speaker configs, in English and Portuguese. The index has no entry for them. |
 | `zipvoice` | It clones from a reference clip and its transcript on each request, and the Phoonnx organisation has no converted ZipVoice model. |
-| `tinyvoca` | The mirror `Phoonnx/tinyvoca-en_us` is not public. |
 | `xvits` | The weights of `fdemelo/x-vits` are CC BY-NC 4.0, and the Phoonnx organisation has no mirror of them. |
 
 `tests/test_engine_coverage.py` fails when an adapter has no voice and is not in this table.
+
+#### Tiny Vanya
+
+[Tiny Vanya](https://huggingface.co/region23/tiny-vanya), by region23, is a Russian tiny-voca model with two voices, M1 and F1. Its code is Apache-2.0. Its weights are under the Dialogs OpenRAIL licence, which allows commercial use with the use restrictions in its Section 2.
+
+The index gives two voices: `tiny-vanya/M1/ru` and `tiny-vanya/F1/ru`. Each voice loads its own graph and metadata from `onnx/` of the model repository at a fixed commit. The `tinyvoca` adapter reads both graphs.
+
+| File | Index field | Contents |
+| --- | --- | --- |
+| `onnx/m1.onnx`, `onnx/f1.onnx` | `model_url` | The text-to-waveform graph of one voice |
+| `onnx/m1.json`, `onnx/f1.json` | `config_url` | The upstream metadata: symbols, voices, sample rate and hop |
+
+`phoonnx.compat` reads the upstream metadata. A token id is the place of the token in `symbols`, and a speaker id is the place of the voice in `voices` (F1 is 0, M1 is 1). The `speaker_id` of `engine_options` selects the voice that each graph was made for.
+
+The `tiny_vanya` phonemizer of scriptconv-copyleft reads the text. It gives the ids and the stress of each clause, from `<bos>` to `<eos>`. Latin words go through dizione. Install the `espeak` extra for it.
+
+#### PAWP-TTS
+
+[PAWP-TTS](https://github.com/Firojpaudel/PAWP_TTS), by Firoj Paudel, is a small English and Nepali model with an iSTFT waveform decoder. Its code is Apache-2.0. The weights in [Firoj112/pawp-tts-300k](https://huggingface.co/Firoj112/pawp-tts-300k) and [Firoj112/pawp-tts-1.5m](https://huggingface.co/Firoj112/pawp-tts-1.5m) are CC BY 4.0.
+
+The index gives four voices: `pawp-tts-300k/en`, `pawp-tts-300k/ne`, `pawp-tts-1.5m/en` and `pawp-tts-1.5m/ne`. Each voice loads the folded graphs of its language from the model repository at a fixed commit.
+
+| File | Index key | What it holds |
+| --- | --- | --- |
+| `onnx/pawp_<lang>_encoder_dur.onnx` | `model_url` | The text encoder and the duration predictor |
+| `onnx/pawp_<lang>_frame_decoder.onnx` | `aux_model_urls.decoder_path` | The frame decoder, which gives the real and imaginary spectra |
+| `onnx/pawp_<lang>_progress.npz` | `aux_model_urls.progress_path` | The weight and bias of the progress projection |
+
+The `pawp` phonemizer of scriptconv-copyleft reads the text. It gives each token a language, a stress level and four boundary flags. The adapter maps the tokens to the ids of the upstream vocabulary. Each sentence is one engine call.
+
+The adapter does the steps of the upstream ONNX runner:
+
+1. It multiplies the predicted durations by `length_scale`. The default is 1.04, the upstream pacing factor.
+2. It repeats the state of each token for its frames and adds the progress term.
+3. It decodes the frames in chunks of 3 and then 32, with 24 frames of context before each chunk and 11 after.
+4. It converts each chunk to audio with a Hann-window inverse STFT. The FFT size comes from the decoder output: 512 for the 300k model and 1024 for the 1.5m model.
+5. It adds 80 ms of silence before and after the audio.
+
+Each graph pair has the weights of one language. Text in the other script still goes to the graph of the voice.
 
 #### Magpie sub-tokenizers
 
@@ -287,6 +328,7 @@ The table has one row for each name in the inference registry (`phoonnx.engines.
 | `fastpitch` | `FastPitchAdapter` | `fastpitch`, `speedyspeech` | `export_onnx`, `scripts/conversion/coqui_fastpitch_export` | 4 | no |  |
 | `glowtts` | `GlowTTSAdapter` | `glowtts` | `export_onnx`, `scripts/conversion/coqui_glowtts_export` | 58 | no |  |
 | `indic_parler` | `IndicParlerAdapter` | R4.8 | `scripts/conversion/indicparler` | 33 | no |  |
+| `libratts` | `LibraTTSAdapter` | none | none | 13 | no |  |
 | `llasa` | `LlasaAdapter` | R4.8 | `scripts/conversion/llasa` | 4 | no |  |
 | `magpie` | `MagpieAdapter` | R4.8 | `scripts/conversion/magpie` | 30 | no |  |
 | `matcha` | `MatchaAdapter` | `matcha` | `export_onnx` | 13 | no |  |
@@ -297,14 +339,16 @@ The table has one row for each name in the inference registry (`phoonnx.engines.
 | `optispeech` | `OptiSpeechAdapter` | `optispeech` | `export_onnx` | 3 | no |  |
 | `orpheus` | `OrpheusAdapter` | R4.8 | none | 8 | no |  |
 | `outetts` | `OuteTTSAdapter` | R4.8 | `scripts/conversion/outetts` | 23 | no |  |
-| `pockettts` | `PocketTTSAdapter` | R4.8 | none | 156 | no |  |
+| `pawp` | `PawpAdapter` | none | none | 4 | no |  |
+| `phonevits` | none | `phonevits` | `export_onnx` | 0 | no |  |
+| `pockettts` | `PocketTTSAdapter` | R4.8 | `scripts/conversion/pockettts` | 210 | no |  |
 | `qwen3tts` | `Qwen3TTSAdapter` | R4.8 | `scripts/conversion/qwen3tts` | 15 | no |  |
 | `rapido` | `RapidoAdapter` | `rapido` | `export_onnx` | 1 | no |  |
 | `shami` | `ShamiAdapter` | R4.8 | `scripts/conversion/shami_tts` | 1 | no |  |
 | `sparktts` | `SparkTTSAdapter` | R4.8 | none | 4 | no |  |
 | `styletts2` | `StyleTTS2Adapter` | `styletts2`, `styletts2-aligner`, `styletts2-plbert`, `styletts2-pitch` | `export_onnx`, `scripts/conversion/styletts2` | 228 | no |  |
 | `supertonic` | `SuperTonicAdapter` | `supertonic` | `export_onnx` | 310 | no |  |
-| `tinyvoca` | `TinyVocaAdapter` | R4.8 | none | 0 | no | R3.4 |
+| `tinyvoca` | `TinyVocaAdapter` | R4.8 | none | 2 | no |  |
 | `vits` | `VitsAdapter` | `vits` | `export_onnx`, `export_piper`, `export_sherpa`, `scripts/conversion/coqui_vits_export`, `scripts/conversion/inflect` | 1601 | yes |  |
 | `vits_prior_split` | `VitsPriorSplitAdapter` | R4.8 | none | 2 | no |  |
 | `vits_streaming` | `VitsStreamingAdapter` | R4.8 | `ensure_split_vits` on a `vits` export | 0 | no | R2.7 |

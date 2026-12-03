@@ -269,6 +269,22 @@ class _OwnsNormalisation(UnicodeCodepointPhonemizer):
         return super().phonemize_string(text.replace("5", "cinco"), lang)
 
 
+class TestLazySegments(unittest.TestCase):
+    """The text path reads sentences as the caller asks for them, so the first audio waits for no more."""
+
+    def test_the_backend_reads_only_the_first_sentence_before_the_first_utterance(self):
+        voice = _voice("en")
+        read = []
+        phonemize_string = voice.phonemizer.phonemize_string
+        voice.phonemizer.phonemize_string = lambda text, lang: read.append(text) or phonemize_string(text, lang)
+        utterances = voice.prepare("One. Two. Three. Four. Five.", SynthesisConfig())
+        first = next(iter(utterances))
+        self.assertEqual("".join(first.symbols), "One")
+        self.assertEqual(read, ["One"])
+        list(utterances)
+        self.assertEqual(read, ["One", "Two", "Three", "Four", "Five"])
+
+
 class TestOwnedNormalisation(unittest.TestCase):
     """A backend that names ``normalize`` in ``owned_stages`` reads the text as written."""
 

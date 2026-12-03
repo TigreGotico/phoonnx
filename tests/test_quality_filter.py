@@ -537,6 +537,22 @@ class TestSpeakerConsistencyScore(unittest.TestCase):
             score = speaker_consistency_score(audio, 16000, "", 6.0, num_windows=3)
         self.assertAlmostEqual(score, 1.0)
 
+    def test_embedder_gets_the_clip_sample_rate(self):
+        import numpy as np
+        from unittest.mock import MagicMock, patch
+        from phoonnx_train.quality_filter import (configure_speaker_model,
+                                                   speaker_consistency_score)
+
+        fake_embedder = MagicMock()
+        fake_embedder.embed.return_value = np.array([1.0, 0.0])
+        configure_speaker_model("fake-model")
+        audio = np.zeros(22050 * 6, dtype=np.float32)
+        with patch("phoonnx_train.quality_filter._get_speaker_embedder", return_value=fake_embedder):
+            speaker_consistency_score(audio, 22050, "", 6.0, num_windows=3)
+        self.assertEqual(fake_embedder.embed.call_count, 3)
+        for call in fake_embedder.embed.call_args_list:
+            self.assertEqual(call.kwargs, {"sample_rate": 22050})
+
     def test_dissimilar_windows_score_low(self):
         import numpy as np
         from unittest.mock import MagicMock, patch

@@ -58,8 +58,7 @@ REFERENCE = {"pt-PT": "pt_br", "pt-BR": "pt_br", "es-CO": "es_419", "fr-FR": "fr
              "it-IT": "it_it", "de-DE": "de_de", "nl-NL": "nl_nl", "da-DK": "da_dk",
              "hi-IN": "hi_in", "bn-IN": "bn_in", "kab": "boffire/kabyle-ljspeech-22khz"}
 NOTES = {"kab": "sentences not checked by a native speaker"}
-ISSUES = {"bn-IN": "https://github.com/TigreGotico/phoonnx/issues/1182",
-          "da-DK": "https://github.com/TigreGotico/phoonnx/issues/1186"}
+ISSUES = {"bn-IN": "https://github.com/TigreGotico/phoonnx/issues/1182"}
 PATHS = ("manual", "index", "plugin")
 
 

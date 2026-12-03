@@ -18,11 +18,12 @@ LETTERS = "abcdefghijklmnopqrstuvwxyz"
 
 
 def _segment(text, phonemes=(), streams=None):
-    return types.SimpleNamespace(text=text, phonemes=tuple(phonemes), streams=streams or {})
+    return types.SimpleNamespace(text=text, phonemes=tuple(phonemes), streams=streams or {},
+                                 bounded=False, ends_sentence=True)
 
 
 def _frontend(segments, prepared=""):
-    return types.SimpleNamespace(segments=lambda text, stages: iter(segments), prepare=lambda text, stages: prepared)
+    return types.SimpleNamespace(segments=lambda text, stages, join_sentences=False: iter(segments), prepare=lambda text, stages: prepared)
 
 
 def _vits_voice(adapter=None, **extra):

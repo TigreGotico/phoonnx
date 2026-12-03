@@ -52,4 +52,4 @@ def test_instance_caches_engines():
     p.phonemize_string("Kaixo", "eu")
     p.phonemize_string("mundua", "eu")
     resolved = Orthography2IPAPhonemizer.get_lang("eu")
-    assert resolved in p._cache
+    assert list(p._cache) == [(resolved, None)]

@@ -37,6 +37,9 @@ TRAINING_CONFIG = {
 }
 
 
+pytestmark = pytest.mark.usefixtures("release_memory_each_test")
+
+
 def _lightning_checkpoint(engine_name: str, path: Path) -> None:
     import pytorch_lightning as pl
 

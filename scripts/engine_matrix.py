@@ -53,12 +53,16 @@ CONVERSION_DIRS = {
     "neutts": "neutts",
     "orpheus": None,  # parity checks of the upstream graphs
     "outetts": "outetts",
+    "pockettts": "pockettts",
     "qwen3tts": "qwen3tts",
     "shami_tts": "shami",
     "styletts2": "styletts2",
     "yourtts": "yourtts",
     "zipvoice": None,  # the mel front end only
 }
+
+# A training engine whose export_onnx raises until its export step lands.
+EXPORT_TASKS: dict = {}
 
 # The roadmap task that closes a gap: an architecture with no training engine,
 # or an inference engine with no index voice.
@@ -67,7 +71,6 @@ TRAINING_TASKS = {name: "R4.8" for name in (
     "omnivoice", "orpheus", "outetts", "pockettts", "qwen3tts", "sparktts", "tinyvoca", "xvits",
     "shami", "vits_prior_split", "vosk", "vits_streaming")}
 VOICE_TASKS = {
-    "tinyvoca": "R3.4",
     "vits_streaming": "R2.7",
     "xvits": "R2.7",
     "yourtts": "R2.7",
@@ -120,7 +123,7 @@ def render_table() -> str:
     ]
     for arch in sorted(set(inference) | set(training)):
         names = training.get(arch, [])
-        export = ["`export_onnx`"] if names else []
+        export = [EXPORT_TASKS[arch]] if arch in EXPORT_TASKS else ["`export_onnx`"] if names else []
         if arch in CONVERTERS:
             export.append(CONVERTERS[arch])
         export += [f"`scripts/conversion/{folder}`" for folder, target in CONVERSION_DIRS.items() if target == arch]

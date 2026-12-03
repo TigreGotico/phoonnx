@@ -90,8 +90,6 @@ class VitsTrainingEngine(BaseTrainingEngine):
         """Export a VITS checkpoint to ONNX with optional side-car files."""
         import torch
 
-        from phoonnx_train.vits.lightning import VitsModel
-
         # Load config
         with open(config_path, "r", encoding="utf-8") as f:
             model_config: Dict[str, Any] = json.load(f)
@@ -102,19 +100,17 @@ class VitsTrainingEngine(BaseTrainingEngine):
         phoneme_type = model_config.get("phoneme_type", "")
         phonemizer_model = model_config.get("phonemizer_model", "")
 
-        # Load model
-        model: VitsModel = VitsModel.load_from_checkpoint(
-            checkpoint_path, dataset=None,
-        )
+        model = self._load_for_export(checkpoint_path)
         model_g = model.model_g
         num_symbols = model_g.n_vocab
         num_speakers = model_g.n_speakers
 
         model_g.eval()
-        with torch.no_grad():
-            model_g.dec.remove_weight_norm()
         # a feature input layer exports as the id table it computes
         model_g.enc_p.bake_input()
+        self._after_bake(model, model_config, output_dir, checkpoint_path.stem)
+        with torch.no_grad():
+            model_g.dec.remove_weight_norm()
 
         # Forward wrapper
         def infer_forward(
@@ -192,6 +188,7 @@ class VitsTrainingEngine(BaseTrainingEngine):
                 "phonemizer_model": phonemizer_model,
                 "phoneme_id_map": json.dumps(phoneme_id_map),
                 "has_espeak": phoneme_type == "espeak",
+                **self._extra_metadata(model_config),
             }.items():
                 meta = onnx_model.metadata_props.add()
                 meta.key = key
@@ -200,12 +197,28 @@ class VitsTrainingEngine(BaseTrainingEngine):
         except ImportError:
             _LOG.warning("onnx package not installed — skipping metadata")
 
-        write_sidecars(model_config, output_dir, checkpoint_path.stem,
+        write_sidecars(self._export_config(model_config), output_dir, checkpoint_path.stem,
                        generate_tokens=kwargs.get("generate_tokens", False),
                        piper=kwargs.get("piper", False))
 
         _LOG.info("Exported VITS ONNX model to %s", output_path)
         return output_path
+
+    def _load_for_export(self, checkpoint_path: Path) -> "pl.LightningModule":
+        from phoonnx_train.vits.lightning import VitsModel
+        return VitsModel.load_from_checkpoint(checkpoint_path, dataset=None)
+
+    def _after_bake(self, model: "pl.LightningModule", model_config: Dict[str, Any],
+                    output_dir: Path, stem: str) -> None:
+        """Run after the input layer is baked, before the weight norm is removed and the graph is traced."""
+
+    def _extra_metadata(self, model_config: Dict[str, Any]) -> Dict[str, Any]:
+        """ONNX metadata that adds to or replaces the VITS keys."""
+        return {}
+
+    def _export_config(self, model_config: Dict[str, Any]) -> Dict[str, Any]:
+        """The config written beside the ONNX model."""
+        return model_config
 
     def quality_presets(self) -> Dict[str, Dict[str, Any]]:
         """Return VITS quality tier → hyper-parameter overrides."""

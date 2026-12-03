@@ -13,7 +13,7 @@ model and stays in the adapter. Two encoders cover the engines of the package:
 from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Iterator, List, Mapping, Optional, Protocol, Sequence, Tuple
 
-from scriptconv.frontend import Stages, TextFrontend
+from scriptconv.frontend import Chunk, Stages, TextFrontend
 
 from phoonnx.config import SynthesisConfig, _LegacyId
 
@@ -71,7 +71,9 @@ class SymbolEncoder:
     tokenizer: Any
 
     def encode(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
-        for segment in self.frontend.segments(text, stages_of(config)):
+        stages = stages_of(config)
+        join = stages.chunk in (None, Chunk.SENTENCE)
+        for segment in self.frontend.segments(text, stages, join_sentences=join):
             if not segment.phonemes:
                 continue
             streams = {name: list(values) for name, values in segment.streams.items()

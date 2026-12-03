@@ -36,10 +36,10 @@ def _adapter():
     return adapter
 
 
-def _session(peak=0.5):
+def _session(peak=0.5, inputs=INPUTS):
     """A stand-in graph: one sample per token at *peak*, and token i lasts i + 1 frames."""
     session = MagicMock()
-    session.get_inputs.return_value = [SimpleNamespace(name=n) for n in INPUTS]
+    session.get_inputs.return_value = [SimpleNamespace(name=n) for n in inputs]
     session.get_outputs.return_value = [SimpleNamespace(name="audio"), SimpleNamespace(name="durations")]
     session.run.side_effect = lambda _, feed: [
         np.full((1, feed["tokens"].shape[1]), peak, np.float32),
@@ -70,6 +70,13 @@ class TestFeed:
         assert feed["speed"].tolist() == [0.5] and feed["speed"].dtype == np.float32
         assert feed["pitch_shift"].tolist() == pytest.approx([0.058])
         assert feed["pitch_range"].tolist() == [0.5]
+
+    def test_pitch_offset_is_zero_per_token(self):
+        # region23/tiny-vanya graphs require a [1, tokens] float pitch_offset input.
+        feed = _adapter().build_feed_dict(_request([BOS, K, STOP, EOS]),
+                                          _session(inputs=INPUTS + ("pitch_offset",)))
+        assert feed["pitch_offset"].tolist() == [[0.0, 0.0, 0.0, 0.0]]
+        assert feed["pitch_offset"].dtype == np.float32
 
     def test_missing_stress_is_zero(self):
         feed = _adapter().build_feed_dict(_request([BOS, K, STOP, EOS]), _session())

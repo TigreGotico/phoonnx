@@ -59,6 +59,7 @@ phoonnx runs text-to-speech voices from many ecosystems through ONNX Runtime, an
 - [Datasets](training/datasets.md): the input formats that preprocess accepts, and how to filter out bad clips.
 - [Preprocess reference](training/preprocess.md): every `phoonnx_train.preprocess` flag and the files it writes.
 - [Training reference](training/training.md): every `phoonnx_train.train` flag, the training engines and the multi-stage recipes.
+- [PhoneVITS](training/phonevits.md): train a VITS model that reads text, IPA, or text with IPA words.
 - [Export to ONNX](training/export.md): convert a checkpoint to an ONNX voice and check it.
 
 Each engine has its own page, with what it is, the extra it needs, how to get or train a voice, and an example:
@@ -73,6 +74,7 @@ Each engine has its own page, with what it is, the extra it needs, how to get or
 - [Chatterbox](training/engines/chatterbox.md): clone a voice with Chatterbox and control its expressiveness.
 - [Spark-TTS](training/engines/sparktts.md): the Spark-TTS preset speakers and cloning.
 - [Qwen3-TTS](training/engines/qwen3tts.md): the Qwen3-TTS timbres and languages.
+- [Libra-TTS](training/engines/libratts.md): the Libra-TTS voices, languages and frontend.
 - [ArkTTS](training/engines/arktts.md): the ArkTTS checkpoints and voices.
 - [F5-TTS](training/engines/f5tts.md): load an F5-TTS voice and clone from a clip and its transcription.
 - [MOSS-TTS-Nano](training/engines/mosstts.md): fine-tune and export MOSS-TTS-Nano.

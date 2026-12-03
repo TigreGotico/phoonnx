@@ -94,6 +94,7 @@ def _register_builtins() -> None:
     from phoonnx_train.engines.matcha import MatchaTrainingEngine
     from phoonnx_train.engines.optispeech import OptiSpeechTrainingEngine
     from phoonnx_train.engines.vits import VitsTrainingEngine
+    from phoonnx_train.engines.phonevits import PhoneVitsTrainingEngine
     from phoonnx_train.engines.fastpitch import (
         ForwardTTSTrainingEngine,
         SpeedySpeechTrainingEngine,
@@ -110,6 +111,7 @@ def _register_builtins() -> None:
     from phoonnx_train.engines.rapido import RapidoTrainingEngine
 
     register_engine("vits", VitsTrainingEngine)
+    register_engine("phonevits", PhoneVitsTrainingEngine)
     register_engine("glowtts", GlowTTSTrainingEngine)
     register_engine("matcha", MatchaTrainingEngine)
     register_engine("optispeech", OptiSpeechTrainingEngine)

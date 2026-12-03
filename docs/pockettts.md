@@ -4,7 +4,7 @@
 covers: how to use the Pocket TTS voices, how the engine runs, and its controls and precision
 source: phoonnx/engines/pockettts.py:PocketTTSAdapter, phoonnx/engines/pockettts.py:AVAILABLE_LANGS, phoonnx/voice.py:TTSVoice.stream, phoonnx/voice_index/pockettts.json
 generated: no
-verify: .venv/bin/python -c "import re, sys, json; from collections import Counter; from phoonnx.engines.pockettts import PocketTTSAdapter, AVAILABLE_LANGS, DECODE_CHUNK_FRAMES; q = chr(96); page = re.sub('<!-- agent-hint.*?\n-->', '', open('docs/pockettts.md').read(), flags=re.S); a = PocketTTSAdapter(); code = {'temperature': str(a.temperature), 'lsd_steps': str(a.lsd_steps), 'eos_threshold': str(a.eos_threshold), 'seed': 'none'}; table = {k: v for k, v in re.findall('^[|] ' + q + '([a-z_]+)' + q + ' [|] ([^ |]+) [|]', page, re.M) if k in code}; idx = json.load(open('phoonnx/voice_index/pockettts.json')); per = Counter(k.split('/')[1] for k in idx); langs = re.findall(q + '([a-z]{2})' + q, re.search('The languages are (.*)', page).group(1)); speakers = int(re.search('with ([0-9]+) speakers per language', page).group(1)); int8 = all(v.get('precision') is None and 'int8' in (v.get('variants') or {}) for v in idx.values()); frames = str(DECODE_CHUNK_FRAMES) + ' frames of 1920 samples' in page; bad = [table != code, langs != AVAILABLE_LANGS, set(per.values()) != {speakers}, not int8, not frames]; print(bad, table); sys.exit(1 if any(bad) else 0)"
+verify: .venv/bin/python -c "import re, sys, json; from collections import Counter; from phoonnx.engines.pockettts import PocketTTSAdapter, AVAILABLE_LANGS, DECODE_CHUNK_FRAMES; q = chr(96); page = re.sub('<!-- agent-hint.*?\n-->', '', open('docs/pockettts.md').read(), flags=re.S); a = PocketTTSAdapter(); code = {'temperature': str(a.temperature), 'lsd_steps': str(a.lsd_steps), 'eos_threshold': str(a.eos_threshold), 'seed': 'none'}; table = {k: v for k, v in re.findall('^[|] ' + q + '([a-z_]+)' + q + ' [|] ([^ |]+) [|]', page, re.M) if k in code}; idx = json.load(open('phoonnx/voice_index/pockettts.json')); per = Counter('/'.join(k.split('/')[1:3]) if k.split('/')[2] in ('7m', '18m') else k.split('/')[1] for k in idx); langs = re.findall(q + '([a-z]{2})' + q, re.search('The languages are (.*)', page).group(1)); speakers = int(re.search('with ([0-9]+) speakers per language', page).group(1)); extra = int(re.search('The 7m and 18m English bundles add ([0-9]+) speakers each', page).group(1)); int8 = all(v.get('precision') is None and 'int8' in (v.get('variants') or {}) for v in idx.values()); frames = str(DECODE_CHUNK_FRAMES) + ' frames of 1920 samples' in page; bad = [table != code, langs != AVAILABLE_LANGS, dict(per) != {**{lang: speakers for lang in AVAILABLE_LANGS}, 'en/7m': extra, 'en/18m': extra}, not int8, not frames]; print(bad, table); sys.exit(1 if any(bad) else 0)"
 see: precision.md, cloning.md
 -->
 
@@ -16,7 +16,7 @@ languages: English, French, German, Italian, Portuguese and Spanish.
 
 Each language is a separate weight bundle. phoonnx loads each bundle from its own
 repository in the [Phoonnx](https://huggingface.co/Phoonnx) organization on the Hugging Face
-Hub, with 26 speakers per language.
+Hub, with 26 speakers per language. The 7m and 18m English bundles add 27 speakers each.
 
 ## Use a voice
 
@@ -181,7 +181,7 @@ and 1.37 GB for a French voice, whose model has 24 layers. The voices of one lan
 their graphs, so a second voice of the same language downloads only its voice state.
 
 **After an upgrade, offline:** a device that downloaded a voice with the 8-bit graphs only has
-those in its cache, and `precision="auto"` now asks for the full graphs. Offline, that load
+those in its cache, and `precision="auto"` asks for the full graphs. Offline, that load
 fails. To keep using the 8-bit files, set `PHOONNX_PRECISION=int8` or load with
 `precision="int8"` (the OVOS plugin's `precision` key). To use the full graphs, download the
 voice again while online.

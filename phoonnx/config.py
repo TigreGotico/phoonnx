@@ -26,6 +26,7 @@ class Engine(str, Enum):
     VITS = "vits"  # single-graph VITS, the adapter the format names below fall back to
     VITS_STREAMING = "vits_streaming"  # VITS split at the flow/HiFiGAN boundary
     VITS_PRIOR_SPLIT = "vits_prior_split"  # VITS split at the prior boundary
+    PHONEVITS = "phonevits"  # VITS on mixed grapheme and phone ids; training only, no adapter
     PIPER = "piper"
     MIMIC3 = "mimic3"
     COQUI = "coqui"
@@ -46,6 +47,7 @@ class Engine(str, Enum):
     POCKETTTS = "pockettts"  # Kyutai Pocket TTS: 5-graph flow-matching codec LM, raw-text (no phonemizer)
     SPARKTTS = "sparktts"  # Spark-TTS: Qwen2 codec-LM + BiCodec, preset or zero-shot speakers
     QWEN3TTS = "qwen3tts"  # Qwen3-TTS: talker + code predictor, 16 code groups, 12.5 Hz codec
+    LIBRATTS = "libratts"  # Libra-TTS: distilled Qwen3-TTS talker, upstream ONNX graphs, 16 languages
     OUTETTS = "outetts"  # OuteTTS 1.0: Llama/Qwen codec-LM + DAC.speech decoder, 23 languages
     ARKTTS = "arktts"  # ArkTTS (Audio8 / Zortzi): DualAR codec-LM, 10 codebooks, 44.1 kHz codec
     OMNIVOICE = "omnivoice"  # OmniVoice (k2-fsa): masked-diffusion codec LM, 600+ languages
@@ -58,6 +60,7 @@ class Engine(str, Enum):
     RAPIDO = "rapido"  # Rápido: flow-matching DiT over VoxCPM2 AudioVAE latents @48kHz
     TINYVOCA = "tinyvoca"  # tiny-voca: dizione tokens + stress, source-filter waveform head
     XVITS = "xvits"  # x-vits: Piper/VITS with flow-matching prosody and word emphasis (5 graphs)
+    PAWP = "pawp"  # PAWP-TTS: folded encoder + iSTFT frame decoder, English and Nepali
 
     @classmethod
     def _missing_(cls, value: object) -> Optional["Engine"]:
@@ -743,8 +746,8 @@ def _voice_phonemizer(phoneme_type: PhonemeType,
     phoneme_type = PhonemeType(phoneme_type)
 
     from scriptconv.phonemizers import get_phonemizer as _sc_get
-    # dizione gives the voice its own tokens, with the ids and stress of each segment
-    options = {"tokens": True} if phoneme_type == PhonemeType.DIZIONE else {}
+    # dizione and tiny_vanya give the voice its own tokens, with the ids and stress of each segment
+    options = {"tokens": True} if phoneme_type in (PhonemeType.DIZIONE, PhonemeType.TINY_VANYA) else {}
     try:
         phonemizer = _sc_get(phoneme_type, alphabet=alphabet, model=model, **options)
     except KeyError:

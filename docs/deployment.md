@@ -19,7 +19,7 @@ volumes:
   - phoonnx-cache:/home/ovos/.cache
 ```
 
-With no volume, each new container starts from the voice index in the image, with no voice weights. The next request for each voice then downloads it again.
+With no volume, each container starts from the voice index in the image, with no voice weights. The next request for each voice then downloads it again.
 
 Docker fills a named volume from the image only when it creates the volume. An existing volume keeps its own copy of the voice index. After you pull a later image, refresh the index on the volume:
 

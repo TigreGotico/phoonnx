@@ -197,7 +197,7 @@ def _voice(adapter, session, engine_params=None):
             config = dict(CONFIG, **({"engine_params": engine_params} if engine_params else {}))
             self.config, self.adapter, self.session = VoiceConfig.from_dict(config), adapter, session
 
-        def synthesize(self, text, syn_config=None, include_alignments=False):
+        def synthesize(self, text, syn_config=None, include_alignments=False, **_):
             audio, _ = self._infer([3], syn_config or SynthesisConfig())
             yield AudioChunk(sample_rate=16000, sample_width=2, sample_channels=1,
                              audio_float_array=np.asarray(audio, np.float32))

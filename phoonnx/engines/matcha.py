@@ -47,7 +47,7 @@ class MatchaAdapter(BaseOnnxAdapter):
     # Matcha-TTS's duration predictor (borrowed from Glow-TTS) is not exposed
     # as a graph output in standard exports today; listed so a future
     # re-export lights up alignment automatically (see docs/alignment.md).
-    DURATION_OUTPUT_NAMES = ["durations", "dur", "w_ceil", "logw"]
+    DURATION_OUTPUT_NAMES = ["durations", "dur", "w_ceil"]
 
     def __init__(self, vocoder: Optional[BaseVocoder] = None):
         self.vocoder = vocoder

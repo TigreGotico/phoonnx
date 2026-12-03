@@ -10,6 +10,8 @@ reads the tokens of the dizione phonemizer, with one stress value per token:
            speed        (float32, [1])   1.0 as predicted; larger is faster
            pitch_shift  (float32, [1])   added to log F0; 0.058 is about a semitone
            pitch_range  (float32, [1])   scales pitch movement around the mean
+           pitch_offset (float32, [1, N]) per-token log F0 offset, zero; only
+                                          in region23/tiny-vanya graphs
   Outputs: audio        (float32, [1, samples])  24 kHz
            durations    (int64, [1, N])  frames of 256 samples per token
 
@@ -57,6 +59,7 @@ class TinyVocaAdapter(BaseOnnxAdapter):
     takes_symbols = False
     # upstream's limit for one call: max_tokens (512) less a margin of 12
     max_input_tokens = 500
+    speaker_id = 0
 
     def configure(self, voice_config: Any) -> None:
         vocab = voice_config.tokenizer.vocabulary.char2idx
@@ -65,6 +68,8 @@ class TinyVocaAdapter(BaseOnnxAdapter):
         self.marks = {vocab[m] for m in MARKS}
         self.closing = {vocab[c] for c in CLOSING}
         self.clause_marks = {vocab[m] for m in CLAUSE_MARKS}
+        # region23/tiny-vanya ships one graph per voice; its index entry names the voice the graph wants
+        self.speaker_id = int((voice_config.engine_params or {}).get("speaker_id", 0))
 
     def synthesize(
         self,
@@ -117,10 +122,12 @@ class TinyVocaAdapter(BaseOnnxAdapter):
         args = {
             "tokens": request.phoneme_ids,
             "stress": stress,
-            "voice": np.array([int(request.speaker_id or 0)], dtype=np.int64),
+            "voice": np.array([self.speaker_id if request.speaker_id is None else int(request.speaker_id)],
+                              dtype=np.int64),
             "speed": np.array([1.0 / float(params.get("length_scale", 1.0))], dtype=np.float32),
             "pitch_shift": np.array([float(params.get("pitch_shift", 0.0))], dtype=np.float32),
             "pitch_range": np.array([float(params.get("pitch_range", 1.0))], dtype=np.float32),
+            "pitch_offset": np.zeros(request.phoneme_ids.shape, dtype=np.float32),
         }
         return self._filter_inputs(args, session)
 

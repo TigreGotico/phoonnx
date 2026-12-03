@@ -152,7 +152,7 @@ def _voice():
     voice.config = _Config()
     seen = []
 
-    def synthesize(text, syn_config=None, include_alignments=False):
+    def synthesize(text, syn_config=None, include_alignments=False, **_):
         seen.append(text)
         for _ in range(3):  # three "sentences" per call
             yield AudioChunk(sample_rate=SR, sample_width=2, sample_channels=1, audio_float_array=_voiced(0.2))
@@ -220,7 +220,7 @@ def test_a_sound_before_the_first_words_is_made_at_the_rate_of_the_speech():
     voice = _Voice.__new__(_Voice)
     voice.config = _Config()
 
-    def synthesize(text, syn_config=None, include_alignments=False):
+    def synthesize(text, syn_config=None, include_alignments=False, **_):
         yield AudioChunk(sample_rate=rate, sample_width=2, sample_channels=1,
                          audio_float_array=np.full(rate // 10, 0.1, dtype=np.float32))
 

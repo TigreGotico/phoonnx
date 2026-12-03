@@ -51,13 +51,19 @@ def load_input_features(path: Path, phoneme_id_map: Mapping[str, Any], num_symbo
     ``features`` (one row per id, zeros for a ``null`` id), ``has_vector`` and
     ``symbols``.
     """
-    table = json.loads(Path(path).read_text(encoding="utf-8"))
+    return input_features_from_table(json.loads(Path(path).read_text(encoding="utf-8")),
+                                     phoneme_id_map, num_symbols, origin=str(path))
+
+
+def input_features_from_table(table: Mapping[str, Any], phoneme_id_map: Mapping[str, Any], num_symbols: int,
+                              origin: str = "the feature table") -> Dict[str, Any]:
+    """Check a ``features.json`` object against the voice's map, as :func:`load_input_features` does."""
     if table.get("format") != FORMAT:
-        raise ValueError(f"{path}: format is {table.get('format')!r}, expected {FORMAT!r}")
+        raise ValueError(f"{origin}: format is {table.get('format')!r}, expected {FORMAT!r}")
     expected = map_sha256(phoneme_id_map)
     if table.get("phoneme_id_map_sha256") != expected:
         raise ValueError(
-            f"{path} was made from another phoneme_id_map: its sha256 is "
+            f"{origin} was made from another phoneme_id_map: its sha256 is "
             f"{table.get('phoneme_id_map_sha256')}, the dataset config's map gives {expected}. "
             "Generate the table again from this config.")
     width = len(table["feature_names"])
@@ -65,10 +71,10 @@ def load_input_features(path: Path, phoneme_id_map: Mapping[str, Any], num_symbo
     map_ids = {i for v in phoneme_id_map.values() for i in (v if isinstance(v, list) else [v])}
     missing = sorted(map_ids - vectors.keys())
     if missing:
-        raise ValueError(f"{path} has no entry for ids {missing}")
+        raise ValueError(f"{origin} has no entry for ids {missing}")
     outside = sorted(i for i in vectors if not 0 <= i < num_symbols)
     if outside:
-        raise ValueError(f"{path} has ids {outside} outside the {num_symbols} model symbols")
+        raise ValueError(f"{origin} has ids {outside} outside the {num_symbols} model symbols")
 
     features = [[0.0] * width for _ in range(num_symbols)]
     has_vector = [False] * num_symbols
@@ -77,7 +83,7 @@ def load_input_features(path: Path, phoneme_id_map: Mapping[str, Any], num_symbo
         symbols[i] = row["symbol"]
         if row["vector"] is not None:
             if len(row["vector"]) != width:
-                raise ValueError(f"{path}: id {i} has {len(row['vector'])} values, expected {width}")
+                raise ValueError(f"{origin}: id {i} has {len(row['vector'])} values, expected {width}")
             features[i] = [float(v) for v in row["vector"]]
             has_vector[i] = True
     return {"features": features, "has_vector": has_vector, "symbols": symbols,
