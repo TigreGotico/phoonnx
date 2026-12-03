@@ -23,7 +23,7 @@ def _segment(text, phonemes=(), streams=None):
 
 
 def _frontend(segments, prepared=""):
-    return types.SimpleNamespace(segments=lambda text, stages: iter(segments), prepare=lambda text, stages: prepared)
+    return types.SimpleNamespace(segments=lambda text, stages, join_sentences=False: iter(segments), prepare=lambda text, stages: prepared)
 
 
 def _vits_voice(adapter=None, **extra):
