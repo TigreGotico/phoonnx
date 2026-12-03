@@ -77,15 +77,13 @@ def release_memory():
 
 
 @pytest.fixture(autouse=True, scope="module")
-def _release_memory_after_module(request):
+def _release_memory_after_module():
     """Return a module's freed torch and onnxruntime memory before the next module starts.
 
     CI runners have about 16 GB and the suite otherwise holds every module's peak.
     """
     yield
     release_memory()
-    request.config.pluginmanager.get_plugin("terminalreporter").write_line(
-        _memprobe_line(request.path.name))  # TEMPORARY probe
 
 
 @pytest.fixture
@@ -99,27 +97,3 @@ def release_memory_each_test():
 def pytest_configure(config):
     config.addinivalue_line(
         "markers", "slow: a test that can take over 60 s on one CPU thread; CI runs it")
-
-
-# TEMPORARY memory probe (removed before merge)
-def _memprobe_line(tag):
-    import resource
-    with open("/proc/self/status") as f:
-        rss = next(l.split()[1] for l in f if l.startswith("VmRSS"))
-    with open("/proc/meminfo") as f:
-        avail = next(l.split()[1] for l in f if l.startswith("MemAvailable"))
-    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    child = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
-    return (f"MEMPROBE {tag} rss_mb={int(rss)//1024} peak_mb={peak//1024} "
-            f"child_peak_mb={child//1024} avail_mb={int(avail)//1024}")
-
-
-_last = [0]
-
-
-def pytest_runtest_teardown(item, nextitem):
-    cur = int(_memprobe_line("x").split("rss_mb=")[1].split()[0])
-    if cur - _last[0] >= 100:
-        tr = item.config.pluginmanager.get_plugin("terminalreporter")
-        tr.write_line(f"MEMTEST {item.nodeid} +{cur - _last[0]}")
-    _last[0] = cur
