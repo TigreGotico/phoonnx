@@ -1,5 +1,4 @@
 """An index engine reaches the adapter choice when config.json names none; training-only engines are refused."""
-import logging
 import types
 import unittest
 from pathlib import Path
@@ -45,16 +44,16 @@ class TestIndexEngine(unittest.TestCase):
             _load("phonevits")
 
     def test_vits_family_labels_log_no_warning(self):
-        with self.assertNoLogs(mm.LOG.name, level=logging.WARNING):
+        with mock.patch.object(mm.LOG, "warning") as warning:
             _load("piper", config_engine="vits")
+        warning.assert_not_called()
 
     def test_a_real_mismatch_logs_one_warning_naming_both(self):
-        with self.assertLogs(mm.LOG.name, level=logging.WARNING) as logs:
+        with mock.patch.object(mm.LOG, "warning") as warning:
             _load("styletts2", config_engine="vits")
-        engine_lines = [m for m in logs.output if "lists engine" in m]
-        self.assertEqual(len(engine_lines), 1)
-        self.assertIn("styletts2", engine_lines[0])
-        self.assertIn("config.json gives vits", engine_lines[0])
+        self.assertEqual(warning.call_count, 1)
+        self.assertEqual(warning.call_args.args[0],
+                         "x/voice: the voice index lists engine styletts2, config.json gives vits; config.json wins")
 
 
 if __name__ == "__main__":
