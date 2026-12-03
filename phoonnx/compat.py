@@ -1107,8 +1107,6 @@ def build_voice_config(config: Dict[str, Any],
 
     inference = config.get("inference") or {}
     audio = _required_section(config, "audio")
-    if "sample_rate" not in audio:
-        LOG.warning(f"config has no audio.sample_rate, using {DEFAULT_SAMPLE_RATE}")
     sample_rate = audio.get("sample_rate", DEFAULT_SAMPLE_RATE)
     if sample_rate is None:
         raise ValueError("config field audio.sample_rate is null")
