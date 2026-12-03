@@ -30,7 +30,7 @@ from phoonnx.config import (PhonemeType, _removal_version, VoiceConfig, Engine,
 from phoonnx.util import is_arabic, match_lang, normalize_lang, LOG
 from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads, uses_gpu
 from phoonnx.engines import get_adapter
-from phoonnx.voice import TTSVoice, check_num_symbols, streaming_graphs
+from phoonnx.voice import _VITS_ENGINES, TTSVoice, check_num_symbols, streaming_graphs
 from phoonnx._onnx_external import external_data_locations
 from phoonnx.errors import PrecisionUnavailable, UnknownVoice
 
@@ -897,7 +897,7 @@ class TTSModelInfo:
             if self.config_url:
                 loaded_engine = config.get("engine")
                 if (loaded_engine and self.engine and loaded_engine != self.engine.value
-                        and not {loaded_engine, self.engine.value} <= _VITS_FAMILY):
+                        and not {loaded_engine, self.engine.value} <= set(_VITS_ENGINES)):
                     LOG.warning(f"{self.voice_id}: the voice index lists engine {self.engine.value}, "
                                 f"config.json gives {loaded_engine}; config.json wins")
                 for name in ("phoneme_type", "alphabet", "phonemizer_model"):
@@ -1236,8 +1236,6 @@ class TTSModelInfo:
         return voice
 
 
-# Engine names that all load through the VITS adapter: a pair inside it is no mismatch.
-_VITS_FAMILY = frozenset({"piper", "mimic3", "coqui", "phoonnx", "transformers", "vits"})
 _INDEX_FIELDS = frozenset(f.name for f in fields(TTSModelInfo))
 #: Fields a precision variant may replace: the files of the voice.
 VARIANT_FIELDS = frozenset(name for name in _INDEX_FIELDS
