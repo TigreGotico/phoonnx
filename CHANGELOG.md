@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.150.0a2](https://github.com/TigreGotico/phoonnx/tree/1.150.0a2) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.0a1...1.150.0a2)
+
+## [1.150.0a1](https://github.com/TigreGotico/phoonnx/tree/1.150.0a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.15a1...1.150.0a1)
+
+## [1.149.15a1](https://github.com/TigreGotico/phoonnx/tree/1.149.15a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.14a1...1.149.15a1)
+
+**Merged pull requests:**
+
+- refactor: delete the deprecated date and time helpers [\#1313](https://github.com/TigreGotico/phoonnx/pull/1313) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- feat: licence fields in the voice index entry [\#1312](https://github.com/TigreGotico/phoonnx/pull/1312) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: take the pt-PT ASR floor from pt-PT speech [\#1311](https://github.com/TigreGotico/phoonnx/pull/1311) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.149.14a1](https://github.com/TigreGotico/phoonnx/tree/1.149.14a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.13a1...1.149.14a1)
@@ -326,10 +344,6 @@
 ## [1.140.3a1](https://github.com/TigreGotico/phoonnx/tree/1.140.3a1) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.2a6...1.140.3a1)
-
-**Merged pull requests:**
-
-- fix\(bn\): read Bengali classifier numbers with text2spoken 0.0.2a175 [\#1213](https://github.com/TigreGotico/phoonnx/pull/1213) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.140.2a6](https://github.com/TigreGotico/phoonnx/tree/1.140.2a6) (2026-11-27)
 
