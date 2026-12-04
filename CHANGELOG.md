@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.149.14a1](https://github.com/TigreGotico/phoonnx/tree/1.149.14a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.13a1...1.149.14a1)
+
+## [1.149.13a1](https://github.com/TigreGotico/phoonnx/tree/1.149.13a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.12a2...1.149.13a1)
+
+**Merged pull requests:**
+
+- fix: load the super-resolution engine per requested model, under a lock [\#1310](https://github.com/TigreGotico/phoonnx/pull/1310) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: treat voice=None in a TTS request as an absent voice [\#1309](https://github.com/TigreGotico/phoonnx/pull/1309) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.149.12a2](https://github.com/TigreGotico/phoonnx/tree/1.149.12a2) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.12a1...1.149.12a2)
@@ -322,10 +335,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.2a5...1.140.2a6)
 
-**Merged pull requests:**
-
-- ci: release on a merged fork pull request too \(pull\_request\_target\) [\#1204](https://github.com/TigreGotico/phoonnx/pull/1204) ([goldyfruit](https://github.com/goldyfruit))
-
 ## [1.140.2a5](https://github.com/TigreGotico/phoonnx/tree/1.140.2a5) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.2a4...1.140.2a5)
@@ -334,17 +343,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.2a3...1.140.2a4)
 
-**Merged pull requests:**
-
-- chore: Hub ids under the AudioSRonnx and voiceclonnx orgs [\#1205](https://github.com/TigreGotico/phoonnx/pull/1205) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.140.2a3](https://github.com/TigreGotico/phoonnx/tree/1.140.2a3) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.2a2...1.140.2a3)
-
-**Merged pull requests:**
-
-- chore\(deps\): tugaphone\>=3.6.0a3 in the pt extra [\#1203](https://github.com/TigreGotico/phoonnx/pull/1203) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.140.2a2](https://github.com/TigreGotico/phoonnx/tree/1.140.2a2) (2026-11-27)
 
