@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.149.7a2](https://github.com/TigreGotico/phoonnx/tree/1.149.7a2) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.7a1...1.149.7a2)
+
+**Merged pull requests:**
+
+- refactor: join sentences with scriptconv segments [\#1280](https://github.com/TigreGotico/phoonnx/pull/1280) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.149.7a1](https://github.com/TigreGotico/phoonnx/tree/1.149.7a1) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.6a2...1.149.7a1)
@@ -333,33 +341,17 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.139.1a2...1.140.0a1)
 
-**Merged pull requests:**
-
-- feat\(opm\): accept Piper clients' voice names [\#1189](https://github.com/TigreGotico/phoonnx/pull/1189) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.139.1a2](https://github.com/TigreGotico/phoonnx/tree/1.139.1a2) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.139.1a1...1.139.1a2)
-
-**Merged pull requests:**
-
-- docs: generated voice QA table for the leader languages [\#1187](https://github.com/TigreGotico/phoonnx/pull/1187) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.139.1a1](https://github.com/TigreGotico/phoonnx/tree/1.139.1a1) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.139.0a2...1.139.1a1)
 
-**Merged pull requests:**
-
-- fix\(deps\): install espeak with the de, es, fr, it, nl and pt extras [\#1185](https://github.com/TigreGotico/phoonnx/pull/1185) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.139.0a2](https://github.com/TigreGotico/phoonnx/tree/1.139.0a2) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.139.0a1...1.139.0a2)
-
-**Merged pull requests:**
-
-- test: strict xfail for Bengali digits read as written \(\#1182\) [\#1183](https://github.com/TigreGotico/phoonnx/pull/1183) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.139.0a1](https://github.com/TigreGotico/phoonnx/tree/1.139.0a1) (2026-11-26)
 
