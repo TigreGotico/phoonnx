@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.149.11a2](https://github.com/TigreGotico/phoonnx/tree/1.149.11a2) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.11a1...1.149.11a2)
+
 ## [1.149.11a1](https://github.com/TigreGotico/phoonnx/tree/1.149.11a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.10a1...1.149.11a1)
@@ -346,10 +350,6 @@
 ## [1.140.1a1](https://github.com/TigreGotico/phoonnx/tree/1.140.1a1) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.0a2...1.140.1a1)
-
-**Merged pull requests:**
-
-- fix: text2spoken floor for Bengali digits [\#1197](https://github.com/TigreGotico/phoonnx/pull/1197) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.140.0a2](https://github.com/TigreGotico/phoonnx/tree/1.140.0a2) (2026-11-27)
 
