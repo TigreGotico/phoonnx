@@ -10,18 +10,18 @@ see: voice_sweep.md, choose_voice.md
 
 This table shows how well the default voice of each leader language speaks. `tools/voice_qa.py` measured it with phoonnx 1.139.0a1, 1.140.0a2 and wrote `docs/data/voice_qa.json`. The plugin picks each voice from the language tag alone. Each voice speaks two fixed sentences with a digit and punctuation through three load paths. A path cell gives the class and the mean WER of the two sentences. The result file holds the WER of each sentence.
 
-The WER of each language comes from its own onnx-asr model, the one that the ovos-stt-plugin-onnx-asr registry names. The ASR floor is the WER of that model on two clips of real speech. A WER of 0.35 or less passes, and 0.5 or less for kab, hi-IN and bn-IN. When the floor is above 0.25, the cell is ASR-UNVERIFIED and gives no WER.
+The WER of each language comes from its own onnx-asr model, the one that the ovos-stt-plugin-onnx-asr registry names. The ASR floor is the WER of that model on real speech: two clips, or the set that the Note cell names. A WER of 0.35 or less passes, and 0.5 or less for kab, hi-IN and bn-IN. When the floor is above 0.25, the cell is ASR-UNVERIFIED and gives no WER.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/voice-qa-wer-dark.svg">
   <img alt="Mean WER of the plugin path for 11 voices, 11 at or under the pass limit. 4 voices score 0.00. The highest is kab at 0.33, against a limit of 0.5." src="img/voice-qa-wer.svg">
 </picture>
 
-`img/plot_voice_qa.py` makes this figure from `docs/data/voice_qa.json`. The WER of a voice says how well the ASR model recognizes the audio. It does not rate the voice. The ASR floor of pt-PT and pt-BR comes from pt_br clips, so it does not measure European Portuguese.
+`img/plot_voice_qa.py` makes this figure from `docs/data/voice_qa.json`. The WER of a voice says how well the ASR model recognizes the audio. It does not rate the voice. The ASR floor of pt-BR comes from FLEURS pt_br clips. The ASR floor of pt-PT is the corpus WER on the pt-PT set that its Note cell names.
 
 | Language | Voice | Engine | Phonemes / alphabet | ASR model | ASR floor | Manual | Index | Plugin | Note |
 | :--- | :--- | :--- | :--- | :--- | ---: | :--- | :--- | :--- | :--- |
-| pt-PT | `OpenVoiceOS/phoonnx_pt-PT_miro_unicode` | phoonnx | unicode / unicode | `OpenVoiceOS/yuriyvnv-parakeet-tdt-0.6b-pt-onnx` | 0.02 | PASS 0.11 | PASS 0.11 | PASS 0.11 |  |
+| pt-PT | `OpenVoiceOS/phoonnx_pt-PT_miro_unicode` | phoonnx | unicode / unicode | `OpenVoiceOS/yuriyvnv-parakeet-tdt-0.6b-pt-onnx` | 0.12 | PASS 0.11 | PASS 0.11 | PASS 0.11 | fsicoli/common_voice_22_0@ae911de, pt locale, speakers with Brazilian spelling in their prompts removed |
 | pt-BR | `OpenVoiceOS/pipertts_pt-BR_miro` | piper | espeak / ipa | `OpenVoiceOS/yuriyvnv-parakeet-tdt-0.6b-pt-onnx` | 0.02 | PASS 0.00 | PASS 0.00 | PASS 0.00 |  |
 | es-CO | `OpenVoiceOS/phoonnx_es-CO_miro_espeak` | phoonnx | espeak / ipa | `OpenVoiceOS/stt_es_fastconformer_hybrid_large_pc_onnx` | 0.08 | PASS 0.12 | PASS 0.12 | PASS 0.12 |  |
 | fr-FR | `OpenVoiceOS/pipertts_fr-FR_miro` | piper | espeak / ipa | `OpenVoiceOS/stt_fr_fastconformer_hybrid_large_pc_onnx` | 0.03 | PASS 0.09 | PASS 0.09 | PASS 0.09 |  |

@@ -6,7 +6,8 @@ speaks the fixed sentences through three load paths: manual (``TTSVoice.load`` o
 downloaded files), index (``TTSModelInfo.load``) and plugin (``PhoonnxTTSPlugin.get_tts``).
 The onnx-asr model that the ovos-stt-plugin-onnx-asr registry names for the language
 transcribes each WAV. The same model transcribes two reference clips of real speech
-first; that WER is the ASR floor. A floor above 0.25 makes every path
+first; that WER is the ASR floor. A language with ``docs/data/asr_floor_<lang>.json``
+takes its floor from the corpus WER of the set that file names. A floor above 0.25 makes every path
 ASR-UNVERIFIED, with no WER, because then the WER of the voice tells nothing.
 
 WER: text2spoken reads the digits of the reference, then both sides are lower-cased,
@@ -54,7 +55,7 @@ SENTENCES = {
     "mwr": [],
 }
 #: FLEURS test config per language, or an LJSpeech-style dataset (metadata.csv of path|text).
-REFERENCE = {"pt-PT": "pt_br", "pt-BR": "pt_br", "es-CO": "es_419", "fr-FR": "fr_fr",
+REFERENCE = {"pt-BR": "pt_br", "es-CO": "es_419", "fr-FR": "fr_fr",
              "it-IT": "it_it", "de-DE": "de_de", "nl-NL": "nl_nl", "da-DK": "da_dk",
              "hi-IN": "hi_in", "bn-IN": "bn_in", "kab": "boffire/kabyle-ljspeech-22khz"}
 NOTES = {"kab": "sentences not checked by a native speaker"}
@@ -183,7 +184,14 @@ def qa(lang: str, scratch: Path) -> dict:
     asr = Asr(lang, scratch)
     record["asr_model"] = asr.model
     floor = None
-    if asr.model and lang in REFERENCE:
+    measured = ROOT / f"docs/data/asr_floor_{lang}.json"
+    if asr.model and measured.exists():
+        fact = json.loads(measured.read_text(encoding="utf-8"))
+        if fact["model"] != asr.model:
+            raise ValueError(f"{measured.name} measured {fact['model']}, but the ASR model is {asr.model}")
+        floor = round(fact["corpus_wer"], 3)
+        record["asr_floor_set"] = f"{fact['dataset']}@{fact['revision'][:7]}, {fact['selection']}"
+    elif asr.model and lang in REFERENCE:
         clips = reference_clips(lang)
         floor = round(sum(score(asr, lang, *clip) for clip in clips) / len(clips), 3)
     record["asr_floor"] = floor

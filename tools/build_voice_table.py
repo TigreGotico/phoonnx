@@ -53,7 +53,8 @@ def row(record: dict) -> str:
         cells = [record["lang"], f"`{record['voice_id']}`", record["engine"],
                  f"{record['phoneme_type']} / {record['alphabet']}",
                  f"`{record['asr_model']}`" if record["asr_model"] else "ASR-UNVERIFIED", floor,
-                 *(cell(record[name]) for name in PATHS), record["note"] or ""]
+                 *(cell(record[name]) for name in PATHS),
+                 "; ".join(filter(None, [record.get("asr_floor_set"), record["note"]]))]
     return "| " + " | ".join(cells) + " |"
 
 
@@ -78,8 +79,8 @@ def render(records: list) -> str:
         "The result file holds the WER of each sentence.",
         "",
         "The WER of each language comes from its own onnx-asr model, the one that the "
-        "ovos-stt-plugin-onnx-asr registry names. The ASR floor is the WER of that model on two "
-        f"clips of real speech. A WER of {PASS_WER} or less passes, and {LOW_RESOURCE_PASS_WER} or less for "
+        "ovos-stt-plugin-onnx-asr registry names. The ASR floor is the WER of that model on real speech: "
+        f"two clips, or the set that the Note cell names. A WER of {PASS_WER} or less passes, and {LOW_RESOURCE_PASS_WER} or less for "
         f"{', '.join(LOW_RESOURCE[:-1])} and {LOW_RESOURCE[-1]}. "
         f"When the floor is above {MAX_FLOOR}, the cell is ASR-UNVERIFIED and gives no WER.",
         "",
@@ -90,7 +91,8 @@ def render(records: list) -> str:
         "",
         "`img/plot_voice_qa.py` makes this figure from `docs/data/voice_qa.json`. "
         "The WER of a voice says how well the ASR model recognizes the audio. It does not rate the voice. "
-        "The ASR floor of pt-PT and pt-BR comes from pt_br clips, so it does not measure European Portuguese.",
+        "The ASR floor of pt-BR comes from FLEURS pt_br clips. "
+        "The ASR floor of pt-PT is the corpus WER on the pt-PT set that its Note cell names.",
         "",
         "| Language | Voice | Engine | Phonemes / alphabet | ASR model | ASR floor | Manual | Index | Plugin | Note |",
         "| :--- | :--- | :--- | :--- | :--- | ---: | :--- | :--- | :--- | :--- |",
