@@ -76,7 +76,7 @@ class _PassThroughSR:
 def test_a_whole_sentence_step_gives_one_chunk_per_sentence(config):
     voices = [_pocket_voice(), _pocket_voice()]
     for voice in voices:
-        voice._sr_engine, voice._sr_loaded = _PassThroughSR(), True
+        voice._sr_engines = {"novasr": _PassThroughSR()}
         # a clip shorter than 0.3 s passes voice conversion untouched
         cloner = MagicMock(sample_rate=voice.config.sample_rate)
         voice._load_voice_conversion = lambda syn_config: (

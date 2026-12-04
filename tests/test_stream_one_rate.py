@@ -2,6 +2,7 @@
 super-resolution change the rate of some chunks."""
 import io
 import os
+import threading
 import unittest
 import wave
 from unittest.mock import MagicMock, patch
@@ -20,8 +21,8 @@ def _voice():
     v = TTSVoice.__new__(TTSVoice)
     v.config = MagicMock(sample_rate=VOICE_RATE, alphabet=Alphabet.IPA)
     v.phonetic_spellings = None
-    v._sr_engine = None
-    v._sr_loaded = False
+    v._sr_engines = {}
+    v._sr_lock = threading.Lock()
     v._vc = None
     return v
 
