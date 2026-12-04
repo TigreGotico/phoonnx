@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.149.12a1](https://github.com/TigreGotico/phoonnx/tree/1.149.12a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.11a2...1.149.12a1)
+
+**Merged pull requests:**
+
+- fix: let vosk voices stream, with one engine-name resolution [\#1305](https://github.com/TigreGotico/phoonnx/pull/1305) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.149.11a2](https://github.com/TigreGotico/phoonnx/tree/1.149.11a2) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.11a1...1.149.11a2)
