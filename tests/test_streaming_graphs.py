@@ -6,10 +6,11 @@ from phoonnx.voice import streaming_graphs
 
 # shami, yourtts and xvits are VITS-family graphs, but their inputs (language ids,
 # a speaker embedding, five graphs) are not the ones the vits_streaming encoder takes.
+# vits_prior_split subclasses VitsAdapter, but its second graph is decode_path.
 EXPECTED = {
-    "vits": True, "vits_streaming": True, "vosk": True, "vits_prior_split": True,
+    "vits": True, "vits_streaming": True, "vosk": True, 
     "piper": True, "mimic3": True, "coqui": True, "phoonnx": True, "transformers": True,
-    "shami": False, "yourtts": False, "xvits": False, "styletts2": False, "phonevits": False,
+    "vits_prior_split": False, "shami": False, "yourtts": False, "xvits": False, "styletts2": False, "phonevits": False,
 }
 
 

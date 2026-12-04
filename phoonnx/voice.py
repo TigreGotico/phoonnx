@@ -350,10 +350,11 @@ def splits_to_stream(engine) -> bool:
     """Whether a voice of *engine* streams through the ``vits_streaming`` adapter once its graph is split.
 
     Only a plain VITS graph splits at the flow/HiFiGAN boundary. Other VITS-family
-    adapters (shami, yourtts, xvits) take inputs the streaming encoder does not.
+    adapters (shami, yourtts, xvits) take inputs the streaming encoder does not, and a
+    VitsAdapter subclass such as vits_prior_split reads other graphs, so it does not qualify.
     """
     name = adapter_name(engine)
-    return name in list_engines() and isinstance(get_adapter(name), (VitsAdapter, VitsStreamingAdapter))
+    return name in list_engines() and type(get_adapter(name)) in (VitsAdapter, VitsStreamingAdapter)
 
 
 def streaming_graphs(model_path, config_dict: dict, config_dir: str,
