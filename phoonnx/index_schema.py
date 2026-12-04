@@ -22,6 +22,7 @@ from dataclasses import MISSING, fields
 from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Union, get_args, get_origin
+from urllib.parse import urlsplit
 
 from langcodes import Language
 
@@ -137,6 +138,37 @@ def _precision_problems(voice_id: str, entry: Dict[str, Any]) -> List[str]:
     return problems
 
 
+#: The values ``license`` may hold: SPDX ids, and ``other`` for any other
+#: licence. ``license_source`` then names the licence text.
+LICENSES = frozenset({
+    "MIT", "Apache-2.0", "GPL-3.0-only", "GPL-3.0-or-later", "LGPL-3.0-only",
+    "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "CC-BY-NC-4.0", "CC-BY-SA-4.0",
+    "CC-BY-NC-SA-4.0", "other",
+})
+
+
+def _license_problems(voice_id: str, entry: Dict[str, Any]) -> List[str]:
+    """How the ``license`` and ``license_source`` fields of ``entry`` are wrong."""
+    problems = []
+    license = entry.get("license")
+    if isinstance(license, str) and license not in LICENSES:
+        problems.append(f"{voice_id}: license is {license!r}, expected one of {sorted(LICENSES)}")
+    source = entry.get("license_source")
+    if license == "other" and not source:
+        problems.append(f"{voice_id}: license 'other' needs a license_source")
+    if isinstance(source, str):
+        try:
+            url = urlsplit(source)
+            bad = url.scheme not in ("http", "https") or not url.netloc
+        except ValueError:
+            bad = True
+        if bad or any(c.isspace() for c in source):
+            problems.append(f"{voice_id}: license_source is {source!r}, expected an http(s) URL")
+        if license is None:
+            problems.append(f"{voice_id}: license_source needs a license")
+    return problems
+
+
 def validate_entry(voice_id: str, entry: Dict[str, Any]) -> List[str]:
     """Every way ``entry`` fails the schema, as human-readable messages."""
     problems = []
@@ -164,6 +196,7 @@ def validate_entry(voice_id: str, entry: Dict[str, Any]) -> List[str]:
 
     problems += _precision_problems(voice_id, entry)
     problems += _revision_problems(voice_id, entry)
+    problems += _license_problems(voice_id, entry)
 
     for name in ("lang", "phonemizer_lang"):
         tag = entry.get(name)

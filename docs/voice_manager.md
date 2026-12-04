@@ -212,13 +212,13 @@ happens when the cache holds another commit of the voice.
 
 ### Fields
 
-`TTSModelInfo` has 31 fields:
+`TTSModelInfo` has 33 fields:
 
 ```python
 >>> from dataclasses import fields
 >>> from phoonnx.model_manager import TTSModelInfo
 >>> len(fields(TTSModelInfo))
-31
+33
 
 ```
 
@@ -250,6 +250,19 @@ families. See [Engine architecture](engines.md), [Voice cloning](cloning.md) and
 | `vocab_override` | `dict` \| `None` | Custom token-to-ID mapping |
 | `precision` | `str` \| `None` | `int8` for an entry that has only int8 files, unset for full files |
 | `variants` | `dict` \| `None` | `{"int8": {...}}`: the URL fields of the int8 files that differ, and `"auto": true` when `auto` may pick them |
+| `license` | `str` \| `None` | The licence of the voice. See [Licence fields](#licence-fields). |
+| `license_source` | `str` \| `None` | The http(s) URL of the model card or licence file that states the licence |
+
+### Licence fields
+
+An entry can state the licence of the voice in two optional fields. One licence applies to the full entry: the model, the vocoder and the training data.
+
+- `license` is one of these SPDX licence ids: `MIT`, `Apache-2.0`, `GPL-3.0-only`, `GPL-3.0-or-later`, `LGPL-3.0-only`, `BSD-3-Clause`, `CC0-1.0`, `CC-BY-4.0`, `CC-BY-NC-4.0`, `CC-BY-SA-4.0` or `CC-BY-NC-SA-4.0`.
+- Use the value `other` for a licence that is not in this list. Then `license_source` must name the licence text. For example, a voice under an OpenRAIL licence uses `other`, because OpenRAIL is a family of licences with no SPDX id.
+- `license_source` is the http(s) URL of the model card or the licence file. It must have a host and no whitespace.
+- A `license_source` with no `license` is not valid, because a source says nothing without a licence.
+
+The index schema (`phoonnx.index_schema`) rejects each value that breaks these rules. An entry with no licence fields is valid.
 
 ---
 
