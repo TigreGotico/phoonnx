@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.149.11a1](https://github.com/TigreGotico/phoonnx/tree/1.149.11a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.10a1...1.149.11a1)
+
+## [1.149.10a1](https://github.com/TigreGotico/phoonnx/tree/1.149.10a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.9a1...1.149.10a1)
+
+## [1.149.9a1](https://github.com/TigreGotico/phoonnx/tree/1.149.9a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.8a1...1.149.9a1)
+
+## [1.149.8a1](https://github.com/TigreGotico/phoonnx/tree/1.149.8a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.7a2...1.149.8a1)
+
+**Merged pull requests:**
+
+- fix: correct index language tag casing and record phonemizer language [\#1301](https://github.com/TigreGotico/phoonnx/pull/1301) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: fetch a reference clip once per request [\#1300](https://github.com/TigreGotico/phoonnx/pull/1300) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: raise a named error for null required config fields [\#1299](https://github.com/TigreGotico/phoonnx/pull/1299) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: honour the index engine when config.json names none [\#1298](https://github.com/TigreGotico/phoonnx/pull/1298) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.149.7a2](https://github.com/TigreGotico/phoonnx/tree/1.149.7a2) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.7a1...1.149.7a2)
@@ -319,7 +342,6 @@
 
 - fix: da-DK default voice that passes QA; bn-IN passes [\#1202](https://github.com/TigreGotico/phoonnx/pull/1202) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - refactor: read safetensors files without the safetensors package [\#1199](https://github.com/TigreGotico/phoonnx/pull/1199) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(opm\): pin Piper voice names under their catalog id; accept a speaker suffix on a Piper catalog id [\#1194](https://github.com/TigreGotico/phoonnx/pull/1194) ([goldyfruit](https://github.com/goldyfruit))
 
 ## [1.140.1a1](https://github.com/TigreGotico/phoonnx/tree/1.140.1a1) (2026-11-27)
 
@@ -332,10 +354,6 @@
 ## [1.140.0a2](https://github.com/TigreGotico/phoonnx/tree/1.140.0a2) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.0a1...1.140.0a2)
-
-**Merged pull requests:**
-
-- ci: cancel superseded pull request runs [\#1193](https://github.com/TigreGotico/phoonnx/pull/1193) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.140.0a1](https://github.com/TigreGotico/phoonnx/tree/1.140.0a1) (2026-11-27)
 
