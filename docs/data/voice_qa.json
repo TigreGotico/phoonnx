@@ -14,7 +14,8 @@
   "phoneme_type": "unicode",
   "alphabet": "unicode",
   "asr_model": "OpenVoiceOS/yuriyvnv-parakeet-tdt-0.6b-pt-onnx",
-  "asr_floor": 0.021,
+  "asr_floor_set": "fsicoli/common_voice_22_0@ae911de, Portuguese (Portugal)",
+  "asr_floor": 0.115,
   "manual": {
    "wer": [
     0.222,

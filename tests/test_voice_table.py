@@ -11,3 +11,11 @@ import build_voice_table  # noqa: E402
 def test_voice_table_is_the_result_file():
     records = json.loads(build_voice_table.RESULT.read_text(encoding="utf-8"))
     assert build_voice_table.PAGE.read_text(encoding="utf-8") == build_voice_table.render(records)
+
+
+def test_the_pt_pt_floor_names_its_set():
+    records = json.loads(build_voice_table.RESULT.read_text(encoding="utf-8"))
+    record = next(r for r in records if r["lang"] == "pt-PT")
+    measured = json.loads((ROOT / "docs/data/asr_floor_pt-PT.json").read_text(encoding="utf-8"))
+    assert "fsicoli/common_voice_22_0@ae911de" in record["asr_floor_set"]
+    assert record["asr_floor"] == round(measured["corpus_wer"], 3) == 0.115
