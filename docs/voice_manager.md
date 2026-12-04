@@ -271,7 +271,7 @@ The file `docs/data/index_licenses_report.json` holds one proposed licence for e
 - `license` is the allowed value for the Hub tag. A tag that has no SPDX id in the list gives `other`.
 - `raw_tag` is the Hub tag as the model card states it.
 - `license_source` is the model card URL.
-- An entry gets no proposal when its repo has no tag, or when the Hub refuses the request. Then `reason` holds `no tag` or the HTTP status.
+- An entry gets no proposal when its repo has no tag, when the Hub refuses the request, or when the request fails twice. Then `reason` holds `no tag`, the HTTP status or the network error.
 
 To make the report again, run this command from the repo root:
 
