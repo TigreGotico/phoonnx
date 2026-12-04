@@ -415,6 +415,9 @@ class PhoonnxTTSPlugin(TTS):
         that loads its full files, or has int8 files only, keeps its identity.
         """
         ctxt = super()._get_ctxt(kwargs)
+        # The base class fills in the configured voice only when the key is absent.
+        if not ctxt.voice:
+            ctxt.voice = self.voice
         info = (self.get_voice_info(ctxt.voice, ctxt.lang) if ctxt.voice and ctxt.voice != "default"
                 else self.get_default_voice(ctxt.lang))
         if self._loads_int8_variant(info):

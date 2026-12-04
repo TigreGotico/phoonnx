@@ -818,6 +818,28 @@ class TestPiperVoiceNames(unittest.TestCase):
         self.assertEqual(tts_id(speaker_id=1),
                          "ovos-tts-plugin-phoonnx/piper/en_US-lessac-medium#0304d7b3fddd/en-US")
 
+    def test_voice_none_means_the_default_voice(self):
+        """voice None or "" has the identity and the voice of a request with no voice key."""
+        for configured in ("piper/en_US-lessac-medium", None):
+            config = {"voice": configured} if configured else {}
+            plugin, voices = self._counted_plugin(**config)
+            expected_voice = configured or "default"
+            for lang in ({"lang": "en-US"}, {}):
+                absent = plugin._get_ctxt(dict(lang)).tts_id
+                self.assertTrue(absent.startswith(f"ovos-tts-plugin-phoonnx/{expected_voice}/"),
+                                absent)
+                for unset in (None, ""):
+                    self.assertEqual(plugin._get_ctxt(dict(voice=unset, **lang)).tts_id, absent,
+                                     (configured, lang, unset))
+                self.assertEqual(
+                    plugin._get_ctxt(dict(voice="piper/en_GB-alan-medium", **lang)).tts_id,
+                    absent.replace(expected_voice, "piper/en_GB-alan-medium", 1))
+            with patch.object(opm, "wave"), tempfile.TemporaryDirectory() as tmp:
+                plugin.get_tts("hello", os.path.join(tmp, "out.wav"), lang="en-US", voice=None)
+            # the default voice resolver returns the first registered voice
+            self.assertEqual(list(plugin.voice_cache.voices),
+                             [configured or "piper/en_US-lessac-medium"])
+
     def test_two_spellings_of_one_pin_are_one_pin(self):
         plugin, voices = self._counted_plugin(
             pinned_voices=["lessac-medium", "piper/en_US-lessac-medium"], max_loaded_voices=1)
