@@ -509,6 +509,10 @@ class TTSTokenizer:
                     lowered = char.lower()
                     if lowered != char and lowered in self.vocabulary.char2idx:
                         idx = self.vocabulary.char2idx[lowered]
+                    elif lowered != char:
+                        decomposed = unicodedata.normalize("NFD", lowered)
+                        if len(decomposed) > 1 and all(c in self.vocabulary.char2idx for c in decomposed):
+                            idx = [self.vocabulary.char2idx[c] for c in decomposed]
 
                 if idx is None:
                     self._warn_unknown(char)

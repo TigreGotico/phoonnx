@@ -469,6 +469,29 @@ class TestUppercaseFallback(unittest.TestCase):
         tok = self._tok({"A": 0, "\u0303": 1})
         self.assertEqual(tok.encode("\u00c3"), [0, 1])
 
+    def test_precomposed_capital_falls_back_to_the_lowercase_decomposition(self):
+        # "Ã" -> "ã" is not in the vocabulary either; "ã" decomposes to "a" + tilde.
+        tok = self._tok({"a": 0, "\u0303": 1, "b": 2, "o": 3})
+        self.assertEqual(tok.encode("B\u00c3O"), [2, 0, 1, 3])
+        self.assertEqual(tok.not_found_characters, set())
+
+    def test_lowercase_decomposition_ids_carry_the_source_index(self):
+        tok = self._tok({"a": 0, "\u0303": 1, "b": 2, "o": 3})
+        ids, streams = tok.tokenize_with_streams("B\u00c3O", {"s": [10, 11, 12]})
+        self.assertEqual(ids, [2, 0, 1, 3])
+        self.assertEqual(streams["s"], [10, 11, 11, 12])
+
+    def test_controls_resolve_as_before(self):
+        self.assertEqual(self._tok({"a": 0, "\u0303": 1, "\u00e3": 2}).encode("\u00e3"), [2])
+        self.assertEqual(self._tok({"a": 0, "\u0303": 1, "\u00e3": 2}).encode("\u00c3"), [2])
+        self.assertEqual(self._tok({"a": 0, "\u0303": 1}).encode("\u00e3"), [0, 1])
+        tok = self._tok({"o": 0})
+        self.assertEqual(tok.encode("\u00d3"), [])
+        self.assertEqual(tok.not_found_characters, {"\u00d3"})
+        tok = self._tok({"a": 0})
+        self.assertEqual(tok.encode("\u0257"), [])
+        self.assertEqual(tok.not_found_characters, {"\u0257"})
+
 
 class TestPrecomposedCharacterDecomposition(unittest.TestCase):
     """Phonemizers emit precomposed nasal vowels (e.g. U+00E3 "ã") while
