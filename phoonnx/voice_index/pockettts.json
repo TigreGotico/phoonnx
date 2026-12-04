@@ -30,7 +30,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/anna": {
         "voice_id": "pockettts/en/anna",
@@ -63,7 +65,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/azelma": {
         "voice_id": "pockettts/en/azelma",
@@ -96,7 +100,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/bill_boerst": {
         "voice_id": "pockettts/en/bill_boerst",
@@ -129,7 +135,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/caro_davy": {
         "voice_id": "pockettts/en/caro_davy",
@@ -162,7 +170,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/charles": {
         "voice_id": "pockettts/en/charles",
@@ -195,7 +205,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/cosette": {
         "voice_id": "pockettts/en/cosette",
@@ -228,7 +240,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/eponine": {
         "voice_id": "pockettts/en/eponine",
@@ -261,7 +275,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/estelle": {
         "voice_id": "pockettts/en/estelle",
@@ -294,7 +310,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/eve": {
         "voice_id": "pockettts/en/eve",
@@ -327,7 +345,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/fantine": {
         "voice_id": "pockettts/en/fantine",
@@ -360,7 +380,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/george": {
         "voice_id": "pockettts/en/george",
@@ -393,7 +415,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/giovanni": {
         "voice_id": "pockettts/en/giovanni",
@@ -426,7 +450,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/jane": {
         "voice_id": "pockettts/en/jane",
@@ -459,7 +485,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/javert": {
         "voice_id": "pockettts/en/javert",
@@ -492,7 +520,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/jean": {
         "voice_id": "pockettts/en/jean",
@@ -525,7 +555,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/juergen": {
         "voice_id": "pockettts/en/juergen",
@@ -558,7 +590,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/lola": {
         "voice_id": "pockettts/en/lola",
@@ -591,7 +625,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/marius": {
         "voice_id": "pockettts/en/marius",
@@ -624,7 +660,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/mary": {
         "voice_id": "pockettts/en/mary",
@@ -657,7 +695,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/michael": {
         "voice_id": "pockettts/en/michael",
@@ -690,7 +730,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/paul": {
         "voice_id": "pockettts/en/paul",
@@ -723,7 +765,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/peter_yearsley": {
         "voice_id": "pockettts/en/peter_yearsley",
@@ -756,7 +800,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/rafael": {
         "voice_id": "pockettts/en/rafael",
@@ -789,7 +835,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/stuart_bell": {
         "voice_id": "pockettts/en/stuart_bell",
@@ -822,7 +870,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/en/vera": {
         "voice_id": "pockettts/en/vera",
@@ -855,7 +905,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode/resolve/c1fe1f93a8c86b761c69e18bfd5348bcb7e6c11c/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_04-unicode"
     },
     "pockettts/fr/alba": {
         "voice_id": "pockettts/fr/alba",
@@ -888,7 +940,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/anna": {
         "voice_id": "pockettts/fr/anna",
@@ -921,7 +975,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/azelma": {
         "voice_id": "pockettts/fr/azelma",
@@ -954,7 +1010,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/bill_boerst": {
         "voice_id": "pockettts/fr/bill_boerst",
@@ -987,7 +1045,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/caro_davy": {
         "voice_id": "pockettts/fr/caro_davy",
@@ -1020,7 +1080,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/charles": {
         "voice_id": "pockettts/fr/charles",
@@ -1053,7 +1115,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/cosette": {
         "voice_id": "pockettts/fr/cosette",
@@ -1086,7 +1150,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/eponine": {
         "voice_id": "pockettts/fr/eponine",
@@ -1119,7 +1185,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/estelle": {
         "voice_id": "pockettts/fr/estelle",
@@ -1152,7 +1220,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/eve": {
         "voice_id": "pockettts/fr/eve",
@@ -1185,7 +1255,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/fantine": {
         "voice_id": "pockettts/fr/fantine",
@@ -1218,7 +1290,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/george": {
         "voice_id": "pockettts/fr/george",
@@ -1251,7 +1325,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/giovanni": {
         "voice_id": "pockettts/fr/giovanni",
@@ -1284,7 +1360,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/jane": {
         "voice_id": "pockettts/fr/jane",
@@ -1317,7 +1395,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/javert": {
         "voice_id": "pockettts/fr/javert",
@@ -1350,7 +1430,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/jean": {
         "voice_id": "pockettts/fr/jean",
@@ -1383,7 +1465,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/juergen": {
         "voice_id": "pockettts/fr/juergen",
@@ -1416,7 +1500,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/lola": {
         "voice_id": "pockettts/fr/lola",
@@ -1449,7 +1535,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/marius": {
         "voice_id": "pockettts/fr/marius",
@@ -1482,7 +1570,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/mary": {
         "voice_id": "pockettts/fr/mary",
@@ -1515,7 +1605,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/michael": {
         "voice_id": "pockettts/fr/michael",
@@ -1548,7 +1640,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/paul": {
         "voice_id": "pockettts/fr/paul",
@@ -1581,7 +1675,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/peter_yearsley": {
         "voice_id": "pockettts/fr/peter_yearsley",
@@ -1614,7 +1710,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/rafael": {
         "voice_id": "pockettts/fr/rafael",
@@ -1647,7 +1745,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/stuart_bell": {
         "voice_id": "pockettts/fr/stuart_bell",
@@ -1680,7 +1780,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/fr/vera": {
         "voice_id": "pockettts/fr/vera",
@@ -1713,7 +1815,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode/resolve/c904452ab5c0db338f3beabb7a0136a782749712/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-fr-kyutai-24l-unicode"
     },
     "pockettts/de/alba": {
         "voice_id": "pockettts/de/alba",
@@ -1746,7 +1850,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/anna": {
         "voice_id": "pockettts/de/anna",
@@ -1779,7 +1885,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/azelma": {
         "voice_id": "pockettts/de/azelma",
@@ -1812,7 +1920,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/bill_boerst": {
         "voice_id": "pockettts/de/bill_boerst",
@@ -1845,7 +1955,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/caro_davy": {
         "voice_id": "pockettts/de/caro_davy",
@@ -1878,7 +1990,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/charles": {
         "voice_id": "pockettts/de/charles",
@@ -1911,7 +2025,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/cosette": {
         "voice_id": "pockettts/de/cosette",
@@ -1944,7 +2060,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/eponine": {
         "voice_id": "pockettts/de/eponine",
@@ -1977,7 +2095,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/estelle": {
         "voice_id": "pockettts/de/estelle",
@@ -2010,7 +2130,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/eve": {
         "voice_id": "pockettts/de/eve",
@@ -2043,7 +2165,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/fantine": {
         "voice_id": "pockettts/de/fantine",
@@ -2076,7 +2200,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/george": {
         "voice_id": "pockettts/de/george",
@@ -2109,7 +2235,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/giovanni": {
         "voice_id": "pockettts/de/giovanni",
@@ -2142,7 +2270,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/jane": {
         "voice_id": "pockettts/de/jane",
@@ -2175,7 +2305,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/javert": {
         "voice_id": "pockettts/de/javert",
@@ -2208,7 +2340,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/jean": {
         "voice_id": "pockettts/de/jean",
@@ -2241,7 +2375,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/juergen": {
         "voice_id": "pockettts/de/juergen",
@@ -2274,7 +2410,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/lola": {
         "voice_id": "pockettts/de/lola",
@@ -2307,7 +2445,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/marius": {
         "voice_id": "pockettts/de/marius",
@@ -2340,7 +2480,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/mary": {
         "voice_id": "pockettts/de/mary",
@@ -2373,7 +2515,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/michael": {
         "voice_id": "pockettts/de/michael",
@@ -2406,7 +2550,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/paul": {
         "voice_id": "pockettts/de/paul",
@@ -2439,7 +2585,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/peter_yearsley": {
         "voice_id": "pockettts/de/peter_yearsley",
@@ -2472,7 +2620,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/rafael": {
         "voice_id": "pockettts/de/rafael",
@@ -2505,7 +2655,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/stuart_bell": {
         "voice_id": "pockettts/de/stuart_bell",
@@ -2538,7 +2690,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/de/vera": {
         "voice_id": "pockettts/de/vera",
@@ -2571,7 +2725,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode/resolve/3c0591aa44fb9e40850922b9de823ee21c726294/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-de-kyutai-unicode"
     },
     "pockettts/it/alba": {
         "voice_id": "pockettts/it/alba",
@@ -2604,7 +2760,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/anna": {
         "voice_id": "pockettts/it/anna",
@@ -2637,7 +2795,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/azelma": {
         "voice_id": "pockettts/it/azelma",
@@ -2670,7 +2830,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/bill_boerst": {
         "voice_id": "pockettts/it/bill_boerst",
@@ -2703,7 +2865,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/caro_davy": {
         "voice_id": "pockettts/it/caro_davy",
@@ -2736,7 +2900,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/charles": {
         "voice_id": "pockettts/it/charles",
@@ -2769,7 +2935,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/cosette": {
         "voice_id": "pockettts/it/cosette",
@@ -2802,7 +2970,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/eponine": {
         "voice_id": "pockettts/it/eponine",
@@ -2835,7 +3005,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/estelle": {
         "voice_id": "pockettts/it/estelle",
@@ -2868,7 +3040,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/eve": {
         "voice_id": "pockettts/it/eve",
@@ -2901,7 +3075,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/fantine": {
         "voice_id": "pockettts/it/fantine",
@@ -2934,7 +3110,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/george": {
         "voice_id": "pockettts/it/george",
@@ -2967,7 +3145,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/giovanni": {
         "voice_id": "pockettts/it/giovanni",
@@ -3000,7 +3180,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/jane": {
         "voice_id": "pockettts/it/jane",
@@ -3033,7 +3215,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/javert": {
         "voice_id": "pockettts/it/javert",
@@ -3066,7 +3250,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/jean": {
         "voice_id": "pockettts/it/jean",
@@ -3099,7 +3285,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/juergen": {
         "voice_id": "pockettts/it/juergen",
@@ -3132,7 +3320,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/lola": {
         "voice_id": "pockettts/it/lola",
@@ -3165,7 +3355,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/marius": {
         "voice_id": "pockettts/it/marius",
@@ -3198,7 +3390,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/mary": {
         "voice_id": "pockettts/it/mary",
@@ -3231,7 +3425,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/michael": {
         "voice_id": "pockettts/it/michael",
@@ -3264,7 +3460,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/paul": {
         "voice_id": "pockettts/it/paul",
@@ -3297,7 +3495,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/peter_yearsley": {
         "voice_id": "pockettts/it/peter_yearsley",
@@ -3330,7 +3530,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/rafael": {
         "voice_id": "pockettts/it/rafael",
@@ -3363,7 +3565,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/stuart_bell": {
         "voice_id": "pockettts/it/stuart_bell",
@@ -3396,7 +3600,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/it/vera": {
         "voice_id": "pockettts/it/vera",
@@ -3429,7 +3635,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode/resolve/0166cb5870f8da0bebe510fc19eb36d91c3ab2cd/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-it-kyutai-unicode"
     },
     "pockettts/pt/alba": {
         "voice_id": "pockettts/pt/alba",
@@ -3462,7 +3670,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/anna": {
         "voice_id": "pockettts/pt/anna",
@@ -3495,7 +3705,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/azelma": {
         "voice_id": "pockettts/pt/azelma",
@@ -3528,7 +3740,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/bill_boerst": {
         "voice_id": "pockettts/pt/bill_boerst",
@@ -3561,7 +3775,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/caro_davy": {
         "voice_id": "pockettts/pt/caro_davy",
@@ -3594,7 +3810,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/charles": {
         "voice_id": "pockettts/pt/charles",
@@ -3627,7 +3845,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/cosette": {
         "voice_id": "pockettts/pt/cosette",
@@ -3660,7 +3880,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/eponine": {
         "voice_id": "pockettts/pt/eponine",
@@ -3693,7 +3915,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/estelle": {
         "voice_id": "pockettts/pt/estelle",
@@ -3726,7 +3950,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/eve": {
         "voice_id": "pockettts/pt/eve",
@@ -3759,7 +3985,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/fantine": {
         "voice_id": "pockettts/pt/fantine",
@@ -3792,7 +4020,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/george": {
         "voice_id": "pockettts/pt/george",
@@ -3825,7 +4055,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/giovanni": {
         "voice_id": "pockettts/pt/giovanni",
@@ -3858,7 +4090,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/jane": {
         "voice_id": "pockettts/pt/jane",
@@ -3891,7 +4125,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/javert": {
         "voice_id": "pockettts/pt/javert",
@@ -3924,7 +4160,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/jean": {
         "voice_id": "pockettts/pt/jean",
@@ -3957,7 +4195,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/juergen": {
         "voice_id": "pockettts/pt/juergen",
@@ -3990,7 +4230,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/lola": {
         "voice_id": "pockettts/pt/lola",
@@ -4023,7 +4265,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/marius": {
         "voice_id": "pockettts/pt/marius",
@@ -4056,7 +4300,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/mary": {
         "voice_id": "pockettts/pt/mary",
@@ -4089,7 +4335,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/michael": {
         "voice_id": "pockettts/pt/michael",
@@ -4122,7 +4370,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/paul": {
         "voice_id": "pockettts/pt/paul",
@@ -4155,7 +4405,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/peter_yearsley": {
         "voice_id": "pockettts/pt/peter_yearsley",
@@ -4188,7 +4440,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/rafael": {
         "voice_id": "pockettts/pt/rafael",
@@ -4221,7 +4475,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/stuart_bell": {
         "voice_id": "pockettts/pt/stuart_bell",
@@ -4254,7 +4510,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/pt/vera": {
         "voice_id": "pockettts/pt/vera",
@@ -4287,7 +4545,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode/resolve/57da4502bbd16e6031e9d3a91f5954d6410bf493/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-pt-kyutai-unicode"
     },
     "pockettts/es/alba": {
         "voice_id": "pockettts/es/alba",
@@ -4320,7 +4580,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/anna": {
         "voice_id": "pockettts/es/anna",
@@ -4353,7 +4615,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/azelma": {
         "voice_id": "pockettts/es/azelma",
@@ -4386,7 +4650,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/bill_boerst": {
         "voice_id": "pockettts/es/bill_boerst",
@@ -4419,7 +4685,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/caro_davy": {
         "voice_id": "pockettts/es/caro_davy",
@@ -4452,7 +4720,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/charles": {
         "voice_id": "pockettts/es/charles",
@@ -4485,7 +4755,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/cosette": {
         "voice_id": "pockettts/es/cosette",
@@ -4518,7 +4790,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/eponine": {
         "voice_id": "pockettts/es/eponine",
@@ -4551,7 +4825,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/estelle": {
         "voice_id": "pockettts/es/estelle",
@@ -4584,7 +4860,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/eve": {
         "voice_id": "pockettts/es/eve",
@@ -4617,7 +4895,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/fantine": {
         "voice_id": "pockettts/es/fantine",
@@ -4650,7 +4930,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/george": {
         "voice_id": "pockettts/es/george",
@@ -4683,7 +4965,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/giovanni": {
         "voice_id": "pockettts/es/giovanni",
@@ -4716,7 +5000,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/jane": {
         "voice_id": "pockettts/es/jane",
@@ -4749,7 +5035,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/javert": {
         "voice_id": "pockettts/es/javert",
@@ -4782,7 +5070,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/jean": {
         "voice_id": "pockettts/es/jean",
@@ -4815,7 +5105,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/juergen": {
         "voice_id": "pockettts/es/juergen",
@@ -4848,7 +5140,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/lola": {
         "voice_id": "pockettts/es/lola",
@@ -4881,7 +5175,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/marius": {
         "voice_id": "pockettts/es/marius",
@@ -4914,7 +5210,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/mary": {
         "voice_id": "pockettts/es/mary",
@@ -4947,7 +5245,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/michael": {
         "voice_id": "pockettts/es/michael",
@@ -4980,7 +5280,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/paul": {
         "voice_id": "pockettts/es/paul",
@@ -5013,7 +5315,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/peter_yearsley": {
         "voice_id": "pockettts/es/peter_yearsley",
@@ -5046,7 +5350,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/rafael": {
         "voice_id": "pockettts/es/rafael",
@@ -5079,7 +5385,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/stuart_bell": {
         "voice_id": "pockettts/es/stuart_bell",
@@ -5112,7 +5420,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/es/vera": {
         "voice_id": "pockettts/es/vera",
@@ -5145,7 +5455,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode/resolve/99cf87b1835e5b30443c280961bf4cc58b184bc5/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-es-kyutai-unicode"
     },
     "pockettts/en/7m/alba": {
         "voice_id": "pockettts/en/7m/alba",
@@ -5178,7 +5490,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/anna": {
         "voice_id": "pockettts/en/7m/anna",
@@ -5211,7 +5525,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/azelma": {
         "voice_id": "pockettts/en/7m/azelma",
@@ -5244,7 +5560,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/bill_boerst": {
         "voice_id": "pockettts/en/7m/bill_boerst",
@@ -5277,7 +5595,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/caro_davy": {
         "voice_id": "pockettts/en/7m/caro_davy",
@@ -5310,7 +5630,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/charles": {
         "voice_id": "pockettts/en/7m/charles",
@@ -5343,7 +5665,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/cosette": {
         "voice_id": "pockettts/en/7m/cosette",
@@ -5376,7 +5700,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/daan": {
         "voice_id": "pockettts/en/7m/daan",
@@ -5409,7 +5735,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/eponine": {
         "voice_id": "pockettts/en/7m/eponine",
@@ -5442,7 +5770,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/estelle": {
         "voice_id": "pockettts/en/7m/estelle",
@@ -5475,7 +5805,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/eve": {
         "voice_id": "pockettts/en/7m/eve",
@@ -5508,7 +5840,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/fantine": {
         "voice_id": "pockettts/en/7m/fantine",
@@ -5541,7 +5875,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/george": {
         "voice_id": "pockettts/en/7m/george",
@@ -5574,7 +5910,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/giovanni": {
         "voice_id": "pockettts/en/7m/giovanni",
@@ -5607,7 +5945,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/jane": {
         "voice_id": "pockettts/en/7m/jane",
@@ -5640,7 +5980,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/javert": {
         "voice_id": "pockettts/en/7m/javert",
@@ -5673,7 +6015,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/jean": {
         "voice_id": "pockettts/en/7m/jean",
@@ -5706,7 +6050,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/juergen": {
         "voice_id": "pockettts/en/7m/juergen",
@@ -5739,7 +6085,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/lola": {
         "voice_id": "pockettts/en/7m/lola",
@@ -5772,7 +6120,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/marius": {
         "voice_id": "pockettts/en/7m/marius",
@@ -5805,7 +6155,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/mary": {
         "voice_id": "pockettts/en/7m/mary",
@@ -5838,7 +6190,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/michael": {
         "voice_id": "pockettts/en/7m/michael",
@@ -5871,7 +6225,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/paul": {
         "voice_id": "pockettts/en/7m/paul",
@@ -5904,7 +6260,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/peter_yearsley": {
         "voice_id": "pockettts/en/7m/peter_yearsley",
@@ -5937,7 +6295,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/rafael": {
         "voice_id": "pockettts/en/7m/rafael",
@@ -5970,7 +6330,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/stuart_bell": {
         "voice_id": "pockettts/en/7m/stuart_bell",
@@ -6003,7 +6365,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/7m/vera": {
         "voice_id": "pockettts/en/7m/vera",
@@ -6036,7 +6400,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode/resolve/9c1203d1ae66320eede6b3057529268e3688ff29/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-7m-unicode"
     },
     "pockettts/en/18m/alba": {
         "voice_id": "pockettts/en/18m/alba",
@@ -6069,7 +6435,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/anna": {
         "voice_id": "pockettts/en/18m/anna",
@@ -6102,7 +6470,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/azelma": {
         "voice_id": "pockettts/en/18m/azelma",
@@ -6135,7 +6505,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/bill_boerst": {
         "voice_id": "pockettts/en/18m/bill_boerst",
@@ -6168,7 +6540,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/caro_davy": {
         "voice_id": "pockettts/en/18m/caro_davy",
@@ -6201,7 +6575,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/charles": {
         "voice_id": "pockettts/en/18m/charles",
@@ -6234,7 +6610,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/cosette": {
         "voice_id": "pockettts/en/18m/cosette",
@@ -6267,7 +6645,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/daan": {
         "voice_id": "pockettts/en/18m/daan",
@@ -6300,7 +6680,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/eponine": {
         "voice_id": "pockettts/en/18m/eponine",
@@ -6333,7 +6715,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/estelle": {
         "voice_id": "pockettts/en/18m/estelle",
@@ -6366,7 +6750,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/eve": {
         "voice_id": "pockettts/en/18m/eve",
@@ -6399,7 +6785,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/fantine": {
         "voice_id": "pockettts/en/18m/fantine",
@@ -6432,7 +6820,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/george": {
         "voice_id": "pockettts/en/18m/george",
@@ -6465,7 +6855,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/giovanni": {
         "voice_id": "pockettts/en/18m/giovanni",
@@ -6498,7 +6890,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/jane": {
         "voice_id": "pockettts/en/18m/jane",
@@ -6531,7 +6925,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/javert": {
         "voice_id": "pockettts/en/18m/javert",
@@ -6564,7 +6960,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/jean": {
         "voice_id": "pockettts/en/18m/jean",
@@ -6597,7 +6995,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/juergen": {
         "voice_id": "pockettts/en/18m/juergen",
@@ -6630,7 +7030,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/lola": {
         "voice_id": "pockettts/en/18m/lola",
@@ -6663,7 +7065,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/marius": {
         "voice_id": "pockettts/en/18m/marius",
@@ -6696,7 +7100,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/mary": {
         "voice_id": "pockettts/en/18m/mary",
@@ -6729,7 +7135,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/michael": {
         "voice_id": "pockettts/en/18m/michael",
@@ -6762,7 +7170,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/paul": {
         "voice_id": "pockettts/en/18m/paul",
@@ -6795,7 +7205,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/peter_yearsley": {
         "voice_id": "pockettts/en/18m/peter_yearsley",
@@ -6828,7 +7240,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/rafael": {
         "voice_id": "pockettts/en/18m/rafael",
@@ -6861,7 +7275,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/stuart_bell": {
         "voice_id": "pockettts/en/18m/stuart_bell",
@@ -6894,7 +7310,9 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     },
     "pockettts/en/18m/vera": {
         "voice_id": "pockettts/en/18m/vera",
@@ -6927,6 +7345,8 @@
                     "mimi_decoder_path": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode/resolve/f9f40a29081234e2fe79ffdafdca5388fff40b5e/mimi_decoder_int8.onnx"
                 }
             }
-        }
+        },
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pockettts-en-kyutai-2026_10-18m-unicode"
     }
 }

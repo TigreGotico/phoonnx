@@ -11,7 +11,9 @@
         "alphabet": "ipa",
         "vocoder_url": null,
         "vocoder_config_url": null,
-        "vocoder_type": null
+        "vocoder_type": null,
+        "license": "GPL-3.0-only",
+        "license_source": "https://huggingface.co/Phoonnx/matcha-ca-multispeaker_wavenext-espeak"
     },
     "OpenVoiceOS/matxa-cat-multispeaker-hifigan": {
         "voice_id": "OpenVoiceOS/matxa-cat-multispeaker-hifigan",
@@ -25,7 +27,9 @@
         "alphabet": "ipa",
         "vocoder_url": null,
         "vocoder_config_url": null,
-        "vocoder_type": null
+        "vocoder_type": null,
+        "license": "GPL-3.0-only",
+        "license_source": "https://huggingface.co/Phoonnx/matcha-ca-multispeaker_hifigan-espeak"
     },
     "OpenVoiceOS/matxa-cat-multiaccent-wavenext": {
         "voice_id": "OpenVoiceOS/matxa-cat-multiaccent-wavenext",
@@ -39,7 +43,9 @@
         "alphabet": "ipa",
         "vocoder_url": null,
         "vocoder_config_url": null,
-        "vocoder_type": null
+        "vocoder_type": null,
+        "license": "GPL-3.0-only",
+        "license_source": "https://huggingface.co/Phoonnx/matcha-ca-multiaccent_wavenext-espeak"
     },
     "OpenVoiceOS/matxa-cat-central-graphemes-v2": {
         "voice_id": "OpenVoiceOS/matxa-cat-central-graphemes-v2",
@@ -53,7 +59,9 @@
         "alphabet": "unicode",
         "vocoder_url": null,
         "vocoder_config_url": null,
-        "vocoder_type": null
+        "vocoder_type": null,
+        "license": "GPL-3.0-only",
+        "license_source": "https://huggingface.co/Phoonnx/matcha-ca-central-v2-graphemes"
     },
     "OpenVoiceOS/matxa-cat-multispeaker-wavenext-2stage": {
         "voice_id": "OpenVoiceOS/matxa-cat-multispeaker-wavenext-2stage",
@@ -67,7 +75,9 @@
         "alphabet": "ipa",
         "vocoder_url": "https://huggingface.co/Phoonnx/wavenext-ca-bsc_lt-22khz/resolve/3caa3c3d76ec699ddd4634b07a70d9a2ccbbdb05/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/wavenext-ca-bsc_lt-22khz/resolve/3caa3c3d76ec699ddd4634b07a70d9a2ccbbdb05/vocoder.json",
-        "vocoder_type": "wavenext"
+        "vocoder_type": "wavenext",
+        "license": "GPL-3.0-only",
+        "license_source": "https://huggingface.co/Phoonnx/matcha-ca-multispeaker_acoustic-espeak"
     },
     "OpenVoiceOS/matxa-cat-multispeaker-vocos-2stage": {
         "voice_id": "OpenVoiceOS/matxa-cat-multispeaker-vocos-2stage",
@@ -81,6 +91,8 @@
         "alphabet": "ipa",
         "vocoder_url": "https://huggingface.co/Phoonnx/vocos-multi-alvocat-22khz/resolve/fa91e904074f4412a09a689fce2893dc371c2363/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/vocos-multi-alvocat-22khz/resolve/fa91e904074f4412a09a689fce2893dc371c2363/vocoder.json",
-        "vocoder_type": "vocos"
+        "vocoder_type": "vocos",
+        "license": "GPL-3.0-only",
+        "license_source": "https://huggingface.co/Phoonnx/matcha-ca-multispeaker_acoustic-espeak"
     }
 }

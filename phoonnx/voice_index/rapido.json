@@ -27,6 +27,8 @@
                     "decoder_path": "https://huggingface.co/Phoonnx/rapido-pt_br-edwixx-graphemes/resolve/a8acd770982817a882462637af8e5183ff640d37/decoder.onnx"
                 }
             }
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/rapido-pt_br-edwixx-graphemes"
     }
 }

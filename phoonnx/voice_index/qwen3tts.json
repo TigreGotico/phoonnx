@@ -24,7 +24,9 @@
         "engine_options": {
             "speaker": "vivian",
             "language": "zh-CN"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/serena/zh": {
         "voice_id": "qwen3tts/serena/zh",
@@ -51,7 +53,9 @@
         "engine_options": {
             "speaker": "serena",
             "language": "zh-CN"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/uncle_fu/zh": {
         "voice_id": "qwen3tts/uncle_fu/zh",
@@ -78,7 +82,9 @@
         "engine_options": {
             "speaker": "uncle_fu",
             "language": "zh-CN"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/dylan/zh": {
         "voice_id": "qwen3tts/dylan/zh",
@@ -105,7 +111,9 @@
         "engine_options": {
             "speaker": "dylan",
             "language": "zh-CN"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/eric/zh": {
         "voice_id": "qwen3tts/eric/zh",
@@ -132,7 +140,9 @@
         "engine_options": {
             "speaker": "eric",
             "language": "zh-CN"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/ryan/en": {
         "voice_id": "qwen3tts/ryan/en",
@@ -159,7 +169,9 @@
         "engine_options": {
             "speaker": "ryan",
             "language": "en-US"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/aiden/en": {
         "voice_id": "qwen3tts/aiden/en",
@@ -186,7 +198,9 @@
         "engine_options": {
             "speaker": "aiden",
             "language": "en-US"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/ono_anna/ja": {
         "voice_id": "qwen3tts/ono_anna/ja",
@@ -213,7 +227,9 @@
         "engine_options": {
             "speaker": "ono_anna",
             "language": "ja-JP"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/sohee/ko": {
         "voice_id": "qwen3tts/sohee/ko",
@@ -240,7 +256,9 @@
         "engine_options": {
             "speaker": "sohee",
             "language": "ko-KR"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/ryan/de": {
         "voice_id": "qwen3tts/ryan/de",
@@ -267,7 +285,9 @@
         "engine_options": {
             "speaker": "ryan",
             "language": "de-DE"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/ryan/fr": {
         "voice_id": "qwen3tts/ryan/fr",
@@ -294,7 +314,9 @@
         "engine_options": {
             "speaker": "ryan",
             "language": "fr-FR"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/ryan/ru": {
         "voice_id": "qwen3tts/ryan/ru",
@@ -321,7 +343,9 @@
         "engine_options": {
             "speaker": "ryan",
             "language": "ru-RU"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/ryan/pt": {
         "voice_id": "qwen3tts/ryan/pt",
@@ -348,7 +372,9 @@
         "engine_options": {
             "speaker": "ryan",
             "language": "pt-BR"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/ryan/es": {
         "voice_id": "qwen3tts/ryan/es",
@@ -375,7 +401,9 @@
         "engine_options": {
             "speaker": "ryan",
             "language": "es-ES"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/ryan/it": {
         "voice_id": "qwen3tts/ryan/it",
@@ -402,6 +430,8 @@
         "engine_options": {
             "speaker": "ryan",
             "language": "it-IT"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
     }
 }

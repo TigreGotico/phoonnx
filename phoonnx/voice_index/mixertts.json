@@ -16,7 +16,9 @@
         "engine_options": {
             "pitch_mean": 211.4,
             "pitch_std": 53.1
-        }
+        },
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/mixertts-en_us-ljspeech-80-espeak"
     },
     "nipponjo/mixer-tts-ljspeech-128": {
         "voice_id": "nipponjo/mixer-tts-ljspeech-128",
@@ -35,7 +37,9 @@
         "engine_options": {
             "pitch_mean": 210.8,
             "pitch_std": 53.4
-        }
+        },
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/mixertts-en_us-ljspeech-128-espeak"
     },
     "nipponjo/mixer-tts-ljspeech-384": {
         "voice_id": "nipponjo/mixer-tts-ljspeech-384",
@@ -54,7 +58,9 @@
         "engine_options": {
             "pitch_mean": 211.6,
             "pitch_std": 52.4
-        }
+        },
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/mixertts-en_us-ljspeech-384-espeak"
     },
     "nipponjo/tts-arabic-mixer80": {
         "voice_id": "nipponjo/tts-arabic-mixer80",
@@ -84,7 +90,9 @@
                 33.2,
                 39.0
             ]
-        }
+        },
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/mixertts-ar-mixer80-mantoq"
     },
     "nipponjo/tts-arabic-mixer128": {
         "voice_id": "nipponjo/tts-arabic-mixer128",
@@ -114,6 +122,8 @@
                 34.7,
                 39.3
             ]
-        }
+        },
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/mixertts-ar-mixer128-mantoq"
     }
 }

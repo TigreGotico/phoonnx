@@ -49,7 +49,7 @@
  },
  "OpenVoiceOS/phoonnx_an_dii_unicode": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_an_dii_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -57,7 +57,7 @@
  },
  "OpenVoiceOS/phoonnx_an_miro_unicode": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_an_miro_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -65,7 +65,7 @@
  },
  "OpenVoiceOS/phoonnx_ar_dii_espeak": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_ar_dii_espeak",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -73,7 +73,7 @@
  },
  "OpenVoiceOS/phoonnx_ar_miro_espeak_V2": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_ar_miro_espeak_V2",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -81,7 +81,7 @@
  },
  "OpenVoiceOS/phoonnx_ast_dii_unicode": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_ast_dii_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -89,7 +89,7 @@
  },
  "OpenVoiceOS/phoonnx_ast_miro_unicode": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_ast_miro_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -97,7 +97,7 @@
  },
  "OpenVoiceOS/phoonnx_ca_miro_espeak": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_ca_miro_espeak",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -105,7 +105,7 @@
  },
  "OpenVoiceOS/phoonnx_da-DK_miro_espeak": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_da-DK_miro_espeak",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -113,7 +113,7 @@
  },
  "OpenVoiceOS/phoonnx_es-CO_dii_espeak": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_es-CO_dii_espeak",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -121,7 +121,7 @@
  },
  "OpenVoiceOS/phoonnx_es-CO_miro_espeak": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_es-CO_miro_espeak",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -129,7 +129,7 @@
  },
  "OpenVoiceOS/phoonnx_es-ES_dii_espeak": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_es-ES_dii_espeak",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -137,7 +137,7 @@
  },
  "OpenVoiceOS/phoonnx_eu-ES_dii_espeak": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_eu-ES_dii_espeak",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -145,7 +145,7 @@
  },
  "OpenVoiceOS/phoonnx_eu-ES_miro_espeak": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_eu-ES_miro_espeak",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -153,7 +153,7 @@
  },
  "OpenVoiceOS/phoonnx_fy-NL_dii_unicode": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_fy-NL_dii_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -161,7 +161,7 @@
  },
  "OpenVoiceOS/phoonnx_fy-NL_miro_unicode": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_fy-NL_miro_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -169,7 +169,7 @@
  },
  "OpenVoiceOS/phoonnx_gl-ES_miro_unicode": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_gl-ES_miro_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -177,7 +177,7 @@
  },
  "OpenVoiceOS/phoonnx_kab-DZ_dii_o2i": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_kab-DZ_dii_o2i",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -185,7 +185,7 @@
  },
  "OpenVoiceOS/phoonnx_kab-DZ_miro_o2i": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_kab-DZ_miro_o2i",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -193,7 +193,7 @@
  },
  "OpenVoiceOS/phoonnx_oc_dii_unicode": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_oc_dii_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -201,7 +201,7 @@
  },
  "OpenVoiceOS/phoonnx_oc_miro_unicode": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_oc_miro_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -209,7 +209,7 @@
  },
  "OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_dii_tugaphone",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -217,7 +217,7 @@
  },
  "OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_tugaphone",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -225,7 +225,7 @@
  },
  "OpenVoiceOS/phoonnx_pt-PT_miro_unicode": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -233,7 +233,7 @@
  },
  "OpenVoiceOS/phoonnx_sv-SE_miro_espeak": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/phoonnx_sv-SE_miro_espeak",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -241,7 +241,7 @@
  },
  "OpenVoiceOS/pipertts_de-DE_dii": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/pipertts_de-DE_dii",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -249,7 +249,7 @@
  },
  "OpenVoiceOS/pipertts_de-DE_miro": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/pipertts_de-DE_miro",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -257,7 +257,7 @@
  },
  "OpenVoiceOS/pipertts_en-GB_dii": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/pipertts_en-GB_dii",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -265,7 +265,7 @@
  },
  "OpenVoiceOS/pipertts_en-GB_miro": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/pipertts_en-GB_miro",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -273,7 +273,7 @@
  },
  "OpenVoiceOS/pipertts_en-US_miro": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/pipertts_en-US_miro",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -281,7 +281,7 @@
  },
  "OpenVoiceOS/pipertts_es-ES_miro": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/pipertts_es-ES_miro",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -289,7 +289,7 @@
  },
  "OpenVoiceOS/pipertts_fr-FR_miro": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/pipertts_fr-FR_miro",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -297,7 +297,7 @@
  },
  "OpenVoiceOS/pipertts_it-IT_dii": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/pipertts_it-IT_dii",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -305,7 +305,7 @@
  },
  "OpenVoiceOS/pipertts_it-IT_miro": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/pipertts_it-IT_miro",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -313,7 +313,7 @@
  },
  "OpenVoiceOS/pipertts_nl-NL_dii": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/pipertts_nl-NL_dii",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -321,7 +321,7 @@
  },
  "OpenVoiceOS/pipertts_nl-NL_miro": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/pipertts_nl-NL_miro",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -329,7 +329,7 @@
  },
  "OpenVoiceOS/pipertts_pt-BR_dii": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/pipertts_pt-BR_dii",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -337,7 +337,7 @@
  },
  "OpenVoiceOS/pipertts_pt-BR_miro": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/pipertts_pt-BR_miro",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -345,7 +345,7 @@
  },
  "OpenVoiceOS/pipertts_pt-PT_dii": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/pipertts_pt-PT_dii",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -353,7 +353,7 @@
  },
  "OpenVoiceOS/pipertts_pt-PT_miro": {
   "index_file": "OVOS.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/pipertts_pt-PT_miro",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -1193,7 +1193,7 @@
  },
  "coqui/en-vctk-fast_pitch": {
   "index_file": "fastpitch.json",
-  "license": "other",
+  "license": "CC-BY-NC-ND-4.0",
   "license_source": "https://huggingface.co/Phoonnx/fastpitch-en_us-vctk-gruut",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
@@ -20513,7 +20513,7 @@
  },
  "piper/es_ES-sharvard-medium-v2": {
   "index_file": "piper.json",
-  "license": "other",
+  "license": "CC-BY-3.0",
   "license_source": "https://huggingface.co/Phoonnx/vits-es_es-sharvard-medium-espeak-v2",
   "raw_tag": "cc-by-3.0",
   "reason": null,
@@ -20529,7 +20529,7 @@
  },
  "piper/es_MX-ald-medium-v2": {
   "index_file": "piper.json",
-  "license": "other",
+  "license": "Unlicense",
   "license_source": "https://huggingface.co/Phoonnx/vits-es_mx-ald-medium-espeak-v2",
   "raw_tag": "unlicense",
   "reason": null,
@@ -21641,7 +21641,7 @@
  },
  "piper_community/davit312/hy-AM_gor": {
   "index_file": "piper_community.json",
-  "license": "other",
+  "license": "GPL-2.0-only",
   "license_source": "https://huggingface.co/Phoonnx/vits-hy_am-gor-espeak",
   "raw_tag": "gpl-2.0",
   "reason": null,
@@ -21721,7 +21721,7 @@
  },
  "piper_community/hopkira/en-US_k9": {
   "index_file": "piper_community.json",
-  "license": "other",
+  "license": "Unlicense",
   "license_source": "https://huggingface.co/Phoonnx/vits-en_us-k9-espeak",
   "raw_tag": "unlicense",
   "reason": null,
@@ -21729,7 +21729,7 @@
  },
  "piper_community/hopkira/en-US_k9_2449": {
   "index_file": "piper_community.json",
-  "license": "other",
+  "license": "Unlicense",
   "license_source": "https://huggingface.co/Phoonnx/vits-en_us-k9-2449-espeak",
   "raw_tag": "unlicense",
   "reason": null,

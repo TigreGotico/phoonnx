@@ -15,7 +15,9 @@
             "decoder_path": "https://huggingface.co/Firoj112/pawp-tts-300k/resolve/7695129955ab3333c7561e849457b7300307ea1a/onnx/pawp_en_frame_decoder.onnx",
             "progress_path": "https://huggingface.co/Firoj112/pawp-tts-300k/resolve/7695129955ab3333c7561e849457b7300307ea1a/onnx/pawp_en_progress.npz"
         },
-        "display_name": "PAWP-TTS 300k English"
+        "display_name": "PAWP-TTS 300k English",
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Firoj112/pawp-tts-300k"
     },
     "pawp-tts-300k/ne": {
         "voice_id": "pawp-tts-300k/ne",
@@ -33,7 +35,9 @@
             "decoder_path": "https://huggingface.co/Firoj112/pawp-tts-300k/resolve/7695129955ab3333c7561e849457b7300307ea1a/onnx/pawp_ne_frame_decoder.onnx",
             "progress_path": "https://huggingface.co/Firoj112/pawp-tts-300k/resolve/7695129955ab3333c7561e849457b7300307ea1a/onnx/pawp_ne_progress.npz"
         },
-        "display_name": "PAWP-TTS 300k Nepali"
+        "display_name": "PAWP-TTS 300k Nepali",
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Firoj112/pawp-tts-300k"
     },
     "pawp-tts-1.5m/en": {
         "voice_id": "pawp-tts-1.5m/en",
@@ -51,7 +55,9 @@
             "decoder_path": "https://huggingface.co/Firoj112/pawp-tts-1.5m/resolve/dfe0fd6f3034e498025844035fe92c68dbc1efea/onnx/pawp_en_frame_decoder.onnx",
             "progress_path": "https://huggingface.co/Firoj112/pawp-tts-1.5m/resolve/dfe0fd6f3034e498025844035fe92c68dbc1efea/onnx/pawp_en_progress.npz"
         },
-        "display_name": "PAWP-TTS 1.5m English"
+        "display_name": "PAWP-TTS 1.5m English",
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Firoj112/pawp-tts-1.5m"
     },
     "pawp-tts-1.5m/ne": {
         "voice_id": "pawp-tts-1.5m/ne",
@@ -69,6 +75,8 @@
             "decoder_path": "https://huggingface.co/Firoj112/pawp-tts-1.5m/resolve/dfe0fd6f3034e498025844035fe92c68dbc1efea/onnx/pawp_ne_frame_decoder.onnx",
             "progress_path": "https://huggingface.co/Firoj112/pawp-tts-1.5m/resolve/dfe0fd6f3034e498025844035fe92c68dbc1efea/onnx/pawp_ne_progress.npz"
         },
-        "display_name": "PAWP-TTS 1.5m Nepali"
+        "display_name": "PAWP-TTS 1.5m Nepali",
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Firoj112/pawp-tts-1.5m"
     }
 }

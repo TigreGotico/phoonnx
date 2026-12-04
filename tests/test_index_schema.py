@@ -137,7 +137,7 @@ class TestLicenceFields(unittest.TestCase):
 
     SPDX = ["MIT", "Apache-2.0", "GPL-3.0-only", "GPL-3.0-or-later", "LGPL-3.0-only",
             "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "CC-BY-NC-4.0", "CC-BY-SA-4.0",
-            "CC-BY-NC-SA-4.0"]
+            "CC-BY-NC-SA-4.0", "CC-BY-NC-ND-4.0", "CC-BY-3.0", "GPL-2.0-only", "Unlicense"]
     CARD = "https://huggingface.co/org/repo/blob/0123456789abcdef0123456789abcdef01234567/README.md"
 
     def _problems(self, **fields):
@@ -178,7 +178,8 @@ class TestLicenceFields(unittest.TestCase):
                 voice_id, entry = next(iter(json.load(f).items()))
             with self.subTest(voice=voice_id):
                 d = TTSModelInfo(**entry).to_dict()
-                self.assertEqual((d["license"], d["license_source"]), (None, None))
+                self.assertEqual((d["license"], d["license_source"]),
+                                 (entry.get("license"), entry.get("license_source")))
                 self.assertEqual(TTSModelInfo(**d).to_dict(), d)
 
 

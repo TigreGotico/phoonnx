@@ -6,7 +6,9 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from index_licenses import proposal  # noqa: E402
+import glob  # noqa: E402
+
+from index_licenses import proposal, remap  # noqa: E402
 from phoonnx.index_schema import LICENSES  # noqa: E402
 
 
@@ -39,6 +41,33 @@ class TestReport(unittest.TestCase):
         proposed = [r["license"] for r in report.values() if r["license"] is not None]
         self.assertTrue(proposed)
         self.assertEqual(sorted(set(proposed) - LICENSES), [])
+
+
+class TestRemap(unittest.TestCase):
+    def test_remap_uses_the_current_map(self):
+        report = {
+            "a": {"license": "other", "raw_tag": "cc-by-3.0"},
+            "b": {"license": "other", "raw_tag": "openrail"},
+            "c": {"license": None, "raw_tag": None},
+        }
+        self.assertEqual({k: r["license"] for k, r in remap(report).items()},
+                         {"a": "CC-BY-3.0", "b": "other", "c": None})
+
+
+class TestIndexMatchesReport(unittest.TestCase):
+    def test_each_index_licence_equals_its_report_record(self):
+        with open(os.path.join(ROOT, "docs", "data", "index_licenses_report.json")) as f:
+            report = json.load(f)
+        compared = 0
+        for path in glob.glob(os.path.join(ROOT, "phoonnx", "voice_index", "*.json")):
+            with open(path, encoding="utf-8") as f:
+                for voice_id, entry in json.load(f).items():
+                    record = report[voice_id]
+                    with self.subTest(voice_id=voice_id):
+                        self.assertEqual((entry.get("license"), entry.get("license_source")),
+                                         (record["license"], record["license_source"]))
+                    compared += 1
+        self.assertEqual(compared, len(report))
 
 
 if __name__ == "__main__":

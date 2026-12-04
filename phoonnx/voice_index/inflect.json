@@ -13,7 +13,9 @@
         "lang": "en-US",
         "aux_model_urls": {
             "decode_path": "https://huggingface.co/Phoonnx/vits-en_us-inflect-micro_v2-espeak/resolve/384dc1593561da6e03dcf85767ad6ae7fb17ba4c/decode.onnx"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-inflect-micro_v2-espeak"
     },
     "inflect/nano-en": {
         "voice_id": "inflect/nano-en",
@@ -29,6 +31,8 @@
         "lang": "en-US",
         "aux_model_urls": {
             "decode_path": "https://huggingface.co/Phoonnx/vits-en_us-inflect-nano_v2-espeak/resolve/a89a30b1a34d321c067e2edc436120c1dd7196cc/decode.onnx"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-inflect-nano_v2-espeak"
     }
 }

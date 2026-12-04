@@ -19,7 +19,9 @@
             "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/sparktts-multi-0.5b-unicode/resolve/8a34d7588893be2d658b44c78a67cfa264349504/tokenizer.json",
             "speaker_tokens_path": "https://huggingface.co/Phoonnx/sparktts-multi-0.5b-unicode/resolve/8a34d7588893be2d658b44c78a67cfa264349504/voices/female_en.json"
         },
-        "display_name": "Spark-TTS female (English)"
+        "display_name": "Spark-TTS female (English)",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/sparktts-multi-0.5b-unicode"
     },
     "sparktts/male/en": {
         "voice_id": "sparktts/male/en",
@@ -41,7 +43,9 @@
             "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/sparktts-multi-0.5b-unicode/resolve/8a34d7588893be2d658b44c78a67cfa264349504/tokenizer.json",
             "speaker_tokens_path": "https://huggingface.co/Phoonnx/sparktts-multi-0.5b-unicode/resolve/8a34d7588893be2d658b44c78a67cfa264349504/voices/male_en.json"
         },
-        "display_name": "Spark-TTS male (English)"
+        "display_name": "Spark-TTS male (English)",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/sparktts-multi-0.5b-unicode"
     },
     "sparktts/female/zh": {
         "voice_id": "sparktts/female/zh",
@@ -63,7 +67,9 @@
             "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/sparktts-multi-0.5b-unicode/resolve/8a34d7588893be2d658b44c78a67cfa264349504/tokenizer.json",
             "speaker_tokens_path": "https://huggingface.co/Phoonnx/sparktts-multi-0.5b-unicode/resolve/8a34d7588893be2d658b44c78a67cfa264349504/voices/female_zh.json"
         },
-        "display_name": "Spark-TTS female (Mandarin)"
+        "display_name": "Spark-TTS female (Mandarin)",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/sparktts-multi-0.5b-unicode"
     },
     "sparktts/male/zh": {
         "voice_id": "sparktts/male/zh",
@@ -85,6 +91,8 @@
             "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/sparktts-multi-0.5b-unicode/resolve/8a34d7588893be2d658b44c78a67cfa264349504/tokenizer.json",
             "speaker_tokens_path": "https://huggingface.co/Phoonnx/sparktts-multi-0.5b-unicode/resolve/8a34d7588893be2d658b44c78a67cfa264349504/voices/male_zh.json"
         },
-        "display_name": "Spark-TTS male (Mandarin)"
+        "display_name": "Spark-TTS male (Mandarin)",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/sparktts-multi-0.5b-unicode"
     }
 }

@@ -143,7 +143,8 @@ def _precision_problems(voice_id: str, entry: Dict[str, Any]) -> List[str]:
 LICENSES = frozenset({
     "MIT", "Apache-2.0", "GPL-3.0-only", "GPL-3.0-or-later", "LGPL-3.0-only",
     "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "CC-BY-NC-4.0", "CC-BY-SA-4.0",
-    "CC-BY-NC-SA-4.0", "other",
+    "CC-BY-NC-SA-4.0", "CC-BY-NC-ND-4.0", "CC-BY-3.0", "GPL-2.0-only", "Unlicense",
+    "other",
 })
 
 

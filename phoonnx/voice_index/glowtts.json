@@ -13,7 +13,9 @@
         "lang": "de-DE",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-de_de-eva_k-gruut"
     },
     "larynx/de-de-hokuspokus-glow_tts": {
         "voice_id": "larynx/de-de-hokuspokus-glow_tts",
@@ -29,7 +31,9 @@
         "lang": "de-DE",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-de_de-hokuspokus-gruut"
     },
     "larynx/de-de-karlsson-glow_tts": {
         "voice_id": "larynx/de-de-karlsson-glow_tts",
@@ -45,7 +49,9 @@
         "lang": "de-DE",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-de_de-karlsson-gruut"
     },
     "larynx/de-de-kerstin-glow_tts": {
         "voice_id": "larynx/de-de-kerstin-glow_tts",
@@ -61,7 +67,9 @@
         "lang": "de-DE",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-de_de-kerstin-gruut"
     },
     "larynx/de-de-pavoque-glow_tts": {
         "voice_id": "larynx/de-de-pavoque-glow_tts",
@@ -77,7 +85,9 @@
         "lang": "de-DE",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-de_de-pavoque-gruut"
     },
     "larynx/de-de-rebecca_braunert_plunkett-glow_tts": {
         "voice_id": "larynx/de-de-rebecca_braunert_plunkett-glow_tts",
@@ -93,7 +103,9 @@
         "lang": "de-DE",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-de_de-rebecca_braunert_plunkett-gruut"
     },
     "larynx/de-de-thorsten-glow_tts": {
         "voice_id": "larynx/de-de-thorsten-glow_tts",
@@ -109,7 +121,9 @@
         "lang": "de-DE",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-de_de-thorsten-gruut"
     },
     "larynx/en-us-blizzard_fls-glow_tts": {
         "voice_id": "larynx/en-us-blizzard_fls-glow_tts",
@@ -125,7 +139,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-blizzard_fls-gruut"
     },
     "larynx/en-us-blizzard_lessac-glow_tts": {
         "voice_id": "larynx/en-us-blizzard_lessac-glow_tts",
@@ -141,7 +157,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-blizzard_lessac-gruut"
     },
     "larynx/en-us-cmu_aew-glow_tts": {
         "voice_id": "larynx/en-us-cmu_aew-glow_tts",
@@ -157,7 +175,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-cmu_aew-gruut"
     },
     "larynx/en-us-cmu_ahw-glow_tts": {
         "voice_id": "larynx/en-us-cmu_ahw-glow_tts",
@@ -173,7 +193,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-cmu_ahw-gruut"
     },
     "larynx/en-us-cmu_aup-glow_tts": {
         "voice_id": "larynx/en-us-cmu_aup-glow_tts",
@@ -189,7 +211,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-cmu_aup-gruut"
     },
     "larynx/en-us-cmu_bdl-glow_tts": {
         "voice_id": "larynx/en-us-cmu_bdl-glow_tts",
@@ -205,7 +229,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-cmu_bdl-gruut"
     },
     "larynx/en-us-cmu_clb-glow_tts": {
         "voice_id": "larynx/en-us-cmu_clb-glow_tts",
@@ -221,7 +247,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-cmu_clb-gruut"
     },
     "larynx/en-us-cmu_eey-glow_tts": {
         "voice_id": "larynx/en-us-cmu_eey-glow_tts",
@@ -237,7 +265,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-cmu_eey-gruut"
     },
     "larynx/en-us-cmu_fem-glow_tts": {
         "voice_id": "larynx/en-us-cmu_fem-glow_tts",
@@ -253,7 +283,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-cmu_fem-gruut"
     },
     "larynx/en-us-cmu_jmk-glow_tts": {
         "voice_id": "larynx/en-us-cmu_jmk-glow_tts",
@@ -269,7 +301,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-cmu_jmk-gruut"
     },
     "larynx/en-us-cmu_ksp-glow_tts": {
         "voice_id": "larynx/en-us-cmu_ksp-glow_tts",
@@ -285,7 +319,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-cmu_ksp-gruut"
     },
     "larynx/en-us-cmu_ljm-glow_tts": {
         "voice_id": "larynx/en-us-cmu_ljm-glow_tts",
@@ -301,7 +337,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-cmu_ljm-gruut"
     },
     "larynx/en-us-cmu_lnh-glow_tts": {
         "voice_id": "larynx/en-us-cmu_lnh-glow_tts",
@@ -317,7 +355,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-cmu_lnh-gruut"
     },
     "larynx/en-us-cmu_rms-glow_tts": {
         "voice_id": "larynx/en-us-cmu_rms-glow_tts",
@@ -333,7 +373,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-cmu_rms-gruut"
     },
     "larynx/en-us-cmu_rxr-glow_tts": {
         "voice_id": "larynx/en-us-cmu_rxr-glow_tts",
@@ -349,7 +391,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-cmu_rxr-gruut"
     },
     "larynx/en-us-cmu_slp-glow_tts": {
         "voice_id": "larynx/en-us-cmu_slp-glow_tts",
@@ -365,7 +409,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-cmu_slp-gruut"
     },
     "larynx/en-us-cmu_slt-glow_tts": {
         "voice_id": "larynx/en-us-cmu_slt-glow_tts",
@@ -381,7 +427,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-cmu_slt-gruut"
     },
     "larynx/en-us-ek-glow_tts": {
         "voice_id": "larynx/en-us-ek-glow_tts",
@@ -397,7 +445,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-ek-gruut"
     },
     "larynx/en-us-glados-glow_tts": {
         "voice_id": "larynx/en-us-glados-glow_tts",
@@ -413,7 +463,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-glados-gruut"
     },
     "larynx/en-us-harvard-glow_tts": {
         "voice_id": "larynx/en-us-harvard-glow_tts",
@@ -429,7 +481,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-harvard-gruut"
     },
     "larynx/en-us-judy_bieber-glow_tts": {
         "voice_id": "larynx/en-us-judy_bieber-glow_tts",
@@ -445,7 +499,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-judy_bieber-gruut"
     },
     "larynx/en-us-kathleen-glow_tts": {
         "voice_id": "larynx/en-us-kathleen-glow_tts",
@@ -461,7 +517,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-kathleen-gruut"
     },
     "larynx/en-us-ljspeech-glow_tts": {
         "voice_id": "larynx/en-us-ljspeech-glow_tts",
@@ -477,7 +535,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-ljspeech-rhasspy-gruut"
     },
     "larynx/en-us-mary_ann-glow_tts": {
         "voice_id": "larynx/en-us-mary_ann-glow_tts",
@@ -493,7 +553,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-mary_ann-gruut"
     },
     "larynx/en-us-northern_english_male-glow_tts": {
         "voice_id": "larynx/en-us-northern_english_male-glow_tts",
@@ -509,7 +571,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-northern_male-gruut"
     },
     "larynx/en-us-scottish_english_male-glow_tts": {
         "voice_id": "larynx/en-us-scottish_english_male-glow_tts",
@@ -525,7 +589,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-scottish_male-gruut"
     },
     "larynx/en-us-southern_english_female-glow_tts": {
         "voice_id": "larynx/en-us-southern_english_female-glow_tts",
@@ -541,7 +607,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-southern_female-gruut"
     },
     "larynx/en-us-southern_english_male-glow_tts": {
         "voice_id": "larynx/en-us-southern_english_male-glow_tts",
@@ -557,7 +625,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-southern_male-gruut"
     },
     "larynx/es-es-carlfm-glow_tts": {
         "voice_id": "larynx/es-es-carlfm-glow_tts",
@@ -573,7 +643,9 @@
         "lang": "es-ES",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-es_es-carlfm-gruut"
     },
     "larynx/es-es-karen_savage-glow_tts": {
         "voice_id": "larynx/es-es-karen_savage-glow_tts",
@@ -589,7 +661,9 @@
         "lang": "es-ES",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-es_es-karen_savage-gruut"
     },
     "larynx/fr-fr-gilles_le_blanc-glow_tts": {
         "voice_id": "larynx/fr-fr-gilles_le_blanc-glow_tts",
@@ -605,7 +679,9 @@
         "lang": "fr-FR",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-fr_fr-gilles_le_blanc-gruut"
     },
     "larynx/fr-fr-siwis-glow_tts": {
         "voice_id": "larynx/fr-fr-siwis-glow_tts",
@@ -621,7 +697,9 @@
         "lang": "fr-FR",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-fr_fr-siwis-gruut"
     },
     "larynx/fr-fr-tom-glow_tts": {
         "voice_id": "larynx/fr-fr-tom-glow_tts",
@@ -637,7 +715,9 @@
         "lang": "fr-FR",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-fr_fr-tom-gruut"
     },
     "larynx/it-it-lisa-glow_tts": {
         "voice_id": "larynx/it-it-lisa-glow_tts",
@@ -653,7 +733,9 @@
         "lang": "it-IT",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-it_it-lisa-gruut"
     },
     "larynx/it-it-riccardo_fasol-glow_tts": {
         "voice_id": "larynx/it-it-riccardo_fasol-glow_tts",
@@ -669,7 +751,9 @@
         "lang": "it-IT",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-it_it-riccardo_fasol-gruut"
     },
     "larynx/nl-bart_de_leeuw-glow_tts": {
         "voice_id": "larynx/nl-bart_de_leeuw-glow_tts",
@@ -685,7 +769,9 @@
         "lang": "nl",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-nl-bart_de_leeuw-gruut"
     },
     "larynx/nl-flemishguy-glow_tts": {
         "voice_id": "larynx/nl-flemishguy-glow_tts",
@@ -701,7 +787,9 @@
         "lang": "nl",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-nl-flemishguy-gruut"
     },
     "larynx/nl-nathalie-glow_tts": {
         "voice_id": "larynx/nl-nathalie-glow_tts",
@@ -717,7 +805,9 @@
         "lang": "nl",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-nl-nathalie-gruut"
     },
     "larynx/nl-rdh-glow_tts": {
         "voice_id": "larynx/nl-rdh-glow_tts",
@@ -733,7 +823,9 @@
         "lang": "nl",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-nl-rdh-gruut"
     },
     "larynx/ru-ru-hajdurova-glow_tts": {
         "voice_id": "larynx/ru-ru-hajdurova-glow_tts",
@@ -749,7 +841,9 @@
         "lang": "ru-RU",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-ru_ru-hajdurova-gruut"
     },
     "larynx/ru-ru-minaev-glow_tts": {
         "voice_id": "larynx/ru-ru-minaev-glow_tts",
@@ -765,7 +859,9 @@
         "lang": "ru-RU",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-ru_ru-minaev-gruut"
     },
     "larynx/ru-ru-nikolaev-glow_tts": {
         "voice_id": "larynx/ru-ru-nikolaev-glow_tts",
@@ -781,7 +877,9 @@
         "lang": "ru-RU",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-ru_ru-nikolaev-gruut"
     },
     "larynx/sv-se-talesyntese-glow_tts": {
         "voice_id": "larynx/sv-se-talesyntese-glow_tts",
@@ -797,7 +895,9 @@
         "lang": "sv-SE",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-sv_se-talesyntese-gruut"
     },
     "larynx/sw-biblia_takatifu-glow_tts": {
         "voice_id": "larynx/sw-biblia_takatifu-glow_tts",
@@ -813,7 +913,9 @@
         "lang": "sw",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-multi-vctk-small/resolve/9a6d7f629de3b2dda542bd36882eaf504eae9eee/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-sw-biblia_takatifu-gruut"
     },
     "coqui-tr-common-voice-glow-tts": {
         "voice_id": "coqui-tr-common-voice-glow-tts",
@@ -829,7 +931,9 @@
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-tr_tr-common/resolve/b9772e975bc15aa01570d80ad9702b89d3c89573/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-tr_tr-common/resolve/b9772e975bc15aa01570d80ad9702b89d3c89573/vocoder.json",
         "model_url": "https://huggingface.co/Phoonnx/glowtts-tr_tr-common-graphemes/resolve/429914b7e3db7cd22ae13934f2ec9db940d338d4/model.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/glowtts-tr_tr-common-graphemes/resolve/429914b7e3db7cd22ae13934f2ec9db940d338d4/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/glowtts-tr_tr-common-graphemes/resolve/429914b7e3db7cd22ae13934f2ec9db940d338d4/config.json",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-tr_tr-common-graphemes"
     },
     "coqui-it-mai_female-glow-tts": {
         "voice_id": "coqui-it-mai_female-glow-tts",
@@ -845,7 +949,9 @@
         "vocoder_config_url": "https://huggingface.co/Phoonnx/glowtts-it-mai_female-graphemes/resolve/10abbc69e0c1f6cbe44cd2a6a3a6eeeccbb9e633/vocoder.json",
         "vocoder_url": null,
         "model_url": "https://huggingface.co/Phoonnx/glowtts-it-mai_female-graphemes/resolve/10abbc69e0c1f6cbe44cd2a6a3a6eeeccbb9e633/model.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/glowtts-it-mai_female-graphemes/resolve/10abbc69e0c1f6cbe44cd2a6a3a6eeeccbb9e633/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/glowtts-it-mai_female-graphemes/resolve/10abbc69e0c1f6cbe44cd2a6a3a6eeeccbb9e633/config.json",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-it-mai_female-graphemes"
     },
     "coqui-it-mai_male-glow-tts": {
         "voice_id": "coqui-it-mai_male-glow-tts",
@@ -861,7 +967,9 @@
         "vocoder_config_url": "https://huggingface.co/Phoonnx/glowtts-it-mai_male-graphemes/resolve/e84fba9aafaa223d5923514797cd5942c4ed355f/vocoder.json",
         "vocoder_url": null,
         "model_url": "https://huggingface.co/Phoonnx/glowtts-it-mai_male-graphemes/resolve/e84fba9aafaa223d5923514797cd5942c4ed355f/model.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/glowtts-it-mai_male-graphemes/resolve/e84fba9aafaa223d5923514797cd5942c4ed355f/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/glowtts-it-mai_male-graphemes/resolve/e84fba9aafaa223d5923514797cd5942c4ed355f/config.json",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-it-mai_male-graphemes"
     },
     "coqui-fa-custom-glow-tts": {
         "voice_id": "coqui-fa-custom-glow-tts",
@@ -877,7 +985,9 @@
         "vocoder_config_url": "https://huggingface.co/Phoonnx/glowtts-fa-custom-espeak/resolve/d47a10a7f2d44daa83274a3365e1992bc0293d7a/vocoder.json",
         "vocoder_url": null,
         "model_url": "https://huggingface.co/Phoonnx/glowtts-fa-custom-espeak/resolve/d47a10a7f2d44daa83274a3365e1992bc0293d7a/model.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/glowtts-fa-custom-espeak/resolve/d47a10a7f2d44daa83274a3365e1992bc0293d7a/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/glowtts-fa-custom-espeak/resolve/d47a10a7f2d44daa83274a3365e1992bc0293d7a/config.json",
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-fa-custom-espeak"
     },
     "coqui-be-common-voice-glow-tts": {
         "voice_id": "coqui-be-common-voice-glow-tts",
@@ -891,7 +1001,9 @@
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-be_by-common/resolve/afb31a5bee83ea5744376f42f7e67ae39fda2605/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-be_by-common/resolve/afb31a5bee83ea5744376f42f7e67ae39fda2605/vocoder.json",
         "model_url": "https://huggingface.co/Phoonnx/glowtts-be_by-common-graphemes/resolve/c084affda398a4d9c61bf00fe7f0402abcdcbef6/model.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/glowtts-be_by-common-graphemes/resolve/c084affda398a4d9c61bf00fe7f0402abcdcbef6/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/glowtts-be_by-common-graphemes/resolve/c084affda398a4d9c61bf00fe7f0402abcdcbef6/config.json",
+        "license": "CC-BY-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-be_by-common-graphemes"
     },
     "coqui-en-ljspeech-glow-tts": {
         "voice_id": "coqui-en-ljspeech-glow-tts",
@@ -907,7 +1019,9 @@
         "vocoder_url": "https://huggingface.co/Phoonnx/multiband_melgan-en_us-ljspeech/resolve/3031c245fd0d183de335ca29e052ccaffb74ca83/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/multiband_melgan-en_us-ljspeech/resolve/3031c245fd0d183de335ca29e052ccaffb74ca83/vocoder.json",
         "model_url": "https://huggingface.co/Phoonnx/glowtts-en_us-ljspeech-coqui-gruut/resolve/0fb268aceeb44e62ecca8ca675df4ffde2d21fd2/model.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/glowtts-en_us-ljspeech-coqui-gruut/resolve/0fb268aceeb44e62ecca8ca675df4ffde2d21fd2/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/glowtts-en_us-ljspeech-coqui-gruut/resolve/0fb268aceeb44e62ecca8ca675df4ffde2d21fd2/config.json",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-en_us-ljspeech-coqui-gruut"
     },
     "coqui-uk-mai-glow-tts": {
         "voice_id": "coqui-uk-mai-glow-tts",
@@ -923,6 +1037,8 @@
         "vocoder_url": "https://huggingface.co/Phoonnx/multiband_melgan-uk_ua-mai/resolve/36d53f5d984996c621d1feead5e9dcd97dd6bfa0/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/multiband_melgan-uk_ua-mai/resolve/36d53f5d984996c621d1feead5e9dcd97dd6bfa0/vocoder.json",
         "model_url": "https://huggingface.co/Phoonnx/glowtts-uk_ua-mai-graphemes/resolve/0b8527c782dcf6bed6aeae7d1b951d7ddff47f4b/model.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/glowtts-uk_ua-mai-graphemes/resolve/0b8527c782dcf6bed6aeae7d1b951d7ddff47f4b/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/glowtts-uk_ua-mai-graphemes/resolve/0b8527c782dcf6bed6aeae7d1b951d7ddff47f4b/config.json",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/glowtts-uk_ua-mai-graphemes"
     }
 }

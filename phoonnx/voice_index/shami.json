@@ -10,6 +10,8 @@
         "phoneme_type": "shami",
         "alphabet": "ipa",
         "engine": "shami",
-        "lang": "apc"
+        "lang": "apc",
+        "license": "CC-BY-NC-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/shami-apc-shami"
     }
 }

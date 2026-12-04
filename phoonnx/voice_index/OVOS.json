@@ -10,7 +10,9 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_oc_miro_unicode/resolve/6cf993f8829467c3ecc32e5c9ffd9efb6b7a945c/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_oc_miro_unicode/resolve/6cf993f8829467c3ecc32e5c9ffd9efb6b7a945c/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_oc_miro_unicode"
     },
     "OpenVoiceOS/phoonnx_oc_dii_unicode": {
         "voice_id": "OpenVoiceOS/phoonnx_oc_dii_unicode",
@@ -23,7 +25,9 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_oc_dii_unicode/resolve/25372960d5664d0158bc3e445cb942f493cfd113/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_oc_dii_unicode/resolve/25372960d5664d0158bc3e445cb942f493cfd113/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_oc_dii_unicode"
     },
     "OpenVoiceOS/phoonnx_an_miro_unicode": {
         "voice_id": "OpenVoiceOS/phoonnx_an_miro_unicode",
@@ -36,7 +40,9 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_an_miro_unicode/resolve/e7f5e390ffac80f5e23f10458a008dc963e4405b/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_an_miro_unicode/resolve/e7f5e390ffac80f5e23f10458a008dc963e4405b/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_an_miro_unicode"
     },
     "OpenVoiceOS/phoonnx_an_dii_unicode": {
         "voice_id": "OpenVoiceOS/phoonnx_an_dii_unicode",
@@ -49,7 +55,9 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_an_dii_unicode/resolve/2631dce082d7807a1b16c833a3ae622c607b1b57/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_an_dii_unicode/resolve/2631dce082d7807a1b16c833a3ae622c607b1b57/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_an_dii_unicode"
     },
     "OpenVoiceOS/phoonnx_ast_miro_unicode": {
         "voice_id": "OpenVoiceOS/phoonnx_ast_miro_unicode",
@@ -62,7 +70,9 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_ast_miro_unicode/resolve/3faa05825b1f770ad40fe61c3b62c226f576c5ef/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_ast_miro_unicode/resolve/3faa05825b1f770ad40fe61c3b62c226f576c5ef/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_ast_miro_unicode"
     },
     "OpenVoiceOS/phoonnx_ast_dii_unicode": {
         "voice_id": "OpenVoiceOS/phoonnx_ast_dii_unicode",
@@ -75,7 +85,9 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_ast_dii_unicode/resolve/0e314afd9c1ff2f6a34fe4b0ec3261777ceebfa5/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_ast_dii_unicode/resolve/0e314afd9c1ff2f6a34fe4b0ec3261777ceebfa5/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_ast_dii_unicode"
     },
     "OpenVoiceOS/phoonnx_ca_miro_espeak": {
         "voice_id": "OpenVoiceOS/phoonnx_ca_miro_espeak",
@@ -88,7 +100,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_ca_miro_espeak/resolve/5c151463c989e958ff0b064f1b3e00e95f85bd98/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_ca_miro_espeak/resolve/5c151463c989e958ff0b064f1b3e00e95f85bd98/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_ca_miro_espeak"
     },
     "OpenVoiceOS/phoonnx_gl-ES_miro_unicode": {
         "voice_id": "OpenVoiceOS/phoonnx_gl-ES_miro_unicode",
@@ -101,7 +115,9 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_gl-ES_miro_unicode/resolve/14257da93cd6d25cac8f95d3111782a82b98192d/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_gl-ES_miro_unicode/resolve/14257da93cd6d25cac8f95d3111782a82b98192d/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_gl-ES_miro_unicode"
     },
     "OpenVoiceOS/phoonnx_pt-PT_miro_unicode": {
         "voice_id": "OpenVoiceOS/phoonnx_pt-PT_miro_unicode",
@@ -114,7 +130,9 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_unicode/resolve/aec14a0428e6b67a47eb54b2baa4a604d42c0063/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_unicode/resolve/aec14a0428e6b67a47eb54b2baa4a604d42c0063/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_unicode"
     },
     "OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone": {
         "voice_id": "OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone",
@@ -127,7 +145,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_tugaphone/resolve/ddaeacc8fdb74ceed69eb9f8c3b9571c8327d6b9/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_tugaphone/resolve/ddaeacc8fdb74ceed69eb9f8c3b9571c8327d6b9/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_tugaphone"
     },
     "OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone": {
         "voice_id": "OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone",
@@ -140,7 +160,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_dii_tugaphone/resolve/8457bf5a81586f3d71f3b8d6123b454828dda117/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_dii_tugaphone/resolve/8457bf5a81586f3d71f3b8d6123b454828dda117/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_dii_tugaphone"
     },
     "OpenVoiceOS/phoonnx_eu-ES_miro_espeak": {
         "voice_id": "OpenVoiceOS/phoonnx_eu-ES_miro_espeak",
@@ -153,7 +175,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_eu-ES_miro_espeak/resolve/25df42311d1045a442137240a7b6b19b6059cdd1/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_eu-ES_miro_espeak/resolve/25df42311d1045a442137240a7b6b19b6059cdd1/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_eu-ES_miro_espeak"
     },
     "OpenVoiceOS/phoonnx_eu-ES_dii_espeak": {
         "voice_id": "OpenVoiceOS/phoonnx_eu-ES_dii_espeak",
@@ -166,7 +190,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_eu-ES_dii_espeak/resolve/e7c250706caeb88ccce312ed9b3f0d18d0a3d2d9/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_eu-ES_dii_espeak/resolve/e7c250706caeb88ccce312ed9b3f0d18d0a3d2d9/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_eu-ES_dii_espeak"
     },
     "OpenVoiceOS/phoonnx_ar_miro_espeak_V2": {
         "voice_id": "OpenVoiceOS/phoonnx_ar_miro_espeak_V2",
@@ -179,7 +205,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_ar_miro_espeak_V2/resolve/ad1498b6a3ab46b0f728bfd5e2c51eb905130738/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_ar_miro_espeak_V2/resolve/ad1498b6a3ab46b0f728bfd5e2c51eb905130738/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_ar_miro_espeak_V2"
     },
     "OpenVoiceOS/phoonnx_ar_dii_espeak": {
         "voice_id": "OpenVoiceOS/phoonnx_ar_dii_espeak",
@@ -192,7 +220,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_ar_dii_espeak/resolve/a73ac51fb831f6fae1143d3f5159bc7a3cd8be25/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_ar_dii_espeak/resolve/a73ac51fb831f6fae1143d3f5159bc7a3cd8be25/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_ar_dii_espeak"
     },
     "OpenVoiceOS/phoonnx_sv-SE_miro_espeak": {
         "voice_id": "OpenVoiceOS/phoonnx_sv-SE_miro_espeak",
@@ -205,7 +235,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_sv-SE_miro_espeak/resolve/479a80576f56aa8dc2cf5633882d83321d086d6b/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_sv-SE_miro_espeak/resolve/479a80576f56aa8dc2cf5633882d83321d086d6b/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_sv-SE_miro_espeak"
     },
     "OpenVoiceOS/phoonnx_da-DK_miro_espeak": {
         "voice_id": "OpenVoiceOS/phoonnx_da-DK_miro_espeak",
@@ -218,7 +250,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_da-DK_miro_espeak/resolve/9e28846f051bf0a572269b13c0924a1a7f048547/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_da-DK_miro_espeak/resolve/9e28846f051bf0a572269b13c0924a1a7f048547/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_da-DK_miro_espeak"
     },
     "OpenVoiceOS/phoonnx_es-ES_dii_espeak": {
         "voice_id": "OpenVoiceOS/phoonnx_es-ES_dii_espeak",
@@ -231,7 +265,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_es-ES_dii_espeak/resolve/f5802b936514e6a457a81f8baa8e6c0bdaf15dab/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_es-ES_dii_espeak/resolve/f5802b936514e6a457a81f8baa8e6c0bdaf15dab/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_es-ES_dii_espeak"
     },
     "OpenVoiceOS/pipertts_en-GB_miro": {
         "voice_id": "OpenVoiceOS/pipertts_en-GB_miro",
@@ -244,7 +280,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/pipertts_en-GB_miro/resolve/4af87378df723b5d40f7d89f88384a6f36b283e5/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/pipertts_en-GB_miro/resolve/4af87378df723b5d40f7d89f88384a6f36b283e5/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pipertts_en-GB_miro"
     },
     "OpenVoiceOS/pipertts_en-GB_dii": {
         "voice_id": "OpenVoiceOS/pipertts_en-GB_dii",
@@ -257,7 +295,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/pipertts_en-GB_dii/resolve/8e75a8340bdc3cb4770a07e0dee64616a038fec9/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/pipertts_en-GB_dii/resolve/8e75a8340bdc3cb4770a07e0dee64616a038fec9/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pipertts_en-GB_dii"
     },
     "OpenVoiceOS/pipertts_pt-BR_miro": {
         "voice_id": "OpenVoiceOS/pipertts_pt-BR_miro",
@@ -270,7 +310,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/pipertts_pt-BR_miro/resolve/bb3c79a323d3538b528df60508343cfdf37f3def/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/pipertts_pt-BR_miro/resolve/bb3c79a323d3538b528df60508343cfdf37f3def/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pipertts_pt-BR_miro"
     },
     "OpenVoiceOS/pipertts_pt-BR_dii": {
         "voice_id": "OpenVoiceOS/pipertts_pt-BR_dii",
@@ -283,7 +325,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/pipertts_pt-BR_dii/resolve/9f1313d683527c93db8541f2f54d40c6ff5ad309/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/pipertts_pt-BR_dii/resolve/9f1313d683527c93db8541f2f54d40c6ff5ad309/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pipertts_pt-BR_dii"
     },
     "OpenVoiceOS/pipertts_pt-PT_miro": {
         "voice_id": "OpenVoiceOS/pipertts_pt-PT_miro",
@@ -296,7 +340,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/pipertts_pt-PT_miro/resolve/ffbb4e1a78c1e59a4c1cd9404a27a85261717e80/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/pipertts_pt-PT_miro/resolve/ffbb4e1a78c1e59a4c1cd9404a27a85261717e80/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pipertts_pt-PT_miro"
     },
     "OpenVoiceOS/pipertts_pt-PT_dii": {
         "voice_id": "OpenVoiceOS/pipertts_pt-PT_dii",
@@ -309,7 +355,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/pipertts_pt-PT_dii/resolve/ef4d3ffe3da83ff12a010d0b12c827cb08125112/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/pipertts_pt-PT_dii/resolve/ef4d3ffe3da83ff12a010d0b12c827cb08125112/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pipertts_pt-PT_dii"
     },
     "OpenVoiceOS/pipertts_es-ES_miro": {
         "voice_id": "OpenVoiceOS/pipertts_es-ES_miro",
@@ -322,7 +370,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/pipertts_es-ES_miro/resolve/03ee576b67d46e09dfd0156b580a2b14ec7a0ca8/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/pipertts_es-ES_miro/resolve/03ee576b67d46e09dfd0156b580a2b14ec7a0ca8/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pipertts_es-ES_miro"
     },
     "OpenVoiceOS/pipertts_it-IT_miro": {
         "voice_id": "OpenVoiceOS/pipertts_it-IT_miro",
@@ -335,7 +385,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/pipertts_it-IT_miro/resolve/23aef8da929e69a923edee78a626a32ab978c58d/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/pipertts_it-IT_miro/resolve/23aef8da929e69a923edee78a626a32ab978c58d/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pipertts_it-IT_miro"
     },
     "OpenVoiceOS/pipertts_it-IT_dii": {
         "voice_id": "OpenVoiceOS/pipertts_it-IT_dii",
@@ -348,7 +400,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/pipertts_it-IT_dii/resolve/9c164b19552ecff3f9b7e864ece1a0d0377626e1/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/pipertts_it-IT_dii/resolve/9c164b19552ecff3f9b7e864ece1a0d0377626e1/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pipertts_it-IT_dii"
     },
     "OpenVoiceOS/pipertts_nl-NL_miro": {
         "voice_id": "OpenVoiceOS/pipertts_nl-NL_miro",
@@ -361,7 +415,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/pipertts_nl-NL_miro/resolve/833abbba347c95905d947bddc26532ab4877b471/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/pipertts_nl-NL_miro/resolve/833abbba347c95905d947bddc26532ab4877b471/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pipertts_nl-NL_miro"
     },
     "OpenVoiceOS/pipertts_nl-NL_dii": {
         "voice_id": "OpenVoiceOS/pipertts_nl-NL_dii",
@@ -374,7 +430,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/pipertts_nl-NL_dii/resolve/f60c50bca59272a647e1e21678fabfb6f2e7982c/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/pipertts_nl-NL_dii/resolve/f60c50bca59272a647e1e21678fabfb6f2e7982c/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pipertts_nl-NL_dii"
     },
     "OpenVoiceOS/pipertts_de-DE_miro": {
         "voice_id": "OpenVoiceOS/pipertts_de-DE_miro",
@@ -387,7 +445,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/pipertts_de-DE_miro/resolve/ec1f1d7527ab4b01957415812391153d84dd1f07/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/pipertts_de-DE_miro/resolve/ec1f1d7527ab4b01957415812391153d84dd1f07/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pipertts_de-DE_miro"
     },
     "OpenVoiceOS/pipertts_de-DE_dii": {
         "voice_id": "OpenVoiceOS/pipertts_de-DE_dii",
@@ -400,7 +460,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/pipertts_de-DE_dii/resolve/5d740e4e28dce1309080709edf00b7cd84fe522c/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/pipertts_de-DE_dii/resolve/5d740e4e28dce1309080709edf00b7cd84fe522c/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pipertts_de-DE_dii"
     },
     "OpenVoiceOS/pipertts_fr-FR_miro": {
         "voice_id": "OpenVoiceOS/pipertts_fr-FR_miro",
@@ -413,7 +475,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/pipertts_fr-FR_miro/resolve/b9bffbe9aa66444a065ea93e2984191e33431b67/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/pipertts_fr-FR_miro/resolve/b9bffbe9aa66444a065ea93e2984191e33431b67/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pipertts_fr-FR_miro"
     },
     "OpenVoiceOS/pipertts_en-US_miro": {
         "voice_id": "OpenVoiceOS/pipertts_en-US_miro",
@@ -426,7 +490,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/pipertts_en-US_miro/resolve/25f3ea7436b520a839860ba2eb6721cc3002b79e/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/pipertts_en-US_miro/resolve/25f3ea7436b520a839860ba2eb6721cc3002b79e/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/pipertts_en-US_miro"
     },
     "OpenVoiceOS/phoonnx_fy-NL_miro_unicode": {
         "voice_id": "OpenVoiceOS/phoonnx_fy-NL_miro_unicode",
@@ -439,7 +505,9 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_fy-NL_miro_unicode/resolve/5c611bfcf085fe15e6c0cf01c6af943ed3be63be/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_fy-NL_miro_unicode/resolve/5c611bfcf085fe15e6c0cf01c6af943ed3be63be/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_fy-NL_miro_unicode"
     },
     "OpenVoiceOS/phoonnx_fy-NL_dii_unicode": {
         "voice_id": "OpenVoiceOS/phoonnx_fy-NL_dii_unicode",
@@ -452,7 +520,9 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_fy-NL_dii_unicode/resolve/d67d8afe2046fec64c1993b9f9e05250c94e54b8/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_fy-NL_dii_unicode/resolve/d67d8afe2046fec64c1993b9f9e05250c94e54b8/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_fy-NL_dii_unicode"
     },
     "OpenVoiceOS/phoonnx_es-CO_miro_espeak": {
         "voice_id": "OpenVoiceOS/phoonnx_es-CO_miro_espeak",
@@ -466,7 +536,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_es-CO_miro_espeak/resolve/0e2f90678e621be72725b206cff14a5512b174c3/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_es-CO_miro_espeak/resolve/0e2f90678e621be72725b206cff14a5512b174c3/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_es-CO_miro_espeak"
     },
     "OpenVoiceOS/phoonnx_es-CO_dii_espeak": {
         "voice_id": "OpenVoiceOS/phoonnx_es-CO_dii_espeak",
@@ -480,7 +552,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_es-CO_dii_espeak/resolve/460347dabc4d572f750ef27aba150379e9c926c9/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_es-CO_dii_espeak/resolve/460347dabc4d572f750ef27aba150379e9c926c9/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_es-CO_dii_espeak"
     },
     "OpenVoiceOS/phoonnx_kab-DZ_miro_o2i": {
         "voice_id": "OpenVoiceOS/phoonnx_kab-DZ_miro_o2i",
@@ -493,7 +567,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_kab-DZ_miro_o2i/resolve/19f285671d4488d932608c06dca84200959fb24f/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_kab-DZ_miro_o2i/resolve/19f285671d4488d932608c06dca84200959fb24f/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_kab-DZ_miro_o2i"
     },
     "OpenVoiceOS/phoonnx_kab-DZ_dii_o2i": {
         "voice_id": "OpenVoiceOS/phoonnx_kab-DZ_dii_o2i",
@@ -506,6 +582,8 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_kab-DZ_dii_o2i/resolve/22078608194bc26030e1daec0d6decb115a76f93/phoonnx.json"
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_kab-DZ_dii_o2i/resolve/22078608194bc26030e1daec0d6decb115a76f93/phoonnx.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_kab-DZ_dii_o2i"
     }
 }

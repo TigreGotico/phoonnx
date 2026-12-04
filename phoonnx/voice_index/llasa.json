@@ -20,7 +20,9 @@
     "engine_options": {
       "voice": "en_female_a"
     },
-    "display_name": "Llasa-1B English (en_female_a) - synthetic preset voice"
+    "display_name": "Llasa-1B English (en_female_a) - synthetic preset voice",
+    "license": "CC-BY-NC-4.0",
+    "license_source": "https://huggingface.co/Phoonnx/llasa-multi-1b-unicode"
   },
   "llasa/HKUST/en/en_male_a": {
     "voice_id": "llasa/HKUST/en/en_male_a",
@@ -43,7 +45,9 @@
     "engine_options": {
       "voice": "en_male_a"
     },
-    "display_name": "Llasa-1B English (en_male_a) - synthetic preset voice"
+    "display_name": "Llasa-1B English (en_male_a) - synthetic preset voice",
+    "license": "CC-BY-NC-4.0",
+    "license_source": "https://huggingface.co/Phoonnx/llasa-multi-1b-unicode"
   },
   "llasa/HKUST/zh/zh_female_a": {
     "voice_id": "llasa/HKUST/zh/zh_female_a",
@@ -66,7 +70,9 @@
     "engine_options": {
       "voice": "zh_female_a"
     },
-    "display_name": "Llasa-1B Mandarin (zh_female_a) - synthetic preset voice"
+    "display_name": "Llasa-1B Mandarin (zh_female_a) - synthetic preset voice",
+    "license": "CC-BY-NC-4.0",
+    "license_source": "https://huggingface.co/Phoonnx/llasa-multi-1b-unicode"
   },
   "llasa/HKUST/zh/zh_male_a": {
     "voice_id": "llasa/HKUST/zh/zh_male_a",
@@ -89,6 +95,8 @@
     "engine_options": {
       "voice": "zh_male_a"
     },
-    "display_name": "Llasa-1B Mandarin (zh_male_a) - synthetic preset voice"
+    "display_name": "Llasa-1B Mandarin (zh_male_a) - synthetic preset voice",
+    "license": "CC-BY-NC-4.0",
+    "license_source": "https://huggingface.co/Phoonnx/llasa-multi-1b-unicode"
   }
 }

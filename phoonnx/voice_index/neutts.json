@@ -20,7 +20,9 @@
         "engine_options": {
             "voice": "abena"
         },
-        "display_name": "Akiti-TTS Twi (abena) - Akiti voice: abena"
+        "display_name": "Akiti-TTS Twi (abena) - Akiti voice: abena",
+        "license": "CC-BY-NC-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/neutts-tw-akiti-unicode"
     },
     "neutts/akiti/twi/akua": {
         "voice_id": "neutts/akiti/twi/akua",
@@ -43,7 +45,9 @@
         "engine_options": {
             "voice": "akua"
         },
-        "display_name": "Akiti-TTS Twi (akua) - Akiti voice: akua"
+        "display_name": "Akiti-TTS Twi (akua) - Akiti voice: akua",
+        "license": "CC-BY-NC-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/neutts-tw-akiti-unicode"
     },
     "neutts/akiti/twi/akwasi": {
         "voice_id": "neutts/akiti/twi/akwasi",
@@ -66,7 +70,9 @@
         "engine_options": {
             "voice": "akwasi"
         },
-        "display_name": "Akiti-TTS Twi (akwasi) - Akiti voice: akwasi"
+        "display_name": "Akiti-TTS Twi (akwasi) - Akiti voice: akwasi",
+        "license": "CC-BY-NC-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/neutts-tw-akiti-unicode"
     },
     "neutts/akiti/twi/kofi": {
         "voice_id": "neutts/akiti/twi/kofi",
@@ -89,7 +95,9 @@
         "engine_options": {
             "voice": "kofi"
         },
-        "display_name": "Akiti-TTS Twi (kofi) - Akiti voice: kofi"
+        "display_name": "Akiti-TTS Twi (kofi) - Akiti voice: kofi",
+        "license": "CC-BY-NC-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/neutts-tw-akiti-unicode"
     },
     "neutts/akiti/twi/kwabena": {
         "voice_id": "neutts/akiti/twi/kwabena",
@@ -112,7 +120,9 @@
         "engine_options": {
             "voice": "kwabena"
         },
-        "display_name": "Akiti-TTS Twi (kwabena) - Akiti voice: kwabena"
+        "display_name": "Akiti-TTS Twi (kwabena) - Akiti voice: kwabena",
+        "license": "CC-BY-NC-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/neutts-tw-akiti-unicode"
     },
     "neutts/akiti/twi/kwaku": {
         "voice_id": "neutts/akiti/twi/kwaku",
@@ -135,7 +145,9 @@
         "engine_options": {
             "voice": "kwaku"
         },
-        "display_name": "Akiti-TTS Twi (kwaku) - Akiti voice: kwaku"
+        "display_name": "Akiti-TTS Twi (kwaku) - Akiti voice: kwaku",
+        "license": "CC-BY-NC-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/neutts-tw-akiti-unicode"
     },
     "neutts/akiti/twi/kwame": {
         "voice_id": "neutts/akiti/twi/kwame",
@@ -158,7 +170,9 @@
         "engine_options": {
             "voice": "kwame"
         },
-        "display_name": "Akiti-TTS Twi (kwame) - Akiti voice: kwame"
+        "display_name": "Akiti-TTS Twi (kwame) - Akiti voice: kwame",
+        "license": "CC-BY-NC-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/neutts-tw-akiti-unicode"
     },
     "neutts/akiti/twi/yaa": {
         "voice_id": "neutts/akiti/twi/yaa",
@@ -181,7 +195,9 @@
         "engine_options": {
             "voice": "yaa"
         },
-        "display_name": "Akiti-TTS Twi (yaa) - Akiti voice: yaa"
+        "display_name": "Akiti-TTS Twi (yaa) - Akiti voice: yaa",
+        "license": "CC-BY-NC-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/neutts-tw-akiti-unicode"
     },
     "neutts/akiti/twi/yaw": {
         "voice_id": "neutts/akiti/twi/yaw",
@@ -204,6 +220,8 @@
         "engine_options": {
             "voice": "yaw"
         },
-        "display_name": "Akiti-TTS Twi (yaw) - Akiti voice: yaw"
+        "display_name": "Akiti-TTS Twi (yaw) - Akiti voice: yaw",
+        "license": "CC-BY-NC-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/neutts-tw-akiti-unicode"
     }
 }

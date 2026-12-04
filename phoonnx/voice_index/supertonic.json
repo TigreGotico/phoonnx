@@ -19,7 +19,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/ko": {
         "voice_id": "supertonic/F1/ko",
@@ -41,7 +43,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/ja": {
         "voice_id": "supertonic/F1/ja",
@@ -63,7 +67,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/ar": {
         "voice_id": "supertonic/F1/ar",
@@ -85,7 +91,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/bg": {
         "voice_id": "supertonic/F1/bg",
@@ -107,7 +115,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/cs": {
         "voice_id": "supertonic/F1/cs",
@@ -129,7 +139,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/da": {
         "voice_id": "supertonic/F1/da",
@@ -151,7 +163,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/de": {
         "voice_id": "supertonic/F1/de",
@@ -173,7 +187,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/el": {
         "voice_id": "supertonic/F1/el",
@@ -195,7 +211,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/es": {
         "voice_id": "supertonic/F1/es",
@@ -217,7 +235,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/et": {
         "voice_id": "supertonic/F1/et",
@@ -239,7 +259,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/fi": {
         "voice_id": "supertonic/F1/fi",
@@ -261,7 +283,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/fr": {
         "voice_id": "supertonic/F1/fr",
@@ -283,7 +307,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/hi": {
         "voice_id": "supertonic/F1/hi",
@@ -305,7 +331,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/hr": {
         "voice_id": "supertonic/F1/hr",
@@ -327,7 +355,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/hu": {
         "voice_id": "supertonic/F1/hu",
@@ -349,7 +379,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/id": {
         "voice_id": "supertonic/F1/id",
@@ -371,7 +403,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/it": {
         "voice_id": "supertonic/F1/it",
@@ -393,7 +427,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/lt": {
         "voice_id": "supertonic/F1/lt",
@@ -415,7 +451,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/lv": {
         "voice_id": "supertonic/F1/lv",
@@ -437,7 +475,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/nl": {
         "voice_id": "supertonic/F1/nl",
@@ -459,7 +499,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/pl": {
         "voice_id": "supertonic/F1/pl",
@@ -481,7 +523,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/pt": {
         "voice_id": "supertonic/F1/pt",
@@ -503,7 +547,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/ro": {
         "voice_id": "supertonic/F1/ro",
@@ -525,7 +571,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/ru": {
         "voice_id": "supertonic/F1/ru",
@@ -547,7 +595,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/sk": {
         "voice_id": "supertonic/F1/sk",
@@ -569,7 +619,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/sl": {
         "voice_id": "supertonic/F1/sl",
@@ -591,7 +643,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/sv": {
         "voice_id": "supertonic/F1/sv",
@@ -613,7 +667,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/tr": {
         "voice_id": "supertonic/F1/tr",
@@ -635,7 +691,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/uk": {
         "voice_id": "supertonic/F1/uk",
@@ -657,7 +715,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F1/vi": {
         "voice_id": "supertonic/F1/vi",
@@ -679,7 +739,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F1.json"
         },
-        "display_name": "SuperTonic F1"
+        "display_name": "SuperTonic F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/en": {
         "voice_id": "supertonic/F2/en",
@@ -701,7 +763,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/ko": {
         "voice_id": "supertonic/F2/ko",
@@ -723,7 +787,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/ja": {
         "voice_id": "supertonic/F2/ja",
@@ -745,7 +811,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/ar": {
         "voice_id": "supertonic/F2/ar",
@@ -767,7 +835,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/bg": {
         "voice_id": "supertonic/F2/bg",
@@ -789,7 +859,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/cs": {
         "voice_id": "supertonic/F2/cs",
@@ -811,7 +883,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/da": {
         "voice_id": "supertonic/F2/da",
@@ -833,7 +907,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/de": {
         "voice_id": "supertonic/F2/de",
@@ -855,7 +931,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/el": {
         "voice_id": "supertonic/F2/el",
@@ -877,7 +955,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/es": {
         "voice_id": "supertonic/F2/es",
@@ -899,7 +979,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/et": {
         "voice_id": "supertonic/F2/et",
@@ -921,7 +1003,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/fi": {
         "voice_id": "supertonic/F2/fi",
@@ -943,7 +1027,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/fr": {
         "voice_id": "supertonic/F2/fr",
@@ -965,7 +1051,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/hi": {
         "voice_id": "supertonic/F2/hi",
@@ -987,7 +1075,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/hr": {
         "voice_id": "supertonic/F2/hr",
@@ -1009,7 +1099,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/hu": {
         "voice_id": "supertonic/F2/hu",
@@ -1031,7 +1123,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/id": {
         "voice_id": "supertonic/F2/id",
@@ -1053,7 +1147,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/it": {
         "voice_id": "supertonic/F2/it",
@@ -1075,7 +1171,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/lt": {
         "voice_id": "supertonic/F2/lt",
@@ -1097,7 +1195,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/lv": {
         "voice_id": "supertonic/F2/lv",
@@ -1119,7 +1219,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/nl": {
         "voice_id": "supertonic/F2/nl",
@@ -1141,7 +1243,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/pl": {
         "voice_id": "supertonic/F2/pl",
@@ -1163,7 +1267,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/pt": {
         "voice_id": "supertonic/F2/pt",
@@ -1185,7 +1291,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/ro": {
         "voice_id": "supertonic/F2/ro",
@@ -1207,7 +1315,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/ru": {
         "voice_id": "supertonic/F2/ru",
@@ -1229,7 +1339,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/sk": {
         "voice_id": "supertonic/F2/sk",
@@ -1251,7 +1363,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/sl": {
         "voice_id": "supertonic/F2/sl",
@@ -1273,7 +1387,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/sv": {
         "voice_id": "supertonic/F2/sv",
@@ -1295,7 +1411,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/tr": {
         "voice_id": "supertonic/F2/tr",
@@ -1317,7 +1435,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/uk": {
         "voice_id": "supertonic/F2/uk",
@@ -1339,7 +1459,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F2/vi": {
         "voice_id": "supertonic/F2/vi",
@@ -1361,7 +1483,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F2.json"
         },
-        "display_name": "SuperTonic F2"
+        "display_name": "SuperTonic F2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/en": {
         "voice_id": "supertonic/F3/en",
@@ -1383,7 +1507,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/ko": {
         "voice_id": "supertonic/F3/ko",
@@ -1405,7 +1531,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/ja": {
         "voice_id": "supertonic/F3/ja",
@@ -1427,7 +1555,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/ar": {
         "voice_id": "supertonic/F3/ar",
@@ -1449,7 +1579,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/bg": {
         "voice_id": "supertonic/F3/bg",
@@ -1471,7 +1603,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/cs": {
         "voice_id": "supertonic/F3/cs",
@@ -1493,7 +1627,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/da": {
         "voice_id": "supertonic/F3/da",
@@ -1515,7 +1651,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/de": {
         "voice_id": "supertonic/F3/de",
@@ -1537,7 +1675,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/el": {
         "voice_id": "supertonic/F3/el",
@@ -1559,7 +1699,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/es": {
         "voice_id": "supertonic/F3/es",
@@ -1581,7 +1723,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/et": {
         "voice_id": "supertonic/F3/et",
@@ -1603,7 +1747,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/fi": {
         "voice_id": "supertonic/F3/fi",
@@ -1625,7 +1771,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/fr": {
         "voice_id": "supertonic/F3/fr",
@@ -1647,7 +1795,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/hi": {
         "voice_id": "supertonic/F3/hi",
@@ -1669,7 +1819,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/hr": {
         "voice_id": "supertonic/F3/hr",
@@ -1691,7 +1843,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/hu": {
         "voice_id": "supertonic/F3/hu",
@@ -1713,7 +1867,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/id": {
         "voice_id": "supertonic/F3/id",
@@ -1735,7 +1891,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/it": {
         "voice_id": "supertonic/F3/it",
@@ -1757,7 +1915,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/lt": {
         "voice_id": "supertonic/F3/lt",
@@ -1779,7 +1939,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/lv": {
         "voice_id": "supertonic/F3/lv",
@@ -1801,7 +1963,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/nl": {
         "voice_id": "supertonic/F3/nl",
@@ -1823,7 +1987,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/pl": {
         "voice_id": "supertonic/F3/pl",
@@ -1845,7 +2011,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/pt": {
         "voice_id": "supertonic/F3/pt",
@@ -1867,7 +2035,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/ro": {
         "voice_id": "supertonic/F3/ro",
@@ -1889,7 +2059,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/ru": {
         "voice_id": "supertonic/F3/ru",
@@ -1911,7 +2083,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/sk": {
         "voice_id": "supertonic/F3/sk",
@@ -1933,7 +2107,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/sl": {
         "voice_id": "supertonic/F3/sl",
@@ -1955,7 +2131,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/sv": {
         "voice_id": "supertonic/F3/sv",
@@ -1977,7 +2155,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/tr": {
         "voice_id": "supertonic/F3/tr",
@@ -1999,7 +2179,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/uk": {
         "voice_id": "supertonic/F3/uk",
@@ -2021,7 +2203,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F3/vi": {
         "voice_id": "supertonic/F3/vi",
@@ -2043,7 +2227,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F3.json"
         },
-        "display_name": "SuperTonic F3"
+        "display_name": "SuperTonic F3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/en": {
         "voice_id": "supertonic/F4/en",
@@ -2065,7 +2251,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/ko": {
         "voice_id": "supertonic/F4/ko",
@@ -2087,7 +2275,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/ja": {
         "voice_id": "supertonic/F4/ja",
@@ -2109,7 +2299,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/ar": {
         "voice_id": "supertonic/F4/ar",
@@ -2131,7 +2323,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/bg": {
         "voice_id": "supertonic/F4/bg",
@@ -2153,7 +2347,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/cs": {
         "voice_id": "supertonic/F4/cs",
@@ -2175,7 +2371,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/da": {
         "voice_id": "supertonic/F4/da",
@@ -2197,7 +2395,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/de": {
         "voice_id": "supertonic/F4/de",
@@ -2219,7 +2419,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/el": {
         "voice_id": "supertonic/F4/el",
@@ -2241,7 +2443,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/es": {
         "voice_id": "supertonic/F4/es",
@@ -2263,7 +2467,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/et": {
         "voice_id": "supertonic/F4/et",
@@ -2285,7 +2491,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/fi": {
         "voice_id": "supertonic/F4/fi",
@@ -2307,7 +2515,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/fr": {
         "voice_id": "supertonic/F4/fr",
@@ -2329,7 +2539,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/hi": {
         "voice_id": "supertonic/F4/hi",
@@ -2351,7 +2563,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/hr": {
         "voice_id": "supertonic/F4/hr",
@@ -2373,7 +2587,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/hu": {
         "voice_id": "supertonic/F4/hu",
@@ -2395,7 +2611,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/id": {
         "voice_id": "supertonic/F4/id",
@@ -2417,7 +2635,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/it": {
         "voice_id": "supertonic/F4/it",
@@ -2439,7 +2659,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/lt": {
         "voice_id": "supertonic/F4/lt",
@@ -2461,7 +2683,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/lv": {
         "voice_id": "supertonic/F4/lv",
@@ -2483,7 +2707,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/nl": {
         "voice_id": "supertonic/F4/nl",
@@ -2505,7 +2731,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/pl": {
         "voice_id": "supertonic/F4/pl",
@@ -2527,7 +2755,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/pt": {
         "voice_id": "supertonic/F4/pt",
@@ -2549,7 +2779,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/ro": {
         "voice_id": "supertonic/F4/ro",
@@ -2571,7 +2803,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/ru": {
         "voice_id": "supertonic/F4/ru",
@@ -2593,7 +2827,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/sk": {
         "voice_id": "supertonic/F4/sk",
@@ -2615,7 +2851,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/sl": {
         "voice_id": "supertonic/F4/sl",
@@ -2637,7 +2875,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/sv": {
         "voice_id": "supertonic/F4/sv",
@@ -2659,7 +2899,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/tr": {
         "voice_id": "supertonic/F4/tr",
@@ -2681,7 +2923,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/uk": {
         "voice_id": "supertonic/F4/uk",
@@ -2703,7 +2947,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F4/vi": {
         "voice_id": "supertonic/F4/vi",
@@ -2725,7 +2971,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F4.json"
         },
-        "display_name": "SuperTonic F4"
+        "display_name": "SuperTonic F4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/en": {
         "voice_id": "supertonic/F5/en",
@@ -2747,7 +2995,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/ko": {
         "voice_id": "supertonic/F5/ko",
@@ -2769,7 +3019,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/ja": {
         "voice_id": "supertonic/F5/ja",
@@ -2791,7 +3043,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/ar": {
         "voice_id": "supertonic/F5/ar",
@@ -2813,7 +3067,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/bg": {
         "voice_id": "supertonic/F5/bg",
@@ -2835,7 +3091,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/cs": {
         "voice_id": "supertonic/F5/cs",
@@ -2857,7 +3115,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/da": {
         "voice_id": "supertonic/F5/da",
@@ -2879,7 +3139,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/de": {
         "voice_id": "supertonic/F5/de",
@@ -2901,7 +3163,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/el": {
         "voice_id": "supertonic/F5/el",
@@ -2923,7 +3187,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/es": {
         "voice_id": "supertonic/F5/es",
@@ -2945,7 +3211,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/et": {
         "voice_id": "supertonic/F5/et",
@@ -2967,7 +3235,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/fi": {
         "voice_id": "supertonic/F5/fi",
@@ -2989,7 +3259,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/fr": {
         "voice_id": "supertonic/F5/fr",
@@ -3011,7 +3283,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/hi": {
         "voice_id": "supertonic/F5/hi",
@@ -3033,7 +3307,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/hr": {
         "voice_id": "supertonic/F5/hr",
@@ -3055,7 +3331,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/hu": {
         "voice_id": "supertonic/F5/hu",
@@ -3077,7 +3355,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/id": {
         "voice_id": "supertonic/F5/id",
@@ -3099,7 +3379,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/it": {
         "voice_id": "supertonic/F5/it",
@@ -3121,7 +3403,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/lt": {
         "voice_id": "supertonic/F5/lt",
@@ -3143,7 +3427,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/lv": {
         "voice_id": "supertonic/F5/lv",
@@ -3165,7 +3451,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/nl": {
         "voice_id": "supertonic/F5/nl",
@@ -3187,7 +3475,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/pl": {
         "voice_id": "supertonic/F5/pl",
@@ -3209,7 +3499,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/pt": {
         "voice_id": "supertonic/F5/pt",
@@ -3231,7 +3523,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/ro": {
         "voice_id": "supertonic/F5/ro",
@@ -3253,7 +3547,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/ru": {
         "voice_id": "supertonic/F5/ru",
@@ -3275,7 +3571,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/sk": {
         "voice_id": "supertonic/F5/sk",
@@ -3297,7 +3595,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/sl": {
         "voice_id": "supertonic/F5/sl",
@@ -3319,7 +3619,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/sv": {
         "voice_id": "supertonic/F5/sv",
@@ -3341,7 +3643,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/tr": {
         "voice_id": "supertonic/F5/tr",
@@ -3363,7 +3667,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/uk": {
         "voice_id": "supertonic/F5/uk",
@@ -3385,7 +3691,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/F5/vi": {
         "voice_id": "supertonic/F5/vi",
@@ -3407,7 +3715,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/F5.json"
         },
-        "display_name": "SuperTonic F5"
+        "display_name": "SuperTonic F5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/en": {
         "voice_id": "supertonic/M1/en",
@@ -3429,7 +3739,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/ko": {
         "voice_id": "supertonic/M1/ko",
@@ -3451,7 +3763,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/ja": {
         "voice_id": "supertonic/M1/ja",
@@ -3473,7 +3787,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/ar": {
         "voice_id": "supertonic/M1/ar",
@@ -3495,7 +3811,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/bg": {
         "voice_id": "supertonic/M1/bg",
@@ -3517,7 +3835,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/cs": {
         "voice_id": "supertonic/M1/cs",
@@ -3539,7 +3859,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/da": {
         "voice_id": "supertonic/M1/da",
@@ -3561,7 +3883,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/de": {
         "voice_id": "supertonic/M1/de",
@@ -3583,7 +3907,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/el": {
         "voice_id": "supertonic/M1/el",
@@ -3605,7 +3931,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/es": {
         "voice_id": "supertonic/M1/es",
@@ -3627,7 +3955,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/et": {
         "voice_id": "supertonic/M1/et",
@@ -3649,7 +3979,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/fi": {
         "voice_id": "supertonic/M1/fi",
@@ -3671,7 +4003,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/fr": {
         "voice_id": "supertonic/M1/fr",
@@ -3693,7 +4027,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/hi": {
         "voice_id": "supertonic/M1/hi",
@@ -3715,7 +4051,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/hr": {
         "voice_id": "supertonic/M1/hr",
@@ -3737,7 +4075,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/hu": {
         "voice_id": "supertonic/M1/hu",
@@ -3759,7 +4099,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/id": {
         "voice_id": "supertonic/M1/id",
@@ -3781,7 +4123,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/it": {
         "voice_id": "supertonic/M1/it",
@@ -3803,7 +4147,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/lt": {
         "voice_id": "supertonic/M1/lt",
@@ -3825,7 +4171,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/lv": {
         "voice_id": "supertonic/M1/lv",
@@ -3847,7 +4195,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/nl": {
         "voice_id": "supertonic/M1/nl",
@@ -3869,7 +4219,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/pl": {
         "voice_id": "supertonic/M1/pl",
@@ -3891,7 +4243,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/pt": {
         "voice_id": "supertonic/M1/pt",
@@ -3913,7 +4267,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/ro": {
         "voice_id": "supertonic/M1/ro",
@@ -3935,7 +4291,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/ru": {
         "voice_id": "supertonic/M1/ru",
@@ -3957,7 +4315,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/sk": {
         "voice_id": "supertonic/M1/sk",
@@ -3979,7 +4339,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/sl": {
         "voice_id": "supertonic/M1/sl",
@@ -4001,7 +4363,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/sv": {
         "voice_id": "supertonic/M1/sv",
@@ -4023,7 +4387,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/tr": {
         "voice_id": "supertonic/M1/tr",
@@ -4045,7 +4411,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/uk": {
         "voice_id": "supertonic/M1/uk",
@@ -4067,7 +4435,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M1/vi": {
         "voice_id": "supertonic/M1/vi",
@@ -4089,7 +4459,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M1.json"
         },
-        "display_name": "SuperTonic M1"
+        "display_name": "SuperTonic M1",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/en": {
         "voice_id": "supertonic/M2/en",
@@ -4111,7 +4483,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/ko": {
         "voice_id": "supertonic/M2/ko",
@@ -4133,7 +4507,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/ja": {
         "voice_id": "supertonic/M2/ja",
@@ -4155,7 +4531,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/ar": {
         "voice_id": "supertonic/M2/ar",
@@ -4177,7 +4555,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/bg": {
         "voice_id": "supertonic/M2/bg",
@@ -4199,7 +4579,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/cs": {
         "voice_id": "supertonic/M2/cs",
@@ -4221,7 +4603,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/da": {
         "voice_id": "supertonic/M2/da",
@@ -4243,7 +4627,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/de": {
         "voice_id": "supertonic/M2/de",
@@ -4265,7 +4651,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/el": {
         "voice_id": "supertonic/M2/el",
@@ -4287,7 +4675,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/es": {
         "voice_id": "supertonic/M2/es",
@@ -4309,7 +4699,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/et": {
         "voice_id": "supertonic/M2/et",
@@ -4331,7 +4723,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/fi": {
         "voice_id": "supertonic/M2/fi",
@@ -4353,7 +4747,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/fr": {
         "voice_id": "supertonic/M2/fr",
@@ -4375,7 +4771,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/hi": {
         "voice_id": "supertonic/M2/hi",
@@ -4397,7 +4795,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/hr": {
         "voice_id": "supertonic/M2/hr",
@@ -4419,7 +4819,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/hu": {
         "voice_id": "supertonic/M2/hu",
@@ -4441,7 +4843,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/id": {
         "voice_id": "supertonic/M2/id",
@@ -4463,7 +4867,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/it": {
         "voice_id": "supertonic/M2/it",
@@ -4485,7 +4891,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/lt": {
         "voice_id": "supertonic/M2/lt",
@@ -4507,7 +4915,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/lv": {
         "voice_id": "supertonic/M2/lv",
@@ -4529,7 +4939,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/nl": {
         "voice_id": "supertonic/M2/nl",
@@ -4551,7 +4963,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/pl": {
         "voice_id": "supertonic/M2/pl",
@@ -4573,7 +4987,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/pt": {
         "voice_id": "supertonic/M2/pt",
@@ -4595,7 +5011,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/ro": {
         "voice_id": "supertonic/M2/ro",
@@ -4617,7 +5035,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/ru": {
         "voice_id": "supertonic/M2/ru",
@@ -4639,7 +5059,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/sk": {
         "voice_id": "supertonic/M2/sk",
@@ -4661,7 +5083,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/sl": {
         "voice_id": "supertonic/M2/sl",
@@ -4683,7 +5107,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/sv": {
         "voice_id": "supertonic/M2/sv",
@@ -4705,7 +5131,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/tr": {
         "voice_id": "supertonic/M2/tr",
@@ -4727,7 +5155,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/uk": {
         "voice_id": "supertonic/M2/uk",
@@ -4749,7 +5179,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M2/vi": {
         "voice_id": "supertonic/M2/vi",
@@ -4771,7 +5203,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M2.json"
         },
-        "display_name": "SuperTonic M2"
+        "display_name": "SuperTonic M2",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/en": {
         "voice_id": "supertonic/M3/en",
@@ -4793,7 +5227,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/ko": {
         "voice_id": "supertonic/M3/ko",
@@ -4815,7 +5251,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/ja": {
         "voice_id": "supertonic/M3/ja",
@@ -4837,7 +5275,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/ar": {
         "voice_id": "supertonic/M3/ar",
@@ -4859,7 +5299,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/bg": {
         "voice_id": "supertonic/M3/bg",
@@ -4881,7 +5323,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/cs": {
         "voice_id": "supertonic/M3/cs",
@@ -4903,7 +5347,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/da": {
         "voice_id": "supertonic/M3/da",
@@ -4925,7 +5371,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/de": {
         "voice_id": "supertonic/M3/de",
@@ -4947,7 +5395,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/el": {
         "voice_id": "supertonic/M3/el",
@@ -4969,7 +5419,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/es": {
         "voice_id": "supertonic/M3/es",
@@ -4991,7 +5443,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/et": {
         "voice_id": "supertonic/M3/et",
@@ -5013,7 +5467,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/fi": {
         "voice_id": "supertonic/M3/fi",
@@ -5035,7 +5491,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/fr": {
         "voice_id": "supertonic/M3/fr",
@@ -5057,7 +5515,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/hi": {
         "voice_id": "supertonic/M3/hi",
@@ -5079,7 +5539,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/hr": {
         "voice_id": "supertonic/M3/hr",
@@ -5101,7 +5563,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/hu": {
         "voice_id": "supertonic/M3/hu",
@@ -5123,7 +5587,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/id": {
         "voice_id": "supertonic/M3/id",
@@ -5145,7 +5611,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/it": {
         "voice_id": "supertonic/M3/it",
@@ -5167,7 +5635,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/lt": {
         "voice_id": "supertonic/M3/lt",
@@ -5189,7 +5659,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/lv": {
         "voice_id": "supertonic/M3/lv",
@@ -5211,7 +5683,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/nl": {
         "voice_id": "supertonic/M3/nl",
@@ -5233,7 +5707,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/pl": {
         "voice_id": "supertonic/M3/pl",
@@ -5255,7 +5731,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/pt": {
         "voice_id": "supertonic/M3/pt",
@@ -5277,7 +5755,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/ro": {
         "voice_id": "supertonic/M3/ro",
@@ -5299,7 +5779,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/ru": {
         "voice_id": "supertonic/M3/ru",
@@ -5321,7 +5803,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/sk": {
         "voice_id": "supertonic/M3/sk",
@@ -5343,7 +5827,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/sl": {
         "voice_id": "supertonic/M3/sl",
@@ -5365,7 +5851,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/sv": {
         "voice_id": "supertonic/M3/sv",
@@ -5387,7 +5875,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/tr": {
         "voice_id": "supertonic/M3/tr",
@@ -5409,7 +5899,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/uk": {
         "voice_id": "supertonic/M3/uk",
@@ -5431,7 +5923,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M3/vi": {
         "voice_id": "supertonic/M3/vi",
@@ -5453,7 +5947,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M3.json"
         },
-        "display_name": "SuperTonic M3"
+        "display_name": "SuperTonic M3",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/en": {
         "voice_id": "supertonic/M4/en",
@@ -5475,7 +5971,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/ko": {
         "voice_id": "supertonic/M4/ko",
@@ -5497,7 +5995,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/ja": {
         "voice_id": "supertonic/M4/ja",
@@ -5519,7 +6019,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/ar": {
         "voice_id": "supertonic/M4/ar",
@@ -5541,7 +6043,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/bg": {
         "voice_id": "supertonic/M4/bg",
@@ -5563,7 +6067,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/cs": {
         "voice_id": "supertonic/M4/cs",
@@ -5585,7 +6091,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/da": {
         "voice_id": "supertonic/M4/da",
@@ -5607,7 +6115,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/de": {
         "voice_id": "supertonic/M4/de",
@@ -5629,7 +6139,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/el": {
         "voice_id": "supertonic/M4/el",
@@ -5651,7 +6163,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/es": {
         "voice_id": "supertonic/M4/es",
@@ -5673,7 +6187,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/et": {
         "voice_id": "supertonic/M4/et",
@@ -5695,7 +6211,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/fi": {
         "voice_id": "supertonic/M4/fi",
@@ -5717,7 +6235,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/fr": {
         "voice_id": "supertonic/M4/fr",
@@ -5739,7 +6259,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/hi": {
         "voice_id": "supertonic/M4/hi",
@@ -5761,7 +6283,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/hr": {
         "voice_id": "supertonic/M4/hr",
@@ -5783,7 +6307,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/hu": {
         "voice_id": "supertonic/M4/hu",
@@ -5805,7 +6331,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/id": {
         "voice_id": "supertonic/M4/id",
@@ -5827,7 +6355,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/it": {
         "voice_id": "supertonic/M4/it",
@@ -5849,7 +6379,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/lt": {
         "voice_id": "supertonic/M4/lt",
@@ -5871,7 +6403,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/lv": {
         "voice_id": "supertonic/M4/lv",
@@ -5893,7 +6427,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/nl": {
         "voice_id": "supertonic/M4/nl",
@@ -5915,7 +6451,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/pl": {
         "voice_id": "supertonic/M4/pl",
@@ -5937,7 +6475,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/pt": {
         "voice_id": "supertonic/M4/pt",
@@ -5959,7 +6499,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/ro": {
         "voice_id": "supertonic/M4/ro",
@@ -5981,7 +6523,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/ru": {
         "voice_id": "supertonic/M4/ru",
@@ -6003,7 +6547,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/sk": {
         "voice_id": "supertonic/M4/sk",
@@ -6025,7 +6571,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/sl": {
         "voice_id": "supertonic/M4/sl",
@@ -6047,7 +6595,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/sv": {
         "voice_id": "supertonic/M4/sv",
@@ -6069,7 +6619,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/tr": {
         "voice_id": "supertonic/M4/tr",
@@ -6091,7 +6643,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/uk": {
         "voice_id": "supertonic/M4/uk",
@@ -6113,7 +6667,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M4/vi": {
         "voice_id": "supertonic/M4/vi",
@@ -6135,7 +6691,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M4.json"
         },
-        "display_name": "SuperTonic M4"
+        "display_name": "SuperTonic M4",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/en": {
         "voice_id": "supertonic/M5/en",
@@ -6157,7 +6715,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/ko": {
         "voice_id": "supertonic/M5/ko",
@@ -6179,7 +6739,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/ja": {
         "voice_id": "supertonic/M5/ja",
@@ -6201,7 +6763,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/ar": {
         "voice_id": "supertonic/M5/ar",
@@ -6223,7 +6787,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/bg": {
         "voice_id": "supertonic/M5/bg",
@@ -6245,7 +6811,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/cs": {
         "voice_id": "supertonic/M5/cs",
@@ -6267,7 +6835,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/da": {
         "voice_id": "supertonic/M5/da",
@@ -6289,7 +6859,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/de": {
         "voice_id": "supertonic/M5/de",
@@ -6311,7 +6883,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/el": {
         "voice_id": "supertonic/M5/el",
@@ -6333,7 +6907,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/es": {
         "voice_id": "supertonic/M5/es",
@@ -6355,7 +6931,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/et": {
         "voice_id": "supertonic/M5/et",
@@ -6377,7 +6955,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/fi": {
         "voice_id": "supertonic/M5/fi",
@@ -6399,7 +6979,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/fr": {
         "voice_id": "supertonic/M5/fr",
@@ -6421,7 +7003,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/hi": {
         "voice_id": "supertonic/M5/hi",
@@ -6443,7 +7027,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/hr": {
         "voice_id": "supertonic/M5/hr",
@@ -6465,7 +7051,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/hu": {
         "voice_id": "supertonic/M5/hu",
@@ -6487,7 +7075,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/id": {
         "voice_id": "supertonic/M5/id",
@@ -6509,7 +7099,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/it": {
         "voice_id": "supertonic/M5/it",
@@ -6531,7 +7123,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/lt": {
         "voice_id": "supertonic/M5/lt",
@@ -6553,7 +7147,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/lv": {
         "voice_id": "supertonic/M5/lv",
@@ -6575,7 +7171,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/nl": {
         "voice_id": "supertonic/M5/nl",
@@ -6597,7 +7195,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/pl": {
         "voice_id": "supertonic/M5/pl",
@@ -6619,7 +7219,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/pt": {
         "voice_id": "supertonic/M5/pt",
@@ -6641,7 +7243,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/ro": {
         "voice_id": "supertonic/M5/ro",
@@ -6663,7 +7267,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/ru": {
         "voice_id": "supertonic/M5/ru",
@@ -6685,7 +7291,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/sk": {
         "voice_id": "supertonic/M5/sk",
@@ -6707,7 +7315,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/sl": {
         "voice_id": "supertonic/M5/sl",
@@ -6729,7 +7339,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/sv": {
         "voice_id": "supertonic/M5/sv",
@@ -6751,7 +7363,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/tr": {
         "voice_id": "supertonic/M5/tr",
@@ -6773,7 +7387,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/uk": {
         "voice_id": "supertonic/M5/uk",
@@ -6795,7 +7411,9 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     },
     "supertonic/M5/vi": {
         "voice_id": "supertonic/M5/vi",
@@ -6817,6 +7435,8 @@
             "tts_config_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/onnx/tts.json",
             "style_path": "https://huggingface.co/Phoonnx/supertonic-multi-unicode/resolve/d388987c6556225cea12a73915810ae24bc44cc8/voice_styles/M5.json"
         },
-        "display_name": "SuperTonic M5"
+        "display_name": "SuperTonic M5",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/supertonic-multi-unicode"
     }
 }
