@@ -23,7 +23,6 @@ from phoonnx.version import VERSION_MAJOR
 LOCAL_HELPERS = {
     "CONTRACTIONS": "tables", "TITLES": "tables", "UNITS": "tables",
     "_get_number_separators": "numbers", "_normalize_number_word": "numbers", "is_fraction": "numbers",
-    "_normalize_dates_and_times": "datetimes", "pronounce_date": "datetimes", "pronounce_time": "datetimes",
     "_normalize_units": "units",
     "_normalize_word": "text", "_normalize_word_hyphen_digit": "text",
 }

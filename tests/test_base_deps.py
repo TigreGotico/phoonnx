@@ -18,7 +18,6 @@ DIST_TO_IMPORT = {
     "json_database": "json_database",
     "unicode_rbnf": "unicode_rbnf",
     "ovos-number-parser": "ovos_number_parser",
-    "ovos-date-parser": "ovos_date_parser",
     "quebra-frases": "quebra_frases",
     "scriptconv": "scriptconv",
     "langcodes": "langcodes",

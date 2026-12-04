@@ -1,14 +1,13 @@
 import unittest
 from unittest.mock import patch, MagicMock
-from datetime import date
 import sys
 import os
 
 from phoonnx.util import (
     normalize, _get_number_separators, _normalize_number_word,
-    _normalize_dates_and_times, _normalize_word_hyphen_digit,
+    _normalize_word_hyphen_digit,
     _normalize_units, _normalize_word, is_fraction,
-    pronounce_date, pronounce_time, CONTRACTIONS, TITLES, UNITS
+    CONTRACTIONS, TITLES, UNITS
 )
 
 class TestUtilFunctions(unittest.TestCase):
@@ -155,36 +154,6 @@ class TestUtilFunctions(unittest.TestCase):
             result = _normalize_number_word("hello", "en", None)
             self.assertEqual(result, "hello")
 
-    @patch('phoonnx.normalization.datetimes.nice_date')
-    def test_pronounce_date(self, mock_nice_date):
-        """Test pronounce_date function."""
-        mock_nice_date.return_value = "January first, twenty twenty five"
-        test_date = date(2025, 1, 1)
-
-        result = pronounce_date(test_date, "en")
-        mock_nice_date.assert_called_with(test_date, "en")
-        self.assertEqual(result, "January first, twenty twenty five")
-
-    @patch('phoonnx.normalization.datetimes.nice_time')
-    def test_pronounce_time_valid(self, mock_nice_time):
-        """Test pronounce_time with valid military time."""
-        mock_nice_time.return_value = "three fifteen PM"
-
-        result = pronounce_time("15h15", "en")
-        mock_nice_time.assert_called_once()
-        self.assertEqual(result, "three fifteen PM")
-
-    def test_pronounce_time_invalid(self):
-        """Test pronounce_time with invalid time format."""
-        result = pronounce_time("invalid", "en")
-        self.assertEqual(result, "invalid")
-
-    def test_pronounce_time_edge_case(self):
-        """Test pronounce_time with edge cases."""
-        result = pronounce_time("25h70", "en")
-        # Should handle gracefully and return modified string
-        self.assertIn(" ", result)
-
     def test_normalize_word_hyphen_digit(self):
         """Test _normalize_word_hyphen_digit function."""
         test_cases = [
@@ -272,55 +241,6 @@ class TestUtilFunctions(unittest.TestCase):
         """Test _normalize_word when no normalization is needed."""
         result = _normalize_word("hello", "en", None)
         self.assertEqual(result, "hello")
-
-    @patch('phoonnx.normalization.datetimes.nice_time')
-    def test_normalize_dates_and_times_military_time(self, mock_nice_time):
-        """Test _normalize_dates_and_times with military time."""
-        mock_nice_time.return_value = "three fifteen PM"
-
-        result = _normalize_dates_and_times("Meeting at 15h15", "en")
-        self.assertIn("three fifteen PM", result)
-
-    def test_normalize_dates_and_times_am_pm_preprocessing(self):
-        """Test _normalize_dates_and_times with AM/PM preprocessing."""
-        result = _normalize_dates_and_times("Meeting at 3pm", "en")
-        self.assertIn("P M", result)
-
-        result = _normalize_dates_and_times("Call at 9am", "en")
-        self.assertIn("A M", result)
-
-    @patch('phoonnx.normalization.datetimes.pronounce_date')
-    def test_normalize_dates_and_times_date_parsing(self, mock_pronounce_date):
-        """Test _normalize_dates_and_times with date parsing."""
-        mock_pronounce_date.return_value = "March eighth, twenty twenty five"
-
-        result = _normalize_dates_and_times("Due on 08/03/2025", "en-US", "MDY")
-        mock_pronounce_date.assert_called_once()
-        self.assertIn("March eighth, twenty twenty five", result)
-
-    def test_normalize_dates_and_times_invalid_date(self):
-        """Test _normalize_dates_and_times with invalid date."""
-        # Should handle gracefully and not crash
-        result = _normalize_dates_and_times("Due on 32/13/2025", "en")
-        self.assertIn("32/13/2025", result)  # Should remain unchanged
-
-    def test_normalize_dates_and_times_ambiguous_date_dmy(self):
-        """Test _normalize_dates_and_times with ambiguous date using DMY format."""
-        with patch('phoonnx.normalization.datetimes.pronounce_date') as mock_pronounce_date:
-            mock_pronounce_date.return_value = "May fifteenth, twenty twenty five"
-            _normalize_dates_and_times("Due on 15/05/2025", "en", "DMY")
-            mock_pronounce_date.assert_called_once()
-
-    def test_normalize_dates_and_times_year_detection(self):
-        """Test _normalize_dates_and_times year detection logic."""
-        with patch('phoonnx.normalization.datetimes.pronounce_date') as mock_pronounce_date:
-            mock_pronounce_date.return_value = "formatted date"
-
-            # Test 4-digit year at beginning
-            _normalize_dates_and_times("2025/03/15", "en")
-
-            # Test 4-digit year at end
-            _normalize_dates_and_times("15/03/2025", "en")
 
     def test_normalize_empty_string(self):
         """Test normalize with empty string."""
@@ -444,14 +364,6 @@ class TestUtilFunctions(unittest.TestCase):
         result = _normalize_word("can't", "en", None)
         self.assertEqual(result, "can not")
 
-    def test_normalize_dates_complex_patterns(self):
-        """Test _normalize_dates_and_times with complex date patterns."""
-        # Test leap year
-        with patch('phoonnx.normalization.datetimes.pronounce_date') as mock_pronounce:
-            mock_pronounce.return_value = "February twenty ninth, twenty twenty four"
-            result = _normalize_dates_and_times("Meeting on 29/02/2024", "en", "DMY")
-            self.assertIn("February twenty ninth", result)
-
     def test_normalize_units_spacing_variations(self):
         """Test _normalize_units with various spacing patterns."""
         with patch('ovos_number_parser.pronounce_number') as mock_pronounce:
@@ -464,16 +376,6 @@ class TestUtilFunctions(unittest.TestCase):
             # Test without space
             result = _normalize_units("25kg", "en")
             self.assertIn("twenty five", result)
-
-    def test_normalize_multiple_time_formats(self):
-        """Test _normalize_dates_and_times with multiple time formats."""
-        text = "Meeting at 14h30 and call at 9am"
-
-        with patch('phoonnx.normalization.datetimes.nice_time') as mock_nice_time:
-            mock_nice_time.side_effect = ["two thirty PM", "nine A M"]
-            result = _normalize_dates_and_times(text, "en")
-            self.assertIn("two thirty PM", result)
-            self.assertIn("A M", result)
 
     def test_normalize_fraction_edge_cases(self):
         """Test is_fraction and fraction normalization with edge cases."""
