@@ -7,6 +7,9 @@ from unittest import mock
 import phoonnx.model_manager as mm
 from phoonnx.engines.styletts2 import StyleTTS2Adapter
 from phoonnx.model_manager import TTSModelInfo
+from phoonnx.config import VoiceConfig
+from phoonnx.engines.vits import VitsAdapter
+from phoonnx.voice import TTSVoice
 
 CONFIG = {"phoneme_type": "graphemes", "alphabet": "unicode", "audio": {"sample_rate": 24000},
           "num_symbols": 40, "phoneme_id_map": {c: [i] for i, c in enumerate(" abc", 1)}}
@@ -52,6 +55,17 @@ class TestIndexEngine(unittest.TestCase):
         with mock.patch.object(mm.LOG, "warning") as warning:
             _load("piper", config_engine="vits_streaming")
         warning.assert_not_called()
+
+    def test_vosk_label_with_a_vits_config_logs_no_warning(self):
+        with mock.patch.object(mm.LOG, "warning") as warning:
+            _load("vosk", config_engine="vits")
+        warning.assert_not_called()
+
+    def test_an_unset_engine_gets_the_vits_adapter(self):
+        config = VoiceConfig.from_dict(dict(CONFIG))
+        config.engine = None
+        voice = TTSVoice(config=config, session=_session())
+        self.assertIs(type(voice.adapter), VitsAdapter)
 
     def test_a_real_mismatch_logs_one_warning_naming_both(self):
         with mock.patch.object(mm.LOG, "warning") as warning:
