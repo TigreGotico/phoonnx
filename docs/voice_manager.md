@@ -264,6 +264,23 @@ An entry can state the licence of the voice in two optional fields. One licence 
 
 The index schema (`phoonnx.index_schema`) rejects each value that breaks these rules. An entry with no licence fields is valid.
 
+#### Licence report
+
+The file `docs/data/index_licenses_report.json` holds one proposed licence for each index entry. The proposal comes from the `license` tag of the model card of the entry's Hub repo. The report does not change the index.
+
+- `license` is the allowed value for the Hub tag. A tag that has no SPDX id in the list gives `other`.
+- `raw_tag` is the Hub tag as the model card states it.
+- `license_source` is the model card URL.
+- An entry gets no proposal when its repo has no tag, or when the Hub refuses the request. Then `reason` holds `no tag` or the HTTP status.
+
+To make the report again, run this command from the repo root:
+
+```bash
+python tools/index_licenses.py
+```
+
+The script sends one anonymous request for each Hub repo and reads no model file. It waits when the Hub rate limit stops it.
+
 ---
 
 [← Choose a voice](choose_voice.md) · [Home](index.md) · [CLI reference →](cli.md)

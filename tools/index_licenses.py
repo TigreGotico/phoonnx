@@ -1,0 +1,106 @@
+"""Propose a licence for each voice index entry from the Hub model card tag.
+
+usage: python tools/index_licenses.py
+
+Reads phoonnx/voice_index/*.json, asks the Hub API once per model repo and
+writes docs/data/index_licenses_report.json. It changes no index file.
+"""
+import glob
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from phoonnx.index_schema import LICENSES  # noqa: E402
+
+REPORT = os.path.join(ROOT, "docs", "data", "index_licenses_report.json")
+REPO = re.compile(r"^https://huggingface\.co/([^/]+/[^/]+)/resolve/")
+
+#: Hub licence tag -> allowed index value. Any other tag gives "other".
+HUB_TO_SPDX = {
+    "mit": "MIT",
+    "apache-2.0": "Apache-2.0",
+    "gpl-3.0": "GPL-3.0-only",
+    "lgpl-3.0": "LGPL-3.0-only",
+    "bsd-3-clause": "BSD-3-Clause",
+    "cc0-1.0": "CC0-1.0",
+    "cc-by-4.0": "CC-BY-4.0",
+    "cc-by-nc-4.0": "CC-BY-NC-4.0",
+    "cc-by-sa-4.0": "CC-BY-SA-4.0",
+    "cc-by-nc-sa-4.0": "CC-BY-NC-SA-4.0",
+}
+assert set(HUB_TO_SPDX.values()) <= LICENSES
+
+
+def proposal(api):
+    """The proposed licence for one Hub API model JSON, or None with no tag."""
+    tag = (api.get("cardData") or {}).get("license")
+    if isinstance(tag, list):  # the card metadata allows a list of licences
+        tag = ",".join(tag)
+    if not tag:
+        tag = next((t[len("license:"):] for t in api.get("tags", []) if t.startswith("license:")), None)
+    if not tag:
+        return None
+    return {"license": HUB_TO_SPDX.get(tag, "other"), "raw_tag": tag}
+
+
+def fetch(repo):
+    """(api JSON, None) or (None, reason) for one Hub repo."""
+    url = f"https://huggingface.co/api/models/{repo}"
+    retried = False
+    while True:
+        try:
+            with urllib.request.urlopen(url, timeout=20) as r:
+                return json.load(r), None
+        except urllib.error.HTTPError as e:
+            if e.code != 429:
+                return None, f"HTTP {e.code}"
+            # The API allows 500 calls per 300 s window; the RateLimit header
+            # holds the seconds left in it as "t=<n>".
+            wait = re.search(r"t=(\d+)", e.headers.get("RateLimit", ""))
+            time.sleep(int(wait.group(1)) + 1 if wait else 60)
+        except (urllib.error.URLError, TimeoutError) as e:
+            if retried:
+                return None, f"network error: {e}"
+            retried = True
+
+
+def main():
+    entries = []  # (index file, voice id, repo)
+    for path in sorted(glob.glob(os.path.join(ROOT, "phoonnx", "voice_index", "*.json"))):
+        with open(path) as f:
+            for voice_id, entry in json.load(f).items():
+                entries.append((os.path.basename(path), voice_id, REPO.match(entry["model_url"]).group(1)))
+    repos = sorted({e[2] for e in entries})
+    with ThreadPoolExecutor(8) as pool:
+        answers = dict(zip(repos, pool.map(fetch, repos)))
+
+    report = {}
+    for index_file, voice_id, repo in entries:
+        api, reason = answers[repo]
+        found = proposal(api) if api else None
+        report[voice_id] = {
+            "index_file": index_file,
+            "repo": repo,
+            "license": found and found["license"],
+            "raw_tag": found and found["raw_tag"],
+            "license_source": f"https://huggingface.co/{repo}" if found else None,
+            "reason": None if found else (reason or "no tag"),
+        }
+    with open(REPORT, "w") as f:
+        json.dump(report, f, indent=1, sort_keys=True, ensure_ascii=False)
+        f.write("\n")
+
+    proposed = sum(r["license"] is not None for r in report.values())
+    print(f"entries in {len(entries)}, proposed {proposed}, no tag {len(entries) - proposed}")
+    print(f"repos in {len(repos)}, answered {sum(a[0] is not None for a in answers.values())}")
+
+
+if __name__ == "__main__":
+    main()
