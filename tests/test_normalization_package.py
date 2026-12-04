@@ -5,16 +5,16 @@ from ovos_number_parser import pronounce_number
 
 import phoonnx.normalization as normalization
 import phoonnx.util as util
-from phoonnx.normalization import datetimes, numbers, tables, text
+from phoonnx.normalization import numbers, tables, text
 from phoonnx.normalization import units as units_module
 
 # Every name phoonnx.util exported before the normalization pipeline moved into
 # its own package. Importing any of them from phoonnx.util must keep working.
 MOVED_NAMES = [
     "CONTRACTIONS", "TITLES", "UNITS",
-    "normalize", "is_fraction", "pronounce_date", "pronounce_time",
+    "normalize", "is_fraction",
     "_get_number_separators", "_normalize_number_word",
-    "_normalize_dates_and_times", "_normalize_word_hyphen_digit",
+    "_normalize_word_hyphen_digit",
     "_normalize_units", "_normalize_word",
 ]
 
@@ -35,6 +35,21 @@ class TestUtilReExports(unittest.TestCase):
         self.assertEqual(util.match_lang("pt-BR", ["pt-PT", "en-US"]), ("pt-PT", 5))
 
 
+class TestDates(unittest.TestCase):
+
+    def test_date_helpers_are_not_exported(self):
+        for module in (normalization, util):
+            for name in ("_normalize_dates_and_times", "pronounce_date", "pronounce_time"):
+                with self.subTest(module=module.__name__, name=name):
+                    self.assertFalse(hasattr(module, name))
+
+    def test_phonemizer_reads_an_iso_date_as_year_month_day(self):
+        from phoonnx.config import PhonemeType, get_phonemizer
+        out = get_phonemizer(PhonemeType.ESPEAK).normalizer("the date is 2026-12-03", "en-US")
+        self.assertIn("December", out)
+        self.assertNotIn("March", out)
+
+
 class TestPackageLayout(unittest.TestCase):
     """Tables are data, apart from the code that applies them."""
 
@@ -46,7 +61,6 @@ class TestPackageLayout(unittest.TestCase):
 
     def test_each_concern_owns_its_transformations(self):
         self.assertTrue(hasattr(numbers, "_normalize_number_word"))
-        self.assertTrue(hasattr(datetimes, "_normalize_dates_and_times"))
         self.assertTrue(hasattr(units_module, "_normalize_units"))
         self.assertTrue(hasattr(text, "_normalize_word"))
 
