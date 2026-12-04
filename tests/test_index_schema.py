@@ -163,7 +163,7 @@ class TestLicenceFields(unittest.TestCase):
         self.assertEqual(self._problems(license="MIT", license_source="http://example.invalid/LICENSE"), [])
         self.assertEqual(self._problems(license="MIT", license_source="README.md"),
                          ["org/voice: license_source is 'README.md', expected an http(s) URL"])
-        for bad in ("http://", "https://e.com/ a", "ftp://x/y"):
+        for bad in ("http://", "https://e.com/ a", "ftp://x/y", "https://[::1", "http://[x]/"):
             with self.subTest(source=bad):
                 self.assertEqual(len(self._problems(license="MIT", license_source=bad)), 1)
 

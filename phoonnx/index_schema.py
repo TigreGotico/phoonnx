@@ -157,8 +157,12 @@ def _license_problems(voice_id: str, entry: Dict[str, Any]) -> List[str]:
     if license == "other" and not source:
         problems.append(f"{voice_id}: license 'other' needs a license_source")
     if isinstance(source, str):
-        url = urlsplit(source)
-        if url.scheme not in ("http", "https") or not url.netloc or any(c.isspace() for c in source):
+        try:
+            url = urlsplit(source)
+            bad = url.scheme not in ("http", "https") or not url.netloc
+        except ValueError:
+            bad = True
+        if bad or any(c.isspace() for c in source):
             problems.append(f"{voice_id}: license_source is {source!r}, expected an http(s) URL")
         if license is None:
             problems.append(f"{voice_id}: license_source needs a license")
