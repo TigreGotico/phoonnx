@@ -841,6 +841,11 @@ class TTSModelInfo:
     # ``auto`` precision may pick it. See :meth:`with_precision`.
     variants: Optional[Dict[str, Dict[str, Any]]] = None
 
+    # The licence of the voice: an SPDX id, or "other" for a licence with no SPDX id.
+    license: Optional[str] = None
+    # The http(s) URL of the model card or licence file that states the licence.
+    license_source: Optional[str] = None
+
     def to_dict(self) -> Dict[str, Any]:
         """Every field as in the bundled voice-index JSON files, enums as their values."""
         d = asdict(self)

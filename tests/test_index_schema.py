@@ -133,6 +133,48 @@ class TestValidateEntry(unittest.TestCase):
         self.assertIn("does not match the key", problems[0])
 
 
+class TestLicenceFields(unittest.TestCase):
+
+    SPDX = ["MIT", "Apache-2.0", "GPL-3.0-only", "GPL-3.0-or-later", "LGPL-3.0-only",
+            "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "CC-BY-NC-4.0", "CC-BY-SA-4.0",
+            "CC-BY-NC-SA-4.0", "OpenRAIL"]
+    CARD = "https://huggingface.co/org/repo/blob/0123456789abcdef0123456789abcdef01234567/README.md"
+
+    def _problems(self, **fields):
+        entry = {"voice_id": "org/voice", "lang": "pt-PT",
+                 "model_url": "https://example.invalid/model.onnx", **fields}
+        return validate_entry("org/voice", entry)
+
+    def test_a_license_is_an_spdx_id_or_other(self):
+        for license in self.SPDX:
+            with self.subTest(license=license):
+                self.assertEqual(self._problems(license=license, license_source=self.CARD), [])
+        self.assertEqual(self._problems(license="other", license_source=self.CARD), [])
+        self.assertEqual(self._problems(license="MIT"), [])
+        self.assertEqual(len(self._problems(license="mit license")), 1)
+        self.assertEqual(len(self._problems(license="mit")), 1)
+
+    def test_other_needs_a_source(self):
+        self.assertEqual(self._problems(license="other"),
+                         ["org/voice: license 'other' needs a license_source"])
+
+    def test_license_source_is_an_http_url(self):
+        self.assertEqual(self._problems(license_source="http://example.invalid/LICENSE"), [])
+        self.assertEqual(self._problems(license_source="README.md"),
+                         ["org/voice: license_source is 'README.md', expected an http(s) URL"])
+        self.assertEqual(len(self._problems(license_source="ftp://example.invalid/LICENSE")), 1)
+
+    def test_null_licence_fields_load_and_round_trip(self):
+        self.assertEqual(self._problems(license=None, license_source=None), [])
+        for path in TTSModelManager.voice_index_files()[:3]:
+            with open(path, encoding="utf-8") as f:
+                voice_id, entry = next(iter(json.load(f).items()))
+            with self.subTest(voice=voice_id):
+                d = TTSModelInfo(**entry).to_dict()
+                self.assertEqual((d["license"], d["license_source"]), (None, None))
+                self.assertEqual(TTSModelInfo(**d).to_dict(), d)
+
+
 class TestFutureFieldTypes(unittest.TestCase):
     """Adding a field to the dataclass must be all that a new field needs."""
 
