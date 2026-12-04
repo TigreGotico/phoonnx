@@ -422,8 +422,10 @@ class TTSVoice:
     phonemizer: Optional[BasePhonemizer] = None
     adapter: Optional[BaseOnnxAdapter] = None
 
-    _sr_engine: Any = field(default=None, init=False, repr=False)
-    _sr_loaded: bool = field(default=False, init=False, repr=False)
+    # Super-resolution engines by model name; the lock makes concurrent first requests load once.
+    _sr_engines: Dict[str, Any] = field(default_factory=dict, init=False, repr=False)
+    _sr_lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False,
+                                     compare=False)
     # Post-synthesis voice-conversion state (``SynthesisConfig.audio.voice_conversion``).
     # ``(key, conversion)`` in one attribute, where ``key`` is the (engine,
     # reference content) the ``_VoiceConversion`` was built for. A later call naming
@@ -973,7 +975,7 @@ class TTSVoice:
         ``syn_config.audio.super_resolution_model`` (the ``audiosronnx`` engine name).
         Disabled — the default — is a strict no-op: ``audiosronnx`` is never imported
         and synthesis is untouched. When explicitly enabled, ``audiosronnx`` is
-        imported lazily and the chosen engine is loaded once and cached on the
+        imported lazily and each named engine is loaded once and cached on the
         instance; a missing install raises a clear ImportError naming the extra rather
         than silently downgrading a feature the caller asked for.
 
@@ -982,10 +984,10 @@ class TTSVoice:
         """
         if not syn_config.audio.super_resolution:
             return None
-        if self._sr_loaded:
-            return self._sr_engine
-
-        engine = syn_config.audio.super_resolution_model or "novasr"
+        name = syn_config.audio.super_resolution_model or "novasr"
+        engine = self._sr_engines.get(name)
+        if engine is not None:
+            return engine
         try:
             from audiosronnx import load_sr
         except ImportError as e:
@@ -994,11 +996,13 @@ class TTSVoice:
                 "install it with `pip install phoonnx[audiosr]` (or set "
                 "audio.super_resolution=False)") from e
 
-        self._sr_engine = load_sr(engine=engine)
-        self._sr_loaded = True
-        LOG.info(f"Audio super-resolution enabled (engine={engine}); "
-                 "output will be upscaled to 48 kHz")
-        return self._sr_engine
+        with self._sr_lock:
+            engine = self._sr_engines.get(name)
+            if engine is None:
+                engine = self._sr_engines[name] = load_sr(engine=name)
+                LOG.info(f"Audio super-resolution enabled (engine={name}); "
+                         "output will be upscaled to 48 kHz")
+        return engine
 
     @staticmethod
     def _maybe_upscale(audio: np.ndarray, run: Optional[_SuperResolutionRun], in_sr: int):

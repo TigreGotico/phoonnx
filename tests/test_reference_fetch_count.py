@@ -1,5 +1,6 @@
 """A URL reference clip is fetched once per request, not once per sentence or SSML piece."""
 import os
+import threading
 import sys
 import tempfile
 import types
@@ -35,8 +36,8 @@ def _voice():
     v.adapter.default_params.return_value = {}
     v.adapter.length_scale_params.return_value = {}
     v.phonetic_spellings = None
-    v._sr_engine = None
-    v._sr_loaded = False
+    v._sr_engines = {}
+    v._sr_lock = threading.Lock()
     v._vc = None
     return v
 

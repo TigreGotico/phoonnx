@@ -5,9 +5,11 @@ constructing a full ONNX voice. A gated end-to-end test exercises the real
 audiosronnx pipeline when the package (and its weights) are available.
 """
 import sys
+import threading
+import time
 import types
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, call, patch
 
 import numpy as np
 
@@ -18,8 +20,8 @@ from phoonnx.voice import TTSVoice, _SuperResolutionRun
 def _bare_voice():
     """A TTSVoice instance with only the SR-cache fields set (no ONNX session)."""
     v = TTSVoice.__new__(TTSVoice)
-    v._sr_engine = None
-    v._sr_loaded = False
+    v._sr_engines = {}
+    v._sr_lock = threading.Lock()
     return v
 
 
@@ -92,6 +94,61 @@ class TestLoadSuperResolution(unittest.TestCase):
                       fake_sr)
         self.assertIsNone(v._load_super_resolution(SynthesisConfig()))
 
+    def test_a_second_request_for_another_model_loads_that_model(self):
+        module, _ = self._fake_audiosronnx()
+        module.load_sr.side_effect = lambda engine: f"engine:{engine}"
+        v = _bare_voice()
+        nova = SynthesisConfig(audio=AudioPost(super_resolution=True))
+        lava = SynthesisConfig(audio=AudioPost(super_resolution=True, super_resolution_model="lavasr"))
+        self.assertEqual(v._load_super_resolution(nova), "engine:novasr")
+        self.assertEqual(v._load_super_resolution(lava), "engine:lavasr")
+        self.assertEqual(v._load_super_resolution(nova), "engine:novasr")
+        self.assertEqual(module.load_sr.call_args_list, [call(engine="novasr"), call(engine="lavasr")])
+
+    def test_two_threads_load_the_engine_once(self):
+        module, _ = self._fake_audiosronnx()
+        started = threading.Barrier(8)
+
+        def slow_load(engine):
+            time.sleep(0.05)
+            return f"engine:{engine}"
+        module.load_sr.side_effect = slow_load
+        v = _bare_voice()
+        cfg = SynthesisConfig(audio=AudioPost(super_resolution=True))
+        got = []
+
+        def request():
+            started.wait()
+            got.append(v._load_super_resolution(cfg))
+        threads = [threading.Thread(target=request) for _ in range(8)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(got, ["engine:novasr"] * 8)
+        self.assertEqual(module.load_sr.call_count, 1)
+
+    def test_interleaved_requests_each_get_their_own_engine(self):
+        module, _ = self._fake_audiosronnx()
+        module.load_sr.side_effect = lambda engine: f"engine:{engine}"
+        v = _bare_voice()
+        names = ["novasr", "lavasr"] * 8
+        started = threading.Barrier(len(names))
+        got = {}
+
+        def request(i, name):
+            started.wait()
+            cfg = SynthesisConfig(audio=AudioPost(super_resolution=True, super_resolution_model=name))
+            got[i] = v._load_super_resolution(cfg)
+        threads = [threading.Thread(target=request, args=(i, n)) for i, n in enumerate(names)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(got, {i: f"engine:{n}" for i, n in enumerate(names)})
+        self.assertEqual(sorted(c.kwargs["engine"] for c in module.load_sr.call_args_list),
+                         ["lavasr", "novasr"])
+
     def test_load_failure_propagates(self):
         cfg = SynthesisConfig(audio=AudioPost(super_resolution=True))
         module, _ = self._fake_audiosronnx()
@@ -131,8 +188,8 @@ class TestChunkAndWavSampleRate(unittest.TestCase):
 
     def _voice(self, sr_engine, native_sr=22050):
         v = TTSVoice.__new__(TTSVoice)
-        v._sr_engine = sr_engine
-        v._sr_loaded = sr_engine is not None
+        v._sr_engines = {"novasr": sr_engine} if sr_engine is not None else {}
+        v._sr_lock = threading.Lock()
         return v
 
     def test_chunk_reports_engine_sample_rate(self):

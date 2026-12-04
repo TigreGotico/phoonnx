@@ -9,6 +9,7 @@ import gc
 import os
 import sys
 import tempfile
+import threading
 import types
 import unittest
 from unittest.mock import MagicMock, patch
@@ -379,8 +380,8 @@ class TestSynthesisPipelineWiring(unittest.TestCase):
         v = TTSVoice.__new__(TTSVoice)
         v.config = MagicMock(sample_rate=22050, alphabet=Alphabet.IPA)
         v.phonetic_spellings = None
-        v._sr_engine = None
-        v._sr_loaded = False
+        v._sr_engines = {}
+        v._sr_lock = threading.Lock()
         v._vc = None
         return v
 
