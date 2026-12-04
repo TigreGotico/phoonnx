@@ -414,12 +414,15 @@ class PhoonnxTTSPlugin(TTS):
         its audio and the audio of its full files never share an entry. A voice
         that loads its full files, or has int8 files only, keeps its identity.
         """
+        # The base class fills in the configured voice only when the key is absent.
+        kwargs = dict(kwargs or {})
+        if not kwargs.get("voice"):
+            kwargs.pop("voice", None)
         ctxt = super()._get_ctxt(kwargs)
         info = (self.get_voice_info(ctxt.voice, ctxt.lang) if ctxt.voice and ctxt.voice != "default"
                 else self.get_default_voice(ctxt.lang))
         if self._loads_int8_variant(info):
             ctxt.voice = f"{ctxt.voice}#int8"
-        kwargs = kwargs or {}
         reference = tuple(
             kwargs.get(key) for key in
             ("speaker_reference", "ref_wav",
