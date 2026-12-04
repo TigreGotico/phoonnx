@@ -187,8 +187,10 @@ def qa(lang: str, scratch: Path) -> dict:
     measured = ROOT / f"docs/data/asr_floor_{lang}.json"
     if asr.model and measured.exists():
         fact = json.loads(measured.read_text(encoding="utf-8"))
+        if fact["model"] != asr.model:
+            raise ValueError(f"{measured.name} measured {fact['model']}, but the ASR model is {asr.model}")
         floor = round(fact["corpus_wer"], 3)
-        record["asr_floor_set"] = f"{fact['dataset']}@{fact['revision'][:7]}, {fact['variant']}"
+        record["asr_floor_set"] = f"{fact['dataset']}@{fact['revision'][:7]}, {fact['selection']}"
     elif asr.model and lang in REFERENCE:
         clips = reference_clips(lang)
         floor = round(sum(score(asr, lang, *clip) for clip in clips) / len(clips), 3)

@@ -79,8 +79,8 @@ def render(records: list) -> str:
         "The result file holds the WER of each sentence.",
         "",
         "The WER of each language comes from its own onnx-asr model, the one that the "
-        "ovos-stt-plugin-onnx-asr registry names. The ASR floor is the WER of that model on two "
-        f"clips of real speech. A WER of {PASS_WER} or less passes, and {LOW_RESOURCE_PASS_WER} or less for "
+        "ovos-stt-plugin-onnx-asr registry names. The ASR floor is the WER of that model on real speech: "
+        f"two clips, or the set that the Note cell names. A WER of {PASS_WER} or less passes, and {LOW_RESOURCE_PASS_WER} or less for "
         f"{', '.join(LOW_RESOURCE[:-1])} and {LOW_RESOURCE[-1]}. "
         f"When the floor is above {MAX_FLOOR}, the cell is ASR-UNVERIFIED and gives no WER.",
         "",

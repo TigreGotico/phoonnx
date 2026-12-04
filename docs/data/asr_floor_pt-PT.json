@@ -1,12 +1,13 @@
 {
  "dataset": "fsicoli/common_voice_22_0",
  "revision": "ae911de250fe9375d08e2daa2105b671d659d446",
- "variant": "Portuguese (Portugal)",
+ "selection": "pt locale, speakers with Brazilian spelling in their prompts removed",
  "model": "OpenVoiceOS/yuriyvnv-parakeet-tdt-0.6b-pt-onnx",
  "corpus_wer": 0.1148105625717566,
  "ci95": [
   0.08609229608517059,
   0.14724639001378972
  ],
- "clips": 152
+ "clips": 152,
+ "lect_check": "A text check of the 152 kept clips found 6 rows with Brazilian spelling or terms and 8 rows with usage more common in Brazil. The corpus WER is 0.1149 without the 6 rows and 0.1138 without the 14 rows."
 }
