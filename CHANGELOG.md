@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.149.12a2](https://github.com/TigreGotico/phoonnx/tree/1.149.12a2) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.12a1...1.149.12a2)
+
+**Merged pull requests:**
+
+- test: every voice-index entry resolves to an adapter class [\#1307](https://github.com/TigreGotico/phoonnx/pull/1307) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.149.12a1](https://github.com/TigreGotico/phoonnx/tree/1.149.12a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.11a2...1.149.12a1)
@@ -322,10 +330,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.2a4...1.140.2a5)
 
-**Merged pull requests:**
-
-- refactor: read BPE SentencePiece models without the sentencepiece package [\#1201](https://github.com/TigreGotico/phoonnx/pull/1201) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.140.2a4](https://github.com/TigreGotico/phoonnx/tree/1.140.2a4) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.2a3...1.140.2a4)
@@ -349,11 +353,6 @@
 ## [1.140.2a1](https://github.com/TigreGotico/phoonnx/tree/1.140.2a1) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.1a1...1.140.2a1)
-
-**Merged pull requests:**
-
-- fix: da-DK default voice that passes QA; bn-IN passes [\#1202](https://github.com/TigreGotico/phoonnx/pull/1202) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor: read safetensors files without the safetensors package [\#1199](https://github.com/TigreGotico/phoonnx/pull/1199) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.140.1a1](https://github.com/TigreGotico/phoonnx/tree/1.140.1a1) (2026-11-27)
 
