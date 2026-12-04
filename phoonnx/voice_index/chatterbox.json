@@ -99,6 +99,7 @@
         "alphabet": "unicode",
         "engine": "chatterbox",
         "lang": "da-DK",
+        "phonemizer_lang": "da-DK",
         "requires_reference": true
     },
     "chatterbox/multilingual/de": {

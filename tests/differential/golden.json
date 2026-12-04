@@ -14615,7 +14615,7 @@
    "phoneme_type": null,
    "phoonnx_version": "1.0"
   },
-  "raised": "ValueError: None is not a valid Alphabet"
+  "raised": "ValueError: config field phoneme_type is null"
  },
  "native-nulls|1": {
   "config_after": {
@@ -14634,7 +14634,7 @@
    "phoneme_type": null,
    "phoonnx_version": "1.0"
   },
-  "raised": "ValueError: None is not a valid Alphabet"
+  "raised": "ValueError: config field phoneme_type is null"
  },
  "native-nulls|2": {
   "config_after": {
@@ -14653,15 +14653,13 @@
    "phoneme_type": null,
    "phoonnx_version": "1.0"
   },
-  "raised": "ValueError: None is not a valid Alphabet"
+  "raised": "ValueError: config field phoneme_type is null"
  },
  "native-nulls|3": {
   "config_after": {
    "alphabet": null,
-   "blank": "_",
-   "bos": "^",
+   "blank": null,
    "engine": null,
-   "eos": "$",
    "inference": {
     "add_diacritics": null
    },
@@ -14674,55 +14672,7 @@
    "phoneme_type": null,
    "phoonnx_version": "1.0"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "arpa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "phoonnx",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "und",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": null,
-   "phoneme_type": "graphemes",
-   "phonemizer_identity": null,
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {
-     "_": 0,
-     "a": 1
-    },
-    "eos": "$",
-    "pad": null,
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config field phoneme_type is null"
  },
  "native-nulls|4": {
   "config_after": {
@@ -14741,15 +14691,13 @@
    "phoneme_type": null,
    "phoonnx_version": "1.0"
   },
-  "raised": "ValueError: None is not a valid Alphabet"
+  "raised": "ValueError: config field phoneme_type is null"
  },
  "native-nulls|5": {
   "config_after": {
    "alphabet": null,
-   "blank": "_",
-   "bos": "^",
+   "blank": null,
    "engine": null,
-   "eos": "$",
    "inference": {
     "add_diacritics": null
    },
@@ -14762,55 +14710,7 @@
    "phoneme_type": null,
    "phoonnx_version": "1.0"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "matcha",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "xx",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": null,
-   "phoneme_type": "espeak",
-   "phonemizer_identity": null,
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {
-     "_": 0,
-     "a": 1
-    },
-    "eos": "$",
-    "pad": null,
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config field phoneme_type is null"
  },
  "native-nulls|6": {
   "config_after": {
@@ -14829,7 +14729,7 @@
    "phoneme_type": null,
    "phoonnx_version": "1.0"
   },
-  "raised": "ValueError: None is not a valid Alphabet"
+  "raised": "ValueError: config field phoneme_type is null"
  },
  "native-piper-shaped|0": {
   "config_after": {

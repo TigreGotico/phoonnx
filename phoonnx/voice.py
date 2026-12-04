@@ -380,6 +380,19 @@ def check_num_symbols(config: VoiceConfig, adapter: BaseOnnxAdapter, source: obj
                              f"has num_symbols={config.num_symbols}")
 
 
+def _resolve_reference(config: SynthesisConfig) -> SynthesisConfig:
+    """*config* with ``reference.audio`` read once, as an ``(samples, rate)`` tuple.
+
+    A tuple passes through :func:`load_reference_audio` unchanged, so the stages
+    below a public entry point do not fetch the clip again. The result belongs to
+    one request: nothing is cached across requests.
+    """
+    reference = config.reference
+    if reference is None or reference.audio is None:
+        return config
+    return replace(config, reference=replace(reference, audio=load_reference_audio(reference.audio)))
+
+
 @dataclass
 class TTSVoice:
     session: onnxruntime.InferenceSession
@@ -475,8 +488,8 @@ class TTSVoice:
                     # architectures (tokens in, waveform out) and share the vits adapter.
                     self.adapter = get_adapter("vits")
             except KeyError:
-                # Fall back to auto-detection
-                self.adapter = detect_engine(session=self.session)
+                # A training-only engine is refused here; any other name probes the session.
+                self.adapter = detect_engine(config={"engine": engine_name}, session=self.session)
 
         # Let the adapter set up engine-specific runtime state (e.g. Matcha
         # building its vocoder from config.engine_params).
@@ -1024,8 +1037,8 @@ class TTSVoice:
         that produced them, because a path is not a stable identity for a
         recording: a reference rewritten in place under the same name is a
         different speaker, and serving the previous one would be a wrong answer.
-        The cost of that is reading — and for a URL, fetching — the reference once
-        per synthesis call.
+        The cost of that is reading, and for a URL fetching, the reference once per
+        call. :meth:`synthesize_ssml` calls this once and hands the result to each piece.
 
         A missing install raises an ImportError naming the extra. A missing or
         unreadable reference raises rather than degrading: skipping the conversion
@@ -1122,6 +1135,7 @@ class TTSVoice:
             include_alignments: bool = False,
             *,
             _sr_run: Optional[_SuperResolutionRun] = None,
+            _vc: Optional[_VoiceConversion] = None,
     ) -> Iterable[AudioChunk]:
         """
         Synthesize speech from input text, yielding one AudioChunk per sentence.
@@ -1145,11 +1159,10 @@ class TTSVoice:
         Returns:
             Iterable[AudioChunk]: An iterable that yields one AudioChunk per synthesized sentence. Each AudioChunk contains a float32 audio array, sample rate taken from the voice config, 2-byte sample width, and 1 channel.
         """
-        if syn_config is None:
-            syn_config = SynthesisConfig()
+        syn_config = _resolve_reference(syn_config or SynthesisConfig())
         # Loaded before the text is read, so a missing extra or reference fails first.
         sr_run = _sr_run or _SuperResolutionRun(self._load_super_resolution(syn_config))
-        vc = self._load_voice_conversion(syn_config)
+        vc = _vc or self._load_voice_conversion(syn_config)
         for utterance in self.prepare(text, syn_config):
             yield self._render(utterance, syn_config, include_alignments, sr_run, vc)
 
@@ -1162,8 +1175,7 @@ class TTSVoice:
         the whole sentence, so with any of them on each sentence is one chunk. The first
         part of a sentence carries its phonemes and ids.
         """
-        if config is None:
-            config = SynthesisConfig()
+        config = _resolve_reference(config or SynthesisConfig())
         sr_run = _SuperResolutionRun(self._load_super_resolution(config))
         vc = self._load_voice_conversion(config)
         whole_sentence = (config.audio.normalize or config.audio.target_loudness is not None
@@ -1198,8 +1210,7 @@ class TTSVoice:
         :param alignments: As ``include_alignments`` in :meth:`synthesize`.
         :return: One chunk, also when the model gives no durations.
         """
-        if config is None:
-            config = SynthesisConfig()
+        config = _resolve_reference(config or SynthesisConfig())
         return self._render(utterance, config, alignments,
                             _SuperResolutionRun(self._load_super_resolution(config)),
                             self._load_voice_conversion(config))
@@ -1461,8 +1472,9 @@ class TTSVoice:
         :param seed: Seeds the noise of whispers and breaths: the same markup and seed give the
             same samples. Without it they use the defaults of :mod:`phoonnx.audio_fx`.
         """
-        base = syn_config or SynthesisConfig()
+        base = _resolve_reference(syn_config or SynthesisConfig())
         sr_run = _SuperResolutionRun(self._load_super_resolution(base))  # one for all pieces: one rate
+        vc = self._load_voice_conversion(base)
         base_length = base.length_scale
         if base_length is None:
             # the voice's own length scale, in the order _request merges it
@@ -1573,7 +1585,7 @@ class TTSVoice:
                 # listener should not wait for the model to hear the pause they asked for.
                 yield from before_audio(rate)
             spoken = self.synthesize(piece.text, syn_config=piece_config,
-                                     include_alignments=include_alignments, _sr_run=sr_run)
+                                     include_alignments=include_alignments, _sr_run=sr_run, _vc=vc)
             if piece.duration_ms is not None or piece.max_duration_ms is not None:
                 spoken = self._fitted(list(spoken), piece)
             for index, chunk in enumerate(spoken):
