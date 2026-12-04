@@ -53,6 +53,11 @@ class TestIndexEngine(unittest.TestCase):
             _load("piper", config_engine="vits_streaming")
         warning.assert_not_called()
 
+    def test_vosk_label_with_a_vits_config_logs_no_warning(self):
+        with mock.patch.object(mm.LOG, "warning") as warning:
+            _load("vosk", config_engine="vits")
+        warning.assert_not_called()
+
     def test_a_real_mismatch_logs_one_warning_naming_both(self):
         with mock.patch.object(mm.LOG, "warning") as warning:
             _load("styletts2", config_engine="vits")

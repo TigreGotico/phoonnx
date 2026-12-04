@@ -34,7 +34,9 @@ from phoonnx.audio import write_wav
 from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, _LegacyId, PhonemeType, _voice_phonemizer, \
     _removal_version, check_lang_supported, get_text_casing, voice_frontend, without_normalizer
 from scriptconv.graph import DEFAULT_GRAPH
-from phoonnx.engines import detect_engine, get_adapter
+from phoonnx.engines import detect_engine, get_adapter, list_engines
+from phoonnx.engines.vits import VitsAdapter
+from phoonnx.engines.vits_streaming import VitsStreamingAdapter
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, stages_of
 from phoonnx.engines.base import (
     AdapterSynthesisRequest,
@@ -331,8 +333,27 @@ class AudioChunk:
         return self.audio_int16_array.tobytes()
 
 
-# engine values that name a VITS graph, which streams once it is split
-_VITS_ENGINES = ("vits", "vits_streaming", "piper", "mimic3", "coqui", "phoonnx", "transformers")
+# config formats whose voices are single VITS graphs, read by the vits adapter
+_VITS_FORMATS = ("piper", "mimic3", "coqui", "phoonnx", "transformers")
+
+
+def adapter_name(engine) -> str:
+    """Give the registered adapter name for the ``engine`` value of a voice config.
+
+    The VITS config formats and an unset engine give ``"vits"``.
+    """
+    name = str(getattr(engine, "value", engine) or "vits").lower()
+    return "vits" if name in _VITS_FORMATS else name
+
+
+def splits_to_stream(engine) -> bool:
+    """Whether a voice of *engine* streams through the ``vits_streaming`` adapter once its graph is split.
+
+    Only a plain VITS graph splits at the flow/HiFiGAN boundary. Other VITS-family
+    adapters (shami, yourtts, xvits) take inputs the streaming encoder does not.
+    """
+    name = adapter_name(engine)
+    return name in list_engines() and isinstance(get_adapter(name), (VitsAdapter, VitsStreamingAdapter))
 
 
 def streaming_graphs(model_path, config_dict: dict, config_dir: str,
@@ -344,7 +365,7 @@ def streaming_graphs(model_path, config_dict: dict, config_dir: str,
     single VITS graph is split into an encoder and a decoder, cached next to
     it, so it can stream with no re-export. A graph that does not split loads
     as a normal voice. The voice streams when its config sets ``"streaming": true``,
-    it has a decoder graph, and its engine is unset or a VITS one; it then reads
+    it has a decoder graph, and :func:`splits_to_stream` accepts its engine; it then reads
     the encoder graph through the ``vits_streaming`` adapter.
     """
     params = config_dict.get("engine_params") or {}
@@ -360,8 +381,7 @@ def streaming_graphs(model_path, config_dict: dict, config_dir: str,
         except Exception as e:
             LOG.warning(f"Streaming requested but auto-split of '{model_path}' failed ({e}); "
                         f"loading as a normal single-graph voice.")
-    engine = getattr(config_dict.get("engine"), "value", config_dict.get("engine")) or "vits"
-    streams = bool(config_dict.get("streaming")) and has_decoder and str(engine).lower() in _VITS_ENGINES
+    streams = bool(config_dict.get("streaming")) and has_decoder and splits_to_stream(config_dict.get("engine"))
     return model_path, params, streams
 
 
@@ -476,20 +496,11 @@ class TTSVoice:
 
         # Engine adapter — auto-detect if not explicitly provided
         if self.adapter is None:
-            engine_name = self.config.engine.value if self.config.engine else None
             try:
-                # Try by engine name first
-                if engine_name and engine_name not in (
-                    "piper", "mimic3", "coqui", "phoonnx", "transformers",
-                ):
-                    self.adapter = get_adapter(engine_name)
-                else:
-                    # piper/mimic3/coqui/phoonnx/transformers are all VITS-style
-                    # architectures (tokens in, waveform out) and share the vits adapter.
-                    self.adapter = get_adapter("vits")
+                self.adapter = get_adapter(adapter_name(self.config.engine))
             except KeyError:
                 # A training-only engine is refused here; any other name probes the session.
-                self.adapter = detect_engine(config={"engine": engine_name}, session=self.session)
+                self.adapter = detect_engine(config={"engine": self.config.engine.value}, session=self.session)
 
         # Let the adapter set up engine-specific runtime state (e.g. Matcha
         # building its vocoder from config.engine_params).
