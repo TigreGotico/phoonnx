@@ -167,6 +167,20 @@ def run_path(name: str, info, lang: str, sentences: list, asr: Asr, floor, scrat
     return {"wer": wers, "mean": mean, "class": classify(wers, lang, floor), "audio_sha256": sha}
 
 
+def measured_floor(lang: str, model: str, data: Path = ROOT / "docs/data"):
+    """(floor, set name) from ``asr_floor_<lang>.json``, or None without that file.
+
+    Raises ValueError when the file measured another ASR model.
+    """
+    measured = data / f"asr_floor_{lang}.json"
+    if not measured.exists():
+        return None
+    fact = json.loads(measured.read_text(encoding="utf-8"))
+    if fact["model"] != model:
+        raise ValueError(f"{measured.name} measured {fact['model']}, but the ASR model is {model}")
+    return round(fact["corpus_wer"], 3), f"{fact['dataset']}@{fact['revision'][:7]}, {fact['selection']}"
+
+
 def qa(lang: str, scratch: Path) -> dict:
     from phoonnx.opm import PhoonnxTTSPlugin
     record = {"lang": lang, "sentences": SENTENCES[lang], "note": NOTES.get(lang),
@@ -184,13 +198,9 @@ def qa(lang: str, scratch: Path) -> dict:
     asr = Asr(lang, scratch)
     record["asr_model"] = asr.model
     floor = None
-    measured = ROOT / f"docs/data/asr_floor_{lang}.json"
-    if asr.model and measured.exists():
-        fact = json.loads(measured.read_text(encoding="utf-8"))
-        if fact["model"] != asr.model:
-            raise ValueError(f"{measured.name} measured {fact['model']}, but the ASR model is {asr.model}")
-        floor = round(fact["corpus_wer"], 3)
-        record["asr_floor_set"] = f"{fact['dataset']}@{fact['revision'][:7]}, {fact['selection']}"
+    measured = measured_floor(lang, asr.model) if asr.model else None
+    if measured:
+        floor, record["asr_floor_set"] = measured
     elif asr.model and lang in REFERENCE:
         clips = reference_clips(lang)
         floor = round(sum(score(asr, lang, *clip) for clip in clips) / len(clips), 3)
