@@ -257,11 +257,12 @@ families. See [Engine architecture](engines.md), [Voice cloning](cloning.md) and
 
 An entry can state the licence of the voice in two optional fields. One licence applies to the full entry: the model, the vocoder and the training data.
 
-- `license` is an SPDX licence id: `MIT`, `Apache-2.0`, `GPL-3.0-only`, `GPL-3.0-or-later`, `LGPL-3.0-only`, `BSD-3-Clause`, `CC0-1.0`, `CC-BY-4.0`, `CC-BY-NC-4.0`, `CC-BY-SA-4.0`, `CC-BY-NC-SA-4.0` or `OpenRAIL`.
-- Use the value `other` when the licence has no id in this list. Then `license_source` must name the licence text.
-- `license_source` is the http(s) URL of the model card or the licence file.
+- `license` is one of these SPDX licence ids: `MIT`, `Apache-2.0`, `GPL-3.0-only`, `GPL-3.0-or-later`, `LGPL-3.0-only`, `BSD-3-Clause`, `CC0-1.0`, `CC-BY-4.0`, `CC-BY-NC-4.0`, `CC-BY-SA-4.0` or `CC-BY-NC-SA-4.0`.
+- Use the value `other` for a licence that is not in this list. Then `license_source` must name the licence text. For example, a voice under an OpenRAIL licence uses `other`, because OpenRAIL is a family of licences with no SPDX id.
+- `license_source` is the http(s) URL of the model card or the licence file. It must have a host and no whitespace.
+- A `license_source` with no `license` is not valid, because a source says nothing without a licence.
 
-The index schema (`phoonnx.index_schema`) rejects a value that is not in the list, `other` with no `license_source`, and a `license_source` that is not an http(s) URL. An entry with no licence fields is valid.
+The index schema (`phoonnx.index_schema`) rejects each value that breaks these rules. An entry with no licence fields is valid.
 
 ---
 

@@ -137,7 +137,7 @@ class TestLicenceFields(unittest.TestCase):
 
     SPDX = ["MIT", "Apache-2.0", "GPL-3.0-only", "GPL-3.0-or-later", "LGPL-3.0-only",
             "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "CC-BY-NC-4.0", "CC-BY-SA-4.0",
-            "CC-BY-NC-SA-4.0", "OpenRAIL"]
+            "CC-BY-NC-SA-4.0"]
     CARD = "https://huggingface.co/org/repo/blob/0123456789abcdef0123456789abcdef01234567/README.md"
 
     def _problems(self, **fields):
@@ -153,16 +153,23 @@ class TestLicenceFields(unittest.TestCase):
         self.assertEqual(self._problems(license="MIT"), [])
         self.assertEqual(len(self._problems(license="mit license")), 1)
         self.assertEqual(len(self._problems(license="mit")), 1)
+        self.assertEqual(len(self._problems(license="OpenRAIL", license_source=self.CARD)), 1)
 
     def test_other_needs_a_source(self):
         self.assertEqual(self._problems(license="other"),
                          ["org/voice: license 'other' needs a license_source"])
 
     def test_license_source_is_an_http_url(self):
-        self.assertEqual(self._problems(license_source="http://example.invalid/LICENSE"), [])
-        self.assertEqual(self._problems(license_source="README.md"),
+        self.assertEqual(self._problems(license="MIT", license_source="http://example.invalid/LICENSE"), [])
+        self.assertEqual(self._problems(license="MIT", license_source="README.md"),
                          ["org/voice: license_source is 'README.md', expected an http(s) URL"])
-        self.assertEqual(len(self._problems(license_source="ftp://example.invalid/LICENSE")), 1)
+        for bad in ("http://", "https://e.com/ a", "ftp://x/y"):
+            with self.subTest(source=bad):
+                self.assertEqual(len(self._problems(license="MIT", license_source=bad)), 1)
+
+    def test_a_source_needs_a_license(self):
+        self.assertEqual(self._problems(license_source=self.CARD),
+                         ["org/voice: license_source needs a license"])
 
     def test_null_licence_fields_load_and_round_trip(self):
         self.assertEqual(self._problems(license=None, license_source=None), [])

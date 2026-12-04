@@ -841,7 +841,7 @@ class TTSModelInfo:
     # ``auto`` precision may pick it. See :meth:`with_precision`.
     variants: Optional[Dict[str, Dict[str, Any]]] = None
 
-    # The licence of the voice: an SPDX id, or "other" for a licence with no SPDX id.
+    # The licence of the voice: an SPDX id from index_schema.LICENSES, or "other".
     license: Optional[str] = None
     # The http(s) URL of the model card or licence file that states the licence.
     license_source: Optional[str] = None

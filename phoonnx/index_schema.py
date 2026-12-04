@@ -22,6 +22,7 @@ from dataclasses import MISSING, fields
 from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Union, get_args, get_origin
+from urllib.parse import urlsplit
 
 from langcodes import Language
 
@@ -137,12 +138,12 @@ def _precision_problems(voice_id: str, entry: Dict[str, Any]) -> List[str]:
     return problems
 
 
-#: The values ``license`` may hold: SPDX ids, and ``other`` for a licence
-#: with no SPDX id. ``license_source`` then names the licence text.
+#: The values ``license`` may hold: SPDX ids, and ``other`` for any other
+#: licence. ``license_source`` then names the licence text.
 LICENSES = frozenset({
     "MIT", "Apache-2.0", "GPL-3.0-only", "GPL-3.0-or-later", "LGPL-3.0-only",
     "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "CC-BY-NC-4.0", "CC-BY-SA-4.0",
-    "CC-BY-NC-SA-4.0", "OpenRAIL", "other",
+    "CC-BY-NC-SA-4.0", "other",
 })
 
 
@@ -155,8 +156,12 @@ def _license_problems(voice_id: str, entry: Dict[str, Any]) -> List[str]:
     source = entry.get("license_source")
     if license == "other" and not source:
         problems.append(f"{voice_id}: license 'other' needs a license_source")
-    if isinstance(source, str) and not source.startswith(("https://", "http://")):
-        problems.append(f"{voice_id}: license_source is {source!r}, expected an http(s) URL")
+    if isinstance(source, str):
+        url = urlsplit(source)
+        if url.scheme not in ("http", "https") or not url.netloc or any(c.isspace() for c in source):
+            problems.append(f"{voice_id}: license_source is {source!r}, expected an http(s) URL")
+        if license is None:
+            problems.append(f"{voice_id}: license_source needs a license")
     return problems
 
 
