@@ -40,6 +40,35 @@ class TestBundledIndexFiles(unittest.TestCase):
                     TTSModelInfo(**entry)
 
 
+def _bcp47_case(tag):
+    """Language lower case, script title case, region upper case; a private-use tail as written."""
+    head, sep, private = tag.partition("-x-")
+    parts = head.split("-")
+    cased = [parts[0].lower()]
+    for part in parts[1:]:
+        if len(part) == 4 and part.isalpha():
+            part = part.title()
+        elif len(part) == 2 and part.isalpha():
+            part = part.upper()
+        cased.append(part)
+    return "-".join(cased) + sep + private
+
+
+class TestIndexLanguageTags(unittest.TestCase):
+
+    def test_every_language_tag_is_cased_as_bcp47(self):
+        wrong = []
+        for path in TTSModelManager.voice_index_files():
+            with open(path, encoding="utf-8") as f:
+                index = json.load(f)
+            for voice_id, entry in index.items():
+                for field in ("lang", "phonemizer_lang"):
+                    tag = entry.get(field)
+                    if tag and tag != _bcp47_case(tag):
+                        wrong.append(f"{path.name} {voice_id} {field}={tag!r}")
+        self.assertEqual(wrong, [], "\n".join(wrong))
+
+
 class TestValidateEntry(unittest.TestCase):
 
     def _entry(self, **overrides):

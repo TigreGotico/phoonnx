@@ -1,7 +1,7 @@
 ## Supported Voices
 
 **Total Voices:** 3332
-**Total Languages:** 1822
+**Total Languages:** 1821
 
 > ⚠️ some languages are duplicated, either using a different script or less specific language code (eg. Kurdish is available in latin, cyrillic and arabic scripts)
 
@@ -854,6 +854,8 @@
 | `hf_community/mush42/optispeech-lightspeech-en-us-emily` | `en-US` | `optispeech` | `espeak` |
 | `hf_community/mush42/optispeech-lightspeech-en-us-mike` | `en-US` | `optispeech` | `espeak` |
 | `hf_community/wasmdashai/vits-eng-us-ljs` | `en-US` | `transformers` | `graphemes` |
+| `inflect/micro-en` | `en-US` | `phoonnx` | `espeak` |
+| `inflect/nano-en` | `en-US` | `phoonnx` | `espeak` |
 | `kittentts/mini-0.1-expr-voice-2-f` | `en-US` | `styletts2` | `espeak` |
 | `kittentts/mini-0.1-expr-voice-2-m` | `en-US` | `styletts2` | `espeak` |
 | `kittentts/mini-0.1-expr-voice-3-f` | `en-US` | `styletts2` | `espeak` |
@@ -1023,8 +1025,6 @@
 | `qwen3tts/ryan/en` | `en-US` | `qwen3tts` | `unicode` |
 | `sparktts/female/en` | `en-US` | `sparktts` | `unicode` |
 | `sparktts/male/en` | `en-US` | `sparktts` | `unicode` |
-| `inflect/micro-en` | `en-us` | `phoonnx` | `espeak` |
-| `inflect/nano-en` | `en-us` | `phoonnx` | `espeak` |
 | `facebook/mms-tts-enb-Markweeta` | `enb` | `transformers` | `graphemes` |
 | `facebook/mms-tts-enx-Enxet` | `enx` | `transformers` | `graphemes` |
 | `omnivoice/eo` | `eo` | `omnivoice` | `unicode` |
