@@ -109,7 +109,7 @@ def test_a_reference_voice_without_a_reference_names_the_need():
                                    speaker_id_map={}, lang_id_map={})
     request = voice._request([1, 2, 3], SynthesisConfig())
     assert "reference_audio" not in request.params
-    with pytest.raises(RuntimeError, match="needs a reference clip"):
+    with pytest.raises(RuntimeError, match=r"needs a reference clip: pass SynthesisConfig\(reference=SpeakerReference"):
         voice.adapter.synthesize(request, None)
 
 
