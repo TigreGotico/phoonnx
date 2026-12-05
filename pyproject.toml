@@ -429,6 +429,9 @@ include = ["phoonnx*", "phoonnx_train*"]
 # phoonnx cannot preprocess audio at all.
 "phoonnx_train" = ["norm_audio/models/*.onnx"]
 
+[tool.pytest.ini_options]
+addopts = "-rs"
+
 [tool.uv]
 # CPU-only torch wheels for the test/coverage jobs (avoids the CUDA build)
 [[tool.uv.index]]
