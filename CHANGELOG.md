@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.150.1a4](https://github.com/TigreGotico/phoonnx/tree/1.150.1a4) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a3...1.150.1a4)
+
+**Merged pull requests:**
+
+- test: give thread joins and barriers a timeout [\#1333](https://github.com/TigreGotico/phoonnx/pull/1333) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.150.1a3](https://github.com/TigreGotico/phoonnx/tree/1.150.1a3) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a2...1.150.1a3)
