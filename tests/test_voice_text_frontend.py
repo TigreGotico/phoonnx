@@ -26,7 +26,7 @@ from scriptconv.phonemizers.shami import ShamiPhonemizer
 
 from phoonnx.config import Alphabet, PhonemeType, SynthesisConfig, VoiceConfig
 from phoonnx.engines import get_adapter
-from phoonnx.util import normalize
+from text2spoken import normalize
 from phoonnx.voice import TTSVoice
 
 ARABIC_DIGITS = "عندي 3 قطط."
@@ -225,7 +225,7 @@ class TestNormaliser(unittest.TestCase):
     def test_espeak_keeps_contractions_and_expands_digits(self):
         voice = _voice("en-US", PhonemeType.ESPEAK, Alphabet.IPA)
         text = "I don't have 5 cats"
-        expected = EspeakPhonemizer().phonemize(normalize(text, "en-US", expand_contractions=False), "en-US")
+        expected = EspeakPhonemizer().phonemize(normalize(text, "en-US"), "en-US")
         self.assertEqual(_synthesis_phonemes(voice, text), expected)
 
     def test_the_normaliser_reads_the_whole_text_before_the_sentence_split(self):
