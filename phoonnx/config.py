@@ -9,7 +9,7 @@ from typing import Any, Callable, Mapping, Optional, Union, Dict
 
 import text2spoken
 
-from phoonnx.util import LOG, is_arabic, normalize_lang
+from phoonnx.util import is_arabic, normalize_lang
 from phoonnx.version import VERSION_STR
 from phoonnx.errors import UnsupportedVoiceLanguage
 from phoonnx.tokenizer import (TTSTokenizer, Vocabulary, BlankBetween,
@@ -409,11 +409,6 @@ class VoiceConfig:
             native["phonemizer_identity"] = dict(self.phonemizer_identity)
         return native
 
-    def to_native_dict(self) -> Dict[str, Any]:
-        """Deprecated. Use :meth:`to_dict`."""
-        _warn_moved("VoiceConfig.to_native_dict", "VoiceConfig.to_dict")
-        return self.to_dict()
-
 
 @dataclass(frozen=True)
 class SpeakerReference:
@@ -721,11 +716,6 @@ def _removal_version() -> str:
     return f"{VERSION_MAJOR + 1}.0.0"
 
 
-def _warn_moved(old: str, new: str) -> None:
-    warnings.warn(f"{old} is deprecated and will be removed in phoonnx {_removal_version()}. "
-                  f"Use {new}.", DeprecationWarning, stacklevel=3)
-
-
 def _voice_phonemizer(phoneme_type: PhonemeType,
                       alphabet: Alphabet = Alphabet.IPA,
                       model: Optional[str] = None,
@@ -792,82 +782,3 @@ def voice_frontend(phonemizer: 'Phonemizer', lang: str, stages: Stages = Stages(
         FrontendConfig(lang=lang, normalizer=normalizer, keep_punctuation=phonemizer.keep_punctuation,
                        stages=stages, strict=strict, phonemizer_lang=phonemizer_lang),
         backend=without_normalizer(phonemizer))
-
-
-def get_phonemizer(phoneme_type: PhonemeType,
-                   alphabet: Alphabet = Alphabet.IPA,
-                   model: Optional[str] = None,
-                   keep_punctuation: bool = False) -> 'Phonemizer':
-    """Deprecated. A phonemizer whose own ``normalizer`` is :func:`text2spoken.normalize`.
-
-    Use :attr:`phoonnx.voice.TTSVoice.frontend`, or build a
-    :class:`scriptconv.frontend.TextFrontend`.
-
-    Raises:
-        ValueError: If the provided `phoneme_type` is not supported.
-    """
-    _warn_moved("phoonnx.config.get_phonemizer", "TTSVoice.frontend or scriptconv.frontend.TextFrontend")
-    return _voice_phonemizer(phoneme_type, alphabet, model, keep_punctuation)
-
-
-def get_conversion(phonemizer, voice_config: "VoiceConfig",
-                   syn_config: "SynthesisConfig", tgt_alphabet: Alphabet):
-    """Deprecated. A voice's ``text -> tgt_alphabet`` conversion for one synthesis call.
-
-    Use :attr:`phoonnx.voice.TTSVoice.frontend`: its ``phonemize_lazy`` replaces
-    the graph, and its ``prepare`` replaces ``prepare_text``.
-
-    Returns ``(graph, prepare_text)``:
-
-    * ``graph`` — a scriptconv ``ConversionGraph`` whose phoneme edge is the
-      voice's own (lazy) phonemizer. The edge yields ``(phonemes, streams)`` per
-      segment of ``phonemize_segments``: ``streams`` maps an ``AdapterSynthesisRequest`` field name to one
-      value per symbol, and is empty unless the phonemizer tags its symbols.
-      When the voice vocalizes, scriptconv's ``text -> text-diacritized`` edge is added and the direct edge omitted, so
-      routing is forced through the vocalizer by *topology* rather than a runtime
-      flag. Language and model are closed over, so callers route with
-      ``graph.convert(text, "text", tgt_alphabet.value)`` and carry no conversion
-      context of their own.
-    * ``prepare_text`` — the same vocalization as a plain ``str -> str``
-      transform, for paths that feed raw text to something other than the phoneme
-      route (text-token models, inline ``[[phoneme]]`` overrides). Identity when
-      the voice does not vocalize.
-
-    Undervocalized scripts (Arabic, Hebrew) need their vowel marks restored
-    before G2P or the pronunciation is ambiguous; that restoration is scriptconv's
-    and lives entirely behind these two values.
-    """
-    _warn_moved("phoonnx.config.get_conversion", "TTSVoice.frontend")
-    from phoonnx.encoders import SIDE_STREAMS
-    from scriptconv.graph import ConversionGraph, Edge
-    from scriptconv.diacritics import DIACRITIZED, diacritize
-
-    # explicit per-call setting wins, else the voice's own
-    enabled = syn_config.stages.diacritize
-    if enabled is None:
-        enabled = voice_config.add_diacritics
-    model = syn_config.stages.diacritizer_model or voice_config.diacritizer_model
-    lang, alpha = voice_config.lang_code, tgt_alphabet.value
-
-    def phonemize(text, **_):
-        # phonemize_segments is a BasePhonemizer method, so every phonemizer has it:
-        # lazy, so segment N+1 stays off the critical path of N.
-        for segment in phonemizer.phonemize_segments(text, lang):
-            yield list(segment.phonemes), {name: list(values) for name, values in segment.streams.items()
-                                           if name in SIDE_STREAMS}
-
-    graph = ConversionGraph()
-    if not enabled:
-        graph.register(Edge("text", alpha, phonemize))
-        return graph, (lambda text: text)
-
-    def _vocalize(text, **_):
-        try:
-            return diacritize(text, lang, diacritizer_model=model)
-        except Exception as e:
-            LOG.warning(f"diacritization failed for lang={lang}: {e} — synthesizing unstressed text")
-            return text
-
-    graph.register(Edge("text", DIACRITIZED, _vocalize))
-    graph.register(Edge(DIACRITIZED, alpha, phonemize))
-    return graph, _vocalize

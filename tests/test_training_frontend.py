@@ -124,7 +124,8 @@ class TestTrainingIdsEqualSynthesisIds(unittest.TestCase):
                 self.assertEqual(_training_symbols(lang, [text], text_casing=casing), [list(reading)])
 
     def test_the_scorer_reads_text_as_the_dataset_does(self):
-        from phoonnx.config import get_phonemizer, voice_frontend
+        from phoonnx.config import voice_frontend
+        from scriptconv.phonemizers import get_phonemizer
         text = "Dr. Smith paid 3 dollars, then left!"
         frontend = voice_frontend(get_phonemizer(PhonemeType.UNICODE, Alphabet.UNICODE), "en")
         phonemes, ids = text_to_ids(text, frontend, _tokenizer(), "en")

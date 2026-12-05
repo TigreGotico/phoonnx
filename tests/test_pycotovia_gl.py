@@ -104,7 +104,8 @@ def test_get_lang_rejects_en():
 # ---------------------------------------------------------------------------
 
 def test_factory_dispatch_cotovia():
-    from phoonnx.config import PhonemeType, Alphabet, get_phonemizer
+    from phoonnx.config import PhonemeType, Alphabet
+    from scriptconv.phonemizers import get_phonemizer
     from scriptconv_copyleft.phonemizers.gl import CotoviaPhonemizer
     p = get_phonemizer(PhonemeType.COTOVIA, alphabet=Alphabet.IPA)
     assert isinstance(p, CotoviaPhonemizer)
@@ -143,7 +144,8 @@ def test_cotovia_stress_model_marks_stressed_vowel():
 
 
 def test_cotovia_stress_model_via_factory():
-    from phoonnx.config import get_phonemizer, PhonemeType, Alphabet
+    from phoonnx.config import PhonemeType, Alphabet
+    from scriptconv.phonemizers import get_phonemizer
     p = get_phonemizer(PhonemeType.COTOVIA, alphabet=Alphabet.COTOVIA, model="stress")
     assert "^" in p.phonemize_string("galego", "gl")
 
@@ -151,7 +153,8 @@ def test_cotovia_stress_model_via_factory():
 def test_cotovia_stress_folds_into_id_map_tokens():
     # stress-folded 'V^' and multi-char cotovia phonemes (rr, tS) tokenize as
     # single tokens against the HiTZ gl phoneme_id_map.
-    from phoonnx.config import VoiceConfig, get_phonemizer, PhonemeType, Alphabet
+    from phoonnx.config import VoiceConfig, PhonemeType, Alphabet
+    from scriptconv.phonemizers import get_phonemizer
     cfg = {
         "engine": "coqui", "phoneme_type": "cotovia", "alphabet": "cotovia",
         "lang_code": "gl-ES", "num_symbols": 137, "audio": {"sample_rate": 22050},

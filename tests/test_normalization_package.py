@@ -44,8 +44,8 @@ class TestDates(unittest.TestCase):
                     self.assertFalse(hasattr(module, name))
 
     def test_phonemizer_reads_an_iso_date_as_year_month_day(self):
-        from phoonnx.config import PhonemeType, get_phonemizer
-        out = get_phonemizer(PhonemeType.ESPEAK).normalizer("the date is 2026-12-03", "en-US")
+        from phoonnx.config import PhonemeType, _voice_phonemizer
+        out = _voice_phonemizer(PhonemeType.ESPEAK).normalizer("the date is 2026-12-03", "en-US")
         self.assertIn("December", out)
         self.assertNotIn("March", out)
 

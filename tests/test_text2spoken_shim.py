@@ -90,12 +90,12 @@ class TestShimWarningsShowByDefault(unittest.TestCase):
 class TestCallSitesUseText2spoken(unittest.TestCase):
 
     def test_every_phonemizer_gets_text2spoken_normalize_without_a_warning(self):
-        from phoonnx.config import PhonemeType, get_phonemizer
+        from phoonnx.config import PhonemeType, _voice_phonemizer
         for phoneme_type in (PhonemeType.ESPEAK, PhonemeType.GRAPHEMES, PhonemeType.GRUUT):
             with self.subTest(phoneme_type=phoneme_type):
                 with warnings.catch_warnings(record=True) as caught:
                     warnings.simplefilter("always")
-                    phonemizer = get_phonemizer(phoneme_type)
+                    phonemizer = _voice_phonemizer(phoneme_type)
                     phonemizer.normalizer(CONTRACTED, "en-US")
                 self.assertIs(phonemizer.normalizer, text2spoken.normalize)
                 self.assertEqual(shim_warnings(caught), [])

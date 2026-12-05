@@ -7,20 +7,21 @@ written for every phonemizer, and still reads numbers, dates and units.
 import shutil
 import unittest
 
-from phoonnx.config import PhonemeType, get_phonemizer
+from phoonnx.config import PhonemeType, _voice_phonemizer
+from scriptconv.phonemizers import get_phonemizer
 
 
 class TestEspeakPhonemizerKeepsContractions(unittest.TestCase):
 
     def test_the_espeak_normalizer_keeps_them(self):
         """The espeak phonemizer's normalizer keeps contractions."""
-        phonemizer = get_phonemizer(PhonemeType.ESPEAK)
+        phonemizer = _voice_phonemizer(PhonemeType.ESPEAK)
         self.assertEqual(phonemizer.normalizer("I don't know", "en-US"), "I don't know")
         self.assertNotIn("12", phonemizer.normalizer("It's 12 o'clock", "en-US"))
 
     def test_another_phonemizer_keeps_them_too(self):
         """Any other phonemizer's normalizer keeps them as well."""
-        phonemizer = get_phonemizer(PhonemeType.GRUUT)
+        phonemizer = _voice_phonemizer(PhonemeType.GRUUT)
         self.assertEqual(phonemizer.normalizer("I don't know", "en-US"), "I don't know")
 
     @unittest.skipUnless(shutil.which("espeak-ng"), "needs the espeak-ng binary")

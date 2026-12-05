@@ -5,7 +5,8 @@ extras), so it is imported unconditionally -- no importorskip.
 """
 import pytest
 
-from phoonnx.config import PhonemeType, Alphabet, get_phonemizer
+from phoonnx.config import PhonemeType, Alphabet
+from scriptconv.phonemizers import get_phonemizer
 from scriptconv.phonemizers.o2ipa import Orthography2IPAPhonemizer
 
 

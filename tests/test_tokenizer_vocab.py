@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+from phoonnx import compat
 from phoonnx.tokenizer import (
     BlankBetween,
     BPETokenizer,
@@ -72,7 +73,7 @@ class TestTinyVocabBooleanPermutations(unittest.TestCase):
 
 class TestVocabularyFromPiperConfig(unittest.TestCase):
     def test_missing_phoneme_id_map_yields_empty_vocab_with_defaults(self):
-        voc = Vocabulary.from_piper_config({})
+        voc = compat.vocabulary_from_piper_config({})
         self.assertEqual(voc.char2idx, {})
         self.assertEqual(voc.pad, "_")
         self.assertEqual(voc.bos, "^")
@@ -82,7 +83,7 @@ class TestVocabularyFromPiperConfig(unittest.TestCase):
     def test_keeps_every_id_of_a_list(self):
         # piper.phoneme_ids.phonemes_to_ids extends the ids with the whole list
         cfg = {"phoneme_id_map": {"a": [4, 99], "b": [5]}}
-        voc = Vocabulary.from_piper_config(cfg)
+        voc = compat.vocabulary_from_piper_config(cfg)
         self.assertEqual(voc.char2idx, {"a": [4, 99], "b": 5})
 
     def test_a_decomposed_symbol_reads_every_id_of_its_parts(self):
@@ -93,7 +94,7 @@ class TestVocabularyFromPiperConfig(unittest.TestCase):
 
     def test_explicit_special_tokens_override_defaults(self):
         cfg = {"phoneme_id_map": {}, "pad": "<P>", "bos": "<B>", "eos": "<E>", "blank": "<K>"}
-        voc = Vocabulary.from_piper_config(cfg)
+        voc = compat.vocabulary_from_piper_config(cfg)
         self.assertEqual((voc.pad, voc.bos, voc.eos, voc.blank), ("<P>", "<B>", "<E>", "<K>"))
 
 
@@ -103,27 +104,27 @@ class TestVocabularyFromMimic3Config(unittest.TestCase):
         # tokens.txt shape; char2idx is keyed by token, so both survive, but
         # idx2char collapses to whichever entry iterates last.
         tokens_txt = "0 a\n0 b\n1 c\n"
-        voc = Vocabulary.from_tokens_txt(tokens_txt, id_first=True)
+        voc = compat.vocabulary_from_tokens_txt(tokens_txt, id_first=True)
         self.assertEqual(voc.char2idx, {"a": 0, "b": 0, "c": 1})
         self.assertIn(voc.idx2char[0], {"a", "b"})
 
     def test_out_of_range_id_is_accepted_without_validation(self):
         # from_tokens_txt performs no bounds checking on the parsed id.
         tokens_txt = "0 a\n9999 b\n-5 c\n"
-        voc = Vocabulary.from_tokens_txt(tokens_txt, id_first=True)
+        voc = compat.vocabulary_from_tokens_txt(tokens_txt, id_first=True)
         self.assertEqual(voc.char2idx["b"], 9999)
         self.assertEqual(voc.char2idx["c"], -5)
 
     def test_malformed_lines_are_skipped_not_raised(self):
         tokens_txt = "0 a\n\nnotanumber token\nsingletoken\n1 b\n"
-        voc = Vocabulary.from_tokens_txt(tokens_txt, id_first=True)
+        voc = compat.vocabulary_from_tokens_txt(tokens_txt, id_first=True)
         self.assertEqual(voc.char2idx, {"a": 0, "b": 1})
 
     def test_special_tokens_pulled_from_phonemes_section(self):
         tokens_txt = "0 _\n1 ^\n2 $\n3 a\n"
         cfg = {"phonemes": {"pad": "_", "bos": "^", "eos": "$",
                              "blank": "_", "blank_word": " "}}
-        voc = Vocabulary.from_mimic3_config(cfg, tokens_txt)
+        voc = compat.vocabulary_from_mimic3_config(cfg, tokens_txt)
         self.assertEqual(voc.pad, "_")
         self.assertEqual(voc.bos, "^")
         self.assertEqual(voc.eos, "$")
@@ -135,7 +136,7 @@ class TestVocabularyFromMimic3Config(unittest.TestCase):
         # "phoneme_separator" / "word_separator" key names instead.
         tokens_txt = "0 _\n1 a\n"
         cfg = {"phonemes": {"phoneme_separator": "_", "word_separator": "#"}}
-        voc = Vocabulary.from_mimic3_config(cfg, tokens_txt)
+        voc = compat.vocabulary_from_mimic3_config(cfg, tokens_txt)
         self.assertEqual(voc.pad, "_")
         self.assertEqual(voc.blank_word, "#")
 
@@ -144,7 +145,7 @@ class TestVocabularyFromCoquiConfig(unittest.TestCase):
     def test_unsupported_characters_class_raises(self):
         cfg = {"characters": {"characters_class": "some.other.Class"}}
         with self.assertRaises(ValueError):
-            Vocabulary.from_coqui_config(cfg)
+            compat.vocabulary_from_coqui_config(cfg)
 
     def test_vits_characters_layout_exact_ids(self):
         cfg = {"characters": {
@@ -152,7 +153,7 @@ class TestVocabularyFromCoquiConfig(unittest.TestCase):
             "pad": "_", "punctuations": "!,",
             "characters": "ab", "blank": "<BLNK>",
         }}
-        voc = Vocabulary.from_coqui_config(cfg)
+        voc = compat.vocabulary_from_coqui_config(cfg)
         # vocab = punctuations + characters, pad inserted at 0, blank appended
         self.assertEqual(voc.char2idx, {"_": 0, "!": 1, ",": 2, "a": 3, "b": 4, "<BLNK>": 5})
 
@@ -161,7 +162,7 @@ class TestVocabularyFromCoquiConfig(unittest.TestCase):
             "characters_class": "TTS.tts.models.vits.VitsCharacters",
             "punctuations": "", "characters": "a",
         }, "add_blank": True}
-        voc = Vocabulary.from_coqui_config(cfg)
+        voc = compat.vocabulary_from_coqui_config(cfg)
         self.assertEqual(voc.blank, "<BLNK>")
         self.assertIn("<BLNK>", voc.char2idx)
 
@@ -171,7 +172,7 @@ class TestVocabularyFromCoquiConfig(unittest.TestCase):
             "pad": "_", "bos": "^", "eos": "$", "blank": "@",
             "characters": "ba", "punctuations": "!",
         }}
-        voc = Vocabulary.from_coqui_config(cfg)
+        voc = compat.vocabulary_from_coqui_config(cfg)
         # order: pad, eos, bos, blank, *characters(unsorted, as given), *punctuations
         self.assertEqual(list(voc.char2idx.keys()), ["_", "$", "^", "@", "b", "a", "!"])
 
@@ -181,7 +182,7 @@ class TestVocabularyFromCoquiConfig(unittest.TestCase):
             "characters": "baab", "punctuations": "",
             "is_unique": True, "is_sorted": True,
         }}
-        voc = Vocabulary.from_coqui_config(cfg)
+        voc = compat.vocabulary_from_coqui_config(cfg)
         self.assertEqual(list(voc.char2idx.keys()), ["a", "b"])
 
 
@@ -292,7 +293,7 @@ class TestPhonemeMapSeedAndUntrainedSymbols(unittest.TestCase):
 class TestTTSTokenizerFactoriesFromConfig(unittest.TestCase):
     def test_from_piper_config_defaults(self):
         cfg = {"phoneme_id_map": {"a": [4], "b": [5]}, "pad": "_", "bos": "^", "eos": "$", "blank": "_"}
-        tok = TTSTokenizer.from_piper_config(cfg)
+        tok = compat.from_piper_config(cfg)
         self.assertTrue(tok.add_blank_char)
         self.assertFalse(tok.add_blank_word)
         self.assertTrue(tok.use_eos_bos)
@@ -302,7 +303,7 @@ class TestTTSTokenizerFactoriesFromConfig(unittest.TestCase):
     def test_from_mimic3_config_tokens_blank(self):
         cfg = {"phonemes": {"blank_between": "tokens", "blank_at_end": False,
                              "blank_at_start": False, "auto_bos_eos": False}}
-        tok = TTSTokenizer.from_mimic3_config(cfg, "0 _\n1 a\n")
+        tok = compat.from_mimic3_config(cfg, "0 _\n1 a\n")
         self.assertTrue(tok.add_blank_char)  # blank_between != WORDS
         self.assertFalse(tok.add_blank_word)  # blank_between == TOKENS
         self.assertFalse(tok.blank_at_end)
@@ -311,12 +312,12 @@ class TestTTSTokenizerFactoriesFromConfig(unittest.TestCase):
 
     def test_from_mimic3_config_words_blank(self):
         cfg = {"phonemes": {"blank_between": "words"}}
-        tok = TTSTokenizer.from_mimic3_config(cfg, "0 _\n1 a\n")
+        tok = compat.from_mimic3_config(cfg, "0 _\n1 a\n")
         self.assertFalse(tok.add_blank_char)  # blank_between == WORDS
         self.assertTrue(tok.add_blank_word)
 
     def test_from_tokens_txt_factory_defaults(self):
-        tok = TTSTokenizer.from_tokens_txt("0 _\n1 a\n2 b\n")
+        tok = compat.from_tokens_txt("0 _\n1 a\n2 b\n")
         self.assertTrue(tok.add_blank_char)
         self.assertFalse(tok.add_blank_word)
         self.assertTrue(tok.blank_at_start)
@@ -327,7 +328,7 @@ class TestTTSTokenizerFactoriesFromConfig(unittest.TestCase):
         cfg = {"characters": {"characters_class": "TTS.tts.utils.text.characters.Graphemes",
                               "characters": "ab", "punctuations": ""},
                "add_blank": True, "enable_eos_bos_chars": True}
-        tok = TTSTokenizer.from_coqui_config(cfg)
+        tok = compat.from_coqui_config(cfg)
         self.assertTrue(tok.add_blank_char)
         self.assertTrue(tok.blank_at_start)
         self.assertTrue(tok.blank_at_end)
@@ -337,7 +338,7 @@ class TestTTSTokenizerFactoriesFromConfig(unittest.TestCase):
     def test_from_coqui_config_add_blank_false_defaults(self):
         cfg = {"characters": {"characters_class": "TTS.tts.utils.text.characters.Graphemes",
                               "characters": "ab", "punctuations": ""}}
-        tok = TTSTokenizer.from_coqui_config(cfg)
+        tok = compat.from_coqui_config(cfg)
         self.assertFalse(tok.add_blank_char)
         self.assertFalse(tok.blank_at_start)
         self.assertFalse(tok.blank_at_end)
@@ -669,7 +670,7 @@ class TestNativeConfigMimic3Rules(unittest.TestCase):
         cfg = {"phoonnx_version": "1.0", "phoneme_type": "gruut", "alphabet": "ipa",
                "lang_code": "en-us", "phoneme_id_map": {**self.ID_MAP, "‖": [3, 3], "x": []},
                **self.MIMIC3}
-        native = VoiceConfig.from_dict(json.loads(json.dumps(cfg))).to_native_dict()
+        native = VoiceConfig.from_dict(json.loads(json.dumps(cfg))).to_dict()
         self.assertEqual(native["blank_word"], "#")
         self.assertEqual(native["phoneme_id_map"]["‖"], [3, 3])
         self.assertEqual(native["phoneme_id_map"]["x"], [])
