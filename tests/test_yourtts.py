@@ -62,7 +62,7 @@ def test_speaker_encoder_registry():
 
 
 def test_speaker_reference_loads_and_flows(tmp_path):
-    """SynthesisConfig.speaker_reference -> a wav is loaded to (audio, sr)."""
+    """SynthesisConfig.reference.audio -> a wav is loaded to (audio, sr)."""
     import wave, numpy as np
     from phoonnx.reference_audio import load_reference_audio
     p = tmp_path / "ref.wav"

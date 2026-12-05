@@ -31,7 +31,7 @@ from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 
 from phoonnx.alignment import UNSET, alignment_model_path, ensure_alignment_session
 from phoonnx.audio import write_wav
-from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, _LegacyId, PhonemeType, _voice_phonemizer, \
+from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, PhonemeType, _voice_phonemizer, \
     _removal_version, check_lang_supported, get_text_casing, voice_frontend, without_normalizer
 from scriptconv.graph import DEFAULT_GRAPH
 from phoonnx.engines import detect_engine, get_adapter, list_engines
@@ -1732,7 +1732,7 @@ class TTSVoice:
             ValueError: If *speaker* is a name that the map lacks and the engine has no
                 speaker names of its own.
         """
-        if isinstance(speaker, str) and not isinstance(speaker, _LegacyId):
+        if isinstance(speaker, str):
             if speaker in self.config.speaker_id_map:
                 return int(self.config.speaker_id_map[speaker])
             # A digit string is an id, which the engine reads with int().
@@ -1749,7 +1749,7 @@ class TTSVoice:
         Raises:
             ValueError: If *language* is a code that the map of a multilingual voice lacks.
         """
-        if not isinstance(language, str) or isinstance(language, _LegacyId):
+        if not isinstance(language, str):
             return language
         language_id = self._lang_id_for(language)
         if language_id is None and self.config.lang_id_map:

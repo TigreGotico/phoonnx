@@ -283,10 +283,10 @@ This part is a design, not a description of the code. Its objects do not exist, 
 | `VoiceConfig.speakers`, `languages` | `speaker_id_map`, `lang_id_map` |
 | `VoiceConfig.defaults` | `length_scale`, `noise_scale`, `noise_w_scale`, which are `None` when `config.json` omits them, so the engine's default applies |
 | `VoiceConfig.assets` | `engine_params`, without `providers` |
-| `SynthesisConfig.stages: Stages` | Exists in the code. Replaces `add_diacritics`, `diacritizer_model`, `chunk`, which work with a `DeprecationWarning` |
-| `SynthesisConfig.speaker`, `language`, `reference` | Exist in the code. Replace `speaker_id`, `lang_id`, `speaker_reference`, `speaker_reference_text`, `speaker_reference_lang`, which work with a `DeprecationWarning` |
-| `SynthesisConfig.audio: AudioPost` | Exists in the code. Replaces `normalize_audio`, `target_loudness`, `volume`, `super_resolution`, `super_resolution_model`, `vc_reference`, `vc_engine`, which work with a `DeprecationWarning` |
-| `SynthesisConfig.extra` | Exists in the code. Replaces `extra_params`, which works with a `DeprecationWarning` |
+| `SynthesisConfig.stages: Stages` | Exists in the code. Replaces `add_diacritics`, `diacritizer_model`, `chunk` |
+| `SynthesisConfig.speaker`, `language`, `reference` | Exist in the code. Replace `speaker_id`, `lang_id`, `speaker_reference`, `speaker_reference_text`, `speaker_reference_lang` |
+| `SynthesisConfig.audio: AudioPost` | Exists in the code. Replaces `normalize_audio`, `target_loudness`, `volume`, `super_resolution`, `super_resolution_model`, `vc_reference`, `vc_engine` |
+| `SynthesisConfig.extra` | Exists in the code. Replaces `extra_params` |
 | `TTSVoice.load(model, config=None, *, frontend=None, providers=None, runtime=None, warmup=False)` | `TTSVoice.load(model_path, config_path, vocab_path, tokenizer_config_path, phonemes_txt, phoneme_map, lang_code, phoneme_type_str, alphabet_str, engine_params, providers, use_cuda, warmup)` |
 | `voice.with_frontend(frontend)` | Reassignment of `voice.phonemizer`, `phoneme_type` and `alphabet` after load, as the model manager does |
 | `voice.prepare`, `voice.render` | Exist in the code with this signature |
@@ -311,8 +311,6 @@ This part is a design, not a description of the code. Its objects do not exist, 
 - Flat engine fields: `speaker` (a name or an id), `language`, `length_scale`, `noise_scale`, `noise_w_scale`, `temperature`, `top_p`, `exaggeration`, `reference` and `extra`.
 - `audio`: `normalize`, `target_loudness`, `volume`, `super_resolution`, `super_resolution_model`, `voice_conversion`, `voice_conversion_engine` and `stretch_pace`.
 - Text options: `phonetic_spellings` and `input_alphabet` (the alphabet of the caller's text).
-
-The 1.x flat names, such as `add_diacritics`, `speaker_id` and `normalize_audio`, work as keywords, as attributes and in `SynthesisConfig.from_dict`, with a `DeprecationWarning`. [Configuration](configuration.md) has the table of each 1.x name and its field.
 
 ### Voice steps
 
