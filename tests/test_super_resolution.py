@@ -107,7 +107,7 @@ class TestLoadSuperResolution(unittest.TestCase):
 
     def test_two_threads_load_the_engine_once(self):
         module, _ = self._fake_audiosronnx()
-        started = threading.Barrier(8)
+        started = threading.Barrier(8, timeout=30)
 
         def slow_load(engine):
             time.sleep(0.05)
@@ -124,7 +124,8 @@ class TestLoadSuperResolution(unittest.TestCase):
         for t in threads:
             t.start()
         for t in threads:
-            t.join()
+            t.join(timeout=30)
+        self.assertFalse(any(t.is_alive() for t in threads))
         self.assertEqual(got, ["engine:novasr"] * 8)
         self.assertEqual(module.load_sr.call_count, 1)
 
@@ -133,7 +134,7 @@ class TestLoadSuperResolution(unittest.TestCase):
         module.load_sr.side_effect = lambda engine: f"engine:{engine}"
         v = _bare_voice()
         names = ["novasr", "lavasr"] * 8
-        started = threading.Barrier(len(names))
+        started = threading.Barrier(len(names), timeout=30)
         got = {}
 
         def request(i, name):
@@ -144,7 +145,8 @@ class TestLoadSuperResolution(unittest.TestCase):
         for t in threads:
             t.start()
         for t in threads:
-            t.join()
+            t.join(timeout=30)
+        self.assertFalse(any(t.is_alive() for t in threads))
         self.assertEqual(got, {i: f"engine:{n}" for i, n in enumerate(names)})
         self.assertEqual(sorted(c.kwargs["engine"] for c in module.load_sr.call_args_list),
                          ["lavasr", "novasr"])

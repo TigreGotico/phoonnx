@@ -90,7 +90,7 @@ class TestConcurrentAlignmentSurgery(unittest.TestCase):
         self.addCleanup(patcher.stop)
 
     def _race(self, threads=4):
-        start = threading.Barrier(threads)
+        start = threading.Barrier(threads, timeout=30)
         results = [None] * threads
         errors = []
 
@@ -107,6 +107,7 @@ class TestConcurrentAlignmentSurgery(unittest.TestCase):
             w.start()
         for w in workers:
             w.join(timeout=60)
+        self.assertFalse(any(w.is_alive() for w in workers))
         self.assertEqual(errors, [], "the surgery must not raise at all")
         return results
 

@@ -58,7 +58,8 @@ def _load_warnings(tmp_path, **config):
     with patch("phoonnx.voice.LOG") as log:
         voice = TTSVoice.load(model)
         if voice._provenance_thread is not None:
-            voice._provenance_thread.join()
+            voice._provenance_thread.join(timeout=30)
+            assert not voice._provenance_thread.is_alive()
     assert isinstance(voice, TTSVoice)
     return [str(call.args[0]) for call in log.warning.call_args_list]
 
@@ -205,7 +206,8 @@ def test_load_returns_before_the_check_finishes(tmp_path):
         elapsed = time.monotonic() - started
         assert elapsed < 1.0, f"load waited {elapsed:.2f}s for the provenance check"
         assert voice._provenance_thread is not None
-        voice._provenance_thread.join()
+        voice._provenance_thread.join(timeout=30)
+        assert not voice._provenance_thread.is_alive()
     warnings = [str(call.args[0]) for call in log.warning.call_args_list]
     assert len(warnings) == 1
     assert "pt_PT-provenance" in warnings[0]
