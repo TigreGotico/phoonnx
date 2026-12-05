@@ -18,7 +18,7 @@ jobs:
       coverage_source: 'phoonnx'
       test_path: 'tests/'
       install_extras: '-e .[test,train,train-styletts2,train-eval,train-data,train-optispeech,train-pyworld,train-features]'
-      min_coverage: 43
+      min_coverage: 91
       # the full suite with every train extra runs past the 45-minute default
       timeout_minutes: 75
       system_deps: 'espeak-ng'
