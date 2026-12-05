@@ -128,11 +128,11 @@ class TestBaseDependencies(unittest.TestCase):
         for i, line in enumerate(lines):
             for requirement in re.findall(r'"([^"]+)"', line):
                 specifier = requirement.split(";")[0]
-                if "<" not in specifier:
+                if not re.search(r"<|~=|==|!=", specifier):
                     continue
-                name = re.match(r"[\w.-]+", specifier).group(0).lower()
-                comments = [w.lower() for w in lines[max(0, i - 6):i] if w.strip().startswith("#")]
-                if not any(name in comment for comment in comments):
+                name = re.compile(r"(?<![\w-])%s(?![\w-])" % re.escape(re.match(r"[\w.-]+", specifier).group(0)), re.I)
+                comments = [w for w in lines[max(0, i - 6):i] if w.strip().startswith("#")]
+                if not any(name.search(comment) for comment in comments):
                     uncommented.append(f"pyproject.toml:{i + 1}: {requirement}")
         self.assertFalse(
             uncommented,
