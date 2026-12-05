@@ -301,7 +301,7 @@ class TestDiacritizerModelRoundTrip(unittest.TestCase):
         self.assertIsNone(vc.diacritizer_model)
 
     def test_non_phoonnx_config_also_carries_diacritizer_model_through_inference(self):
-        cfg = {"inference": {"diacritizer_model": "other-model"}}
+        cfg = {"inference": {"diacritizer_model": "other-model"}, "phoneme_id_map": {"_": [0]}}
         vc = VoiceConfig.from_dict(cfg)
         self.assertEqual(vc.diacritizer_model, "other-model")
 
@@ -343,3 +343,10 @@ class TestPostInit(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_an_unknown_format_without_a_phoneme_id_map_raises():
+    import pytest
+    from phoonnx.compat import convert_config
+    with pytest.raises(ValueError, match=r"\['sample_rate', 'symbols', 'voices'\]"):
+        convert_config({"sample_rate": 24000, "symbols": ["a"], "voices": ["x"]})

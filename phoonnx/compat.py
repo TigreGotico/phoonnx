@@ -932,7 +932,9 @@ class CanonicalLoader(ConfigLoader):
 
     @classmethod
     def detect(cls, request: LoadRequest) -> bool:
-        return True
+        config = request.config
+        return bool("phoneme_id_map" in config or config.get("engine")
+                    or request.engine or request.phoneme_type)
 
     @classmethod
     def load(cls, request: LoadRequest) -> LoadedFields:
@@ -1053,7 +1055,10 @@ def load_voice_fields(request: LoadRequest) -> LoadedFields:
     for loader in LOADERS:
         if loader.detect(request):
             return resolve_overrides(loader.load(request), request)
-    raise RuntimeError("no config loader matched")  # pragma: no cover
+    keys = sorted(request.config)
+    raise ValueError("Unknown voice config format: no loader accepts a config "
+                     f"with the keys {keys[:10]}{' ...' if len(keys) > 10 else ''} "
+                     "and no phoneme_id_map, engine or phoneme_type")
 
 
 DEFAULT_SAMPLE_RATE = 16000

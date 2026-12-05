@@ -80,7 +80,9 @@ config = VoiceConfig.from_dict(my_config_dict)
 6. `CoquiLoader` accepts a config with a `characters` section and a known `characters_class`.
 7. `TransformersLoader` accepts the `vocab` argument of `from_dict()`. The voice manager gives it from `vocab.json`.
 8. `TokensTxtLoader` accepts the `tokens_txt` argument, for sherpa-onnx models that have only a tokens file.
-9. `CanonicalLoader` accepts every other config. It uses the `phoneme_id_map`, `engine`, `phoneme_type` and `alphabet` of the config as written.
+9. `CanonicalLoader` accepts a config that has a `phoneme_id_map`, an `engine` or a `phoneme_type`, or a load call that names an engine or a phoneme type. It uses the `phoneme_id_map`, `engine`, `phoneme_type` and `alphabet` of the config as written.
+
+When no loader accepts a config, `from_dict()` raises `ValueError`, and the message names the keys of the config.
 
 A config that names its `engine` is not given to the loader of another engine. A config without `phoonnx_version` loads with a `DeprecationWarning`. `phoonnx.compat.convert_config` writes the native config one time.
 

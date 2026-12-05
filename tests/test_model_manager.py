@@ -789,7 +789,7 @@ class TestLoad(HubTestCase):
         rev = "0123456789abcdef0123456789abcdef01234567"
         pinned = f"https://huggingface.co/an-org/a-repo/resolve/{rev}"
         self.hub.stage(f"{pinned}/model.onnx", b"onnxdata")
-        self.hub.stage(f"{pinned}/config.json", {"audio": {"sample_rate": 22050},
+        self.hub.stage(f"{pinned}/config.json", {"audio": {"sample_rate": 22050}, "phoneme_id_map": {"_": [0]},
                                                  "engine_params": {"decoder_path": "decoder.onnx"}})
         self.hub.stage(f"{pinned}/decoder.onnx", b"decoderdata")
         info = self.make_info(model_url=f"{pinned}/model.onnx", config_url=f"{pinned}/config.json")
@@ -803,7 +803,7 @@ class TestLoad(HubTestCase):
 
     def test_an_entry_decoder_graph_wins_over_the_config_one(self):
         self.hub.stage(f"{HUB}/model.onnx", b"onnxdata")
-        self.hub.stage(f"{HUB}/config.json", {"audio": {"sample_rate": 22050},
+        self.hub.stage(f"{HUB}/config.json", {"audio": {"sample_rate": 22050}, "phoneme_id_map": {"_": [0]},
                                               "engine_params": {"decoder_path": "decoder.onnx"}})
         self.hub.stage(f"{HUB}/entry_decoder.bin", b"entry")
         info = self.make_info(config_url=f"{HUB}/config.json",

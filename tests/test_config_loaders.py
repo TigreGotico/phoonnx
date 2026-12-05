@@ -71,7 +71,10 @@ class TestRegistryOrder(unittest.TestCase):
 
     def test_canonical_loader_is_the_final_fallback(self):
         self.assertIs(LOADERS[-1], CanonicalLoader)
-        self.assertTrue(CanonicalLoader.detect(LoadRequest(config={})))
+        self.assertTrue(CanonicalLoader.detect(LoadRequest(config={"phoneme_id_map": {}})))
+        self.assertTrue(CanonicalLoader.detect(LoadRequest(config={"engine": "vits"})))
+        self.assertTrue(CanonicalLoader.detect(LoadRequest(config={}, phoneme_type="unicode")))
+        self.assertFalse(CanonicalLoader.detect(LoadRequest(config={})))
 
     def test_every_engine_is_registered_once(self):
         engines = [c.ENGINE for c in LOADERS if issubclass(c, RawTextLoader)]
