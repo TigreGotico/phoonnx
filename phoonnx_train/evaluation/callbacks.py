@@ -92,7 +92,7 @@ class EvalScoreboardCallback(Callback):
         if self.checkpoint_dir is not None:
             return self.checkpoint_dir
         cb = trainer.checkpoint_callback
-        if cb is not None and cb.dirpath:
+        if cb is not None and getattr(cb, "dirpath", None):  # a Checkpoint that is no ModelCheckpoint has no dirpath
             return Path(cb.dirpath)
         for attr in ("log_dir", "default_root_dir"):
             val = getattr(trainer, attr, None)
