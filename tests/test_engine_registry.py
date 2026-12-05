@@ -2,7 +2,7 @@
 import unittest
 
 from phoonnx.config import ENGINE_ALIASES, Engine
-from phoonnx.engines import _REGISTRY, _TRAINING_ONLY, _register_builtins
+from phoonnx.engines import _PRIORITIES, _REGISTRY, _TRAINING_ONLY, _register_builtins
 from phoonnx.engines.base import BaseOnnxAdapter
 from phoonnx.engines.vits import VitsAdapter
 
@@ -54,3 +54,9 @@ class TestRemovedHooksWarn(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_no_two_adapters_share_a_detect_priority():
+    explicit = [p for p in _PRIORITIES.values() if p != 100]
+    shared = sorted({p for p in explicit if explicit.count(p) > 1})
+    assert shared == []

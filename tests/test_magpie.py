@@ -125,9 +125,9 @@ def test_magpie_has_a_unique_detect_priority():
     # and that a config naming another engine is never overridden (see detect_engine's
     # "a voice that names its engine is authoritative" rule, tested elsewhere).
     from phoonnx.engines import _PRIORITIES
-    assert _PRIORITIES["magpie"] == 19
+    assert _PRIORITIES["magpie"] == 17
     others = {n: p for n, p in _PRIORITIES.items() if n != "magpie"}
-    assert list(others.values()).count(19) == 0
+    assert list(others.values()).count(17) == 0
 
 
 def test_detect_by_engine_name():

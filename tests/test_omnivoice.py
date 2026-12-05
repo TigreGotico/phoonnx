@@ -108,10 +108,10 @@ def _req(ids, **params):
 # Registration and config
 # ---------------------------------------------------------------------------
 
-def test_omnivoice_registered_at_priority_21():
+def test_omnivoice_registered_at_priority_20():
     from phoonnx.engines import _PRIORITIES, list_engines
     assert "omnivoice" in list_engines()
-    assert _PRIORITIES["omnivoice"] == 21
+    assert _PRIORITIES["omnivoice"] == 20
 
 
 def test_detect_only_claims_its_own_voices():
