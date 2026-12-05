@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.150.1a5](https://github.com/TigreGotico/phoonnx/tree/1.150.1a5) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a4...1.150.1a5)
+
+**Merged pull requests:**
+
+- test: pin the engine\_params merge of TTSVoice.load and correct two comments [\#1331](https://github.com/TigreGotico/phoonnx/pull/1331) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.150.1a4](https://github.com/TigreGotico/phoonnx/tree/1.150.1a4) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a3...1.150.1a4)
@@ -344,10 +352,6 @@
 ## [1.141.0a1](https://github.com/TigreGotico/phoonnx/tree/1.141.0a1) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.6a1...1.141.0a1)
-
-**Merged pull requests:**
-
-- feat\(train\): PhoneVITS preprocessing \(text ids, phone ids, word spans\) [\#1226](https://github.com/TigreGotico/phoonnx/pull/1226) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.140.6a1](https://github.com/TigreGotico/phoonnx/tree/1.140.6a1) (2026-11-28)
 
