@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.150.3a4](https://github.com/TigreGotico/phoonnx/tree/1.150.3a4) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.3a3...1.150.3a4)
+
+## [1.150.3a3](https://github.com/TigreGotico/phoonnx/tree/1.150.3a3) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.3a2...1.150.3a3)
+
+## [1.150.3a2](https://github.com/TigreGotico/phoonnx/tree/1.150.3a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.3a1...1.150.3a2)
+
+## [1.150.3a1](https://github.com/TigreGotico/phoonnx/tree/1.150.3a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.2a2...1.150.3a1)
+
+## [1.150.2a2](https://github.com/TigreGotico/phoonnx/tree/1.150.2a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.2a1...1.150.2a2)
+
+**Merged pull requests:**
+
+- chore\(deps\): raise the text2spoken floor to 0.0.2a274 [\#1342](https://github.com/TigreGotico/phoonnx/pull/1342) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- test: pin the word break at a clause mark with no space after it \(kab-DZ\) [\#1340](https://github.com/TigreGotico/phoonnx/pull/1340) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- ci: print the reason of every skipped test [\#1339](https://github.com/TigreGotico/phoonnx/pull/1339) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: the Chatterbox error for a missing reference clip says how to pass one [\#1338](https://github.com/TigreGotico/phoonnx/pull/1338) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- test: make the worker threads of two concurrency tests daemon threads [\#1337](https://github.com/TigreGotico/phoonnx/pull/1337) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.150.2a1](https://github.com/TigreGotico/phoonnx/tree/1.150.2a1) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a5...1.150.2a1)
@@ -274,10 +302,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.144.0a1...1.145.0a1)
 
-**Merged pull requests:**
-
-- feat: Pocket TTS english 7m and 18m voices [\#1241](https://github.com/TigreGotico/phoonnx/pull/1241) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.144.0a1](https://github.com/TigreGotico/phoonnx/tree/1.144.0a1) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.143.1a2...1.144.0a1)
@@ -298,11 +322,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.3a2...1.143.0a1)
 
-**Merged pull requests:**
-
-- fix: the model manager downloads a graph that the config names by a relative path [\#1240](https://github.com/TigreGotico/phoonnx/pull/1240) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat\(pockettts\): export the 2026-10 English models and add flow\_gain [\#1239](https://github.com/TigreGotico/phoonnx/pull/1239) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.142.3a2](https://github.com/TigreGotico/phoonnx/tree/1.142.3a2) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.3a1...1.142.3a2)
@@ -310,11 +329,6 @@
 ## [1.142.3a1](https://github.com/TigreGotico/phoonnx/tree/1.142.3a1) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.2a1...1.142.3a1)
-
-**Merged pull requests:**
-
-- chore\(schema\): list the scriptconv tinyvoca\_ru phonemizer [\#1238](https://github.com/TigreGotico/phoonnx/pull/1238) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: offline error names an incomplete pinned snapshot [\#1237](https://github.com/TigreGotico/phoonnx/pull/1237) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.142.2a1](https://github.com/TigreGotico/phoonnx/tree/1.142.2a1) (2026-11-29)
 
@@ -324,17 +338,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.0a2...1.142.1a1)
 
-**Merged pull requests:**
-
-- fix: piper\_alias refuses a tie between two locales of one language [\#1236](https://github.com/TigreGotico/phoonnx/pull/1236) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.142.0a2](https://github.com/TigreGotico/phoonnx/tree/1.142.0a2) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.0a1...1.142.0a2)
-
-**Merged pull requests:**
-
-- fix: Matcha and Mixer-TTS take no log-domain duration output [\#1235](https://github.com/TigreGotico/phoonnx/pull/1235) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.142.0a1](https://github.com/TigreGotico/phoonnx/tree/1.142.0a1) (2026-11-29)
 
