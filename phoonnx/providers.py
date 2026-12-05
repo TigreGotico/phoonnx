@@ -61,7 +61,7 @@ CACHE_DIR_ENV_VAR = "PHOONNX_ORT_CACHE_DIR"
 
 #: Environment variable that turns session sharing off. Set it to ``0``/
 #: ``false``/``no`` to make every :func:`make_session` call build its own
-#: session, as it used to. Sharing is the default because a catalog entry is
+#: session. Sharing is the default because a catalog entry is
 #: not a model: 646 of the bundled omnivoice voices name the same 3 GB graph
 #: and differ only in the engine options applied at synthesis time.
 SHARE_SESSIONS_ENV_VAR = "PHOONNX_SHARE_ONNX_SESSIONS"
@@ -323,23 +323,12 @@ def _sharing_enabled() -> bool:
 def _external_data_paths(*model_paths: str) -> List[str]:
     """Paths of the external-weights sidecars of a graph, sorted, or ``[]``.
 
-    phoonnx fetches a graph's external weights under the names
-    ``<model>_data``, ``<model>.data`` and the series ``<model>_data_1``,
-    ``<model>_data_2``, ... (see ``model_manager._sidecar_urls``), and
-    onnxruntime resolves each of them against the graph's own folder, so these
-    are the names a fetched graph has beside it. The series ends at the first
-    number that is not on disk, because exporters number it from one without
-    gaps.
-
-    Takes several candidate locations for the graph, tried in order: the hub
-    cache lays a voice out as ``snapshots/<rev>/model.onnx``, a symlink whose
-    sidecars sit alongside *it*, resolving to ``blobs/<sha>`` with nothing
-    beside the blob. The first location that has any sidecar is the one
-    onnxruntime reads, so its sidecars are the ones returned.
-
-    The file names the graph itself gives in its ``external_data`` entries
-    count too, so a graph that names another file (``moss_encode.data``) is
-    keyed on that file.
+    Sidecars are ``<model>_data``, ``<model>.data``, the gapless series
+    ``<model>_data_1``, ``_2``, ... and the files the graph names in its
+    ``external_data`` entries. The paths are candidate locations of one graph,
+    tried in order: a hub snapshot symlink has its sidecars beside it, the blob
+    it resolves to has none. The first location with any sidecar wins, as in
+    onnxruntime.
     """
     try:
         named = external_data_locations(model_paths[0]) if model_paths else []
