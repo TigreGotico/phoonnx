@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.150.4a3](https://github.com/TigreGotico/phoonnx/tree/1.150.4a3) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.4a2...1.150.4a3)
+
+**Merged pull requests:**
+
+- test: require a comment that names the package above every upper cap [\#1352](https://github.com/TigreGotico/phoonnx/pull/1352) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.150.4a2](https://github.com/TigreGotico/phoonnx/tree/1.150.4a2) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.4a1...1.150.4a2)
@@ -318,10 +326,6 @@
 ## [1.143.1a2](https://github.com/TigreGotico/phoonnx/tree/1.143.1a2) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.143.1a1...1.143.1a2)
-
-**Merged pull requests:**
-
-- test: pawp is published in scriptconv [\#1250](https://github.com/TigreGotico/phoonnx/pull/1250) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.143.1a1](https://github.com/TigreGotico/phoonnx/tree/1.143.1a1) (2026-11-29)
 
