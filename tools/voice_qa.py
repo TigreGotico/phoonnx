@@ -4,6 +4,8 @@
 For each language the plugin picks its default voice from ``lang`` alone. The voice
 speaks the fixed sentences through three load paths: manual (``TTSVoice.load`` on the
 downloaded files), index (``TTSModelInfo.load``) and plugin (``PhoonnxTTSPlugin.get_tts``).
+For a voice whose index entry has auxiliary files, the manual path takes its engine
+parameters from that entry, in place of the ones in the config.
 The onnx-asr model that the ovos-stt-plugin-onnx-asr registry names for the language
 transcribes each WAV. The same model transcribes two reference clips of real speech
 first; that WER is the ASR floor. A language with ``docs/data/asr_floor_<lang>.json``
@@ -149,7 +151,7 @@ def run_path(name: str, info, lang: str, sentences: list, asr: Asr, floor, scrat
                     config_path=info.hub_path(info.config_url),
                     vocab_path=info.hub_path(info.vocab_url),
                     tokenizer_config_path=info.hub_path(info.tokenizer_config_url),
-                    # the config names no auxiliary graph, so they come from the index entry
+                    # these replace the engine_params of the config
                     engine_params=info.engine_params() if info.aux_model_urls else None)
             for i, text in enumerate(sentences):
                 wav = scratch / f"{lang}-{name}-{i}.wav"
