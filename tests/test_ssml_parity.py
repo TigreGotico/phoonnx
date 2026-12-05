@@ -140,11 +140,15 @@ class _Config:
     length_scale = 1.0
     lang_code = "en"
     lang_id_map = None
+    engine_params = {}
+    num_speakers = 1
+    default_speaker_id = None
 
 
 class _Voice(TTSVoice):
     frontend = None  # no phonemizer: these documents hold no say-as but an expletive
     adapter = MagicMock()
+    session = object()
 
 
 def _voice():

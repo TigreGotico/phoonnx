@@ -1242,8 +1242,7 @@ class TTSVoice:
         """The voice's own length scale, the one a call's is measured against: the voice's
         ``engine_params``, then its ``inference`` block, then the engine's default, then 1.
         It is the order in which :meth:`_request` merges them."""
-        engine_params = getattr(self.config, "engine_params", None) or {}
-        for value in (engine_params.get("length_scale"), self.config.length_scale,
+        for value in (self.config.engine_params.get("length_scale"), self.config.length_scale,
                       self.adapter.default_params().get("length_scale")):
             if value is not None:
                 return value
@@ -1436,7 +1435,7 @@ class TTSVoice:
         base_length = base.length_scale
         if base_length is None:
             # the voice's own length scale, in the order _request merges it
-            base_length = (getattr(self.config, "engine_params", None) or {}).get("length_scale")
+            base_length = self.config.engine_params.get("length_scale")
         if base_length is None:
             base_length = self.config.length_scale
         if base_length is None:
@@ -1575,8 +1574,8 @@ class TTSVoice:
         if not semitones and pitch_range == 1.0:
             return {}, False
         params = {**self.adapter.default_params(),
-                  **(getattr(self.config, "engine_params", None) or {}), **base.extra}
-        session = getattr(self, "session", None)
+                  **self.config.engine_params, **base.extra}
+        session = self.session
         speaker = self._pitch_speaker(base)
         keys: Dict[str, Any] = {}
         if pitch_range != 1.0:
@@ -1601,10 +1600,10 @@ class TTSVoice:
         config = self.config
         try:
             speaker = self._speaker_id(syn_config.speaker)
-        except (ValueError, AttributeError):
+        except ValueError:
             return None
-        if speaker is None and (getattr(config, "num_speakers", 1) or 1) > 1:
-            speaker = getattr(config, "default_speaker_id", None)
+        if speaker is None and config.num_speakers > 1:
+            speaker = config.default_speaker_id
         try:
             return None if speaker is None else int(speaker)
         except (TypeError, ValueError):
