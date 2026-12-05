@@ -130,6 +130,18 @@ The two text graphs take the pooled style tokens (`style_dp` and `style_ttl`) as
 
 Put the four graphs, `tts.json` and `unicode_indexer.json` in one voice folder. The phoonnx `supertonic` inference engine loads them. The [engine architecture](../../engines.md) page describes the adapters.
 
+The `phoonnx.json` of a SuperTonic voice has an empty `engine_params` block. It does not name the auxiliary graphs, `tts.json`, `unicode_indexer.json` or the style JSON. Thus `TTSVoice.load` with only the model and the config fails with `SuperTonic voice missing unicode_indexer_path in engine_params`. Load a voice from the voice index (`TTSModelInfo.load`), or give the local paths to `TTSVoice.load` in `engine_params`:
+
+```python
+voice = TTSVoice.load(model_path="vector_estimator.onnx", config_path="phoonnx.json",
+                      engine_params={"duration_predictor_path": "duration_predictor.onnx",
+                                     "text_encoder_path": "text_encoder.onnx",
+                                     "vocoder_path": "vocoder.onnx",
+                                     "unicode_indexer_path": "unicode_indexer.json",
+                                     "tts_config_path": "tts.json",
+                                     "style_path": "F1.json"})
+```
+
 ### Fixed shapes on a GPU (optional, off by default)
 
 A CUDA session pays a set-up cost of 0.1 to 0.2 s each time one of its graphs gets a shape that differs from its last call. A SuperTonic request runs four graphs, and the length of the text and of the speech change with every sentence, so on a Tesla P40 most of a 1.3 s request was this cost and not computation.
