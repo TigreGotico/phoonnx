@@ -3,6 +3,7 @@ import phoonnx.cli and phoonnx.model_manager, and error messages must not
 reference the old phoonnx_cli.py script name.
 """
 import ast
+import re
 import sys
 import tomllib
 import unittest
@@ -118,6 +119,25 @@ class TestBaseDependencies(unittest.TestCase):
             failures,
             "modules unconditionally import third-party packages missing "
             "from pyproject.toml (base deps or any extra):\n" + "\n".join(failures),
+        )
+
+    def test_every_upper_cap_has_a_reason_comment(self):
+        """Each requirement with an upper bound in its version specifier
+        needs a comment line in the six lines above it."""
+        lines = PYPROJECT.read_text(encoding="utf-8").splitlines()
+        uncommented = []
+        for i, line in enumerate(lines):
+            for requirement in re.findall(r'"([^"]+)"', line):
+                specifier = requirement.split(";")[0]
+                if "<" not in specifier:
+                    continue
+                window = lines[max(0, i - 6):i]
+                if not any(w.strip().startswith("#") for w in window):
+                    uncommented.append(f"pyproject.toml:{i + 1}: {requirement}")
+        self.assertFalse(
+            uncommented,
+            "upper caps without a reason comment in the six lines above:\n"
+            + "\n".join(uncommented),
         )
 
     def test_no_phoonnx_cli_py_self_references(self):
