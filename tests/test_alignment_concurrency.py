@@ -102,7 +102,8 @@ class TestConcurrentAlignmentSurgery(unittest.TestCase):
             except BaseException as e:  # pragma: no cover - reported below
                 errors.append(e)
 
-        workers = [threading.Thread(target=run, args=(i,)) for i in range(threads)]
+        workers = [threading.Thread(target=run, args=(i,), daemon=True)
+                   for i in range(threads)]
         for w in workers:
             w.start()
         for w in workers:
