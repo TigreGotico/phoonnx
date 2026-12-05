@@ -103,9 +103,6 @@ voice = TTSVoice.load(
 
 Pass `warmup=True` to `TTSVoice.load` to run one inference during the load. The first
 `synthesize` call then does not pay the kernel selection cost of ONNX Runtime.
-`use_cuda=True` is a deprecated alias for `providers=["CUDAExecutionProvider"]`. Use
-`providers`.
-
 ### Reading text through another frontend
 
 A voice reads text through the frontend that its config describes. To give it another
@@ -424,10 +421,6 @@ of `SynthesisConfig` (diacritics, phonetic spellings, input alphabet, chunk) app
 `phonemize()` gives the phonemes of a text with no diacritizer, one list for each sentence.
 It accepts an optional `lang`, so that a cloning reference can be phonemized in its own
 language. `voice.tokenizer.tokenize(phonemes)` turns one such list into token IDs.
-
-`phonemes_to_ids()` and `phoneme_ids_to_audio()` are deprecated. Use `voice.tokenizer.tokenize`
-and `render()`. `phoneme_ids_to_audio()` returns the engine audio before the level, volume
-and clip steps.
 
 ---
 

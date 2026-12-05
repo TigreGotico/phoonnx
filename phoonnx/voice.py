@@ -15,7 +15,6 @@ import shutil
 import tempfile
 import threading
 import wave
-import warnings
 import weakref
 from collections import deque
 from contextlib import suppress
@@ -32,7 +31,7 @@ from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 from phoonnx.alignment import UNSET, alignment_model_path, ensure_alignment_session
 from phoonnx.audio import write_wav
 from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, _LegacyId, PhonemeType, _voice_phonemizer, \
-    _removal_version, check_lang_supported, get_text_casing, voice_frontend, without_normalizer
+    check_lang_supported, get_text_casing, voice_frontend, without_normalizer
 from scriptconv.graph import DEFAULT_GRAPH
 from phoonnx.engines import detect_engine, get_adapter, list_engines
 from phoonnx.engines.vits import VitsAdapter
@@ -612,7 +611,6 @@ class TTSVoice:
             alphabet_str: Optional[str] = None,
             engine_params: Optional[Dict[str, Any]] = None,
             providers: Optional[Sequence[ProviderSpec]] = None,
-            use_cuda: bool = False,
             warmup: bool = False,
             phonemizer_lang: Optional[str] = None,
             threads: Optional[int] = None,
@@ -638,7 +636,6 @@ class TTSVoice:
                 auto-detecting the best provider the installed runtime offers. The resolved
                 list also drives the auxiliary graphs an engine loads (vocoders, speaker
                 encoders, ...).
-            use_cuda (bool): Deprecated alias for ``providers=["CUDAExecutionProvider"]``.
             warmup (bool): Run a throwaway inference (see :meth:`TTSVoice.warmup`)
                 before returning, so the first real ``synthesize`` call does not
                 pay ONNX Runtime's first-call kernel-selection cost.
@@ -665,7 +662,7 @@ class TTSVoice:
             if tokenizer_config_path and os.path.isfile(tokenizer_config_path):
                 with open(tokenizer_config_path, "r", encoding="utf-8") as tokenizer_file:
                     tokenizer_dict = json.load(tokenizer_file)
-        resolved_providers = resolve_providers(providers, use_cuda=use_cuda)
+        resolved_providers = resolve_providers(providers)
         resolved_threads = resolve_threads(threads)
 
         model_path, config_params, streams = streaming_graphs(
@@ -831,13 +828,6 @@ class TTSVoice:
         :return: List of phonemes for each sentence.
         """
         return self.frontend.phonemize(text, Stages(diacritize=False, lang=lang))
-
-    def phonemes_to_ids(self, phonemes: list[str]) -> list[int]:
-        """Deprecated: use ``voice.tokenizer.tokenize``, or :meth:`prepare` for text."""
-        warnings.warn("TTSVoice.phonemes_to_ids is deprecated and will be removed in phoonnx "
-                      f"{_removal_version()}. Use TTSVoice.tokenizer.tokenize, or "
-                      "TTSVoice.prepare for text.", DeprecationWarning, stacklevel=2)
-        return self.tokenizer.tokenize(phonemes)
 
     def _iter_phonemes(
             self, text: str, src_alphabet: Alphabet, tgt_alphabet: Alphabet, stages: Stages,
@@ -1793,30 +1783,13 @@ class TTSVoice:
                 ids.extend(self.tokenizer.tokenize(phonemes))
         return ids
 
-    def phoneme_ids_to_audio(
-            self, phoneme_ids: list[int], syn_config: Optional[SynthesisConfig] = None,
-            include_alignments: bool = False,
-            streams: Optional[Dict[str, List[int]]] = None,
-    ) -> Union[np.ndarray, Tuple[np.ndarray, Optional[np.ndarray]]]:
-        """Deprecated: use :meth:`render`, which always returns an :class:`AudioChunk`.
-
-        This returns the engine's audio before :meth:`render` levels, scales and
-        clips it: an array, or ``(audio, phoneme_id_samples)`` when
-        ``include_alignments`` is True.
-        """
-        warnings.warn("TTSVoice.phoneme_ids_to_audio is deprecated and will be removed in phoonnx "
-                      f"{_removal_version()}. Use TTSVoice.render.", DeprecationWarning, stacklevel=2)
-        audio, phoneme_id_samples = self._infer(phoneme_ids, syn_config or SynthesisConfig(),
-                                                include_alignments, streams)
-        return (audio, phoneme_id_samples) if include_alignments else audio
-
     def _resolve_reference(self, config: SynthesisConfig) -> SynthesisConfig:
         """*config* with its cloning reference read once for the whole request.
 
         The clip becomes an ``(samples, rate)`` tuple, which :func:`load_reference_audio`
         passes through unchanged. The transcription becomes the ``prompt_tokens`` and
         ``speaker_reference_text`` request params, in ``extra``, and leaves the reference,
-        so :meth:`_request` does not phonemize it again for each chunk. The result belongs
+        so it is phonemized once and not for each chunk. The result belongs
         to one request: nothing is cached across requests.
         """
         reference = config.reference
@@ -1891,15 +1864,6 @@ class TTSVoice:
         reference = syn_config.reference or SpeakerReference()
         if reference.audio is not None:
             params["reference_audio"] = load_reference_audio(reference.audio)
-        if reference.text:
-            reference_text, reference_lang = reference.text, reference.lang
-            params["prompt_tokens"] = self._prompt_token_ids(reference_text, reference_lang)
-            # The text, for text-token adapters (OmniVoice, Spark-TTS) that tokenize the
-            # reference transcription themselves. It is normalised as the target text is,
-            # so the model reads both in one form. It goes on the per-call request, not on
-            # adapter state, so concurrent calls on one adapter never see each other's reference.
-            params["speaker_reference_text"] = self.frontend.prepare(
-                reference_text, Stages(diacritize=False, lang=reference_lang))
         if syn_config.exaggeration is not None:
             params["exaggeration"] = syn_config.exaggeration
         if syn_config.temperature is not None:

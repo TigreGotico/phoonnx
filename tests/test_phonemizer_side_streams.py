@@ -82,7 +82,7 @@ def test_ids_added_by_the_tokenizer_get_the_neutral_value():
 
 def test_aligned_stream_is_kept():
     voice, _, _ = _shami_voice()
-    voice.phoneme_ids_to_audio([1, 4, 2], SynthesisConfig(), streams={"language_ids": [0, 2, 0]})
+    voice._infer([1, 4, 2], SynthesisConfig(), False, streams={"language_ids": [0, 2, 0]})[0]
     assert voice.adapter.synthesize.call_args.args[0].language_ids.tolist() == [[0, 2, 0]]
 
 

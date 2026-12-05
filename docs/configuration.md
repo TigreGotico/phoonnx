@@ -427,8 +427,6 @@ Without both, phoonnx selects the best provider of the installed runtime, in thi
 
 phoonnx skips a requested provider that the installed runtime does not have, and logs a warning. It always adds `CPUExecutionProvider` at the end, so synthesis works on each machine.
 
-`use_cuda=True` is a deprecated alias for `providers=["CUDAExecutionProvider"]`.
-
 ### Runtime packages
 
 The installed ONNX Runtime build sets the available providers, not phoonnx. The default `onnxruntime` wheel has the CPU provider and some platform providers. GPU providers need a matching build, and you can install only one of these builds at a time:

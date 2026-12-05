@@ -427,7 +427,7 @@ def test_round_trip_runtime_ids_equal_the_ids_training_read(round_trip):
         ids = training[i]["ids"].tolist()
         assert blank not in ids
         chunks = voice.phonemize(utt["text"])
-        assert [voice.phonemes_to_ids(chunk) for chunk in chunks] == [ids], utt["text"]
+        assert [voice.tokenizer.tokenize(chunk) for chunk in chunks] == [ids], utt["text"]
 
 
 def test_round_trip_voice_config_turns_blanks_off_and_keeps_bos_eos(round_trip):
@@ -435,7 +435,7 @@ def test_round_trip_voice_config_turns_blanks_off_and_keeps_bos_eos(round_trip):
     id_map = round_trip["dataset_config"]["phoneme_id_map"]
     assert config["add_blank_char"] is False and config["use_eos_bos"] is True
     assert config["phoneme_id_map"] == id_map
-    ids = round_trip["voice"].phonemes_to_ids(["o", "l", "a"])
+    ids = round_trip["voice"].tokenizer.tokenize(["o", "l", "a"])
     assert ids == [id_map["^"], id_map["o"], id_map["l"], id_map["a"], id_map["$"]]
 
 

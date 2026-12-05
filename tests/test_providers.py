@@ -101,38 +101,22 @@ class TestUnavailableProviderFallback(unittest.TestCase):
         self.assertEqual(_names(resolved), ["CUDAExecutionProvider", CPU_PROVIDER])
 
 
-class TestUseCudaBackCompat(unittest.TestCase):
+class TestCudaProvider(unittest.TestCase):
     def setUp(self):
         import os
         os.environ.pop(PROVIDERS_ENV_VAR, None)
 
-    def test_use_cuda_warns_that_it_is_deprecated(self):
+    def test_cuda_gets_its_default_options(self):
         with _available(CUDA_BOX):
-            with patch.object(providers.LOG, "warning") as warn:
-                resolve_providers(use_cuda=True)
-        self.assertTrue(warn.called)
-
-    def test_use_cuda_selects_cuda_when_available(self):
-        with _available(CUDA_BOX):
-            resolved = resolve_providers(use_cuda=True)
+            resolved = resolve_providers(["CUDAExecutionProvider"])
         self.assertEqual(_names(resolved), ["CUDAExecutionProvider", CPU_PROVIDER])
         self.assertEqual(
             resolved[0][1], {"cudnn_conv_algo_search": "HEURISTIC"})
 
-    def test_use_cuda_falls_back_to_cpu_without_cuda(self):
+    def test_cuda_falls_back_to_cpu_without_cuda(self):
         with _available(ROCM_BOX):
-            resolved = resolve_providers(use_cuda=True)
+            resolved = resolve_providers(["CUDAExecutionProvider"])
         self.assertEqual(_names(resolved), [CPU_PROVIDER])
-
-    def test_use_cuda_false_does_not_force_cpu(self):
-        with _available(ROCM_BOX):
-            resolved = resolve_providers(use_cuda=False)
-        self.assertEqual(_names(resolved)[0], "ROCMExecutionProvider")
-
-    def test_explicit_providers_win_over_use_cuda(self):
-        with _available(["ROCMExecutionProvider", "CUDAExecutionProvider", CPU_PROVIDER]):
-            resolved = resolve_providers(["ROCMExecutionProvider"], use_cuda=True)
-        self.assertEqual(_names(resolved), ["ROCMExecutionProvider", CPU_PROVIDER])
 
 
 class TestEnvVar(unittest.TestCase):
@@ -175,12 +159,12 @@ class TestMakeSession(unittest.TestCase):
         self.assertEqual(
             _names(kwargs["providers"]), ["ROCMExecutionProvider", CPU_PROVIDER])
 
-    def test_session_honours_use_cuda(self):
+    def test_session_runs_on_cuda(self):
         import os
         os.environ.pop(PROVIDERS_ENV_VAR, None)
         with _available(CUDA_BOX):
             with patch.object(providers.onnxruntime, "InferenceSession") as session:
-                make_session("model.onnx", use_cuda=True)
+                make_session("model.onnx", providers=["CUDAExecutionProvider"])
         _, kwargs = session.call_args
         self.assertEqual(
             _names(kwargs["providers"]), ["CUDAExecutionProvider", CPU_PROVIDER])
