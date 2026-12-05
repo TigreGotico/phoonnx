@@ -691,12 +691,9 @@ class TTSVoice:
         # Auto-detect engine adapter from config + session
         adapter = get_adapter("vits_streaming") if streams else detect_engine(config=config_dict, session=session)
 
-        # VoiceConfig.from_dict merges the config's own engine_params under these. The resolved
-        # providers and threads fill only a key that this dict lacks (issue 1332).
-        engine_params = engine_params or config_dict.get("engine_params") or {}
-        # Engines load auxiliary graphs of their own (vocoders, speaker encoders,
-        # text encoders); they run on the same providers and threads as the voice itself.
-        engine_params = dict(engine_params)
+        # Engines load auxiliary graphs of their own (vocoders, speaker encoders, text encoders) on
+        # these providers and threads. A caller key wins over them; they win over a config key.
+        engine_params = dict(engine_params or {})
         engine_params.setdefault("providers", resolved_providers)
         if resolved_threads is not None:
             engine_params.setdefault("threads", resolved_threads)
