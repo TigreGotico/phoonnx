@@ -235,9 +235,9 @@ def test_indic_parler_registered():
     assert "indic_parler" in list_engines()
 
 
-def test_registered_at_priority_18():
+def test_registered_at_priority_16():
     from phoonnx.engines import _PRIORITIES
-    assert _PRIORITIES["indic_parler"] == 18
+    assert _PRIORITIES["indic_parler"] == 16
 
 
 def test_detect_by_config():

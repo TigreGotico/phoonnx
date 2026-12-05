@@ -196,25 +196,25 @@ def _register_builtins() -> None:
     # Indic Parler is the only encoder-decoder engine: its prefill graph is the
     # only one that takes codec_input_ids + prompt_input_ids + encoder_hidden_states
     # together, so it is probed early and can never steal another engine's model.
-    register_engine("indic_parler", IndicParlerAdapter, detect_priority=18)
+    register_engine("indic_parler", IndicParlerAdapter, detect_priority=16)
     register_engine("neutts", NeuTTSAdapter, detect_priority=27)
     register_engine("pockettts", PocketTTSAdapter, detect_priority=26)
     register_engine("sparktts", SparkTTSAdapter, detect_priority=25)
-    register_engine("qwen3tts", Qwen3TTSAdapter, detect_priority=24)
+    register_engine("qwen3tts", Qwen3TTSAdapter, detect_priority=23)
     # authoritative-only: detect() requires engine="libratts"
     register_engine("libratts", LibraTTSAdapter, detect_priority=24)
-    register_engine("outetts", OuteTTSAdapter, detect_priority=23)
-    register_engine("arktts", ArkTTSAdapter, detect_priority=22)
-    register_engine("omnivoice", OmniVoiceAdapter, detect_priority=21)
+    register_engine("outetts", OuteTTSAdapter, detect_priority=22)
+    register_engine("arktts", ArkTTSAdapter, detect_priority=21)
+    register_engine("omnivoice", OmniVoiceAdapter, detect_priority=20)
     register_engine("llasa", LlasaAdapter, detect_priority=15)
     register_engine("orpheus", OrpheusAdapter, detect_priority=14)
-    register_engine("magpie", MagpieAdapter, detect_priority=19)
+    register_engine("magpie", MagpieAdapter, detect_priority=17)
     # tiny-voca is the only graph that takes a stress input beside its tokens.
-    register_engine("tinyvoca", TinyVocaAdapter, detect_priority=20)
+    register_engine("tinyvoca", TinyVocaAdapter, detect_priority=18)
     # MOSS-TTS-Nano is authoritative-only: detect() requires an explicit
     # engine="mosstts" in the voice config, so its priority among the
     # heuristic-probed engines above is irrelevant.
-    register_engine("mosstts", MossTTSNanoAdapter, detect_priority=20)
+    register_engine("mosstts", MossTTSNanoAdapter, detect_priority=19)
     # Rápido is authoritative-only too: detect() requires engine="rapido".
     register_engine("rapido", RapidoAdapter, detect_priority=37)
     # x-vits is the only voice whose primary graph is an encoder taking ids + lengths and
