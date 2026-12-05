@@ -23,10 +23,10 @@ dependencies = [
     "quebra-frases>=0.3.8a5",
     "langcodes",
     "linguatag>=0.4.1a1",
-    # >=0.0.2a274: the Italian readings (unit ranges, abbreviations, glued pairs). A group
+    # >=0.0.2a276: the Italian readings (unit and time ranges, abbreviations, glued pairs). A group
     # of digits joined by spaces reads as one number or stays as written, and a pt word
     # after a number takes the number's gender
-    "text2spoken>=0.0.2a274",
+    "text2spoken>=0.0.2a276",
     "ovos-number-parser>=0.24.44a1",
     # >=0.0.4a203: Shami normalises each script run (#344), an Arabic run as apc (#491); every backend has get_lang (#486). Every
     # scriptconv extra in this file relies on this floor.
@@ -83,7 +83,7 @@ test = [
     "scriptconv-copyleft>=0.7.1a1",
     # the model card tests render the text stack that the cards recommend, from
     # these libraries' own language list, call names and default model
-    "text2spoken>=0.0.2a274",
+    "text2spoken>=0.0.2a276",
     "bifonia>=0.7.0a1",
     "text2tashkeel>=0.3.1a3",
     "espyak>=0.0.3a1",
