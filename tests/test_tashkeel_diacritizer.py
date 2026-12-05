@@ -47,14 +47,14 @@ class TestVoiceConfigDiacritizerModelRoundtrip(unittest.TestCase):
     def test_roundtrip_preserves_diacritizer_model(self):
         vc = self._voice_config(diacritizer_model="rawi-ensemble")
         self.assertEqual(vc.diacritizer_model, "rawi-ensemble")
-        native = vc.to_native_dict()
+        native = vc.to_dict()
         self.assertEqual(native["inference"]["diacritizer_model"], "rawi-ensemble")
         vc2 = VoiceConfig.from_dict(dict(native), lang_code="ar")
         self.assertEqual(vc2.diacritizer_model, "rawi-ensemble")
 
     def test_roundtrip_preserves_non_default_diacritizer_model(self):
         vc = self._voice_config(diacritizer_model="some-other-model")
-        native = vc.to_native_dict()
+        native = vc.to_dict()
         vc2 = VoiceConfig.from_dict(dict(native), lang_code="ar")
         self.assertEqual(vc2.diacritizer_model, "some-other-model")
 

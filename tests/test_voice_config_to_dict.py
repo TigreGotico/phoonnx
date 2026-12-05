@@ -225,12 +225,6 @@ def test_frontend_is_built_from_the_native_keys():
     assert (frontend.stages.diacritize, frontend.stages.diacritizer_model) == (True, "rawi")
 
 
-def test_to_native_dict_keeps_a_shim():
-    voice = load(PIPER)
-    with pytest.warns(DeprecationWarning, match=r"VoiceConfig\.to_native_dict.*VoiceConfig\.to_dict"):
-        assert voice.to_native_dict() == voice.to_dict()
-
-
 @pytest.mark.parametrize("config, companions", [
     (PIPER, {}), (COQUI, {}), ({}, TRANSFORMERS), ({"engine": "omnivoice"}, {}),
 ])

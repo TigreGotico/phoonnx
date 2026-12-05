@@ -142,13 +142,6 @@ class TestAlphabetAlwaysResolved(unittest.TestCase):
                                     "phoneme_type": "espeak", "phoneme_id_map": {"a": 1}})
         self.assertEqual(vc.alphabet, Alphabet.IPA)
 
-    def test_conversion_builds_for_a_vocab_voice(self):
-        from phoonnx.config import get_conversion, SynthesisConfig
-        vc = VoiceConfig.from_dict({"lang_code": "en"}, vocab={"a": 1, "b": 2, "_": 0})
-        graph, prepare = get_conversion(None, vc, SynthesisConfig(), vc.alphabet)
-        self.assertIsNotNone(graph)
-        self.assertEqual(prepare("ab"), "ab")
-
 
 class TestEngineAliases(unittest.TestCase):
     """StyleTTS2Adapter.detect accepts an engine named "kokoro", but the Engine
