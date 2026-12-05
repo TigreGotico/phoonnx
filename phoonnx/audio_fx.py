@@ -141,18 +141,6 @@ def _istft(spectrum: np.ndarray, size: int, hop: int, length: int) -> np.ndarray
     return (out / norm)[size: size + length]
 
 
-def _box_smooth(values: np.ndarray, width: int) -> np.ndarray:
-    """A moving average of `width` bins along the last axis, all rows at once (edges use fewer bins)."""
-    half = width // 2
-    padded = np.concatenate([np.zeros((values.shape[0], half + 1), values.dtype), values,
-                             np.zeros((values.shape[0], half), values.dtype)], axis=1)
-    cumulative = np.cumsum(padded, axis=1, dtype=np.float64)
-    total = cumulative[:, width:] - cumulative[:, :-width]
-    counts = np.minimum(np.arange(values.shape[1]) + half + 1, values.shape[1]) - np.maximum(
-        np.arange(values.shape[1]) - half, 0)
-    return (total[:, : values.shape[1]] / counts).astype(np.float32)
-
-
 def _breath_noise(audio: np.ndarray, sample_rate: int, seed: int | None = 0) -> np.ndarray:
     """Noise shaped like the speech: its smooth spectral envelope (the vowels and consonants), no voicing.
 

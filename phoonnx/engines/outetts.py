@@ -117,8 +117,6 @@ CHUNK_MIN_WORDS = 10
 CHUNK_MAX_WORDS = 30
 
 _SENTENCE_END = re.compile(r"([.!?。！？︕︖]+\s*)")
-_C1_RE = re.compile(r"^<\|c1_(\d+)\|>$")
-_C2_RE = re.compile(r"^<\|c2_(\d+)\|>$")
 
 
 # ----------------------------------------------------------------------------------

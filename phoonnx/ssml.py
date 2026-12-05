@@ -54,7 +54,6 @@ _VOLUMES = {"silent": 0.0, "x-soft": 0.4, "soft": 0.65, "medium": 1.0, "default"
 # (rate, volume) multipliers: emphasis is slower and a little louder.
 _EMPHASIS = {"strong": (0.9, 1.15), "moderate": (0.95, 1.1),
              "reduced": (1.05, 0.85), "none": (1.0, 1.0)}
-_XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 _PITCHES = {"x-low": -6.0, "low": -3.0, "medium": 0.0, "default": 0.0, "high": 3.0, "x-high": 6.0}
 _MAX_SEMITONES = 12.0
 # `<prosody range>`: how far the pitch moves around its mean, as a factor of the voice's own.
@@ -78,11 +77,9 @@ _SSML_NAMESPACE = "http://www.w3.org/2001/10/synthesis"
 _SILENT_TAGS = frozenset({"desc", "metadata", "meta", "lexicon"})
 # Characters XML 1.0 cannot carry (control characters, lone surrogates, U+FFFE/U+FFFF).
 _ILLEGAL_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
-_ENTITY = re.compile(r"&(#[0-9]+|#[xX][0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]*);")
 _XML_ENTITIES = frozenset({"amp", "lt", "gt", "quot", "apos"})
 # A start or end tag as a person writes it: a name, then attributes whose quoted values may hold '>'.
 _MARKUP = re.compile(r"""</?[A-Za-z_][^<>"']*(?:(?:"[^"]*"|'[^']*')[^<>"']*)*>""")
-_NEXT_SPECIAL = re.compile(r"[<&]")
 
 
 #: The tags :func:`parse_ssml` reads. Everything else in a document is read as its text.
