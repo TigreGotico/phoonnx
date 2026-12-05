@@ -9,8 +9,6 @@ import json
 import os
 import tempfile
 import unittest
-import warnings
-import wave
 from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import MagicMock, PropertyMock, patch
@@ -22,7 +20,6 @@ from phoonnx import model_manager
 from phoonnx.cli import cli
 from phoonnx.index_schema import validate_entry
 from phoonnx.model_manager import TTSModelInfo, TTSModelManager
-from phoonnx.version import VERSION_MAJOR
 
 BASE = "https://huggingface.co/Phoonnx/demo/resolve/0123456789abcdef0123456789abcdef01234567"
 CPU = ["CPUExecutionProvider"]
@@ -202,120 +199,28 @@ class TestAuto(unittest.TestCase):
         providers.assert_not_called()
 
 
-class TestTheRapidoAlias(unittest.TestCase):
+class TestTheRemovedInt8Id(unittest.TestCase):
+    """``edwixx/pt-BR-rapido-int8`` is not a voice: int8 is a precision of ``edwixx/pt-BR-rapido``."""
+
+    OLD = "edwixx/pt-BR-rapido-int8"
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.manager = TTSModelManager(cache_path=str(Path(self.tmp.name) / "voices.json"))
-        self.manager.merge_default_voices()
-        model_manager._LOGGED_ALIASES.clear()
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def test_the_old_id_gives_the_int8_files_and_warns(self):
-        with self.assertWarns(DeprecationWarning) as caught, \
-                patch.object(model_manager, "LOG") as log:
-            info = self.manager.get_voice("edwixx/pt-BR-rapido-int8")
-        self.assertEqual(info.voice_id, "edwixx/pt-BR-rapido-int8")
-        self.assertEqual(info.precision, "int8")
-        self.assertTrue(info.model_url.endswith(INT8_MODEL))
-        removal = f"{VERSION_MAJOR + 1}.0.0"
-        self.assertIn(removal, str(caught.warning))
-        self.assertIn(removal, log.warning.call_args.args[0])
+    def test_the_old_id_is_unknown(self):
+        manager = TTSModelManager(cache_path=str(Path(self.tmp.name) / "voices.json"))
+        manager.merge_default_voices()
+        self.assertIsNone(manager.get_voice(self.OLD))
+        self.assertNotIn(self.OLD, manager.voices)
 
-    def test_the_old_id_is_not_listed(self):
-        self.assertNotIn("edwixx/pt-BR-rapido-int8", self.manager.voices)
-
-    def test_the_old_id_in_a_saved_cache_is_not_listed(self):
-        self.manager.cache["edwixx/pt-BR-rapido-int8"] = {
-            "voice_id": "edwixx/pt-BR-rapido-int8", "lang": "pt-BR",
-            "model_url": f"{BASE}/model.onnx"}
-        self.manager.cache.store()
-        self.manager.load()
-        self.assertIn("edwixx/pt-BR-rapido", self.manager.voices)
-        self.assertNotIn("edwixx/pt-BR-rapido-int8", self.manager.voices)
-
-    def test_the_old_id_loads_the_int8_files(self):
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
-            info = self.manager.get_voice("edwixx/pt-BR-rapido-int8")
-        fetched = _load_and_record(info)
-        self.assertTrue(fetched)
-        self.assertTrue(any(url.endswith(INT8_MODEL) for url in fetched), fetched)
-        self.assertFalse(any(url.endswith("/model.onnx") for url in fetched), fetched)
-
-    def test_the_old_id_with_full_names_the_old_id(self):
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
-            info = self.manager.get_voice("edwixx/pt-BR-rapido-int8")
-        with self.assertRaises(model_manager.PrecisionUnavailable) as caught:
-            info.with_precision("full")
-        self.assertIn("'edwixx/pt-BR-rapido-int8' has no full files", str(caught.exception))
-
-    def test_download_by_id_resolves_the_old_id_from_the_bundled_index(self):
+    def test_download_by_id_refuses_the_old_id(self):
         empty = TTSModelManager(cache_path=str(Path(self.tmp.name) / "empty.json"))
-        with _recording_downloads() as downloaded, warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
-            self.assertTrue(empty.download_voice_by_id("edwixx/pt-BR-rapido-int8"))
-        self.assertEqual(len(downloaded), 1)
-        self.assertTrue(downloaded[0].endswith(INT8_MODEL), downloaded)
-
-
-#: The int8 graph of the bundled Rápido voice.
-INT8_MODEL = "/rapido-pt_br-edwixx-graphemes/resolve/a8acd770982817a882462637af8e5183ff640d37/model_int8.onnx"
-
-#: The Rápido entry as releases before the variants field cached it.
-_OLD_RAPIDO = {
-    "voice_id": "edwixx/pt-BR-rapido", "lang": "pt-BR", "engine": "rapido",
-    "phoneme_type": "graphemes", "alphabet": "unicode",
-    "model_url": "https://huggingface.co/Phoonnx/phoonnx-rapido/resolve/main/edwixx__rapido-tts/model.onnx",
-    "config_url": "https://huggingface.co/Phoonnx/phoonnx-rapido/resolve/main/edwixx__rapido-tts/config.json"}
-_OLD_RAPIDO_INT8 = {
-    **_OLD_RAPIDO, "voice_id": "edwixx/pt-BR-rapido-int8",
-    "model_url": "https://huggingface.co/Phoonnx/phoonnx-rapido/resolve/main/edwixx__rapido-tts-int8/model.onnx"}
-
-
-class TestACacheFromAnEarlierRelease(unittest.TestCase):
-    """A voices.json written before the Rápido int8 id became an alias."""
-
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.path = Path(self.tmp.name) / "voices.json"
-        self.path.write_text(json.dumps({"edwixx/pt-BR-rapido": _OLD_RAPIDO,
-                                         "edwixx/pt-BR-rapido-int8": _OLD_RAPIDO_INT8}))
-
-    def tearDown(self):
-        self.tmp.cleanup()
-
-    def test_the_old_id_finds_the_int8_files(self):
-        manager = TTSModelManager(cache_path=str(self.path))
-        manager.load()
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
-            info = manager.get_voice("edwixx/pt-BR-rapido-int8")
-        self.assertTrue(info.model_url.endswith(INT8_MODEL))
-
-    def test_an_alias_lookup_keeps_the_entry_the_registry_holds(self):
-        manager = TTSModelManager(cache_path=str(self.path))
-        manager.load()
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
-            manager.get_voice("edwixx/pt-BR-rapido-int8")
-        kept = manager.voices["edwixx/pt-BR-rapido"]
-        self.assertEqual(kept.model_url, _OLD_RAPIDO["model_url"])
-        self.assertFalse(kept.variants)
-
-    def test_repeated_alias_lookups_read_the_bundled_index_once(self):
-        manager = TTSModelManager(cache_path=str(self.path))
-        manager.load()
-        with patch.object(manager, "_bundled_voice", wraps=manager._bundled_voice) as bundled, \
-                warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
-            for _ in range(3):
-                info = manager.get_voice("edwixx/pt-BR-rapido-int8")
-        self.assertEqual(bundled.call_count, 1)
-        self.assertTrue(info.model_url.endswith(INT8_MODEL))
+        with _recording_downloads() as downloaded:
+            self.assertFalse(empty.download_voice_by_id(self.OLD))
+        self.assertEqual(downloaded, [])
 
     def test_the_cli_precision_option_ignores_case(self):
         empty = str(Path(self.tmp.name) / "empty.json")
@@ -327,59 +232,9 @@ class TestACacheFromAnEarlierRelease(unittest.TestCase):
         self.assertEqual(len(downloaded), 1, result.output)
         self.assertTrue(downloaded[0].endswith(INT8_MODEL), downloaded)
 
-    def test_the_cli_downloads_the_old_id(self):
-        with patch("phoonnx.cli.TTSModelManager",
-                   side_effect=lambda: TTSModelManager(cache_path=str(self.path))), \
-                _recording_downloads() as downloaded:
-            result = CliRunner().invoke(cli, ["download", "edwixx/pt-BR-rapido-int8"])
-        self.assertIsNone(result.exception, result.output)
-        self.assertEqual(len(downloaded), 1, result.output)
-        self.assertTrue(downloaded[0].endswith(INT8_MODEL), downloaded)
 
-
-class TestTheOldIdInEachPluginSetting(unittest.TestCase):
-    """The old Rápido id loads the int8 files however the plugin names it,
-    and keeps the audio-cache id it had before it became an alias."""
-
-    OLD = "edwixx/pt-BR-rapido-int8"
-
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        model_manager._LOGGED_ALIASES.clear()
-
-    def tearDown(self):
-        self.tmp.cleanup()
-
-    def _synthesize(self, config, env=None):
-        cache = str(Path(self.tmp.name) / "voices.json")
-        with _env(), patch.dict(os.environ, env or {}), \
-                patch.object(opm, "TTSModelManager", side_effect=lambda: TTSModelManager(cache_path=cache)), \
-                warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
-            plugin = opm.PhoonnxTTSPlugin(config={"lang": "pt-BR", "onnx_providers": CPU, **config})
-            plugin.config = {"lang": "pt-BR", "onnx_providers": CPU, **config}
-            ctxt = plugin._get_ctxt({"lang": "pt-BR"})
-            with _recording_fetches() as fetched:
-                plugin.get_tts("Olá.", str(Path(self.tmp.name) / "out.wav"), lang="pt-BR",
-                               voice=None if ctxt.voice == "default" else ctxt.voice)
-        return ctxt.voice, fetched
-
-    def _check(self, config, env=None, cache_voice="default"):
-        cache_id, fetched = self._synthesize(config, env)
-        self.assertEqual(cache_id, cache_voice)
-        self.assertTrue(fetched)
-        self.assertTrue(any(url.endswith(INT8_MODEL) for url in fetched), fetched)
-        self.assertFalse(any(url.endswith("/model.onnx") for url in fetched), fetched)
-
-    def test_as_the_voice(self):
-        self._check({"voice": self.OLD}, cache_voice=self.OLD)
-
-    def test_as_the_lang2voice_default(self):
-        self._check({"lang2voice": {"pt-BR": self.OLD}})
-
-    def test_as_the_env_default(self):
-        self._check({}, env={"PHOONNX_DEFAULT_VOICE_PT_BR": self.OLD})
-
+#: The int8 graph of the bundled Rápido voice.
+INT8_MODEL = "/rapido-pt_br-edwixx-graphemes/resolve/a8acd770982817a882462637af8e5183ff640d37/model_int8.onnx"
 
 def _write_silence(text, wav_file, *args, **kwargs):
     wav_file.setnchannels(1)

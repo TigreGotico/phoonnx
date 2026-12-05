@@ -545,11 +545,6 @@ optional `variants` field, which holds only the URL fields that differ.
 ```
 
 An entry that has only int8 files carries `"precision": "int8"` and no variant.
-
-The voice id `edwixx/pt-BR-rapido-int8` is deprecated. It loads the int8 files
-of `edwixx/pt-BR-rapido` and logs a warning that names the release that removes
-it. Use `edwixx/pt-BR-rapido` with `precision="int8"`.
-
 ---
 
 [← Phoneme alignment](alignment.md) · [Home](index.md) · [Phonemizers →](phonemizers.md)
