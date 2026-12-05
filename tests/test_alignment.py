@@ -20,7 +20,7 @@ from unittest.mock import MagicMock
 
 import numpy as np
 
-from phoonnx.config import VoiceConfig, DEFAULT_HOP_LENGTH, PhonemeType, Alphabet
+from phoonnx.config import SynthesisConfig, VoiceConfig, DEFAULT_HOP_LENGTH, PhonemeType, Alphabet
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.voice import AudioChunk, PhonemeAlignment, TTSVoice
 from scriptconv.phonemizers.base import BasePhonemizer
@@ -222,18 +222,18 @@ class TestHopLength(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# phoneme_ids_to_audio — return-value shape
+# TTSVoice._infer — return-value shape
 # ---------------------------------------------------------------------------
 
 class TestPhonemeIdsToAudio(unittest.TestCase):
     def test_without_alignments_returns_ndarray(self):
         voice = _make_voice([_fake_audio()[np.newaxis, np.newaxis, :]])
-        result = voice.phoneme_ids_to_audio([3, 4, 5], include_alignments=False)
+        result = voice._infer([3, 4, 5], SynthesisConfig())[0]
         self.assertIsInstance(result, np.ndarray)
 
     def test_with_alignments_single_output_returns_tuple_none(self):
         voice = _make_voice([_fake_audio()[np.newaxis, np.newaxis, :]])
-        audio, samples = voice.phoneme_ids_to_audio([1, 0, 3, 0, 2], include_alignments=True)
+        audio, samples = voice._infer([1, 0, 3, 0, 2], SynthesisConfig(), True)
         self.assertIsInstance(audio, np.ndarray)
         self.assertIsNone(samples)
 
@@ -242,7 +242,7 @@ class TestPhonemeIdsToAudio(unittest.TestCase):
         audio_arr = _fake_audio()[np.newaxis, np.newaxis, :]
         dur_arr = np.ones((1, len(ids)), dtype=np.float32)
         voice = _make_voice([audio_arr, dur_arr])
-        audio, samples = voice.phoneme_ids_to_audio(ids, include_alignments=True)
+        audio, samples = voice._infer(ids, SynthesisConfig(), True)
         self.assertIsInstance(samples, np.ndarray)
         self.assertEqual(samples.dtype, np.int64)
         self.assertEqual(len(samples), len(ids))
@@ -253,7 +253,7 @@ class TestPhonemeIdsToAudio(unittest.TestCase):
         raw = np.array([[2.0, 1.0, 3.0, 1.0, 4.0, 1.0, 2.0]], dtype=np.float32)
         voice = _make_voice([_fake_audio()[np.newaxis, np.newaxis, :], raw])
         voice.config.hop_length = 100
-        _, samples = voice.phoneme_ids_to_audio(ids, include_alignments=True)
+        _, samples = voice._infer(ids, SynthesisConfig(), True)
         expected = np.array([200, 100, 300, 100, 400, 100, 200], dtype=np.int64)
         np.testing.assert_array_equal(samples, expected)
 
@@ -448,7 +448,7 @@ class TestAlignmentNoOp(unittest.TestCase):
 # ---------------------------------------------------------------------------
 
 class TestTwoStageEngineAlignment(unittest.TestCase):
-    """TTSVoice.phoneme_ids_to_audio scales a two-stage engine's mel-frame
+    """TTSVoice._infer scales a two-stage engine's mel-frame
     durations to samples the same way it does VITS's frame-domain durations:
     uniformly, via VoiceConfig.hop_length, regardless of which adapter
     produced them (see phoonnx/engines/mixertts.py / matcha.py / glowtts.py).
@@ -491,7 +491,7 @@ class TestTwoStageEngineAlignment(unittest.TestCase):
         """hop=256, 3 phonemes with mel-frame durations [2, 1, 4] ->
         per-phoneme sample spans [0, 512), [512, 768), [768, 1792)."""
         voice = self._make_two_stage_voice(mel_frames=[2, 1, 4], durations=[2, 1, 4], hop_length=256)
-        audio, samples = voice.phoneme_ids_to_audio([10, 11, 12], include_alignments=True)
+        audio, samples = voice._infer([10, 11, 12], SynthesisConfig(), True)
         np.testing.assert_array_equal(samples, [512, 256, 1024])
         # spans derived from cumulative sums
         starts = np.concatenate([[0], np.cumsum(samples)[:-1]])
@@ -526,7 +526,7 @@ class TestTwoStageEngineAlignment(unittest.TestCase):
         voice.config = cfg
         voice.adapter = MixerTTSAdapter(vocoder=_FakeVocoder())
 
-        audio, samples = voice.phoneme_ids_to_audio([10, 11], include_alignments=True)
+        audio, samples = voice._infer([10, 11], SynthesisConfig(), True)
         self.assertIsNone(samples)
 
 
@@ -542,7 +542,7 @@ class TestSingleTokenZeroDimDuration(unittest.TestCase):
     degrading to "alignments unavailable" like a length mismatch does.
     """
 
-    def test_phoneme_ids_to_audio_0d_duration_does_not_crash(self):
+    def test_infer_0d_duration_does_not_crash(self):
         # Single phoneme id -> the adapter's duration output squeezes to a
         # numpy scalar (0-d array), exactly like VitsAdapter/GlowTTSAdapter/
         # MixerTTSAdapter/MatchaAdapter/YourTTSAdapter do for a 1-token input.
@@ -567,7 +567,7 @@ class TestSingleTokenZeroDimDuration(unittest.TestCase):
         voice.config = cfg
         voice.adapter = VitsAdapter()
 
-        audio_out, samples = voice.phoneme_ids_to_audio([3], include_alignments=True)
+        audio_out, samples = voice._infer([3], SynthesisConfig(), True)
         self.assertIsInstance(samples, np.ndarray)
         self.assertEqual(samples.ndim, 1)
         self.assertEqual(len(samples), 1)

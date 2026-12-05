@@ -20,7 +20,6 @@ from phoonnx.audio import write_wav
 from phoonnx.config import SynthesisConfig, VoiceConfig, AudioPost
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.util import normalize
-from phoonnx.version import VERSION_MAJOR
 from phoonnx.voice import AudioChunk, TTSVoice, Utterance
 from scriptconv.frontend import Stages
 
@@ -319,28 +318,7 @@ class TestWriteWav(unittest.TestCase):
         self.assertEqual(written, _wav_bytes(lambda wav_file: write_wav(chunks, wav_file)))
 
 
-class TestDeprecatedShims(unittest.TestCase):
-    removal = f"removed in phoonnx {VERSION_MAJOR + 1}.0.0"
-
-    def test_phonemes_to_ids_warns_and_tokenizes(self):
-        voice = _symbol_voice()
-        with self.assertWarns(DeprecationWarning) as caught:
-            ids = voice.phonemes_to_ids(["a", "b"])
-        self.assertIn(self.removal, str(caught.warning))
-        self.assertIn("tokenizer.tokenize", str(caught.warning))
-        self.assertEqual(ids, [1, 0, 4, 0, 5, 0, 2])
-
-    def test_phoneme_ids_to_audio_warns_and_returns_the_engine_audio(self):
-        voice = _symbol_voice()
-        with self.assertWarns(DeprecationWarning) as caught:
-            audio = voice.phoneme_ids_to_audio([5, 9, 14])
-        self.assertIn(self.removal, str(caught.warning))
-        self.assertIn("TTSVoice.render", str(caught.warning))
-        np.testing.assert_array_equal(audio, _engine_audio(voice.session, [5, 9, 14]))
-        with self.assertWarns(DeprecationWarning):
-            audio, samples = voice.phoneme_ids_to_audio([5, 9], include_alignments=True)
-        np.testing.assert_array_equal(samples, [24, 40])
-
+class TestNoDeprecatedName(unittest.TestCase):
     def test_synthesis_uses_no_deprecated_name(self):
         for voice in (_symbol_voice(), _text_voice()):
             with warnings.catch_warnings():

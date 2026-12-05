@@ -270,9 +270,9 @@ def voice_of(config, lang=None, overrides=None):
 
 
 def phoonnx_text_ids(config, text, lang=None, overrides=None):
-    """phoonnx's ids for *text*: ``TTSVoice.phonemize``, then ``phonemes_to_ids``."""
+    """phoonnx's ids for *text*: ``TTSVoice.phonemize``, then ``tokenizer.tokenize``."""
     voice = voice_of(config, lang, overrides)
-    return [i for phonemes in voice.phonemize(text) for i in voice.phonemes_to_ids(phonemes)]
+    return [i for phonemes in voice.phonemize(text) for i in voice.tokenizer.tokenize(phonemes)]
 
 
 PUNCTUATED = ["It's twenty-one.", 'He said "yes" (twice) [really].', "Это по-русски, «да»!",
@@ -780,7 +780,7 @@ def test_vits_scales_are_phoonnx_s(inference, tmp_path, monkeypatch):
     names = run_example(config, VITS_FILES, {"model.onnx": graph}, tmp_path, monkeypatch)
     reference = Graph(["input", "input_lengths", "scales"], outputs)
     voice = TTSVoice(session=reference, config=VoiceConfig.from_dict(copy.deepcopy(config)))
-    voice.phoneme_ids_to_audio(names["ids"])
+    voice._infer(names["ids"], SynthesisConfig())[0]
     assert_same_feeds(graph.feeds, reference.feeds)
 
 
@@ -798,7 +798,7 @@ def test_styletts2_feeds_are_phoonnx_s(rows, engine_params, tmp_path, monkeypatc
     reference = Graph(inputs, outputs)
     voice = TTSVoice(session=reference, config=VoiceConfig.from_dict(copy.deepcopy(config)),
                      adapter=StyleTTS2Adapter(style_pack=style))
-    voice.phoneme_ids_to_audio(names["ids"])
+    voice._infer(names["ids"], SynthesisConfig())[0]
     assert_same_feeds(graph.feeds, reference.feeds)
 
 
@@ -809,7 +809,7 @@ def test_optispeech_duration_factor_is_phoonnx_s(tmp_path, monkeypatch):
     names = run_example(config, {"inputs": {"x": 2, "x_lengths": 1, "scales": 1}}, {"model.onnx": graph},
                         tmp_path, monkeypatch)
     reference = Graph(["x", "x_lengths", "scales"], outputs)
-    TTSVoice(session=reference, config=VoiceConfig.from_dict(copy.deepcopy(config))).phoneme_ids_to_audio(names["ids"])
+    TTSVoice(session=reference, config=VoiceConfig.from_dict(copy.deepcopy(config)))._infer(names["ids"], SynthesisConfig())[0]
     assert_same_feeds(graph.feeds, reference.feeds)
 
 
@@ -833,7 +833,7 @@ def test_matcha_feeds_are_phoonnx_s(kind, inference, engine_params, tmp_path, mo
     vocoder_class = HiFiGANVocoder if kind == "hifigan" else VocosVocoder
     voice = TTSVoice(session=reference, config=VoiceConfig.from_dict(copy.deepcopy(config)),
                      adapter=MatchaAdapter(vocoder=vocoder_class(session=reference_vocoder)))
-    voice.phoneme_ids_to_audio(names["ids"])
+    voice._infer(names["ids"], SynthesisConfig())[0]
     assert_same_feeds(graph.feeds, reference.feeds)
     assert_same_feeds(vocoder.feeds, reference_vocoder.feeds)
 
