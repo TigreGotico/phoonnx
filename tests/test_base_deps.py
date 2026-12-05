@@ -122,8 +122,7 @@ class TestBaseDependencies(unittest.TestCase):
         )
 
     def test_every_upper_cap_has_a_reason_comment(self):
-        """Each requirement with an upper bound in its version specifier
-        needs a comment line in the six lines above it."""
+        """A comment in the six lines above an upper cap names the capped package."""
         lines = PYPROJECT.read_text(encoding="utf-8").splitlines()
         uncommented = []
         for i, line in enumerate(lines):
@@ -131,12 +130,13 @@ class TestBaseDependencies(unittest.TestCase):
                 specifier = requirement.split(";")[0]
                 if "<" not in specifier:
                     continue
-                window = lines[max(0, i - 6):i]
-                if not any(w.strip().startswith("#") for w in window):
+                name = re.match(r"[\w.-]+", specifier).group(0).lower()
+                comments = [w.lower() for w in lines[max(0, i - 6):i] if w.strip().startswith("#")]
+                if not any(name in comment for comment in comments):
                     uncommented.append(f"pyproject.toml:{i + 1}: {requirement}")
         self.assertFalse(
             uncommented,
-            "upper caps without a reason comment in the six lines above:\n"
+            "upper caps with no comment that names the package in the six lines above:\n"
             + "\n".join(uncommented),
         )
 

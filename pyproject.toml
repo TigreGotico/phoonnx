@@ -172,10 +172,10 @@ train = [
     "click",
     # phoonnx_train.export_onnx is the last step of training and imports onnx
     # through torch.onnx; without it an environment installed to train cannot
-    # export what it trained.
+    # export what it trained. onnx<1.18: see the onnx comment in the base dependencies.
     "onnx<1.18; python_version<'3.13'",
     "onnx>=1.18; python_version>='3.13'",
-    # the phone features of a PhoneVITS input layer; 3.x keeps the feature names and values
+    # the phone features of a PhoneVITS input layer; phonematcher 3.x keeps the feature names and values
     "phonematcher>=3.1.6a9,<4",
 ]
 # StyleTTS2 training (phoonnx_train/styletts2/), on top of [train]
