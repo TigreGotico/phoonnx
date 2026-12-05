@@ -466,7 +466,7 @@ def _as_group(group: type, value: Any) -> Any:
     return group(**value) if isinstance(value, Mapping) else value
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SynthesisConfig:
     """What one synthesis call asks for. A ``None`` takes the voice's own value."""
 

@@ -28,9 +28,9 @@ def test_an_unknown_keyword_is_a_type_error():
         SynthesisConfig(speed=2)
 
 
-def test_a_1x_name_is_an_unknown_keyword():
-    with pytest.raises(TypeError, match="unexpected keyword argument 'speaker_id'"):
-        SynthesisConfig(speaker_id=3)
+def test_a_positional_argument_is_a_type_error():
+    with pytest.raises(TypeError, match="positional"):
+        SynthesisConfig(Stages())
 
 
 def test_the_config_is_frozen():
