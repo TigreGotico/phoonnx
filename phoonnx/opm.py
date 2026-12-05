@@ -540,7 +540,7 @@ class PhoonnxTTSPlugin(TTS):
             # zero-shot voice cloning. A path to a reference wav; cloning engines turn
             # it into the conditioning signal. In-context engines (ZipVoice) also need
             # the reference's transcription + its language, e.g.:
-            #   {"ref_wav": "/home/user/me.wav", "ref_text": "olá tudo bem",
+            #   {"ref_wav": "ref.wav", "ref_text": "olá tudo bem",
             #    "ref_lang": "pt"}   ->   clone a Portuguese voice speaking English
             reference = SpeakerReference(
                 audio=speaker_reference or self._cfg_opt(

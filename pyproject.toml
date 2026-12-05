@@ -172,10 +172,10 @@ train = [
     "click",
     # phoonnx_train.export_onnx is the last step of training and imports onnx
     # through torch.onnx; without it an environment installed to train cannot
-    # export what it trained.
+    # export what it trained. onnx<1.18: see the onnx comment in the base dependencies.
     "onnx<1.18; python_version<'3.13'",
     "onnx>=1.18; python_version>='3.13'",
-    # the phone features of a PhoneVITS input layer; 3.x keeps the feature names and values
+    # the phone features of a PhoneVITS input layer; phonematcher 3.x keeps the feature names and values
     "phonematcher>=3.1.6a9,<4",
 ]
 # StyleTTS2 training (phoonnx_train/styletts2/), on top of [train]
@@ -264,6 +264,7 @@ fa = ["epitran", "scriptconv[fa]>=0.0.4a203"]
 fr = ["epitran", "gruut[fr]>=2.3.0", "scriptconv[espeak]>=0.0.4a203", "scriptconv-copyleft>=0.7.1a1", "espyak>=0.0.3a1"]
 he = ["epitran", "phonikud_onnx", "phonikud", "scriptconv[he]>=0.0.4a203"]
 it = ["epitran", "gruut[it]>=2.3.0", "scriptconv[espeak]>=0.0.4a203", "scriptconv-copyleft>=0.7.1a1", "espyak>=0.0.3a1"]
+# spacy<4.0: see the spacy comment in the test extra.
 ja = ["epitran", "gruut[ja]>=2.3.0", "scriptconv[ja-phonemizers]>=0.0.4a203", "misaki", "fugashi", "jaconv", "mojimoji", "spacy>=3.7,<4.0", "pyopenjtalk-plus[onnxruntime]>=0.4.1.post10", "pykakasi", "cutlet", "unidic-lite"]
 ko = ["epitran", "scriptconv[ko]>=0.0.4a203", "g2pk", "misaki[ko]"]
 mwl = ["scriptconv[mwl]"]
@@ -271,6 +272,7 @@ pt = ["epitran", "scriptconv[o2i]", "tugaphone>=3.6.0a3", "gruut[pt]>=2.3.0", "s
 ru = ["epitran", "gruut[ru]>=2.3.0"]
 sv = ["epitran", "gruut[sv]>=2.3.0"]
 sw = ["epitran", "gruut[sw]>=2.3.0"]
+# spacy<4.0: see the spacy comment in the test extra.
 vi = ["epitran", "gruut[vi]>=2.3.0", "scriptconv[vi]>=0.0.4a203", "scriptconv-copyleft>=0.7.1a1", "misaki[vi]", "spacy>=3.7,<4.0", "viphoneme", "underthesea", "eng_to_ipa", "vinorm"]
 zh = ["scriptconv[zh-phonemizers]>=0.0.4a203", "epitran", "gruut[zh]>=2.3.0", "scriptconv-copyleft>=0.7.1a1", "misaki[zh]", "spacy>=3.7,<4.0", "g2pM", "pypinyin", "xpinyin", "pinyin_to_ipa", "jieba", "cn2an"]
 aa = ["epitran"]
