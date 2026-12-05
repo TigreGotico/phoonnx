@@ -44,3 +44,10 @@ def test_config_and_caller_engine_params_both_reach_the_adapter(tmp_path, fake_r
 def test_config_threads_and_providers_win_over_the_resolved_ones_with_no_caller_dict(tmp_path, fake_runtime):
     voice = _load(tmp_path, {"threads": 7, "providers": ["X"]}, None, threads=2)
     assert voice.config.engine_params == {"threads": 7, "providers": ["X"]}
+
+
+def test_config_threads_wins_over_a_caller_dict_without_threads_when_load_gets_none(tmp_path, fake_runtime,
+                                                                                    monkeypatch):
+    monkeypatch.delenv("PHOONNX_ORT_THREADS", raising=False)
+    voice = _load(tmp_path, {"threads": 7, "providers": ["X"]}, {"a": 1})
+    assert voice.config.engine_params == {"threads": 7, "providers": ["CPUExecutionProvider"], "a": 1}
