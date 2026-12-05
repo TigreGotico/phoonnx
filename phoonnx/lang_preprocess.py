@@ -87,7 +87,7 @@ def russian_add_stress(text: str) -> str:
         LOG.warning("stressonnx not installed — Russian stress skipped")
         return text
     except Exception as e:
-        LOG.warning("Russian stress labeling failed: %s", e)
+        LOG.warning("Russian stress labeling failed (%s): %s", type(e).__name__, e)
         return text
 
 
