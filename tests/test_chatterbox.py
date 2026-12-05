@@ -95,6 +95,24 @@ def test_chatterbox_requires_reference():
         ad.synthesize(_req(), None)                                    # no reference_audio
 
 
+def test_a_reference_voice_without_a_reference_names_the_need():
+    # TTSVoice.synthesize and the OVOS plugin both build the request in
+    # TTSVoice._request; with no SpeakerReference it carries no reference_audio.
+    from phoonnx.config import SynthesisConfig
+    from phoonnx.voice import TTSVoice
+
+    voice = TTSVoice.__new__(TTSVoice)
+    voice.adapter = ChatterboxAdapter()
+    voice.adapter.embed_tokens = voice.adapter.speech_encoder = voice.adapter.cond_decoder = object()
+    voice.config = SimpleNamespace(noise_scale=None, length_scale=None, noise_w_scale=None,
+                                   engine_params={}, num_speakers=1, num_langs=1,
+                                   speaker_id_map={}, lang_id_map={})
+    request = voice._request([1, 2, 3], SynthesisConfig())
+    assert "reference_audio" not in request.params
+    with pytest.raises(RuntimeError, match="needs a reference clip"):
+        voice.adapter.synthesize(request, None)
+
+
 
 class _Session:
     def __init__(self, run, inputs=()):
