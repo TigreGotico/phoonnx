@@ -297,7 +297,6 @@ This part is a design, not a description of the code. Its objects do not exist, 
 | `phoonnx.compat.convert_config` | Direct calls to the `phoonnx.compat` loaders `from_piper_config`, `from_vosk_config`, `from_mimic3_config`, `from_coqui_config` and `from_tokens_txt` |
 | `phoonnx.compat.export_piper`, `export_sherpa` | Exist in the code. The training side-cars use their writers, `to_piper_config` and `to_sherpa_tokens` |
 | `OPTION_ALIASES` in the OPM plugin | The per-key handling of `mycroft.conf` options |
-| Raise sites for `UnsupportedConfigError` | The class exists in the code. Nothing raises it |
 
 ### The three configs
 
@@ -326,7 +325,7 @@ for utterance in voice.prepare("Hello"):
 
 ### Foreign formats and export
 
-At runtime `TTSVoice.load` reads only the native `config.json`. For any other format it raises `UnsupportedConfigError`, and the message names `phoonnx.compat.convert_config`. The runtime never imports `phoonnx.compat`. The command `phoonnx-voices convert-config` exposes the conversion.
+`TTSVoice.load` reads the native `config.json` and every format that `phoonnx.compat` has a reader for, such as Piper, Coqui, Mimic 3 and sherpa-onnx. `phoonnx.compat.convert_config` writes the native config of a voice one time. The command `phoonnx-voices convert-config` exposes the conversion.
 
 `phoonnx.compat` also writes. `export_piper(voice, dest)` and `export_sherpa(voice, dest)` write a Piper or sherpa-onnx voice from a loaded native voice. An export that the target cannot run raises `ExportNotSupported` with the reason. Both exist in the code, and the command `phoonnx-voices export` runs them.
 
@@ -338,7 +337,7 @@ An adapter must define `detect(session, config)` (static), `default_params()`, `
 
 The root of the code exports `TTSVoice`, `VoiceConfig`, `SynthesisConfig`, `AudioPost`, `SpeakerReference`, `Utterance`, `AudioChunk`, `TTSModelManager`, `Stages`, `FrontendConfig` and `Chunk`. The target adds `Runtime`.
 
-The hierarchy of `phoonnx.errors` exists in the code, and `VoiceLoadError` and `ExportNotSupported` have their raise sites. The target is the other raise sites. `with_frontend` raises `FrontendMismatchError`. A foreign config raises `UnsupportedConfigError`.
+The hierarchy of `phoonnx.errors` exists in the code, and `VoiceLoadError` and `ExportNotSupported` have their raise sites. `with_frontend` raises `FrontendMismatchError`.
 
 ### Model manager
 

@@ -84,7 +84,7 @@ config = VoiceConfig.from_dict(my_config_dict)
 
 When no loader accepts a config, `from_dict()` raises `ValueError`, and the message names up to 10 keys of the config.
 
-A config that names its `engine` is not given to the loader of another engine. A config without `phoonnx_version` loads with a `DeprecationWarning`. `phoonnx.compat.convert_config` writes the native config one time.
+A config that names its `engine` is not given to the loader of another engine. A config without `phoonnx_version` loads through the reader of its format. `phoonnx.compat.convert_config` writes the native config one time.
 
 ## SynthesisConfig
 

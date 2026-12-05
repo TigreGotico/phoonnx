@@ -1,6 +1,5 @@
 import copy
 import os
-import warnings
 from dataclasses import asdict, dataclass, field, fields
 from enum import Enum
 from typing import Any, Callable, Mapping, Optional, Union, Dict
@@ -328,19 +327,15 @@ class VoiceConfig:
         """Build a VoiceConfig from a config dict and its companion files.
 
         A config with a ``phoonnx_version`` key is native. Any other config is a third-party
-        format: it still loads, with a ``DeprecationWarning``, and
-        :func:`phoonnx.compat.convert_config` writes the native config once. ``options`` are the
-        keyword parameters of :func:`phoonnx.compat.build_voice_config`.
+        format, such as Piper, Coqui or sherpa-onnx, and loads through its reader in
+        :mod:`phoonnx.compat`. ``options`` are the keyword parameters of
+        :func:`phoonnx.compat.build_voice_config`.
 
         Raises:
             ValueError: If the format needs a companion file that was not given.
         """
         from phoonnx.compat import build_voice_config
 
-        if "phoonnx_version" not in config:
-            warnings.warn("The config is not in the native phoonnx format. phoonnx "
-                          f"{_removal_version()} reads only the native format. Convert it once with "
-                          "phoonnx.compat.convert_config.", DeprecationWarning, stacklevel=2)
         return build_voice_config(config, **options)
 
     def to_dict(self) -> Dict[str, Any]:
@@ -601,12 +596,6 @@ def check_lang_supported(voice: str, lang_code: Optional[str],
     # "und" names no language: a passthrough keeps it, but a fuzzy matcher maps it to some language
     if lang_code.split("-")[0].lower() == "und" and resolved != lang_code:
         raise UnsupportedVoiceLanguage(voice, lang_code, phoneme_type)
-
-
-def _removal_version() -> str:
-    """The release that removes a name deprecated in this one: the next major."""
-    from phoonnx.version import VERSION_MAJOR
-    return f"{VERSION_MAJOR + 1}.0.0"
 
 
 def _voice_phonemizer(phoneme_type: PhonemeType,
