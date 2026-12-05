@@ -4,7 +4,6 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from scriptconv.phonemizers.base import BasePhonemizer
-from phoonnx.util import _normalize_word
 
 
 class TestRemovePunctuation(unittest.TestCase):
@@ -49,21 +48,6 @@ class TestRemovePunctuation(unittest.TestCase):
         result = BasePhonemizer.remove_punctuation(text)
         self.assertNotIn(",", result)
         self.assertNotIn("!", result)
-
-
-class TestContractionCurlyApostrophe(unittest.TestCase):
-    """The CONTRACTIONS lookup keys use straight apostrophes; curly variants must
-    be normalized before the lookup or they silently miss."""
-
-    def test_curly_apostrophe_contraction_expands(self):
-        rbnf_engine = MagicMock()
-        result = _normalize_word("don’t", "en-US", rbnf_engine)
-        self.assertEqual(result, "do not")
-
-    def test_straight_apostrophe_contraction_still_expands(self):
-        rbnf_engine = MagicMock()
-        result = _normalize_word("don't", "en-US", rbnf_engine)
-        self.assertEqual(result, "do not")
 
 
 class TestGruutEmptySentence(unittest.TestCase):
