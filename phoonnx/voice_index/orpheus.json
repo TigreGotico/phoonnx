@@ -25,7 +25,9 @@
         "engine_options": {
             "voice": "tara"
         },
-        "display_name": "Orpheus 3B English (tara) - Canopy Labs voice: tara [GPU recommended: ~37x realtime on CPU]"
+        "display_name": "Orpheus 3B English (tara) - Canopy Labs voice: tara [GPU recommended: ~37x realtime on CPU]",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/orpheus-en-3b-unicode"
     },
     "orpheus/canopylabs/en/leah": {
         "voice_id": "orpheus/canopylabs/en/leah",
@@ -53,7 +55,9 @@
         "engine_options": {
             "voice": "leah"
         },
-        "display_name": "Orpheus 3B English (leah) - Canopy Labs voice: leah [GPU recommended: ~37x realtime on CPU]"
+        "display_name": "Orpheus 3B English (leah) - Canopy Labs voice: leah [GPU recommended: ~37x realtime on CPU]",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/orpheus-en-3b-unicode"
     },
     "orpheus/canopylabs/en/jess": {
         "voice_id": "orpheus/canopylabs/en/jess",
@@ -81,7 +85,9 @@
         "engine_options": {
             "voice": "jess"
         },
-        "display_name": "Orpheus 3B English (jess) - Canopy Labs voice: jess [GPU recommended: ~37x realtime on CPU]"
+        "display_name": "Orpheus 3B English (jess) - Canopy Labs voice: jess [GPU recommended: ~37x realtime on CPU]",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/orpheus-en-3b-unicode"
     },
     "orpheus/canopylabs/en/leo": {
         "voice_id": "orpheus/canopylabs/en/leo",
@@ -109,7 +115,9 @@
         "engine_options": {
             "voice": "leo"
         },
-        "display_name": "Orpheus 3B English (leo) - Canopy Labs voice: leo [GPU recommended: ~37x realtime on CPU]"
+        "display_name": "Orpheus 3B English (leo) - Canopy Labs voice: leo [GPU recommended: ~37x realtime on CPU]",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/orpheus-en-3b-unicode"
     },
     "orpheus/canopylabs/en/dan": {
         "voice_id": "orpheus/canopylabs/en/dan",
@@ -137,7 +145,9 @@
         "engine_options": {
             "voice": "dan"
         },
-        "display_name": "Orpheus 3B English (dan) - Canopy Labs voice: dan [GPU recommended: ~37x realtime on CPU]"
+        "display_name": "Orpheus 3B English (dan) - Canopy Labs voice: dan [GPU recommended: ~37x realtime on CPU]",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/orpheus-en-3b-unicode"
     },
     "orpheus/canopylabs/en/mia": {
         "voice_id": "orpheus/canopylabs/en/mia",
@@ -165,7 +175,9 @@
         "engine_options": {
             "voice": "mia"
         },
-        "display_name": "Orpheus 3B English (mia) - Canopy Labs voice: mia [GPU recommended: ~37x realtime on CPU]"
+        "display_name": "Orpheus 3B English (mia) - Canopy Labs voice: mia [GPU recommended: ~37x realtime on CPU]",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/orpheus-en-3b-unicode"
     },
     "orpheus/canopylabs/en/zac": {
         "voice_id": "orpheus/canopylabs/en/zac",
@@ -193,7 +205,9 @@
         "engine_options": {
             "voice": "zac"
         },
-        "display_name": "Orpheus 3B English (zac) - Canopy Labs voice: zac [GPU recommended: ~37x realtime on CPU]"
+        "display_name": "Orpheus 3B English (zac) - Canopy Labs voice: zac [GPU recommended: ~37x realtime on CPU]",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/orpheus-en-3b-unicode"
     },
     "orpheus/canopylabs/en/zoe": {
         "voice_id": "orpheus/canopylabs/en/zoe",
@@ -221,6 +235,8 @@
         "engine_options": {
             "voice": "zoe"
         },
-        "display_name": "Orpheus 3B English (zoe) - Canopy Labs voice: zoe [GPU recommended: ~37x realtime on CPU]"
+        "display_name": "Orpheus 3B English (zoe) - Canopy Labs voice: zoe [GPU recommended: ~37x realtime on CPU]",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/orpheus-en-3b-unicode"
     }
 }

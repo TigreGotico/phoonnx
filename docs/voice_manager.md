@@ -257,7 +257,7 @@ families. See [Engine architecture](engines.md), [Voice cloning](cloning.md) and
 
 An entry can state the licence of the voice in two optional fields. One licence applies to the full entry: the model, the vocoder and the training data.
 
-- `license` is one of these SPDX licence ids: `MIT`, `Apache-2.0`, `GPL-3.0-only`, `GPL-3.0-or-later`, `LGPL-3.0-only`, `BSD-3-Clause`, `CC0-1.0`, `CC-BY-4.0`, `CC-BY-NC-4.0`, `CC-BY-SA-4.0` or `CC-BY-NC-SA-4.0`.
+- `license` is one of these SPDX licence ids: `MIT`, `Apache-2.0`, `GPL-3.0-only`, `GPL-3.0-or-later`, `LGPL-3.0-only`, `BSD-3-Clause`, `CC0-1.0`, `CC-BY-4.0`, `CC-BY-NC-4.0`, `CC-BY-SA-4.0`, `CC-BY-NC-SA-4.0`, `CC-BY-NC-ND-4.0`, `CC-BY-3.0`, `GPL-2.0-only` or `Unlicense`.
 - Use the value `other` for a licence that is not in this list. Then `license_source` must name the licence text. For example, a voice under an OpenRAIL licence uses `other`, because OpenRAIL is a family of licences with no SPDX id.
 - `license_source` is the http(s) URL of the model card or the licence file. It must have a host and no whitespace.
 - A `license_source` with no `license` is not valid, because a source says nothing without a licence.
@@ -280,6 +280,8 @@ python tools/index_licenses.py
 ```
 
 The script sends one anonymous request for each Hub repo and reads no model file. It waits when the Hub rate limit stops it.
+
+`python tools/index_licenses.py --remap` computes each `license` in the report again from its `raw_tag`, with no Hub request. `python tools/index_licenses.py --apply` writes `license` and `license_source` from the report into each index entry that has a proposal. The value is the tag of the Hub model card, as the uploader states it. It is not a legal review.
 
 ---
 

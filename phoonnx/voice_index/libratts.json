@@ -24,7 +24,9 @@
         "engine_options": {
             "speaker": "aliya",
             "language": "ar"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
     },
     "libratts/aliya/zh": {
         "voice_id": "libratts/aliya/zh",
@@ -51,7 +53,9 @@
         "engine_options": {
             "speaker": "aliya",
             "language": "zh"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
     },
     "libratts/bob/en": {
         "voice_id": "libratts/bob/en",
@@ -78,7 +82,9 @@
         "engine_options": {
             "speaker": "bob",
             "language": "en"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
     },
     "libratts/bob/pa": {
         "voice_id": "libratts/bob/pa",
@@ -105,7 +111,9 @@
         "engine_options": {
             "speaker": "bob",
             "language": "pa"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
     },
     "libratts/jon/es": {
         "voice_id": "libratts/jon/es",
@@ -132,7 +140,9 @@
         "engine_options": {
             "speaker": "jon",
             "language": "es"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
     },
     "libratts/maya/ja": {
         "voice_id": "libratts/maya/ja",
@@ -159,7 +169,9 @@
         "engine_options": {
             "speaker": "maya",
             "language": "ja"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
     },
     "libratts/nina/en": {
         "voice_id": "libratts/nina/en",
@@ -186,7 +198,9 @@
         "engine_options": {
             "speaker": "nina",
             "language": "en"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
     },
     "libratts/nina/fr": {
         "voice_id": "libratts/nina/fr",
@@ -213,7 +227,9 @@
         "engine_options": {
             "speaker": "nina",
             "language": "fr"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
     },
     "libratts/omar/de": {
         "voice_id": "libratts/omar/de",
@@ -240,7 +256,9 @@
         "engine_options": {
             "speaker": "omar",
             "language": "de"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
     },
     "libratts/omar/hi": {
         "voice_id": "libratts/omar/hi",
@@ -267,7 +285,9 @@
         "engine_options": {
             "speaker": "omar",
             "language": "hi"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
     },
     "libratts/sam/ko": {
         "voice_id": "libratts/sam/ko",
@@ -294,7 +314,9 @@
         "engine_options": {
             "speaker": "sam",
             "language": "ko"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
     },
     "libratts/sofia/en": {
         "voice_id": "libratts/sofia/en",
@@ -321,7 +343,9 @@
         "engine_options": {
             "speaker": "sofia",
             "language": "en"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
     },
     "libratts/sofia/pt": {
         "voice_id": "libratts/sofia/pt",
@@ -348,6 +372,8 @@
         "engine_options": {
             "speaker": "sofia",
             "language": "pt"
-        }
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
     }
 }

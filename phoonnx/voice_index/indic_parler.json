@@ -23,7 +23,9 @@
             "description": "Amit's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Amit"
         },
-        "display_name": "Indic Parler Amit (Assamese)"
+        "display_name": "Indic Parler Amit (Assamese)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/sita/as": {
         "voice_id": "indic_parler/sita/as",
@@ -49,7 +51,9 @@
             "description": "Sita speaks at a fast pace with a slightly low-pitched voice, captured clearly in a close-sounding environment with excellent recording quality.",
             "speaker": "Sita"
         },
-        "display_name": "Indic Parler Sita (Assamese)"
+        "display_name": "Indic Parler Sita (Assamese)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/arjun/bn": {
         "voice_id": "indic_parler/arjun/bn",
@@ -75,7 +79,9 @@
             "description": "Arjun's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Arjun"
         },
-        "display_name": "Indic Parler Arjun (Bengali)"
+        "display_name": "Indic Parler Arjun (Bengali)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/aditi/bn": {
         "voice_id": "indic_parler/aditi/bn",
@@ -101,7 +107,9 @@
             "description": "Aditi speaks with a slightly higher pitch in a close-sounding environment. Her voice is clear, with subtle emotional depth and a normal pace, all captured in high-quality recording.",
             "speaker": "Aditi"
         },
-        "display_name": "Indic Parler Aditi (Bengali)"
+        "display_name": "Indic Parler Aditi (Bengali)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/bikram/brx": {
         "voice_id": "indic_parler/bikram/brx",
@@ -127,7 +135,9 @@
             "description": "Bikram speaks with a higher pitch and fast pace, conveying urgency. The recording is clear and intimate, with great emotional depth.",
             "speaker": "Bikram"
         },
-        "display_name": "Indic Parler Bikram (Bodo)"
+        "display_name": "Indic Parler Bikram (Bodo)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/maya/brx": {
         "voice_id": "indic_parler/maya/brx",
@@ -153,7 +163,9 @@
             "description": "Maya's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Maya"
         },
-        "display_name": "Indic Parler Maya (Bodo)"
+        "display_name": "Indic Parler Maya (Bodo)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/bhanu/hne": {
         "voice_id": "indic_parler/bhanu/hne",
@@ -179,7 +191,9 @@
             "description": "Bhanu's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Bhanu"
         },
-        "display_name": "Indic Parler Bhanu (Chhattisgarhi)"
+        "display_name": "Indic Parler Bhanu (Chhattisgarhi)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/champa/hne": {
         "voice_id": "indic_parler/champa/hne",
@@ -205,7 +219,9 @@
             "description": "Champa's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Champa"
         },
-        "display_name": "Indic Parler Champa (Chhattisgarhi)"
+        "display_name": "Indic Parler Champa (Chhattisgarhi)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/karan/doi": {
         "voice_id": "indic_parler/karan/doi",
@@ -231,7 +247,9 @@
             "description": "Karan’s high-pitched, engaging voice is captured in a clear, close-sounding recording. His slightly slower delivery conveys a positive tone.",
             "speaker": "Karan"
         },
-        "display_name": "Indic Parler Karan (Dogri)"
+        "display_name": "Indic Parler Karan (Dogri)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/thoma/en": {
         "voice_id": "indic_parler/thoma/en",
@@ -257,7 +275,9 @@
             "description": "Thoma's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Thoma"
         },
-        "display_name": "Indic Parler Thoma (English)"
+        "display_name": "Indic Parler Thoma (English)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/mary/en": {
         "voice_id": "indic_parler/mary/en",
@@ -283,7 +303,9 @@
             "description": "Mary's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Mary"
         },
-        "display_name": "Indic Parler Mary (English)"
+        "display_name": "Indic Parler Mary (English)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/yash/gu": {
         "voice_id": "indic_parler/yash/gu",
@@ -309,7 +331,9 @@
             "description": "Yash's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Yash"
         },
-        "display_name": "Indic Parler Yash (Gujarati)"
+        "display_name": "Indic Parler Yash (Gujarati)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/neha/gu": {
         "voice_id": "indic_parler/neha/gu",
@@ -335,7 +359,9 @@
             "description": "Neha's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Neha"
         },
-        "display_name": "Indic Parler Neha (Gujarati)"
+        "display_name": "Indic Parler Neha (Gujarati)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/rohit/hi": {
         "voice_id": "indic_parler/rohit/hi",
@@ -361,7 +387,9 @@
             "description": "Rohit's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Rohit"
         },
-        "display_name": "Indic Parler Rohit (Hindi)"
+        "display_name": "Indic Parler Rohit (Hindi)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/divya/hi": {
         "voice_id": "indic_parler/divya/hi",
@@ -387,7 +415,9 @@
             "description": "Divya's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Divya"
         },
-        "display_name": "Indic Parler Divya (Hindi)"
+        "display_name": "Indic Parler Divya (Hindi)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/suresh/kn": {
         "voice_id": "indic_parler/suresh/kn",
@@ -413,7 +443,9 @@
             "description": "Suresh's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Suresh"
         },
-        "display_name": "Indic Parler Suresh (Kannada)"
+        "display_name": "Indic Parler Suresh (Kannada)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/anu/kn": {
         "voice_id": "indic_parler/anu/kn",
@@ -439,7 +471,9 @@
             "description": "Anu's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Anu"
         },
-        "display_name": "Indic Parler Anu (Kannada)"
+        "display_name": "Indic Parler Anu (Kannada)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/anjali/ml": {
         "voice_id": "indic_parler/anjali/ml",
@@ -465,7 +499,9 @@
             "description": "Anjali speaks with a high pitch at a normal pace in a clear, close-sounding environment. Her neutral tone is captured with excellent audio quality.",
             "speaker": "Anjali"
         },
-        "display_name": "Indic Parler Anjali (Malayalam)"
+        "display_name": "Indic Parler Anjali (Malayalam)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/harish/ml": {
         "voice_id": "indic_parler/harish/ml",
@@ -491,7 +527,9 @@
             "description": "Harish's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Harish"
         },
-        "display_name": "Indic Parler Harish (Malayalam)"
+        "display_name": "Indic Parler Harish (Malayalam)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/laishram/mni": {
         "voice_id": "indic_parler/laishram/mni",
@@ -517,7 +555,9 @@
             "description": "Laishram's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Laishram"
         },
-        "display_name": "Indic Parler Laishram (Manipuri)"
+        "display_name": "Indic Parler Laishram (Manipuri)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/ranjit/mni": {
         "voice_id": "indic_parler/ranjit/mni",
@@ -543,7 +583,9 @@
             "description": "Ranjit's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Ranjit"
         },
-        "display_name": "Indic Parler Ranjit (Manipuri)"
+        "display_name": "Indic Parler Ranjit (Manipuri)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/sanjay/mr": {
         "voice_id": "indic_parler/sanjay/mr",
@@ -569,7 +611,9 @@
             "description": "Sanjay's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Sanjay"
         },
-        "display_name": "Indic Parler Sanjay (Marathi)"
+        "display_name": "Indic Parler Sanjay (Marathi)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/sunita/mr": {
         "voice_id": "indic_parler/sunita/mr",
@@ -595,7 +639,9 @@
             "description": "Sunita speaks with a high pitch in a close environment. Her voice is clear, with slight dynamic changes, and the recording is of excellent quality.",
             "speaker": "Sunita"
         },
-        "display_name": "Indic Parler Sunita (Marathi)"
+        "display_name": "Indic Parler Sunita (Marathi)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/amrita/ne": {
         "voice_id": "indic_parler/amrita/ne",
@@ -621,7 +667,9 @@
             "description": "Amrita speaks with a high pitch at a slow pace. Her voice is clear, with excellent recording quality and only moderate background noise.",
             "speaker": "Amrita"
         },
-        "display_name": "Indic Parler Amrita (Nepali)"
+        "display_name": "Indic Parler Amrita (Nepali)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/manas/or": {
         "voice_id": "indic_parler/manas/or",
@@ -647,7 +695,9 @@
             "description": "Manas's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Manas"
         },
-        "display_name": "Indic Parler Manas (Odia)"
+        "display_name": "Indic Parler Manas (Odia)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/debjani/or": {
         "voice_id": "indic_parler/debjani/or",
@@ -673,7 +723,9 @@
             "description": "Debjani's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Debjani"
         },
-        "display_name": "Indic Parler Debjani (Odia)"
+        "display_name": "Indic Parler Debjani (Odia)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/divjot/pa": {
         "voice_id": "indic_parler/divjot/pa",
@@ -699,7 +751,9 @@
             "description": "Divjot's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Divjot"
         },
-        "display_name": "Indic Parler Divjot (Punjabi)"
+        "display_name": "Indic Parler Divjot (Punjabi)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/gurpreet/pa": {
         "voice_id": "indic_parler/gurpreet/pa",
@@ -725,7 +779,9 @@
             "description": "Gurpreet's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Gurpreet"
         },
-        "display_name": "Indic Parler Gurpreet (Punjabi)"
+        "display_name": "Indic Parler Gurpreet (Punjabi)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/aryan/sa": {
         "voice_id": "indic_parler/aryan/sa",
@@ -751,7 +807,9 @@
             "description": "Aryan's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Aryan"
         },
-        "display_name": "Indic Parler Aryan (Sanskrit)"
+        "display_name": "Indic Parler Aryan (Sanskrit)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/jaya/ta": {
         "voice_id": "indic_parler/jaya/ta",
@@ -777,7 +835,9 @@
             "description": "Jaya's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Jaya"
         },
-        "display_name": "Indic Parler Jaya (Tamil)"
+        "display_name": "Indic Parler Jaya (Tamil)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/prakash/te": {
         "voice_id": "indic_parler/prakash/te",
@@ -803,7 +863,9 @@
             "description": "Prakash's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Prakash"
         },
-        "display_name": "Indic Parler Prakash (Telugu)"
+        "display_name": "Indic Parler Prakash (Telugu)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     },
     "indic_parler/lalitha/te": {
         "voice_id": "indic_parler/lalitha/te",
@@ -829,6 +891,8 @@
             "description": "Lalitha's voice is monotone yet slightly fast in delivery, with a very close recording that almost has no background noise.",
             "speaker": "Lalitha"
         },
-        "display_name": "Indic Parler Lalitha (Telugu)"
+        "display_name": "Indic Parler Lalitha (Telugu)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode"
     }
 }

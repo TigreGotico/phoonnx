@@ -16,7 +16,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — English"
+        "display_name": "OuteTTS 1.0 0.6B — English",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/zh": {
         "voice_id": "outetts/0.6B/zh",
@@ -35,7 +37,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Chinese"
+        "display_name": "OuteTTS 1.0 0.6B — Chinese",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/nl": {
         "voice_id": "outetts/0.6B/nl",
@@ -54,7 +58,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Dutch"
+        "display_name": "OuteTTS 1.0 0.6B — Dutch",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/fr": {
         "voice_id": "outetts/0.6B/fr",
@@ -73,7 +79,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — French"
+        "display_name": "OuteTTS 1.0 0.6B — French",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/ka": {
         "voice_id": "outetts/0.6B/ka",
@@ -92,7 +100,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Georgian"
+        "display_name": "OuteTTS 1.0 0.6B — Georgian",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/de": {
         "voice_id": "outetts/0.6B/de",
@@ -111,7 +121,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — German"
+        "display_name": "OuteTTS 1.0 0.6B — German",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/hu": {
         "voice_id": "outetts/0.6B/hu",
@@ -130,7 +142,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Hungarian"
+        "display_name": "OuteTTS 1.0 0.6B — Hungarian",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/it": {
         "voice_id": "outetts/0.6B/it",
@@ -149,7 +163,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Italian"
+        "display_name": "OuteTTS 1.0 0.6B — Italian",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/ja": {
         "voice_id": "outetts/0.6B/ja",
@@ -168,7 +184,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Japanese"
+        "display_name": "OuteTTS 1.0 0.6B — Japanese",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/ko": {
         "voice_id": "outetts/0.6B/ko",
@@ -187,7 +205,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Korean"
+        "display_name": "OuteTTS 1.0 0.6B — Korean",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/lv": {
         "voice_id": "outetts/0.6B/lv",
@@ -206,7 +226,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Latvian"
+        "display_name": "OuteTTS 1.0 0.6B — Latvian",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/pl": {
         "voice_id": "outetts/0.6B/pl",
@@ -225,7 +247,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Polish"
+        "display_name": "OuteTTS 1.0 0.6B — Polish",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/ru": {
         "voice_id": "outetts/0.6B/ru",
@@ -244,7 +268,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Russian"
+        "display_name": "OuteTTS 1.0 0.6B — Russian",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/es": {
         "voice_id": "outetts/0.6B/es",
@@ -263,7 +289,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Spanish"
+        "display_name": "OuteTTS 1.0 0.6B — Spanish",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/1B/ar": {
         "voice_id": "outetts/1B/ar",
@@ -282,7 +310,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 1B — Arabic"
+        "display_name": "OuteTTS 1.0 1B — Arabic",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode"
     },
     "outetts/1B/be": {
         "voice_id": "outetts/1B/be",
@@ -301,7 +331,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 1B — Belarusian"
+        "display_name": "OuteTTS 1.0 1B — Belarusian",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode"
     },
     "outetts/1B/bn": {
         "voice_id": "outetts/1B/bn",
@@ -320,7 +352,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 1B — Bengali"
+        "display_name": "OuteTTS 1.0 1B — Bengali",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode"
     },
     "outetts/1B/fa": {
         "voice_id": "outetts/1B/fa",
@@ -339,7 +373,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 1B — Persian"
+        "display_name": "OuteTTS 1.0 1B — Persian",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode"
     },
     "outetts/1B/lt": {
         "voice_id": "outetts/1B/lt",
@@ -358,7 +394,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 1B — Lithuanian"
+        "display_name": "OuteTTS 1.0 1B — Lithuanian",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode"
     },
     "outetts/1B/pt": {
         "voice_id": "outetts/1B/pt",
@@ -377,7 +415,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 1B — Portuguese"
+        "display_name": "OuteTTS 1.0 1B — Portuguese",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode"
     },
     "outetts/1B/sw": {
         "voice_id": "outetts/1B/sw",
@@ -396,7 +436,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 1B — Swahili"
+        "display_name": "OuteTTS 1.0 1B — Swahili",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode"
     },
     "outetts/1B/ta": {
         "voice_id": "outetts/1B/ta",
@@ -415,7 +457,9 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 1B — Tamil"
+        "display_name": "OuteTTS 1.0 1B — Tamil",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode"
     },
     "outetts/1B/uk": {
         "voice_id": "outetts/1B/uk",
@@ -434,6 +478,8 @@
             "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/tokenizer.json",
             "speakers_path": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 1B — Ukrainian"
+        "display_name": "OuteTTS 1.0 1B — Ukrainian",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/outetts-multi-outeai-1b-unicode"
     }
 }

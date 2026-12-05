@@ -23,7 +23,9 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (Chinese)"
+        "display_name": "MOSS-TTS-Nano (Chinese)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     },
     "mosstts/nano/en": {
         "voice_id": "mosstts/nano/en",
@@ -49,7 +51,9 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (English)"
+        "display_name": "MOSS-TTS-Nano (English)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     },
     "mosstts/nano/de": {
         "voice_id": "mosstts/nano/de",
@@ -75,7 +79,9 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (German)"
+        "display_name": "MOSS-TTS-Nano (German)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     },
     "mosstts/nano/es": {
         "voice_id": "mosstts/nano/es",
@@ -101,7 +107,9 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (Spanish)"
+        "display_name": "MOSS-TTS-Nano (Spanish)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     },
     "mosstts/nano/fr": {
         "voice_id": "mosstts/nano/fr",
@@ -127,7 +135,9 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (French)"
+        "display_name": "MOSS-TTS-Nano (French)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     },
     "mosstts/nano/ja": {
         "voice_id": "mosstts/nano/ja",
@@ -153,7 +163,9 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (Japanese)"
+        "display_name": "MOSS-TTS-Nano (Japanese)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     },
     "mosstts/nano/it": {
         "voice_id": "mosstts/nano/it",
@@ -179,7 +191,9 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (Italian)"
+        "display_name": "MOSS-TTS-Nano (Italian)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     },
     "mosstts/nano/hu": {
         "voice_id": "mosstts/nano/hu",
@@ -205,7 +219,9 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (Hungarian)"
+        "display_name": "MOSS-TTS-Nano (Hungarian)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     },
     "mosstts/nano/ko": {
         "voice_id": "mosstts/nano/ko",
@@ -231,7 +247,9 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (Korean)"
+        "display_name": "MOSS-TTS-Nano (Korean)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     },
     "mosstts/nano/ru": {
         "voice_id": "mosstts/nano/ru",
@@ -257,7 +275,9 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (Russian)"
+        "display_name": "MOSS-TTS-Nano (Russian)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     },
     "mosstts/nano/fa": {
         "voice_id": "mosstts/nano/fa",
@@ -283,7 +303,9 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (Persian)"
+        "display_name": "MOSS-TTS-Nano (Persian)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     },
     "mosstts/nano/ar": {
         "voice_id": "mosstts/nano/ar",
@@ -309,7 +331,9 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (Arabic)"
+        "display_name": "MOSS-TTS-Nano (Arabic)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     },
     "mosstts/nano/pl": {
         "voice_id": "mosstts/nano/pl",
@@ -335,7 +359,9 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (Polish)"
+        "display_name": "MOSS-TTS-Nano (Polish)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     },
     "mosstts/nano/pt": {
         "voice_id": "mosstts/nano/pt",
@@ -361,7 +387,9 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (Portuguese)"
+        "display_name": "MOSS-TTS-Nano (Portuguese)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     },
     "mosstts/nano/cs": {
         "voice_id": "mosstts/nano/cs",
@@ -387,7 +415,9 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (Czech)"
+        "display_name": "MOSS-TTS-Nano (Czech)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     },
     "mosstts/nano/da": {
         "voice_id": "mosstts/nano/da",
@@ -413,7 +443,9 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (Danish)"
+        "display_name": "MOSS-TTS-Nano (Danish)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     },
     "mosstts/nano/sv": {
         "voice_id": "mosstts/nano/sv",
@@ -439,7 +471,9 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (Swedish)"
+        "display_name": "MOSS-TTS-Nano (Swedish)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     },
     "mosstts/nano/el": {
         "voice_id": "mosstts/nano/el",
@@ -465,7 +499,9 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (Greek)"
+        "display_name": "MOSS-TTS-Nano (Greek)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     },
     "mosstts/nano/tr": {
         "voice_id": "mosstts/nano/tr",
@@ -491,6 +527,8 @@
             "codec_encode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_encode.data",
             "codec_decode_weights_path": "https://huggingface.co/Phoonnx/mosstts-audio_tokenizer-nano/resolve/2e18f7fa93fc3dd22d6e4c58d7eab83a540e0928/moss_audio_tokenizer_decode_shared.data"
         },
-        "display_name": "MOSS-TTS-Nano (Turkish)"
+        "display_name": "MOSS-TTS-Nano (Turkish)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode"
     }
 }

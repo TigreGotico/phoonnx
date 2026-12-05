@@ -10,7 +10,9 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-brais-proxecto_nos-graphemes/resolve/1d500318c3f8891881c4f3ee4ccdafac0b2c4739/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-brais-proxecto_nos-graphemes/resolve/1d500318c3f8891881c4f3ee4ccdafac0b2c4739/config.json",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-gl_es-brais-proxecto_nos-graphemes"
     },
     "proxectonos/celtia": {
         "voice_id": "proxectonos/celtia",
@@ -23,7 +25,9 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-celtia-proxecto_nos-graphemes/resolve/9d68a97b5037e75977ebd75466ef1d8dbb660fc6/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-celtia-proxecto_nos-graphemes/resolve/9d68a97b5037e75977ebd75466ef1d8dbb660fc6/config.json",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-gl_es-celtia-proxecto_nos-graphemes"
     },
     "proxectonos/brais-cotovia": {
         "voice_id": "proxectonos/brais-cotovia",
@@ -36,7 +40,9 @@
         "phoneme_map_url": null,
         "alphabet": "cotovia",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-brais-proxecto_nos-cotovia/resolve/85aad37fa58b710d355da79a8ee171a64c65ff6a/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-brais-proxecto_nos-cotovia/resolve/85aad37fa58b710d355da79a8ee171a64c65ff6a/config.json",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-gl_es-brais-proxecto_nos-cotovia"
     },
     "proxectonos/celtia-cotovia": {
         "voice_id": "proxectonos/celtia-cotovia",
@@ -49,7 +55,9 @@
         "phoneme_map_url": null,
         "alphabet": "cotovia",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-celtia-proxecto_nos-cotovia/resolve/ff6c9b858190696f428633b8a08361d95aedd765/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-celtia-proxecto_nos-cotovia/resolve/ff6c9b858190696f428633b8a08361d95aedd765/config.json",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-gl_es-celtia-proxecto_nos-cotovia"
     },
     "proxectonos/sabela-cotovia": {
         "voice_id": "proxectonos/sabela-cotovia",
@@ -62,7 +70,9 @@
         "phoneme_map_url": null,
         "alphabet": "cotovia",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-sabela-proxecto_nos-cotovia/resolve/8f9344171de894567117ee570ac4cef9fe9ddfb0/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-sabela-proxecto_nos-cotovia/resolve/8f9344171de894567117ee570ac4cef9fe9ddfb0/config.json",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-gl_es-sabela-proxecto_nos-cotovia"
     },
     "proxectonos/icia-cotovia": {
         "voice_id": "proxectonos/icia-cotovia",
@@ -75,7 +85,9 @@
         "phoneme_map_url": null,
         "alphabet": "cotovia",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-icia-proxecto_nos-cotovia/resolve/bc6823209c628e5f65d0aa3df7eae32775c04a74/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-icia-proxecto_nos-cotovia/resolve/bc6823209c628e5f65d0aa3df7eae32775c04a74/config.json",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-gl_es-icia-proxecto_nos-cotovia"
     },
     "proxectonos/paulo-cotovia": {
         "voice_id": "proxectonos/paulo-cotovia",
@@ -88,7 +100,9 @@
         "phoneme_map_url": null,
         "alphabet": "cotovia",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-paulo-proxecto_nos-cotovia/resolve/6c4f60800bfc483e04fe7180c83f1eddeaea7db5/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-paulo-proxecto_nos-cotovia/resolve/6c4f60800bfc483e04fe7180c83f1eddeaea7db5/config.json",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-gl_es-paulo-proxecto_nos-cotovia"
     },
     "proxectonos/iago-cotovia": {
         "voice_id": "proxectonos/iago-cotovia",
@@ -101,7 +115,9 @@
         "phoneme_map_url": null,
         "alphabet": "cotovia",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-iago-proxecto_nos-cotovia/resolve/f65d1170e3474174e102d5ef6af86a9ba5e8a805/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-iago-proxecto_nos-cotovia/resolve/f65d1170e3474174e102d5ef6af86a9ba5e8a805/config.json",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-gl_es-iago-proxecto_nos-cotovia"
     },
     "proxectonos/icia-extended-cotovia": {
         "voice_id": "proxectonos/icia-extended-cotovia",
@@ -114,7 +130,9 @@
         "phoneme_map_url": null,
         "alphabet": "cotovia",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-icia_extended-cotovia/resolve/21c9236d7b6058d72d360ee5c897a58f7c8ff399/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-icia_extended-cotovia/resolve/21c9236d7b6058d72d360ee5c897a58f7c8ff399/config.json",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-gl_es-icia_extended-cotovia"
     },
     "proxectonos/icia-matcha-phonemes": {
         "voice_id": "proxectonos/icia-matcha-phonemes",
@@ -129,7 +147,9 @@
         "engine": "matcha",
         "config_url": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_phonemes-cotovia/resolve/64948a1b5436347f5981c4f3445c618f330b4a3d/config.json",
         "vocoder_url": null,
-        "vocoder_type": null
+        "vocoder_type": null,
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_phonemes-cotovia"
     },
     "proxectonos/icia-extended-matcha-phonemes": {
         "voice_id": "proxectonos/icia-extended-matcha-phonemes",
@@ -144,7 +164,9 @@
         "engine": "matcha",
         "config_url": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_extended_phonemes-cotovia/resolve/f07ba35eea33f5a795ce3e0678d0bfb9921b7dfa/config.json",
         "vocoder_url": null,
-        "vocoder_type": null
+        "vocoder_type": null,
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_extended_phonemes-cotovia"
     },
     "proxectonos/icia-matcha-phonemes-ljspeech": {
         "voice_id": "proxectonos/icia-matcha-phonemes-ljspeech",
@@ -159,7 +181,9 @@
         "engine": "matcha",
         "config_url": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_phonemes_ljspeech-cotovia/resolve/28950eafa9dd3cd077085f47609bba20a2c54aa1/config.json",
         "vocoder_url": null,
-        "vocoder_type": null
+        "vocoder_type": null,
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_phonemes_ljspeech-cotovia"
     },
     "proxectonos/icia-extended-matcha-phonemes-ljspeech": {
         "voice_id": "proxectonos/icia-extended-matcha-phonemes-ljspeech",
@@ -174,7 +198,9 @@
         "engine": "matcha",
         "config_url": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_extended_phonemes_ljspeech-cotovia/resolve/01c41a294774f1cda4cdc522e89e81938d0f5dfa/config.json",
         "vocoder_url": null,
-        "vocoder_type": null
+        "vocoder_type": null,
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_extended_phonemes_ljspeech-cotovia"
     },
     "proxectonos/brais-matcha-graphemes": {
         "voice_id": "proxectonos/brais-matcha-graphemes",
@@ -189,7 +215,9 @@
         "engine": "matcha",
         "config_url": "https://huggingface.co/Phoonnx/matcha-gl_es-brais-graphemes/resolve/76849c8b2b92a87f7a0a9a0e22e7a4253fc9a42b/config.json",
         "vocoder_url": null,
-        "vocoder_type": null
+        "vocoder_type": null,
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/matcha-gl_es-brais-graphemes"
     },
     "proxectonos/celtia-matcha-graphemes": {
         "voice_id": "proxectonos/celtia-matcha-graphemes",
@@ -204,6 +232,8 @@
         "engine": "matcha",
         "config_url": "https://huggingface.co/Phoonnx/matcha-gl_es-celtia-graphemes/resolve/abd231af7b6f3dc86216e7049d5ae9d3b6ab2e30/config.json",
         "vocoder_url": null,
-        "vocoder_type": null
+        "vocoder_type": null,
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/matcha-gl_es-celtia-graphemes"
     }
 }

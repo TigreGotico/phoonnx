@@ -10,7 +10,9 @@
         "phoneme_type": "espeak",
         "alphabet": "ipa",
         "engine": "transformers",
-        "lang": "cy-GB"
+        "lang": "cy-GB",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-cy_gb-ljs_female_monospeaker-espeak"
     },
     "hf_community/kakao-enterprise/vits-ljs-eng": {
         "voice_id": "hf_community/kakao-enterprise/vits-ljs-eng",
@@ -23,7 +25,9 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "transformers",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-ljs-bricksdisplay-graphemes/resolve/49942a003a56ac28a63c455132acd8f82f8ba735/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-ljs-bricksdisplay-graphemes/resolve/49942a003a56ac28a63c455132acd8f82f8ba735/config.json",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-ljs-bricksdisplay-graphemes"
     },
     "hf_community/BricksDisplay/vits-cmn": {
         "voice_id": "hf_community/BricksDisplay/vits-cmn",
@@ -36,7 +40,9 @@
         "phoneme_map_url": null,
         "alphabet": "pinyin",
         "engine": "transformers",
-        "config_url": "https://huggingface.co/Phoonnx/vits-zh_cn-cmn-graphemes/resolve/1c24434988f128e55fd147f4456ecbbc4ff957f7/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/vits-zh_cn-cmn-graphemes/resolve/1c24434988f128e55fd147f4456ecbbc4ff957f7/config.json",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-zh_cn-cmn-graphemes"
     },
     "hf_community/utrobinmv/tts_ru_free_hf_vits_low_multispeaker": {
         "voice_id": "hf_community/utrobinmv/tts_ru_free_hf_vits_low_multispeaker",
@@ -49,7 +55,9 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "transformers",
-        "config_url": "https://huggingface.co/Phoonnx/vits-ru_ru-free_multispeaker-low-graphemes/resolve/1bfdc2af444c33839d1b8be59ab46e36208e9b3a/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/vits-ru_ru-free_multispeaker-low-graphemes/resolve/1bfdc2af444c33839d1b8be59ab46e36208e9b3a/config.json",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-ru_ru-free_multispeaker-low-graphemes"
     },
     "hf_community/Sigurdur/vits_icelandic_rosa_female_monospeaker": {
         "voice_id": "hf_community/Sigurdur/vits_icelandic_rosa_female_monospeaker",
@@ -62,7 +70,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "transformers",
-        "lang": "is-IS"
+        "lang": "is-IS",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-is_is-rosa_female_monospeaker-graphemes"
     },
     "hf_community/joefox/tts_vits_ru_hf": {
         "voice_id": "hf_community/joefox/tts_vits_ru_hf",
@@ -75,7 +85,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "transformers",
-        "lang": "ru"
+        "lang": "ru",
+        "license": "CC-BY-NC-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-ru-joefox-graphemes"
     },
     "hf_community/kakao-enterprise/vits-ljs": {
         "voice_id": "hf_community/kakao-enterprise/vits-ljs",
@@ -88,7 +100,9 @@
         "phoneme_type": "espeak",
         "alphabet": "ipa",
         "engine": "transformers",
-        "lang": "en-US"
+        "lang": "en-US",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-ljs-kakao_enterprise-espeak"
     },
     "hf_community/mahwizzzz/vits-ur": {
         "voice_id": "hf_community/mahwizzzz/vits-ur",
@@ -101,7 +115,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "transformers",
-        "lang": "ur"
+        "lang": "ur",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-ur-mahwizzzz-graphemes"
     },
     "hf_community/wasmdashai/vits-ar": {
         "voice_id": "hf_community/wasmdashai/vits-ar",
@@ -114,7 +130,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "transformers",
-        "lang": "ar"
+        "lang": "ar",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/vits-ar-wasmdashai-graphemes"
     },
     "hf_community/wasmdashai/vits-ar-sa-A": {
         "voice_id": "hf_community/wasmdashai/vits-ar-sa-A",
@@ -127,7 +145,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "transformers",
-        "lang": "ar-SA"
+        "lang": "ar-SA",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-ar_sa-wasmdashai_a-graphemes"
     },
     "hf_community/wasmdashai/vits-ar-sa-huba-v2": {
         "voice_id": "hf_community/wasmdashai/vits-ar-sa-huba-v2",
@@ -140,7 +160,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "transformers",
-        "lang": "ar-SA"
+        "lang": "ar-SA",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-ar_sa-huba-v2-graphemes"
     },
     "hf_community/wasmdashai/vits-ar-ye-sa": {
         "voice_id": "hf_community/wasmdashai/vits-ar-ye-sa",
@@ -153,7 +175,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "transformers",
-        "lang": "ar"
+        "lang": "ar",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-ar-ye_sa-graphemes"
     },
     "hf_community/wasmdashai/vits-en-v1": {
         "voice_id": "hf_community/wasmdashai/vits-en-v1",
@@ -166,7 +190,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "transformers",
-        "lang": "en"
+        "lang": "en",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-en-wasmdashai-v1-graphemes"
     },
     "hf_community/wasmdashai/vits-eng-us-ljs": {
         "voice_id": "hf_community/wasmdashai/vits-eng-us-ljs",
@@ -179,7 +205,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "transformers",
-        "lang": "en-US"
+        "lang": "en-US",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-ljs-wasmdashai-graphemes"
     },
     "hf_community/HirCoir/piper-sorah-neuronal": {
         "voice_id": "hf_community/HirCoir/piper-sorah-neuronal",
@@ -190,7 +218,9 @@
         "tokens_url": null,
         "phoneme_map_url": null,
         "engine": "piper",
-        "lang": "es-419"
+        "lang": "es-419",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-es_419-sorah_neuronal-graphemes"
     },
     "hf_community/UBC-NLP/Simba-TTS-xho": {
         "voice_id": "hf_community/UBC-NLP/Simba-TTS-xho",
@@ -204,7 +234,9 @@
         "alphabet": "unicode",
         "engine": "transformers",
         "lang": "xh",
-        "display_name": "Xhosa (Simba, {engine})"
+        "display_name": "Xhosa (Simba, {engine})",
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-xh-simba-graphemes"
     },
     "hf_community/UBC-NLP/Simba-TTS-sot": {
         "voice_id": "hf_community/UBC-NLP/Simba-TTS-sot",
@@ -218,6 +250,8 @@
         "alphabet": "unicode",
         "engine": "transformers",
         "lang": "st",
-        "display_name": "Southern Sotho (Simba, {engine})"
+        "display_name": "Southern Sotho (Simba, {engine})",
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-st-simba-graphemes"
     }
 }

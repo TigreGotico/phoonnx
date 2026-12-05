@@ -20,7 +20,9 @@
   "display_name": "Zortzi-TTS Maider (female, Basque)",
   "engine_options": {
    "voice": "maider"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-eu_es-zortzi-unicode"
  },
  "arktts/zortzi-antton/eu": {
   "voice_id": "arktts/zortzi-antton/eu",
@@ -43,7 +45,9 @@
   "display_name": "Zortzi-TTS Antton (male, Basque)",
   "engine_options": {
    "voice": "antton"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-eu_es-zortzi-unicode"
  },
  "arktts/audio8-maider/yue": {
   "voice_id": "arktts/audio8-maider/yue",
@@ -66,7 +70,9 @@
   "display_name": "Audio8-TTS Maider (female, Cantonese)",
   "engine_options": {
    "voice": "maider"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-maider/zh": {
   "voice_id": "arktts/audio8-maider/zh",
@@ -89,7 +95,9 @@
   "display_name": "Audio8-TTS Maider (female, Chinese)",
   "engine_options": {
    "voice": "maider"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-maider/nl": {
   "voice_id": "arktts/audio8-maider/nl",
@@ -113,7 +121,9 @@
   "display_name": "Audio8-TTS Maider (female, Dutch)",
   "engine_options": {
    "voice": "maider"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-maider/en": {
   "voice_id": "arktts/audio8-maider/en",
@@ -136,7 +146,9 @@
   "display_name": "Audio8-TTS Maider (female, English)",
   "engine_options": {
    "voice": "maider"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-maider/fr": {
   "voice_id": "arktts/audio8-maider/fr",
@@ -159,7 +171,9 @@
   "display_name": "Audio8-TTS Maider (female, French)",
   "engine_options": {
    "voice": "maider"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-maider/de": {
   "voice_id": "arktts/audio8-maider/de",
@@ -182,7 +196,9 @@
   "display_name": "Audio8-TTS Maider (female, German)",
   "engine_options": {
    "voice": "maider"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-maider/it": {
   "voice_id": "arktts/audio8-maider/it",
@@ -205,7 +221,9 @@
   "display_name": "Audio8-TTS Maider (female, Italian)",
   "engine_options": {
    "voice": "maider"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-maider/ja": {
   "voice_id": "arktts/audio8-maider/ja",
@@ -228,7 +246,9 @@
   "display_name": "Audio8-TTS Maider (female, Japanese)",
   "engine_options": {
    "voice": "maider"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-maider/ko": {
   "voice_id": "arktts/audio8-maider/ko",
@@ -251,7 +271,9 @@
   "display_name": "Audio8-TTS Maider (female, Korean)",
   "engine_options": {
    "voice": "maider"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-maider/pl": {
   "voice_id": "arktts/audio8-maider/pl",
@@ -274,7 +296,9 @@
   "display_name": "Audio8-TTS Maider (female, Polish)",
   "engine_options": {
    "voice": "maider"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-maider/es": {
   "voice_id": "arktts/audio8-maider/es",
@@ -297,7 +321,9 @@
   "display_name": "Audio8-TTS Maider (female, Spanish)",
   "engine_options": {
    "voice": "maider"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-antton/yue": {
   "voice_id": "arktts/audio8-antton/yue",
@@ -320,7 +346,9 @@
   "display_name": "Audio8-TTS Antton (male, Cantonese)",
   "engine_options": {
    "voice": "antton"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-antton/zh": {
   "voice_id": "arktts/audio8-antton/zh",
@@ -343,7 +371,9 @@
   "display_name": "Audio8-TTS Antton (male, Chinese)",
   "engine_options": {
    "voice": "antton"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-antton/nl": {
   "voice_id": "arktts/audio8-antton/nl",
@@ -366,7 +396,9 @@
   "display_name": "Audio8-TTS Antton (male, Dutch)",
   "engine_options": {
    "voice": "antton"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-antton/en": {
   "voice_id": "arktts/audio8-antton/en",
@@ -389,7 +421,9 @@
   "display_name": "Audio8-TTS Antton (male, English)",
   "engine_options": {
    "voice": "antton"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-antton/fr": {
   "voice_id": "arktts/audio8-antton/fr",
@@ -412,7 +446,9 @@
   "display_name": "Audio8-TTS Antton (male, French)",
   "engine_options": {
    "voice": "antton"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-antton/de": {
   "voice_id": "arktts/audio8-antton/de",
@@ -435,7 +471,9 @@
   "display_name": "Audio8-TTS Antton (male, German)",
   "engine_options": {
    "voice": "antton"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-antton/it": {
   "voice_id": "arktts/audio8-antton/it",
@@ -458,7 +496,9 @@
   "display_name": "Audio8-TTS Antton (male, Italian)",
   "engine_options": {
    "voice": "antton"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-antton/ja": {
   "voice_id": "arktts/audio8-antton/ja",
@@ -481,7 +521,9 @@
   "display_name": "Audio8-TTS Antton (male, Japanese)",
   "engine_options": {
    "voice": "antton"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-antton/ko": {
   "voice_id": "arktts/audio8-antton/ko",
@@ -504,7 +546,9 @@
   "display_name": "Audio8-TTS Antton (male, Korean)",
   "engine_options": {
    "voice": "antton"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-antton/pl": {
   "voice_id": "arktts/audio8-antton/pl",
@@ -527,7 +571,9 @@
   "display_name": "Audio8-TTS Antton (male, Polish)",
   "engine_options": {
    "voice": "antton"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/audio8-antton/es": {
   "voice_id": "arktts/audio8-antton/es",
@@ -550,7 +596,9 @@
   "display_name": "Audio8-TTS Antton (male, Spanish)",
   "engine_options": {
    "voice": "antton"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-audio8_preview-0.6b-unicode"
  },
  "arktts/realistic-air-lj/en": {
   "voice_id": "arktts/realistic-air-lj/en",
@@ -573,6 +621,8 @@
   "display_name": "Audio8-TTS Realistic-Air LJ (English)",
   "engine_options": {
    "voice": "lj"
-  }
+  },
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-realistic-unicode"
  }
 }

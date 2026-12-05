@@ -27,7 +27,9 @@
                 34.1,
                 37.1
             ]
-        }
+        },
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/fastpitch-ar-nipponjo-mantoq"
     },
     "coqui/en-ljspeech-fast_pitch": {
         "voice_id": "coqui/en-ljspeech-fast_pitch",
@@ -43,7 +45,9 @@
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/Phoonnx/hifigan-en_us-ljspeech-v2/resolve/b0ea6ad595018aa3003c89eb6840346f783f28b8/model.onnx",
         "vocoder_config_url": "https://huggingface.co/Phoonnx/hifigan-en_us-ljspeech-v2/resolve/b0ea6ad595018aa3003c89eb6840346f783f28b8/vocoder.json",
-        "vocoder_type": "hifigan"
+        "vocoder_type": "hifigan",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/fastpitch-en_us-ljspeech-gruut"
     },
     "coqui/en-ljspeech-speedy-speech": {
         "voice_id": "coqui/en-ljspeech-speedy-speech",
@@ -58,7 +62,9 @@
         "engine": "fastpitch",
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/BSC-LT/vocos-mel-22khz/resolve/b4b331d85370cdd94c644b5d1922a27a0b219c15/mel_spec_22khz_univ.onnx",
-        "vocoder_type": "vocos"
+        "vocoder_type": "vocos",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/fastpitch-en_us-ljspeech_speedyspeech-gruut"
     },
     "coqui/en-vctk-fast_pitch": {
         "voice_id": "coqui/en-vctk-fast_pitch",
@@ -73,6 +79,8 @@
         "engine": "fastpitch",
         "lang": "en-US",
         "vocoder_url": "https://huggingface.co/BSC-LT/vocos-mel-22khz/resolve/b4b331d85370cdd94c644b5d1922a27a0b219c15/mel_spec_22khz_univ.onnx",
-        "vocoder_type": "vocos"
+        "vocoder_type": "vocos",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/fastpitch-en_us-vctk-gruut"
     }
 }

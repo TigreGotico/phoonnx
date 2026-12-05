@@ -11,7 +11,9 @@
         "vocab_url": null,
         "phoneme_map_url": null,
         "alphabet": "vosk",
-        "engine": "vosk"
+        "engine": "vosk",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-ru_ru-tamara-vosk"
     },
     "vosk/irina": {
         "voice_id": "vosk/irina",
@@ -25,7 +27,9 @@
         "vocab_url": null,
         "phoneme_map_url": null,
         "alphabet": "vosk",
-        "engine": "vosk"
+        "engine": "vosk",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-ru_ru-irina-vosk"
     },
     "vosk/natasha": {
         "voice_id": "vosk/natasha",
@@ -39,6 +43,8 @@
         "vocab_url": null,
         "phoneme_map_url": null,
         "alphabet": "vosk",
-        "engine": "vosk"
+        "engine": "vosk",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-ru_ru-natasha-vosk"
     }
 }

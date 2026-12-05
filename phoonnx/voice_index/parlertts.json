@@ -22,6 +22,8 @@
         "engine_options": {
             "description": "A clear and educational voice, with a flow adapted to learning"
         },
-        "display_name": "Adia (Wolof, Parler-TTS)"
+        "display_name": "Adia (Wolof, Parler-TTS)",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/parlertts-wo-adia-unicode"
     }
 }

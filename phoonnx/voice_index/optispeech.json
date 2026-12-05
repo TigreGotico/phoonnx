@@ -10,7 +10,9 @@
         "phoneme_type": "espeak",
         "alphabet": "ipa",
         "engine": "optispeech",
-        "lang": "en-US"
+        "lang": "en-US",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/optispeech-en_us-lightspeech_emily-espeak"
     },
     "hf_community/mush42/optispeech-lightspeech-en-us-mike": {
         "voice_id": "hf_community/mush42/optispeech-lightspeech-en-us-mike",
@@ -23,7 +25,9 @@
         "phoneme_type": "espeak",
         "alphabet": "ipa",
         "engine": "optispeech",
-        "lang": "en-US"
+        "lang": "en-US",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/optispeech-en_us-lightspeech_mike-espeak"
     },
     "hf_community/mush42/optispeech-convnext-en-us-emily": {
         "voice_id": "hf_community/mush42/optispeech-convnext-en-us-emily",
@@ -36,6 +40,8 @@
         "phoneme_type": "espeak",
         "alphabet": "ipa",
         "engine": "optispeech",
-        "lang": "en-US"
+        "lang": "en-US",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/optispeech-en_us-convnext_emily-espeak"
     }
 }

@@ -10,7 +10,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "bg-BG"
+        "lang": "bg-BG",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-bg_bg-cv-graphemes"
     },
     "coqui/bn-custom-vits-male": {
         "voice_id": "coqui/bn-custom-vits-male",
@@ -23,7 +25,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "bn"
+        "lang": "bn",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-bn-custom_male-graphemes"
     },
     "coqui/cs-cv-vits": {
         "voice_id": "coqui/cs-cv-vits",
@@ -36,7 +40,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "cs-CZ"
+        "lang": "cs-CZ",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-cs_cz-cv-graphemes"
     },
     "coqui/da-cv-vits": {
         "voice_id": "coqui/da-cv-vits",
@@ -49,7 +55,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "da-DK"
+        "lang": "da-DK",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-da_dk-cv-graphemes"
     },
     "coqui/de-thorsten-vits": {
         "voice_id": "coqui/de-thorsten-vits",
@@ -62,7 +70,9 @@
         "phoneme_type": "gruut",
         "alphabet": "ipa",
         "engine": "coqui",
-        "lang": "de"
+        "lang": "de",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-de-thorsten-gruut"
     },
     "coqui/el-cv-vits": {
         "voice_id": "coqui/el-cv-vits",
@@ -75,7 +85,9 @@
         "phoneme_type": "espeak",
         "alphabet": "ipa",
         "engine": "coqui",
-        "lang": "el-GR"
+        "lang": "el-GR",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-el_gr-cv-espeak"
     },
     "coqui/en-ljspeech-vits": {
         "voice_id": "coqui/en-ljspeech-vits",
@@ -88,7 +100,9 @@
         "phoneme_type": "espeak",
         "alphabet": "ipa",
         "engine": "coqui",
-        "lang": "en-US"
+        "lang": "en-US",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-ljspeech-espeak"
     },
     "coqui/en-vctk-vits": {
         "voice_id": "coqui/en-vctk-vits",
@@ -101,7 +115,9 @@
         "phoneme_type": "espeak",
         "alphabet": "ipa",
         "engine": "coqui",
-        "lang": "en-US"
+        "lang": "en-US",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-vctk-espeak"
     },
     "coqui/es-css10-vits": {
         "voice_id": "coqui/es-css10-vits",
@@ -114,7 +130,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "es"
+        "lang": "es",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-es-css10-graphemes"
     },
     "coqui/et-cv-vits": {
         "voice_id": "coqui/et-cv-vits",
@@ -127,7 +145,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "et-EE"
+        "lang": "et-EE",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-et_ee-cv-graphemes"
     },
     "coqui/ewe-openbible-vits": {
         "voice_id": "coqui/ewe-openbible-vits",
@@ -140,7 +160,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "ee"
+        "lang": "ee",
+        "license": "CC-BY-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-ee-openbible-graphemes"
     },
     "coqui/fi-css10-vits": {
         "voice_id": "coqui/fi-css10-vits",
@@ -153,7 +175,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "fi-FI"
+        "lang": "fi-FI",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-fi_fi-css10-graphemes"
     },
     "coqui/fr-css10-vits": {
         "voice_id": "coqui/fr-css10-vits",
@@ -166,7 +190,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "fr"
+        "lang": "fr",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-fr-css10-graphemes"
     },
     "coqui/ga-cv-vits": {
         "voice_id": "coqui/ga-cv-vits",
@@ -179,7 +205,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "ga-IE"
+        "lang": "ga-IE",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-ga_ie-cv-graphemes"
     },
     "coqui/hau-openbible-vits": {
         "voice_id": "coqui/hau-openbible-vits",
@@ -192,7 +220,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "ha"
+        "lang": "ha",
+        "license": "CC-BY-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-ha-openbible-graphemes"
     },
     "coqui/hr-cv-vits": {
         "voice_id": "coqui/hr-cv-vits",
@@ -205,7 +235,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "hr-HR"
+        "lang": "hr-HR",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-hr_hr-cv-graphemes"
     },
     "coqui/hu-css10-vits": {
         "voice_id": "coqui/hu-css10-vits",
@@ -218,7 +250,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "hu-HU"
+        "lang": "hu-HU",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-hu_hu-css10-graphemes"
     },
     "coqui/it-mai_female-vits": {
         "voice_id": "coqui/it-mai_female-vits",
@@ -231,7 +265,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "it"
+        "lang": "it",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-it-mai_female-graphemes"
     },
     "coqui/it-mai_male-vits": {
         "voice_id": "coqui/it-mai_male-vits",
@@ -244,7 +280,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "it"
+        "lang": "it",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-it-mai_male-graphemes"
     },
     "coqui/lin-openbible-vits": {
         "voice_id": "coqui/lin-openbible-vits",
@@ -257,7 +295,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "ln"
+        "lang": "ln",
+        "license": "CC-BY-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-ln-openbible-graphemes"
     },
     "coqui/lt-cv-vits": {
         "voice_id": "coqui/lt-cv-vits",
@@ -270,7 +310,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "lt-LT"
+        "lang": "lt-LT",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-lt_lt-cv-graphemes"
     },
     "coqui/lv-cv-vits": {
         "voice_id": "coqui/lv-cv-vits",
@@ -283,7 +325,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "lv-LV"
+        "lang": "lv-LV",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-lv_lv-cv-graphemes"
     },
     "coqui/mt-cv-vits": {
         "voice_id": "coqui/mt-cv-vits",
@@ -296,7 +340,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "mt-MT"
+        "lang": "mt-MT",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-mt_mt-cv-graphemes"
     },
     "coqui/nl-css10-vits": {
         "voice_id": "coqui/nl-css10-vits",
@@ -309,7 +355,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "nl"
+        "lang": "nl",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-nl-css10-graphemes"
     },
     "coqui/pl-mai_female-vits": {
         "voice_id": "coqui/pl-mai_female-vits",
@@ -322,7 +370,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "pl-PL"
+        "lang": "pl-PL",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-pl_pl-mai_female-graphemes"
     },
     "coqui/pt-cv-vits": {
         "voice_id": "coqui/pt-cv-vits",
@@ -335,7 +385,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "pt"
+        "lang": "pt",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-pt-cv-graphemes"
     },
     "coqui/ro-cv-vits": {
         "voice_id": "coqui/ro-cv-vits",
@@ -348,7 +400,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "ro-RO"
+        "lang": "ro-RO",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-ro_ro-cv-graphemes"
     },
     "coqui/sk-cv-vits": {
         "voice_id": "coqui/sk-cv-vits",
@@ -361,7 +415,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "sk-SK"
+        "lang": "sk-SK",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-sk_sk-cv-graphemes"
     },
     "coqui/sl-cv-vits": {
         "voice_id": "coqui/sl-cv-vits",
@@ -374,7 +430,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "sl-SI"
+        "lang": "sl-SI",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-sl_si-cv-graphemes"
     },
     "coqui/sv-cv-vits": {
         "voice_id": "coqui/sv-cv-vits",
@@ -387,7 +445,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "sv"
+        "lang": "sv",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-sv-cv-graphemes"
     },
     "coqui/tw_akuapem-openbible-vits": {
         "voice_id": "coqui/tw_akuapem-openbible-vits",
@@ -400,7 +460,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "tw-GH"
+        "lang": "tw-GH",
+        "license": "CC-BY-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-tw_gh-akuapem_openbible-graphemes"
     },
     "coqui/tw_asante-openbible-vits": {
         "voice_id": "coqui/tw_asante-openbible-vits",
@@ -413,7 +475,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "tw-GH"
+        "lang": "tw-GH",
+        "license": "CC-BY-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-tw_gh-asante_openbible-graphemes"
     },
     "coqui/uk-mai-vits": {
         "voice_id": "coqui/uk-mai-vits",
@@ -426,7 +490,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "uk-UA"
+        "lang": "uk-UA",
+        "license": "BSD-3-Clause",
+        "license_source": "https://huggingface.co/Phoonnx/vits-uk_ua-mai-graphemes"
     },
     "coqui/yor-openbible-vits": {
         "voice_id": "coqui/yor-openbible-vits",
@@ -439,7 +505,9 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "yo"
+        "lang": "yo",
+        "license": "CC-BY-SA-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-yo-openbible-graphemes"
     },
     "coqui/ca-custom-vits": {
         "voice_id": "coqui/ca-custom-vits",
@@ -452,7 +520,9 @@
         "phoneme_type": "espeak",
         "alphabet": "ipa",
         "engine": "coqui",
-        "lang": "ca"
+        "lang": "ca",
+        "license": "CC-BY-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/vits-ca-custom-espeak"
     },
     "coqui/fa-custom-vits-female": {
         "voice_id": "coqui/fa-custom-vits-female",
@@ -465,6 +535,8 @@
         "phoneme_type": "espeak",
         "alphabet": "ipa",
         "engine": "coqui",
-        "lang": "fa"
+        "lang": "fa",
+        "license": "other",
+        "license_source": "https://huggingface.co/Phoonnx/vits-fa-custom_female-espeak"
     }
 }

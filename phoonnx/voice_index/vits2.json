@@ -10,6 +10,8 @@
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",
-        "lang": "ru"
+        "lang": "ru",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits2-ru-natasha-graphemes"
     }
 }

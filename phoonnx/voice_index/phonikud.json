@@ -10,7 +10,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-he_il-phonikud-phonikud/resolve/dd4fef919b79335be245c0c41f715f461798527e/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/vits-he_il-phonikud-phonikud/resolve/dd4fef919b79335be245c0c41f715f461798527e/config.json",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-he_il-phonikud-phonikud"
     },
     "phonikud/shaul": {
         "voice_id": "phonikud/shaul",
@@ -23,6 +25,8 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-he_il-shaul-phonikud/resolve/956b40bafffae02542d33edc920971ea5c7da8e4/config.json"
+        "config_url": "https://huggingface.co/Phoonnx/vits-he_il-shaul-phonikud/resolve/956b40bafffae02542d33edc920971ea5c7da8e4/config.json",
+        "license": "MIT",
+        "license_source": "https://huggingface.co/Phoonnx/vits-he_il-shaul-phonikud"
     }
 }

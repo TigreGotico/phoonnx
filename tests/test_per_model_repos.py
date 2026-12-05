@@ -29,7 +29,8 @@ VOCOS = "Phoonnx/vocos-multi-alvocat-22khz"
 def index_urls():
     urls = set()
     for index_file in (PACKAGE / "voice_index").glob("*.json"):
-        urls.update(re.findall(r'"(https://huggingface\.co/[^"]+)"', index_file.read_text(encoding="utf-8")))
+        # license_source is a model card page, not a file to download.
+        urls.update(re.findall(r'(?<!"license_source": )"(https://huggingface\.co/[^"]+)"', index_file.read_text(encoding="utf-8")))
     return urls
 
 

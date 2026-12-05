@@ -1,9 +1,12 @@
 """Propose a licence for each voice index entry from the Hub model card tag.
 
-usage: python tools/index_licenses.py
+usage: python tools/index_licenses.py [--remap | --apply]
 
-Reads phoonnx/voice_index/*.json, asks the Hub API once per model repo and
-writes docs/data/index_licenses_report.json. It changes no index file.
+With no option it reads phoonnx/voice_index/*.json, asks the Hub API once per
+model repo and writes docs/data/index_licenses_report.json.
+--remap computes each report ``license`` again from its ``raw_tag``.
+--apply writes ``license`` and ``license_source`` from the report into the
+index entries that have a proposal and no ``license``.
 """
 import glob
 import json
@@ -34,6 +37,10 @@ HUB_TO_SPDX = {
     "cc-by-nc-4.0": "CC-BY-NC-4.0",
     "cc-by-sa-4.0": "CC-BY-SA-4.0",
     "cc-by-nc-sa-4.0": "CC-BY-NC-SA-4.0",
+    "cc-by-nc-nd-4.0": "CC-BY-NC-ND-4.0",
+    "unlicense": "Unlicense",
+    "cc-by-3.0": "CC-BY-3.0",
+    "gpl-2.0": "GPL-2.0-only",
 }
 assert set(HUB_TO_SPDX.values()) <= LICENSES
 
@@ -71,6 +78,63 @@ def fetch(repo):
             retried = True
 
 
+def write_report(report):
+    with open(REPORT, "w") as f:
+        json.dump(report, f, indent=1, sort_keys=True, ensure_ascii=False)
+        f.write("\n")
+
+
+def remap(report):
+    """Set ``license`` of each record with a ``raw_tag`` from the current map."""
+    for record in report.values():
+        if record["raw_tag"]:
+            record["license"] = HUB_TO_SPDX.get(record["raw_tag"], "other")
+    return report
+
+
+def add_licence_keys(text, entries, proposals, indent):
+    """``text`` of one index file with two keys added at the end of each entry.
+
+    The edit is on the text, so the file keeps its own layout.
+    ``entries`` is the parsed file, ``proposals`` maps voice id to a report record.
+    """
+    lines = text.split("\n")
+    closers = [i for i, line in enumerate(lines) if re.fullmatch(" " * indent + r"\},?", line)]
+    assert len(closers) == len(entries)
+    for i, voice_id in reversed(list(zip(closers, entries))):
+        record = proposals.get(voice_id)
+        if record is None:
+            continue
+        pad = " " * 2 * indent
+        lines[i - 1] += ","
+        lines[i:i] = [f'{pad}"license": {json.dumps(record["license"])},',
+                      f'{pad}"license_source": {json.dumps(record["license_source"])}']
+    return "\n".join(lines)
+
+
+def apply():
+    with open(REPORT) as f:
+        report = json.load(f)
+    seen = written = 0
+    for path in sorted(glob.glob(os.path.join(ROOT, "phoonnx", "voice_index", "*.json"))):
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        entries = json.loads(text)
+        seen += len(entries)
+        proposals = {}
+        for voice_id, entry in entries.items():
+            if "license" in entry:
+                print(f"keeps its license: {voice_id} {entry['license']}")
+            elif report[voice_id]["license"] is not None:
+                proposals[voice_id] = report[voice_id]
+        if proposals:
+            indent = len(text.split("\n")[1]) - len(text.split("\n")[1].lstrip(" "))
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(add_licence_keys(text, entries, proposals, indent))
+            written += len(proposals)
+    print(f"entries in {seen}, written {written}, skipped {seen - written}")
+
+
 def main():
     entries = []  # (index file, voice id, repo)
     for path in sorted(glob.glob(os.path.join(ROOT, "phoonnx", "voice_index", "*.json"))):
@@ -93,9 +157,7 @@ def main():
             "license_source": f"https://huggingface.co/{repo}" if found else None,
             "reason": None if found else (reason or "no tag"),
         }
-    with open(REPORT, "w") as f:
-        json.dump(report, f, indent=1, sort_keys=True, ensure_ascii=False)
-        f.write("\n")
+    write_report(report)
 
     proposed = sum(r["license"] is not None for r in report.values())
     print(f"entries in {len(entries)}, proposed {proposed}, no tag {len(entries) - proposed}")
@@ -103,4 +165,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--remap"]:
+        with open(REPORT) as f:
+            write_report(remap(json.load(f)))
+    elif sys.argv[1:] == ["--apply"]:
+        apply()
+    else:
+        main()
