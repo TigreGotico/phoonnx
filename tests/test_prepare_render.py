@@ -19,7 +19,7 @@ from onnx import TensorProto, helper, numpy_helper
 from phoonnx.audio import write_wav
 from phoonnx.config import SynthesisConfig, VoiceConfig, AudioPost
 from phoonnx.engines.vits import VitsAdapter
-from phoonnx.util import normalize
+from text2spoken import normalize
 from phoonnx.version import VERSION_MAJOR
 from phoonnx.voice import AudioChunk, TTSVoice, Utterance
 from scriptconv.frontend import Stages
