@@ -545,6 +545,7 @@ optional `variants` field, which holds only the URL fields that differ.
 ```
 
 An entry that has only int8 files carries `"precision": "int8"` and no variant.
+
 ---
 
 [← Phoneme alignment](alignment.md) · [Home](index.md) · [Phonemizers →](phonemizers.md)
