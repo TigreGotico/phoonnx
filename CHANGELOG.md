@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.150.4a2](https://github.com/TigreGotico/phoonnx/tree/1.150.4a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.4a1...1.150.4a2)
+
+## [1.150.4a1](https://github.com/TigreGotico/phoonnx/tree/1.150.4a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.3a4...1.150.4a1)
+
+**Merged pull requests:**
+
+- chore: raise the text2spoken floor to 0.0.2a276 [\#1344](https://github.com/TigreGotico/phoonnx/pull/1344) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: name the error type when Russian stress labeling fails [\#1343](https://github.com/TigreGotico/phoonnx/pull/1343) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.150.3a4](https://github.com/TigreGotico/phoonnx/tree/1.150.3a4) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.3a3...1.150.3a4)
@@ -293,10 +306,6 @@
 ## [1.146.0a1](https://github.com/TigreGotico/phoonnx/tree/1.146.0a1) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.145.0a1...1.146.0a1)
-
-**Merged pull requests:**
-
-- feat\(train\): PhoneVITS ONNX export [\#1242](https://github.com/TigreGotico/phoonnx/pull/1242) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.145.0a1](https://github.com/TigreGotico/phoonnx/tree/1.145.0a1) (2026-11-29)
 
