@@ -2,7 +2,6 @@ import sys
 from unittest.mock import MagicMock
 
 import pytest
-from stressonnx.errors import ModelLoadError
 
 import phoonnx.lang_preprocess as lp
 
@@ -20,16 +19,18 @@ def log(monkeypatch):
     return mock
 
 
-def test_model_load_error_degrades_with_error_type_in_warning(monkeypatch, log):
-    error = ModelLoadError("ru-model", ValueError("x"))
+class ModelLoadError(Exception):
+    """Stands in for stressonnx.errors.ModelLoadError: CI installs no stressonnx."""
 
+
+def test_model_load_error_degrades_with_error_type_in_warning(monkeypatch, log):
     def _raise(text, lang):
-        raise error
+        raise ModelLoadError("x")
 
     monkeypatch.setitem(sys.modules, "stressonnx", MagicMock(stress=_raise))
 
     assert lp.russian_add_stress("привет") == "привет"
-    assert _warning_text(log) == f"Russian stress labeling failed (ModelLoadError): {error}"
+    assert _warning_text(log) == "Russian stress labeling failed (ModelLoadError): x"
 
 
 def test_other_error_degrades_with_error_type_in_warning(monkeypatch, log):
