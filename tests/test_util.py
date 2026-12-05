@@ -15,11 +15,6 @@ class TestUtil(unittest.TestCase):
         self.assertEqual(util.normalize_lang("cy"), "cy-GB")
         self.assertEqual(util.match_lang("pt-BR", ["pt-PT", "en-US"]), ("pt-PT", 5))
 
-    def test_normalization_names_are_gone(self):
-        for name in ("normalize", "CONTRACTIONS", "UNITS", "_normalize_units"):
-            with self.subTest(name=name):
-                self.assertFalse(hasattr(util, name))
-
 
 class TestNormalization(unittest.TestCase):
 

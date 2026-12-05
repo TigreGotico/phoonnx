@@ -27,14 +27,12 @@ dependencies = [
     # of digits joined by spaces reads as one number or stays as written, and a pt word
     # after a number takes the number's gender
     "text2spoken>=0.0.2a276",
-    "ovos-number-parser>=0.24.44a1",
     # >=0.0.4a203: Shami normalises each script run (#344), an Arabic run as apc (#491); every backend has get_lang (#486). Every
     # scriptconv extra in this file relies on this floor.
     "scriptconv[phonemizers]>=0.0.4a203",
     # the f5tts_pinyin text function segments with rjieba and reads hanzi with pypinyin
     "rjieba>=0.2.2",
     "pypinyin>=0.50",
-    "unicode_rbnf",
     "click",
     "requests",
     "huggingface_hub",
