@@ -120,7 +120,7 @@ class TestLoadSuperResolution(unittest.TestCase):
         def request():
             started.wait()
             got.append(v._load_super_resolution(cfg))
-        threads = [threading.Thread(target=request) for _ in range(8)]
+        threads = [threading.Thread(target=request, daemon=True) for _ in range(8)]
         for t in threads:
             t.start()
         for t in threads:
@@ -141,7 +141,8 @@ class TestLoadSuperResolution(unittest.TestCase):
             started.wait()
             cfg = SynthesisConfig(audio=AudioPost(super_resolution=True, super_resolution_model=name))
             got[i] = v._load_super_resolution(cfg)
-        threads = [threading.Thread(target=request, args=(i, n)) for i, n in enumerate(names)]
+        threads = [threading.Thread(target=request, args=(i, n), daemon=True)
+                   for i, n in enumerate(names)]
         for t in threads:
             t.start()
         for t in threads:
