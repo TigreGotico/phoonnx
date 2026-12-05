@@ -691,9 +691,8 @@ class TTSVoice:
         # Auto-detect engine adapter from config + session
         adapter = get_adapter("vits_streaming") if streams else detect_engine(config=config_dict, session=session)
 
-        # Engine-specific params (e.g. Matcha's vocoder_path) come either from
-        # the caller (the voice manager injects locally-downloaded paths) or
-        # from the model's own config JSON.
+        # VoiceConfig.from_dict merges the config's own engine_params under these, so
+        # with no caller dict a config ``providers`` or ``threads`` key wins over the resolved one.
         engine_params = engine_params or config_dict.get("engine_params") or {}
         # Engines load auxiliary graphs of their own (vocoders, speaker encoders,
         # text encoders); they run on the same providers and threads as the voice itself.
