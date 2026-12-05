@@ -148,7 +148,9 @@ def run_path(name: str, info, lang: str, sentences: list, asr: Asr, floor, scrat
                     model_path=info.download_model(),
                     config_path=info.hub_path(info.config_url),
                     vocab_path=info.hub_path(info.vocab_url),
-                    tokenizer_config_path=info.hub_path(info.tokenizer_config_url))
+                    tokenizer_config_path=info.hub_path(info.tokenizer_config_url),
+                    # the config names no auxiliary graph, so they come from the index entry
+                    engine_params=info.engine_params() if info.aux_model_urls else None)
             for i, text in enumerate(sentences):
                 wav = scratch / f"{lang}-{name}-{i}.wav"
                 with wave.open(str(wav), "wb") as out:

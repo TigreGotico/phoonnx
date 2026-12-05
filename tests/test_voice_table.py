@@ -39,3 +39,31 @@ def test_the_floor_file_of_another_model_raises_valueerror(tmp_path):
     _floor_file(tmp_path, "asr-a")
     with pytest.raises(ValueError):
         voice_qa.measured_floor("xx-XX", "asr-b", tmp_path)
+
+
+class _AuxEntry:
+    aux_model_urls = {"unicode_indexer_path": "https://example.org/unicode_indexer.json"}
+    config_url = vocab_url = tokenizer_config_url = None
+
+    def download_model(self):
+        return "model.onnx"
+
+    def hub_path(self, url):
+        return None
+
+    def engine_params(self):
+        return {"unicode_indexer_path": "/cache/unicode_indexer.json"}
+
+
+def test_the_manual_path_gives_the_aux_graphs_of_the_index_entry(monkeypatch, tmp_path):
+    from phoonnx.voice import TTSVoice
+    calls = []
+
+    def load(**kwargs):
+        calls.append(kwargs)
+        raise RuntimeError("stop")
+
+    monkeypatch.setattr(TTSVoice, "load", load)
+    result = voice_qa.run_path("manual", _AuxEntry(), "da-DK", ["x"], None, None, tmp_path)
+    assert result["class"] == "FAIL"
+    assert calls[0]["engine_params"] == {"unicode_indexer_path": "/cache/unicode_indexer.json"}
