@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.150.1a2](https://github.com/TigreGotico/phoonnx/tree/1.150.1a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a1...1.150.1a2)
+
+**Merged pull requests:**
+
+- chore: record the model card licence of each voice index entry [\#1324](https://github.com/TigreGotico/phoonnx/pull/1324) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.150.1a1](https://github.com/TigreGotico/phoonnx/tree/1.150.1a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.0a4...1.150.1a1)
@@ -336,10 +344,6 @@
 ## [1.140.4a2](https://github.com/TigreGotico/phoonnx/tree/1.140.4a2) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.4a1...1.140.4a2)
-
-**Merged pull requests:**
-
-- fix\(supertonic\): the pace asked for, by a time stretch, with stretch\_pace on [\#1219](https://github.com/TigreGotico/phoonnx/pull/1219) ([goldyfruit](https://github.com/goldyfruit))
 
 ## [1.140.4a1](https://github.com/TigreGotico/phoonnx/tree/1.140.4a1) (2026-11-28)
 
