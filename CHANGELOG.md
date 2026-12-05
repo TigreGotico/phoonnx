@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.150.1a1](https://github.com/TigreGotico/phoonnx/tree/1.150.1a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.0a4...1.150.1a1)
+
+## [1.150.0a4](https://github.com/TigreGotico/phoonnx/tree/1.150.0a4) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.0a3...1.150.0a4)
+
+## [1.150.0a3](https://github.com/TigreGotico/phoonnx/tree/1.150.0a3) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.0a2...1.150.0a3)
+
+**Merged pull requests:**
+
+- fix: keep an uppercase precomposed character whose lowercase parts are known [\#1320](https://github.com/TigreGotico/phoonnx/pull/1320) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- chore: report the licence tag of each voice index repo [\#1319](https://github.com/TigreGotico/phoonnx/pull/1319) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- test: cover the floor-file model check of voice\_qa [\#1318](https://github.com/TigreGotico/phoonnx/pull/1318) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.150.0a2](https://github.com/TigreGotico/phoonnx/tree/1.150.0a2) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.0a1...1.150.0a2)
@@ -327,19 +345,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.3a2...1.140.4a1)
 
-**Merged pull requests:**
-
-- perf\(audio\_fx\): a WSOLA overlap search 4.5 times faster, same scores [\#1217](https://github.com/TigreGotico/phoonnx/pull/1217) ([goldyfruit](https://github.com/goldyfruit))
-- fix\(supertonic\): speak the language asked for \(request lang, SSML lang\) [\#1216](https://github.com/TigreGotico/phoonnx/pull/1216) ([goldyfruit](https://github.com/goldyfruit))
-- fix\(opm\): a \<speak\> document with attributes keeps its markup [\#1215](https://github.com/TigreGotico/phoonnx/pull/1215) ([goldyfruit](https://github.com/goldyfruit))
-
 ## [1.140.3a2](https://github.com/TigreGotico/phoonnx/tree/1.140.3a2) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.3a1...1.140.3a2)
-
-**Merged pull requests:**
-
-- ci: add the informational docs standard check [\#1218](https://github.com/TigreGotico/phoonnx/pull/1218) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.140.3a1](https://github.com/TigreGotico/phoonnx/tree/1.140.3a1) (2026-11-28)
 
