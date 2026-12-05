@@ -287,6 +287,18 @@ class TestDiacritizerModelRoundTrip(unittest.TestCase):
         self.assertEqual(vc.diacritizer_model, "other-model")
 
 
+class TestVoicePhonemizerDispatch(unittest.TestCase):
+    def test_backend_class_follows_the_phoneme_type(self):
+        from phoonnx.config import _voice_phonemizer
+        self.assertEqual(type(_voice_phonemizer(PhonemeType.ESPEAK)).__name__, "EspeakPhonemizer")
+        self.assertEqual(type(_voice_phonemizer(PhonemeType.GRAPHEMES)).__name__, "GraphemePhonemizer")
+
+    def test_an_unknown_phoneme_type_raises(self):
+        from phoonnx.config import _voice_phonemizer
+        with self.assertRaises(ValueError):
+            _voice_phonemizer("not a phoneme type")
+
+
 class TestPostInit(unittest.TestCase):
     def test_arabic_lang_code_defaults_add_diacritics_true(self):
         vc = VoiceConfig(num_symbols=1, num_speakers=1, num_langs=1, sample_rate=16000,
