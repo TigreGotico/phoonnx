@@ -215,8 +215,6 @@ True
 [4, 5]
 ```
 
-`to_native_dict()` is the deprecated name. It warns and returns the same dict.
-
 The wheel ships a JSON Schema of this format as `phoonnx/config.schema.json`. A validator such as `jsonschema` can check a `config.json` against it.
 
 ```python
@@ -298,7 +296,7 @@ This part is a design, not a description of the code. Its objects do not exist, 
 | Adapter hooks `build_feed`, `parse_outputs`, `default_params`, `detect` | `build_feed_dict`, and the optional `param_labels` and `parse_config`, which are deleted |
 | `Runtime(fetch, open_session)` | Private names that phoonnx.js patches: `_resolve`, `_fetch_onnx`, `make_session`, `detect_engine` |
 | `TTSModelInfo` as the index entry only | Index fields `phonemizer_lang`, `phoneme_type`, `phonemizer_model`, `alphabet`, `vocab_override`, the format-valued `engine`, `phoneme_map_url`, and the `info.config` property |
-| `phoonnx.compat.convert_config` | The loaders of `config_loaders.py` and the `from_piper_config`, `from_vosk_config`, `from_mimic3_config`, `from_coqui_config` and `from_tokens_txt` constructors |
+| `phoonnx.compat.convert_config` | Direct calls to the `phoonnx.compat` loaders `from_piper_config`, `from_vosk_config`, `from_mimic3_config`, `from_coqui_config` and `from_tokens_txt` |
 | `phoonnx.compat.export_piper`, `export_sherpa` | Exist in the code. The training side-cars use their writers, `to_piper_config` and `to_sherpa_tokens` |
 | `OPTION_ALIASES` in the OPM plugin | The per-key handling of `mycroft.conf` options |
 | Raise sites for `UnsupportedConfigError` | The class exists in the code. Nothing raises it |

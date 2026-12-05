@@ -1,5 +1,6 @@
 """The per-language misaki phonemizers (split from the legacy dispatcher)."""
-from phoonnx.config import get_phonemizer, PhonemeType, Alphabet
+from phoonnx.config import PhonemeType, Alphabet
+from scriptconv.phonemizers import get_phonemizer
 from scriptconv_copyleft.phonemizers.mul import (MisakiPhonemizer, MisakiEnPhonemizer, MisakiJaPhonemizer,
                                               MisakiZhPhonemizer, MisakiKoPhonemizer, MisakiViPhonemizer)
 

@@ -1,6 +1,7 @@
 import unittest
 
-from phoonnx.config import PhonemeType, VoiceConfig, get_phonemizer, Alphabet
+from phoonnx.config import PhonemeType, VoiceConfig, Alphabet
+from scriptconv.phonemizers import get_phonemizer
 
 
 class TestPhonemeTypeDefault(unittest.TestCase):

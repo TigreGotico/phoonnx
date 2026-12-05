@@ -74,7 +74,7 @@ def test_every_engine_gets_its_own_defaults_untouched(name):
      {"noise_scale": 0.4, "length_scale": 1.1, "noise_w_scale": 0.6}),
 ])
 def test_the_native_config_writes_only_the_scales_it_read(inference, sent):
-    written = _config(inference).to_native_dict()["inference"]
+    written = _config(inference).to_dict()["inference"]
     assert {k: written[k] for k in ("noise_scale", "length_scale", "noise_w") if k in written} == inference
     assert _sent_params(_Engine(), written) == sent
 
