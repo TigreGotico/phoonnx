@@ -3,6 +3,7 @@
 The voice reads letters and the adapter only records its requests, so no model runs.
 """
 import unittest
+from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -51,6 +52,12 @@ class TestReferenceTranscriptionOncePerCall(unittest.TestCase):
         calls, requests = self._count(lambda v, c: v.stream(TEXT, c))
         self.assertEqual(calls, 1)
         self.assertEqual(len({tuple(r.params["prompt_tokens"]) for r in requests}), 1)
+
+    def test_a_param_of_the_utterance_wins_over_the_reference(self):
+        voice = _voice()
+        utterance = replace(next(voice.prepare("Hi there.")), params={"speaker_reference_text": "from the utterance"})
+        voice.render(utterance, SynthesisConfig(reference=SpeakerReference(text="A reference clip")))
+        self.assertEqual(voice.adapter.requests[0].params["speaker_reference_text"], "from the utterance")
 
     def test_interleaved_calls_keep_their_own_reference(self):
         voice = _voice()
