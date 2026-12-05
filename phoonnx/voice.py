@@ -1804,27 +1804,6 @@ class TTSVoice:
         audio = None if reference.audio is None else load_reference_audio(reference.audio)
         return replace(config, reference=replace(reference, audio=audio, text=None), extra=extra)
 
-    def _resolve_reference(self, config: SynthesisConfig) -> SynthesisConfig:
-        """*config* with its cloning reference read once for the whole request.
-
-        The clip becomes an ``(samples, rate)`` tuple, which :func:`load_reference_audio`
-        passes through unchanged. The transcription becomes the ``prompt_tokens`` and
-        ``speaker_reference_text`` request params, in ``extra``, and leaves the reference,
-        so :meth:`_request` does not phonemize it again for each chunk. The result belongs
-        to one request: nothing is cached across requests.
-        """
-        reference = config.reference
-        if reference is None or (reference.audio is None and not reference.text):
-            return config
-        extra = config.extra
-        if reference.text:
-            extra = {**extra,
-                     "prompt_tokens": self._prompt_token_ids(reference.text, reference.lang),
-                     "speaker_reference_text": self.frontend.prepare(
-                         reference.text, Stages(diacritize=False, lang=reference.lang))}
-        audio = None if reference.audio is None else load_reference_audio(reference.audio)
-        return replace(config, reference=replace(reference, audio=audio, text=None), extra=extra)
-
     def _request(
             self, phoneme_ids: Sequence[int], syn_config: SynthesisConfig,
             streams: Optional[Mapping[str, Sequence[int]]] = None,
