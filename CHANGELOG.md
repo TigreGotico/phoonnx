@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.150.1a3](https://github.com/TigreGotico/phoonnx/tree/1.150.1a3) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a2...1.150.1a3)
+
+**Merged pull requests:**
+
+- chore: pass the index aux paths in the manual QA path and state the SuperTonic limit [\#1328](https://github.com/TigreGotico/phoonnx/pull/1328) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.150.1a2](https://github.com/TigreGotico/phoonnx/tree/1.150.1a2) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a1...1.150.1a2)
