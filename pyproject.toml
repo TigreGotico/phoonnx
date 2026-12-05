@@ -23,8 +23,9 @@ dependencies = [
     "quebra-frases>=0.3.8a5",
     "langcodes",
     "linguatag>=0.4.1a1",
-    # >=0.0.2a107: a group of digits joined by spaces reads as one number or stays
-    # as written, and a pt word after a number takes the number's gender
+    # >=0.0.2a274: the Italian readings (unit ranges, abbreviations, glued pairs). A group
+    # of digits joined by spaces reads as one number or stays as written, and a pt word
+    # after a number takes the number's gender
     "text2spoken>=0.0.2a274",
     "ovos-number-parser>=0.24.44a1",
     # >=0.0.4a203: Shami normalises each script run (#344), an Arabic run as apc (#491); every backend has get_lang (#486). Every
