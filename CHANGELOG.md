@@ -317,10 +317,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.146.1a1...1.146.2a1)
 
-**Merged pull requests:**
-
-- fix\(tinyvoca\): feed a zero pitch\_offset to graphs that require it [\#1258](https://github.com/TigreGotico/phoonnx/pull/1258) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.146.1a1](https://github.com/TigreGotico/phoonnx/tree/1.146.1a1) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.146.0a1...1.146.1a1)
