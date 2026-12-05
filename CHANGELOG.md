@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.150.2a1](https://github.com/TigreGotico/phoonnx/tree/1.150.2a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a5...1.150.2a1)
+
+**Merged pull requests:**
+
+- fix: the load arguments for providers and threads win over the config's engine\_params keys [\#1336](https://github.com/TigreGotico/phoonnx/pull/1336) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.150.1a5](https://github.com/TigreGotico/phoonnx/tree/1.150.1a5) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a4...1.150.1a5)
@@ -274,10 +282,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.143.1a2...1.144.0a1)
 
-**Merged pull requests:**
-
-- feat: Libra-TTS engine \(upstream ONNX, 8 voices, 16 languages\) [\#1233](https://github.com/TigreGotico/phoonnx/pull/1233) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.143.1a2](https://github.com/TigreGotico/phoonnx/tree/1.143.1a2) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.143.1a1...1.143.1a2)
@@ -331,23 +335,14 @@
 **Merged pull requests:**
 
 - fix: Matcha and Mixer-TTS take no log-domain duration output [\#1235](https://github.com/TigreGotico/phoonnx/pull/1235) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- chore\(schema\): list the scriptconv pawp phonemizer [\#1234](https://github.com/TigreGotico/phoonnx/pull/1234) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.142.0a1](https://github.com/TigreGotico/phoonnx/tree/1.142.0a1) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.141.1a1...1.142.0a1)
 
-**Merged pull requests:**
-
-- feat\(train\): PhoneVITS model \(mixed input, IPA CTC head, consistency loss\) [\#1231](https://github.com/TigreGotico/phoonnx/pull/1231) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.141.1a1](https://github.com/TigreGotico/phoonnx/tree/1.141.1a1) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.141.0a1...1.141.1a1)
-
-**Merged pull requests:**
-
-- fix\(train\): a PhoneVITS config loads; NFC text; mixed batches raise [\#1229](https://github.com/TigreGotico/phoonnx/pull/1229) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.141.0a1](https://github.com/TigreGotico/phoonnx/tree/1.141.0a1) (2026-11-28)
 
