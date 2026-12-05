@@ -10,7 +10,6 @@ import posixpath
 import re
 import tempfile
 import threading
-import warnings
 from dataclasses import asdict, dataclass, field, fields, replace
 from enum import Enum
 from pathlib import Path
@@ -25,7 +24,7 @@ from huggingface_hub.errors import (EntryNotFoundError, LocalEntryNotFoundError,
 from json_database import JsonStorageXDG, JsonStorage, load_commented_json
 from linguatag import lang_distance
 
-from phoonnx.config import (PhonemeType, _removal_version, VoiceConfig, Engine,
+from phoonnx.config import (PhonemeType, VoiceConfig, Engine,
                             Alphabet, check_lang_supported)
 from phoonnx.util import is_arabic, match_lang, normalize_lang, LOG
 from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads, uses_gpu
@@ -726,36 +725,8 @@ def choose_precision(info: "TTSModelInfo", precision: str,
     return "full"
 
 
-#: Voice ids folded into another voice as one of its precisions:
-#: old id -> (voice id, precision).
-_PRECISION_ALIASES = {
-    "edwixx/pt-BR-rapido-int8": ("edwixx/pt-BR-rapido", "int8"),
-}
-# Aliases already named in the log. A plugin looks a voice up for every
-# sentence, and one log line per process is enough.
-_LOGGED_ALIASES: set = set()
 # Index keys this release does not know, already named in the log.
 _LOGGED_UNKNOWN_KEYS: set = set()
-
-
-def _alias_info(voice_id: str, lookup: Callable[[str], Optional["TTSModelInfo"]]
-                ) -> Optional["TTSModelInfo"]:
-    """The entry an old precision id names, with a deprecation warning.
-
-    The entry keeps the old id, so a caller that looks the voice up again by
-    the id it got back finds the same files.
-    """
-    target, precision = _PRECISION_ALIASES[voice_id]
-    info = lookup(target)
-    if info is None:
-        return None
-    message = (f"voice id {voice_id!r} is deprecated and will be removed in phoonnx "
-               f"{_removal_version()}; use {target!r} with precision {precision!r}")
-    warnings.warn(message, DeprecationWarning, stacklevel=3)
-    if voice_id not in _LOGGED_ALIASES:
-        _LOGGED_ALIASES.add(voice_id)
-        LOG.warning(message)
-    return replace(info.with_precision(precision), voice_id=voice_id)
 
 
 @dataclass
@@ -1344,8 +1315,6 @@ class TTSModelManager:
         # Every rebuild therefore happens in a local dict and is published by a
         # single assignment, under this lock so two rebuilds cannot interleave.
         self._registry_lock = threading.RLock()
-        # bundled entries an alias read, so a lookup per sentence reads the index once
-        self._alias_fallbacks: Dict[str, Optional[TTSModelInfo]] = {}
         # get_lang_voices answers as (registry, {lang: voices}), replaced whole
         self._lang_voices_memo: Tuple[Optional[dict], dict] = (None, {})
         if cache_path:
@@ -1389,13 +1358,8 @@ class TTSModelManager:
 
         The lookup readers should use: it sees the registry either as it was
         before a concurrent rebuild or as it is after, never mid-rebuild.
-
-        An old id that now names one precision of another voice gives that
-        voice at that precision, with a deprecation warning.
         """
         with self._registry_lock:
-            if voice_id in _PRECISION_ALIASES:
-                return _alias_info(voice_id, self._alias_target)
             return self.voices.get(voice_id)
 
     def load(self):
@@ -1462,9 +1426,6 @@ class TTSModelManager:
         """
         voices: Dict[str, TTSModelInfo] = {}
         for voice_id, voice_dict in self.cache.items():
-            if voice_id in _PRECISION_ALIASES:
-                # Left in a cache saved before the id became an alias.
-                continue
             try:
                 voices[voice_id] = TTSModelInfo(**_known_fields(voice_dict))
             except Exception as e:
@@ -1489,20 +1450,6 @@ class TTSModelManager:
                 return TTSModelInfo(**_known_fields(data[voice_id]))
         return None
 
-    def _alias_target(self, voice_id: str) -> Optional[TTSModelInfo]:
-        """The registry entry an alias points at, for :func:`_alias_info`.
-
-        A cache written before the alias existed holds the target without its
-        variants. The alias then reads the bundled entry, so it still finds its
-        files, and the registry keeps the entry it holds.
-        """
-        info = self.voices.get(voice_id)
-        if info is not None and not info.variants and info.precision is None:
-            if voice_id not in self._alias_fallbacks:
-                self._alias_fallbacks[voice_id] = self._bundled_voice(voice_id)
-            info = self._alias_fallbacks[voice_id] or info
-        return info
-
     def download_voice_by_id(self, voice_id: str, precision: Optional[str] = None) -> bool:
         """Download every file a voice needs to load offline (:meth:`TTSModelInfo.download_all`).
 
@@ -1511,10 +1458,7 @@ class TTSModelManager:
         """
         voice_info = self.get_voice(voice_id)
         if not voice_info:
-            if voice_id in _PRECISION_ALIASES:
-                voice_info = _alias_info(voice_id, self._bundled_voice)
-            else:
-                voice_info = self._bundled_voice(voice_id)
+            voice_info = self._bundled_voice(voice_id)
 
         if not voice_info:
             LOG.error(f"Cannot find voice information for ID: {voice_id}")

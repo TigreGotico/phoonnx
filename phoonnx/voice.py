@@ -401,19 +401,6 @@ def check_num_symbols(config: VoiceConfig, adapter: BaseOnnxAdapter, source: obj
                              f"has num_symbols={config.num_symbols}")
 
 
-def _resolve_reference(config: SynthesisConfig) -> SynthesisConfig:
-    """*config* with ``reference.audio`` read once, as an ``(samples, rate)`` tuple.
-
-    A tuple passes through :func:`load_reference_audio` unchanged, so the stages
-    below a public entry point do not fetch the clip again. The result belongs to
-    one request: nothing is cached across requests.
-    """
-    reference = config.reference
-    if reference is None or reference.audio is None:
-        return config
-    return replace(config, reference=replace(reference, audio=load_reference_audio(reference.audio)))
-
-
 @dataclass
 class TTSVoice:
     session: onnxruntime.InferenceSession
@@ -1171,7 +1158,7 @@ class TTSVoice:
         Returns:
             Iterable[AudioChunk]: An iterable that yields one AudioChunk per synthesized sentence. Each AudioChunk contains a float32 audio array, sample rate taken from the voice config, 2-byte sample width, and 1 channel.
         """
-        syn_config = _resolve_reference(syn_config or SynthesisConfig())
+        syn_config = self._resolve_reference(syn_config or SynthesisConfig())
         # Loaded before the text is read, so a missing extra or reference fails first.
         sr_run = _sr_run or _SuperResolutionRun(self._load_super_resolution(syn_config))
         vc = _vc or self._load_voice_conversion(syn_config)
@@ -1187,7 +1174,7 @@ class TTSVoice:
         the whole sentence, so with any of them on each sentence is one chunk. The first
         part of a sentence carries its phonemes and ids.
         """
-        config = _resolve_reference(config or SynthesisConfig())
+        config = self._resolve_reference(config or SynthesisConfig())
         sr_run = _SuperResolutionRun(self._load_super_resolution(config))
         vc = self._load_voice_conversion(config)
         whole_sentence = (config.audio.normalize or config.audio.target_loudness is not None
@@ -1222,7 +1209,7 @@ class TTSVoice:
         :param alignments: As ``include_alignments`` in :meth:`synthesize`.
         :return: One chunk, also when the model gives no durations.
         """
-        config = _resolve_reference(config or SynthesisConfig())
+        config = self._resolve_reference(config or SynthesisConfig())
         return self._render(utterance, config, alignments,
                             _SuperResolutionRun(self._load_super_resolution(config)),
                             self._load_voice_conversion(config))
@@ -1270,8 +1257,9 @@ class TTSVoice:
 
         audio = self._level(audio, syn_config)
 
+        ids = list(utterance.ids)
         phoneme_alignments = self._reconstruct_alignments(
-            list(utterance.ids), phoneme_id_samples,
+            ids, phoneme_id_samples,
             _idx2char, _blank_id, _bos_id, _eos_id,
         ) if phoneme_id_samples is not None else None
 
@@ -1287,7 +1275,7 @@ class TTSVoice:
             sample_channels=1,
             audio_float_array=audio,
             phonemes=list(utterance.symbols or []),
-            phoneme_ids=list(utterance.ids),
+            phoneme_ids=ids,
             phoneme_id_samples=phoneme_id_samples,
             phoneme_alignments=phoneme_alignments,
         )
@@ -1346,7 +1334,7 @@ class TTSVoice:
         audio = level_audio(audio, syn_config, self.config.sample_rate)
         if syn_config.audio.volume != 1.0:
             audio = audio * syn_config.audio.volume
-        return np.clip(audio, -1.0, 1.0).astype(np.float32)
+        return np.clip(audio, -1.0, 1.0).astype(np.float32, copy=False)
 
     def _alignment_model_path(self) -> Optional[Path]:
         """Where this voice's alignment-patched model is cached, if it has one."""
@@ -1484,7 +1472,7 @@ class TTSVoice:
         :param seed: Seeds the noise of whispers and breaths: the same markup and seed give the
             same samples. Without it they use the defaults of :mod:`phoonnx.audio_fx`.
         """
-        base = _resolve_reference(syn_config or SynthesisConfig())
+        base = self._resolve_reference(syn_config or SynthesisConfig())
         sr_run = _SuperResolutionRun(self._load_super_resolution(base))  # one for all pieces: one rate
         vc = self._load_voice_conversion(base)
         base_length = base.length_scale
@@ -1821,6 +1809,27 @@ class TTSVoice:
         audio, phoneme_id_samples = self._infer(phoneme_ids, syn_config or SynthesisConfig(),
                                                 include_alignments, streams)
         return (audio, phoneme_id_samples) if include_alignments else audio
+
+    def _resolve_reference(self, config: SynthesisConfig) -> SynthesisConfig:
+        """*config* with its cloning reference read once for the whole request.
+
+        The clip becomes an ``(samples, rate)`` tuple, which :func:`load_reference_audio`
+        passes through unchanged. The transcription becomes the ``prompt_tokens`` and
+        ``speaker_reference_text`` request params, in ``extra``, and leaves the reference,
+        so :meth:`_request` does not phonemize it again for each chunk. The result belongs
+        to one request: nothing is cached across requests.
+        """
+        reference = config.reference
+        if reference is None or (reference.audio is None and not reference.text):
+            return config
+        extra = config.extra
+        if reference.text:
+            extra = {**extra,
+                     "prompt_tokens": self._prompt_token_ids(reference.text, reference.lang),
+                     "speaker_reference_text": self.frontend.prepare(
+                         reference.text, Stages(diacritize=False, lang=reference.lang))}
+        audio = None if reference.audio is None else load_reference_audio(reference.audio)
+        return replace(config, reference=replace(reference, audio=audio, text=None), extra=extra)
 
     def _request(
             self, phoneme_ids: Sequence[int], syn_config: SynthesisConfig,

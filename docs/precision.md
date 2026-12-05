@@ -181,10 +181,6 @@ ValueError: precision must be one of int8, full, auto, not 'fp16'
 
 The OVOS plugin checks its `precision` key at start, so a wrong value stops the plugin before it loads a voice. A voice with no files for a correct value raises `PrecisionUnavailable` at its first synthesis.
 
-## The deprecated int8 voice id
-
-The id `edwixx/pt-BR-rapido-int8` loads the int8 files of `edwixx/pt-BR-rapido`. It logs a deprecation warning that names the release that removes it. Use `edwixx/pt-BR-rapido` with `precision="int8"`.
-
 ---
 
 [← CLI reference](cli.md) · [Home](index.md) · [Use phoonnx offline →](offline.md)

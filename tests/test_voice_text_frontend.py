@@ -21,7 +21,7 @@ from unittest.mock import MagicMock, patch
 import scriptconv.diacritics as scd
 from scriptconv.frontend import Stages
 from scriptconv.phonemizers.base import GraphemePhonemizer, UnicodeCodepointPhonemizer
-from scriptconv.phonemizers.mul import EspeakPhonemizer
+from scriptconv_copyleft.phonemizers.mul import EspeakPhonemizer
 from scriptconv.phonemizers.shami import ShamiPhonemizer
 
 from phoonnx.config import Alphabet, PhonemeType, SynthesisConfig, VoiceConfig
