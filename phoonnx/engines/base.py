@@ -442,10 +442,6 @@ class BaseOnnxAdapter(ABC):
         return pieces
 
     @staticmethod
-    def _expected_inputs(session: onnxruntime.InferenceSession) -> set:
-        return {inp.name for inp in session.get_inputs()}
-
-    @staticmethod
     def _input_rank(
         session: onnxruntime.InferenceSession, name: str,
     ) -> Optional[int]:
