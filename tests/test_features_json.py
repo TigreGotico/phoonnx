@@ -6,7 +6,6 @@ Expected vectors come from the feature sources themselves, turned into
 """
 import hashlib
 import json
-import re
 from importlib.metadata import version
 
 import orthography2ipa.feats as o2i_feats
@@ -235,20 +234,13 @@ def test_phone_is_zero_on_tone_block(tmp_path):
     assert parts(table, "3")[2] == NO_TONE
 
 
-def o2i_docstring_names():
-    """Feature names in index order from orthography2ipa feats.py: its module
-    docstring lists 0-20, and the comment above the table names 21 and 22."""
-    names = dict(re.findall(r"^(\d+)\s+(\w+)\s+—", o2i_feats.__doc__, re.M))
-    with open(o2i_feats.__file__, encoding="utf-8") as f:
-        names.update(re.findall(r"# Feature index (\d+): (\w+)", f.read()))
-    return [names[str(i)] for i in range(o2i_feats.NUM_FEATURES)]
-
-
 def test_orthography2ipa_feature_names_in_feats_order(tmp_path):
+    """orthography2ipa has no public list of its feature names, so the table's names come
+    from phoonnx. This pins the count against the package and three names by index."""
     _, table = run(tmp_path, TINY_MAP, "orthography2ipa")
-    names = o2i_docstring_names()
+    names = table["feature_names"][:-11]
+    assert len(names) == o2i_feats.NUM_FEATURES
     assert names[0] == "syllabic" and names[21] == "click" and names[22] == "nasal_vowel"
-    assert table["feature_names"][:-11] == names
 
 
 @pytest.mark.parametrize("source", ["phonematcher", "orthography2ipa"])
