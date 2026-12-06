@@ -66,7 +66,7 @@ To add a voice, encode a clip offline with `scripts/conversion/arktts/mint_voice
 
 ## Sampling
 
-ArkTTS must sample. Both model cards state that greedy decoding runs into repetition loops that never reach the end-of-speech token. Sampling is on by default. The `do_sample` parameter can turn it off, but do not do that. The defaults are the values that the model cards give:
+ArkTTS must sample. The Zortzi model card states that greedy decoding runs into repetition loops that never reach the end-of-speech token. Sampling is on by default. The `do_sample` parameter can turn it off, but do not do that. The defaults are the values that the model cards give:
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |

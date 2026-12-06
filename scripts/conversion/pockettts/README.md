@@ -128,5 +128,7 @@ next.
 - Mimi encoder weights and the bundle: VelvetVoice (`YatharthS/VelvetVoice`),
   CC-BY-4.0. The bundle format comes from the VelvetVoice code
   (`ysharma3501/VelvetVoice`), Apache-2.0.
+- `cosette` (Expresso) and `jean` (EARS) preset recordings: CC BY-NC 4.0, as the
+  `kyutai/tts-voices` card states.
 - pocket-tts code: Kyutai, MIT. `export.py` reimplements its attention and
   rotary embedding with export-safe operations.

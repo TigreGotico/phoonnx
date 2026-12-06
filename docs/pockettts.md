@@ -192,6 +192,13 @@ The weights are Kyutai's, under Creative Commons Attribution 4.0. Credit Kyutai 
 use them. Kyutai asks that the model is not used for impersonation without consent, for
 deception, or for unlawful content.
 
+A preset voice also depends on the licence of its source recording. The
+[pocket-tts code](https://github.com/kyutai-labs/pocket-tts) names the recordings in
+[`kyutai/tts-voices`](https://huggingface.co/kyutai/tts-voices). For `cosette`, it names one in
+`expresso/` (Expresso dataset). For `jean`, it names one in `ears/` (EARS dataset). The card of that
+repository gives both folders as CC BY-NC 4.0, for non-commercial use only. The voice index
+gives CC-BY-4.0 for the `cosette` and `jean` voices, so do not rely on that value for them.
+
 ---
 
 [← Use phoonnx offline](offline.md) · [Home](index.md) · [Orpheus →](orpheus.md)

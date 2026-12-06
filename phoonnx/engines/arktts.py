@@ -52,8 +52,8 @@ and temperature divides last. Upstream calls this the "legacy" order; applying t
 first, as HuggingFace does, changes which tokens survive the nucleus cut. On top of that
 sits repetition-aware sampling — see :func:`sample_semantic`.
 
-Greedy decoding is not offered. Both model cards state it runs into repetition loops that
-never reach EOS, so ``do_sample`` defaults to true and the parity harness in
+Greedy decoding is not offered. The Zortzi model card states it runs into repetition
+loops that never reach EOS, so ``do_sample`` defaults to true and the parity harness in
 ``scripts/conversion/arktts/`` is the only place greedy is used.
 """
 import json
@@ -206,7 +206,8 @@ class ArkTTSAdapter(BaseOnnxAdapter):
         self._prefix_ids: List[int] = []
 
     def default_params(self) -> Dict[str, float]:
-        # Both model cards pin these and warn against greedy decoding; the checkpoints'
+        # The model cards pin these (the Zortzi card also warns against greedy decoding);
+        # the checkpoints'
         # generation_config.json is looser (0.7 / 0.9) and the cards override it.
         return {"temperature": 0.8, "top_k": 50.0, "top_p": 0.95,
                 "max_new_tokens": float(MAX_NEW_TOKENS)}

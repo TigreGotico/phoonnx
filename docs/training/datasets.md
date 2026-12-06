@@ -135,7 +135,7 @@ Preprocess calculates each metric for each clip, unless `--filter-from-columns` 
 | `is_music_like` | 0 or 1, from an onset rhythm heuristic | A coarse pre-filter. It is wrong on about 25 to 30 percent of clips at any threshold |
 | `vad_ratio` | Fraction of the clip that holds speech, from `vadonnx` | `--vad-model` sets the model (default `silero`) |
 | `speaker_consistency` | Lowest similarity of speaker embeddings between windows of the clip, from `speakeronnx` | `--speaker-model` sets the model (default `wespeaker-resnet34`) |
-| `utmos` | UTMOS naturalness score, from SpeechMOS | |
+| `utmos` | UTMOS naturalness score, from `speechonnxmetrics` | |
 | `dnsmos_sig`, `dnsmos_bak`, `dnsmos_ovrl` | DNSMOS P.835 | Signal, background and overall |
 | `plcmos` | Packet loss concealment quality | Finds VoIP and dropped-packet artifacts |
 | `aecmos` | Echo cancellation quality | Finds speakerphone and echo artifacts |
