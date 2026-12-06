@@ -91,6 +91,7 @@ Each engine has its own page, with what it is, the extra it needs, how to get or
 - [Engine architecture](engines.md): the inference adapter and training engine registries, and how to add a back end.
 - [Vocoders](vocoders.md): the vocoder registry for engines that produce mel spectrograms.
 - [Python API](api.md): the names that phoonnx exports, as a walk-through and as a list.
+- [References](references.md): the papers and datasets behind the methods, and the licences of some model weights.
 
 Two files outside `docs/` hold data:
 

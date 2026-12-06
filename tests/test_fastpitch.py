@@ -1,4 +1,4 @@
-"""Tests for the FastPitch adapter (shares the Mixer-TTS FastSpeech2 contract)."""
+"""Tests for the FastPitch adapter (shares the Mixer-TTS FastSpeech-style contract)."""
 import numpy as np
 import pytest
 

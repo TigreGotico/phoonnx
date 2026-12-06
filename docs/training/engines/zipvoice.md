@@ -182,6 +182,7 @@ The export does not write the mel graph or the vocoder. Add `zipvoice_mel.onnx` 
 | Repo | [k2-fsa/ZipVoice](https://github.com/k2-fsa/ZipVoice) |
 | Paper | *ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching*, [arXiv:2506.13053](https://arxiv.org/abs/2506.13053) |
 | Languages | English, Chinese |
+| Licence | The code is Apache-2.0. The pre-trained weights are CC BY-NC, because of their training data (Emilia), so you may not use them commercially. |
 | ONNX weights | [`k2-fsa/ZipVoice`](https://huggingface.co/k2-fsa/ZipVoice) (text encoder and flow decoder), [`jasonzhang76/zipvoice`](https://huggingface.co/jasonzhang76/zipvoice) (Vocos vocoder) |
 
 ---

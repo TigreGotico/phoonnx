@@ -8,7 +8,7 @@ GlowTTS trains on mel spectrograms only (no waveform / vocoder training) —
 the linear spectrogram already produced by that pipeline is converted to mel
 on the fly, exactly like VITS's own mel-domain loss term does.
 
-Loss (reconstructed from the GlowTTS paper §3.2):
+Loss (reconstructed from the GlowTTS paper §3.1, Eq. 1 and Eq. 6):
 
   - ``loss_mle``: exact negative log-likelihood of the target mel under the
     flow-transformed Gaussian prior (change-of-variables: NLL(z) - logdet).
@@ -197,7 +197,7 @@ class GlowTTSModel(pl.LightningModule):
         )
 
         # exact NLL of z under N(m_p, exp(logs_p)^2), minus the flow's log-det
-        # Jacobian (change-of-variables formula, GlowTTS paper eq. 2-3),
+        # Jacobian (change-of-variables formula, GlowTTS paper Eq. 1),
         # normalized per element and including the 0.5*log(2*pi) constant so
         # loss values are comparable with the reference implementations.
         num_elements = torch.sum(y_mask) * self.hparams.mel_channels
