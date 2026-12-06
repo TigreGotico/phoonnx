@@ -44,7 +44,7 @@ The [tts_arabic](https://github.com/nipponjo/tts_arabic) Mixer-TTS models (`nipp
 
 ## Train a model
 
-Training uses `--engine mixer` (or `mixertts`). The model is a port of the NeMo Mixer-TTS in `phoonnx_train/mixertts/models`, with Apache-2.0 headers. It adds the speaker, emotion and energy conditioning and the optional LSGAN mel-patch refinement of nipponjo/tts-arabic-pytorch. The Lightning module in `phoonnx_train/mixertts/lightning.py` follows the NeMo recipe: mel, duration, pitch and energy MSE losses, a ForwardSum (CTC) aligner loss, a delayed binarization loss, and AdamW with Noam warmup. Set `"train_gan": true` in the `engine_params` of the dataset's `config.json` to add the LSGAN `PatchDiscriminator` refinement, which NeMo does not have.
+Training uses `--engine mixer` (or `mixertts`). The model is a port of the NeMo Mixer-TTS in `phoonnx_train/mixertts/models`, with Apache-2.0 headers. It adds the speaker, emotion and energy conditioning and the optional LSGAN mel-patch refinement of nipponjo/tts-arabic-pytorch. No licence is recorded for that repository. The Lightning module in `phoonnx_train/mixertts/lightning.py` follows the NeMo recipe: mel, duration, pitch and energy MSE losses, a ForwardSum (CTC) aligner loss, a delayed binarization loss, and AdamW with Noam warmup. Set `"train_gan": true` in the `engine_params` of the dataset's `config.json` to add the LSGAN `PatchDiscriminator` refinement, which NeMo does not have.
 
 Mixer-TTS uses the standard phoonnx pipeline and the F0 sidecars of the FastPitch engine. Preprocess extracts F0 at the mel hop with the `--f0-method` extractor (default `pyin`), from the same trimmed and normalized audio as the mels.
 

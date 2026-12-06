@@ -188,6 +188,9 @@ makes a voice repeatable. It holds the transcript of an utterance that the model
 and the XCodec2 tokens that it gave for it, and the engine uses them as the in-context
 prefix.
 
+The [`HKUSTAudio/Llasa-1B`](https://huggingface.co/HKUSTAudio/Llasa-1B) weights are CC BY-NC 4.0,
+so you may not use them commercially.
+
 Each bundled preset is therefore machine-generated, and its `voices.json` entry has
 `"synthetic": true`. No preset is a recording of a person.
 

@@ -97,7 +97,7 @@ This writes the graphs that the runtime engine loads:
 
 ## Which scheme this implements
 
-The MOSS-TTS technical report (arXiv:2603.18090) describes two ways to model the 16 RVQ channels. Nano uses the global-local (RQ-Transformer) scheme, and this trainer implements that scheme.
+MOSS-Audio-Tokenizer-Nano has 16 RVQ codebooks, as the [MOSS-TTS-Nano model card](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Nano-100M) states. The MOSS-TTS technical report (arXiv:2603.18090) does not cover Nano. It describes two ways to model a tokenizer with 32 RVQ layers: a delay pattern and a Local Transformer. Nano uses a global-local (RQ-Transformer) scheme of the second kind, and this trainer implements that scheme.
 
 The global transformer reads one row of `1 + n_vq = 17` token ids per frame. Column 0 is a text or slot token, and columns 1 to 16 are the codebook ids. It adds their embeddings and gives one hidden state per frame.
 

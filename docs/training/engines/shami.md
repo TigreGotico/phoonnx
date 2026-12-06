@@ -86,6 +86,10 @@ The frontend writes its own BOS and EOS symbols, so the config of an export sets
 - The graph holds the noise scale and the speaking rate. They cannot change at inference. The adapter gives fixed default values for them, so the generic `TTSVoice` code finds the keys it expects.
 - The language ids are per phoneme, not per utterance. This lets one sentence switch between Arabic and English.
 
+## Licence
+
+The `Tushe/shami-tts` model card gives CC BY-NC 4.0, so you may not use those weights commercially.
+
 ## References
 
 - [Tushe/shami-tts](https://huggingface.co/Tushe/shami-tts)
