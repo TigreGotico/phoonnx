@@ -1,6 +1,8 @@
 """Pocket TTS streaming: ``synthesize_stream`` yields the decoded audio of each slice of
 latent frames as soon as the flow LM has made it, and the parts joined are the samples
 that ``synthesize`` returns."""
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
@@ -109,6 +111,9 @@ class _OneGraphAdapter(BaseOnnxAdapter):
 class _OneGraphSession:
     def run(self, output_names, feed):
         return [np.linspace(-1, 1, feed["ids"].shape[1] * 3, dtype=np.float32)]
+
+    def get_outputs(self):
+        return [SimpleNamespace(name="audio")]
 
 
 def test_default_stream_yields_the_one_synthesized_result():

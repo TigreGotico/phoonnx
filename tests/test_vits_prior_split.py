@@ -242,6 +242,8 @@ def test_vits_prior_split_empty_phoneme_sequence_still_synthesizes():
 # ---------------------------------------------------------------------------
 
 class _In:
+    shape = ("N",)
+
     def __init__(self, name):
         self.name = name
 

@@ -63,8 +63,7 @@ class VitsAdapter(BaseOnnxAdapter):
         # rank the model declares so onnxruntime does not reject the feed.
         scales = np.array([noise_scale, length_scale, noise_w_scale], dtype=np.float32)
         inputs = {inp.name: inp for inp in session.get_inputs()}
-        scales_shape = getattr(inputs.get("scales"), "shape", None)
-        if scales_shape is not None and len(scales_shape) >= 2:
+        if "scales" in inputs and len(inputs["scales"].shape) >= 2:
             scales = scales.reshape(1, -1)
 
         # Provide every known alias — we filter to actual model inputs below

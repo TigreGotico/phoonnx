@@ -123,7 +123,7 @@ class MixerTTSAdapter(BaseOnnxAdapter):
             outputs = self._run_padded(session, feed, err)
         try:
             return self.parse_outputs(
-                outputs, request, output_names=self._safe_output_names(session)
+                outputs, request, output_names=self._output_names(session)
             )
         except TypeError:
             return self.parse_outputs(outputs, request)
@@ -186,8 +186,7 @@ class MixerTTSAdapter(BaseOnnxAdapter):
         kept. It needs no statistics. A multi-speaker voice gets no range: on the voices
         measured (nipponjo's Arabic ones) it moved each speaker's mean pitch by up to 0.6 st
         and widened the movement 1.0 to 1.7 times, depending on the speaker."""
-        inputs = self._graph_inputs(session)
-        if inputs is not None and not {"pitch_mul", "pitch_add"} <= inputs:
+        if not {"pitch_mul", "pitch_add"} <= self._input_names(session):
             return {}
         if self._num_speakers > 1:
             return {}
@@ -206,8 +205,7 @@ class MixerTTSAdapter(BaseOnnxAdapter):
         shifted on the audio. Unvoiced tokens, which training marks with a z-score of 0, are
         moved as the mean is.
         """
-        inputs = self._graph_inputs(session)
-        if inputs is not None and not {"pitch_mul", "pitch_add"} <= inputs:
+        if not {"pitch_mul", "pitch_add"} <= self._input_names(session):
             return {}
         stats = self._pitch_stats(params, session, speaker)
         if stats is None:

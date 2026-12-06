@@ -94,11 +94,8 @@ class EvalScoreboardCallback(Callback):
         cb = trainer.checkpoint_callback
         if cb is not None and getattr(cb, "dirpath", None):  # a Checkpoint that is no ModelCheckpoint has no dirpath
             return Path(cb.dirpath)
-        for attr in ("log_dir", "default_root_dir"):
-            val = getattr(trainer, attr, None)
-            if val:
-                return Path(val)
-        return None
+        val = trainer.log_dir or trainer.default_root_dir
+        return Path(val) if val else None
 
     def _score_pending(self, trainer) -> None:
         ckpt_dir = self._resolve_checkpoint_dir(trainer)

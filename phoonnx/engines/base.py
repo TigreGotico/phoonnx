@@ -264,12 +264,8 @@ class BaseOnnxAdapter(ABC):
         return {}
 
     @staticmethod
-    def _graph_inputs(session: Any) -> Optional[set]:
-        """The names of the inputs of *session*, or ``None`` when there is no session to ask."""
-        try:
-            return {inp.name for inp in session.get_inputs()}
-        except Exception:
-            return None
+    def _input_names(session: onnxruntime.InferenceSession) -> set:
+        return {inp.name for inp in session.get_inputs()}
 
     @property
     def takes_symbols(self) -> bool:
@@ -347,7 +343,7 @@ class BaseOnnxAdapter(ABC):
         for piece in self._cut(request):
             feed = self.build_feed_dict(piece, session)
             outputs = session.run(None, feed)
-            results.append(self.parse_outputs(outputs, piece, output_names=self._safe_output_names(session)))
+            results.append(self.parse_outputs(outputs, piece, output_names=self._output_names(session)))
         if len(results) == 1:
             return results[0]
         return AdapterSynthesisResult(audio=np.concatenate([r.audio for r in results]))
@@ -451,10 +447,7 @@ class BaseOnnxAdapter(ABC):
         """
         for inp in session.get_inputs():
             if inp.name == name:
-                shape = getattr(inp, "shape", None)
-                if shape is None:
-                    return None
-                return len(shape)
+                return len(inp.shape)
         return None
 
     @staticmethod
@@ -462,24 +455,12 @@ class BaseOnnxAdapter(ABC):
         args: Dict[str, np.ndarray],
         session: onnxruntime.InferenceSession,
     ) -> Dict[str, np.ndarray]:
-        expected = {inp.name for inp in session.get_inputs()}
+        expected = BaseOnnxAdapter._input_names(session)
         return {k: v for k, v in args.items() if k in expected}
 
     @staticmethod
-    def _safe_output_names(
-        session: onnxruntime.InferenceSession,
-    ) -> Optional[List[str]]:
-        """Best-effort ``session.get_outputs()`` names, positionally aligned
-        with ``session.run(None, ...)``'s return list.
-
-        Never raises: a mocked/minimal session (as used in unit tests) simply
-        yields ``None``, and callers must treat that as "duration detection by
-        name is unavailable" rather than crashing normal synthesis.
-        """
-        try:
-            return [getattr(o, "name", None) for o in session.get_outputs()]
-        except Exception:
-            return None
+    def _output_names(session: onnxruntime.InferenceSession) -> List[str]:
+        return [o.name for o in session.get_outputs()]
 
     def _find_duration_output(
         self,

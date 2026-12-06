@@ -630,8 +630,8 @@ def _optispeech_class():
                 text_processor=tp,
                 feature_extractor=fe,
                 is_multi_speaker=self.num_speakers > 1,
-                is_multi_language=getattr(tp, "is_multi_language", False),
-                default_language=getattr(tp, "default_language", "en-us"),
+                is_multi_language=tp.is_multi_language,
+                default_language=tp.default_language,
             )
             # data_statistics is None (the generator never denormalizes), so the
             # model is trained in raw mel/pitch/energy space — do_normalize=False
@@ -667,7 +667,7 @@ def build_optispeech(
     # phoneme_ids. The text-embedding vocab must therefore match that table's
     # size, or the tokenizer emits ids the embedding cannot index. The shared
     # config's num_symbols (sized to the phoonnx map) is irrelevant here.
-    input_symbols = getattr(text_processor.tokenizer, "input_symbols", None)
+    input_symbols = text_processor.tokenizer.input_symbols
     if input_symbols:
         ocfg.num_symbols = len(input_symbols)
 
@@ -751,7 +751,7 @@ class OptiSpeechTrainingEngine(BaseTrainingEngine):
 
         gen = model.generator
         is_multi_speaker = model.num_speakers > 1
-        is_multi_language = getattr(model.text_processor, "is_multi_language", False)
+        is_multi_language = model.text_processor.is_multi_language
 
         d0 = model.inference_args.d_factor
         p0 = model.inference_args.p_factor
@@ -975,7 +975,7 @@ class OptiSpeechTrainingEngine(BaseTrainingEngine):
 
         gen = model.generator
         is_multi_speaker = model.num_speakers > 1
-        is_multi_language = getattr(model.text_processor, "is_multi_language", False)
+        is_multi_language = model.text_processor.is_multi_language
 
         d0 = model.inference_args.d_factor
         p0 = model.inference_args.p_factor
@@ -1027,9 +1027,9 @@ class OptiSpeechTrainingEngine(BaseTrainingEngine):
         import onnx
 
         tp = model.text_processor
-        tokenizer = getattr(tp, "tokenizer", None)
-        input_symbols = dict(getattr(tokenizer, "input_symbols", {}) or {})
-        special_symbols = dict(getattr(tokenizer, "special_symbols", {}) or {})
+        tokenizer = tp.tokenizer
+        input_symbols = dict(tokenizer.input_symbols)
+        special_symbols = dict(tokenizer.special_symbols)
 
         inference_meta = {
             "name": "optispeech",
@@ -1042,11 +1042,9 @@ class OptiSpeechTrainingEngine(BaseTrainingEngine):
             "input_symbols": input_symbols,
             "special_symbols": special_symbols,
             "speakers": list(getattr(model, "speakers", []) or []),
-            "languages": list(getattr(tp, "languages", []) or []),
+            "languages": list(tp.languages),
             "text_processor": {
-                "tokenizer": getattr(tokenizer, "name", tp.tokenizer_ref)
-                if not isinstance(tp.tokenizer_ref, str)
-                else tp.tokenizer_ref,
+                "tokenizer": tokenizer.name,
                 "add_blank": bool(tp.add_blank),
                 "add_bos_eos": bool(tp.add_bos_eos),
                 "normalize_text": bool(tp.normalize_text),

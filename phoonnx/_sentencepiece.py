@@ -273,9 +273,6 @@ class SentencePieceProcessor:
     def PieceToId(self, piece: str) -> int:
         return self._piece_to_id.get(piece, self._unk_id)
 
-    def unk_id(self) -> int:
-        return self._unk_id
-
     # ------------------------------------------------------------------
     # encoding
     # ------------------------------------------------------------------
@@ -308,12 +305,6 @@ class SentencePieceProcessor:
         return ids
 
     encode = Encode
-
-    def EncodeAsIds(self, text: str) -> List[int]:
-        return self.Encode(text)
-
-    def EncodeAsPieces(self, text: str) -> List[str]:
-        return [self._pieces[index] for index in self.Encode(text)]
 
     def _normalize(self, text: str) -> bytes:
         """Normalize ``text`` to UTF-8, as normalizer.cc ``Normalize`` does.
@@ -565,10 +556,6 @@ class SentencePieceProcessor:
         return "".join(out)
 
     decode = Decode
-
-    def DecodeIds(self, ids: Sequence[int]) -> str:
-        return self.Decode(ids)
-
 
 def _utf8_to_text(data: bytes) -> str:
     """Decode bytes the way SentencePiece decodes a run of byte pieces.
