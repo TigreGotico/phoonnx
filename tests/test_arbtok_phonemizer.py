@@ -8,7 +8,8 @@ import pytest
 
 from orthography2ipa.registry import resolve
 
-from phoonnx.config import PhonemeType, Alphabet, get_phonemizer
+from phoonnx.config import PhonemeType, Alphabet
+from scriptconv.phonemizers import get_phonemizer
 from scriptconv.phonemizers.ar import ArbtokPhonemizer
 
 

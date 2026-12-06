@@ -1,15 +1,13 @@
 import copy
-import dataclasses
 import os
-import sys
 import warnings
-from dataclasses import MISSING, asdict, dataclass, field, fields, replace
+from dataclasses import asdict, dataclass, field, fields
 from enum import Enum
 from typing import Any, Callable, Mapping, Optional, Union, Dict
 
 import text2spoken
 
-from phoonnx.util import LOG, is_arabic, normalize_lang
+from phoonnx.util import is_arabic, normalize_lang
 from phoonnx.version import VERSION_STR
 from phoonnx.errors import UnsupportedVoiceLanguage
 from phoonnx.tokenizer import (TTSTokenizer, Vocabulary, BlankBetween,
@@ -409,11 +407,6 @@ class VoiceConfig:
             native["phonemizer_identity"] = dict(self.phonemizer_identity)
         return native
 
-    def to_native_dict(self) -> Dict[str, Any]:
-        """Deprecated. Use :meth:`to_dict`."""
-        _warn_moved("VoiceConfig.to_native_dict", "VoiceConfig.to_dict")
-        return self.to_dict()
-
 
 @dataclass(frozen=True)
 class SpeakerReference:
@@ -468,80 +461,14 @@ class AudioPost:
     yields each sentence as one chunk."""
 
 
-# The 1.x name of each setting, and the path of its new home.
-_1X_NAMES = {
-    "alphabet": "input_alphabet",
-    "enable_phonetic_spellings": "phonetic_spellings",
-    "speaker_id": "speaker",
-    "lang_id": "language",
-    "extra_params": "extra",
-    "speaker_reference": "reference.audio",
-    "speaker_reference_text": "reference.text",
-    "speaker_reference_lang": "reference.lang",
-    "add_diacritics": "stages.diacritize",
-    "diacritizer_model": "stages.diacritizer_model",
-    "chunk": "stages.chunk",
-    "normalize_audio": "audio.normalize",
-    "target_loudness": "audio.target_loudness",
-    "volume": "audio.volume",
-    "super_resolution": "audio.super_resolution",
-    "super_resolution_model": "audio.super_resolution_model",
-    "vc_reference": "audio.voice_conversion.audio",
-    "vc_engine": "audio.voice_conversion_engine",
-}
-
-_GROUPS = {"stages": Stages, "audio": AudioPost, "reference": SpeakerReference,
-           "voice_conversion": SpeakerReference}
-
-# The 1.x field order, which positional arguments follow.
-_1X_ORDER = ("alphabet", "speaker_id", "lang_id", "speaker_reference", "speaker_reference_text",
-             "speaker_reference_lang", "exaggeration", "temperature", "top_p", "length_scale",
-             "noise_scale", "noise_w_scale", "normalize_audio", "target_loudness", "volume",
-             "enable_phonetic_spellings", "add_diacritics", "diacritizer_model", "chunk",
-             "super_resolution", "super_resolution_model", "vc_reference", "vc_engine", "extra_params")
-
-
-def _warn_1x(old: str, new: str) -> None:
-    """A ``DeprecationWarning`` attributed to the first caller outside this module and
-    :mod:`dataclasses`, so that ``from_dict`` and ``replace`` warn at the caller's line."""
-    level, frame = 2, sys._getframe(1)
-    while frame.f_back is not None and frame.f_code.co_filename in (__file__, dataclasses.__file__):
-        level, frame = level + 1, frame.f_back
-    warnings.warn(f"{old} is deprecated and will be removed in phoonnx {_removal_version()}. Use {new}.",
-                  DeprecationWarning, stacklevel=level)
-
-
-class _LegacyId(str):
-    """A string given as the 1.x ``speaker_id`` or ``lang_id``.
-
-    1.x passed it to the engine as it was: most engines read it with ``int()``, and
-    Magpie reads a voice name. So the voice passes it on unread. No voice map and no
-    text stage reads it, and ``speaker_id="40"`` stays id 40 on a voice whose map
-    has a speaker named "40".
-    """
-
-
 def _as_group(group: type, value: Any) -> Any:
     """*value*, or the *group* that *value* describes when it is a mapping."""
     return group(**value) if isinstance(value, Mapping) else value
 
 
-def _with_path(group: Any, path: str, value: Any) -> Any:
-    """A copy of *group* with the field at the dotted *path* set to *value*."""
-    head, _, rest = path.partition(".")
-    if rest:
-        value = _with_path(getattr(group, head) or _GROUPS[head](), rest, value)
-    return replace(group, **{head: value})
-
-
-@dataclass(frozen=True, init=False)
+@dataclass(frozen=True, kw_only=True)
 class SynthesisConfig:
-    """What one synthesis call asks for. A ``None`` takes the voice's own value.
-
-    The 1.x flat names (``speaker_id``, ``add_diacritics``, ``normalize_audio`` and the
-    others in ``_1X_NAMES``) still work as keywords and attributes, with a
-    ``DeprecationWarning`` that names the new field.
-    """
+    """What one synthesis call asks for. A ``None`` takes the voice's own value."""
 
     stages: Stages = Stages()
     """The text stages: ``diacritize``, ``diacritizer_model``, ``normalize``, ``chunk`` and ``lang``."""
@@ -592,60 +519,24 @@ class SynthesisConfig:
     """The alphabet of the caller's text. ``None`` means graphemes. Set it for text
     that is already phonemic, such as IPA, so that it is converted and not phonemized."""
 
-    def __init__(self, *args: Any, **kwargs: Any):
-        if len(args) > len(_1X_ORDER):
-            raise TypeError(f"SynthesisConfig takes at most {len(_1X_ORDER)} positional arguments")
-        if args:
-            _warn_1x("Positional construction of SynthesisConfig", "keywords")
-        for name, value in zip(_1X_ORDER, args):
-            if name in kwargs:
-                raise TypeError(f"SynthesisConfig got multiple values for argument {name!r}")
-            kwargs[name] = value
-        renamed = {name: kwargs.pop(name) for name in list(kwargs) if name in _1X_NAMES}
-        names = {f.name for f in fields(self)}
-        for name in kwargs.keys() - names:
-            raise TypeError(f"SynthesisConfig got an unexpected keyword argument {name!r}")
-        for f in fields(self):
-            default = f.default_factory() if f.default is MISSING else f.default
-            object.__setattr__(self, f.name, kwargs.get(f.name, default))
+    def __post_init__(self):
         object.__setattr__(self, "stages", _as_group(Stages, self.stages))
         object.__setattr__(self, "reference", _as_group(SpeakerReference, self.reference))
         if isinstance(self.audio, Mapping):
             audio = dict(self.audio)
             audio["voice_conversion"] = _as_group(SpeakerReference, audio.get("voice_conversion"))
             object.__setattr__(self, "audio", AudioPost(**audio))
-        for name, value in renamed.items():
-            path = _1X_NAMES[name]
-            _warn_1x(f"SynthesisConfig.{name}", f"SynthesisConfig.{path}")
-            if name in ("speaker_id", "lang_id") and isinstance(value, str):
-                value = _LegacyId(value)
-            head, _, rest = path.partition(".")
-            if rest:
-                value = _with_path(getattr(self, head) or _GROUPS[head](), rest, value)
-            object.__setattr__(self, head, value)
         if self.input_alphabet is not None:
             object.__setattr__(self, "input_alphabet", Alphabet(self.input_alphabet))
 
-    def __getattr__(self, name: str) -> Any:
-        if name not in _1X_NAMES:
-            raise AttributeError(f"'SynthesisConfig' object has no attribute {name!r}")
-        _warn_1x(f"SynthesisConfig.{name}", f"SynthesisConfig.{_1X_NAMES[name]}")
-        value = self
-        for part in _1X_NAMES[name].split("."):
-            value = None if value is None else getattr(value, part)
-        return value
-
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> "SynthesisConfig":
-        """The config that *data* describes: the output of :meth:`to_dict`, or the 1.x
-        flat names, which give a ``DeprecationWarning``."""
+        """The config that *data*, the output of :meth:`to_dict`, describes."""
         return cls(**data)
 
     def to_dict(self) -> Dict[str, Any]:
         """The config as plain data, which :meth:`from_dict` reads back and
-        ``phoonnx/synthesis_config.schema.json`` describes. A 1.x ``speaker_id`` or
-        ``lang_id`` string is written under its 1.x key, so that it reaches the engine
-        as it is after :meth:`from_dict` too.
+        ``phoonnx/synthesis_config.schema.json`` describes.
 
         Raises:
             ValueError: If ``stages.casing`` is set, or a reference holds samples
@@ -670,9 +561,6 @@ class SynthesisConfig:
         data["extra"] = dict(self.extra)
         if self.input_alphabet is not None:
             data["input_alphabet"] = self.input_alphabet.value
-        for field_name, name_1x in (("speaker", "speaker_id"), ("language", "lang_id")):
-            if isinstance(data[field_name], _LegacyId):
-                data[name_1x] = str(data.pop(field_name))
         return data
 
 
@@ -719,11 +607,6 @@ def _removal_version() -> str:
     """The release that removes a name deprecated in this one: the next major."""
     from phoonnx.version import VERSION_MAJOR
     return f"{VERSION_MAJOR + 1}.0.0"
-
-
-def _warn_moved(old: str, new: str) -> None:
-    warnings.warn(f"{old} is deprecated and will be removed in phoonnx {_removal_version()}. "
-                  f"Use {new}.", DeprecationWarning, stacklevel=3)
 
 
 def _voice_phonemizer(phoneme_type: PhonemeType,
@@ -792,82 +675,3 @@ def voice_frontend(phonemizer: 'Phonemizer', lang: str, stages: Stages = Stages(
         FrontendConfig(lang=lang, normalizer=normalizer, keep_punctuation=phonemizer.keep_punctuation,
                        stages=stages, strict=strict, phonemizer_lang=phonemizer_lang),
         backend=without_normalizer(phonemizer))
-
-
-def get_phonemizer(phoneme_type: PhonemeType,
-                   alphabet: Alphabet = Alphabet.IPA,
-                   model: Optional[str] = None,
-                   keep_punctuation: bool = False) -> 'Phonemizer':
-    """Deprecated. A phonemizer whose own ``normalizer`` is :func:`text2spoken.normalize`.
-
-    Use :attr:`phoonnx.voice.TTSVoice.frontend`, or build a
-    :class:`scriptconv.frontend.TextFrontend`.
-
-    Raises:
-        ValueError: If the provided `phoneme_type` is not supported.
-    """
-    _warn_moved("phoonnx.config.get_phonemizer", "TTSVoice.frontend or scriptconv.frontend.TextFrontend")
-    return _voice_phonemizer(phoneme_type, alphabet, model, keep_punctuation)
-
-
-def get_conversion(phonemizer, voice_config: "VoiceConfig",
-                   syn_config: "SynthesisConfig", tgt_alphabet: Alphabet):
-    """Deprecated. A voice's ``text -> tgt_alphabet`` conversion for one synthesis call.
-
-    Use :attr:`phoonnx.voice.TTSVoice.frontend`: its ``phonemize_lazy`` replaces
-    the graph, and its ``prepare`` replaces ``prepare_text``.
-
-    Returns ``(graph, prepare_text)``:
-
-    * ``graph`` — a scriptconv ``ConversionGraph`` whose phoneme edge is the
-      voice's own (lazy) phonemizer. The edge yields ``(phonemes, streams)`` per
-      segment of ``phonemize_segments``: ``streams`` maps an ``AdapterSynthesisRequest`` field name to one
-      value per symbol, and is empty unless the phonemizer tags its symbols.
-      When the voice vocalizes, scriptconv's ``text -> text-diacritized`` edge is added and the direct edge omitted, so
-      routing is forced through the vocalizer by *topology* rather than a runtime
-      flag. Language and model are closed over, so callers route with
-      ``graph.convert(text, "text", tgt_alphabet.value)`` and carry no conversion
-      context of their own.
-    * ``prepare_text`` — the same vocalization as a plain ``str -> str``
-      transform, for paths that feed raw text to something other than the phoneme
-      route (text-token models, inline ``[[phoneme]]`` overrides). Identity when
-      the voice does not vocalize.
-
-    Undervocalized scripts (Arabic, Hebrew) need their vowel marks restored
-    before G2P or the pronunciation is ambiguous; that restoration is scriptconv's
-    and lives entirely behind these two values.
-    """
-    _warn_moved("phoonnx.config.get_conversion", "TTSVoice.frontend")
-    from phoonnx.encoders import SIDE_STREAMS
-    from scriptconv.graph import ConversionGraph, Edge
-    from scriptconv.diacritics import DIACRITIZED, diacritize
-
-    # explicit per-call setting wins, else the voice's own
-    enabled = syn_config.stages.diacritize
-    if enabled is None:
-        enabled = voice_config.add_diacritics
-    model = syn_config.stages.diacritizer_model or voice_config.diacritizer_model
-    lang, alpha = voice_config.lang_code, tgt_alphabet.value
-
-    def phonemize(text, **_):
-        # phonemize_segments is a BasePhonemizer method, so every phonemizer has it:
-        # lazy, so segment N+1 stays off the critical path of N.
-        for segment in phonemizer.phonemize_segments(text, lang):
-            yield list(segment.phonemes), {name: list(values) for name, values in segment.streams.items()
-                                           if name in SIDE_STREAMS}
-
-    graph = ConversionGraph()
-    if not enabled:
-        graph.register(Edge("text", alpha, phonemize))
-        return graph, (lambda text: text)
-
-    def _vocalize(text, **_):
-        try:
-            return diacritize(text, lang, diacritizer_model=model)
-        except Exception as e:
-            LOG.warning(f"diacritization failed for lang={lang}: {e} — synthesizing unstressed text")
-            return text
-
-    graph.register(Edge("text", DIACRITIZED, _vocalize))
-    graph.register(Edge(DIACRITIZED, alpha, phonemize))
-    return graph, _vocalize

@@ -17,8 +17,6 @@ PHOONNX_DIR = REPO_ROOT / "phoonnx"
 # where they differ.
 DIST_TO_IMPORT = {
     "json_database": "json_database",
-    "unicode_rbnf": "unicode_rbnf",
-    "ovos-number-parser": "ovos_number_parser",
     "quebra-frases": "quebra_frases",
     "scriptconv": "scriptconv",
     "langcodes": "langcodes",

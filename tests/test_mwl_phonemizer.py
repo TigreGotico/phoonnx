@@ -10,7 +10,8 @@ import sys
 
 import pytest
 
-from phoonnx.config import PhonemeType, Alphabet, get_phonemizer
+from phoonnx.config import PhonemeType, Alphabet
+from scriptconv.phonemizers import get_phonemizer
 from scriptconv.phonemizers.mwl import MirandesePhonemizer, DIALECTS
 
 

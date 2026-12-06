@@ -160,8 +160,6 @@ The `phonemizer_model` key of a voice selects a variant, for the backends that h
 | `arbtok` | `iʿrab` | The register with full case endings |
 | `byt5`, `charsiu`, `deepphonemizer` | a model id or path | The neural G2P model |
 
-`phoonnx.config.get_phonemizer` and `phoonnx.config.get_conversion` are deprecated. They warn, and the warning names the release that removes them.
-
 `frontend.backend` gives the backend of a `TextFrontend`. `phonemize_string(text, lang)` gives the phonemes of one chunk as a string:
 
 ```python

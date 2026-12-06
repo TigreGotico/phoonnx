@@ -114,7 +114,7 @@ def test_config_bridge():
 
 def test_config_bridge_native_roundtrip():
     vc = voice_config_from_optispeech_meta(META)
-    native = vc.to_native_dict()
+    native = vc.to_dict()
     assert native["engine"] == "optispeech"
     vc2 = VoiceConfig.from_dict(dict(native))
     assert vc2.engine == Engine.OPTISPEECH

@@ -60,7 +60,7 @@ def test_config_bridge_fastpitch_engine():
                                  phoneme_type=PhonemeType.MANTOQ, alphabet=Alphabet.BUCKWALTER,
                                  num_speakers=4, word_sep_token="_+_", engine=Engine.FASTPITCH)
     assert vc.engine == Engine.FASTPITCH
-    native = vc.to_native_dict()
+    native = vc.to_dict()
     assert native["engine"] == "fastpitch"
     assert VoiceConfig.from_dict(dict(native)).engine == Engine.FASTPITCH
 
@@ -73,7 +73,7 @@ def test_coqui_bridge_targets_fastpitch_engine():
                           "eos": "&", "bos": "*", "blank": "<BLNK>"}}
     vc = voice_config_from_coqui(cfg, lang_code="en-us", engine=Engine.FASTPITCH)
     assert vc.engine == Engine.FASTPITCH
-    assert VoiceConfig.from_dict(dict(vc.to_native_dict())).engine == Engine.FASTPITCH
+    assert VoiceConfig.from_dict(dict(vc.to_dict())).engine == Engine.FASTPITCH
 
 
 def test_coqui_vocab_is_sorted_like_coqui():

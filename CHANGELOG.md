@@ -1,5 +1,36 @@
 # Changelog
 
+## [1.150.6a3](https://github.com/TigreGotico/phoonnx/tree/1.150.6a3) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.6a2...1.150.6a3)
+
+## [1.150.6a2](https://github.com/TigreGotico/phoonnx/tree/1.150.6a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.6a1...1.150.6a2)
+
+**Merged pull requests:**
+
+- perf: resolve the reference transcription and the VITS input names once per call [\#1359](https://github.com/TigreGotico/phoonnx/pull/1359) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- chore: raise the scriptconv floor to 0.0.4a210 and the tugaphone floor to 3.7.0a1 [\#1357](https://github.com/TigreGotico/phoonnx/pull/1357) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.150.6a1](https://github.com/TigreGotico/phoonnx/tree/1.150.6a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.5a1...1.150.6a1)
+
+## [1.150.5a1](https://github.com/TigreGotico/phoonnx/tree/1.150.5a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.4a4...1.150.5a1)
+
+## [1.150.4a4](https://github.com/TigreGotico/phoonnx/tree/1.150.4a4) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.4a3...1.150.4a4)
+
+**Merged pull requests:**
+
+- fix: raise for a voice config that no loader recognises [\#1356](https://github.com/TigreGotico/phoonnx/pull/1356) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: give each engine adapter a unique detect priority [\#1355](https://github.com/TigreGotico/phoonnx/pull/1355) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- ci: set the coverage floor to 91 percent [\#1351](https://github.com/TigreGotico/phoonnx/pull/1351) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.150.4a3](https://github.com/TigreGotico/phoonnx/tree/1.150.4a3) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.4a2...1.150.4a3)
@@ -299,17 +330,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.146.1a1...1.146.2a1)
 
-**Merged pull requests:**
-
-- fix\(tinyvoca\): feed a zero pitch\_offset to graphs that require it [\#1258](https://github.com/TigreGotico/phoonnx/pull/1258) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.146.1a1](https://github.com/TigreGotico/phoonnx/tree/1.146.1a1) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.146.0a1...1.146.1a1)
-
-**Merged pull requests:**
-
-- fix\(deps\): require scriptconv-copyleft\>=0.5.0a1 for the pawp backend [\#1257](https://github.com/TigreGotico/phoonnx/pull/1257) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.146.0a1](https://github.com/TigreGotico/phoonnx/tree/1.146.0a1) (2026-11-29)
 

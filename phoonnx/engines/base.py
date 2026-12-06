@@ -11,7 +11,6 @@ An OnnxAdapter encapsulates these differences behind a single interface
 so that TTSVoice.render works identically for any engine.
 """
 import re
-import warnings
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
 from types import SimpleNamespace
@@ -45,12 +44,6 @@ def pack_sentences(paragraph: str, max_len: int) -> List[str]:
         chunks.append(paragraph[start:end].strip())
     return chunks
 
-
-def _warn_removed_hook(name: str, replacement: str) -> None:
-    from phoonnx.config import _removal_version
-    warnings.warn(f"BaseOnnxAdapter.{name} is deprecated and will be removed in phoonnx "
-                  f"{_removal_version()}. Use {replacement}.",
-                  DeprecationWarning, stacklevel=3)
 
 INLINE_BLOCK = re.compile(r"\[\[(.*?)\]\]")
 """An inline phoneme block: the shortest ``[[...]]`` on one line, as scriptconv's frontend reads it."""
@@ -379,11 +372,6 @@ class BaseOnnxAdapter(ABC):
         """Return ``True`` if this adapter handles the given model."""
         return False
 
-    def parse_config(self, config: Dict[str, Any]) -> Dict[str, Any]:
-        """Deprecated: nothing calls it. Engine settings come from ``default_params``."""
-        _warn_removed_hook("parse_config", "default_params")
-        return {}
-
     def parse_onnx_meta(
         self, session: onnxruntime.InferenceSession,
     ) -> Dict[str, Any]:
@@ -391,11 +379,6 @@ class BaseOnnxAdapter(ABC):
         Extract engine-specific parameters from ONNX model metadata.
         """
         return {}
-
-    def param_labels(self) -> Dict[str, str]:
-        """Deprecated: nothing calls it. The labels are the ``default_params`` keys."""
-        _warn_removed_hook("param_labels", "default_params")
-        return {k: k for k in self.default_params()}
 
     def configure(self, voice_config: Any) -> None:
         """

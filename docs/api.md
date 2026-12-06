@@ -213,8 +213,6 @@ True
 [4, 5]
 ```
 
-`to_native_dict()` is the deprecated name. It warns and returns the same dict.
-
 The wheel ships a JSON Schema of this format as `phoonnx/config.schema.json`. A validator such as `jsonschema` can check a `config.json` against it.
 
 ```python
@@ -283,10 +281,10 @@ This part is a design, not a description of the code. Its objects do not exist, 
 | `VoiceConfig.speakers`, `languages` | `speaker_id_map`, `lang_id_map` |
 | `VoiceConfig.defaults` | `length_scale`, `noise_scale`, `noise_w_scale`, which are `None` when `config.json` omits them, so the engine's default applies |
 | `VoiceConfig.assets` | `engine_params`, without `providers` |
-| `SynthesisConfig.stages: Stages` | Exists in the code. Replaces `add_diacritics`, `diacritizer_model`, `chunk`, which work with a `DeprecationWarning` |
-| `SynthesisConfig.speaker`, `language`, `reference` | Exist in the code. Replace `speaker_id`, `lang_id`, `speaker_reference`, `speaker_reference_text`, `speaker_reference_lang`, which work with a `DeprecationWarning` |
-| `SynthesisConfig.audio: AudioPost` | Exists in the code. Replaces `normalize_audio`, `target_loudness`, `volume`, `super_resolution`, `super_resolution_model`, `vc_reference`, `vc_engine`, which work with a `DeprecationWarning` |
-| `SynthesisConfig.extra` | Exists in the code. Replaces `extra_params`, which works with a `DeprecationWarning` |
+| `SynthesisConfig.stages: Stages` | Exists in the code. Replaces `add_diacritics`, `diacritizer_model`, `chunk` |
+| `SynthesisConfig.speaker`, `language`, `reference` | Exist in the code. Replace `speaker_id`, `lang_id`, `speaker_reference`, `speaker_reference_text`, `speaker_reference_lang` |
+| `SynthesisConfig.audio: AudioPost` | Exists in the code. Replaces `normalize_audio`, `target_loudness`, `volume`, `super_resolution`, `super_resolution_model`, `vc_reference`, `vc_engine` |
+| `SynthesisConfig.extra` | Exists in the code. Replaces `extra_params` |
 | `TTSVoice.load(model, config=None, *, frontend=None, providers=None, runtime=None, warmup=False)` | `TTSVoice.load(model_path, config_path, vocab_path, tokenizer_config_path, phonemes_txt, phoneme_map, lang_code, phoneme_type_str, alphabet_str, engine_params, providers, warmup)` |
 | `voice.with_frontend(frontend)` | Reassignment of `voice.phonemizer`, `phoneme_type` and `alphabet` after load, as the model manager does |
 | `voice.prepare`, `voice.render` | Exist in the code with this signature |
@@ -296,7 +294,7 @@ This part is a design, not a description of the code. Its objects do not exist, 
 | Adapter hooks `build_feed`, `parse_outputs`, `default_params`, `detect` | `build_feed_dict`, and the optional `param_labels` and `parse_config`, which are deleted |
 | `Runtime(fetch, open_session)` | Private names that phoonnx.js patches: `_resolve`, `_fetch_onnx`, `make_session`, `detect_engine` |
 | `TTSModelInfo` as the index entry only | Index fields `phonemizer_lang`, `phoneme_type`, `phonemizer_model`, `alphabet`, `vocab_override`, the format-valued `engine`, `phoneme_map_url`, and the `info.config` property |
-| `phoonnx.compat.convert_config` | The loaders of `config_loaders.py` and the `from_piper_config`, `from_vosk_config`, `from_mimic3_config`, `from_coqui_config` and `from_tokens_txt` constructors |
+| `phoonnx.compat.convert_config` | Direct calls to the `phoonnx.compat` loaders `from_piper_config`, `from_vosk_config`, `from_mimic3_config`, `from_coqui_config` and `from_tokens_txt` |
 | `phoonnx.compat.export_piper`, `export_sherpa` | Exist in the code. The training side-cars use their writers, `to_piper_config` and `to_sherpa_tokens` |
 | `OPTION_ALIASES` in the OPM plugin | The per-key handling of `mycroft.conf` options |
 | Raise sites for `UnsupportedConfigError` | The class exists in the code. Nothing raises it |
@@ -311,8 +309,6 @@ This part is a design, not a description of the code. Its objects do not exist, 
 - Flat engine fields: `speaker` (a name or an id), `language`, `length_scale`, `noise_scale`, `noise_w_scale`, `temperature`, `top_p`, `exaggeration`, `reference` and `extra`.
 - `audio`: `normalize`, `target_loudness`, `volume`, `super_resolution`, `super_resolution_model`, `voice_conversion`, `voice_conversion_engine` and `stretch_pace`.
 - Text options: `phonetic_spellings` and `input_alphabet` (the alphabet of the caller's text).
-
-The 1.x flat names, such as `add_diacritics`, `speaker_id` and `normalize_audio`, work as keywords, as attributes and in `SynthesisConfig.from_dict`, with a `DeprecationWarning`. [Configuration](configuration.md) has the table of each 1.x name and its field.
 
 ### Voice steps
 

@@ -11,7 +11,7 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | `phoonnx/model_manager.py` | `TTSModelManager`, `TTSModelInfo`: the catalog, downloads, the offline fallback, precision |
 | `phoonnx/voice_index/*.json` | The bundled voice index, one file per source, checked by `phoonnx/index_schema.py` |
 | `phoonnx/config.schema.json` | The schema of the native `config.json` |
-| `phoonnx/compat.py`, `phoonnx/config_loaders.py` | Readers for the Piper, Mimic 3, Coqui and other config formats |
+| `phoonnx/compat.py` | Readers for the Piper, Mimic 3, Coqui and other config formats |
 | `phoonnx/engines/` | One inference adapter per engine, and the vocoders in `vocoders/` |
 | `phoonnx/tokenizer.py`, `phoonnx/providers.py`, `phoonnx/voice_cache.py` | Tokenizers, ONNX Runtime sessions and providers, the voice cache of the plugin |
 | `phoonnx/cli.py`, `phoonnx/opm.py` | The `phoonnx-voices` command and the `ovos-tts-plugin-phoonnx` plugin |

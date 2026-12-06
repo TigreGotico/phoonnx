@@ -92,7 +92,7 @@ class TestSynthesis:
     def test_native_dict_round_trips_the_flag(self):
         for config in (piper_config(), phoonnx_config()):
             voice_config = VoiceConfig.from_dict(config)
-            native = voice_config.to_native_dict()
+            native = voice_config.to_dict()
             assert native["keep_punctuation"] is voice_config.keep_punctuation
             assert VoiceConfig.from_dict(native).keep_punctuation is voice_config.keep_punctuation
 

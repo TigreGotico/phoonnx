@@ -4,7 +4,7 @@
 covers: how to run the phoonnx TTS server as a long-lived service: cache volume, prefetch, health checks, sizing, memory budget, OOM diagnosis, enrichment warnings and config checks
 source: docker-entrypoint.sh, docker-compose.yml, phoonnx/voice_cache.py:VoiceCache, phoonnx/providers.py:SHARE_SESSIONS_ENV_VAR, phoonnx/config.py, phoonnx/lang_preprocess.py, phoonnx/tokenizer.py:ChatterboxMTLTokenizer
 generated: no
-verify: .venv/bin/python -c "import re,sys,glob; p=open('docs/deployment.md').read(); src=open('docker-entrypoint.sh').read()+open('docker-compose.yml').read()+''.join(open(f).read() for f in glob.glob('phoonnx/*.py')); block=p.split('logs a warning:',1)[1].split(chr(96)*3+'text',1)[1].split(chr(96)*3,1)[0]; need=[s for line in block.strip().splitlines() for s in re.split('<[a-z]+>',line)]+re.findall('PHOONNX_[A-Z_]+',p)+['[prefetch] FAILED','phoonnx-cache:/home/ovos/.cache','max_loaded_bytes']; bad=[s for s in need if s not in src]; print(bad); sys.exit(1 if bad else 0)"
+verify: .venv/bin/python -c "import re,sys,glob; p=open('docs/deployment.md').read(); import scriptconv.frontend as sf; src=open('docker-entrypoint.sh').read()+open('docker-compose.yml').read()+open(sf.__file__).read()+''.join(open(f).read() for f in glob.glob('phoonnx/*.py')); block=p.split('logs a warning:',1)[1].split(chr(96)*3+'text',1)[1].split(chr(96)*3,1)[0]; need=[s for line in block.strip().splitlines() for s in re.split('<[a-z]+>',line)]+re.findall('PHOONNX_[A-Z_]+',p)+['[prefetch] FAILED','phoonnx-cache:/home/ovos/.cache','max_loaded_bytes']; bad=[s for s in need if s not in src]; print(bad); sys.exit(1 if bad else 0)"
 see: docker.md, ovos_plugin.md, offline.md
 -->
 
@@ -91,11 +91,11 @@ With no `journalctl`, use `dmesg | grep -i "killed process"`. The kernel names t
 Some voices change the text before synthesis. Arabic voices and other voices with `add_diacritics` add diacritics. The multilingual Chatterbox tokenizer applies a script transform for Korean, Japanese, Russian and Chinese, such as Russian stress marks from `stressonnx`. When one of these steps fails, or its package is missing, phoonnx speaks the plain text and logs a warning:
 
 ```text
-diacritization failed for lang=<lang>: <error> — synthesizing unstressed text
+<stage> failed for lang=<lang>: <error>. The text continues without it.
 stressonnx not installed — Russian stress skipped
 ```
 
-The voice still speaks, but it loses the stress or vowel marks. Search the server log for these warnings when a voice sounds worse than expected.
+For diacritics, `<stage>` is `diacritize`. The voice still speaks, but it loses the stress or vowel marks. Search the server log for these warnings when a voice sounds worse than expected.
 
 The script transforms use the base language of the voice: `ru-RU` and `ru_RU` both select the Russian transform.
 

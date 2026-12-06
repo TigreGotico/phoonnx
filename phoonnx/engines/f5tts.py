@@ -165,8 +165,7 @@ class F5TTSAdapter(BaseOnnxAdapter):
 
         # char->id map for the Habibi dialect control tokens (Unified model).
         # The tag must go through the same mapping as regular text.
-        tokenizer = getattr(voice_config, "tokenizer", None)
-        vocabulary = getattr(tokenizer, "vocabulary", None)
+        vocabulary = getattr(voice_config.tokenizer, "vocabulary", None)
         self._char2idx = dict(getattr(vocabulary, "char2idx", None) or {})
         self._idx2char = {i: c for c, i in self._char2idx.items()}
 

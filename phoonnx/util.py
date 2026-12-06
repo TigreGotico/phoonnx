@@ -1,9 +1,4 @@
-"""Language-tag identity helpers.
-
-Text normalization comes from :mod:`text2spoken`. The normalization names of
-:mod:`phoonnx.normalization` stay readable here, deprecated, until that package
-is removed.
-"""
+"""Language-tag identity helpers."""
 import re
 import unicodedata
 from typing import List, Tuple, Union
@@ -12,7 +7,7 @@ from linguatag import lang_distance, standardize_lang, with_default_region
 from scriptconv.scripts import normalize_script_tag
 
 from phoonnx.log import LOG
-from phoonnx import normalization as _normalization
+
 
 def _private_use(names: List[str]) -> List[str]:
     """ASCII-fold dialect names into valid BCP-47 private-use subtags (1-8 alnum)."""
@@ -90,9 +85,3 @@ def match_lang(target_lang: str, valid_langs: Union[str, List[str]]) -> Tuple[st
     if best_distance <= 10:
         return best_lang, best_distance
     return "und", 10000
-
-
-def __getattr__(name: str):
-    if name in _normalization.DEPRECATED_NAMES:
-        return _normalization.deprecated_name(__name__, name)
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

@@ -110,7 +110,7 @@ class PitchModule(pl.LightningModule):
                         if k in model_state and v.shape == model_state[k].shape}
             self.model.load_state_dict(filtered, strict=False)
             LOG.info("warm-started pitch extractor from %s", config.pretrained_path)
-        if config.compile_model and hasattr(torch, "compile"):
+        if config.compile_model:
             self.model = torch.compile(self.model)
         self.save_hyperparameters({"config": config.__dict__})
 

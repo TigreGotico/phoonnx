@@ -263,32 +263,13 @@ class TestFromDictSherpaTokensTxtBranch(unittest.TestCase):
             os.unlink(path)
 
 
-class TestGetPhonemizerDispatch(unittest.TestCase):
-    def test_unsupported_phoneme_type_raises_value_error(self):
-        from phoonnx.config import get_phonemizer
-        with self.assertRaises(ValueError):
-            get_phonemizer("not-a-real-phoneme-type")
-
-    def test_espeak_phoneme_type_returns_espeak_phonemizer(self):
-        from phoonnx.config import get_phonemizer
-        from scriptconv_copyleft.phonemizers.mul import EspeakPhonemizer
-        phonemizer = get_phonemizer(PhonemeType.ESPEAK)
-        self.assertIsInstance(phonemizer, EspeakPhonemizer)
-
-    def test_graphemes_phoneme_type_returns_grapheme_phonemizer(self):
-        from phoonnx.config import get_phonemizer
-        from scriptconv.phonemizers import GraphemePhonemizer
-        phonemizer = get_phonemizer(PhonemeType.GRAPHEMES)
-        self.assertIsInstance(phonemizer, GraphemePhonemizer)
-
-
 class TestDiacritizerModelRoundTrip(unittest.TestCase):
     def test_native_config_round_trips_custom_diacritizer_model(self):
         cfg = {"phoonnx_version": "1.0", "phoneme_id_map": {"_": 0, "^": 1, "$": 2, "a": 3},
                "inference": {"diacritizer_model": "custom-diacritizer"}}
         vc = VoiceConfig.from_dict(cfg)
         self.assertEqual(vc.diacritizer_model, "custom-diacritizer")
-        native = vc.to_native_dict()
+        native = vc.to_dict()
         self.assertEqual(native["inference"]["diacritizer_model"], "custom-diacritizer")
         vc2 = VoiceConfig.from_dict(native)
         self.assertEqual(vc2.diacritizer_model, "custom-diacritizer")
@@ -304,6 +285,18 @@ class TestDiacritizerModelRoundTrip(unittest.TestCase):
         cfg = {"inference": {"diacritizer_model": "other-model"}, "phoneme_id_map": {"_": [0]}}
         vc = VoiceConfig.from_dict(cfg)
         self.assertEqual(vc.diacritizer_model, "other-model")
+
+
+class TestVoicePhonemizerDispatch(unittest.TestCase):
+    def test_backend_class_follows_the_phoneme_type(self):
+        from phoonnx.config import _voice_phonemizer
+        self.assertEqual(type(_voice_phonemizer(PhonemeType.ESPEAK)).__name__, "EspeakPhonemizer")
+        self.assertEqual(type(_voice_phonemizer(PhonemeType.GRAPHEMES)).__name__, "GraphemePhonemizer")
+
+    def test_an_unknown_phoneme_type_raises(self):
+        from phoonnx.config import _voice_phonemizer
+        with self.assertRaises(ValueError):
+            _voice_phonemizer("not a phoneme type")
 
 
 class TestPostInit(unittest.TestCase):

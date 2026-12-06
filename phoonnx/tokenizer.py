@@ -220,17 +220,6 @@ PUNCTUATION_MAP: Mapping[str, str] = {";": ",", ":": ",", "?": ".", "!": "."}
 """Default punctuation simplification into short (,) and long (.) pauses"""
 
 
-def _moved_to_compat(old: str, new: str):
-    """A static method that calls ``phoonnx.compat.<new>`` and warns that the name moved."""
-    def forward(*args, **kwargs):
-        from phoonnx import compat
-        from phoonnx.config import _warn_moved
-        _warn_moved(old, f"phoonnx.compat.{new}")
-        return getattr(compat, new)(*args, **kwargs)
-    forward.__doc__ = f"Deprecated. Use :func:`phoonnx.compat.{new}`."
-    return staticmethod(forward)
-
-
 @dataclass
 class Vocabulary:
     """
@@ -275,9 +264,6 @@ class Vocabulary:
         return Vocabulary(char2idx=char2idx, pad=pad, eos=eos, bos=bos, blank=blank,
                           blank_word=cfg.get("blank_word"))
 
-    from_piper_config = _moved_to_compat("Vocabulary.from_piper_config", "vocabulary_from_piper_config")
-    from_mimic3_config = _moved_to_compat("Vocabulary.from_mimic3_config", "vocabulary_from_mimic3_config")
-
     @staticmethod
     def from_supertonic_indexer(indexer: List[int]) -> 'Vocabulary':
         """
@@ -303,9 +289,6 @@ class Vocabulary:
             if token_id is not None and token_id >= 0
         }
         return Vocabulary(char2idx=char2idx)
-
-    from_tokens_txt = _moved_to_compat("Vocabulary.from_tokens_txt", "vocabulary_from_tokens_txt")
-    from_coqui_config = _moved_to_compat("Vocabulary.from_coqui_config", "vocabulary_from_coqui_config")
 
     @property
     def idx2char(self) -> Dict[int, str]:
@@ -714,12 +697,6 @@ class TTSTokenizer:
                             use_eos_bos=use_eos_bos, fold_compounds=fold_compounds,
                             blank_after=None if blank_after is None else frozenset(blank_after),
                             unknown_id=unknown_id)
-
-    from_piper_config = _moved_to_compat("TTSTokenizer.from_piper_config", "from_piper_config")
-    from_vosk_config = _moved_to_compat("TTSTokenizer.from_vosk_config", "from_vosk_config")
-    from_mimic3_config = _moved_to_compat("TTSTokenizer.from_mimic3_config", "from_mimic3_config")
-    from_tokens_txt = _moved_to_compat("TTSTokenizer.from_tokens_txt", "from_tokens_txt")
-    from_coqui_config = _moved_to_compat("TTSTokenizer.from_coqui_config", "from_coqui_config")
 
 
 def load_tokenizers_package(tokenizer_json: str):

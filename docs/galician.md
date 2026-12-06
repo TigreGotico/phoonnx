@@ -77,9 +77,6 @@ A `scriptconv` `TextFrontend` builds the phonemizer that its `FrontendConfig` na
 
 ```
 
-`phoonnx.config.get_phonemizer` also builds it, but that function is deprecated. Its
-warning names the release that removes it.
-
 ## Galician StyleTTS2 voices (Proxecto Nós Celtia and Brais)
 
 Two Galician StyleTTS2 voices are in the voice index. Both speak `gl-ES` at 24 kHz, and
