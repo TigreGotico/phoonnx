@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.0.0a1](https://github.com/TigreGotico/phoonnx/tree/5.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/4.0.0a1...5.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: remove the 1.x names of SynthesisConfig [\#1368](https://github.com/TigreGotico/phoonnx/pull/1368) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [4.0.0a1](https://github.com/TigreGotico/phoonnx/tree/4.0.0a1) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/3.0.0a2...4.0.0a1)
@@ -325,10 +333,6 @@
 ## [1.149.0a1](https://github.com/TigreGotico/phoonnx/tree/1.149.0a1) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.148.1a1...1.149.0a1)
-
-**Merged pull requests:**
-
-- fix: pass the clip sample rate to the speaker embedder [\#1271](https://github.com/TigreGotico/phoonnx/pull/1271) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.148.1a1](https://github.com/TigreGotico/phoonnx/tree/1.148.1a1) (2026-12-02)
 
