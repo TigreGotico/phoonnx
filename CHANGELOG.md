@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.0.0a2](https://github.com/TigreGotico/phoonnx/tree/5.0.0a2) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/5.0.0a1...5.0.0a2)
+
+**Merged pull requests:**
+
+- test: stop reading feature names from the orthography2ipa docstring [\#1377](https://github.com/TigreGotico/phoonnx/pull/1377) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [5.0.0a1](https://github.com/TigreGotico/phoonnx/tree/5.0.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/4.0.0a1...5.0.0a1)
@@ -315,16 +323,10 @@
 
 - fix: ship only phoonnx and phoonnx\_train in the wheel [\#1277](https://github.com/TigreGotico/phoonnx/pull/1277) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix: put every named request value in the audio cache key [\#1276](https://github.com/TigreGotico/phoonnx/pull/1276) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: refuse a reference URL that resolves to a non-global address [\#1274](https://github.com/TigreGotico/phoonnx/pull/1274) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- docs: voice QA figure and timeless wording [\#1273](https://github.com/TigreGotico/phoonnx/pull/1273) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.149.1a2](https://github.com/TigreGotico/phoonnx/tree/1.149.1a2) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.1a1...1.149.1a2)
-
-**Merged pull requests:**
-
-- chore: raise the scriptconv-copyleft floor to 0.7.1a1 [\#1272](https://github.com/TigreGotico/phoonnx/pull/1272) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.149.1a1](https://github.com/TigreGotico/phoonnx/tree/1.149.1a1) (2026-12-02)
 
