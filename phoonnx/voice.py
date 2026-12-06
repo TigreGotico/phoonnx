@@ -39,7 +39,6 @@ from phoonnx.engines.vits_streaming import VitsStreamingAdapter
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, stages_of
 from phoonnx.engines.base import (
     AdapterSynthesisRequest,
-    AdapterSynthesisResult,
     BaseOnnxAdapter,
     INLINE_BLOCK,
 )
