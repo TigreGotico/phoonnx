@@ -855,5 +855,5 @@ def test_base_entry_reads_hanzi_as_pinyin():
                                     "add_blank_char": False, "blank_at_start": False, "blank_at_end": False,
                                     "use_eos_bos": False}
     voice = TTSVoice(config=info.config, session=None)
-    ids = [voice.phonemes_to_ids(chunk) for chunk in voice.phonemize("我昨天买了一台新电脑")]
+    ids = [voice.tokenizer.tokenize(chunk) for chunk in voice.phonemize("我昨天买了一台新电脑")]
     assert ids == [[0, 1178, 0, 1410, 0, 1108, 0, 711, 0, 634, 0, 1259, 0, 1088, 0, 1208, 0, 289, 0, 783]]

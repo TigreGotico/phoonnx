@@ -137,7 +137,7 @@ This part lists the names that exist in the code. The package root exports eleve
 | Name | Module | Role |
 | --- | --- | --- |
 | `TTSVoice` | `phoonnx.voice` | A loaded voice. A dataclass built by `TTSVoice.load`. |
-| `TTSVoice.load` | `phoonnx.voice` | Takes `model_path`, `config_path`, `vocab_path`, `tokenizer_config_path`, `phonemes_txt`, `phoneme_map`, `lang_code`, `phoneme_type_str`, `alphabet_str`, `engine_params`, `providers`, the deprecated `use_cuda`, `warmup`, `phonemizer_lang`, `threads` and `frontend`. |
+| `TTSVoice.load` | `phoonnx.voice` | Takes `model_path`, `config_path`, `vocab_path`, `tokenizer_config_path`, `phonemes_txt`, `phoneme_map`, `lang_code`, `phoneme_type_str`, `alphabet_str`, `engine_params`, `providers`, `warmup`, `phonemizer_lang`, `threads` and `frontend`. |
 | `TTSVoice.prepare` | `phoonnx.voice` | Text to `Iterator[Utterance]`. |
 | `TTSVoice.render` | `phoonnx.voice` | One `Utterance` to one `AudioChunk`. |
 | `TTSVoice.synthesize` | `phoonnx.voice` | Text to `Iterable[AudioChunk]`. Argument `syn_config`, flag `include_alignments`. |
@@ -150,8 +150,6 @@ This part lists the names that exist in the code. The package root exports eleve
 | `Utterance` | `phoonnx.encoders` | Frozen: `text`, `symbols`, `ids`, `streams`, `params`. `phoonnx.voice` re-exports it. |
 | `AudioChunk` | `phoonnx.voice` | Audio plus `phoneme_ids`, `phoneme_id_samples` and `phoneme_alignments`. |
 | `write_wav` | `phoonnx.audio` | Writes any chunk stream to a WAV writer. |
-
-`TTSVoice.phonemes_to_ids` and `TTSVoice.phoneme_ids_to_audio` work, but they are deprecated. Each warns with a removal version.
 
 ### Configuration
 
@@ -287,7 +285,7 @@ This part is a design, not a description of the code. Its objects do not exist, 
 | `SynthesisConfig.speaker`, `language`, `reference` | Exist in the code. Replace `speaker_id`, `lang_id`, `speaker_reference`, `speaker_reference_text`, `speaker_reference_lang` |
 | `SynthesisConfig.audio: AudioPost` | Exists in the code. Replaces `normalize_audio`, `target_loudness`, `volume`, `super_resolution`, `super_resolution_model`, `vc_reference`, `vc_engine` |
 | `SynthesisConfig.extra` | Exists in the code. Replaces `extra_params` |
-| `TTSVoice.load(model, config=None, *, frontend=None, providers=None, runtime=None, warmup=False)` | `TTSVoice.load(model_path, config_path, vocab_path, tokenizer_config_path, phonemes_txt, phoneme_map, lang_code, phoneme_type_str, alphabet_str, engine_params, providers, use_cuda, warmup)` |
+| `TTSVoice.load(model, config=None, *, frontend=None, providers=None, runtime=None, warmup=False)` | `TTSVoice.load(model_path, config_path, vocab_path, tokenizer_config_path, phonemes_txt, phoneme_map, lang_code, phoneme_type_str, alphabet_str, engine_params, providers, warmup)` |
 | `voice.with_frontend(frontend)` | Reassignment of `voice.phonemizer`, `phoneme_type` and `alphabet` after load, as the model manager does |
 | `voice.prepare`, `voice.render` | Exist in the code with this signature |
 | `voice.synthesize(text, config=None, *, alignments=False)` | `syn_config` and `include_alignments` |

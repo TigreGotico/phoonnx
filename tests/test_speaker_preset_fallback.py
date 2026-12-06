@@ -83,7 +83,7 @@ def _magpie_voice(voice_id):
 @pytest.mark.parametrize("voice_id", sorted(MAGPIE_INDEX))
 def test_magpie_voice_speaks_as_its_index_speaker(voice_id):
     voice = _magpie_voice(voice_id)
-    voice.phoneme_ids_to_audio([5, 6, 7])
+    voice._infer([5, 6, 7], SynthesisConfig())[0]
     assert voice.adapter.speakers_seen == [MAGPIE_INDEX[voice_id]["engine_options"]["speaker_id"]]
 
 
@@ -91,7 +91,7 @@ def test_magpie_jason_speaks_as_jason_with_no_speaker_in_the_call():
     expected = MAGPIE_INDEX["magpie/Jason/ar"]["engine_options"]["speaker_id"]
     assert expected != 0
     voice = _magpie_voice("magpie/Jason/ar")
-    voice.phoneme_ids_to_audio([5, 6, 7], SynthesisConfig())
+    voice._infer([5, 6, 7], SynthesisConfig())[0]
     assert voice.adapter.speakers_seen == [expected]
 
 
@@ -99,7 +99,7 @@ def test_magpie_jason_speaks_as_jason_with_no_speaker_in_the_call():
 def test_magpie_speaker_in_the_call_wins_over_the_index_speaker(speaker):
     assert speaker != MAGPIE_INDEX["magpie/Jason/ar"]["engine_options"]["speaker_id"]
     voice = _magpie_voice("magpie/Jason/ar")
-    voice.phoneme_ids_to_audio([5, 6, 7], SynthesisConfig(speaker=speaker))
+    voice._infer([5, 6, 7], SynthesisConfig(speaker=speaker))[0]
     assert voice.adapter.speakers_seen == [speaker]
 
 
@@ -115,7 +115,7 @@ def _vits_voice(session):
 def test_voice_with_no_preset_feeds_speaker_0_and_language_0():
     session = _Session(["input", "input_lengths", "scales", "sid", "langid"])
     voice = _vits_voice(session)
-    voice.phoneme_ids_to_audio([1, 2, 3])
+    voice._infer([1, 2, 3], SynthesisConfig())[0]
     assert session.feeds[-1]["sid"].tolist() == [0]
     assert session.feeds[-1]["langid"].tolist() == [0]
 
@@ -123,7 +123,7 @@ def test_voice_with_no_preset_feeds_speaker_0_and_language_0():
 def test_voice_with_no_preset_feeds_the_speaker_and_language_of_the_call():
     session = _Session(["input", "input_lengths", "scales", "sid", "langid"])
     voice = _vits_voice(session)
-    voice.phoneme_ids_to_audio([1, 2, 3], SynthesisConfig(speaker=2, language=1))
+    voice._infer([1, 2, 3], SynthesisConfig(speaker=2, language=1))[0]
     assert session.feeds[-1]["sid"].tolist() == [2]
     assert session.feeds[-1]["langid"].tolist() == [1]
 

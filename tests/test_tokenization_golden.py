@@ -30,7 +30,7 @@ def _load_voice(model_info):
 def _phoonnx_ids(voice, text):
     ids = []
     for chunk in voice.phonemize(text):
-        ids.extend(voice.phonemes_to_ids(chunk))
+        ids.extend(voice.tokenizer.tokenize(chunk))
     return ids
 
 
@@ -142,7 +142,7 @@ def _phoonnx_phonemes_decoded(voice, text):
     skip = {tok.blank_id, getattr(tok, "blank_word_id", None)}
     ids = []
     for chunk in voice.phonemize(text):
-        ids.extend(voice.phonemes_to_ids(chunk))
+        ids.extend(voice.tokenizer.tokenize(chunk))
     return [inv[i] for i in ids if i not in skip and inv.get(i, " ").strip()]
 
 

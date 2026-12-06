@@ -135,7 +135,6 @@ def _autodetect() -> List[ProviderSpec]:
 
 def resolve_providers(
         providers: Optional[Sequence[ProviderSpec]] = None,
-        use_cuda: bool = False,
 ) -> List[ProviderSpec]:
     """
     Resolve the execution providers to run a session with.
@@ -144,18 +143,11 @@ def resolve_providers(
         providers: Ordered provider list; names or ``(name, options)`` pairs.
             When omitted, ``PHOONNX_ONNX_PROVIDERS`` is consulted and otherwise
             the best available provider is auto-detected.
-        use_cuda: Deprecated alias for ``providers=["CUDAExecutionProvider"]``.
-            Ignored when ``providers`` is given.
 
     Returns:
         A provider list, filtered to what the runtime offers and always ending
         in ``CPUExecutionProvider``.
     """
-    if providers is None and use_cuda:
-        LOG.warning("'use_cuda' is deprecated, pass "
-                    "providers=['CUDAExecutionProvider'] instead")
-        providers = ["CUDAExecutionProvider"]
-
     if providers is None:
         providers = _from_env()
 
@@ -394,7 +386,6 @@ def make_session(
         model_path: Any,
         providers: Optional[Sequence[ProviderSpec]] = None,
         sess_options: Optional[onnxruntime.SessionOptions] = None,
-        use_cuda: bool = False,
         cache_dir: Optional[Union[str, Path]] = None,
         threads: Optional[int] = None,
 ) -> onnxruntime.InferenceSession:
@@ -425,7 +416,7 @@ def make_session(
             :func:`resolve_threads` reads it. An explicit ``sess_options``
             keeps its own thread settings.
     """
-    resolved = resolve_providers(providers, use_cuda=use_cuda)
+    resolved = resolve_providers(providers)
     threads = resolve_threads(threads)
     cache_dir = cache_dir if cache_dir is not None else os.environ.get(CACHE_DIR_ENV_VAR)
 
