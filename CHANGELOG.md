@@ -1,5 +1,34 @@
 # Changelog
 
+## [4.0.0a1](https://github.com/TigreGotico/phoonnx/tree/4.0.0a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/3.0.0a2...4.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: remove the phoonnx.normalization package and the phoonnx.util.normalize forwarder [\#1358](https://github.com/TigreGotico/phoonnx/pull/1358) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [3.0.0a2](https://github.com/TigreGotico/phoonnx/tree/3.0.0a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/3.0.0a1...3.0.0a2)
+
+## [3.0.0a1](https://github.com/TigreGotico/phoonnx/tree/3.0.0a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/2.0.0a1...3.0.0a1)
+
+## [2.0.0a1](https://github.com/TigreGotico/phoonnx/tree/2.0.0a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.6a3...2.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: drop the edwixx/pt-BR-rapido-int8 voice id alias [\#1362](https://github.com/TigreGotico/phoonnx/pull/1362) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor!: remove the moved config-loader, tokenizer and phonemizer names [\#1361](https://github.com/TigreGotico/phoonnx/pull/1361) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+**Merged pull requests:**
+
+- refactor: remove dead names, forwarding helpers and guards for cases that cannot occur [\#1363](https://github.com/TigreGotico/phoonnx/pull/1363) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.150.6a3](https://github.com/TigreGotico/phoonnx/tree/1.150.6a3) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.6a2...1.150.6a3)
@@ -300,31 +329,18 @@
 **Merged pull requests:**
 
 - fix: pass the clip sample rate to the speaker embedder [\#1271](https://github.com/TigreGotico/phoonnx/pull/1271) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat: index the Tiny Vanya Russian voices [\#1268](https://github.com/TigreGotico/phoonnx/pull/1268) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.148.1a1](https://github.com/TigreGotico/phoonnx/tree/1.148.1a1) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.148.0a1...1.148.1a1)
 
-**Merged pull requests:**
-
-- fix: refuse a PhoneVITS id layout with a grapheme below a phone [\#1265](https://github.com/TigreGotico/phoonnx/pull/1265) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.148.0a1](https://github.com/TigreGotico/phoonnx/tree/1.148.0a1) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.147.0a1...1.148.0a1)
 
-**Merged pull requests:**
-
-- feat: add the PAWP-TTS engine with English and Nepali voices [\#1263](https://github.com/TigreGotico/phoonnx/pull/1263) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.147.0a1](https://github.com/TigreGotico/phoonnx/tree/1.147.0a1) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.146.2a1...1.147.0a1)
-
-**Merged pull requests:**
-
-- feat: accept the tiny\_vanya phonemizer in config.schema.json [\#1261](https://github.com/TigreGotico/phoonnx/pull/1261) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.146.2a1](https://github.com/TigreGotico/phoonnx/tree/1.146.2a1) (2026-11-30)
 
