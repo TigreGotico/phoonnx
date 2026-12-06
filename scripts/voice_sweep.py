@@ -514,7 +514,7 @@ def synthesise_voice(record: dict, entry: dict, sentences: list, args) -> None:
     """Fill `record` as the voice loads and speaks, so a timeout keeps what was done."""
     import numpy as np
     import soundfile as sf
-    from phoonnx.config import SynthesisConfig
+    from phoonnx.config import SpeakerReference, SynthesisConfig
     from phoonnx.model_manager import TTSModelInfo
 
     record.update(phoneme_type=entry["phoneme_type"], requires_reference=bool(entry.get("requires_reference")),
@@ -546,7 +546,7 @@ def synthesise_voice(record: dict, entry: dict, sentences: list, args) -> None:
         if clip is None:
             record.update(status="needs_reference", error="requires_reference and no --reference-dir clip")
             return
-        syn.speaker_reference, syn.speaker_reference_text = clip
+        syn = SynthesisConfig(reference=SpeakerReference(audio=clip[0], text=clip[1]))
     for number, sentence in enumerate(sentences):
         result = {"id": sentence["id"], "text": sentence["text"], "native": sentence["native"]}
         random.seed(number)

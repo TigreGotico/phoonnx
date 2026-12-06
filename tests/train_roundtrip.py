@@ -116,7 +116,8 @@ def speak(voice, text: str = SPOKEN, syn_config=None) -> Tuple[np.ndarray, List[
 
     from phoonnx.config import SynthesisConfig
 
-    config = replace(syn_config or SynthesisConfig(), normalize_audio=False)
+    config = syn_config or SynthesisConfig()
+    config = replace(config, audio=replace(config.audio, normalize=False))
     fed: List[List[int]] = []
     run = onnxruntime.InferenceSession.run
 

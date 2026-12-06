@@ -34,6 +34,7 @@ import torch
 
 from phoonnx.engines.vocoders import build_vocoder
 from phoonnx.engines.zipvoice import ZipVoiceAdapter
+from phoonnx.config import SpeakerReference
 from phoonnx.voice import SynthesisConfig, TTSVoice
 from phoonnx_train.engines import get_engine
 from phoonnx_train.engines.base import TrainingEngineConfig
@@ -410,8 +411,8 @@ def test_zipvoice_round_trip_audio_run_only(toy_22k, tmp_path):
         training_ids=lambda module: _training_ids(module, lambda item: item[0]),
         voice_params={"text_encoder_path": str(out / "text_encoder.onnx"),
                       "mel_path": str(mel_path), "num_step": 2},
-        syn_config=SynthesisConfig(speaker_reference=str(toy_22k.parent / "u0.wav"),
-                                   speaker_reference_text=rt.TEXTS[0]),
+        syn_config=SynthesisConfig(reference=SpeakerReference(audio=str(toy_22k.parent / "u0.wav"),
+                                                              text=rt.TEXTS[0])),
         quality="low", num_test_examples=0)
 
     ((_, mel),) = mels
@@ -487,7 +488,7 @@ def test_styletts2_round_trip(decoder, defect, tmp_path):
         "speaker_encoder_path": str(out / "style_encoder.onnx"),
         "speaker_encoder_type": "styletts2_style"})
     audio, fed = rt.speak(voice, syn_config=SynthesisConfig(
-        speaker_reference=str(data / "wavs" / "u0.wav")))
+        reference=SpeakerReference(audio=str(data / "wavs" / "u0.wav"))))
     # The trailing-pad defect: the graph reads the training ids without the last pad.
     without_pad = f"the graph read .*{re.escape(str(training_ids[:-1]))}"
     with rt.known_defect(AssertionError, without_pad) if defect == "trailing pad" else nullcontext():
