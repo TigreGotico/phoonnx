@@ -810,10 +810,6 @@ class TTSVoice:
             stages, diacritize=diacritize,
             diacritizer_model=stages.diacritizer_model or self.config.diacritizer_model))
 
-    def _stages(self, syn_config: SynthesisConfig) -> Stages:
-        """The text stages of one synthesis call: an explicit setting wins, then the voice's own."""
-        return stages_of(self._with_voice_defaults(syn_config))
-
     def phonemize(self, text: str, lang: Optional[str] = None) -> PhonemizedChunks:
         """
         Text to phonemes grouped by sentence, with no diacritizer.

@@ -296,12 +296,6 @@ def _earlier_ids(repo_id: str) -> List[str]:
     return [f"{_MOVED_FROM[org]}/{name}"] if org in _MOVED_FROM else []
 
 
-def _repo_cached_before_move(repo_id: str) -> Optional[str]:
-    """The newest old repo id that the cache holds the repo under. Reads no network."""
-    return next((old for old in _earlier_ids(repo_id)
-                 if (Path(HF_HUB_CACHE) / f"models--{old.replace('/', '--')}").is_dir()), None)
-
-
 _Route = Tuple[str, str, str, Dict[str, str]]
 
 
@@ -386,7 +380,8 @@ def _fetch_source(repo_id: str, revision: str, filename: str) -> Tuple[str, str,
         if folder == split["folder"] and filename in split.get("kept", ()):
             return mirror, rev, filename
         return mirror, rev, f"{folder}/{filename}"
-    old = _repo_cached_before_move(repo_id)
+    old = next((old for old in _earlier_ids(repo_id)
+                if (Path(HF_HUB_CACHE) / f"models--{old.replace('/', '--')}").is_dir()), None)
     return (old or repo_id), revision, filename
 
 
@@ -858,7 +853,7 @@ class TTSModelInfo:
                     config["phonemizer_model"] = self.phonemizer_model = str(dict_path)
             if self.engine == Engine.CHATTERBOX or config.get("engine") == "chatterbox":
                 # Chatterbox carries its own subword BPE (tokenizer.json); no vocab/tokens.
-                tok_json = self.download_bpe_tokenizer()
+                tok_json = self.hub_path(self.tokenizer_config_url)
                 options["bpe_tokenizer_json"] = str(tok_json) if tok_json else None
                 options["lang_tokens"] = self.lang_tokens
             elif self.vocab_override:
@@ -1033,10 +1028,6 @@ class TTSModelInfo:
             return None
         return self._fetch_onnx(self.vocoder_url)
 
-    def download_style(self) -> Optional[Path]:
-        """Give the style embedding's path, if this voice has one."""
-        return self.hub_path(self.style_url)
-
     def download_speaker_encoder(self) -> Optional[Path]:
         """Give the speaker encoder's path, if this voice has one."""
         if not self.speaker_encoder_url:
@@ -1053,16 +1044,12 @@ class TTSModelInfo:
                         else _resolve(url))
         return out
 
-    def download_bpe_tokenizer(self) -> Optional[Path]:
-        """Give the BPE tokenizer's path in the hub cache."""
-        return self.hub_path(self.tokenizer_config_url)
-
     def engine_params(self) -> Dict[str, Any]:
         """The engine_options of this voice, plus the local paths of its auxiliary files."""
         params: Dict[str, Any] = dict(self.engine_options or {})
         for key, aux_path in self.download_aux_models().items():
             params[key] = str(aux_path)
-        style_path = self.download_style()
+        style_path = self.hub_path(self.style_url)
         if style_path:
             params["style_path"] = str(style_path)
         enc_path = self.download_speaker_encoder()
@@ -1103,7 +1090,7 @@ class TTSModelInfo:
 
         config = self.download_config()
         if self.engine == Engine.CHATTERBOX or config.get("engine") == "chatterbox":
-            self.download_bpe_tokenizer()
+            self.hub_path(self.tokenizer_config_url)
         elif self.vocab_override:
             pass  # vocab ships inside the index entry
         elif self.vocab_url:

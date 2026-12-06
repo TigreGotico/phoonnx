@@ -27,6 +27,7 @@ from scriptconv.phonemizers.shami import ShamiPhonemizer
 from phoonnx.config import Alphabet, PhonemeType, SynthesisConfig, VoiceConfig
 from phoonnx.engines import get_adapter
 from text2spoken import normalize
+from phoonnx.encoders import stages_of
 from phoonnx.voice import TTSVoice
 
 ARABIC_DIGITS = "عندي 3 قطط."
@@ -167,7 +168,7 @@ class TestTextTokenEngines(unittest.TestCase):
     def test_a_caller_switches_the_hook_off(self):
         voice = _voice("en", PhonemeType.GRAPHEMES, Alphabet.GRAPHEMES)
         text = "I have 5 cats"
-        stages = voice._stages(SynthesisConfig())
+        stages = stages_of(voice._with_voice_defaults(SynthesisConfig()))
         self.assertEqual(_encoded_text(voice, text), normalize(text, "en"))
         self.assertEqual(voice.frontend.prepare(text, Stages(normalize=False)), text)
         self.assertEqual(voice.frontend.phonemize(text, Stages(normalize=False)),
