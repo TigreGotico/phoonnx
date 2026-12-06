@@ -239,7 +239,7 @@ class BaseOnnxAdapter(ABC):
         return {}
 
     def pitch_shift_params(self, semitones: float, params: Mapping[str, Any],
-                           session: Any = None, speaker: Optional[int] = None) -> Dict[str, float]:
+                           session: Any, speaker: Optional[int] = None) -> Dict[str, float]:
         """The engine's own pitch keys for a shift of *semitones*, or nothing.
 
         *params* are the engine's settings as the voice resolves them (the engine's defaults,
@@ -255,7 +255,7 @@ class BaseOnnxAdapter(ABC):
         return {}
 
     def pitch_range_params(self, pitch_range: float, params: Mapping[str, Any],
-                           session: Any = None, speaker: Optional[int] = None) -> Dict[str, float]:
+                           session: Any, speaker: Optional[int] = None) -> Dict[str, float]:
         """The engine's own keys for a pitch range of *pitch_range* times the voice's, or nothing.
 
         ``<prosody range>`` reaches only an engine that returns keys here; on any other it

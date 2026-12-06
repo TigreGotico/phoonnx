@@ -180,7 +180,7 @@ class MixerTTSAdapter(BaseOnnxAdapter):
     # turns it into ``pitch * pitch_mul + pitch_add`` before it is embedded.
 
     def pitch_range_params(self, pitch_range: float, params: Mapping[str, Any],
-                           session: Any = None, speaker: Optional[int] = None) -> Dict[str, float]:
+                           session: Any, speaker: Optional[int] = None) -> Dict[str, float]:
         """A range of *pitch_range* times the voice's: ``pitch_mul`` scales the movement of the
         z-scored pitch around its mean, and ``pitch_add`` (where the voice puts that mean) is
         kept. It needs no statistics. A multi-speaker voice gets no range: on the voices
@@ -193,7 +193,7 @@ class MixerTTSAdapter(BaseOnnxAdapter):
         return {"pitch_mul": float(params.get("pitch_mul", 1.0)) * pitch_range}
 
     def pitch_shift_params(self, semitones: float, params: Mapping[str, Any],
-                           session: Any = None, speaker: Optional[int] = None) -> Dict[str, float]:
+                           session: Any, speaker: Optional[int] = None) -> Dict[str, float]:
         """A shift of *semitones*: every frequency times ``k = 2 ** (semitones / 12)``.
 
         In the z-scored domain that is ``z * k + mean * (k - 1) / std``, so it needs the pitch
