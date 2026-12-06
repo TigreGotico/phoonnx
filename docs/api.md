@@ -182,7 +182,7 @@ print(sorted(set(e.value for e in Engine) ^ set(list_engines())))
 
 An adapter subclasses `BaseOnnxAdapter` in `phoonnx.engines.base`. It receives an `AdapterSynthesisRequest` and returns an `AdapterSynthesisResult`. `phoonnx.errors` defines `PhoonnxError` and the classes below it:
 
-- `VoiceLoadError`, with the subclasses `FrontendMismatchError`, `UnsupportedConfigError` and `PrecisionUnavailable`.
+- `VoiceLoadError`, with the subclasses `FrontendMismatchError` and `PrecisionUnavailable`.
 - `ExportNotSupported`.
 - `NonFiniteAudioError`.
 - `UnsupportedTokenizer`, `UnsupportedSentencePieceModel`, `UnsupportedVoiceLanguage` and `VoiceExceedsMemoryBudget`.
@@ -190,7 +190,7 @@ An adapter subclasses `BaseOnnxAdapter` in `phoonnx.engines.base`. It receives a
 
 `PrecisionUnavailable` and `UnsupportedVoiceLanguage` also subclass `ValueError`. `NonFiniteAudioError` and `VoiceExceedsMemoryBudget` also subclass `RuntimeError`. `UnknownVoice` also subclasses `KeyError`: `TTSModelManager.voices` raises it for a voice id that the index does not have.
 
-`TTSVoice.load` raises `VoiceLoadError` when the config file does not exist. It also raises it for a VITS graph whose vocabulary uses an id that is not below `num_symbols`. Synthesis raises `NonFiniteAudioError` when the model returns NaN or infinite samples, before the audio is levelled. As 16-bit samples, such audio is silence. `phoonnx.compat.export_piper` and `export_sherpa` raise `ExportNotSupported` when Piper or sherpa-onnx cannot read the ids of the voice. `TTSVoice.load(frontend=...)` and `TTSVoice.with_frontend` raise `FrontendMismatchError` when the frontend gives another alphabet or punctuation setting than the voice reads, or when the probe text gives a symbol that the voice vocabulary lacks. Nothing in the code raises `UnsupportedConfigError`. Part 3 describes where the design raises it.
+`TTSVoice.load` raises `VoiceLoadError` when the config file does not exist. It also raises it for a VITS graph whose vocabulary uses an id that is not below `num_symbols`. Synthesis raises `NonFiniteAudioError` when the model returns NaN or infinite samples, before the audio is levelled. As 16-bit samples, such audio is silence. `phoonnx.compat.export_piper` and `export_sherpa` raise `ExportNotSupported` when Piper or sherpa-onnx cannot read the ids of the voice. `TTSVoice.load(frontend=...)` and `TTSVoice.with_frontend` raise `FrontendMismatchError` when the frontend gives another alphabet or punctuation setting than the voice reads, or when the probe text gives a symbol that the voice vocabulary lacks.
 
 The root package exports `TTSVoice`, `AudioChunk`, `Utterance`, `VoiceConfig`, `SynthesisConfig`, `AudioPost`, `SpeakerReference`, `TTSModelManager`, `Stages`, `FrontendConfig` and `Chunk`. Each name loads on first access, so `import phoonnx` stays cheap.
 
@@ -291,13 +291,12 @@ This part is a design, not a description of the code. Its objects do not exist, 
 | `voice.synthesize(text, config=None, *, alignments=False)` | `syn_config` and `include_alignments` |
 | `AudioChunk.durations` | `phoneme_id_samples`, kept as a property |
 | `EngineRequest`, `EngineResult` | `AdapterSynthesisRequest`, `AdapterSynthesisResult` |
-| Adapter hooks `build_feed`, `parse_outputs`, `default_params`, `detect` | `build_feed_dict`, and the optional `param_labels` and `parse_config`, which are deleted |
+| Adapter hooks `build_feed`, `parse_outputs`, `default_params`, `detect` | `build_feed_dict`. The adapter has no `param_labels` or `parse_config` |
 | `Runtime(fetch, open_session)` | Private names that phoonnx.js patches: `_resolve`, `_fetch_onnx`, `make_session`, `detect_engine` |
 | `TTSModelInfo` as the index entry only | Index fields `phonemizer_lang`, `phoneme_type`, `phonemizer_model`, `alphabet`, `vocab_override`, the format-valued `engine`, `phoneme_map_url`, and the `info.config` property |
 | `phoonnx.compat.convert_config` | Direct calls to the `phoonnx.compat` loaders `from_piper_config`, `from_vosk_config`, `from_mimic3_config`, `from_coqui_config` and `from_tokens_txt` |
 | `phoonnx.compat.export_piper`, `export_sherpa` | Exist in the code. The training side-cars use their writers, `to_piper_config` and `to_sherpa_tokens` |
 | `OPTION_ALIASES` in the OPM plugin | The per-key handling of `mycroft.conf` options |
-| Raise sites for `UnsupportedConfigError` | The class exists in the code. Nothing raises it |
 
 ### The three configs
 
@@ -326,7 +325,7 @@ for utterance in voice.prepare("Hello"):
 
 ### Foreign formats and export
 
-At runtime `TTSVoice.load` reads only the native `config.json`. For any other format it raises `UnsupportedConfigError`, and the message names `phoonnx.compat.convert_config`. The runtime never imports `phoonnx.compat`. The command `phoonnx-voices convert-config` exposes the conversion.
+`TTSVoice.load` reads the native `config.json` and every format that `phoonnx.compat` has a reader for, such as Piper, Coqui, Mimic 3 and sherpa-onnx. `phoonnx.compat.convert_config` writes the native config of a voice one time. The command `phoonnx-voices convert-config` exposes the conversion.
 
 `phoonnx.compat` also writes. `export_piper(voice, dest)` and `export_sherpa(voice, dest)` write a Piper or sherpa-onnx voice from a loaded native voice. An export that the target cannot run raises `ExportNotSupported` with the reason. Both exist in the code, and the command `phoonnx-voices export` runs them.
 
@@ -338,7 +337,7 @@ An adapter must define `detect(session, config)` (static), `default_params()`, `
 
 The root of the code exports `TTSVoice`, `VoiceConfig`, `SynthesisConfig`, `AudioPost`, `SpeakerReference`, `Utterance`, `AudioChunk`, `TTSModelManager`, `Stages`, `FrontendConfig` and `Chunk`. The target adds `Runtime`.
 
-The hierarchy of `phoonnx.errors` exists in the code, and `VoiceLoadError` and `ExportNotSupported` have their raise sites. The target is the other raise sites. `with_frontend` raises `FrontendMismatchError`. A foreign config raises `UnsupportedConfigError`.
+The hierarchy of `phoonnx.errors` exists in the code, and `VoiceLoadError` and `ExportNotSupported` have their raise sites. `with_frontend` raises `FrontendMismatchError`.
 
 ### Model manager
 

@@ -39,7 +39,6 @@ from phoonnx.engines.vits_streaming import VitsStreamingAdapter
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, stages_of
 from phoonnx.engines.base import (
     AdapterSynthesisRequest,
-    AdapterSynthesisResult,
     BaseOnnxAdapter,
     INLINE_BLOCK,
 )
@@ -1080,25 +1079,12 @@ class TTSVoice:
     @staticmethod
     def _maybe_convert(audio: np.ndarray, vc: Optional[_VoiceConversion],
                        in_sr: int) -> Tuple[np.ndarray, int]:
-        """
-        Convert ``audio`` to the target speaker, if a conversion is loaded.
+        """``(audio, sample_rate)`` converted to the target speaker, or as given when *vc* is None.
 
-        Returns ``(audio, sample_rate)`` — untouched when ``vc`` is None, and the
-        converted audio at the VC engine's own rate otherwise, so the caller always
-        emits a sample rate that matches the samples it got. Nothing is resampled on
-        the way in: voiceclonnx accepts any input rate and resamples internally, so
-        the chunk reaches it at the voice's native rate.
-
-        Conversion is applied per chunk, not per utterance: every voiceclonnx engine
-        is stateless across calls and conditions only on the reference, so a
-        per-sentence application is equivalent to a whole-utterance one while keeping
-        synthesis streaming. Sentences shorter than roughly 0.3 s carry too little
-        content for the content encoders and are not converted rather than turning
-        into artefacts; they are resampled to the cloner rate so the stream keeps one rate.
-
-        Unlike super-resolution, a runtime failure is not swallowed: returning the
-        source speaker after the caller asked for a different one is a wrong answer,
-        not a degraded one.
+        Per chunk, which is safe because voiceclonnx engines keep no state across calls.
+        A chunk under 0.3 s is too short for the content encoders: it is only resampled
+        to the cloner rate, so the stream keeps one rate. A conversion failure raises,
+        because the source speaker is a wrong answer, not a degraded one.
         """
         if vc is None:
             return audio, in_sr
@@ -1126,27 +1112,12 @@ class TTSVoice:
             _sr_run: Optional[_SuperResolutionRun] = None,
             _vc: Optional[_VoiceConversion] = None,
     ) -> Iterable[AudioChunk]:
-        """
-        Synthesize speech from input text, yielding one AudioChunk per sentence.
+        """One float32 mono AudioChunk per sentence: :meth:`render` over :meth:`prepare`.
 
-        This is :meth:`render` over :meth:`prepare`: each utterance that
-        ``prepare`` yields becomes one chunk. The voice conversion and
-        super-resolution stages of ``syn_config`` load once for the whole call.
-
-        Parameters:
-            text (str): The input text to synthesize.
-            syn_config (Optional[SynthesisConfig]): Optional synthesis options (e.g., phonetic_spellings, stages, audio). If omitted, a default SynthesisConfig is used.
-            include_alignments (bool): When True, and the model exposes a
-                per-phoneme duration output, each yielded AudioChunk also carries
-                ``phoneme_id_samples`` and reconstructed ``phoneme_alignments``.
-                When False (the default) this is a strict no-op — the exact same
-                inference runs and the same audio is produced, only the extra
-                per-sentence alignment reconstruction is skipped and both fields
-                stay ``None``. Models that don't expose durations degrade
-                gracefully: the audio is unchanged and both fields stay ``None``.
-
-        Returns:
-            Iterable[AudioChunk]: An iterable that yields one AudioChunk per synthesized sentence. Each AudioChunk contains a float32 audio array, sample rate taken from the voice config, 2-byte sample width, and 1 channel.
+        The voice conversion and super-resolution of *syn_config* load once per call.
+        With *include_alignments*, each chunk also carries ``phoneme_id_samples`` and
+        ``phoneme_alignments`` when the model exposes durations; the audio is the same
+        either way, and both fields stay ``None`` when it does not.
         """
         syn_config = self._resolve_reference(syn_config or SynthesisConfig())
         # Loaded before the text is read, so a missing extra or reference fails first.
@@ -1218,11 +1189,7 @@ class TTSVoice:
                 _blank_id = _tok.blank_id
                 _bos_id = _vocab.bos_id
                 _eos_id = _vocab.eos_id
-            else:
-                # Tokenizers such as BPETokenizer/ChatterboxMTLTokenizer expose
-                # no ``vocabulary`` attribute — alignment reconstruction is not
-                # possible for them. Degrade to "alignments unavailable"
-                # instead of raising, since alignment is an optional feature.
+            else:  # BPE-style tokenizers have no vocabulary: no alignments, no error
                 include_alignments = False
 
         syn_config = self._with_params(syn_config, utterance)
@@ -1274,8 +1241,7 @@ class TTSVoice:
         """The voice's own length scale, the one a call's is measured against: the voice's
         ``engine_params``, then its ``inference`` block, then the engine's default, then 1.
         It is the order in which :meth:`_request` merges them."""
-        engine_params = getattr(self.config, "engine_params", None) or {}
-        for value in (engine_params.get("length_scale"), self.config.length_scale,
+        for value in (self.config.engine_params.get("length_scale"), self.config.length_scale,
                       self.adapter.default_params().get("length_scale")):
             if value is not None:
                 return value
@@ -1468,7 +1434,7 @@ class TTSVoice:
         base_length = base.length_scale
         if base_length is None:
             # the voice's own length scale, in the order _request merges it
-            base_length = (getattr(self.config, "engine_params", None) or {}).get("length_scale")
+            base_length = self.config.engine_params.get("length_scale")
         if base_length is None:
             base_length = self.config.length_scale
         if base_length is None:
@@ -1607,8 +1573,8 @@ class TTSVoice:
         if not semitones and pitch_range == 1.0:
             return {}, False
         params = {**self.adapter.default_params(),
-                  **(getattr(self.config, "engine_params", None) or {}), **base.extra}
-        session = getattr(self, "session", None)
+                  **self.config.engine_params, **base.extra}
+        session = self.session
         speaker = self._pitch_speaker(base)
         keys: Dict[str, Any] = {}
         if pitch_range != 1.0:
@@ -1633,10 +1599,10 @@ class TTSVoice:
         config = self.config
         try:
             speaker = self._speaker_id(syn_config.speaker)
-        except (ValueError, AttributeError):
+        except ValueError:
             return None
-        if speaker is None and (getattr(config, "num_speakers", 1) or 1) > 1:
-            speaker = getattr(config, "default_speaker_id", None)
+        if speaker is None and config.num_speakers > 1:
+            speaker = config.default_speaker_id
         try:
             return None if speaker is None else int(speaker)
         except (TypeError, ValueError):
@@ -1919,9 +1885,7 @@ class TTSVoice:
         """
         request = self._request(phoneme_ids, syn_config, streams, text)
 
-        # Once a prior call already retrofitted a working alignment session
-        # (see ``_ensure_alignment_session``), route straight to it instead
-        # of running inference on the original session first every time.
+        # A retrofitted alignment session from an earlier call: use it directly.
         session_to_use = self.session
         if (
             include_alignments
@@ -1930,8 +1894,6 @@ class TTSVoice:
         ):
             session_to_use = self._alignment_session
 
-        # Delegate to the adapter (single-graph engines use the default
-        # build_feed_dict → run → parse_outputs; iterative engines override).
         result = self.adapter.synthesize(request, session_to_use)
 
         if not include_alignments:
@@ -1939,26 +1901,16 @@ class TTSVoice:
 
         phoneme_id_samples = result.extras.get("phoneme_id_samples")
         if phoneme_id_samples is None and session_to_use is self.session:
-            # This model's session exposes no duration output. Try (at most
-            # once per voice) retrofitting one via load-time graph surgery —
-            # see ``_ensure_alignment_session`` — and re-run this same
-            # request on the patched session if that worked. Every failure
-            # mode there degrades to ``None`` here exactly like a model that
-            # genuinely has no duration predictor; the outcome (including a
-            # negative one) is cached so this only ever runs once per voice.
+            # No duration output: retrofit one (once per voice, result cached) and rerun.
             alignment_session = self._ensure_alignment_session()
             if alignment_session is not None:
                 result = self.adapter.synthesize(request, alignment_session)
                 phoneme_id_samples = result.extras.get("phoneme_id_samples")
 
         if phoneme_id_samples is None:
-            # Alignment is not available from this voice model.
             return result.audio, None
 
-        # Model durations are in native frames — convert to audio samples.
-        # ``np.atleast_1d`` guards against adapters that squeeze a
-        # single-token (1,1,1) duration tensor down to a 0-d array, which
-        # would otherwise blow up ``len()`` in ``_reconstruct_alignments``.
+        # Frames to samples. atleast_1d: an adapter may squeeze a one-token duration to 0-d.
         phoneme_id_samples = (
             np.atleast_1d(np.asarray(phoneme_id_samples)) * self.config.hop_length
         ).astype(np.int64)

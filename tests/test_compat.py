@@ -20,8 +20,9 @@ TOKENS_TXT = "_ 0\n^ 1\n$ 2\na 3\nb 4\n"
 
 
 def legacy(config, **companions):
-    """The voice the 1.x loader builds from the original files, and the warning it gives."""
-    with pytest.warns(DeprecationWarning, match="phoonnx.compat.convert_config"):
+    """The voice that loads from the original third-party files, with no deprecation warning."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
         return VoiceConfig.from_dict(copy.deepcopy(config), **companions)
 
 

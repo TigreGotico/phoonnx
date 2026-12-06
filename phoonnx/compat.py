@@ -6,8 +6,8 @@ text keys of :meth:`phoonnx.config.VoiceConfig.to_dict`. A voice can arrive in a
 of a dozen other shapes: a piper or mimic3 or Coqui checkpoint, a bare transformers
 vocabulary, a sherpa ``tokens.txt``, or one of the codec-LM engines that ship no
 phoneme vocabulary at all. :func:`convert_config` turns each of them into a native
-config once. :func:`~phoonnx.config.VoiceConfig.from_dict` still loads a third-party config
-through these loaders, with a ``DeprecationWarning``.
+config once. :func:`~phoonnx.config.VoiceConfig.from_dict` loads a third-party config
+through these loaders.
 
 Each shape is handled by a loader that knows how to recognise it
 (:meth:`ConfigLoader.detect`) and how to turn it into the handful of fields that

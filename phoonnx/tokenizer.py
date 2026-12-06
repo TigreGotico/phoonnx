@@ -20,9 +20,7 @@ class BlankBetween(str, Enum):
 
 
 PHONEME_ID_LIST = List[int]
-PHONEME_ID_MAP = Dict[str, int]
 PHONEME_LIST = List[str]
-PHONEME_WORD_LIST = List[PHONEME_LIST]
 
 DEFAULT_IPA_PHONEME_ID_MAP: Dict[str, PHONEME_ID_LIST] = {
     "_": [0],
