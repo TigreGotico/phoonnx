@@ -71,7 +71,7 @@ def test_config_detects_arktts_from_the_engine_string_alone():
 
 
 def test_default_params_follow_the_model_cards():
-    # Both cards pin 0.8 / 0.95 and warn that greedy decoding never terminates.
+    # The cards pin 0.8 / 0.95. The Zortzi card warns that greedy decoding never terminates.
     defaults = ArkTTSAdapter().default_params()
     assert defaults["temperature"] == pytest.approx(0.8)
     assert defaults["top_p"] == pytest.approx(0.95)

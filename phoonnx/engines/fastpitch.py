@@ -2,7 +2,7 @@
 FastPitch inference adapter.
 
 FastPitch (NVIDIA, https://arxiv.org/abs/2006.06873) is a non-autoregressive,
-FastSpeech2-style acoustic model: text -> 80-channel mel, with pace and pitch
+FastSpeech-style acoustic model: text -> 80-channel mel, with pace and pitch
 control. Its exported ONNX inference contract is identical to Mixer-TTS
 (``token_ids`` + ``pace``/``speaker``/``pitch_mul``/``pitch_add`` -> ``mel_spec``),
 so this adapter reuses the Mixer-TTS feed/parse logic (mel -> separate vocoder).

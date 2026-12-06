@@ -168,7 +168,7 @@ def sample_semantic(logits: np.ndarray, window: List[int], rng: np.random.Genera
     The regular draw uses the caller's settings. If it lands on a semantic token that is
     already in the last :data:`RAS_WINDOW_SIZE` tokens, upstream discards it and takes a
     second draw made under tighter settings (``top_p`` 0.9 at temperature 1.0) instead.
-    That is what stops the model looping on one frame, and it is why the model cards say
+    That is what stops the model looping on one frame, and it is why the Zortzi model card says
     greedy decoding never terminates: with ``do_sample`` off both draws are the same
     argmax, so the fallback cannot break the loop.
 

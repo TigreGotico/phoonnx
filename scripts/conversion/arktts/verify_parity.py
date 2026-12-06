@@ -16,8 +16,8 @@ Four things are compared, and all four have to hold before a mirror is published
 3. **Fast AR** — logits for all nine predicted codebooks of every frame, again in lockstep.
 4. **Codec decoder** — the waveform for a fixed code matrix.
 
-Greedy decoding is used *only here*. Both model cards say greedy loops forever in real
-synthesis; that does not matter for a fixed step budget, and it is the only way to make
+Greedy decoding is used *only here*. The Zortzi model card says greedy loops forever in
+real synthesis; that does not matter for a fixed step budget, and it is the only way to make
 the two stacks follow the same path. Agreement rate is the gate that matters — a logit
 difference that never changes an argmax is a rounding artefact, and one that does is a
 defect no matter how small it looks.

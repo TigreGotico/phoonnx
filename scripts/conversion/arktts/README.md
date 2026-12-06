@@ -96,7 +96,7 @@ is published:
 4. the codec decoder's waveform for a fixed code matrix.
 
 Both stacks are driven in lockstep by greedy decoding so they follow the same path. Greedy
-is used *only here* — both model cards state it loops forever in real synthesis.
+is used *only here* — the Zortzi model card states it loops forever in real synthesis.
 
 The gate is greedy agreement, not the raw difference. For each disagreement the script also
 reports the reference's own top-1 minus top-2 margin: a miss whose margin is smaller than
