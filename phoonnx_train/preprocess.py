@@ -513,7 +513,7 @@ def next_result(result_queue: Queue, task_queue: JoinableQueue,
          "'vad_ratio' (speech-activity fraction via vadonnx, see "
          "--vad-model), 'speaker_consistency' (min pairwise cosine "
          "similarity between windows via speakeronnx, see --speaker-model), "
-         "'utmos' (SpeechMOS UTMOS naturalness), 'dnsmos_sig'/'dnsmos_bak'/"
+         "'utmos' (speechonnxmetrics UTMOS naturalness), 'dnsmos_sig'/'dnsmos_bak'/"
          "'dnsmos_ovrl' (DNSMOS P.835), 'plcmos' (packet-loss-concealment "
          "quality, catches VoIP/dropped-packet artifacts), 'aecmos' "
          "(echo-cancellation quality, catches speakerphone/echo artifacts; "

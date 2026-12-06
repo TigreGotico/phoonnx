@@ -66,7 +66,7 @@ To add a voice, encode a clip offline with `scripts/conversion/arktts/mint_voice
 
 ## Sampling
 
-ArkTTS must sample. Both model cards state that greedy decoding runs into repetition loops that never reach the end-of-speech token. Sampling is on by default. The `do_sample` parameter can turn it off, but do not do that. The defaults are the values that the model cards give:
+ArkTTS must sample. The Zortzi model card states that greedy decoding runs into repetition loops that never reach the end-of-speech token. Sampling is on by default. The `do_sample` parameter can turn it off, but do not do that. The defaults are the values that the model cards give:
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
@@ -101,7 +101,7 @@ The adapter splits text longer than 200 characters at sentence boundaries and sy
 
 These limits come from the upstream models:
 
-* The models do not always speak numbers correctly. The model cards report that digits come out in a mix of languages, even when written as words. phoonnx expands numbers, dates and units to words with text2spoken before tokenization, so listen to the result when the text has numbers.
+* The models do not always speak numbers correctly. The Zortzi model card reports that digits come out in a mix of languages, even when written as words. phoonnx expands numbers, dates and units to words with text2spoken before tokenization, so listen to the result when the text has numbers.
 * The text normalization does not expand an acronym, so write it as it is spoken. The upstream example writes "TTS" as "te te ese".
 * Zortzi speaks only Basque.
 * Cloning is offline. phoonnx ships the codec decoder but not the encoder, so a reference clip becomes a voice through `mint_voice.py`, not at synthesis time.

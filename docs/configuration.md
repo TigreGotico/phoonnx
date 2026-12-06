@@ -343,7 +343,7 @@ The adapter registry itself is described in [Engines](engines.md).
 | `optispeech` | FastSpeech2-style + GAN vocoder | [OptiSpeech](training/engines/optispeech.md) |
 | `glowtts` | Flow-based mel + vocoder | [GlowTTS](training/engines/glowtts.md) |
 | `mixertts` | MLP-Mixer mel + vocoder | [MixerTTS](training/engines/mixertts.md) |
-| `fastpitch` | FastSpeech2-style mel + vocoder | [FastPitch](training/engines/fastpitch.md) |
+| `fastpitch` | FastSpeech-style mel + vocoder | [FastPitch](training/engines/fastpitch.md) |
 | `styletts2` | StyleTTS2 / Kokoro end-to-end | [Training](training/training.md) |
 | `yourtts` | Multilingual VITS + d-vector cloning | [Cloning](cloning.md) |
 | `zipvoice` | Flow-matching in-context cloning | [ZipVoice](training/engines/zipvoice.md) |

@@ -1,8 +1,8 @@
 """
 StyleTTS2-family inference adapter.
 
-Covers StyleTTS2 (https://arxiv.org/abs/2306.07691) and its distilled derivative
-Kokoro. Both consolidate to the same single-graph ONNX contract:
+Covers StyleTTS2 (https://arxiv.org/abs/2306.07691) and Kokoro. Kokoro-82M is a
+decoder-only model on StyleTTS 2 and iSTFTNet. Both consolidate to the same single-graph ONNX contract:
 
     tokens (int64) [+ attention_mask] [+ style (1, 256)] + speed -> waveform
 

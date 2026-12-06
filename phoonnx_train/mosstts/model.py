@@ -1,8 +1,9 @@
 """Vendored MOSS-TTS-Nano backbone (global-local / RQ-Transformer codec LM).
 
-Architecture, per arXiv:2603.18090 ("MOSS-TTS: ...") and the upstream reference
-implementation, is the **global-latent + local autoregressive** scheme, *not* the
-delay-pattern parallel-head scheme the report also describes:
+Architecture, per the upstream reference implementation, is the **global-latent +
+local autoregressive** scheme, *not* the delay-pattern parallel-head scheme.
+arXiv:2603.18090 ("MOSS-TTS Technical Report") describes both schemes for the
+32-layer MOSS-TTS models and does not cover Nano:
 
 * the **global** transformer (12 layers, 768 hidden, RoPE, GPT-2 blocks) consumes one
   row of ``1 + n_vq`` token ids per timestep — column 0 is a text/slot token, columns
