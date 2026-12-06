@@ -1174,7 +1174,7 @@ def convert_config(path_or_dict: Union[str, Path, Dict[str, Any]], *,
     file and gives the same token ids. A Chatterbox config still needs ``bpe_tokenizer_json``
     at load, and a native config comes back in normal form. ``vocab`` and
     ``tokenizer_config`` are the files of a transformers export; ``tokens`` is a
-    ``tokens.txt`` or ``.json`` token map (mimic3, sherpa-onnx). ``overrides`` are the
+    ``tokens.txt`` or ``.json`` token map (mimic3, sherpa-onnx). ``overrides`` are the other
     keyword arguments of ``from_dict``. Raises ``ValueError`` when the format needs a
     companion file that was not given.
     """
