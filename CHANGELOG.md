@@ -1,5 +1,18 @@
 # Changelog
 
+## [7.0.0a1](https://github.com/TigreGotico/phoonnx/tree/7.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/6.0.0a1...7.0.0a1)
+
+## [6.0.0a1](https://github.com/TigreGotico/phoonnx/tree/6.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/5.0.0a2...6.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: read foreign voice configs with no deprecation warning, and read the voice config fields directly [\#1374](https://github.com/TigreGotico/phoonnx/pull/1374) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor!: remove the deprecated TTSVoice methods and the use\_cuda argument [\#1367](https://github.com/TigreGotico/phoonnx/pull/1367) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [5.0.0a2](https://github.com/TigreGotico/phoonnx/tree/5.0.0a2) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/5.0.0a1...5.0.0a2)
@@ -285,10 +298,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.5a1...1.149.6a1)
 
-**Merged pull requests:**
-
-- refactor: remove defensive attribute checks [\#1275](https://github.com/TigreGotico/phoonnx/pull/1275) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.149.5a1](https://github.com/TigreGotico/phoonnx/tree/1.149.5a1) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.4a3...1.149.5a1)
@@ -318,11 +327,6 @@
 ## [1.149.2a1](https://github.com/TigreGotico/phoonnx/tree/1.149.2a1) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.1a2...1.149.2a1)
-
-**Merged pull requests:**
-
-- fix: ship only phoonnx and phoonnx\_train in the wheel [\#1277](https://github.com/TigreGotico/phoonnx/pull/1277) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: put every named request value in the audio cache key [\#1276](https://github.com/TigreGotico/phoonnx/pull/1276) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.149.1a2](https://github.com/TigreGotico/phoonnx/tree/1.149.1a2) (2026-12-02)
 
