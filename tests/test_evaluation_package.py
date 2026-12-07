@@ -15,6 +15,7 @@ import unittest
 import warnings
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import numpy as np
@@ -248,6 +249,26 @@ class TestEvalScoreboardCallback(unittest.TestCase):
         trainer.current_epoch = epoch
         trainer.should_stop = False
         return trainer
+
+    def _unset_dir_callback(self, out):
+        from phoonnx_train.evaluation.callbacks import EvalScoreboardCallback
+
+        return EvalScoreboardCallback(MagicMock(), MetricsTracker(out), SelectionPolicy(metric="utmos_mean"), out)
+
+    def test_checkpoint_dir_comes_from_a_model_checkpoint(self):
+        from pytorch_lightning.callbacks import ModelCheckpoint
+
+        with TemporaryDirectory() as d:
+            trainer = SimpleNamespace(checkpoint_callback=ModelCheckpoint(dirpath=d),
+                                      log_dir="logs", default_root_dir="root")
+            self.assertEqual(self._unset_dir_callback(Path(d))._resolve_checkpoint_dir(trainer), Path(d))
+
+    def test_another_checkpoint_class_falls_back_to_the_log_dir(self):
+        from pytorch_lightning.callbacks import Checkpoint
+
+        with TemporaryDirectory() as d:
+            trainer = SimpleNamespace(checkpoint_callback=Checkpoint(), log_dir=None, default_root_dir="root")
+            self.assertEqual(self._unset_dir_callback(Path(d))._resolve_checkpoint_dir(trainer), Path("root"))
 
     def test_scorer_failure_does_not_crash_training(self):
         with TemporaryDirectory() as d:

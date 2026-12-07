@@ -91,8 +91,10 @@ class EvalScoreboardCallback(Callback):
     def _resolve_checkpoint_dir(self, trainer) -> Optional[Path]:
         if self.checkpoint_dir is not None:
             return self.checkpoint_dir
-        cb = trainer.checkpoint_callback
-        if cb is not None and getattr(cb, "dirpath", None):  # a Checkpoint that is no ModelCheckpoint has no dirpath
+        from pytorch_lightning.callbacks import ModelCheckpoint
+
+        cb = trainer.checkpoint_callback  # the first Checkpoint, which may be of another class
+        if isinstance(cb, ModelCheckpoint) and cb.dirpath:
             return Path(cb.dirpath)
         val = trainer.log_dir or trainer.default_root_dir
         return Path(val) if val else None
