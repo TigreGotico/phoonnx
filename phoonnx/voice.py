@@ -342,7 +342,7 @@ def adapter_name(engine) -> str:
 
     The VITS config formats and an unset engine give ``"vits"``.
     """
-    name = str(getattr(engine, "value", engine) or "vits").lower()
+    name = (engine or "vits").lower()  # an Engine member is a str
     return "vits" if name in _VITS_FORMATS else name
 
 
@@ -1181,7 +1181,7 @@ class TTSVoice:
         _blank_id = _bos_id = _eos_id = None
         if include_alignments:
             _tok = self.config.tokenizer
-            _vocab = getattr(_tok, "vocabulary", None)
+            _vocab = _tok.vocabulary if _tok is not None else None
             if _vocab is not None:
                 _idx2char = _vocab.idx2char
                 _blank_id = _tok.blank_id

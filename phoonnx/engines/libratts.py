@@ -297,10 +297,6 @@ HAN = re.compile(r"[㐀-鿿豈-﫿々]")
 JA_RUN = re.compile(r"[぀-ヿㇰ-ㇿ㐀-鿿豈-﫿々〆〇ー0-9０-９.．,，、。・「」『』（）！？〜…%％]+")
 
 
-def _hira(s: str) -> str:
-    return "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in s)
-
-
 def _reading(read: str, pron: str) -> str:
     """The dictionary reading, unless the spoken one differs beyond long-vowel marks (三本 さんぼん)."""
     pron = pron.replace("’", "")
@@ -318,7 +314,9 @@ def _kana_run(run: str, run_frontend: Callable[[str], list]) -> str:
         orig = run[p:p + len(s)] if p >= 0 and nf(run[p:p + len(s)]) == nf(s) else None
         p = p + len(s) if orig is not None else -1
         if (HAN.search(s) or NUM.fullmatch(s)) and n["read"] not in ("", "*", "、"):
-            out.append(_hira(_reading(n["read"], n["pron"])))
+            # katakana to hiragana
+            out.append("".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c
+                               for c in _reading(n["read"], n["pron"])))
         else:
             out.append(orig if orig is not None else s.translate(HALF))
     return "".join(out)
