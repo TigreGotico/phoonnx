@@ -66,3 +66,9 @@ def test_the_level_step_leaves_the_engine_output_unchanged(audio):
     assert np.all(voice.adapter.returned[0] == 1.5)
     assert chunk.audio_float_array.dtype == np.float32
     assert chunk.audio_float_array.max() == (0.75 if audio.volume == 0.5 else 1.0)
+
+
+def test_a_one_sample_audio_takes_the_volume():
+    voice = _voice()
+    assert voice._level(np.array(0.7, dtype=np.float32), SynthesisConfig(audio=AudioPost(normalize=False, volume=0.5))) \
+        == pytest.approx(0.35)

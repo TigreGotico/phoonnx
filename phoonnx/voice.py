@@ -1293,7 +1293,8 @@ class TTSVoice:
         audio = level_audio(audio, syn_config, self.config.sample_rate)
         if syn_config.audio.volume == 1.0:
             return np.clip(audio, -1.0, 1.0).astype(np.float32, copy=False)
-        scaled = audio * syn_config.audio.volume  # a new array, so the clip writes into it
+        # A new array, so the clip writes into it. asarray: a 0-d audio times a float is a scalar.
+        scaled = np.asarray(audio * syn_config.audio.volume)
         np.clip(scaled, -1.0, 1.0, out=scaled)
         return scaled.astype(np.float32, copy=False)
 
