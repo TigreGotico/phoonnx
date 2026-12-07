@@ -1,5 +1,13 @@
 # Changelog
 
+## [10.0.0a4](https://github.com/TigreGotico/phoonnx/tree/10.0.0a4) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.0a3...10.0.0a4)
+
+**Merged pull requests:**
+
+- refactor: shorten the TTSVoice.\_infer docstring [\#1393](https://github.com/TigreGotico/phoonnx/pull/1393) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [10.0.0a3](https://github.com/TigreGotico/phoonnx/tree/10.0.0a3) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.0a2...10.0.0a3)
