@@ -1,5 +1,18 @@
 # Changelog
 
+## [9.0.0a1](https://github.com/TigreGotico/phoonnx/tree/9.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/8.0.0a1...9.0.0a1)
+
+## [8.0.0a1](https://github.com/TigreGotico/phoonnx/tree/8.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/7.0.0a2...8.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: read the session and the training objects directly, and remove dead adapter helpers [\#1383](https://github.com/TigreGotico/phoonnx/pull/1383) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor!: inline the forwarding helpers of the model manager, the plugin, the voice cache and the voice [\#1382](https://github.com/TigreGotico/phoonnx/pull/1382) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [7.0.0a2](https://github.com/TigreGotico/phoonnx/tree/7.0.0a2) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/7.0.0a1...7.0.0a2)
@@ -313,8 +326,6 @@
 **Merged pull requests:**
 
 - test: make the BPE merge-loop timing test robust [\#1288](https://github.com/TigreGotico/phoonnx/pull/1288) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: cache 0.1 s of silence for a sentence with no audio [\#1283](https://github.com/TigreGotico/phoonnx/pull/1283) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: write each stream at one sample rate [\#1281](https://github.com/TigreGotico/phoonnx/pull/1281) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.149.4a2](https://github.com/TigreGotico/phoonnx/tree/1.149.4a2) (2026-12-02)
 
