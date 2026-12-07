@@ -99,6 +99,8 @@ class VitsModel(pl.LightningModule):
         # GAN training with two optimizers requires manual optimization
         # under pytorch-lightning >= 2.0
         self.automatic_optimization = False
+        # The H/ASP encoder loads on the first speaker-consistency loss.
+        self._speaker_encoder = None
 
         if (self.hparams.num_speakers > 1 or self.hparams.external_speaker_embedding) and (
             self.hparams.gin_channels <= 0
@@ -358,9 +360,8 @@ class VitsModel(pl.LightningModule):
         opt_d.step()
 
     def on_train_epoch_end(self):
-        # With manual optimization Lightning no longer steps the
-        # schedulers; step both ExponentialLR schedulers once per epoch,
-        # matching the old automatic-optimization behaviour.
+        # With manual optimization Lightning does not step the schedulers,
+        # so step both ExponentialLR schedulers here, once per epoch.
         for scheduler in self.lr_schedulers():
             scheduler.step()
 
@@ -455,7 +456,7 @@ class VitsModel(pl.LightningModule):
         H/ASP embeddings of the real and generated audio segments."""
         if not self.hparams.speaker_encoder_checkpoint:
             return None
-        if getattr(self, "_speaker_encoder", None) is None:
+        if self._speaker_encoder is None:
             from phoonnx_train.vits.speaker_encoder import \
                 load_hasp_speaker_encoder
             self._speaker_encoder = load_hasp_speaker_encoder(

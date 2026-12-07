@@ -19,6 +19,8 @@ from phoonnx.engines.vits import VitsAdapter
 
 
 class _Named:
+    shape = ("N",)
+
     def __init__(self, name): self.name = name
 
 

@@ -330,11 +330,7 @@ def _dnsmos_all(audio: object, sr: int) -> Dict[str, float]:
 
 
 def _load_speechmos_run(submodule: str) -> Callable:
-    """Bound `run` of the pip `speechmos.<submodule>` (plcmos/aecmos).
-
-    UTMOS no longer comes from torch.hub, so the cached SpeechMOS repo that
-    bundled a shadowing `speechmos` package is never imported and the real
-    pip package can be imported plainly."""
+    """Bound `run` of the pip `speechmos.<submodule>` (plcmos/aecmos)."""
     import importlib
     return importlib.import_module(f"speechmos.{submodule}").run
 

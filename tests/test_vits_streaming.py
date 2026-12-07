@@ -20,7 +20,7 @@ from phoonnx.engines.vits_streaming import VitsStreamingAdapter, _DEFAULT_STREAM
 
 
 class _IO:
-    def __init__(self, name, shape=None):
+    def __init__(self, name, shape=("N",)):
         self.name = name
         self.shape = shape
 

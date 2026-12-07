@@ -25,8 +25,7 @@ def trusting_torch_load():
 
 
 def compiler_disable(fn):
-    """torch<2.4 has no torch.compiler.disable. Wrap a function so it is
-    excluded from graph capture on new torch, and a no-op on old torch.
+    """Exclude *fn* from torch.compile graph capture.
 
     Applied ONLY when torch.compile is actually enabled for a run — see
     ``disable_compile_on_transforms``. It must never be applied at import
@@ -34,10 +33,7 @@ def compiler_disable(fn):
     (used by ONNX export) rejects with "Detected that you are using FX to
     torch.jit.trace a dynamo-optimized function". Export paths must always
     see the raw functions."""
-    disable = getattr(getattr(torch, "compiler", None), "disable", None)
-    if disable is not None:
-        return disable(fn)
-    return fn
+    return torch.compiler.disable(fn)
 
 
 def disable_compile_on_transforms() -> None:

@@ -123,7 +123,7 @@ class MixerTTSAdapter(BaseOnnxAdapter):
             outputs = self._run_padded(session, feed, err)
         try:
             return self.parse_outputs(
-                outputs, request, output_names=self._safe_output_names(session)
+                outputs, request, output_names=self._output_names(session)
             )
         except TypeError:
             return self.parse_outputs(outputs, request)
@@ -180,21 +180,20 @@ class MixerTTSAdapter(BaseOnnxAdapter):
     # turns it into ``pitch * pitch_mul + pitch_add`` before it is embedded.
 
     def pitch_range_params(self, pitch_range: float, params: Mapping[str, Any],
-                           session: Any = None, speaker: Optional[int] = None) -> Dict[str, float]:
+                           session: Any, speaker: Optional[int] = None) -> Dict[str, float]:
         """A range of *pitch_range* times the voice's: ``pitch_mul`` scales the movement of the
         z-scored pitch around its mean, and ``pitch_add`` (where the voice puts that mean) is
         kept. It needs no statistics. A multi-speaker voice gets no range: on the voices
         measured (nipponjo's Arabic ones) it moved each speaker's mean pitch by up to 0.6 st
         and widened the movement 1.0 to 1.7 times, depending on the speaker."""
-        inputs = self._graph_inputs(session)
-        if inputs is not None and not {"pitch_mul", "pitch_add"} <= inputs:
+        if not {"pitch_mul", "pitch_add"} <= self._input_names(session):
             return {}
         if self._num_speakers > 1:
             return {}
         return {"pitch_mul": float(params.get("pitch_mul", 1.0)) * pitch_range}
 
     def pitch_shift_params(self, semitones: float, params: Mapping[str, Any],
-                           session: Any = None, speaker: Optional[int] = None) -> Dict[str, float]:
+                           session: Any, speaker: Optional[int] = None) -> Dict[str, float]:
         """A shift of *semitones*: every frequency times ``k = 2 ** (semitones / 12)``.
 
         In the z-scored domain that is ``z * k + mean * (k - 1) / std``, so it needs the pitch
@@ -206,8 +205,7 @@ class MixerTTSAdapter(BaseOnnxAdapter):
         shifted on the audio. Unvoiced tokens, which training marks with a z-score of 0, are
         moved as the mean is.
         """
-        inputs = self._graph_inputs(session)
-        if inputs is not None and not {"pitch_mul", "pitch_add"} <= inputs:
+        if not {"pitch_mul", "pitch_add"} <= self._input_names(session):
             return {}
         stats = self._pitch_stats(params, session, speaker)
         if stats is None:

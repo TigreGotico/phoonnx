@@ -26,7 +26,7 @@ MAGPIE_INDEX = json.loads(
 
 
 class _Input:
-    def __init__(self, name, shape=None):
+    def __init__(self, name, shape=("N",)):
         self.name = name
         self.shape = shape
 
