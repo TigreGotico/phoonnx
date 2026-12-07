@@ -92,12 +92,12 @@ def detect_engine(
     # path, a language-id input), so a lower-priority adapter can otherwise claim
     # a voice that explicitly asked for another engine.
     named = (config or {}).get("engine")
-    named = getattr(named, "value", named)
-    if isinstance(named, str) and named.strip().lower() in _REGISTRY:
-        name = named.strip().lower()
-        LOG.debug("Using the engine named by the voice config: %s", name)
-        return _REGISTRY[name]()
-    if isinstance(named, str) and named.strip().lower() in _TRAINING_ONLY:
+    # str.strip gives a plain str for an Engine member too.
+    named = named.strip().lower() if isinstance(named, str) else None
+    if named in _REGISTRY:
+        LOG.debug("Using the engine named by the voice config: %s", named)
+        return _REGISTRY[named]()
+    if named in _TRAINING_ONLY:
         raise ValueError(f"The {named!r} engine has no inference adapter: "
                          "phoonnx cannot synthesise this voice")
 
