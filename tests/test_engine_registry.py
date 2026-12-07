@@ -2,7 +2,7 @@
 import unittest
 
 from phoonnx.config import ENGINE_ALIASES, Engine
-from phoonnx.engines import _PRIORITIES, _REGISTRY, _TRAINING_ONLY, _register_builtins
+from phoonnx.engines import _PRIORITIES, _REGISTRY, _TRAINING_ONLY, _register_builtins, detect_engine
 from phoonnx.engines.base import BaseOnnxAdapter
 
 # Config-format names a published config may carry. Detection maps each to an
@@ -28,6 +28,20 @@ class TestEngineEnumMatchesRegistry(unittest.TestCase):
         self.assertEqual(ENGINE_ALIASES, {"kokoro": "styletts2"})
         self.assertIs(Engine("kokoro"), Engine.STYLETTS2)
         self.assertNotIn("kokoro", _REGISTRY)
+
+
+class TestDetectEngineReadsTheNamedEngine(unittest.TestCase):
+    def setUp(self):
+        _register_builtins()
+
+    def test_a_member_and_its_name_give_the_same_adapter(self):
+        for named in ("styletts2", " StyleTTS2 ", Engine.STYLETTS2):
+            self.assertIs(type(detect_engine({"engine": named})), _REGISTRY["styletts2"])
+
+    def test_a_training_only_member_raises_with_its_plain_name(self):
+        for named in ("phonevits", Engine.PHONEVITS):
+            with self.assertRaisesRegex(ValueError, "^The 'phonevits' engine has no inference adapter"):
+                detect_engine({"engine": named})
 
 
 class TestRemovedHooks(unittest.TestCase):
