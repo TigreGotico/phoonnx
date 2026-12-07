@@ -1,5 +1,13 @@
 # Changelog
 
+## [10.0.0a1](https://github.com/TigreGotico/phoonnx/tree/10.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/9.0.0a1...10.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: read the engine defaults once per voice, clip the scaled audio in place, and drop the encode alias of the BPE tokenizer [\#1385](https://github.com/TigreGotico/phoonnx/pull/1385) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [9.0.0a1](https://github.com/TigreGotico/phoonnx/tree/9.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/8.0.0a1...9.0.0a1)
