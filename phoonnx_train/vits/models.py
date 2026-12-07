@@ -699,22 +699,18 @@ class SynthesizerTrn(nn.Module):
         if n_speakers > 1 and not external_speaker_embedding:
             self.emb_g = nn.Embedding(n_speakers, gin_channels)
 
-        if external_speaker_embedding and gin_channels != 0:
-            # Projects an externally-computed speaker embedding (e.g. a
-            # YourTTS d-vector) into the conditioning space, only when the
-            # dimensions differ (avoids an identity layer when they match).
-            if speaker_embedding_dim != gin_channels:
-                self.speaker_embedding_proj = nn.Linear(speaker_embedding_dim, gin_channels)
-            else:
-                self.speaker_embedding_proj = None
+        # Projects an external speaker embedding (a YourTTS d-vector) into the
+        # conditioning space; no identity layer when the dimensions match.
+        self.speaker_embedding_proj = None
+        if external_speaker_embedding and gin_channels != 0 and speaker_embedding_dim != gin_channels:
+            self.speaker_embedding_proj = nn.Linear(speaker_embedding_dim, gin_channels)
 
-        if n_langs > 1 and gin_channels != 0:
-            self.emb_l = nn.Embedding(n_langs, gin_channels)
+        self.emb_l = nn.Embedding(n_langs, gin_channels) if n_langs > 1 and gin_channels != 0 else None
 
     def _speaker_embedding_to_g(self, speaker_embedding):
         """Project an external [b, speaker_embedding_dim] embedding to [b, gin_channels, 1]."""
         g = speaker_embedding
-        if getattr(self, "speaker_embedding_proj", None) is not None:
+        if self.speaker_embedding_proj is not None:
             g = self.speaker_embedding_proj(g)
         return g.unsqueeze(-1)
 
@@ -732,7 +728,7 @@ class SynthesizerTrn(nn.Module):
             assert sid is not None, "Missing speaker id"
             g = self.emb_g(sid).unsqueeze(-1)  # [b, h, 1]
 
-        if getattr(self, "emb_l", None) is not None and lid is not None:
+        if self.emb_l is not None and lid is not None:
             g_lang = self.emb_l(lid).unsqueeze(-1)
             g = g_lang if g is None else g + g_lang
 

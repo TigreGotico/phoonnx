@@ -36,8 +36,7 @@ def save_checkpoint(path: str, *, step: int, models: Dict[str, torch.nn.Module],
         "step": int(step),
         "models": {k: m.state_dict() for k, m in models.items()},
         "optimizers": {k: o.state_dict() for k, o in (optimizers or {}).items()},
-        "schedulers": {k: s.state_dict() for k, s in (schedulers or {}).items()
-                       if hasattr(s, "state_dict")},
+        "schedulers": {k: s.state_dict() for k, s in (schedulers or {}).items()},
         "extra": dict(extra or {}),
     }
     path = str(path)
@@ -82,7 +81,7 @@ def resume_into(path: str, *, models: Dict[str, torch.nn.Module],
         if name in ckpt.get("optimizers", {}):
             opt.load_state_dict(ckpt["optimizers"][name])
     for name, sched in (schedulers or {}).items():
-        if name in ckpt.get("schedulers", {}) and hasattr(sched, "load_state_dict"):
+        if name in ckpt.get("schedulers", {}):
             sched.load_state_dict(ckpt["schedulers"][name])
     return int(ckpt["step"])
 

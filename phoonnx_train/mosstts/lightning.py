@@ -242,11 +242,9 @@ class MossTTSNanoModule(pl.LightningModule):
         configured = self.hparams.get("max_train_steps")
         if configured:
             return int(configured)
-        trainer = getattr(self, "trainer", None)
-        if trainer is not None:
-            estimated = getattr(trainer, "estimated_stepping_batches", None)
-            if estimated is not None and math.isfinite(float(estimated)):
-                return max(int(estimated), 1)
+        estimated = self.trainer.estimated_stepping_batches
+        if math.isfinite(float(estimated)):
+            return max(int(estimated), 1)
         return 1
 
     def configure_optimizers(self):

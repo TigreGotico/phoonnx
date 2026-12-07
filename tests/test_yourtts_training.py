@@ -102,7 +102,7 @@ def test_plain_multispeaker_vits_unaffected():
 
 def test_language_embedding_optional_and_additive():
     model = _tiny_model(n_langs=4)
-    assert hasattr(model, "emb_l")
+    assert model.emb_l is not None
 
     speaker_embedding = torch.randn(1, D_VECTOR_DIM)
     g_speaker_only = model._compute_g(speaker_embedding=speaker_embedding)
@@ -505,7 +505,7 @@ def test_create_model_counts_the_languages_of_the_utterances(tmp_path):
 def test_create_model_without_language_ids_has_no_language_embedding(tmp_path):
     model = _model_for_dataset(tmp_path, [None, None])
     assert model.hparams.n_langs == 0
-    assert not hasattr(model.model_g, "emb_l")
+    assert model.model_g.emb_l is None
 
 
 def test_dataset_config_n_langs_wins_over_the_count(tmp_path):

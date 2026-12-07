@@ -268,13 +268,13 @@ class _Voice:
 def test_encode_text_requires_tokenizer():
     ad = SuperTonicAdapter()
     with pytest.raises(RuntimeError):
-        ad.encode_text("hi", _Voice("en-US"), None)
+        ad.encode_text("hi", _Voice("en-US"), SynthesisConfig())
 
 
 def test_encode_text_produces_ids_per_chunk():
     ad = SuperTonicAdapter()
     ad.tokenizer = _tiny_tokenizer()
-    out = ad.encode_text("hello there.", _Voice("en-US"), None)
+    out = ad.encode_text("hello there.", _Voice("en-US"), SynthesisConfig())
     assert isinstance(out, list) and len(out) == 1
     assert all(isinstance(i, int) for i in out[0])
 
@@ -282,8 +282,8 @@ def test_encode_text_produces_ids_per_chunk():
 def test_encode_text_empty_text_yields_no_chunks():
     ad = SuperTonicAdapter()
     ad.tokenizer = _tiny_tokenizer()
-    assert ad.encode_text("", _Voice("en-US"), None) == []
-    assert ad.encode_text("   ", _Voice("en-US"), None) == []
+    assert ad.encode_text("", _Voice("en-US"), SynthesisConfig()) == []
+    assert ad.encode_text("   ", _Voice("en-US"), SynthesisConfig()) == []
 
 
 def test_encode_text_emoji_only_input():
@@ -291,7 +291,7 @@ def test_encode_text_emoji_only_input():
     ad.tokenizer = _tiny_tokenizer()
     # an emoji-only message strips to nothing meaningful but must not crash;
     # the wrapper tags + terminal period still map through the tokenizer.
-    out = ad.encode_text("\U0001F600\U0001F601", _Voice("en-US"), None)
+    out = ad.encode_text("\U0001F600\U0001F601", _Voice("en-US"), SynthesisConfig())
     assert isinstance(out, list)
     assert len(out) <= 1
 
@@ -300,7 +300,7 @@ def test_encode_text_unknown_lang_raises():
     ad = SuperTonicAdapter()
     ad.tokenizer = _tiny_tokenizer()
     with pytest.raises(ValueError):
-        ad.encode_text("hi", _Voice("xx-XX"), None)
+        ad.encode_text("hi", _Voice("xx-XX"), SynthesisConfig())
 
 
 def test_encode_text_missing_indexer_char_is_dropped_not_raised():
@@ -308,7 +308,7 @@ def test_encode_text_missing_indexer_char_is_dropped_not_raised():
     # behavior), not a hard error — matches every other tokenizer-backed engine.
     ad = SuperTonicAdapter()
     ad.tokenizer = _tiny_tokenizer()
-    out = ad.encode_text("hi 中文", _Voice("en-US"), None)   # CJK not in the tiny table
+    out = ad.encode_text("hi 中文", _Voice("en-US"), SynthesisConfig())   # CJK not in the tiny table
     assert len(out) == 1
     # "<en>hi 中文.</en>" with the two CJK chars dropped == "<en>hi .</en>"
     expected = _tiny_tokenizer().tokenize("<en>hi .</en>")
@@ -318,7 +318,7 @@ def test_encode_text_missing_indexer_char_is_dropped_not_raised():
 def test_encode_text_no_terminal_punctuation_gets_period():
     ad = SuperTonicAdapter()
     ad.tokenizer = _tiny_tokenizer()
-    out = ad.encode_text("hello there", _Voice("en-US"), None)
+    out = ad.encode_text("hello there", _Voice("en-US"), SynthesisConfig())
     assert len(out) == 1   # still one chunk; preprocess_text appended '.'
 
 
@@ -326,7 +326,7 @@ def test_encode_text_very_long_text_chunks():
     ad = SuperTonicAdapter()
     ad.tokenizer = _tiny_tokenizer()
     long_text = ("hi there. " * 60).strip()
-    out = ad.encode_text(long_text, _Voice("en-US"), None)
+    out = ad.encode_text(long_text, _Voice("en-US"), SynthesisConfig())
     assert len(out) > 1
 
 
@@ -334,8 +334,8 @@ def test_encode_text_ko_uses_shorter_chunk_len():
     ad = SuperTonicAdapter()
     ad.tokenizer = _tiny_tokenizer()
     text = ("hi there. " * 20).strip()   # ~200 chars: > 120 (ko) but < 300 (en)
-    ko_chunks = ad.encode_text(text, _Voice("ko-KR"), None)
-    en_chunks = ad.encode_text(text, _Voice("en-US"), None)
+    ko_chunks = ad.encode_text(text, _Voice("ko-KR"), SynthesisConfig())
+    en_chunks = ad.encode_text(text, _Voice("en-US"), SynthesisConfig())
     assert len(ko_chunks) >= len(en_chunks)
     assert len(ko_chunks) > 1
 
@@ -583,7 +583,7 @@ def test_configure_noop_without_engine_params():
 # ---------------------------------------------------------------------------
 
 def _encoded(ad, voice_lang, language=None):
-    config = None if language is None else SimpleNamespace(language=language)
+    config = SynthesisConfig(language=language)
     return ad.encode_text("hi there.", _Voice(voice_lang), config)
 
 
