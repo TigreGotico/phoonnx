@@ -849,8 +849,8 @@ class TestLoad(HubTestCase):
         self.assertEqual(voice.config.lang_tokens, {"ar-EG": "eg"})
         self.assertTrue(voice.config.add_diacritics)
         from phoonnx.tokenizer import load_chatterbox_tokenizer
-        self.assertEqual(voice.config.tokenizer.encode("a b"),
-                         load_chatterbox_tokenizer(str(bpe)).encode("a b"))
+        self.assertEqual(voice.config.tokenizer.tokenize("a b"),
+                         load_chatterbox_tokenizer(str(bpe)).tokenize("a b"))
 
 
 class TestEngineParams(HubTestCase):

@@ -20,6 +20,8 @@ from collections import deque
 from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from functools import cached_property
+from types import MappingProxyType
 from typing import (Any, Callable, Iterable, Iterator, List, Mapping, Optional, Sequence, Tuple,
                     Union, Dict)
 
@@ -579,7 +581,7 @@ class TTSVoice:
                 phoneme_lengths=np.array([1], dtype=np.int64),
                 speaker_id=0,
                 language_id=0,
-                params=dict(self.adapter.default_params()),
+                params=dict(self._engine_defaults),
             )
             self.adapter.synthesize(request, self.session)
         except Exception as err:
@@ -1238,7 +1240,7 @@ class TTSVoice:
         ``engine_params``, then its ``inference`` block, then the engine's default, then 1.
         It is the order in which :meth:`_request` merges them."""
         for value in (self.config.engine_params.get("length_scale"), self.config.length_scale,
-                      self.adapter.default_params().get("length_scale")):
+                      self._engine_defaults.get("length_scale")):
             if value is not None:
                 return value
         return 1.0
@@ -1275,6 +1277,11 @@ class TTSVoice:
             return syn_config
         return replace(syn_config, extra={**syn_config.extra, **utterance.params})
 
+    @cached_property
+    def _engine_defaults(self) -> Mapping[str, Any]:
+        """The adapter's default params, which are fixed once the adapter is configured."""
+        return MappingProxyType(self.adapter.default_params())
+
     def _level(self, audio: np.ndarray, syn_config: SynthesisConfig) -> np.ndarray:
         """The engine's *audio* levelled, scaled by ``syn_config.audio.volume`` and clipped to [-1, 1].
 
@@ -1284,9 +1291,11 @@ class TTSVoice:
         if not np.isfinite(audio).all():
             raise NonFiniteAudioError(self.model_path or "<voice>")
         audio = level_audio(audio, syn_config, self.config.sample_rate)
-        if syn_config.audio.volume != 1.0:
-            audio = audio * syn_config.audio.volume
-        return np.clip(audio, -1.0, 1.0).astype(np.float32, copy=False)
+        if syn_config.audio.volume == 1.0:
+            return np.clip(audio, -1.0, 1.0).astype(np.float32, copy=False)
+        scaled = audio * syn_config.audio.volume  # a new array, so the clip writes into it
+        np.clip(scaled, -1.0, 1.0, out=scaled)
+        return scaled.astype(np.float32, copy=False)
 
     def _alignment_model_path(self) -> Optional[Path]:
         """Where this voice's alignment-patched model is cached, if it has one."""
@@ -1434,7 +1443,7 @@ class TTSVoice:
         if base_length is None:
             base_length = self.config.length_scale
         if base_length is None:
-            base_length = self.adapter.default_params().get("length_scale", 1.0)
+            base_length = self._engine_defaults.get("length_scale", 1.0)
         # The language of the text where the markup says none: the caller's, which an engine
         # that is told the tag may also get as SynthesisConfig.language, else the voice's.
         asked = base.language if self.takes_language(base.language) else None
@@ -1568,7 +1577,7 @@ class TTSVoice:
         pitch_range = piece.pitch_range
         if not semitones and pitch_range == 1.0:
             return {}, False
-        params = {**self.adapter.default_params(),
+        params = {**self._engine_defaults,
                   **self.config.engine_params, **base.extra}
         session = self.session
         speaker = self._pitch_speaker(base)
@@ -1780,7 +1789,7 @@ class TTSVoice:
             [phoneme_ids_array.shape[1]], dtype=np.int64
         )
         # Merge defaults from adapter → VoiceConfig → SynthesisConfig
-        params = dict(self.adapter.default_params())
+        params = dict(self._engine_defaults)
         # Override with voice-config level defaults
         params.update({
             k: v for k, v in {

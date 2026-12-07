@@ -762,9 +762,6 @@ class BPETokenizer:
             text = "".join(text)
         return list(self._tok.encode(text).ids)
 
-    def encode(self, text: Union[str, List[str]]) -> List[int]:
-        return self.tokenize(text)
-
     def decode(self, ids: List[int], skip_special_tokens: bool = True) -> str:
         """Subword ids back to text — the inverse of :meth:`tokenize`.
 

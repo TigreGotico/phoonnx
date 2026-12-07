@@ -362,7 +362,7 @@ class ChineseSplit:
             if t in self.rare:
                 if t not in self._pieces:
                     s = self.tokenizer.decode([t], skip_special_tokens=False)
-                    self._pieces[t] = ([i for c in s for i in self.tokenizer.encode(c)]
+                    self._pieces[t] = ([i for c in s for i in self.tokenizer.tokenize(c)]
                                        if is_han_multichar(s) else None)
                 if self._pieces[t] is not None:
                     out += self._pieces[t]
@@ -642,7 +642,7 @@ class LibraTTSAdapter(BaseOnnxAdapter):
         return out
 
     def encode(self, utterance: str, lang: str) -> List[int]:
-        ids = self.tokenizer.encode(f"<|im_start|>assistant\n{utterance}<|im_end|>\n<|im_start|>assistant\n")
+        ids = self.tokenizer.tokenize(f"<|im_start|>assistant\n{utterance}<|im_end|>\n<|im_start|>assistant\n")
         return self.chinese(ids) if lang == "zh" else ids
 
     def plan(self, text: str, language: Optional[str] = None) -> List[Tuple[str, str]]:
@@ -776,7 +776,7 @@ class LibraTTSAdapter(BaseOnnxAdapter):
         if lang == "auto":
             lang = detect_language(self.tokenizer.decode(ids[3:-5]))
         instruction = style_text(self.cfg, params.get("style"), params.get("pace"))
-        style_ids = self.tokenizer.encode(f"<|im_start|>user\n{instruction}<|im_end|>\n") if instruction else None
+        style_ids = self.tokenizer.tokenize(f"<|im_start|>user\n{instruction}<|im_end|>\n") if instruction else None
         lang_id = self.cfg["languages"][lang]["id"]
         prompt = build_prompt(self.cfg, ids, self.voice_id(speaker), lang_id, style_ids)
 
