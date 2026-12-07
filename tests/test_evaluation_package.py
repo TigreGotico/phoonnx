@@ -261,14 +261,17 @@ class TestEvalScoreboardCallback(unittest.TestCase):
         with TemporaryDirectory() as d:
             trainer = SimpleNamespace(checkpoint_callback=ModelCheckpoint(dirpath=d),
                                       log_dir="logs", default_root_dir="root")
-            self.assertEqual(self._unset_dir_callback(Path(d))._resolve_checkpoint_dir(trainer), Path(d))
+            # ModelCheckpoint keeps the real path of its directory
+            self.assertEqual(self._unset_dir_callback(Path(d))._resolve_checkpoint_dir(trainer),
+                             Path(d).resolve())
 
     def test_another_checkpoint_class_falls_back_to_the_log_dir(self):
-        from pytorch_lightning.callbacks import Checkpoint
+        from pytorch_lightning.callbacks import Checkpoint, OnExceptionCheckpoint
 
         with TemporaryDirectory() as d:
-            trainer = SimpleNamespace(checkpoint_callback=Checkpoint(), log_dir=None, default_root_dir="root")
-            self.assertEqual(self._unset_dir_callback(Path(d))._resolve_checkpoint_dir(trainer), Path("root"))
+            for other in (Checkpoint(), OnExceptionCheckpoint(d)):  # the second has a dirpath, with no epoch files
+                trainer = SimpleNamespace(checkpoint_callback=other, log_dir=None, default_root_dir="root")
+                self.assertEqual(self._unset_dir_callback(Path(d))._resolve_checkpoint_dir(trainer), Path("root"))
 
     def test_scorer_failure_does_not_crash_training(self):
         with TemporaryDirectory() as d:
