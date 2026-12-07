@@ -214,8 +214,8 @@ class BaseOnnxAdapter(ABC):
         """
         Return the engine's default scale / control parameters.
 
-        Keys must match what the adapter reads from
-        ``request.params``.  Examples::
+        Keys must match what the adapter reads from ``request.params``. The values must
+        not change after :meth:`configure`: a voice reads them once. Examples::
 
             VITS:        {"noise_scale": 0.667, "length_scale": 1.0, "noise_w_scale": 0.8}
             OptiSpeech:  {"d_factor": 1.0, "p_factor": 1.0, "e_factor": 1.0}

@@ -206,7 +206,7 @@ class _CharTokenizer:
     def decode(self, ids, skip_special_tokens=True):
         return "".join("龍龜" if i == 900 else chr(i) for i in ids)
 
-    def encode(self, text):
+    def tokenize(self, text):
         return [ord(c) for c in text]
 
 

@@ -597,12 +597,8 @@ class TestSingleTokenZeroDimDuration(unittest.TestCase):
 # ---------------------------------------------------------------------------
 
 class TestTokenizerWithoutVocabulary(unittest.TestCase):
-    """BPETokenizer/ChatterboxMTLTokenizer expose pad_id/blank_id/
-    blank_word_id but no ``.vocabulary`` attribute. Before the fix,
-    ``synthesize(include_alignments=True)`` did ``_tok.vocabulary`` and
-    raised ``AttributeError: '...Tokenizer' object has no attribute
-    'vocabulary'``. It must instead degrade to no alignments.
-    """
+    """A BPE tokenizer has no symbol vocabulary (``vocabulary`` is ``None``), so
+    ``synthesize(include_alignments=True)`` gives audio with no alignments."""
 
     def _make_bpe_voice(self):
         ids = [1, 0, 3, 0, 4, 0, 2]
@@ -613,8 +609,8 @@ class TestTokenizerWithoutVocabulary(unittest.TestCase):
             phonemize_result=[["h", "e"]],
             token_ids=ids,
         )
-        # Simulate a BPE-style tokenizer: no ``vocabulary`` attribute at all.
-        tok = MagicMock(spec=["pad_id", "blank_id", "blank_word_id", "tokenize"])
+        tok = MagicMock(spec=["vocabulary", "pad_id", "blank_id", "blank_word_id", "tokenize"])
+        tok.vocabulary = None
         tok.pad_id = 0
         tok.blank_id = 0
         tok.blank_word_id = 0
@@ -622,9 +618,10 @@ class TestTokenizerWithoutVocabulary(unittest.TestCase):
         voice.config.tokenizer = tok
         return voice
 
-    def test_no_vocabulary_attribute_raises_without_fix(self):
-        tok = MagicMock(spec=["pad_id", "blank_id", "blank_word_id"])
-        self.assertFalse(hasattr(tok, "vocabulary"))
+    def test_the_bpe_tokenizers_have_no_vocabulary(self):
+        from phoonnx.tokenizer import BPETokenizer, ChatterboxMTLTokenizer
+        self.assertIsNone(BPETokenizer.vocabulary)
+        self.assertIsNone(ChatterboxMTLTokenizer.vocabulary)
 
     def test_synthesize_degrades_instead_of_raising(self):
         voice = self._make_bpe_voice()

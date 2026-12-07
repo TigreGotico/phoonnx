@@ -423,18 +423,6 @@ class ConfigLoader:
         raise NotImplementedError
 
 
-def _adapter_owned_tokenizer() -> TTSTokenizer:
-    """An empty tokenizer, for engines whose adapter owns the text -> id path."""
-    return TTSTokenizer(
-        Vocabulary(char2idx={}, pad=DEFAULT_PAD_TOKEN),
-        add_blank_char=False,
-        add_blank_word=False,
-        use_eos_bos=False,
-        blank_at_end=False,
-        blank_at_start=False,
-    )
-
-
 class RawTextLoader(ConfigLoader):
     """Codec-LM engines that consume raw text.
 
@@ -462,7 +450,10 @@ class RawTextLoader(ConfigLoader):
     def load(cls, request: LoadRequest) -> LoadedFields:
         request.config.setdefault("audio", {}).setdefault("sample_rate", cls.SAMPLE_RATE)
         return LoadedFields(
-            tokenizer=_adapter_owned_tokenizer(),
+            # An empty tokenizer: the adapter owns the text -> id path.
+            tokenizer=TTSTokenizer(Vocabulary(char2idx={}, pad=DEFAULT_PAD_TOKEN),
+                                   add_blank_char=False, add_blank_word=False, use_eos_bos=False,
+                                   blank_at_end=False, blank_at_start=False),
             engine=cls.ENGINE,
             lang_code=request.lang_code,
             phoneme_type=request.phoneme_type or PhonemeType.UNICODE,

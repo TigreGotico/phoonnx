@@ -749,7 +749,8 @@ class BPETokenizer:
     def __init__(self, tokenizer_json: str):
         self._tok = load_hf_tokenizer(tokenizer_json)
 
-    # vocab-lookup token roles do not apply to subword tokenization
+    # A subword model has no symbol vocabulary and none of its token roles.
+    vocabulary = None
     pad_id = None
     blank_id = None
     blank_word_id = None
@@ -761,9 +762,6 @@ class BPETokenizer:
         if isinstance(text, (list, tuple)):
             text = "".join(text)
         return list(self._tok.encode(text).ids)
-
-    def encode(self, text: Union[str, List[str]]) -> List[int]:
-        return self.tokenize(text)
 
     def decode(self, ids: List[int], skip_special_tokens: bool = True) -> str:
         """Subword ids back to text — the inverse of :meth:`tokenize`.

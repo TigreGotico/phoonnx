@@ -153,7 +153,7 @@ def test_ipa_input_is_never_respelled():
 
 
 def test_tokenizer_without_a_phoneme_map_is_left_alone(rhotic_table):
-    """A BPE tokenizer has no vocabulary attribute, and it reads ɝ as text."""
+    """A tokenizer that is not a TTSTokenizer has no phoneme map, and it reads ɝ as text."""
     voice, _ = _voice(ESPEAK_NO_RHOTIC)
     seen = []
     voice.config.tokenizer = types.SimpleNamespace(tokenize=lambda p: seen.append(p) or [1])

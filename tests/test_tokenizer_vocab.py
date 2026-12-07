@@ -705,8 +705,8 @@ class TestVocabularyProperties(unittest.TestCase):
         self.assertIsNone(voc.blank_word_id)
 
 
-class TestBPETokenizerDelegates(unittest.TestCase):
-    def test_encode_delegates_to_tokenize(self):
+class TestBPETokenizerHasNoBlankIds(unittest.TestCase):
+    def test_a_bpe_tokenizer_has_no_pad_or_blank_id(self):
         from tokenizers import Tokenizer
         from tokenizers.models import BPE
         from tokenizers.trainers import BpeTrainer
@@ -717,7 +717,6 @@ class TestBPETokenizerDelegates(unittest.TestCase):
         raw.save(path)
 
         tok = BPETokenizer(path)
-        self.assertEqual(tok.encode("hello"), tok.tokenize("hello"))
         self.assertIsNone(tok.pad_id)
         self.assertIsNone(tok.blank_id)
         self.assertIsNone(tok.blank_word_id)

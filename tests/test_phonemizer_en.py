@@ -175,7 +175,7 @@ class TestOpenPhonemizer(unittest.TestCase):
 class TestG2PEnPhonemizer(unittest.TestCase):
     def test_rejects_unsupported_alphabet(self):
         from scriptconv.phonemizers.en import G2PEnPhonemizer
-        with self.assertRaises(AssertionError):
+        with self.assertRaisesRegex(ValueError, "cannot emit 'buckwalter'"):
             with patch.dict(sys.modules, {
                 "nltk": MagicMock(),
                 "g2p_en": MagicMock(),

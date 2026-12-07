@@ -297,10 +297,6 @@ HAN = re.compile(r"[㐀-鿿豈-﫿々]")
 JA_RUN = re.compile(r"[぀-ヿㇰ-ㇿ㐀-鿿豈-﫿々〆〇ー0-9０-９.．,，、。・「」『』（）！？〜…%％]+")
 
 
-def _hira(s: str) -> str:
-    return "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in s)
-
-
 def _reading(read: str, pron: str) -> str:
     """The dictionary reading, unless the spoken one differs beyond long-vowel marks (三本 さんぼん)."""
     pron = pron.replace("’", "")
@@ -318,7 +314,9 @@ def _kana_run(run: str, run_frontend: Callable[[str], list]) -> str:
         orig = run[p:p + len(s)] if p >= 0 and nf(run[p:p + len(s)]) == nf(s) else None
         p = p + len(s) if orig is not None else -1
         if (HAN.search(s) or NUM.fullmatch(s)) and n["read"] not in ("", "*", "、"):
-            out.append(_hira(_reading(n["read"], n["pron"])))
+            # katakana to hiragana
+            out.append("".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c
+                               for c in _reading(n["read"], n["pron"])))
         else:
             out.append(orig if orig is not None else s.translate(HALF))
     return "".join(out)
@@ -362,7 +360,7 @@ class ChineseSplit:
             if t in self.rare:
                 if t not in self._pieces:
                     s = self.tokenizer.decode([t], skip_special_tokens=False)
-                    self._pieces[t] = ([i for c in s for i in self.tokenizer.encode(c)]
+                    self._pieces[t] = ([i for c in s for i in self.tokenizer.tokenize(c)]
                                        if is_han_multichar(s) else None)
                 if self._pieces[t] is not None:
                     out += self._pieces[t]
@@ -642,7 +640,7 @@ class LibraTTSAdapter(BaseOnnxAdapter):
         return out
 
     def encode(self, utterance: str, lang: str) -> List[int]:
-        ids = self.tokenizer.encode(f"<|im_start|>assistant\n{utterance}<|im_end|>\n<|im_start|>assistant\n")
+        ids = self.tokenizer.tokenize(f"<|im_start|>assistant\n{utterance}<|im_end|>\n<|im_start|>assistant\n")
         return self.chinese(ids) if lang == "zh" else ids
 
     def plan(self, text: str, language: Optional[str] = None) -> List[Tuple[str, str]]:
@@ -776,7 +774,7 @@ class LibraTTSAdapter(BaseOnnxAdapter):
         if lang == "auto":
             lang = detect_language(self.tokenizer.decode(ids[3:-5]))
         instruction = style_text(self.cfg, params.get("style"), params.get("pace"))
-        style_ids = self.tokenizer.encode(f"<|im_start|>user\n{instruction}<|im_end|>\n") if instruction else None
+        style_ids = self.tokenizer.tokenize(f"<|im_start|>user\n{instruction}<|im_end|>\n") if instruction else None
         lang_id = self.cfg["languages"][lang]["id"]
         prompt = build_prompt(self.cfg, ids, self.voice_id(speaker), lang_id, style_ids)
 
