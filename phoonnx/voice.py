@@ -1870,24 +1870,12 @@ class TTSVoice:
             streams: Optional[Mapping[str, Sequence[int]]] = None,
             text: Optional[str] = None,
     ) -> Tuple[np.ndarray, Optional[np.ndarray]]:
-        """
-        Run the engine on one id sequence: the engine step of :meth:`render`.
+        """Run the engine on one id sequence: the engine step of :meth:`render`.
 
-        Delegates all ONNX I/O to ``self.adapter`` so the same code
-        path works for VITS or any future engine.
-
-        :param phoneme_ids: List of phoneme ids.
-        :param syn_config: Synthesis configuration.
-        :param include_alignments: When True, also return per-phoneme sample counts.
-        :param streams: Per-id side streams, keyed by ``AdapterSynthesisRequest``
-            field, e.g. ``{"language_ids": [...]}``; each holds one value per id.
-        :param text: The chunk's text, as ``Utterance.text`` gives it.
-        :return: ``(audio, phoneme_id_samples)``. The audio is a float numpy
-            array, not normalized. ``phoneme_id_samples`` is the per-id audio-sample
-            count (durations scaled from model frames via ``VoiceConfig.hop_length``),
-            or ``None`` when alignments are not requested or the model doesn't
-            expose a duration output. The audio is byte-for-byte identical either
-            way — the same inference runs.
+        ``streams`` holds one value per id for each ``AdapterSynthesisRequest``
+        field it names. Returns the float audio, not normalized, and the number
+        of audio samples of each id, or ``None`` in its place when alignments are
+        not requested or the model has no duration output.
         """
         request = self._request(phoneme_ids, syn_config, streams, text)
 
