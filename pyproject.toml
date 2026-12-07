@@ -96,7 +96,8 @@ test = [
     "phonematcher>=3.0.1a1",
     "o2i-lexicons>=0.1.0a1",
     "arbtok>=0.0.3a2",
-    "euskaphone",
+    # >=1.0.1a1: the first alpha that imports with text2spoken>=0.0.2a297
+    "euskaphone>=1.0.1a1",
     # the Kokoro-family voices phonemize through misaki. misaki declares
     # Python <3.13, and its tests in tests/test_scriptconv_phonemizer_coverage.py
     # skip on 3.13 and later.
@@ -259,7 +260,7 @@ de = ["epitran", "gruut[de]>=2.3.0", "scriptconv[espeak]>=0.0.4a222", "scriptcon
 # spacy<4.0 in the en, ja, vi and zh extras: see the spacy comment in the test extra.
 en = ["epitran", "gruut[en]>=2.3.0", "scriptconv-copyleft>=0.7.1a1", "misaki[en]", "spacy>=3.7,<4.0"]
 es = ["epitran", "gruut[es]>=2.3.0", "scriptconv[espeak]>=0.0.4a222", "scriptconv-copyleft>=0.7.1a1", "espyak>=0.0.3a1"]
-eu = ["scriptconv[eu]>=0.0.4a222", "ahotts-g2p>=0.1.0", "euskaphone", "epitran"]
+eu = ["scriptconv[eu]>=0.0.4a222", "ahotts-g2p>=0.1.0", "euskaphone>=1.0.1a1", "epitran"]
 fa = ["epitran", "scriptconv[fa]>=0.0.4a222"]
 fr = ["epitran", "gruut[fr]>=2.3.0", "scriptconv[espeak]>=0.0.4a222", "scriptconv-copyleft>=0.7.1a1", "espyak>=0.0.3a1"]
 he = ["epitran", "phonikud_onnx", "phonikud", "scriptconv[he]>=0.0.4a222"]
@@ -403,7 +404,7 @@ all = [
     "pycotovia>=0.4.0a1",
     "pykakasi>=2.3.0", "spacy-pkuseg",
     "soundfile", "scipy",
-    "orthography2ipa>=7.112.0a1", "o2i-lexicons>=0.1.0a1", "arbtok>=0.0.3a2", "euskaphone",
+    "orthography2ipa>=7.112.0a1", "o2i-lexicons>=0.1.0a1", "arbtok>=0.0.3a2", "euskaphone>=1.0.1a1",
     "pydub",
     "audioop-lts; python_version >= '3.13'",
     # Indic Parler needs the compiled reader, and the image installs `all`
