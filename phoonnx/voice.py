@@ -1875,8 +1875,8 @@ class TTSVoice:
         ``streams`` holds one value per id for each ``AdapterSynthesisRequest``
         field it names. Returns the float audio, not normalized, and the number
         of audio samples of each id, or ``None`` in its place when alignments are
-        not requested or the model has no duration output. The audio is the same
-        with and without alignments.
+        not requested, or the model has no duration output and none can be added.
+        The audio is the same with and without alignments.
         """
         request = self._request(phoneme_ids, syn_config, streams, text)
 
