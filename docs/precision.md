@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: which voices have int8 files, how the precision setting picks full or int8 files, and the errors a wrong value gives
-source: phoonnx/model_manager.py:PRECISIONS, phoonnx/model_manager.py:resolve_precision, phoonnx/model_manager.py:choose_precision, phoonnx/model_manager.py:TTSModelInfo.with_precision, phoonnx/model_manager.py:TTSModelInfo.disk_size, phoonnx/errors.py:PrecisionUnavailable, phoonnx/cli.py:download_voice, phoonnx/opm.py:PhoonnxTTSPlugin._precision, phoonnx/voice_index/*.json
+source: phoonnx/model_manager.py:PRECISIONS, phoonnx/model_manager.py:resolve_precision, phoonnx/model_manager.py:choose_precision, phoonnx/model_manager.py:TTSModelInfo.with_precision, phoonnx/model_manager.py:TTSModelInfo.disk_size, phoonnx/errors.py:PrecisionUnavailable, phoonnx/cli.py:download_voice, phoonnx/opm.py:PhoonnxTTSPlugin.__init__, phoonnx/voice_index/*.json
 generated: no
 verify: XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/python -m doctest -o ELLIPSIS -o NORMALIZE_WHITESPACE docs/precision.md
 see: choose_voice.md, voice_manager.md, ovos_plugin.md, configuration.md

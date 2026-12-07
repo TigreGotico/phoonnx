@@ -185,8 +185,7 @@ def vocabulary_from_coqui_config(cfg: Dict[str, Any]) -> 'Vocabulary':
     elif clazz == "TTS.tts.utils.text.characters.Graphemes":
         vocab = list(characters)
         if unique:
-            # NOTE: deduplication in coqui does not preserve order
-            # MUST be used together with is_sorted
+            # As in coqui: set() loses the order, so only a sorted vocab gives stable ids.
             vocab = list(set(vocab))
         if sort:
             vocab = sorted(vocab)
@@ -1171,23 +1170,13 @@ def convert_config(path_or_dict: Union[str, Path, Dict[str, Any]], *,
                    **overrides: Any) -> Dict[str, Any]:
     """Turn a voice config of any format into a native phoonnx ``config.json`` dict.
 
-    The result is what :meth:`phoonnx.config.VoiceConfig.to_dict` writes. It loads through
-    :meth:`~phoonnx.config.VoiceConfig.from_dict` with no companion file and no override, and
-    gives the same token ids as the original config does with them. A Chatterbox config
-    still needs ``bpe_tokenizer_json`` at load. A native config comes back in normal form.
-
-    Parameters:
-        path_or_dict: The config, as a dict or the path of a JSON file.
-        vocab: The ``vocab.json`` of a transformers export, as a dict or a path.
-        tokens: Path of a ``tokens.txt``, or a ``.json`` token map, which mimic3
-            voices and sherpa-onnx style models need.
-        tokenizer_config: The ``tokenizer_config.json`` of a transformers export.
-        overrides: ``lang_code``, ``phoneme_type``, ``alphabet``, ``engine``,
-            ``engine_params``, ``bpe_tokenizer_json`` and ``lang_tokens``, with the
-            meaning they have in :meth:`phoonnx.config.VoiceConfig.from_dict`.
-
-    Raises:
-        ValueError: If the format needs a companion file that was not given.
+    The result loads through :meth:`~phoonnx.config.VoiceConfig.from_dict` with no companion
+    file and gives the same token ids. A Chatterbox config still needs ``bpe_tokenizer_json``
+    at load, and a native config comes back in normal form. ``vocab`` and
+    ``tokenizer_config`` are the files of a transformers export; ``tokens`` is a
+    ``tokens.txt`` or ``.json`` token map (mimic3, sherpa-onnx). ``overrides`` are the other
+    keyword arguments of ``from_dict``. Raises ``ValueError`` when the format needs a
+    companion file that was not given.
     """
     return build_voice_config(
         _read_json(path_or_dict),

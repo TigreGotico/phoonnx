@@ -80,7 +80,8 @@ class PhoonnxTTSPlugin(TTS):
         # loads, so its memory accounting measures those files.
         self.voice_cache = VoiceCache(
             resolve=lambda voice_id: self._as_loaded(self.get_voice_info(voice_id)),
-            load=lambda info: info.load(providers=self._providers(), precision=self._precision(),
+            load=lambda info: info.load(providers=self._providers(),
+                                        precision=self.config.get("precision"),
                                         threads=self.config.get("onnx_threads")),
             max_loaded_voices=self.config.get("max_loaded_voices"),
             max_loaded_bytes=self.config.get("max_loaded_bytes"),
@@ -90,13 +91,10 @@ class PhoonnxTTSPlugin(TTS):
         # reference that creates one comes from the request.
         self._cloned_caches: "OrderedDict[str, bool]" = OrderedDict()
         self._cloned_lock = RLock()
-        # Resolve the configured voice now, but do not load it. A voice that was
-        # named explicitly and does not exist is a configuration error and still
-        # raises here; an unset voice (or "default") resolves to the language's
-        # default. Loading is deferred to the first synthesis so that fetching a
-        # model is never what decides whether the TTS service can start.
-        # A bad precision key is a configuration error, raised before any load.
-        resolve_precision(self._precision())
+        # A bad precision key or an unknown named voice is a configuration error and
+        # raises here. The voice loads at the first synthesis, so a model fetch never
+        # decides whether the TTS service can start.
+        resolve_precision(self.config.get("precision"))
         if self.voice and self.voice != "default":
             self.voice_info = self.get_voice_info(self.voice)
         else:
@@ -156,17 +154,10 @@ class PhoonnxTTSPlugin(TTS):
             return [providers]
         return list(providers) if providers else None
 
-    def _precision(self) -> Optional[str]:
-        """The ``precision`` plugin key: ``int8``, ``full`` or ``auto``.
-
-        Unset, the precision comes from ``PHOONNX_PRECISION``, else ``auto``.
-        """
-        return self.config.get("precision")
-
     def _loads_int8_variant(self, info: TTSModelInfo) -> bool:
         """Whether ``info`` loads its int8 variant instead of its own files."""
         return info.precision != "int8" and choose_precision(
-            info, resolve_precision(self._precision()), self._providers()) == "int8"
+            info, resolve_precision(self.config.get("precision")), self._providers()) == "int8"
 
     def _as_loaded(self, info: TTSModelInfo) -> TTSModelInfo:
         """``info`` with the files the precision setting loads."""

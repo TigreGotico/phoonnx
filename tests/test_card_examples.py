@@ -18,6 +18,7 @@ from card_examples import UnsupportedExample, graph_io, standalone_example  # no
 import card_examples  # noqa: E402
 
 from phoonnx.config import SynthesisConfig, VoiceConfig  # noqa: E402
+from phoonnx.encoders import stages_of  # noqa: E402
 from phoonnx.engines.matcha import MatchaAdapter  # noqa: E402
 from phoonnx.engines.styletts2 import StyleTTS2Adapter  # noqa: E402
 from phoonnx.engines.vocoders.raw import HiFiGANVocoder  # noqa: E402
@@ -533,7 +534,7 @@ OWNERS = {
 ], ids=["tugaphone-on", "tugaphone", "arbtok", "arbtok-on", "arbtok-off", "espeak-ar", "graphemes-ar"])
 def test_the_diacritize_step_follows_the_stage_phoonnx_s_frontend_resolves(config):
     voice = voice_of(config)
-    resolved = voice.frontend._resolve(voice._stages(SynthesisConfig()))
+    resolved = voice.frontend._resolve(stages_of(voice._with_voice_defaults(SynthesisConfig())))
     code = example(config, VITS_FILES)
     assert ("from text2tashkeel import Diacritizer" in code) == resolved.diacritize
     assert ("tashkeel" in code.splitlines()[0]) == resolved.diacritize
@@ -1027,7 +1028,7 @@ def test_a_phonemizer_that_owns_the_diacritize_stage_gets_no_bifonia_even_when_i
 
 def phoonnx_diacritizes(config):
     voice = voice_of(config)
-    return voice.frontend._resolve(voice._stages(SynthesisConfig())).diacritize
+    return voice.frontend._resolve(stages_of(voice._with_voice_defaults(SynthesisConfig()))).diacritize
 
 
 @pytest.mark.parametrize("config", [ARABIC, {**ARABIC, "inference": {"add_diacritics": False}}])
