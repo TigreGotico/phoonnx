@@ -1,5 +1,13 @@
 # Changelog
 
+## [10.0.0a3](https://github.com/TigreGotico/phoonnx/tree/10.0.0a3) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.0a2...10.0.0a3)
+
+**Merged pull requests:**
+
+- refactor: read attributes that always exist directly [\#1391](https://github.com/TigreGotico/phoonnx/pull/1391) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [10.0.0a2](https://github.com/TigreGotico/phoonnx/tree/10.0.0a2) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.0a1...10.0.0a2)
@@ -323,10 +331,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.6a1...1.149.6a2)
 
-**Merged pull requests:**
-
-- docs: stop linking the da-DK load error to a closed issue [\#1289](https://github.com/TigreGotico/phoonnx/pull/1289) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.149.6a1](https://github.com/TigreGotico/phoonnx/tree/1.149.6a1) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.5a1...1.149.6a1)
@@ -338,10 +342,6 @@
 ## [1.149.4a3](https://github.com/TigreGotico/phoonnx/tree/1.149.4a3) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.4a2...1.149.4a3)
-
-**Merged pull requests:**
-
-- test: make the BPE merge-loop timing test robust [\#1288](https://github.com/TigreGotico/phoonnx/pull/1288) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.149.4a2](https://github.com/TigreGotico/phoonnx/tree/1.149.4a2) (2026-12-02)
 
