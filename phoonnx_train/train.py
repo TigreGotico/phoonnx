@@ -442,7 +442,7 @@ def main(
                 # never model.forward, so a compiled wrapper would only rename every
                 # checkpoint key to model._orig_mod.* and break the export
                 _LOGGER.warning("compile not supported for engine %r — running uncompiled", engine)
-            elif hasattr(model, "model") and isinstance(getattr(model, "model"), torch.nn.Module):
+            elif isinstance(getattr(model, "model", None), torch.nn.Module):
                 _LOGGER.info("Compiling model with torch.compile (mode=%s)", compile_mode)
                 model.model = torch.compile(model.model, mode=compile_mode)
             else:

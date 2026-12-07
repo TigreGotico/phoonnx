@@ -529,8 +529,8 @@ def synthesise_voice(record: dict, entry: dict, sentences: list, args) -> None:
     record["load_seconds"] = round(time.time() - started, 2)
     config = voice.config
     record["resolved"] = {"adapter": type(voice.adapter).__name__, "lang_code": config.lang_code,
-                          "phoneme_type": getattr(config.phoneme_type, "value", config.phoneme_type),
-                          "alphabet": getattr(config.alphabet, "value", config.alphabet),
+                          "phoneme_type": config.phoneme_type.value,
+                          "alphabet": config.alphabet.value,
                           "sample_rate": config.sample_rate}
     model = HF_URL.match(entry["model_url"].split("?")[0])
     if model:

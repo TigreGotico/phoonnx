@@ -1041,7 +1041,7 @@ class OptiSpeechTrainingEngine(BaseTrainingEngine):
             },
             "input_symbols": input_symbols,
             "special_symbols": special_symbols,
-            "speakers": list(getattr(model, "speakers", []) or []),
+            "speakers": [],
             "languages": list(tp.languages),
             "text_processor": {
                 "tokenizer": tokenizer.name,

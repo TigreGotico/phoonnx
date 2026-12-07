@@ -16,6 +16,8 @@ import numpy as np
 import pytest
 import soundfile as sf
 
+from phoonnx.config import Alphabet, PhonemeType
+
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
@@ -39,7 +41,8 @@ def synthesise(monkeypatch, audio_for, sentences=SENTENCES) -> dict:
     import phoonnx.model_manager
 
     class FakeVoice:
-        config = SimpleNamespace(lang_code="en-US", phoneme_type="espeak", alphabet="ipa", sample_rate=RATE)
+        config = SimpleNamespace(lang_code="en-US", phoneme_type=PhonemeType.ESPEAK, alphabet=Alphabet.IPA,
+                                sample_rate=RATE)
         adapter = object()
 
         def __init__(self):

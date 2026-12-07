@@ -160,12 +160,7 @@ class VitsModel(pl.LightningModule):
         ``<name>.*`` key must gain that prefix; otherwise it is left as-is."""
         for name in self._COMPILE_WRAPPED_SUBMODULES:
             prefix = name + "."
-            submodule = getattr(self, name, None)
-            if (
-                key.startswith(prefix)
-                and submodule is not None
-                and hasattr(submodule, "_orig_mod")
-            ):
+            if key.startswith(prefix) and hasattr(getattr(self, name), "_orig_mod"):
                 return prefix + "_orig_mod." + key[len(prefix):]
         return key
 

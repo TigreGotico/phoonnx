@@ -323,6 +323,7 @@ def test_aux_model_urls_resolved_in_engine_params(tmp_path, monkeypatch):
 
     class _Resp:
         status_code = 200
+        headers = {}
         def raise_for_status(self): pass
         def iter_content(self, chunk_size): return [b"onnx-bytes"]
         def __enter__(self): return self

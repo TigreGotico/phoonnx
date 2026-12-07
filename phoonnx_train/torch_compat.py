@@ -55,10 +55,9 @@ def disable_compile_on_transforms() -> None:
     # modules.py binds ``piecewise_rational_quadratic_transform`` by value at
     # import (``from .transforms import ...``); re-bind its copy too so the
     # call site actually used by the flow forward is disabled under compile.
-    if hasattr(modules, "piecewise_rational_quadratic_transform"):
-        modules.piecewise_rational_quadratic_transform = compiler_disable(
-            modules.piecewise_rational_quadratic_transform
-        )
+    modules.piecewise_rational_quadratic_transform = compiler_disable(
+        modules.piecewise_rational_quadratic_transform
+    )
 
 
 def onnx_export_kwargs() -> Dict[str, Any]:

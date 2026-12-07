@@ -20,9 +20,17 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 
+from phoonnx_train.engines.base import BaseTrainingEngine
 from phoonnx_train.evaluation.scorer import EvalRow
 from phoonnx_train.evaluation.selection import SelectionPolicy
 from phoonnx_train.evaluation.tracker import MetricsTracker, SUPERSET_HEADER
+
+
+class _OnesEngine(BaseTrainingEngine):
+    create_model = export_onnx = quality_presets = None
+
+    def eval_synthesize(self, *args, **kwargs):
+        return lambda ids, scales, sid: np.ones(2205, dtype=np.float32)
 
 
 def _row(epoch, utmos, spk_sim=None, step=10):
@@ -350,6 +358,7 @@ class TestScorerDeterminism(unittest.TestCase):
         s.ph = None
         s.tokenizer = None
         s.lang = ""
+        s._uses_engine_tokenizer = False
         return s, scorer_mod
 
     def test_same_checkpoint_twice_identical(self):
@@ -433,9 +442,7 @@ class TestEvalLoopCLI(unittest.TestCase):
             sents.write_text("hello world\n", encoding="utf-8")
             out = d / "eval"
 
-            fake_engine = MagicMock()
-            fake_engine.eval_synthesize.return_value = (
-                lambda ids, scales, sid: np.ones(2205, dtype=np.float32))
+            fake_engine = _OnesEngine()
 
             with patch("phoonnx_train.eval_loop.get_engine",
                        return_value=fake_engine), \
@@ -485,9 +492,7 @@ class TestEvalLoopCLI(unittest.TestCase):
             sents.write_text("hello\n", encoding="utf-8")
             out = d / "eval"
 
-            fake_engine = MagicMock()
-            fake_engine.eval_synthesize.return_value = (
-                lambda ids, scales, sid: np.ones(2205, dtype=np.float32))
+            fake_engine = _OnesEngine()
 
             # epoch 0 best (utmos 4), later epochs worse -> no improvement
             def utmos(wav, sr, text):

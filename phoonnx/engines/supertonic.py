@@ -348,7 +348,7 @@ class SuperTonicAdapter(BaseOnnxAdapter):
         the model speaks it, else the voice's own."""
         if self.tokenizer is None:
             raise RuntimeError("SuperTonic voice missing unicode_indexer_path in engine_params")
-        lang = (language_of(getattr(syn_config, "language", None))
+        lang = (language_of(syn_config.language)
                 or (voice.config.lang_code or "en").split("-")[0].lower())
         if lang not in AVAILABLE_LANGS:
             raise ValueError(f"Invalid language for supertonic: {lang}")

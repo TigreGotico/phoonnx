@@ -142,14 +142,8 @@ def _expected_size(response) -> Optional[int]:
     counts the bytes on the wire, while the stream below yields the decoded
     body, so comparing the two condemns a download that arrived intact.
     """
-    try:
-        headers = response.headers
-    except AttributeError:
-        return None
-    try:
-        encoding = (headers.get("Content-Encoding") or "").strip().lower()
-    except AttributeError:
-        encoding = ""
+    headers = response.headers
+    encoding = (headers.get("Content-Encoding") or "").strip().lower()
     if encoding and encoding != "identity":
         return None
     raw = headers.get("Content-Length")
