@@ -1,5 +1,13 @@
 # Changelog
 
+## [10.0.0a2](https://github.com/TigreGotico/phoonnx/tree/10.0.0a2) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.0a1...10.0.0a2)
+
+**Merged pull requests:**
+
+- refactor: no getattr guard in the checkpoint resolver and the YourTTS speaker encoder cache [\#1388](https://github.com/TigreGotico/phoonnx/pull/1388) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [10.0.0a1](https://github.com/TigreGotico/phoonnx/tree/10.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/9.0.0a1...10.0.0a1)
