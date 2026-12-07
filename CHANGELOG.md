@@ -1,5 +1,13 @@
 # Changelog
 
+## [7.0.0a2](https://github.com/TigreGotico/phoonnx/tree/7.0.0a2) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/7.0.0a1...7.0.0a2)
+
+**Merged pull requests:**
+
+- docs: correct citations and state weight licences [\#1381](https://github.com/TigreGotico/phoonnx/pull/1381) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [7.0.0a1](https://github.com/TigreGotico/phoonnx/tree/7.0.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/6.0.0a1...7.0.0a1)
@@ -273,10 +281,6 @@
 ## [1.149.7a2](https://github.com/TigreGotico/phoonnx/tree/1.149.7a2) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.7a1...1.149.7a2)
-
-**Merged pull requests:**
-
-- refactor: join sentences with scriptconv segments [\#1280](https://github.com/TigreGotico/phoonnx/pull/1280) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.149.7a1](https://github.com/TigreGotico/phoonnx/tree/1.149.7a1) (2026-12-03)
 
