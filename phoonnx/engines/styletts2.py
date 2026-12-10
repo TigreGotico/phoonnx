@@ -118,7 +118,7 @@ class StyleTTS2Adapter(BaseOnnxAdapter):
             if style.shape[1] >= 256:       # cloning StyleTTS2: split into ref_p + ref_s
                 args["ref"] = style[:, :128]
                 args["s"] = style[:, 128:256]
-        elif any(i.name in ("style", "style_vec", "s_prev") for i in graph_inputs(session).values()):
+        elif any(name in ("style", "style_vec", "s_prev") for name in graph_inputs(session)):
             # The graph conditions on a style vector; without one onnxruntime only
             # reports a missing required input, which says nothing about what the
             # voice is actually missing.
