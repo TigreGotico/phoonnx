@@ -1,5 +1,13 @@
 # Changelog
 
+## [11.0.0a1](https://github.com/TigreGotico/phoonnx/tree/11.0.0a1) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.1.0a2...11.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: read the model cache under the current repo id only [\#1401](https://github.com/TigreGotico/phoonnx/pull/1401) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [10.1.0a2](https://github.com/TigreGotico/phoonnx/tree/10.1.0a2) (2026-12-10)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.1.0a1...10.1.0a2)
@@ -347,10 +355,6 @@
 ## [1.149.8a1](https://github.com/TigreGotico/phoonnx/tree/1.149.8a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.7a2...1.149.8a1)
-
-**Merged pull requests:**
-
-- fix: correct index language tag casing and record phonemizer language [\#1301](https://github.com/TigreGotico/phoonnx/pull/1301) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.149.7a2](https://github.com/TigreGotico/phoonnx/tree/1.149.7a2) (2026-12-03)
 
