@@ -20,7 +20,8 @@ import click
 import torch
 from tqdm import tqdm
 
-from phoonnx.config import PhonemeType, _voice_phonemizer, get_text_casing, Alphabet, voice_frontend
+from phoonnx.config import PhonemeType, _voice_phonemizer, get_text_casing, Alphabet, lang_id_for, lang_key, \
+    voice_frontend
 from scriptconv.diacritics import diacritize
 from scriptconv.frontend import Chunk, Stages, TextFrontend
 from phoonnx.tokenizer import TTSTokenizer, DEFAULT_IPA_PHONEME_ID_MAP, DEFAULT_PAD_TOKEN, DEFAULT_BOS_TOKEN, \
@@ -130,9 +131,8 @@ def _parse_lang_id_map(ctx: click.Context, param: click.Parameter, text: Optiona
     if not pairs or any(not code or ident < 0 for code, ident in pairs):
         raise click.BadParameter(f"needs LANGUAGE=ID pairs separated by commas, with ids from 0; got {text!r}",
                                  param_hint="--lang-id-map")
-    # the runtime finds a language without its case, and with "_" as "-"
-    seen = Counter(code.replace("_", "-").lower() for code, _ in pairs)
-    repeated = [code for code, _ in pairs if seen[code.replace("_", "-").lower()] > 1]
+    seen = Counter(lang_key(code) for code, _ in pairs)
+    repeated = [code for code, _ in pairs if seen[lang_key(code)] > 1]
     if repeated:
         raise click.BadParameter(f"has one language more than once: {', '.join(repeated)}",
                                  param_hint="--lang-id-map")
@@ -720,10 +720,10 @@ def cli(
     num_langs = max(lang_id_map.values(), default=-1) + 1
     if lang_id_map:
         if language_id is None:
-            if language not in lang_id_map:
+            language_id = lang_id_for(lang_id_map, language)
+            if language_id is None:
                 raise click.UsageError(f"--lang-id-map has no id for --language {language}: "
                                        "add the language to the map, or give --language-id")
-            language_id = lang_id_map[language]
         elif not 0 <= language_id < num_langs:
             raise click.UsageError(f"--language-id {language_id} is not an id of --lang-id-map: "
                                    f"its ids are 0 to {num_langs - 1}")

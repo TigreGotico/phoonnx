@@ -230,6 +230,34 @@ def test_eval_synthesize_takes_a_language_id(tmp_path):
     assert not np.array_equal(audio(), audio(lid=0))
 
 
+@pytest.mark.parametrize("lang_code", ["pt_PT", "pt-pt", "pt-AO"])
+def test_eval_synthesize_speaks_with_the_id_that_the_runtime_feeds(tmp_path, lang_code):
+    """The config's ``lang_code`` gets one id, in the evaluation and in the exported voice."""
+    model = _model(n_langs=3)
+    _spread_languages(model)
+    onnx_path, config_path = _export(model, tmp_path, {**VOICE_CONFIG, "lang_code": lang_code})
+
+    fed = []
+    run = onnxruntime.InferenceSession.run
+
+    def recording_run(session, output_names, feed, *args, **kwargs):
+        fed.append(feed["langid"].tolist())
+        return run(session, output_names, feed, *args, **kwargs)
+
+    with patch.object(onnxruntime.InferenceSession, "run", recording_run):
+        list(TTSVoice.load(onnx_path, config_path=config_path).synthesize("abc", SynthesisConfig(language=lang_code)))
+    assert fed == [[{"pt_PT": 1, "pt-pt": 1, "pt-AO": 0}[lang_code]]]
+
+    synth = get_engine("vits").eval_synthesize(tmp_path / "model.ckpt", {**VOICE_CONFIG, "lang_code": lang_code})
+
+    def audio(**ids):
+        torch.manual_seed(0)
+        return synth([3, 4, 5, 6, 7, 8], [0.667, 1.0, 0.8], **ids)
+
+    by_id = [audio(lid=lid) for lid in range(3)]
+    assert [np.array_equal(audio(), of_id) for of_id in by_id] == [lid == fed[0][0] for lid in range(3)]
+
+
 # ---------------------------------------------------------------- checkpoints
 
 def _conditioning(model_g):
@@ -316,6 +344,37 @@ def test_language_model_starts_with_the_output_of_a_checkpoint_that_gave_its_lay
     layers = {name: value for name, value in _conditioning(target.model_g).items()
               if not name.startswith("emb_l") and not name.endswith("weight_v")}
     assert layers and all(value.abs().max() == 0 for value in layers.values())
+
+
+def test_language_model_starts_with_the_output_of_a_d_vector_checkpoint(tmp_path):
+    """The checkpoint gave its conditioning layers a speaker vector, so they are trained and stay."""
+    d_vector = dict(external_speaker_embedding=True, speaker_embedding_dim=6, gin_channels=8, dataset=None, **TINY)
+    torch.manual_seed(0)
+    source = VitsModel(num_symbols=VOICE_CONFIG["num_symbols"], num_speakers=1, **d_vector)
+    path = _checkpoint(source, tmp_path / "d-vector.ckpt")
+    torch.manual_seed(1)
+    target = VitsModel(num_symbols=VOICE_CONFIG["num_symbols"], num_speakers=1, n_langs=3, **d_vector)
+    get_engine("vits").load_checkpoint(target, path)
+
+    torch.manual_seed(2)
+    speaker, other_speaker = torch.randn(2, 1, 6)
+
+    def audio(model, lid=None, speaker=speaker):
+        model.eval()
+        torch.manual_seed(0)
+        ids = torch.arange(3, 11).unsqueeze(0)
+        with torch.no_grad():
+            return model.model_g.infer(ids, torch.LongTensor([8]), speaker_embedding=speaker,
+                                       lid=None if lid is None else torch.LongTensor([lid]))[0]
+
+    want = audio(source)
+    # the speaker vector reaches the audio of the checkpoint through its conditioning layers
+    assert want.shape != audio(source, speaker=other_speaker).shape or not torch.equal(
+        want, audio(source, speaker=other_speaker))
+    for lid in range(3):
+        assert torch.equal(audio(target, lid), want), f"language {lid} does not give the checkpoint's audio"
+    assert target.model_g.emb_l.weight.abs().max() == 0
+    assert torch.equal(target.model_g.dec.cond.weight, source.model_g.dec.cond.weight)
 
 
 def test_single_speaker_conversion_keeps_its_random_conditioning(tmp_path):
@@ -409,6 +468,16 @@ def test_rows_without_a_language_id_stop_the_model_build(lects, toy_plain, tmp_p
     shutil.copy(lects["combined"] / "config.json", tmp_path / "config.json")
     shutil.copy(toy_plain / "dataset.jsonl", tmp_path / "dataset.jsonl")
     with pytest.raises(ValueError, match=r"3 languages, and 4 of 4 utterances have no language_id from 0 to 2"):
+        get_engine("vits").create_model(_engine_config(tmp_path), [tmp_path])
+
+
+def test_rows_with_a_language_id_outside_the_model_stop_the_model_build(lects, tmp_path):
+    rows = _rows(lects["combined"])
+    rows[0]["language_id"] = 3
+    rows[-1]["language_id"] = -1
+    shutil.copy(lects["combined"] / "config.json", tmp_path / "config.json")
+    (tmp_path / "dataset.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+    with pytest.raises(ValueError, match=rf"3 languages, and 2 of {len(rows)} utterances have no language_id from 0 to 2"):
         get_engine("vits").create_model(_engine_config(tmp_path), [tmp_path])
 
 

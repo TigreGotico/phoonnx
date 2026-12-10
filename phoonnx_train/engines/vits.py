@@ -16,6 +16,7 @@ if TYPE_CHECKING:  # heavy imports — only needed for type annotations
     import torch
 
 from phoonnx.compat import PIPER_GRAPH_INPUTS, to_piper_config, to_sherpa_tokens
+from phoonnx.config import lang_id_for
 from phoonnx.errors import ExportNotSupported
 from phoonnx_train.engines.base import BaseTrainingEngine, TrainingEngineConfig
 
@@ -285,7 +286,7 @@ class VitsTrainingEngine(BaseTrainingEngine):
         ]
         has_languages = model.model_g.emb_l is not None
         # the evaluation sentences are in the language of the config
-        default_lid = config.get("lang_id_map", {}).get(config.get("lang_code"), 0)
+        default_lid = lang_id_for(config.get("lang_id_map"), config.get("lang_code")) or 0
 
         def synth(ids: List[int], scales: List[float], sid: Optional[int] = None,
                   lid: Optional[int] = None):

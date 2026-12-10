@@ -881,11 +881,21 @@ class TestLanguageId(unittest.TestCase):
         self.assertNotIn("num_langs", config)
         self.assertNotIn("lang_id_map", config)
 
+    def test_map_finds_the_language_as_the_runtime_finds_it(self):
+        # without its case, with "_" as "-", and then by its primary subtag
+        for language, language_id in (("pt_PT", 1), ("pt-pt", 1), ("PT_br", 2), ("pt-AO", 0), ("PT", 0)):
+            with self.subTest(language=language), TemporaryDirectory() as tmp:
+                result, ids, config = self._run(Path(tmp), "-l", language, "--lang-id-map", self.LANG_ID_MAP)
+                self.assertEqual(result.exit_code, 0, result.output)
+                self.assertEqual(ids, [language_id, language_id])
+                self.assertEqual(config["lang_code"], language)
+
     def test_map_without_the_language_is_a_usage_error(self):
-        with TemporaryDirectory() as tmp:
-            result, _, _ = self._run(Path(tmp), "-l", "pt-AO", "--lang-id-map", self.LANG_ID_MAP)
-        self.assertEqual(result.exit_code, 2, result.output)
-        self.assertIn("--lang-id-map has no id for --language pt-AO", result.output)
+        for language, lang_id_map in (("gl", self.LANG_ID_MAP), ("pt", "pt-PT=0,pt-BR=1")):
+            with self.subTest(language=language), TemporaryDirectory() as tmp:
+                result, _, _ = self._run(Path(tmp), "-l", language, "--lang-id-map", lang_id_map)
+                self.assertEqual(result.exit_code, 2, result.output)
+                self.assertIn(f"--lang-id-map has no id for --language {language}", result.output)
 
     def test_language_id_outside_the_map_is_a_usage_error(self):
         with TemporaryDirectory() as tmp:

@@ -87,10 +87,10 @@ These options are for a voice with a language input. Such a model speaks more th
 
 | Option | Default | Description |
 |---|---|---|
-| `--lang-id-map TEXT` | none | The languages of the voice and their ids, as `CODE=ID` pairs with commas between them, such as `"pt=0,pt-PT=1,pt-BR=2"`. Preprocess writes the map to `lang_id_map` in `config.json`, and the highest id plus one to `num_langs`. Every row gets the id of `--language`. Two codes can have the same id. A code can occur only one time: `PT` and `pt` are one code, and so are `pt_PT` and `pt-PT` |
+| `--lang-id-map TEXT` | none | The languages of the voice and their ids, as `CODE=ID` pairs with commas between them, such as `"pt=0,pt-PT=1,pt-BR=2"`. Preprocess writes the map to `lang_id_map` in `config.json`, and the highest id plus one to `num_langs`. Every row gets the id of `--language`: that of its code, or else that of its primary subtag, so `pt-AO` gets the id of `pt`. Two codes can have the same id. A code can occur only one time: `PT` and `pt` are one code, and so are `pt_PT` and `pt-PT` |
 | `--language-id INT` | none | The language id of every row, as `language_id` in `dataset.jsonl`. With `--lang-id-map`, it replaces the id of `--language`, and it must be an id of the map. Without `--lang-id-map`, `config.json` gets no language key |
 
-Preprocess one language in each run, into its own folder, and give every run the same `--lang-id-map`. When `--language` is not a code of the map and you give no `--language-id`, preprocess stops with a usage error.
+Preprocess one language in each run, into its own folder, and give every run the same `--lang-id-map`. When the map has no id for `--language` and you give no `--language-id`, preprocess stops with a usage error. Each id of the map needs rows in the training folder.
 
 ## Fine-tuning (phoneme map)
 

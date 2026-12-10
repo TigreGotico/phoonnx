@@ -47,10 +47,12 @@ Preprocess each language into its own folder, with the same `--lang-id-map` in e
 
 ```bash
 python -m phoonnx_train.preprocess --input-dir data/pt-PT --output-dir prep/pt-PT \
-  --language pt-PT --lang-id-map "pt=0,pt-PT=1,pt-BR=2"
+  --language pt-PT --lang-id-map "pt=0,pt-PT=0,pt-BR=1"
 python -m phoonnx_train.preprocess --input-dir data/pt-BR --output-dir prep/pt-BR \
-  --language pt-BR --lang-id-map "pt=0,pt-PT=1,pt-BR=2" --prev-config prep/pt-PT/config.json
+  --language pt-BR --lang-id-map "pt=0,pt-PT=0,pt-BR=1" --prev-config prep/pt-PT/config.json
 ```
+
+In this map, `pt` and `pt-PT` have one id, so the model has two languages and id 0 has the rows of `data/pt-PT`. Each id of the map needs rows, because training does not change the vector of an id with no rows. A call with no language feeds id 0, so id 0 is the default language of the voice.
 
 Each row of `dataset.jsonl` gets the id of its `--language` as `language_id`, and `config.json` gets `lang_id_map` and `num_langs`. The [language options](preprocess.md#languages) of preprocess give the details. A run with `--prev-config` drops each symbol that the first map does not have, so the first map must hold the symbols of every language.
 
@@ -75,12 +77,12 @@ python -m phoonnx_train.train --dataset-dir prep/all --default-root-dir prep/all
   --resume-from-checkpoint base/epoch=4999-step=1250000.ckpt
 ```
 
-That checkpoint has no language embedding, so the run loads its weights only, and the optimizer and the step count start again. The model gives the audio of the checkpoint for every language id at the start:
+That checkpoint has no language embedding, so the run loads its weights only, and the optimizer and the step count start again. When the model has the speakers of the checkpoint, it gives the audio of the checkpoint for every language id at the start:
 
 - A checkpoint with one speaker gives its conditioning layers no vector, or it has no conditioning layers. The model's conditioning layers start at zero, and its language vectors start at random values.
-- A checkpoint with speakers has trained conditioning layers. They load as they are, and the language vectors start at zero.
+- A checkpoint with speakers has trained conditioning layers. They load as they are, and the language vectors start at zero. A model with one speaker has no speaker vector for these layers, so its first audio is not that of a speaker of the checkpoint.
 
-The dataset needs the `phoneme_id_map` of the checkpoint, as in any [fine-tune](#resuming-and-fine-tuning). The [in-training scoreboard](#in-training-mode-early-stopping-callback) and `eval_loop.py` speak their sentences with the id of the config's `lang_code` in `lang_id_map`. When the map does not have that code, they use id 0.
+The dataset needs the `phoneme_id_map` of the checkpoint, as in any [fine-tune](#resuming-and-fine-tuning). The [in-training scoreboard](#in-training-mode-early-stopping-callback) and `eval_loop.py` speak their sentences with the id of the config's `lang_code` in `lang_id_map`. When the map has no id for that code, they use id 0.
 
 ### Export and run
 
@@ -96,7 +98,7 @@ voice = TTSVoice.load("exported/epoch=99-step=25000.ckpt.onnx", "exported/epoch=
 chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 ```
 
-`language` takes an id or a code. `TTSVoice._lang_id_for` (`phoonnx/voice.py`) finds the id of a code in `lang_id_map`: first the full code, then its primary subtag, so `pt-AO` gets the id of `pt`. A code with no match gives a `ValueError` that lists the codes of the voice. A code also sets the language of the text stages (see [SynthesisConfig](../configuration.md)). A call with no `language` feeds id 0, so give id 0 to the default language of the voice.
+`language` takes an id or a code. `lang_id_for` (`phoonnx/config.py`) finds the id of a code in `lang_id_map`: first the full code, then its primary subtag, so `pt-AO` gets the id of `pt`. It ignores the case of the code and reads `_` as `-`. Preprocess finds the id of `--language` with the same function, and so do the scoreboard and `eval_loop.py` for the config's `lang_code`. A code with no match gives a `ValueError` that lists the codes of the voice. A code also sets the language of the text stages (see [SynthesisConfig](../configuration.md)). A call with no `language` feeds id 0, so give id 0 to the default language of the voice.
 
 ## train.py options
 
