@@ -837,7 +837,7 @@ def test_a_diacritized_arabic_voice_gets_text2tashkeel_with_the_rawi_model(lang)
     import text2tashkeel
     from phoonnx.config import VoiceConfig
     model = inspect.signature(text2tashkeel.Diacritizer).parameters["model"].default
-    assert model == scriptconv.diacritics._DEFAULT_DIACRITIZER_MODEL  # the model phoonnx diacritizes with
+    assert model == scriptconv.diacritics.DEFAULT_DIACRITIZER_MODEL  # the model phoonnx diacritizes with
     assert model.startswith("rawi")
     config = espeak_voice(lang)
     assert VoiceConfig.from_dict(config).add_diacritics
