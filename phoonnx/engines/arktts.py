@@ -64,7 +64,7 @@ import numpy as np
 import onnxruntime
 
 from phoonnx.engines.base import (
-    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, pack_sentences,
+    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs, pack_sentences,
 )
 from phoonnx.providers import make_session
 from phoonnx.tokenizer import BPETokenizer
@@ -328,8 +328,8 @@ class ArkTTSAdapter(BaseOnnxAdapter):
     @staticmethod
     def cache_dtype(session: onnxruntime.InferenceSession) -> np.dtype:
         """Half or single precision, whichever this graph was exported in."""
-        types = {i.name: i.type for i in session.get_inputs()}
-        return np.float16 if types.get("cache_key_0") == "tensor(float16)" else np.float32
+        cache_key = graph_inputs(session).get("cache_key_0")
+        return np.float16 if cache_key is not None and cache_key.type == "tensor(float16)" else np.float32
 
     def empty_cache(self, session, layers: int, width: int, heads: int,
                     head_dim: int) -> Dict[str, np.ndarray]:
@@ -364,7 +364,7 @@ class ArkTTSAdapter(BaseOnnxAdapter):
         ``_generate_codebooks`` does before its loop starts.
         """
         names = [o.name for o in self.fast_ar.get_outputs()]
-        dtype = np.float16 if self.fast_ar.get_inputs()[0].type == "tensor(float16)" else np.float32
+        dtype = np.float16 if next(iter(graph_inputs(self.fast_ar).values())).type == "tensor(float16)" else np.float32
         cache = self.empty_cache(self.fast_ar, FAST_LAYERS, NUM_CODEBOOKS,
                                  FAST_KV_HEADS, FAST_HEAD_DIM)
 

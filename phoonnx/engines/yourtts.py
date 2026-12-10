@@ -19,7 +19,7 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 import onnxruntime
 
-from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
+from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
 
 
 class YourTTSAdapter(BaseOnnxAdapter):
@@ -87,7 +87,7 @@ class YourTTSAdapter(BaseOnnxAdapter):
         }
         if dv is not None:
             args["d_vector"] = dv.astype(np.float32)
-        elif any(i.name == "d_vector" for i in session.get_inputs()):
+        elif "d_vector" in graph_inputs(session):
             # d_vector is YourTTS's only speaker conditioning; silently dropping it
             # left onnxruntime to report a missing required input, which says
             # nothing about what the voice is actually missing.

@@ -24,6 +24,7 @@ from phoonnx.engines.base import (
     AdapterSynthesisRequest,
     AdapterSynthesisResult,
     BaseOnnxAdapter,
+    graph_inputs,
 )
 from phoonnx.providers import make_session
 
@@ -62,7 +63,7 @@ class VitsAdapter(BaseOnnxAdapter):
         # exports) declare it batched as ``float32[batch, 3]``.  Match whatever
         # rank the model declares so onnxruntime does not reject the feed.
         scales = np.array([noise_scale, length_scale, noise_w_scale], dtype=np.float32)
-        inputs = {inp.name: inp for inp in session.get_inputs()}
+        inputs = graph_inputs(session)
         if "scales" in inputs and len(inputs["scales"].shape) >= 2:
             scales = scales.reshape(1, -1)
 

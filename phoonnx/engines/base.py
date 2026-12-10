@@ -11,6 +11,7 @@ An OnnxAdapter encapsulates these differences behind a single interface
 so that TTSVoice.render works identically for any engine.
 """
 import re
+import weakref
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
 from types import SimpleNamespace
@@ -22,6 +23,16 @@ from quebra_frases import span_indexed_sentence_tokenize
 from scriptconv.frontend import Stages, TextFrontend
 
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, TextEncoder
+
+_GRAPH_INPUTS: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
+
+
+def graph_inputs(session: onnxruntime.InferenceSession) -> Dict[str, "onnxruntime.NodeArg"]:
+    """The inputs of the graph of *session* by name, in graph order. Read from the session once."""
+    inputs = _GRAPH_INPUTS.get(session)
+    if inputs is None:
+        inputs = _GRAPH_INPUTS[session] = {inp.name: inp for inp in session.get_inputs()}
+    return inputs
 
 
 def pack_sentences(paragraph: str, max_len: int) -> List[str]:
@@ -263,10 +274,6 @@ class BaseOnnxAdapter(ABC):
         """
         return {}
 
-    @staticmethod
-    def _input_names(session: onnxruntime.InferenceSession) -> set:
-        return {inp.name for inp in session.get_inputs()}
-
     @property
     def takes_symbols(self) -> bool:
         """Whether the model reads phoneme symbols, so an inline ``[[...]]`` block can reach it.
@@ -441,21 +448,16 @@ class BaseOnnxAdapter(ABC):
     def _input_rank(
         session: onnxruntime.InferenceSession, name: str,
     ) -> Optional[int]:
-        """Return the declared rank (len of shape) of input ``name``, or ``None``
-        if the model has no such input. Used to match a fed tensor's rank to what
-        the model expects (e.g. ``scales`` declared as ``[3]`` vs ``[batch, 3]``).
-        """
-        for inp in session.get_inputs():
-            if inp.name == name:
-                return len(inp.shape)
-        return None
+        """The declared rank of input *name*, or ``None`` if the graph has no such input."""
+        inp = graph_inputs(session).get(name)
+        return len(inp.shape) if inp is not None else None
 
     @staticmethod
     def _filter_inputs(
         args: Dict[str, np.ndarray],
         session: onnxruntime.InferenceSession,
     ) -> Dict[str, np.ndarray]:
-        expected = BaseOnnxAdapter._input_names(session)
+        expected = graph_inputs(session)
         return {k: v for k, v in args.items() if k in expected}
 
     @staticmethod

@@ -54,6 +54,7 @@ from phoonnx.engines.base import (
     AdapterSynthesisRequest,
     AdapterSynthesisResult,
     BaseOnnxAdapter,
+    graph_inputs,
 )
 
 
@@ -223,7 +224,7 @@ class VitsStreamingAdapter(BaseOnnxAdapter):
         declares (single-tensor auto-split, ``z``+``y_mask`` +RT, or a
         multi-speaker decoder that also wants ``sid``)."""
         feed: Dict[str, np.ndarray] = {}
-        for inp in self.decoder.get_inputs():
+        for inp in graph_inputs(self.decoder).values():
             shape = inp.shape or []
             second = shape[1] if len(shape) > 1 else None
             name = inp.name
