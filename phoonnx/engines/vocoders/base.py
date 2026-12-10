@@ -20,6 +20,7 @@ from typing import Any, Dict, Optional
 import numpy as np
 import onnxruntime
 
+from phoonnx.engines.base import graph_inputs
 from phoonnx.providers import make_session
 
 
@@ -96,7 +97,7 @@ class BaseVocoder(ABC):
     @property
     def input_name(self) -> str:
         """ONNX input name expected by the vocoder (usually ``mels``)."""
-        return self.session.get_inputs()[0].name
+        return next(iter(graph_inputs(self.session)))
 
     # ------------------------------------------------------------------
     # Required

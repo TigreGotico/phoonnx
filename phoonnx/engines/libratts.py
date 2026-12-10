@@ -28,7 +28,7 @@ from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Tupl
 import numpy as np
 import onnxruntime
 
-from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
+from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
 from phoonnx.providers import make_session
 from phoonnx.tokenizer import BPETokenizer
 from phoonnx.util import LOG
@@ -522,7 +522,7 @@ def decoder_state_inputs(session: onnxruntime.InferenceSession) -> List[Tuple[st
     value as ``new_<name>``. The state starts at zero, so each shape must be fixed.
     """
     state = []
-    for i in session.get_inputs():
+    for i in graph_inputs(session).values():
         if i.name in ("codes", "start"):
             continue
         if not all(isinstance(d, int) for d in i.shape):

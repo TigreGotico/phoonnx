@@ -27,6 +27,7 @@ from phoonnx.engines.base import (
     AdapterSynthesisRequest,
     AdapterSynthesisResult,
     BaseOnnxAdapter,
+    graph_inputs,
 )
 from phoonnx.engines.vocoders import build_vocoder
 from phoonnx.engines.vocoders.base import BaseVocoder
@@ -186,7 +187,7 @@ class MixerTTSAdapter(BaseOnnxAdapter):
         kept. It needs no statistics. A multi-speaker voice gets no range: on the voices
         measured (nipponjo's Arabic ones) it moved each speaker's mean pitch by up to 0.6 st
         and widened the movement 1.0 to 1.7 times, depending on the speaker."""
-        if not {"pitch_mul", "pitch_add"} <= self._input_names(session):
+        if not {"pitch_mul", "pitch_add"} <= graph_inputs(session).keys():
             return {}
         if self._num_speakers > 1:
             return {}
@@ -205,7 +206,7 @@ class MixerTTSAdapter(BaseOnnxAdapter):
         shifted on the audio. Unvoiced tokens, which training marks with a z-score of 0, are
         moved as the mean is.
         """
-        if not {"pitch_mul", "pitch_add"} <= self._input_names(session):
+        if not {"pitch_mul", "pitch_add"} <= graph_inputs(session).keys():
             return {}
         stats = self._pitch_stats(params, session, speaker)
         if stats is None:

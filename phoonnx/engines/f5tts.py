@@ -70,6 +70,7 @@ from phoonnx.engines.base import (
     AdapterSynthesisRequest,
     AdapterSynthesisResult,
     BaseOnnxAdapter,
+    graph_inputs,
 )
 from phoonnx.providers import make_session
 
@@ -235,7 +236,7 @@ class F5TTSAdapter(BaseOnnxAdapter):
         # DakeQQ's default export takes the reference audio as int16 PCM (the
         # graph rescales internally); some exports use float32 directly. Feed
         # whichever dtype the graph actually declares.
-        audio_input_type = self.preprocess.get_inputs()[0].type
+        audio_input_type = next(iter(graph_inputs(self.preprocess).values())).type
         if "int16" in audio_input_type:
             audio_feed = np.clip(ref_audio_arr * 32767.0, -32768, 32767).astype(np.int16)
         else:
@@ -248,7 +249,7 @@ class F5TTSAdapter(BaseOnnxAdapter):
         })
         # outputs: noise, rope_cos_q, rope_sin_q, rope_cos_k, rope_sin_k,
         #          cat_mel_text, cat_mel_text_drop, ref_signal_len
-        transformer_inputs = [inp.name for inp in session.get_inputs()]
+        transformer_inputs = list(graph_inputs(session))
         if len(transformer_inputs) == len(self._BY_NAME_TRANSFORMER_INPUTS):
             return self._synthesize_by_name(session, pre_out, transformer_inputs, nfe)
         noise = pre_out[0]
@@ -322,7 +323,7 @@ class F5TTSAdapter(BaseOnnxAdapter):
                             export_nfe, nfe)
             nfe = int(export_nfe)
         pre = dict(zip((o.name for o in self.preprocess.get_outputs()), pre_out))
-        step_input, = (i for i in session.get_inputs() if i.name not in pre)
+        step_input, = (i for i in graph_inputs(session).values() if i.name not in pre)
         step_dtype = np.int64 if "int64" in step_input.type else np.int32
         state_name = transformer_inputs[0]
         feed = {name: pre[name] for name in transformer_inputs if name != step_input.name}
@@ -330,7 +331,7 @@ class F5TTSAdapter(BaseOnnxAdapter):
             feed[step_input.name] = np.array([step], dtype=step_dtype)
             feed[state_name] = session.run(None, feed)[0]
         decode_feed = {i.name: pre.get(i.name, feed[state_name])
-                       for i in self.decode.get_inputs()}
+                       for i in graph_inputs(self.decode).values()}
         audio = np.asarray(self.decode.run(None, decode_feed)[0])
         if audio.dtype == np.int16:
             audio = audio.astype(np.float32) / 32768.0
