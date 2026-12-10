@@ -358,13 +358,6 @@ def repos(entry: dict) -> set[str]:
     return {match["repo"] for u in urls(entry) if (match := HF_URL.match(u.split("?")[0]))}
 
 
-def cache_ids(repo: str) -> set[str]:
-    """The ids a repo can be cached under: its own, and the ones it had before it moved or
-    was renamed, which the loader uses while the cache holds the repo under one of them."""
-    from phoonnx.model_manager import _earlier_ids
-    return {repo, *_earlier_ids(repo)}
-
-
 def cached_repos(cache: str) -> set[str]:
     """The model repos that have a folder in the cache."""
     return {name[len("models--"):].replace("--", "/", 1)
@@ -710,8 +703,8 @@ def run(args) -> int:
         """Evict a finished group's repos that this run downloaded and that no pending or
         running voice downloads from."""
         pending = [v for g in queue for v in g] + [v for job in running.values() for v in job["voices"]]
-        in_use = {i for v in pending for r in repos(index[v][1]) for i in cache_ids(r)}
-        finished = {i for v in group for r in repos(index[v][1]) for i in cache_ids(r)}
+        in_use = {r for v in pending for r in repos(index[v][1])}
+        finished = {r for v in group for r in repos(index[v][1])}
         evict(finished - in_use - cached_before, cache)
 
     def record(entry):
