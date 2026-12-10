@@ -5,7 +5,6 @@ tests/train_roundtrip.py, preprocessed as two lects of one voice.
 """
 import json
 import shutil
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import click.testing
@@ -16,8 +15,11 @@ import pytest
 import pytorch_lightning as pl
 import torch
 
+from phoonnx.compat import export_piper
 from phoonnx.config import SynthesisConfig
+from phoonnx.errors import ExportNotSupported
 from phoonnx.voice import TTSVoice
+from phoonnx_train import export_onnx
 from phoonnx_train.engines import get_engine
 from phoonnx_train.engines.base import TrainingEngineConfig
 from phoonnx_train.vits.lightning import VitsModel
@@ -45,11 +47,12 @@ METADATA_KEYS = {"model_type", "n_speakers", "n_vocab", "sample_rate", "alphabet
                  "phonemizer_model", "phoneme_id_map", "has_espeak"}
 
 
-def _model(num_speakers=1, n_langs=0, seed=0, num_symbols=VOICE_CONFIG["num_symbols"]):
+def _model(num_speakers=1, n_langs=0, seed=0, num_symbols=VOICE_CONFIG["num_symbols"], gin_channels=None):
     torch.manual_seed(seed)
-    conditioned = num_speakers > 1 or n_langs > 1
+    if gin_channels is None:
+        gin_channels = 8 if num_speakers > 1 or n_langs > 1 else 0
     return VitsModel(num_symbols=num_symbols, num_speakers=num_speakers, n_langs=n_langs,
-                     gin_channels=8 if conditioned else 0, dataset=None, **TINY)
+                     gin_channels=gin_channels, dataset=None, **TINY)
 
 
 def _checkpoint(model, path):
@@ -79,6 +82,19 @@ def _run(session, **ids):
             "scales": np.array([0.0, 1.0, 0.0], np.float32),
             **{name: np.array([value], np.int64) for name, value in ids.items()}}
     return session.run(None, feed)[0]
+
+
+def _torch_run(model, sid, lid):
+    """The audio of :func:`_run` from the torch model."""
+    model.eval()
+    with torch.no_grad():
+        return model.model_g.infer(
+            torch.LongTensor([[3, 4, 5, 6, 7, 8]]), torch.LongTensor([6]), sid=torch.LongTensor([sid]),
+            noise_scale=0.0, length_scale=1.0, noise_scale_w=0.0, lid=torch.LongTensor([lid]))[0].unsqueeze(1).numpy()
+
+
+def _same_audio(left, right):
+    return left.shape == right.shape and np.allclose(left, right, atol=1e-4)
 
 
 def _spread_languages(model):
@@ -136,8 +152,31 @@ def test_export_of_speakers_and_languages_has_both_inputs(tmp_path):
     assert np.array_equal(base, _run(session, sid=0, langid=0))
     assert not np.array_equal(base, _run(session, sid=1, langid=0))
     assert not np.array_equal(base, _run(session, sid=0, langid=1))
-    # the two ids are not exchanged: speaker 1 with language 0 is not speaker 0 with language 1
-    assert not np.array_equal(_run(session, sid=1, langid=0), _run(session, sid=0, langid=1))
+    # each id reaches its own embedding: the graph gives the audio of the torch model for the same pair
+    for sid, langid in ((1, 0), (0, 1), (1, 2)):
+        assert _same_audio(_run(session, sid=sid, langid=langid), _torch_run(model, sid, langid)), (sid, langid)
+    assert not _same_audio(_run(session, sid=1, langid=0), _torch_run(model, 0, 1))
+
+
+def test_export_with_a_piper_config_refuses_a_language_input(tmp_path):
+    """``--piper`` gives the reason of ``phoonnx-voices export --to piper``, and writes nothing."""
+    onnx_path, config_path = _export(_model(n_langs=3), tmp_path)
+    with pytest.raises(ExportNotSupported) as of_the_voice:
+        export_piper(TTSVoice.load(onnx_path, config_path=config_path), tmp_path / "piper")
+    reason = ("Piper runs a VITS graph with the inputs input, input_lengths, scales, sid; "
+              "this graph takes input, input_lengths, scales, langid")
+    assert str(of_the_voice.value) == reason
+
+    out = tmp_path / "with-piper"
+    result = click.testing.CliRunner().invoke(export_onnx.cli, [
+        str(tmp_path / "model.ckpt"), "-c", str(tmp_path / "config.json"), "-o", str(out), "--piper"])
+    assert (result.exit_code, result.output) == (1, f"Error: {reason}\n")
+    assert list(out.iterdir()) == []
+    # a graph with speakers and no languages is one that Piper runs
+    speakers = _checkpoint(_model(num_speakers=2), tmp_path / "speakers.ckpt")
+    get_engine("vits").export_onnx(speakers, tmp_path / "config.json", out, piper=True)
+    assert sorted(path.name for path in out.iterdir()) == [
+        "speakers.ckpt.onnx", "speakers.json", "speakers.piper.json"]
 
 
 @pytest.mark.parametrize("num_speakers, inputs", [
@@ -260,6 +299,25 @@ def test_language_model_starts_with_the_output_of_a_speaker_checkpoint(tmp_path)
     assert target.model_g.dec.cond.weight.abs().max() > 0
 
 
+def test_language_model_starts_with_the_output_of_a_checkpoint_that_gave_its_layers_no_vector(tmp_path):
+    """One speaker and ``gin_channels`` above 0: the checkpoint has conditioning layers and never ran them."""
+    source = _model(gin_channels=8, seed=0)
+    assert source.model_g.dec.cond.bias.abs().max() > 0
+    path = _checkpoint(source, tmp_path / "single.ckpt")
+    target = _model(n_langs=3, seed=1)
+    get_engine("vits").load_checkpoint(target, path)
+
+    want = _infer(source)
+    assert want.abs().max() > 0
+    for lid in range(3):
+        assert torch.equal(_infer(target, lid), want), f"language {lid} does not give the checkpoint's audio"
+    vectors = target.model_g.emb_l.weight
+    assert not torch.equal(vectors[0], vectors[1]) and vectors.abs().min() > 0
+    layers = {name: value for name, value in _conditioning(target.model_g).items()
+              if not name.startswith("emb_l") and not name.endswith("weight_v")}
+    assert layers and all(value.abs().max() == 0 for value in layers.values())
+
+
 def test_single_speaker_conversion_keeps_its_random_conditioning(tmp_path):
     """``--resume-from-single-speaker-checkpoint`` does not start the conditioning layers at zero."""
     path = _checkpoint(_model(seed=0), tmp_path / "single.ckpt")
@@ -327,6 +385,16 @@ def test_training_builds_the_language_embedding_of_the_dataset_config(lects):
 
 def test_single_language_dataset_builds_no_language_embedding(toy_plain):
     module = get_engine("vits").create_model(_engine_config(toy_plain), [toy_plain])
+    assert module.model_g.emb_l is None
+    assert (module.hparams.n_langs, module.hparams.gin_channels) == (0, 0)
+
+
+@pytest.mark.parametrize("num_langs", [None, "3", 1, 0])
+def test_dataset_config_without_a_count_of_languages_builds_no_language_embedding(toy_plain, tmp_path, num_langs):
+    config = {**rt.dataset_config(toy_plain), "num_langs": num_langs}
+    (tmp_path / "config.json").write_text(json.dumps(config), encoding="utf-8")
+    shutil.copy(toy_plain / "dataset.jsonl", tmp_path / "dataset.jsonl")
+    module = get_engine("vits").create_model(_engine_config(tmp_path), [tmp_path])
     assert module.model_g.emb_l is None
     assert (module.hparams.n_langs, module.hparams.gin_channels) == (0, 0)
 

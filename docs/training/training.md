@@ -77,7 +77,7 @@ python -m phoonnx_train.train --dataset-dir prep/all --default-root-dir prep/all
 
 That checkpoint has no language embedding, so the run loads its weights only, and the optimizer and the step count start again. The model gives the audio of the checkpoint for every language id at the start:
 
-- A checkpoint with one speaker has no conditioning layers. The model's conditioning layers start at zero, and its language vectors start at random values.
+- A checkpoint with one speaker gives its conditioning layers no vector, or it has no conditioning layers. The model's conditioning layers start at zero, and its language vectors start at random values.
 - A checkpoint with speakers has trained conditioning layers. They load as they are, and the language vectors start at zero.
 
 The dataset needs the `phoneme_id_map` of the checkpoint, as in any [fine-tune](#resuming-and-fine-tuning). The [in-training scoreboard](#in-training-mode-early-stopping-callback) and `eval_loop.py` speak their sentences with the id of the config's `lang_code` in `lang_id_map`. When the map does not have that code, they use id 0.

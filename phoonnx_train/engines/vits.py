@@ -15,7 +15,8 @@ if TYPE_CHECKING:  # heavy imports — only needed for type annotations
     import pytorch_lightning as pl
     import torch
 
-from phoonnx.compat import to_piper_config, to_sherpa_tokens
+from phoonnx.compat import PIPER_GRAPH_INPUTS, to_piper_config, to_sherpa_tokens
+from phoonnx.errors import ExportNotSupported
 from phoonnx_train.engines.base import BaseTrainingEngine, TrainingEngineConfig
 
 _LOG = logging.getLogger(__name__)
@@ -72,8 +73,8 @@ class VitsTrainingEngine(BaseTrainingEngine):
         ]
 
         extra = dict(config.extra)
-        num_langs = _dataset_config(dataset_files).get("num_langs", 0)
-        if num_langs > 1:
+        num_langs = _dataset_config(dataset_files).get("num_langs")
+        if isinstance(num_langs, int) and num_langs > 1:
             extra.setdefault("n_langs", num_langs)
         # the language embedding has the size of the conditioning vector
         if extra.get("n_langs", 0) > 1 and not extra.get("gin_channels"):
@@ -115,6 +116,10 @@ class VitsTrainingEngine(BaseTrainingEngine):
         num_langs = model_g.n_langs if model_g.emb_l is not None else 0
         # the id inputs after ``scales``, in the order of the graph
         id_inputs = [name for name, count in (("sid", num_speakers), ("langid", num_langs)) if count > 1]
+        if kwargs.get("piper") and "langid" in id_inputs:
+            raise ExportNotSupported(
+                f"Piper runs a VITS graph with the inputs {', '.join(PIPER_GRAPH_INPUTS + ('sid',))}; "
+                f"this graph takes {', '.join(PIPER_GRAPH_INPUTS + tuple(id_inputs))}")
 
         model_g.eval()
         # a feature input layer exports as the id table it computes
@@ -388,7 +393,7 @@ class VitsTrainingEngine(BaseTrainingEngine):
             new_state[k] = saved_state_dict.get(k, v)
         model.load_state_dict(new_state)
         if _adds_language_embedding(model, saved_state_dict):
-            self._keep_output_with_languages(model.model_g, saved_state_dict)
+            self._keep_output_with_languages(model.model_g, ckpt.model_g)
         _LOG.info("Loaded checkpoint: %s", checkpoint_path)
         return model
 
@@ -414,23 +419,26 @@ class VitsTrainingEngine(BaseTrainingEngine):
         return model
 
     @staticmethod
-    def _keep_output_with_languages(model_g: "torch.nn.Module", saved_state_dict: Dict[str, Any]) -> None:
-        """Make a model with a language embedding give the output of a checkpoint without one.
+    def _keep_output_with_languages(model_g: "torch.nn.Module", checkpoint_g: "torch.nn.Module") -> None:
+        """Make *model_g*, with a language embedding, give the output of *checkpoint_g*, without one.
 
         The language vector reaches the model through the conditioning layers. A
-        checkpoint with no conditioning layers gets them at zero, and the language
-        vectors keep their random values. A checkpoint with speakers has trained
-        conditioning layers, so the language vectors start at zero. Never both:
-        then no gradient reaches either. A weight-norm layer is zero through its
-        gain, because a zero direction gives NaN.
+        checkpoint with speakers has trained conditioning layers, so the language
+        vectors start at zero. A checkpoint without speakers gave its conditioning
+        layers no vector, or it has none: the layers start at zero, and the
+        language vectors keep their random values. Never both: then no gradient
+        reaches either. A weight-norm layer is zero through its gain, because a
+        zero direction gives NaN.
         """
         import torch
 
-        new_layers = [parameter for name, parameter in model_g.named_parameters()
-                      if _is_conditioning(name) and f"model_g.{name}" not in saved_state_dict
-                      and not name.endswith(("weight_v", "original1"))]
+        if checkpoint_g.n_speakers > 1 or checkpoint_g.external_speaker_embedding:
+            zeroed = [model_g.emb_l.weight]
+        else:
+            zeroed = [parameter for name, parameter in model_g.named_parameters()
+                      if _is_conditioning(name) and not name.endswith(("weight_v", "original1"))]
         with torch.no_grad():
-            for parameter in new_layers or [model_g.emb_l.weight]:
+            for parameter in zeroed:
                 parameter.zero_()
 
     @staticmethod

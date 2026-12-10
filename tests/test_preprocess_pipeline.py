@@ -900,6 +900,16 @@ class TestLanguageId(unittest.TestCase):
                 self.assertEqual(result.exit_code, 2, result.output)
                 self.assertIn("needs LANGUAGE=ID pairs separated by commas", result.output)
 
+    def test_map_with_one_language_twice_is_a_usage_error(self):
+        # the runtime finds a language without its case, and with "_" as "-"
+        for text, named in (("pt=0,pt=1", "pt, pt"), ("pt=0,PT=1", "pt, PT"), ("pt=0,pt=0", "pt, pt"),
+                            ("pt=0,pt-PT=1,pt_PT=2", "pt-PT, pt_PT"), ("pt=0,pt-PT=1,PT_pt=1", "pt-PT, PT_pt")):
+            with self.subTest(text=text), TemporaryDirectory() as tmp:
+                result, _, _ = self._run(Path(tmp), "-l", "pt", "--lang-id-map", text)
+                self.assertEqual(result.exit_code, 2, result.output)
+                self.assertIn(f"Invalid value for --lang-id-map: has one language more than once: {named}",
+                              result.output)
+
 
 class TestSpectrogramTooShortSkip(unittest.TestCase):
     def test_utterance_shorter_than_its_phonemes_is_skipped(self):

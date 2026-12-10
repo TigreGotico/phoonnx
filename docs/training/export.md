@@ -89,7 +89,7 @@ python -m phoonnx_train.export_onnx CHECKPOINT --config CONFIG [options]
 
 With `--generate-tokens`, the `vits`, `glowtts`, `fastpitch`, `speedyspeech`, `mixer`, `matcha` and `optispeech` exports also write `<stem>.tokens.txt`. With `--piper`, they also write `<stem>.piper.json`. `yourtts` writes `tokens.txt` and has no Piper config. `zipvoice`, `styletts2` and `rapido` ignore both flags.
 
-A `vits` graph has the inputs `input`, `input_lengths` and `scales`. A model with more than one speaker also has `sid`, and a model with a language embedding also has `langid`, in this order. Each is an int64 tensor with one id per batch item. See [A voice with a language input](training.md#a-voice-with-a-language-input).
+A `vits` graph has the inputs `input`, `input_lengths` and `scales`. A model with more than one speaker also has `sid`, and a model with a language embedding also has `langid`, in this order. Each is an int64 tensor with one id per batch item. Piper does not run a graph with `langid`, so `--piper` stops the export of such a model with the reason. See [A voice with a language input](training.md#a-voice-with-a-language-input).
 
 A SuperTonic model has three checkpoints, and this command passes only one. Export it with `phoonnx_train.supertonic.export_onnx`, as the [SuperTonic](engines/supertonic.md) page shows.
 

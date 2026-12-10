@@ -123,14 +123,20 @@ def _parse_lang_id_map(ctx: click.Context, param: click.Parameter, text: Optiona
     if not text:
         return {}
     try:
-        lang_id_map = {code.strip(): int(ident) for code, ident in
-                       (item.split("=") for item in text.split(","))}
+        pairs = [(code.strip(), int(ident)) for code, ident in
+                 (item.split("=") for item in text.split(","))]
     except ValueError:
-        lang_id_map = {}
-    if not lang_id_map or "" in lang_id_map or min(lang_id_map.values()) < 0:
+        pairs = []
+    if not pairs or any(not code or ident < 0 for code, ident in pairs):
         raise click.BadParameter(f"needs LANGUAGE=ID pairs separated by commas, with ids from 0; got {text!r}",
                                  param_hint="--lang-id-map")
-    return lang_id_map
+    # the runtime finds a language without its case, and with "_" as "-"
+    seen = Counter(code.replace("_", "-").lower() for code, _ in pairs)
+    repeated = [code for code, _ in pairs if seen[code.replace("_", "-").lower()] > 1]
+    if repeated:
+        raise click.BadParameter(f"has one language more than once: {', '.join(repeated)}",
+                                 param_hint="--lang-id-map")
+    return dict(pairs)
 
 
 def phonemize_worker(
