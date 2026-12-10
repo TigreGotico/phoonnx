@@ -225,6 +225,9 @@ def test_plain_resume_passes_ckpt_path_to_fit(tmp_path, monkeypatch):
         def trainer_kwargs(self):
             return {}
 
+        def resumes_training_state(self, model, checkpoint):
+            return True
+
         def load_checkpoint(self, *a, **k):
             captured["manual_load"] = True
 

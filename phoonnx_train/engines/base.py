@@ -130,6 +130,16 @@ class BaseTrainingEngine(ABC):
         """
         return {}
 
+    def resumes_training_state(self, model: "pl.LightningModule", checkpoint: Dict[str, Any]) -> bool:
+        """
+        Whether the Lightning *checkpoint* holds a training state of *model*.
+
+        ``False`` makes ``--resume-from-checkpoint`` a weights-only start
+        through :meth:`load_checkpoint`: an optimizer state does not fit a
+        model with other parameters.
+        """
+        return True
+
     def load_checkpoint(
         self,
         model: "pl.LightningModule",

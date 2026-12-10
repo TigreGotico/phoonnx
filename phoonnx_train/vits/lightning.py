@@ -252,6 +252,15 @@ class VitsModel(pl.LightningModule):
         full_dataset = PhoonnxDataset(
             self.hparams.dataset, max_phoneme_ids=max_phoneme_ids
         )
+        n_langs = self.hparams.n_langs
+        if n_langs > 1:
+            unknown = sum(utt.language_id is None or not 0 <= utt.language_id < n_langs
+                          for utt in full_dataset.utterances)
+            if unknown:
+                raise ValueError(
+                    f"The model has {n_langs} languages, and {unknown} of {len(full_dataset)} "
+                    f"utterances have no language_id from 0 to {n_langs - 1}. "
+                    "Preprocess each language with --lang-id-map.")
         valid_set_size = int(len(full_dataset) * validation_split)
         train_set_size = len(full_dataset) - valid_set_size - num_test_examples
 

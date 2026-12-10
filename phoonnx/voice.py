@@ -33,7 +33,7 @@ from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 from phoonnx.alignment import UNSET, alignment_model_path, ensure_alignment_session
 from phoonnx.audio import write_wav
 from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, PhonemeType, _voice_phonemizer, \
-    check_lang_supported, get_text_casing, voice_frontend, without_normalizer
+    check_lang_supported, get_text_casing, lang_id_for, voice_frontend, without_normalizer
 from scriptconv.graph import DEFAULT_GRAPH
 from phoonnx.engines import detect_engine, get_adapter, list_engines
 from phoonnx.engines.vits import VitsAdapter
@@ -1528,7 +1528,7 @@ class TTSVoice:
             if piece.volume != 1.0:
                 settings["audio"] = replace(base.audio, volume=base.audio.volume * piece.volume)
             spoken_in = piece.voice_lang or piece.lang
-            lang_id = self._lang_id_for(spoken_in)
+            lang_id = lang_id_for(self.config.lang_id_map, spoken_in)
             if lang_id is not None:
                 settings["language"] = lang_id
             elif self.takes_language(spoken_in):
@@ -1701,7 +1701,7 @@ class TTSVoice:
         """
         if not isinstance(language, str):
             return language
-        language_id = self._lang_id_for(language)
+        language_id = lang_id_for(self.config.lang_id_map, language)
         if language_id is None and self.config.lang_id_map:
             raise ValueError(f"voice {self._voice_name} has no language {language!r}. "
                              f"Its languages are: {sorted(self.config.lang_id_map)}")
@@ -1714,18 +1714,6 @@ class TTSVoice:
         if not code or self.config.lang_id_map:
             return False
         return self.adapter.takes_language(code) is True
-
-    def _lang_id_for(self, tag: Optional[str]) -> Optional[int]:
-        """The language id of a multilingual voice for *tag*, or None (monolingual, or unknown)."""
-        mapping = self.config.lang_id_map
-        if not tag or not mapping:
-            return None
-        wanted = tag.replace("_", "-").lower()
-        for key in (wanted, wanted.split("-")[0]):
-            for name, ident in mapping.items():
-                if name.replace("_", "-").lower() == key:
-                    return int(ident)
-        return None
 
     def synthesize_ssml_wav(
             self,
