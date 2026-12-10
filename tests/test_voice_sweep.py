@@ -249,8 +249,7 @@ def test_evict_keeps_a_shared_blob_the_other_id_still_uses(tmp_path):
 
 
 # Stands in for `voice_sweep.py worker`: it "downloads" each voice's repo into the cache
-# the way the loader would (under the old id when the cache holds that one) and reports
-# the voice as ok.
+# and reports the voice as ok.
 FAKE_WORKER = """#!{python}
 import json, sys
 from pathlib import Path
@@ -263,8 +262,7 @@ for line in sys.stdin:
     voice = line.strip()
     print(json.dumps({{"event": "start", "voice": voice}}), flush=True)
     for repo in vs.repos(index[voice][1]):
-        if not any((cache / f"models--{{i.replace('/', '--')}}").exists()
-                   for i in (repo, repo.replace("Phoonnx/", "OpenVoiceOS/"))):
+        if not (cache / f"models--{{repo.replace('/', '--')}}").exists():
             make_repo(cache, repo)
     print(json.dumps({{"event": "result", "record": {{"voice": voice, "lang": index[voice][1]["lang"],
                                                      "status": "ok", "sentences": []}}}}), flush=True)
@@ -322,18 +320,18 @@ class TestRun:
 
     def test_evict_keeps_repos_cached_before_the_run(self, tmp_path, run_files):
         hub = tmp_path / "hub"
-        cached, old_id, downloaded = voices_with_own_repo(3)
+        cached, downloaded = voices_with_own_repo(2)
         index = vs.read_index()
-        repo_of = {v: next(iter(vs.repos(index[v][1]))) for v in (cached, old_id, downloaded)}
+        repo_of = {v: next(iter(vs.repos(index[v][1]))) for v in (cached, downloaded)}
         kept = make_repo(hub, repo_of[cached])
-        kept_old = make_repo(hub, repo_of[old_id].replace("Phoonnx/", "OpenVoiceOS/"))
+        other_tool = make_repo(hub, "an-org/not-a-voice")
         worker = tmp_path / "fake_worker.py"
         worker.write_text(FAKE_WORKER.format(python=sys.executable, tests=str(Path(__file__).parent)))
         worker.chmod(worker.stat().st_mode | stat.S_IEXEC)
-        run_files["voices"].write_text(f"{cached}\n{old_id}\n{downloaded}\n")
+        run_files["voices"].write_text(f"{cached}\n{downloaded}\n")
         result = sweep(tmp_path, "--sentences", run_files["sentences"], "--voices", str(run_files["voices"]),
                        "--out", run_files["out"], "--nice", "0", "--evict", executable=worker)
         assert result.returncode == 0, result.stdout + result.stderr
         assert kept.is_dir()
-        assert kept_old.is_dir()
+        assert other_tool.is_dir()
         assert not (hub / f"models--{repo_of[downloaded].replace('/', '--')}").exists()

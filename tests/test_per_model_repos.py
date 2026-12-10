@@ -55,12 +55,11 @@ class TestCacheFromTheMirror(_Cache):
         self.assertEqual(_hf_fetch(index_url(MMS, "model.onnx")).read_bytes(), b"pinned")
         self.assertEqual(self.warnings(), [])
 
-    def test_a_voice_cached_from_the_openvoiceos_mirror_loads_offline(self):
+    def test_a_mirror_cached_under_its_openvoiceos_id_is_not_read(self):
         old_mirror = "OpenVoiceOS/" + MIRROR_MMS.split("/", 1)[1]
         self.snapshot(PINNED, {f"{FOLDER}/model.onnx": b"graph"}, mtime=1000, repo=old_mirror)
-        path = _hf_fetch(index_url(MMS, "model.onnx"))
-        self.assertEqual(path.read_bytes(), b"graph")
-        self.assertIn(f"models--{old_mirror.replace('/', '--')}", str(path))
+        with self.assertRaises(LocalEntryNotFoundError):
+            _hf_fetch(index_url(MMS, "model.onnx"))
 
     def test_a_file_from_outside_the_folder_keeps_its_mirror_path(self):
         shared = "speakers/en-female-1-neutral.json"

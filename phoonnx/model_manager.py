@@ -259,18 +259,6 @@ _HF_URL = re.compile(
 _NO_SUCH_FILE = (EntryNotFoundError, OfflineModeIsEnabled, LocalEntryNotFoundError)
 
 
-# The Phoonnx repos lived in OpenVoiceOS under the same names, so a voice fetched before the
-# move sits in the cache under the old repo id. While the cache holds the repo under that id,
-# every file of the repo is fetched through it: offline it loads from that cache, online the
-# Hub redirect serves the current Phoonnx file into the same folder, as before the move. The
-# choice is per repo, never per file, so a graph and its weights files share one folder, a
-# commit to the moved repo does not make the cached files look missing, and a file another
-# tool fetched under the new id does not cut the voice off from its cache. Drop this once
-# a stable release has shipped the Phoonnx URLs for a full release cycle.
-_MOVED_FROM = {"Phoonnx": "OpenVoiceOS"}
-# Repos that also changed name: current id -> the ids it had before, newest first.
-_RENAMED_FROM: Dict[str, List[str]] = json.loads(
-    (Path(__file__).parent / "moved_repos.json").read_text(encoding="utf-8"))
 # Each model of a Phoonnx mirror repo (Phoonnx/phoonnx-<family>) has a repo of its own, with the
 # model's folder at the repo root. The table maps such a repo to its mirror, the folder, the mirror
 # commit the index pinned (rev), and the files that keep their mirror path (kept: shared files from
@@ -280,14 +268,6 @@ _RENAMED_FROM: Dict[str, List[str]] = json.loads(
 # the cache does not hold comes from its own repo.
 _SPLIT_FROM: Dict[str, Dict[str, Any]] = json.loads(
     (Path(__file__).parent / "split_repos.json").read_text(encoding="utf-8"))
-
-
-def _earlier_ids(repo_id: str) -> List[str]:
-    """Every id the repo had before, newest first."""
-    if repo_id in _RENAMED_FROM:
-        return _RENAMED_FROM[repo_id]
-    org, name = repo_id.split("/", 1)
-    return [f"{_MOVED_FROM[org]}/{name}"] if org in _MOVED_FROM else []
 
 
 _Route = Tuple[str, str, str, Dict[str, str]]
@@ -305,19 +285,19 @@ def _mirror_route(repo_id: str, filenames: Set[str]) -> Optional[_Route]:
     ways = [(split["rev"], split["folder"], main)] + [
         (other["rev"], posixpath.dirname(next(iter(other["paths"].values()))), other["paths"])
         for other in split.get("also", ())]
-    for mirror in [split["from"], *_earlier_ids(split["from"])]:
-        snapshot_dir = Path(HF_HUB_CACHE) / f"models--{mirror.replace('/', '--')}" / "snapshots"
-        snapshots = list(snapshot_dir.glob("*"))
-        for rev, folder, paths in ways:
-            if not filenames <= paths.keys():
-                continue
-            wanted = [paths[name] for name in filenames]
-            # The download reads the snapshot at ``rev`` first, so a partial one there is the
-            # only one that counts, as in ``_voice_snapshot``.
-            pinned = snapshot_dir / rev
-            candidates = [pinned] if any((pinned / path).exists() for path in wanted) else snapshots
-            if any(_holds(snapshot, wanted) for snapshot in candidates):
-                return mirror, rev, folder, paths
+    mirror = split["from"]
+    snapshot_dir = Path(HF_HUB_CACHE) / f"models--{mirror.replace('/', '--')}" / "snapshots"
+    snapshots = list(snapshot_dir.glob("*"))
+    for rev, folder, paths in ways:
+        if not filenames <= paths.keys():
+            continue
+        wanted = [paths[name] for name in filenames]
+        # The download reads the snapshot at ``rev`` first, so a partial one there is the
+        # only one that counts, as in ``_voice_snapshot``.
+        pinned = snapshot_dir / rev
+        candidates = [pinned] if any((pinned / path).exists() for path in wanted) else snapshots
+        if any(_holds(snapshot, wanted) for snapshot in candidates):
+            return mirror, rev, folder, paths
     return None
 
 
@@ -356,8 +336,7 @@ def _fetch_source(repo_id: str, revision: str, filename: str) -> Tuple[str, str,
 
     A split repo goes through the mirror route that holds the voice's files (or this file,
     outside a voice load); a file the route does not name, such as the external data of its
-    graph, follows the folder rule of the route. Any other repo goes through the newest earlier
-    id the cache holds, else its own.
+    graph, follows the folder rule of the route. Any other repo goes through its own id.
     """
     if repo_id in _SPLIT_FROM:
         routes = _VOICE_ROUTES.get()
@@ -374,9 +353,7 @@ def _fetch_source(repo_id: str, revision: str, filename: str) -> Tuple[str, str,
         if folder == split["folder"] and filename in split.get("kept", ()):
             return mirror, rev, filename
         return mirror, rev, f"{folder}/{filename}"
-    old = next((old for old in _earlier_ids(repo_id)
-                if (Path(HF_HUB_CACHE) / f"models--{old.replace('/', '--')}").is_dir()), None)
-    return (old or repo_id), revision, filename
+    return repo_id, revision, filename
 
 
 # The snapshot an offline load reads in place of a pinned commit the cache does not hold. The
