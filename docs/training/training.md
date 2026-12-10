@@ -1,7 +1,7 @@
 # Training reference
 
 <!-- agent-hint
-covers: every phoonnx_train.train flag, the training engines, their quality presets and the evaluation and vocoder tools, and the features.json generator
+covers: every phoonnx_train.train flag, the training engines, their quality presets, a VITS voice with a language input, the evaluation and vocoder tools, and the features.json generator
 source: phoonnx_train/train.py:main, phoonnx_train/train.py:_build_extra, phoonnx_train/engines/__init__.py:_register_builtins, phoonnx_train/engines/*.py:_QUALITY_PRESETS, phoonnx_train/eval_loop.py:main, phoonnx_train/train_vocos.py:main, phoonnx_train/export_vocos.py:main, phoonnx_train/features_json.py:cli, phoonnx_train/vits/input_features.py
 generated: no
 verify: ! comm -3 <(sed -n '/^## train.py options/,/^## Engines/p' docs/training/training.md | grep -P '^\| \x60--' | grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' | sort -u) <(.venv/bin/python -m phoonnx_train.train --help | grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' | grep -vx -- --help | sort -u) | grep . && .venv/bin/python -W ignore -c "import re, subprocess, sys; from phoonnx_train.engines import list_engines, get_engine; p = open('docs/training/training.md').read(); table = p.split(chr(10) + '| Presets | Engines |')[1].split(chr(10) + chr(10))[0]; rows = {e: tuple(re.findall(r'\x60([a-z-]+)\x60', r.split('|')[1])) for r in table.splitlines()[1:] for e in re.findall(r'\x60([a-z0-9-]+)\x60', r.split('|')[2])}; bad = [e for e in list_engines() if rows.get(e) != tuple(get_engine(e).quality_presets())] + sorted(set(rows) - set(list_engines())); fence = chr(96) * 3; m = re.search(r\"^echo '(.*)' > small_map.json$\", p, re.M).group(1); want = p.split(fence + 'text' + chr(10))[1].split(fence)[0]; got = subprocess.run([sys.executable, '-W', 'ignore', '-m', 'phoonnx_train.features_json', '/dev/stdin', '--source', 'phonematcher', '--out', __import__('tempfile').mkdtemp() + '/small_features.json'], input=m, capture_output=True, text=True).stdout; got = re.sub(r'wrote \S+ \(phonematcher [^,]+,', 'wrote small_features.json (phonematcher <version>,', got); bad += [] if got == want else ['features_json report differs: ' + repr(got)]; print(bad); sys.exit(bool(bad))" && .venv/bin/python -W ignore -c "import re, sys, click; from phoonnx_train.train import _build_extra; p = open('docs/training/training.md').read().split('## engine_params and precedence')[-1].split(chr(10) + '## ')[0]; keys = {'command line': 'flag', 'engine_params': 'engine_params', 'quality preset': 'preset', 'default value': 'default'}; page = [next(v for k, v in keys.items() if k in item) for item in re.findall(r'^[0-9]+[.] (.*)$', p, re.M)]; on = {'flag', 'engine_params', 'preset', 'default'}; got = []; out = {}; cmd = click.Command('c', params=[click.Option(['--k'], default='default')], callback=lambda k: out.update(r=_build_extra({'k': 'preset'} if 'preset' in on else {}, {'k': 'engine_params'} if 'engine_params' in on else {}, k=k)['k'])); [(cmd.main(['--k', 'flag'] if 'flag' in on else [], standalone_mode=False), got.append(out['r']), on.discard(out['r'])) for _ in range(4)]; print(page, got); sys.exit(page != got)"
@@ -37,6 +37,67 @@ To fine-tune a voice on another speaker or dataset, first preprocess that data w
 
 To turn a single-speaker model into a multi-speaker model, give its checkpoint to `--resume-from-single-speaker-checkpoint`.
 
+## A voice with a language input
+
+A VITS voice can take a language id as a condition, alone or together with a speaker id. One model then speaks more than one language, or more than one variety of a language, and each call selects one. The model adds a learned vector for the language to its conditioning vector (`SynthesizerTrn._compute_g` in `phoonnx_train/vits/models.py`).
+
+### Preprocess each language
+
+Preprocess each language into its own folder, with the same `--lang-id-map` in every run. Give the second run and each later run the `config.json` of the first run as `--prev-config`, so that all the folders have one `phoneme_id_map`:
+
+```bash
+python -m phoonnx_train.preprocess --input-dir data/pt-PT --output-dir prep/pt-PT \
+  --language pt-PT --lang-id-map "pt=0,pt-PT=1,pt-BR=2"
+python -m phoonnx_train.preprocess --input-dir data/pt-BR --output-dir prep/pt-BR \
+  --language pt-BR --lang-id-map "pt=0,pt-PT=1,pt-BR=2" --prev-config prep/pt-PT/config.json
+```
+
+Each row of `dataset.jsonl` gets the id of its `--language` as `language_id`, and `config.json` gets `lang_id_map` and `num_langs`. The [language options](preprocess.md#languages) of preprocess give the details. A run with `--prev-config` drops each symbol that the first map does not have, so the first map must hold the symbols of every language.
+
+The training folder holds the `config.json` of the first folder and the rows of all the folders:
+
+```bash
+mkdir prep/all
+cp prep/pt-PT/config.json prep/all/config.json
+cat prep/pt-PT/dataset.jsonl prep/pt-BR/dataset.jsonl > prep/all/dataset.jsonl
+```
+
+The rows keep the cache paths that preprocess wrote, so leave the cache folders in place. The `lang_code` of the training folder is the language of the first folder.
+
+### Train
+
+The `vits` engine reads `num_langs` from `config.json`. With 2 or more languages, it builds a language embedding of `num_langs` vectors, and it sets `gin_channels` to 512 when `engine_params` gives no value. An `n_langs` key in `engine_params` replaces `num_langs`. Each row must have a `language_id` from 0 to `num_langs - 1`. If a row has none, the run stops before training, and the message gives the number of such rows.
+
+To start from the checkpoint of a voice with one language, give the checkpoint to `--resume-from-checkpoint`:
+
+```bash
+python -m phoonnx_train.train --dataset-dir prep/all --default-root-dir prep/all/runs \
+  --resume-from-checkpoint base/epoch=4999-step=1250000.ckpt
+```
+
+That checkpoint has no language embedding, so the run loads its weights only, and the optimizer and the step count start again. The model gives the audio of the checkpoint for every language id at the start:
+
+- A checkpoint with one speaker has no conditioning layers. The model's conditioning layers start at zero, and its language vectors start at random values.
+- A checkpoint with speakers has trained conditioning layers. They load as they are, and the language vectors start at zero.
+
+The dataset needs the `phoneme_id_map` of the checkpoint, as in any [fine-tune](#resuming-and-fine-tuning). The [in-training scoreboard](#in-training-mode-early-stopping-callback) and `eval_loop.py` speak their sentences with the id of the config's `lang_code` in `lang_id_map`. When the map does not have that code, they use id 0.
+
+### Export and run
+
+[Export](export.md) the checkpoint with the `config.json` of the training folder. The graph has an int64 input `langid` with one id per batch item, after `sid` when the model also has speakers. The ONNX metadata has `n_langs`, and the config beside the model has `num_langs` and `lang_id_map`.
+
+The runtime selects the language of each call with `SynthesisConfig.language`:
+
+```python
+from phoonnx.config import SynthesisConfig
+from phoonnx.voice import TTSVoice
+
+voice = TTSVoice.load("exported/epoch=99-step=25000.ckpt.onnx", "exported/epoch=99-step=25000.json")
+chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
+```
+
+`language` takes an id or a code. `TTSVoice._lang_id_for` (`phoonnx/voice.py`) finds the id of a code in `lang_id_map`: first the full code, then its primary subtag, so `pt-AO` gets the id of `pt`. A code with no match gives a `ValueError` that lists the codes of the voice. A code also sets the language of the text stages (see [SynthesisConfig](../configuration.md)). A call with no `language` feeds id 0, so give id 0 to the default language of the voice.
+
 ## train.py options
 
 | Option | Default | Description |
@@ -54,7 +115,7 @@ To turn a single-speaker model into a multi-speaker model, give its checkpoint t
 | `--precision TEXT` | `32` | `16`, `32`, `bf16`, `16-mixed` and the other Lightning precisions |
 | `--default-root-dir DIR` | none | The folder for logs and checkpoints |
 | `--seed INT` | `1234` | The random seed |
-| `--resume-from-checkpoint PATH` | none | Resume the run of a Lightning checkpoint, a URL or a remote path. A local file that Lightning did not write loads as weights only, and the log gives a warning. `vits` needs a Lightning checkpoint and stops with an error on another file |
+| `--resume-from-checkpoint PATH` | none | Resume the run of a Lightning checkpoint, a URL or a remote path. A local file that Lightning did not write loads as weights only, and the log gives a warning. For `vits`, such a file holds `state_dict` and `hyper_parameters`, the keys of a Lightning checkpoint. A `vits` checkpoint with no language embedding also loads as weights only when the model has one (see [A voice with a language input](#a-voice-with-a-language-input)) |
 | `--resume-from-single-speaker-checkpoint PATH` | none | Change a single-speaker checkpoint into a multi-speaker model and continue |
 | `--discard-encoder` | off | Do not load the encoder weights of the base checkpoint. Not every engine supports it |
 | `--input-layer ids\|residual\|composition` | `ids` | The input of the VITS text encoder. `ids` learns one vector per id. `residual` and `composition` read `--input-features` (see [Training with a feature table](#training-with-a-feature-table)) |
@@ -438,6 +499,8 @@ Preprocess writes a `config.json` that training and inference read. These are it
 | `num_symbols` | The size of the phoneme map |
 | `num_speakers` | The number of speakers, 1 for a single speaker |
 | `speaker_id_map` | The map from speaker label to id, for many speakers |
+| `num_langs` | The number of language ids, from `--lang-id-map`. A config without the key is for one language |
+| `lang_id_map` | The map from language code to id, from `--lang-id-map` |
 | `phoonnx_version` | The phoonnx version that preprocessed the data |
 | `keep_punctuation` | Whether the phonemes keep clause punctuation (`, . ? ! : ;`) |
 | `text_casing` | The casing of the text before phonemization (`ignore`, `lower`, `upper` or `casefold`, from `--text-casing`). Synthesis applies the same casing |

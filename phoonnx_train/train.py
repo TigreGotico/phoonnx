@@ -34,22 +34,23 @@ def _build_extra(quality_kwargs: dict, engine_params: dict, **cli_values) -> dic
 _LOGGER = logging.getLogger(__package__)
 
 
-def _resumes_training_state(path: str) -> bool:
-    """Whether Lightning can resume a training state from ``path``.
+def _weights_only_reason(path: str, engine, model) -> Optional[str]:
+    """Why Lightning cannot resume a training state from ``path``, or None when it can.
 
-    Only a local file is read: it resumes when Lightning wrote it. A URL or a
-    remote path goes to Lightning as given, which reads it.
+    Only a local file is read: it resumes when Lightning wrote it and the engine
+    finds a training state of ``model`` in it. A URL or a remote path goes to
+    Lightning as given, which reads it.
     """
-    from phoonnx_train.torch_compat import trusting_torch_load
+    from phoonnx_train.torch_compat import read_checkpoint
 
     if not os.path.isfile(path):
-        return True
-    with trusting_torch_load():
-        try:
-            checkpoint = torch.load(path, map_location="cpu", mmap=True)
-        except RuntimeError:  # mmap needs the zip format, the torch.save default since 1.6
-            checkpoint = torch.load(path, map_location="cpu")
-    return "pytorch-lightning_version" in checkpoint
+        return None
+    checkpoint = read_checkpoint(path)
+    if "pytorch-lightning_version" not in checkpoint:
+        return "is not a Lightning checkpoint"
+    if not engine.resumes_training_state(model, checkpoint):
+        return "does not hold every parameter of this model"
+    return None
 
 
 def _floats(flag: str, text: str, count: int) -> list:
@@ -316,18 +317,21 @@ def main(
     # The --discard-encoder and single-speaker paths intentionally change the
     # architecture, so they stay weight-only warm starts (fit_ckpt_path=None).
     # So does a local file that Lightning did not write (e.g. an upstream
-    # release): it holds weights and no training state to resume.
+    # release): it holds weights and no training state to resume. So does a
+    # checkpoint that the engine refuses, such as one without the language
+    # embedding of the model.
     fit_ckpt_path: Optional[str] = None
-    if resume_from_checkpoint and not discard_encoder \
-            and _resumes_training_state(resume_from_checkpoint):
+    weights_only = (_weights_only_reason(resume_from_checkpoint, training_engine, model)
+                    if resume_from_checkpoint and not discard_encoder else None)
+    if resume_from_checkpoint and not discard_encoder and not weights_only:
         fit_ckpt_path = resume_from_checkpoint
         _LOGGER.info("Resuming full training state from checkpoint: %s",
                      resume_from_checkpoint)
     elif resume_from_checkpoint:
-        if not discard_encoder:
-            _LOGGER.warning("%s is not a Lightning checkpoint: loading its weights only, so "
+        if weights_only:
+            _LOGGER.warning("%s %s: loading its weights only, so "
                             "the optimizer state and the step count start again",
-                            resume_from_checkpoint)
+                            resume_from_checkpoint, weights_only)
         training_engine.load_checkpoint(
             model,
             Path(resume_from_checkpoint),

@@ -49,17 +49,19 @@ def write_clips(folder: Path, sample_rate: int) -> Path:
     return source
 
 
-def preprocess(folder: Path, sample_rate: int, engine: Optional[str] = None) -> Path:
+def preprocess(folder: Path, sample_rate: int, engine: Optional[str] = None, language: str = "en",
+               extra_args: Sequence[str] = ()) -> Path:
     """Run phoonnx_train's preprocess on the toy clips and return the dataset folder.
 
     It runs in a child process: preprocess forks its workers, and a fork from a
     process whose torch thread pool is already running can hang.
     """
+    folder.mkdir(parents=True, exist_ok=True)
     source = write_clips(folder, sample_rate)
     data = folder / "data"
     args = [sys.executable, "-m", "phoonnx_train.preprocess", "-i", str(source), "-o", str(data),
-            "-l", "en", "--phoneme-type", "graphemes", "--alphabet", "graphemes",
-            "-r", str(sample_rate), "--max-workers", "1"]
+            "-l", language, "--phoneme-type", "graphemes", "--alphabet", "graphemes",
+            "-r", str(sample_rate), "--max-workers", "1", *extra_args]
     if engine:
         args += ["--engine", engine]
     result = subprocess.run(args, capture_output=True, text=True, timeout=600)

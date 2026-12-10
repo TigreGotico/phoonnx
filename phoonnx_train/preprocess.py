@@ -118,6 +118,21 @@ def build_frontend(phoneme_type: PhonemeType, alphabet: Alphabet, model: Optiona
     return voice_frontend(phonemizer, language, Stages(diacritize=add_diacritics), strict=True)
 
 
+def _parse_lang_id_map(ctx: click.Context, param: click.Parameter, text: Optional[str]) -> Dict[str, int]:
+    """The map of ``--lang-id-map``: ``'pt=0,pt-PT=1'`` gives ``{"pt": 0, "pt-PT": 1}``."""
+    if not text:
+        return {}
+    try:
+        lang_id_map = {code.strip(): int(ident) for code, ident in
+                       (item.split("=") for item in text.split(","))}
+    except ValueError:
+        lang_id_map = {}
+    if not lang_id_map or "" in lang_id_map or min(lang_id_map.values()) < 0:
+        raise click.BadParameter(f"needs LANGUAGE=ID pairs separated by commas, with ids from 0; got {text!r}",
+                                 param_hint="--lang-id-map")
+    return lang_id_map
+
+
 def phonemize_worker(
         config: PreprocessorConfig,
         task_queue: JoinableQueue,
@@ -480,8 +495,17 @@ def next_result(result_queue: Queue, task_queue: JoinableQueue,
     "--language-id",
     default=None,
     type=int,
-    help="[--engine yourtts] language id recorded on every utterance "
-         "(multilingual training)",
+    help="Language id recorded on every utterance, for a voice with a language "
+         "input. Default with --lang-id-map: the id of --language.",
+)
+@click.option(
+    "--lang-id-map",
+    "lang_id_map",
+    default=None,
+    callback=_parse_lang_id_map,
+    help="The languages of a voice with a language input and their ids, such as "
+         "'pt=0,pt-PT=1,pt-BR=2'. config.json records them as lang_id_map, with "
+         "num_langs. Give the same map for each language of the voice.",
 )
 @click.option(
     "--f0-method",
@@ -589,6 +613,7 @@ def cli(
     engine: Optional[str],
     speaker_encoder_path: Optional[str],
     language_id: Optional[int],
+    lang_id_map: Dict[str, int],
     f0_method: str,
     quality_filters: Tuple[str, ...],
     vad_model: str,
@@ -685,6 +710,17 @@ def cli(
     if config.single_speaker and (config.speaker_id is not None):
         _LOGGER.fatal("--single-speaker and --speaker-id cannot both be provided")
         raise click.Abort()
+
+    num_langs = max(lang_id_map.values(), default=-1) + 1
+    if lang_id_map:
+        if language_id is None:
+            if language not in lang_id_map:
+                raise click.UsageError(f"--lang-id-map has no id for --language {language}: "
+                                       "add the language to the map, or give --language-id")
+            language_id = lang_id_map[language]
+        elif not 0 <= language_id < num_langs:
+            raise click.UsageError(f"--language-id {language_id} is not an id of --lang-id-map: "
+                                   f"its ids are 0 to {num_langs - 1}")
 
     if segment_map and importlib.util.find_spec("phonematcher") is None:
         raise click.UsageError("--segment-map needs phonematcher: install phoonnx[train-features]")
@@ -1044,6 +1080,9 @@ def cli(
     if segment_map:
         # the tokenizer finds a segment by its longest key first
         config_data["fold_compounds"] = True
+    if lang_id_map:
+        config_data["num_langs"] = num_langs
+        config_data["lang_id_map"] = lang_id_map
 
     # The previous config, read before it is overwritten: a resume needs both
     # its counts and the registry version that produced them.
@@ -1124,6 +1163,9 @@ def cli(
                         "audio is too short for its text: %s",
                         len(utt.phoneme_ids), spec_frames, utt.audio_path)
                     continue
+
+            if language_id is not None:
+                utt.language_id = language_id
 
             if training_engine is not None and utt.audio_path:
                 extra = training_engine.extra_preprocess(

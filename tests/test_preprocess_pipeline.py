@@ -823,6 +823,84 @@ class TestEngineExtraPreprocessWiring(unittest.TestCase):
             self.assertEqual(lines[0]["language_id"], 7)
 
 
+class TestLanguageId(unittest.TestCase):
+    """``--language-id`` and ``--lang-id-map`` need no ``--engine``."""
+
+    LANG_ID_MAP = "pt=0,pt-PT=1,pt-BR=2"
+
+    def _run(self, tmp, *args):
+        wav = tmp / "clip.wav"
+        wav.write_bytes(_wav_bytes())
+        src = tmp / "a.jsonl"
+        _jsonl(src, [{"text": "hi", "audio": str(wav), "phon": "h i"},
+                     {"text": "ih", "audio": str(wav), "phon": "i h"}])
+        out = tmp / "out"
+        result = _invoke(["-i", str(src), "-o", str(out), "--phonemes-column", "phon", *args])
+        if result.exit_code:
+            return result, None, None
+        rows = [json.loads(x) for x in (out / "dataset.jsonl").read_text().splitlines() if x]
+        return result, [row["language_id"] for row in rows], json.loads((out / "config.json").read_text())
+
+    def test_map_gives_each_row_the_id_of_the_language_and_the_config_its_keys(self):
+        with TemporaryDirectory() as tmp:
+            result, ids, config = self._run(Path(tmp), "-l", "pt-BR", "--lang-id-map", self.LANG_ID_MAP)
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(ids, [2, 2])
+        self.assertEqual(config["num_langs"], 3)
+        self.assertEqual(config["lang_id_map"], {"pt": 0, "pt-PT": 1, "pt-BR": 2})
+        self.assertEqual(config["lang_code"], "pt-BR")
+
+    def test_language_id_wins_over_the_id_of_the_language(self):
+        with TemporaryDirectory() as tmp:
+            result, ids, config = self._run(Path(tmp), "-l", "pt-AO", "--lang-id-map", self.LANG_ID_MAP,
+                                            "--language-id", "1")
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(ids, [1, 1])
+        self.assertEqual(config["num_langs"], 3)
+
+    def test_two_codes_can_share_an_id(self):
+        with TemporaryDirectory() as tmp:
+            result, ids, config = self._run(Path(tmp), "-l", "pt", "--lang-id-map", "pt=0, pt-PT=0, pt-BR=1")
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(ids, [0, 0])
+        self.assertEqual((config["num_langs"], config["lang_id_map"]), (2, {"pt": 0, "pt-PT": 0, "pt-BR": 1}))
+
+    def test_language_id_alone_is_on_every_row_and_adds_no_config_key(self):
+        with TemporaryDirectory() as tmp:
+            result, ids, config = self._run(Path(tmp), "-l", "pt-BR", "--language-id", "4")
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(ids, [4, 4])
+        self.assertNotIn("num_langs", config)
+        self.assertNotIn("lang_id_map", config)
+
+    def test_no_language_flag_writes_no_id_and_no_config_key(self):
+        with TemporaryDirectory() as tmp:
+            result, ids, config = self._run(Path(tmp), "-l", "pt-BR")
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(ids, [None, None])
+        self.assertNotIn("num_langs", config)
+        self.assertNotIn("lang_id_map", config)
+
+    def test_map_without_the_language_is_a_usage_error(self):
+        with TemporaryDirectory() as tmp:
+            result, _, _ = self._run(Path(tmp), "-l", "pt-AO", "--lang-id-map", self.LANG_ID_MAP)
+        self.assertEqual(result.exit_code, 2, result.output)
+        self.assertIn("--lang-id-map has no id for --language pt-AO", result.output)
+
+    def test_language_id_outside_the_map_is_a_usage_error(self):
+        with TemporaryDirectory() as tmp:
+            result, _, _ = self._run(Path(tmp), "-l", "pt", "--lang-id-map", self.LANG_ID_MAP, "--language-id", "3")
+        self.assertEqual(result.exit_code, 2, result.output)
+        self.assertIn("--language-id 3 is not an id of --lang-id-map: its ids are 0 to 2", result.output)
+
+    def test_malformed_map_is_a_usage_error(self):
+        for text in ("pt", "pt=one", "pt=0=1", "=0", "pt=-1", ","):
+            with self.subTest(text=text), TemporaryDirectory() as tmp:
+                result, _, _ = self._run(Path(tmp), "-l", "pt", "--lang-id-map", text)
+                self.assertEqual(result.exit_code, 2, result.output)
+                self.assertIn("needs LANGUAGE=ID pairs separated by commas", result.output)
+
+
 class TestSpectrogramTooShortSkip(unittest.TestCase):
     def test_utterance_shorter_than_its_phonemes_is_skipped(self):
         # forge an audio_spec_path whose spectrogram has fewer frames than

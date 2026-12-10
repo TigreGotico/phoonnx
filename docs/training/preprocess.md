@@ -81,6 +81,17 @@ Hugging Face and Parquet audio columns often hold embedded bytes and not a path.
 | `--single-speaker` | off | Make the dataset one speaker and ignore the speaker columns |
 | `--speaker-id INT` | none | A fixed speaker id for a single-speaker dataset. You cannot use it together with `--single-speaker` |
 
+## Languages
+
+These options are for a voice with a language input. Such a model speaks more than one language, or more than one variety of a language. See [A voice with a language input](training.md#a-voice-with-a-language-input) for the full procedure.
+
+| Option | Default | Description |
+|---|---|---|
+| `--lang-id-map TEXT` | none | The languages of the voice and their ids, as `CODE=ID` pairs with commas between them, such as `"pt=0,pt-PT=1,pt-BR=2"`. Preprocess writes the map to `lang_id_map` in `config.json`, and the highest id plus one to `num_langs`. Every row gets the id of `--language`. Two codes can have the same id |
+| `--language-id INT` | none | The language id of every row, as `language_id` in `dataset.jsonl`. With `--lang-id-map`, it replaces the id of `--language`, and it must be an id of the map. Without `--lang-id-map`, `config.json` gets no language key |
+
+Preprocess one language in each run, into its own folder, and give every run the same `--lang-id-map`. When `--language` is not a code of the map and you give no `--language-id`, preprocess stops with a usage error.
+
 ## Fine-tuning (phoneme map)
 
 | Option | Default | Description |
@@ -116,7 +127,6 @@ These options run the per-utterance feature extraction of a training engine, and
 |---|---|
 | `--engine NAME` | Run the `extra_preprocess` of this engine on each utterance, for example `yourtts` d-vectors or `fastpitch` F0 |
 | `--speaker-encoder-path PATH` | With `--engine yourtts`: the Coqui ResNet ONNX speaker encoder that computes the d-vectors |
-| `--language-id INT` | With `--engine yourtts`: the language id that preprocess records on every utterance, for multilingual training |
 | `--f0-method {pyin,dio,harvest}` | The F0 extractor for the engines that use pitch. The default is `pyin`, which uses `librosa.pyin`. `dio` and `harvest` use WORLD through `pyworld`, from the `train-pyworld` extra, and are faster. The value must match the `f0_method` of the training engine config, because it selects the F0 cache file that training reads |
 
 ## Quality filters
