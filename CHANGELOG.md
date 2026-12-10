@@ -1,5 +1,13 @@
 # Changelog
 
+## [10.1.0a2](https://github.com/TigreGotico/phoonnx/tree/10.1.0a2) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.1.0a1...10.1.0a2)
+
+**Merged pull requests:**
+
+- refactor: stop reading four private scriptconv names [\#1402](https://github.com/TigreGotico/phoonnx/pull/1402) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [10.1.0a1](https://github.com/TigreGotico/phoonnx/tree/10.1.0a1) (2026-12-10)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.1a1...10.1.0a1)
@@ -343,8 +351,6 @@
 **Merged pull requests:**
 
 - fix: correct index language tag casing and record phonemizer language [\#1301](https://github.com/TigreGotico/phoonnx/pull/1301) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: fetch a reference clip once per request [\#1300](https://github.com/TigreGotico/phoonnx/pull/1300) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: raise a named error for null required config fields [\#1299](https://github.com/TigreGotico/phoonnx/pull/1299) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.149.7a2](https://github.com/TigreGotico/phoonnx/tree/1.149.7a2) (2026-12-03)
 
