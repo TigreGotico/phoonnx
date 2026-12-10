@@ -559,6 +559,24 @@ class SynthesisConfig:
         return data
 
 
+def lang_key(code: str) -> str:
+    """The form in which two language codes of a ``lang_id_map`` are compared."""
+    return code.replace("_", "-").lower()
+
+
+def lang_id_for(lang_id_map: Optional[Mapping[str, int]], tag: Optional[str]) -> Optional[int]:
+    """The id of *tag* in *lang_id_map*: that of its code, or else that of its
+    primary subtag. None when the map has neither."""
+    if not tag or not lang_id_map:
+        return None
+    wanted = lang_key(tag)
+    for key in (wanted, wanted.split("-")[0]):
+        for name, ident in lang_id_map.items():
+            if lang_key(name) == key:
+                return int(ident)
+    return None
+
+
 def check_lang_supported(voice: str, lang_code: Optional[str],
                          phoneme_type: PhonemeType) -> None:
     """Eagerly verify a voice's phonemizer chain serves its language.

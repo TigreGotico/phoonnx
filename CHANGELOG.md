@@ -1,5 +1,21 @@
 # Changelog
 
+## [10.0.1a1](https://github.com/TigreGotico/phoonnx/tree/10.0.1a1) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.0a5...10.0.1a1)
+
+**Merged pull requests:**
+
+- fix\(deps\): apply the numba floor on every Python version [\#1398](https://github.com/TigreGotico/phoonnx/pull/1398) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [10.0.0a5](https://github.com/TigreGotico/phoonnx/tree/10.0.0a5) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.0a4...10.0.0a5)
+
+**Merged pull requests:**
+
+- refactor: normalise the named engine once in detect\_engine [\#1395](https://github.com/TigreGotico/phoonnx/pull/1395) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [10.0.0a4](https://github.com/TigreGotico/phoonnx/tree/10.0.0a4) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.0a3...10.0.0a4)
@@ -330,10 +346,6 @@
 ## [1.149.7a1](https://github.com/TigreGotico/phoonnx/tree/1.149.7a1) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.6a2...1.149.7a1)
-
-**Merged pull requests:**
-
-- fix\(tests\): free torch memory between heavy tests so the CI runner survives [\#1294](https://github.com/TigreGotico/phoonnx/pull/1294) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.149.6a2](https://github.com/TigreGotico/phoonnx/tree/1.149.6a2) (2026-12-02)
 

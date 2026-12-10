@@ -24,6 +24,16 @@ def trusting_torch_load():
         torch.load = orig
 
 
+def read_checkpoint(path: Any) -> Dict[str, Any]:
+    """The checkpoint of a local file, on the CPU. Its tensors stay on disk
+    until they are read, when the file allows it."""
+    with trusting_torch_load():
+        try:
+            return torch.load(path, map_location="cpu", mmap=True)
+        except RuntimeError:  # mmap needs the zip format, the torch.save default since 1.6
+            return torch.load(path, map_location="cpu")
+
+
 def compiler_disable(fn):
     """Exclude *fn* from torch.compile graph capture.
 

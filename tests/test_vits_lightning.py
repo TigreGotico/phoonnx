@@ -393,28 +393,27 @@ class TestVitsTrainingEngineRegistrationAndWiring(unittest.TestCase):
         self.assertEqual(model.hparams.dataset, [str(jsonl)])
 
     def test_load_checkpoint_discards_mismatched_encoder(self):
-        from unittest.mock import patch
-        from phoonnx_train.vits.lightning import VitsModel
-
         model = _build_model(num_symbols=16)
         ckpt_model = _build_model(num_symbols=999)  # different vocab size
 
-        with patch.object(VitsModel, "load_from_checkpoint", return_value=ckpt_model):
-            result = self.engine.load_checkpoint(model, Path("fake.ckpt"))
+        with TemporaryDirectory() as tmp:
+            ckpt_path = Path(tmp) / "source.ckpt"
+            self._save_checkpoint_with_path_hparam(ckpt_model, ckpt_path)
+            result = self.engine.load_checkpoint(model, ckpt_path)
         self.assertIs(result, model)  # loaded in place, mismatched encoder skipped
 
     def test_load_checkpoint_discard_encoder_flag_drops_matching_encoder_too(self):
-        from unittest.mock import patch
-        from phoonnx_train.vits.lightning import VitsModel
-
         model = _build_model(num_symbols=16)
         ckpt_model = _build_model(num_symbols=16)  # same vocab size this time
         before = model.model_g.enc_p.emb.weight.clone()
 
-        with patch.object(VitsModel, "load_from_checkpoint", return_value=ckpt_model):
-            self.engine.load_checkpoint(model, Path("fake.ckpt"), discard_encoder=True)
+        with TemporaryDirectory() as tmp:
+            ckpt_path = Path(tmp) / "source.ckpt"
+            self._save_checkpoint_with_path_hparam(ckpt_model, ckpt_path)
+            self.engine.load_checkpoint(model, ckpt_path, discard_encoder=True)
         # encoder embedding kept at its own (pre-load) value, not ckpt's
         self.assertTrue(torch.equal(model.model_g.enc_p.emb.weight, before))
+        self.assertFalse(torch.equal(ckpt_model.model_g.enc_p.emb.weight, before))
 
     def test_single_speaker_checkpoint_conversion_requires_multi_speaker_target(self):
         model = _build_model(num_symbols=16, num_speakers=1)  # single-speaker

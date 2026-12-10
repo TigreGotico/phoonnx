@@ -18,6 +18,7 @@ from typing import Optional, Set
 import click
 import torch
 
+from phoonnx.errors import ExportNotSupported
 from phoonnx_train.engines import get_engine, list_engines
 
 logging.basicConfig(level=logging.DEBUG)
@@ -170,14 +171,17 @@ def cli(
     _LOGGER.info("Using export engine: %s", engine)
 
     # Delegate the full export to the engine
-    onnx_path = training_engine.export_onnx(
-        checkpoint_path=checkpoint,
-        config_path=config,
-        output_dir=output_dir,
-        generate_tokens=generate_tokens,
-        piper=piper,
-        g2p=g2p,
-    )
+    try:
+        onnx_path = training_engine.export_onnx(
+            checkpoint_path=checkpoint,
+            config_path=config,
+            output_dir=output_dir,
+            generate_tokens=generate_tokens,
+            piper=piper,
+            g2p=g2p,
+        )
+    except ExportNotSupported as e:
+        raise click.ClickException(str(e))
 
     if add_phoneme_alignment:
         _LOGGER.info("Adding phoneme-alignment output to %s", onnx_path)
