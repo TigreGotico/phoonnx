@@ -1,5 +1,13 @@
 # Changelog
 
+## [10.0.0a5](https://github.com/TigreGotico/phoonnx/tree/10.0.0a5) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.0a4...10.0.0a5)
+
+**Merged pull requests:**
+
+- refactor: normalise the named engine once in detect\_engine [\#1395](https://github.com/TigreGotico/phoonnx/pull/1395) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [10.0.0a4](https://github.com/TigreGotico/phoonnx/tree/10.0.0a4) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.0a3...10.0.0a4)
