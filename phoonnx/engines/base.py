@@ -28,11 +28,17 @@ _GRAPH_INPUTS: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
 
 
 def graph_inputs(session: onnxruntime.InferenceSession) -> Dict[str, "onnxruntime.NodeArg"]:
-    """The inputs of the graph of *session* by name, in graph order. Read from the session once."""
-    inputs = _GRAPH_INPUTS.get(session)
-    if inputs is None:
-        inputs = _GRAPH_INPUTS[session] = {inp.name: inp for inp in session.get_inputs()}
-    return inputs
+    """The inputs of the graph of *session* by name, in graph order.
+
+    The mapping is built once for each list that ``session.get_inputs()`` gives. onnxruntime
+    gives the same list until ``set_providers`` replaces the C session, and a ``NodeArg`` of
+    the replaced session keeps that session alive.
+    """
+    declared = session.get_inputs()
+    cached = _GRAPH_INPUTS.get(session)
+    if cached is None or cached[0] is not declared:
+        cached = _GRAPH_INPUTS[session] = (declared, {inp.name: inp for inp in declared})
+    return cached[1]
 
 
 def pack_sentences(paragraph: str, max_len: int) -> List[str]:

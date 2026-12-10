@@ -651,7 +651,8 @@ def test_styletts2_synthesis_pads_the_ids_as_training_does(tmp_path):
     # a voice exported with the TextCleaner table gives the adapter these ids, with no pad
     ids = np.array([TextCleaner()(text)], np.int64)
     request = AdapterSynthesisRequest(phoneme_ids=ids, phoneme_lengths=np.array([ids.shape[1]]))
-    session = SimpleNamespace(get_inputs=lambda: [SimpleNamespace(name="tokens")])
+    session = MagicMock()
+    session.get_inputs.return_value = [SimpleNamespace(name="tokens")]
     feed = StyleTTS2Adapter().build_feed_dict(request, session)
     assert feed["tokens"][0].tolist() == training_ids.tolist(), (feed["tokens"], training_ids)
 
