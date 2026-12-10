@@ -2,14 +2,13 @@
 speaks a spelling its own map holds.
 
 Each test expects ids read straight from the voice's map, in a spelling written
-out by hand. The ARPABET table entries are set per test, so the result does not
-depend on which scriptconv release the test environment holds.
+out by hand. The ARPABET text is converted with the default scriptconv table, in
+which ER is ɝ and ER0 and AXR are ɚ.
 """
 import types
 from unittest.mock import patch
 
 import pytest
-from scriptconv.notation import _ARPA_TO_IPA
 from scriptconv.phonemizers.base import BasePhonemizer
 
 from phoonnx.config import Alphabet, PhonemeType, SynthesisConfig
@@ -49,15 +48,6 @@ def _spelled(phoneme_map, spelling):
     return [[phoneme_map[c] for c in spelling]]
 
 
-@pytest.fixture
-def rhotic_table(monkeypatch):
-    """ARPABET table with ER as ɝ, ER0 as ɚ and AXR as ɚ, the cited values."""
-    for key in ("ER", "ER1", "ER2"):
-        monkeypatch.setitem(_ARPA_TO_IPA, key, "ɝ")
-    monkeypatch.setitem(_ARPA_TO_IPA, "ER0", "ɚ")
-    monkeypatch.setitem(_ARPA_TO_IPA, "AXR", "ɚ")
-
-
 @pytest.mark.parametrize("arpa, symbols, spelling", [
     ("HH ER1 T", ESPEAK_NO_RHOTIC, "hɜɹt"),
     ("HH ER2 T", ESPEAK_NO_RHOTIC, "hɜɹt"),
@@ -68,7 +58,7 @@ def rhotic_table(monkeypatch):
     ("B AXR", MISAKI_NO_RHOTICS, "bəɹ"),
     ("HH ER1 T B ER0", MISAKI_NO_RHOTICS, "hɜɹtbəɹ"),
 ])
-def test_missing_rhotic_speaks_a_spelling_the_map_holds(rhotic_table, arpa, symbols, spelling):
+def test_missing_rhotic_speaks_a_spelling_the_map_holds(arpa, symbols, spelling):
     voice, phoneme_map = _voice(symbols)
     assert _ids(voice, arpa) == _spelled(phoneme_map, spelling)
     assert voice.tokenizer.not_found_characters == set()
@@ -82,17 +72,17 @@ def test_missing_rhotic_speaks_a_spelling_the_map_holds(rhotic_table, arpa, symb
     (PhonemeType.GORUUT, "hɜɹt"),
     (None, "hɜɹt"),
 ])
-def test_nurse_spelling_follows_the_training_phonemizer(rhotic_table, phoneme_type, spelling):
+def test_nurse_spelling_follows_the_training_phonemizer(phoneme_type, spelling):
     voice, phoneme_map = _voice("ɜːəɛɹɚ", phoneme_type=phoneme_type)
     assert _ids(voice, "HH ER1 T") == _spelled(phoneme_map, spelling)
 
 
-def test_espeak_voice_without_the_long_mark_uses_the_shared_order(rhotic_table):
+def test_espeak_voice_without_the_long_mark_uses_the_shared_order():
     voice, phoneme_map = _voice(ESPEAK_NO_RHOTIC, phoneme_type=PhonemeType.ESPEAK)
     assert _ids(voice, "HH ER1 T") == _spelled(phoneme_map, "hɜɹt")
 
 
-def test_espeak_voice_respells_the_unstressed_vowel_in_the_shared_order(rhotic_table):
+def test_espeak_voice_respells_the_unstressed_vowel_in_the_shared_order():
     voice, phoneme_map = _voice("ɜːəɛɹ", phoneme_type=PhonemeType.ESPEAK)
     assert _ids(voice, "B ER0") == _spelled(phoneme_map, "bəɹ")
 
@@ -102,12 +92,12 @@ def test_espeak_voice_respells_the_unstressed_vowel_in_the_shared_order(rhotic_t
     ("B ER0", "bɚ"),
     ("B AXR", "bɚ"),
 ])
-def test_voice_with_the_symbol_keeps_it(rhotic_table, arpa, spelling):
+def test_voice_with_the_symbol_keeps_it(arpa, spelling):
     voice, phoneme_map = _voice(FULL_RHOTICS)
     assert _ids(voice, arpa) == _spelled(phoneme_map, spelling)
 
 
-def test_voice_with_one_rhotic_respells_only_the_other(rhotic_table):
+def test_voice_with_one_rhotic_respells_only_the_other():
     voice, phoneme_map = _voice("ɝəɹ")
     assert _ids(voice, "HH ER1 T B ER0") == _spelled(phoneme_map, "hɝtbəɹ")
 
@@ -117,7 +107,7 @@ def test_voice_with_one_rhotic_respells_only_the_other(rhotic_table):
     ("HH ER1 T", "ɹɛ", "ɝ", "ht"),      # an r sound with no vowel of the set
     ("B ER0", "ɜɹ", "ɚ", "b"),          # ɜ does not stand in for ə
 ])
-def test_no_fallback_keeps_the_warning(rhotic_table, arpa, symbols, missing, spelling):
+def test_no_fallback_keeps_the_warning(arpa, symbols, missing, spelling):
     voice, phoneme_map = _voice(symbols)
     with patch("phoonnx.tokenizer.LOG.warning") as warning:
         ids = _ids(voice, arpa)
@@ -137,7 +127,7 @@ class _FixedPhonemizer(BasePhonemizer):
         return self.ipa
 
 
-def test_default_path_never_respells(rhotic_table):
+def test_default_path_never_respells():
     """Text with no SynthesisConfig.alphabet gets what the phonemizer gave: the
     tokenizer still drops ɝ and warns."""
     voice, phoneme_map = _voice(ESPEAK_NO_RHOTIC, phonemizer=_FixedPhonemizer("hɝt"))
@@ -152,7 +142,7 @@ def test_ipa_input_is_never_respelled():
     assert voice.tokenizer.not_found_characters == {"ɝ"}
 
 
-def test_tokenizer_without_a_phoneme_map_is_left_alone(rhotic_table):
+def test_tokenizer_without_a_phoneme_map_is_left_alone():
     """A tokenizer that is not a TTSTokenizer has no phoneme map, and it reads ɝ as text."""
     voice, _ = _voice(ESPEAK_NO_RHOTIC)
     seen = []

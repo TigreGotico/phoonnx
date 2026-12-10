@@ -4,7 +4,7 @@
 covers: how to export, load and run Levantine-Arabic and English code-switched ShamiVITS voices
 source: phoonnx/engines/shami.py, phoonnx/voice_index/shami.json, scripts/conversion/shami_tts/export.py, scriptconv.phonemizers.shami:ShamiPhonemizer
 generated: no
-verify: ! comm -23 <(grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' docs/training/engines/shami.md | sort -u) <(.venv/bin/python scripts/conversion/shami_tts/export.py --help | grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' | sort -u) | grep . && .venv/bin/python -W ignore -c "import json, re, sys; from phoonnx.engines.shami import ShamiAdapter; from scriptconv.phonemizers._thirdparty.shami.phoneme_inventory import Lang; p = open('docs/training/engines/shami.md').read(); ids = re.search(r'\x60(0=PAD[^\x60]*)\x60', p).group(1); want = ', '.join(f'{int(x)}={x.name}' for x in Lang); voices = re.findall(r'^voice = manager.voices\[.(.+?).\]', p, re.M); bad = ([] if ids == want else [ids, want]) + [v for v in voices if v not in json.load(open('phoonnx/voice_index/shami.json'))] + [a for a in ('shami', 'hams') if not ShamiAdapter.detect(config={'engine': a})]; print(bad); sys.exit(bool(bad) or not voices)"
+verify: ! comm -23 <(grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' docs/training/engines/shami.md | sort -u) <(.venv/bin/python scripts/conversion/shami_tts/export.py --help | grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' | sort -u) | grep . && .venv/bin/python -W ignore -c "import json, re, sys; from phoonnx.engines.shami import ShamiAdapter; from scriptconv.phonemizers.shami import Lang; p = open('docs/training/engines/shami.md').read(); ids = re.search(r'\x60(0=PAD[^\x60]*)\x60', p).group(1); want = ', '.join(f'{int(x)}={x.name}' for x in Lang); voices = re.findall(r'^voice = manager.voices\[.(.+?).\]', p, re.M); bad = ([] if ids == want else [ids, want]) + [v for v in voices if v not in json.load(open('phoonnx/voice_index/shami.json'))] + [a for a in ('shami', 'hams') if not ShamiAdapter.detect(config={'engine': a})]; print(bad); sys.exit(bool(bad) or not voices)"
 see: ../training.md, ../../engines.md, ../../configuration.md
 -->
 
@@ -16,7 +16,7 @@ See also the [adapter architecture](../../engines.md), the [configuration refere
 
 The Shami engine runs [ShamiVITS](https://huggingface.co/Tushe/shami-tts) and [HamsVITS](https://github.com/Al-aminI/hams-levantine-tts) models. These are VITS models trained on Levantine Arabic with English words mixed in. Use the engine for Levantine Arabic text that contains English words. The phonemizer tags each phoneme with its language, so the model says the Arabic and English parts each in their own phonology.
 
-Inference needs no engine-specific extra. The text frontend comes with scriptconv, in the package `scriptconv.phonemizers._thirdparty.shami`.
+Inference needs no engine-specific extra. The text frontend comes with scriptconv, in the module `scriptconv.phonemizers.shami`.
 
 ## Run the index voice
 
@@ -70,7 +70,7 @@ The engine has detect priority 45. phoonnx checks the engines in order of priori
 
 ## Text frontend and language ids
 
-`ShamiPhonemizer` (`scriptconv.phonemizers.shami`) wraps the frontend in `scriptconv.phonemizers._thirdparty.shami`, which is a port of `hams_tts.text`. It does three things:
+`ShamiPhonemizer` in `scriptconv.phonemizers.shami` wraps a text frontend that is a port of `hams_tts.text`. It does three things:
 
 1. It normalizes the Arabic text and can add diacritics. The `diacritizer_backend` option selects the diacritizer: `auto` tries `camel` and then `catt`, and `passthrough` adds none.
 2. It converts the English words with an espeak-based G2P, as the upstream model does.
