@@ -129,6 +129,11 @@ CLIP_FRACTION = 0.01
 NOISE_FLATNESS = 0.3
 #: Sentence faults, most severe first. A voice with no passing sentence gets the first
 #: fault that any of its sentences has.
+#: Engines that draw numpy noise and take no seed from the caller. SuperTonic builds
+#: `np.random.default_rng()` in `sample_noisy_latent` (phoonnx/engines/supertonic.py)
+#: and nothing passes it an `rng`.
+UNSEEDED_ENGINES = ("supertonic",)
+
 PROBLEMS = ("nonfinite", "silent", "too_short", "dc_offset", "clipped", "noise")
 #: Statuses that mean the run did not test the voice, as opposed to a voice that failed.
 UNTESTED = {"no_sentences", "needs_reference"}
@@ -545,13 +550,16 @@ def synthesise_voice(record: dict, entry: dict, sentences: list, args) -> None:
         path = try_to_load_from_cache(repo_id, filename, revision=revision)
         if isinstance(path, str) and "/snapshots/" in path:
             record["snapshot"] = path.split("/snapshots/")[1].split("/")[0]
-    syn = SynthesisConfig()
+    # Engines that draw noise in numpy read `seed` from the call's extra parameters; the
+    # others ignore it, and their noise comes from onnxruntime, which the worker seeded.
+    record["seeded"] = entry.get("engine") not in UNSEEDED_ENGINES
+    syn = SynthesisConfig(extra={"seed": args.seed})
     if entry.get("requires_reference"):
         clip = reference_clip(args.reference_dir, entry["lang"])
         if clip is None:
             record.update(status="needs_reference", error="requires_reference and no --reference-dir clip")
             return
-        syn = SynthesisConfig(reference=SpeakerReference(audio=clip[0], text=clip[1]))
+        syn = SynthesisConfig(reference=SpeakerReference(audio=clip[0], text=clip[1]), extra={"seed": args.seed})
     for number, sentence in enumerate(sentences):
         result = {"id": sentence["id"], "text": sentence["text"], "native": sentence["native"]}
         random.seed(number)

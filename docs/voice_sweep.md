@@ -67,7 +67,7 @@ A separate `HF_HUB_CACHE` keeps the downloads of the sweep away from the cache t
 - `--timeout` is the limit per voice in seconds. A voice that runs out of time is recorded as `timeout`, with the sentences it spoke before. A worker that crashes or stops answering is replaced, and the voice it was on is recorded as `crash` or `timeout`. When a worker ends before it starts a voice, the run records the failure on its next voice. So each replacement worker uses up one voice, and the run always ends.
 - The run checks its options before it starts a worker. It stops with exit status 2 for a missing or unreadable sentence file, a sentence file with no row for `--sentence-ids`, an unreadable `--asr-floor` file, or a `--voices` id that is not in the index.
 - `--max-wer` (default 0.5) and `--max-cer` (default 0.35, for scripts without spaces) are the limits for a voice's pooled score (see `wer`, `cer` below). An ASR model passes `floor` at a WER of up to 0.30 on human speech, so the voice limit sits above that.
-- `--seed` (default 0) is the onnxruntime seed. Each worker calls `onnxruntime.set_seed` before it creates its first session, and the voice record holds the value as `seed`. Two runs with the same seed, voice files and sentences give the same audio for a VITS voice, and another seed gives other audio. The check covers one VITS voice. An engine that draws noise in a second session, or in torch, is not proved reproducible.
+- `--seed` (default 0) seeds the noise of a run. Each worker calls `onnxruntime.set_seed` before it creates its first session, and it passes the seed to every voice as the extra synthesis parameter `seed`, which the engines that draw numpy noise read (for example `pockettts`, `rapido`, `mosstts` and the VITS engines). The voice record holds `seed`, and `seeded`: `true` when the noise of the voice is under the seed, `false` for an engine that has no seed parameter. SuperTonic is the engine that is not covered: `sample_noisy_latent` in `phoonnx/engines/supertonic.py` draws `np.random.default_rng()` and nothing passes it an `rng`, so its audio differs from run to run. Two runs with the same seed, voice files and sentences give the same audio for a voice with `seeded` true that the check covered, and another seed gives other audio. A check covers one voice at a time; an engine that draws noise in torch is not proved reproducible.
 - `--threads` caps the onnxruntime threads of every session. The default is 4. With no cap, onnxruntime starts one pinned thread per core, and `--cpus` has no effect.
 
 The run writes `run.jsonl.synth` while it synthesises, then adds the ASR results and writes `run.jsonl`. Both files resume: a stopped run continues where it stopped. The last line states the voices in, the results out and the number of failing voices. The command exits 1 when the counts differ or when any voice fails. Every status except `ok`, `no_sentences` and `needs_reference` is a failure.
@@ -81,7 +81,8 @@ Each line of `run.jsonl` is one voice:
 | `resolved` | adapter, language code, phoneme type, alphabet and sample rate that the loaded voice uses |
 | `snapshot` | the Hugging Face revision of the model file |
 | `sentences` | per sentence: duration, peak, RMS, DC offset, clipped fraction, flatness, the list of faults, RTF, and transcript, WER and CER where scored |
-| `seed` | the onnxruntime seed of the run |
+| `seed` | the seed of the run |
+| `seeded` | `true` when the noise of the voice is under `seed`, `false` for an engine with no seed parameter |
 | `wer`, `cer` | the voice WER is pooled over words: the wrong words of all scored sentences over their reference words. The voice CER is pooled over characters the same way. The per-sentence values stay in `sentences` |
 
 ## Compare two runs

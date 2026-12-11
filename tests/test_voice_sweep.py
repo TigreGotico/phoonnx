@@ -37,7 +37,7 @@ def speechlike(seconds: float) -> np.ndarray:
     return (0.3 * np.sin(2 * np.pi * 180 * t) * (0.5 + 0.5 * np.sin(2 * np.pi * 3 * t))).astype(np.float32)
 
 
-def synthesise(monkeypatch, audio_for, sentences=SENTENCES) -> dict:
+def synthesise(monkeypatch, audio_for, sentences=SENTENCES, entry=ENTRY, seed=0, calls=None) -> dict:
     """Run synthesise_voice on a fake voice whose n-th sentence is `audio_for(n)`."""
     import phoonnx.model_manager
 
@@ -50,6 +50,8 @@ def synthesise(monkeypatch, audio_for, sentences=SENTENCES) -> dict:
             self.calls = 0
 
         def synthesize(self, text, syn):
+            if calls is not None:
+                calls.append(syn)
             audio = audio_for(self.calls)
             self.calls += 1
             return iter([SimpleNamespace(audio_float_array=audio, sample_rate=RATE)])
@@ -63,7 +65,8 @@ def synthesise(monkeypatch, audio_for, sentences=SENTENCES) -> dict:
 
     monkeypatch.setattr(phoonnx.model_manager, "TTSModelInfo", FakeInfo)
     record = {"voice": "fake"}
-    vs.synthesise_voice(record, ENTRY, sentences, SimpleNamespace(reference_dir=None, audio_dir=None))
+    vs.synthesise_voice(record, entry, sentences,
+                        SimpleNamespace(reference_dir=None, audio_dir=None, seed=seed))
     return record
 
 
@@ -232,6 +235,19 @@ class TestFloorPooling:
         record = json.loads(out.read_text().splitlines()[0])
         assert "wer" not in record and "cer" not in record
         assert record["status"] == "ok"
+
+
+class TestEngineSeed:
+    def test_seed_reaches_the_synthesis_call(self, monkeypatch):
+        calls = []
+        record = synthesise(monkeypatch, lambda n: speechlike(3), seed=5, calls=calls)
+        assert [dict(syn.extra) for syn in calls] == [{"seed": 5}, {"seed": 5}]
+        assert record["seeded"] is True
+
+    def test_engine_without_a_seed_path_records_seeded_false(self, monkeypatch):
+        entry = {**ENTRY, "engine": "supertonic"}
+        record = synthesise(monkeypatch, lambda n: speechlike(3), entry=entry, seed=5)
+        assert record["seeded"] is False
 
 
 class TestSeed:
