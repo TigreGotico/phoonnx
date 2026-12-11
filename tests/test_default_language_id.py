@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from phoonnx.config import Alphabet, Stages, SynthesisConfig, VoiceConfig
+from phoonnx.config import Alphabet, AudioPost, Stages, SynthesisConfig, VoiceConfig
 from phoonnx.engines import get_adapter
 from phoonnx.voice import TTSVoice, Utterance
 
@@ -167,3 +167,16 @@ def test_a_text_language_that_the_map_lacks_keeps_the_voice_id():
     list(voice.synthesize_ssml('<speak><lang xml:lang="fr-FR">abc</lang></speak>'))
     list(voice.synthesize("abc", SynthesisConfig(stages=Stages(lang="fr-FR"))))
     assert _fed(voice) == [1, 1]
+
+
+def test_the_direct_stream_path_gives_plain_text_the_voice_id():
+    voice = _voice(lang_id_map=MULTI)
+    list(voice.stream("abc", SynthesisConfig(audio=AudioPost(normalize=False))))
+    assert _fed(voice) == [1]
+
+
+def test_an_explicit_language_id_0_wins_over_the_utterance():
+    voice = _voice(lang_id_map=MULTI)
+    for utterance in voice.prepare("abc"):
+        voice.render(utterance, SynthesisConfig(language=0))
+    assert _fed(voice) == [0]

@@ -65,7 +65,7 @@ for utterance in voice.prepare("hi hi"):
 
 ```text
 [['h', 'i']]
-Utterance(text='hi hi', symbols=('h', 'i', ' ', 'h', 'i'), ids=(1, 0, 4, 0, 5, 0, 3, 0, 4, 0, 5, 0, 2), streams={}, params={})
+Utterance(text='hi hi', symbols=('h', 'i', ' ', 'h', 'i'), ids=(1, 0, 4, 0, 5, 0, 3, 0, 4, 0, 5, 0, 2), streams={}, params={}, language_id=None)
 ```
 
 The ids hold the blank id `0` between symbols and the start and end ids `1` and `2`. The tokenizer adds them.
@@ -147,7 +147,7 @@ This part lists the names that exist in the code. The package root exports eleve
 | `TTSVoice.frontend` | `phoonnx.voice` | The scriptconv `TextFrontend` of the voice. |
 | `TTSVoice.phonemize` | `phoonnx.voice` | Text to phonemes. |
 | `TTSVoice.encoder` | `phoonnx.voice` | The `Encoder` that turns text into the ids of the voice's engine. |
-| `Utterance` | `phoonnx.encoders` | Frozen: `text`, `symbols`, `ids`, `streams`, `params`. `phoonnx.voice` re-exports it. |
+| `Utterance` | `phoonnx.encoders` | Frozen: `text`, `symbols`, `ids`, `streams`, `params`, `language_id`. `prepare` sets `language_id` to the language id of the text; a caller-built utterance has `None`. `phoonnx.voice` re-exports it. |
 | `AudioChunk` | `phoonnx.voice` | Audio plus `phoneme_ids`, `phoneme_id_samples` and `phoneme_alignments`. |
 | `write_wav` | `phoonnx.audio` | Writes any chunk stream to a WAV writer. |
 
