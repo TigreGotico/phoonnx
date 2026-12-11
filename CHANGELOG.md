@@ -1,5 +1,13 @@
 # Changelog
 
+## [11.0.0a2](https://github.com/TigreGotico/phoonnx/tree/11.0.0a2) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/11.0.0a1...11.0.0a2)
+
+**Merged pull requests:**
+
+- refactor: read the graph inputs once per session [\#1405](https://github.com/TigreGotico/phoonnx/pull/1405) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [11.0.0a1](https://github.com/TigreGotico/phoonnx/tree/11.0.0a1) (2026-12-10)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.1.0a2...11.0.0a1)
