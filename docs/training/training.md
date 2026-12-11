@@ -109,7 +109,8 @@ chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 | `--quality TEXT` | `medium` | The quality preset of the engine (see [Engines](#engines)) |
 | `--batch-size INT` | `16` | The training batch size |
 | `--max-epochs INT` | `1000` | Stop after this number of epochs |
-| `--checkpoint-epochs INT` | `1` | Save a checkpoint every N epochs. Training keeps every checkpoint |
+| `--checkpoint-epochs INT` | `1` | Save a checkpoint every N epochs |
+| `--keep-checkpoints INT` | `3` | Keep the newest N periodic checkpoints and `last.ckpt`. `-1` keeps every checkpoint |
 | `--validation-split FLOAT` | `0.1` | The fraction of the data kept for validation |
 | `--num-workers INT` | `4` | The number of data loader processes |
 | `--accelerator TEXT` | `auto` | `cpu`, `gpu`, `tpu`, `mps` and the other Lightning accelerators |

@@ -438,3 +438,34 @@ class TestMelBasisCacheKeys(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ---------------------------------------------------------------------------
+# --keep-checkpoints
+# ---------------------------------------------------------------------------
+class TestKeepCheckpoints(unittest.TestCase):
+    def _checkpoint_kwargs(self, extra_args):
+        with tempfile.TemporaryDirectory() as tmp_dir, \
+             mock.patch.object(train_module, "ModelCheckpoint") as checkpoint_cls:
+            result = _invoke_main(tmp_dir, extra_args, _FakeEngine())
+        self.assertEqual(result.exit_code, 0, result.output)
+        return checkpoint_cls.call_args.kwargs
+
+    def test_default_keeps_newest_three_and_last(self):
+        kwargs = self._checkpoint_kwargs([])
+        self.assertEqual(kwargs["save_top_k"], 3)
+        self.assertEqual(kwargs["monitor"], "step")
+        self.assertEqual(kwargs["mode"], "max")
+        self.assertTrue(kwargs["save_last"])
+
+    def test_explicit_count(self):
+        self.assertEqual(self._checkpoint_kwargs(["--keep-checkpoints", "5"])["save_top_k"], 5)
+
+    def test_minus_one_keeps_every_checkpoint(self):
+        self.assertEqual(self._checkpoint_kwargs(["--keep-checkpoints", "-1"])["save_top_k"], -1)
+
+    def test_zero_is_a_usage_error(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            result = _invoke_main(tmp_dir, ["--keep-checkpoints", "0"], _FakeEngine())
+        self.assertEqual(result.exit_code, 2)
+        self.assertIn("must be 1 or more", result.output)

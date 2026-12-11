@@ -95,6 +95,12 @@ def _phonevits_extra(dataset_config: dict, dataset_path: Path, num_symbols: int,
     }
 
 
+def _validate_keep_checkpoints(ctx, param, value):
+    if value == 0:
+        raise click.BadParameter("must be 1 or more, or -1 to keep every checkpoint")
+    return value
+
+
 def _validate_engine(ctx, param, value):
     available = list_engines()
     if value.lower() not in [e.lower() for e in available]:
@@ -114,6 +120,11 @@ def _validate_engine(ctx, param, value):
               help='TTS architecture to train (default: vits)')
 @click.option('--checkpoint-epochs', default=1, type=int,
               help='Save checkpoint every N epochs (default: 1)')
+@click.option('--keep-checkpoints', default=3,
+              type=click.IntRange(min=-1),
+              callback=_validate_keep_checkpoints,
+              help='Keep the newest N periodic checkpoints and last.ckpt; '
+                   '-1 keeps every checkpoint (default: 3)')
 @click.option('--quality', default='medium',
               type=str,
               help='Quality/size of model (default: medium)')
@@ -180,6 +191,7 @@ def main(
     dataset_dir: str,
     engine: str,
     checkpoint_epochs: int,
+    keep_checkpoints: int,
     quality: str,
     resume_from_checkpoint: Optional[str],
     resume_from_single_speaker_checkpoint: Optional[str],
@@ -355,7 +367,11 @@ def main(
     # ------------------------------------------------------------------
     checkpoint_callback = ModelCheckpoint(
         every_n_epochs=checkpoint_epochs,
-        save_top_k=-1,
+        save_top_k=keep_checkpoints,
+        # "step" grows with training, so the top-k are the newest checkpoints.
+        monitor="step",
+        mode="max",
+        save_last=True,
     )
     callbacks = [checkpoint_callback]
 

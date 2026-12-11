@@ -119,7 +119,7 @@ Training writes a checkpoint to the run directory after each epoch:
 train_out/runs/lightning_logs/version_0/checkpoints/epoch=49-step=12345.ckpt
 ```
 
-`--checkpoint-epochs` sets the interval, which is one epoch by default. Training keeps every checkpoint.
+`--checkpoint-epochs` sets the interval, which is one epoch by default. Training keeps the newest three periodic checkpoints and `last.ckpt`. `--keep-checkpoints N` changes the count, and `-1` keeps every checkpoint.
 
 Watch the progress with TensorBoard:
 
