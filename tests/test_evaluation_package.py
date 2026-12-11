@@ -309,13 +309,16 @@ class TestEvalScoreboardCallback(unittest.TestCase):
         with TemporaryDirectory() as d:
             out = Path(d)
             scorer = MagicMock()
-            scorer.score.return_value = _row(0, utmos=3.5)
+            row = _row(0, utmos=3.5)
+            row.checkpoint = str(out / "ckpts" / "epoch=0-step=1.ckpt")
+            scorer.score.return_value = row
             with patch("phoonnx_train.evaluation.callbacks.size_stable",
                        return_value=True):
                 cb, tracker = self._callback(out, scorer)
                 cb.on_train_epoch_end(self._trainer(), MagicMock())
             self.assertEqual(tracker.done_epochs(), {0})
             self.assertTrue((out / "best.json").exists())
+            self.assertEqual((out / "best.ckpt").read_bytes(), b"w")
             # per-epoch per-utterance file kept for the scored epoch
             perutt = out / "perutt" / "epoch0.csv"
             self.assertTrue(perutt.exists())
