@@ -37,7 +37,8 @@ def speechlike(seconds: float) -> np.ndarray:
     return (0.3 * np.sin(2 * np.pi * 180 * t) * (0.5 + 0.5 * np.sin(2 * np.pi * 3 * t))).astype(np.float32)
 
 
-def synthesise(monkeypatch, audio_for, sentences=SENTENCES, entry=ENTRY, seed=0, calls=None) -> dict:
+def synthesise(monkeypatch, audio_for, sentences=SENTENCES, entry=ENTRY, seed=0, calls=None,
+               reference_dir=None) -> dict:
     """Run synthesise_voice on a fake voice whose n-th sentence is `audio_for(n)`."""
     import phoonnx.model_manager
 
@@ -66,7 +67,7 @@ def synthesise(monkeypatch, audio_for, sentences=SENTENCES, entry=ENTRY, seed=0,
     monkeypatch.setattr(phoonnx.model_manager, "TTSModelInfo", FakeInfo)
     record = {"voice": "fake"}
     vs.synthesise_voice(record, entry, sentences,
-                        SimpleNamespace(reference_dir=None, audio_dir=None, seed=seed))
+                        SimpleNamespace(reference_dir=reference_dir, audio_dir=None, seed=seed))
     return record
 
 
@@ -243,6 +244,41 @@ class TestEngineSeed:
         record = synthesise(monkeypatch, lambda n: speechlike(3), seed=5, calls=calls)
         assert [dict(syn.extra) for syn in calls] == [{"seed": 5}, {"seed": 5}]
         assert "seeded" not in record
+
+    def test_seed_zero_reaches_the_synthesis_call(self, monkeypatch):
+        calls = []
+        synthesise(monkeypatch, lambda n: speechlike(3), seed=0, calls=calls)
+        assert [dict(syn.extra) for syn in calls] == [{"seed": 0}, {"seed": 0}]
+
+    def test_seed_reaches_the_call_of_a_voice_that_needs_a_reference(self, monkeypatch, tmp_path):
+        sf.write(tmp_path / "default.wav", speechlike(1), RATE)
+        calls = []
+        record = synthesise(monkeypatch, lambda n: speechlike(3), entry={**ENTRY, "requires_reference": True},
+                            seed=5, calls=calls, reference_dir=str(tmp_path))
+        assert record["status"] == "ok"
+        assert [dict(syn.extra) for syn in calls] == [{"seed": 5}, {"seed": 5}]
+        assert all(syn.reference is not None for syn in calls)
+
+
+class TestRunPassesTheSeed:
+    def worker_command(self, tmp_path, run_files, *seed_option):
+        """The arguments that `run` hands to its worker: the worker is a script that writes them out."""
+        fake = tmp_path / "fake_python"
+        fake.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > ' + str(tmp_path / "argv.txt") + '\nexit 1\n')
+        fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
+        run_files["voices"].write_text(voices_with_own_repo(1)[0] + "\n")
+        sweep(tmp_path, "--sentences", run_files["sentences"], "--voices", str(run_files["voices"]),
+              "--out", run_files["out"], "--nice", "0", "--timeout", "30", *seed_option,
+              executable=fake, timeout=60)
+        return (tmp_path / "argv.txt").read_text().splitlines()
+
+    def test_run_passes_a_given_seed_to_the_worker(self, tmp_path, run_files):
+        argv = self.worker_command(tmp_path, run_files, "--seed", "7")
+        assert argv[argv.index("--seed") + 1] == "7"
+
+    def test_run_passes_seed_zero_to_the_worker(self, tmp_path, run_files):
+        argv = self.worker_command(tmp_path, run_files, "--seed", "0")
+        assert argv[argv.index("--seed") + 1] == "0"
 
 
 class TestSeed:
