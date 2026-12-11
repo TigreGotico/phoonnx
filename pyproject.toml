@@ -68,7 +68,7 @@ test = [
     # pytorch-cpu index at the end of this file
     "torch>=2.3",
     "torchaudio",
-    "pytorch-lightning>=2.0",
+    "pytorch-lightning>=2.1",
     "ovos-plugin-manager>=2.2.0",
     "pycotovia>=0.4.0a1",
     "ahotts-g2p>=0.1.0",
@@ -164,7 +164,7 @@ train = [
     # prerelease resolution picks it when numpy is newer than the cap of the
     # current numba, and it calls a NumPy 1 API (np.row_stack) at import
     "numba>=0.66",
-    "pytorch-lightning>=2.0",
+    "pytorch-lightning>=2.1",
     # torch<2.3 is built against NumPy 1 and cannot convert NumPy 2 arrays;
     # diffusers 0.42 needs torch.accelerator, added in torch 2.6
     "torch>=2.6",
