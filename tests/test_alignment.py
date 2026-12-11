@@ -109,6 +109,7 @@ def _make_voice(session_outputs, phonemize_result=None, token_ids=None, char2idx
 
     cfg = MagicMock(spec=VoiceConfig)
     cfg.lang_code = "en-US"
+    cfg.lang_id_map = {}
     cfg.sample_rate = 22050
     cfg.num_speakers = 1
     cfg.phoneme_type = PhonemeType.UNICODE

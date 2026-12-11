@@ -209,7 +209,8 @@ def test_exported_voice_feeds_the_id_of_the_language_tag(tmp_path):
     with patch.object(onnxruntime.InferenceSession, "run", recording_run):
         for language in ("pt-BR", "pt-PT", "pt", 2, None):
             list(voice.synthesize("abc", SynthesisConfig(language=language)))
-    assert fed == [[2], [1], [0], [2], [0]]
+    # No language: the voice language (pt-PT, id 1), not id 0.
+    assert fed == [[2], [1], [0], [2], [1]]
 
 
 # ------------------------------------------------------- in-training evaluation

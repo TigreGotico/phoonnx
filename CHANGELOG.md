@@ -1,5 +1,29 @@
 # Changelog
 
+## [13.0.1a1](https://github.com/TigreGotico/phoonnx/tree/13.0.1a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.0.0a1...13.0.1a1)
+
+**Merged pull requests:**
+
+- fix: SuperTonic takes a seed from the call [\#1423](https://github.com/TigreGotico/phoonnx/pull/1423) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [13.0.0a1](https://github.com/TigreGotico/phoonnx/tree/13.0.0a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/12.0.1a1...13.0.0a1)
+
+**Breaking changes:**
+
+- fix!: keep the newest 3 checkpoints by default in the Vocos and MOSS-TTS trainers [\#1419](https://github.com/TigreGotico/phoonnx/pull/1419) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [12.0.1a1](https://github.com/TigreGotico/phoonnx/tree/12.0.1a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/12.0.0a1...12.0.1a1)
+
+**Merged pull requests:**
+
+- fix: keep nonspacing marks in the WER normalisation [\#1415](https://github.com/TigreGotico/phoonnx/pull/1415) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [12.0.0a1](https://github.com/TigreGotico/phoonnx/tree/12.0.0a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/11.0.1a2...12.0.0a1)
@@ -332,12 +356,6 @@
 ## [1.149.15a1](https://github.com/TigreGotico/phoonnx/tree/1.149.15a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.14a1...1.149.15a1)
-
-**Merged pull requests:**
-
-- refactor: delete the deprecated date and time helpers [\#1313](https://github.com/TigreGotico/phoonnx/pull/1313) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat: licence fields in the voice index entry [\#1312](https://github.com/TigreGotico/phoonnx/pull/1312) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: take the pt-PT ASR floor from pt-PT speech [\#1311](https://github.com/TigreGotico/phoonnx/pull/1311) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.149.14a1](https://github.com/TigreGotico/phoonnx/tree/1.149.14a1) (2026-12-04)
 
