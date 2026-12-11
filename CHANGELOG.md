@@ -1,5 +1,13 @@
 # Changelog
 
+## [13.0.2a1](https://github.com/TigreGotico/phoonnx/tree/13.0.2a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.0.1a1...13.0.2a1)
+
+**Merged pull requests:**
+
+- fix: plain text with no language takes the language id of the voice [\#1425](https://github.com/TigreGotico/phoonnx/pull/1425) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [13.0.1a1](https://github.com/TigreGotico/phoonnx/tree/13.0.1a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.0.0a1...13.0.1a1)
@@ -343,7 +351,6 @@
 
 - fix: keep an uppercase precomposed character whose lowercase parts are known [\#1320](https://github.com/TigreGotico/phoonnx/pull/1320) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - chore: report the licence tag of each voice index repo [\#1319](https://github.com/TigreGotico/phoonnx/pull/1319) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test: cover the floor-file model check of voice\_qa [\#1318](https://github.com/TigreGotico/phoonnx/pull/1318) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.150.0a2](https://github.com/TigreGotico/phoonnx/tree/1.150.0a2) (2026-12-04)
 
