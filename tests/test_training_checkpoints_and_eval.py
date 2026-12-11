@@ -18,6 +18,8 @@ Each test class targets one audit finding:
     scored on a gated firing, not only the newest.
   * ``TestMelBasisCacheKeys`` — mel_basis caches key on the full parameter set.
 """
+import contextlib
+import io
 import tempfile
 import time
 import unittest
@@ -28,8 +30,11 @@ from unittest import mock
 import pytorch_lightning as pl
 import torch
 from click.testing import CliRunner
+from pytorch_lightning.callbacks import ModelCheckpoint
 
 from phoonnx_train import train as train_module
+from phoonnx_train import train_vocos
+from phoonnx_train.mosstts import train as moss_train
 from phoonnx_train.vits.lightning import VitsModel
 
 
@@ -507,6 +512,117 @@ class TestRealCheckpointPruning(unittest.TestCase):
     def test_minus_one_keeps_all_six(self):
         self.assertEqual(self._checkpoint_names(-1),
                          [f"epoch={e}-step={4 * (e + 1)}.ckpt" for e in range(6)])
+
+
+class TestVocosKeepCheckpoints(unittest.TestCase):
+    def _invoke(self, extra_args):
+        with tempfile.TemporaryDirectory() as audio_dir, \
+             mock.patch.object(train_vocos, "find_audio_files", return_value=[]), \
+             mock.patch.object(train_vocos, "VocosTrainingModule"), \
+             mock.patch.object(train_vocos, "Trainer") as trainer_cls, \
+             mock.patch.object(train_vocos, "ModelCheckpoint") as checkpoint_cls:
+            trainer_cls.return_value.default_root_dir = audio_dir
+            result = CliRunner().invoke(
+                train_vocos.main, ["--audio-dir", audio_dir, "--max-epochs", "1", *extra_args])
+        return result, checkpoint_cls
+
+    def _checkpoint_kwargs(self, extra_args):
+        result, checkpoint_cls = self._invoke(extra_args)
+        self.assertEqual(result.exit_code, 0, result.output)
+        return checkpoint_cls.call_args.kwargs
+
+    def test_default_keeps_newest_three(self):
+        kwargs = self._checkpoint_kwargs([])
+        self.assertEqual(kwargs["save_top_k"], 3)
+        self.assertEqual(kwargs["monitor"], "step")
+        self.assertEqual(kwargs["mode"], "max")
+        self.assertEqual(kwargs["every_n_epochs"], 1)
+        self.assertNotIn("save_last", kwargs)
+
+    def test_minus_one_keeps_every_checkpoint(self):
+        self.assertEqual(self._checkpoint_kwargs(["--keep-checkpoints", "-1"])["save_top_k"], -1)
+
+    def test_zero_is_a_usage_error(self):
+        result, _ = self._invoke(["--keep-checkpoints", "0"])
+        self.assertEqual(result.exit_code, 2)
+        self.assertIn("must be 1 or more", result.output)
+
+
+class TestMossKeepCheckpoints(unittest.TestCase):
+    def _run(self, extra_args):
+        with tempfile.TemporaryDirectory() as out_dir, \
+             mock.patch.object(moss_train, "SentencePieceTextTokenizer"), \
+             mock.patch.object(moss_train, "MossTTSNanoDataset"), \
+             mock.patch.object(moss_train, "MossTTSNanoCollator"), \
+             mock.patch.object(moss_train, "DataLoader"), \
+             mock.patch.object(moss_train, "MossTTSNanoModule"), \
+             mock.patch.object(moss_train.pl, "Trainer"), \
+             mock.patch.object(moss_train, "ModelCheckpoint") as checkpoint_cls:
+            moss_train.main(["--train-jsonl", "train.jsonl", "--tokenizer-model", "tok.model",
+                             "--output-dir", out_dir, "--save-every-n-steps", "10", *extra_args])
+        return checkpoint_cls
+
+    def _checkpoint_kwargs(self, extra_args):
+        return self._run(extra_args).call_args.kwargs
+
+    def test_default_keeps_newest_three_by_step(self):
+        kwargs = self._checkpoint_kwargs([])
+        self.assertEqual(kwargs["save_top_k"], 3)
+        self.assertEqual(kwargs["monitor"], "step")
+        self.assertEqual(kwargs["mode"], "max")
+        self.assertEqual(kwargs["every_n_train_steps"], 10)
+        self.assertIs(kwargs["save_last"], True)
+
+    def test_minus_one_keeps_every_checkpoint(self):
+        self.assertEqual(self._checkpoint_kwargs(["--keep-checkpoints", "-1"])["save_top_k"], -1)
+
+    def test_zero_and_below_minus_one_are_usage_errors(self):
+        for value in ("0", "-2"):
+            with self.subTest(value=value), self.assertRaises(SystemExit) as raised, \
+                 contextlib.redirect_stderr(io.StringIO()) as stderr:
+                self._run(["--keep-checkpoints", value])
+            self.assertEqual(raised.exception.code, 2)
+            self.assertIn("--keep-checkpoints must be 1 or more, or -1", stderr.getvalue())
+
+
+class _OneOptimizerModule(pl.LightningModule):
+    def __init__(self):
+        super().__init__()
+        self.layer = torch.nn.Linear(2, 1)
+
+    def training_step(self, batch, batch_idx):
+        return self.layer(batch[0]).sum()
+
+    def configure_optimizers(self):
+        return torch.optim.SGD(self.parameters(), lr=0.1)
+
+
+class TestRealStepCheckpointPruning(unittest.TestCase):
+    """The MOSS-TTS form: save every step, keep the newest N by ``monitor="step"``."""
+
+    def _checkpoint_names(self, keep_checkpoints):
+        loader = torch.utils.data.DataLoader(torch.zeros(6, 1, 2), batch_size=1)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            callback = ModelCheckpoint(
+                dirpath=tmp_dir, filename="moss-tts-nano-{step:07d}", save_last=True,
+                save_top_k=keep_checkpoints, every_n_train_steps=1, monitor="step", mode="max")
+            trainer = pl.Trainer(
+                max_epochs=1, default_root_dir=tmp_dir, enable_progress_bar=False,
+                logger=False, accelerator="cpu", enable_model_summary=False,
+                callbacks=[callback])
+            trainer.fit(_OneOptimizerModule(), loader)
+            return sorted(p.name for p in Path(tmp_dir).rglob("*.ckpt"))
+
+    def test_keeps_the_newest_three_and_last(self):
+        self.assertEqual(
+            self._checkpoint_names(3),
+            ["last.ckpt", "moss-tts-nano-step=0000004.ckpt",
+             "moss-tts-nano-step=0000005.ckpt", "moss-tts-nano-step=0000006.ckpt"])
+
+    def test_minus_one_keeps_all_six_and_last(self):
+        self.assertEqual(
+            self._checkpoint_names(-1),
+            ["last.ckpt", *[f"moss-tts-nano-step={n:07d}.ckpt" for n in range(1, 7)]])
 
 
 if __name__ == "__main__":
