@@ -18,7 +18,7 @@ python -m phoonnx_train.train --dataset-dir DIR [options]
 
 ## Outputs
 
-PyTorch Lightning writes the checkpoints to `<default-root-dir>/lightning_logs/version_<N>/checkpoints/` as `epoch=<E>-step=<S>.ckpt`. It keeps every checkpoint and writes no `last.ckpt`. Without `--default-root-dir`, the run folder is the current folder. The TensorBoard logs are in the same `lightning_logs` folder:
+PyTorch Lightning writes the checkpoints to `<default-root-dir>/lightning_logs/version_<N>/checkpoints/` as `epoch=<E>-step=<S>.ckpt`. It keeps the newest 3 periodic checkpoints and writes no `last.ckpt`. `--keep-checkpoints N` changes the count, and `-1` keeps every checkpoint. Without `--default-root-dir`, the run folder is the current folder. The TensorBoard logs are in the same `lightning_logs` folder:
 
 ```bash
 tensorboard --logdir <default-root-dir>/lightning_logs
@@ -109,7 +109,8 @@ chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 | `--quality TEXT` | `medium` | The quality preset of the engine (see [Engines](#engines)) |
 | `--batch-size INT` | `16` | The training batch size |
 | `--max-epochs INT` | `1000` | Stop after this number of epochs |
-| `--checkpoint-epochs INT` | `1` | Save a checkpoint every N epochs. Training keeps every checkpoint |
+| `--checkpoint-epochs INT` | `1` | Save a checkpoint every N epochs |
+| `--keep-checkpoints INT` | `3` | Keep the newest N periodic checkpoints. `-1` keeps every checkpoint |
 | `--validation-split FLOAT` | `0.1` | The fraction of the data kept for validation |
 | `--num-workers INT` | `4` | The number of data loader processes |
 | `--accelerator TEXT` | `auto` | `cpu`, `gpu`, `tpu`, `mps` and the other Lightning accelerators |
@@ -328,7 +329,7 @@ python -m phoonnx_train.eval_loop \
   --speaker-ref-dir my_dataset/wavs
 ```
 
-The loop adds one row per epoch to `metrics.csv`. It writes the scores of each sentence for every epoch to `perutt/epoch<N>.csv`, with the columns `sentence`, `utmos` and `spk_sim`, so you can see one sentence get worse while the mean stays the same. It keeps the audio of the best epoch in `samples/epoch<N>/`. After a restart it skips the epochs that it scored and the epochs that failed.
+The loop adds one row per epoch to `metrics.csv`. It writes the scores of each sentence for every epoch to `perutt/epoch<N>.csv`, with the columns `sentence`, `utmos` and `spk_sim`, so you can see one sentence get worse while the mean stays the same. The loop scores the checkpoints that are on disk. `train.py` deletes a periodic checkpoint when `--keep-checkpoints` N newer ones exist, so the loop does not score a checkpoint that it does not reach before N more saves. Run `train.py` with `--keep-checkpoints -1` when the loop must score every checkpoint. The loop keeps the audio of the best epoch in `samples/epoch<N>/`. After a restart it skips the epochs that it scored and the epochs that failed.
 
 It reports two metrics. UTMOS (`utmos_*`) predicts a 1 to 5 mean opinion score. Speaker similarity (`spk_sim_*`) is the cosine similarity to the centroid of the reference recordings of the target speaker. Speaker similarity needs `speakeronnx` and `--speaker-ref-dir`. Without them, the loop scores UTMOS only.
 
@@ -356,7 +357,7 @@ The `phoonnx_train.evaluation` package holds the evaluation code: `CheckpointSco
 
 ### In-training mode (early stopping callback)
 
-`train.py` has the opt-in flags `--eval-sentences FILE`, `--eval-every N`, `--early-stop-patience N`, `--eval-speaker-ref-dir DIR`, `--min-spk-sim FLOAT`, `--eval-speaker-id INT` and `--eval-seed`. When you give `--eval-sentences` and an `--eval-every` above 0, `EvalScoreboardCallback` runs the same `CheckpointScorer` in the training process every N epochs, after `ModelCheckpoint` saves. It writes the same scoreboard to `<run-dir>/eval/`, and sets `trainer.should_stop` when the patience runs out. A scoring failure does not stop training. The callback logs it and continues. An engine that cannot synthesize for evaluation makes `train.py` stop at the start with an error that lists the engines that can.
+`train.py` has the opt-in flags `--eval-sentences FILE`, `--eval-every N`, `--early-stop-patience N`, `--eval-speaker-ref-dir DIR`, `--min-spk-sim FLOAT`, `--eval-speaker-id INT` and `--eval-seed`. When you give `--eval-sentences` and an `--eval-every` above 0, `EvalScoreboardCallback` runs the same `CheckpointScorer` in the training process every N epochs, after `ModelCheckpoint` saves. It writes the same scoreboard to `<run-dir>/eval/`, and sets `trainer.should_stop` when the patience runs out. The callback scores the checkpoints that are on disk. With `--eval-every` K, `--checkpoint-epochs` C and `--keep-checkpoints` N, a checkpoint is deleted before it is scored when K is more than N times C. Nothing is lost at K equal to N times C. Use `--keep-checkpoints -1` to score every checkpoint. A scoring failure does not stop training. The callback logs it and continues. An engine that cannot synthesize for evaluation makes `train.py` stop at the start with an error that lists the engines that can.
 
 The trainer always has `StopFileCallback`, also with evaluation off. It watches `<run-dir>/stop.flag` and stops training when the file appears. So an `eval_loop` sidecar with `--early-stop-patience` can stop a training run in another process. With no flag file, it does nothing.
 

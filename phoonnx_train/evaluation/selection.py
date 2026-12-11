@@ -53,11 +53,20 @@ class SelectionPolicy:
         return value > best_value
 
     def commit_best(self, row: EvalRow, output_dir: Path,
-                    work_dir: Optional[Path] = None) -> None:
-        """Persist ``row`` as the new best: best.json, best.ckpt and, when a
-        work_dir is given, the best epoch's wav samples under samples/."""
+                    work_dir: Optional[Path] = None) -> bool:
+        """Persist ``row`` as the new best: best.ckpt, best.json and, when a
+        work_dir is given, the best epoch's wav samples under samples/.
+
+        Returns False and writes nothing when the checkpoint file is gone."""
         output_dir = Path(output_dir)
         output_dir.mkdir(parents=True, exist_ok=True)
+
+        src = Path(row.checkpoint)
+        if not src.is_file():
+            _LOGGER.warning("best checkpoint %s is missing; epoch %d is not committed as best",
+                            src, row.epoch)
+            return False
+        self._atomic_copy(src, output_dir / "best.ckpt")
 
         payload = {
             "epoch": row.epoch,
@@ -68,12 +77,6 @@ class SelectionPolicy:
             "scores": row.aggregates,
         }
         self._atomic_write_json(output_dir / "best.json", payload)
-
-        src = Path(row.checkpoint)
-        if src.is_file():
-            self._atomic_copy(src, output_dir / "best.ckpt")
-        else:
-            _LOGGER.error("best checkpoint %s missing; best.ckpt not updated", src)
 
         if work_dir is not None and Path(work_dir).is_dir():
             dest = output_dir / "samples" / f"epoch{row.epoch}"
@@ -87,6 +90,7 @@ class SelectionPolicy:
             row.epoch, self.metric, row.value(self.metric),
             "" if row.spk_sim_mean is None else f" spk_sim={row.spk_sim_mean:.4f}",
         )
+        return True
 
     @staticmethod
     def read_best(output_dir: Path) -> Optional[EvalRow]:
