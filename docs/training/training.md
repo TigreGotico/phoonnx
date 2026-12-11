@@ -52,7 +52,7 @@ python -m phoonnx_train.preprocess --input-dir data/pt-BR --output-dir prep/pt-B
   --language pt-BR --lang-id-map "pt=0,pt-PT=0,pt-BR=1" --prev-config prep/pt-PT/config.json
 ```
 
-In this map, `pt` and `pt-PT` have one id, so the model has two languages and id 0 has the rows of `data/pt-PT`. Each id of the map needs rows, because training does not change the vector of an id with no rows. A call with no language feeds id 0, so id 0 is the default language of the voice.
+In this map, `pt` and `pt-PT` have one id, so the model has two languages and id 0 has the rows of `data/pt-PT`. Each id of the map needs rows, because training does not change the vector of an id with no rows. A call with no language and plain text feeds the id of the voice's `lang_code`, so that id is the default language of the voice. Phonemic input with no language feeds id 0.
 
 Each row of `dataset.jsonl` gets the id of its `--language` as `language_id`, and `config.json` gets `lang_id_map` and `num_langs`. The [language options](preprocess.md#languages) of preprocess give the details. A run with `--prev-config` drops each symbol that the first map does not have, so the first map must hold the symbols of every language.
 
@@ -98,7 +98,7 @@ voice = TTSVoice.load("exported/epoch=99-step=25000.ckpt.onnx", "exported/epoch=
 chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 ```
 
-`language` takes an id or a code. `lang_id_for` (`phoonnx/config.py`) finds the id of a code in `lang_id_map`: first the full code, then its primary subtag, so `pt-AO` gets the id of `pt`. It ignores the case of the code and reads `_` as `-`. Preprocess finds the id of `--language` with the same function, and so do the scoreboard and `eval_loop.py` for the config's `lang_code`. A code with no match gives a `ValueError` that lists the codes of the voice. A code also sets the language of the text stages (see [SynthesisConfig](../configuration.md)). A call with no `language` feeds id 0, so give id 0 to the default language of the voice.
+`language` takes an id or a code. `lang_id_for` (`phoonnx/config.py`) finds the id of a code in `lang_id_map`: first the full code, then its primary subtag, so `pt-AO` gets the id of `pt`. It ignores the case of the code and reads `_` as `-`. Preprocess finds the id of `--language` with the same function, and so do the scoreboard and `eval_loop.py` for the config's `lang_code`. A code with no match gives a `ValueError` that lists the codes of the voice. A code also sets the language of the text stages (see [SynthesisConfig](../configuration.md)). A call with no `language` feeds plain text the id of the voice's `lang_code`, found with `lang_id_for`. When the map has no id for that code, and for phonemic input, the engine feeds id 0, so give id 0 to the IPA mode of the model.
 
 ## train.py options
 

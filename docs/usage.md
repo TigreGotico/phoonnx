@@ -195,6 +195,8 @@ chunk = voice.render(Utterance(text="", symbols=None, ids=(1, 5, 23, 7, 2)))
 audio = chunk.audio_float_array
 ```
 
+An utterance that you build has no language id, so a multi-language voice feeds id 0 unless `config.language` names a language. An utterance from `prepare` carries the id of the language of its text.
+
 ### Phoneme Alignment
 
 Every `AudioChunk` carries the `phonemes` and `phoneme_ids` that produced it.

@@ -45,6 +45,10 @@ class Utterance:
     """Values the adapter's ``read_text`` learned about this utterance. They join the
     request params of the engine call."""
 
+    language_id: Optional[int] = None
+    """The language id that :meth:`TTSVoice.prepare` chose for the text. A call that names a
+    language overrides it. None for a caller-built utterance and for phonemic input."""
+
 
 class Encoder(Protocol):
     def encode(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
