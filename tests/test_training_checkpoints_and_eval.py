@@ -25,6 +25,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+import pytorch_lightning as pl
 import torch
 from click.testing import CliRunner
 
@@ -436,10 +437,6 @@ class TestMelBasisCacheKeys(unittest.TestCase):
         self.assertEqual(ma.MEL_STFT_EPS, 1e-9)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 # ---------------------------------------------------------------------------
 # --keep-checkpoints
 # ---------------------------------------------------------------------------
@@ -451,12 +448,12 @@ class TestKeepCheckpoints(unittest.TestCase):
         self.assertEqual(result.exit_code, 0, result.output)
         return checkpoint_cls.call_args.kwargs
 
-    def test_default_keeps_newest_three_and_last(self):
+    def test_default_keeps_newest_three(self):
         kwargs = self._checkpoint_kwargs([])
         self.assertEqual(kwargs["save_top_k"], 3)
         self.assertEqual(kwargs["monitor"], "step")
         self.assertEqual(kwargs["mode"], "max")
-        self.assertTrue(kwargs["save_last"])
+        self.assertNotIn("save_last", kwargs)
 
     def test_explicit_count(self):
         self.assertEqual(self._checkpoint_kwargs(["--keep-checkpoints", "5"])["save_top_k"], 5)
@@ -469,3 +466,48 @@ class TestKeepCheckpoints(unittest.TestCase):
             result = _invoke_main(tmp_dir, ["--keep-checkpoints", "0"], _FakeEngine())
         self.assertEqual(result.exit_code, 2)
         self.assertIn("must be 1 or more", result.output)
+
+
+class _TwoOptimizerModule(pl.LightningModule):
+    """Two optimizers stepped per batch, as the VITS GAN module does."""
+
+    def __init__(self):
+        super().__init__()
+        self.automatic_optimization = False
+        self.a = torch.nn.Linear(2, 1)
+        self.b = torch.nn.Linear(2, 1)
+
+    def training_step(self, batch, batch_idx):
+        for net, opt in zip((self.a, self.b), self.optimizers()):
+            opt.zero_grad()
+            self.manual_backward(net(batch[0]).sum())
+            opt.step()
+
+    def configure_optimizers(self):
+        return [torch.optim.SGD(self.a.parameters(), lr=0.1),
+                torch.optim.SGD(self.b.parameters(), lr=0.1)]
+
+
+class TestRealCheckpointPruning(unittest.TestCase):
+    def _checkpoint_names(self, keep_checkpoints):
+        loader = torch.utils.data.DataLoader(torch.zeros(2, 1, 2), batch_size=1)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            trainer = pl.Trainer(
+                max_epochs=6, default_root_dir=tmp_dir, enable_progress_bar=False,
+                logger=False, accelerator="cpu", enable_model_summary=False,
+                callbacks=[train_module.periodic_checkpoint_callback(1, keep_checkpoints)])
+            trainer.fit(_TwoOptimizerModule(), loader)
+            return sorted(p.name for p in Path(tmp_dir).rglob("*.ckpt"))
+
+    def test_keeps_the_newest_three(self):
+        # 2 batches x 2 optimizer steps = 4 global steps per epoch.
+        self.assertEqual(self._checkpoint_names(3),
+                         ["epoch=3-step=16.ckpt", "epoch=4-step=20.ckpt", "epoch=5-step=24.ckpt"])
+
+    def test_minus_one_keeps_all_six(self):
+        self.assertEqual(self._checkpoint_names(-1),
+                         [f"epoch={e}-step={4 * (e + 1)}.ckpt" for e in range(6)])
+
+
+if __name__ == "__main__":
+    unittest.main()

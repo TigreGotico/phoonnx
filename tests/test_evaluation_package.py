@@ -110,6 +110,15 @@ class TestSelectionPolicy(unittest.TestCase):
             # no leftover temp files
             self.assertFalse(list(out.glob("*.tmp")))
 
+    def test_commit_best_without_the_checkpoint_commits_nothing(self):
+        with TemporaryDirectory() as d:
+            out = Path(d) / "eval"
+            row = _row(2, utmos=4.0, spk_sim=0.8)
+            row.checkpoint = str(Path(d) / "epoch=2.ckpt")
+            self.assertFalse(SelectionPolicy().commit_best(row, out))
+            self.assertFalse((out / "best.json").exists())
+            self.assertFalse((out / "best.ckpt").exists())
+
     def test_read_best_roundtrips(self):
         with TemporaryDirectory() as d:
             out = Path(d)

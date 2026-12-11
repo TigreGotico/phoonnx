@@ -81,7 +81,7 @@ Training uses the standard `phoonnx_train` preprocessing, which GlowTTS shares w
      --default-root-dir /data/preprocessed
    ```
 
-   Without `--default-root-dir`, PyTorch Lightning writes `lightning_logs/` in the current folder. The trainer keeps the checkpoint of every save and writes no `last.ckpt`.
+   Without `--default-root-dir`, PyTorch Lightning writes `lightning_logs/` in the current folder. The trainer keeps the newest 3 periodic checkpoints and writes no `last.ckpt`. `--keep-checkpoints` changes the count.
 
 3. Export the mel model:
 

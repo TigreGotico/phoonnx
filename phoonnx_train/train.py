@@ -101,6 +101,12 @@ def _validate_keep_checkpoints(ctx, param, value):
     return value
 
 
+def periodic_checkpoint_callback(checkpoint_epochs: int, keep_checkpoints: int) -> ModelCheckpoint:
+    # "step" grows with training, so the top-k are the newest checkpoints.
+    return ModelCheckpoint(every_n_epochs=checkpoint_epochs, save_top_k=keep_checkpoints,
+                           monitor="step", mode="max")
+
+
 def _validate_engine(ctx, param, value):
     available = list_engines()
     if value.lower() not in [e.lower() for e in available]:
@@ -123,7 +129,7 @@ def _validate_engine(ctx, param, value):
 @click.option('--keep-checkpoints', default=3,
               type=click.IntRange(min=-1),
               callback=_validate_keep_checkpoints,
-              help='Keep the newest N periodic checkpoints and last.ckpt; '
+              help='Keep the newest N periodic checkpoints; '
                    '-1 keeps every checkpoint (default: 3)')
 @click.option('--quality', default='medium',
               type=str,
@@ -365,14 +371,7 @@ def main(
     # ------------------------------------------------------------------
     # Trainer
     # ------------------------------------------------------------------
-    checkpoint_callback = ModelCheckpoint(
-        every_n_epochs=checkpoint_epochs,
-        save_top_k=keep_checkpoints,
-        # "step" grows with training, so the top-k are the newest checkpoints.
-        monitor="step",
-        mode="max",
-        save_last=True,
-    )
+    checkpoint_callback = periodic_checkpoint_callback(checkpoint_epochs, keep_checkpoints)
     callbacks = [checkpoint_callback]
 
     # ------------------------------------------------------------------
