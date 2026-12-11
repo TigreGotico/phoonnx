@@ -14,9 +14,11 @@ class SileroVoiceActivityDetector:
     def __init__(self, onnx_path: typing.Union[str, Path]):
         onnx_path = str(onnx_path)
 
-        self.session = onnxruntime.InferenceSession(onnx_path)
-        self.session.intra_op_num_threads = 1
-        self.session.inter_op_num_threads = 1
+        # onnxruntime reads thread counts only from SessionOptions at creation.
+        options = onnxruntime.SessionOptions()
+        options.intra_op_num_threads = 1
+        options.inter_op_num_threads = 1
+        self.session = onnxruntime.InferenceSession(onnx_path, sess_options=options)
 
         self._h = np.zeros((2, 1, 64)).astype("float32")
         self._c = np.zeros((2, 1, 64)).astype("float32")

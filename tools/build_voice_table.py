@@ -18,13 +18,15 @@ LOW_RESOURCE = ("kab", "hi-IN", "bn-IN")
 MAX_FLOOR = 0.25
 PAGE = ROOT / "docs/voices.md"
 PATHS = ("manual", "index", "plugin")
+ISSUES = {"da-DK": "https://github.com/TigreGotico/phoonnx/issues/1329",
+          "mwr": "https://github.com/TigreGotico/phoonnx/issues/1410"}
 
 
 def figure_data(records: list) -> list:
     """One row per language with a voice: the mean WER of the plugin path and the pass limit."""
     return [{"lang": r["lang"], "wer": r["plugin"]["mean"],
              "limit": LOW_RESOURCE_PASS_WER if r["lang"] in LOW_RESOURCE else PASS_WER}
-            for r in records if r.get("class") != "NO-VOICE"]
+            for r in records if "mean" in r.get("plugin", {})]
 
 
 def alt_text(rows: list) -> str:
@@ -36,13 +38,13 @@ def alt_text(rows: list) -> str:
             f"against a limit of {worst['limit']}.")
 
 
-def cell(result: dict) -> str:
+def cell(result: dict, lang: str) -> str:
     label = result["class"]
     if "wer" in result:
         label += f" {result['mean']:.2f}"
     elif "error" in result:
         label += " (load error)"
-    return f"[{label}]({result['issue']})" if "issue" in result else label
+    return f"[{label}]({ISSUES[lang]})" if result["class"] != "PASS" and lang in ISSUES else label
 
 
 def row(record: dict) -> str:
@@ -53,7 +55,7 @@ def row(record: dict) -> str:
         cells = [record["lang"], f"`{record['voice_id']}`", record["engine"],
                  f"{record['phoneme_type']} / {record['alphabet']}",
                  f"`{record['asr_model']}`" if record["asr_model"] else "ASR-UNVERIFIED", floor,
-                 *(cell(record[name]) for name in PATHS),
+                 *(cell(record[name], record["lang"]) for name in PATHS),
                  "; ".join(filter(None, [record.get("asr_floor_set"), record["note"]]))]
     return "| " + " | ".join(cells) + " |"
 
@@ -74,7 +76,7 @@ def render(records: list) -> str:
         f"This table shows how well the default voice of each leader language speaks. "
         f"`tools/voice_qa.py` measured it with phoonnx {', '.join(versions)} and wrote "
         f"`docs/data/voice_qa.json`. The plugin picks each voice from the language tag alone. "
-        f"Each voice speaks two fixed sentences with a digit and punctuation through three load paths. "
+        f"Each voice speaks two fixed sentences with a digit and punctuation through three load paths, except mwr, which has no sentence. "
         "A path cell gives the class and the mean WER of the two sentences. "
         "The result file holds the WER of each sentence.",
         "",
