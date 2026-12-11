@@ -1,5 +1,13 @@
 # Changelog
 
+## [11.0.1a1](https://github.com/TigreGotico/phoonnx/tree/11.0.1a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/11.0.0a2...11.0.1a1)
+
+**Merged pull requests:**
+
+- fix: give the VAD session its thread counts at creation [\#1408](https://github.com/TigreGotico/phoonnx/pull/1408) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [11.0.0a2](https://github.com/TigreGotico/phoonnx/tree/11.0.0a2) (2026-12-10)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/11.0.0a1...11.0.0a2)
@@ -339,10 +347,6 @@
 ## [1.149.12a1](https://github.com/TigreGotico/phoonnx/tree/1.149.12a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.11a2...1.149.12a1)
-
-**Merged pull requests:**
-
-- fix: let vosk voices stream, with one engine-name resolution [\#1305](https://github.com/TigreGotico/phoonnx/pull/1305) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.149.11a2](https://github.com/TigreGotico/phoonnx/tree/1.149.11a2) (2026-12-04)
 
