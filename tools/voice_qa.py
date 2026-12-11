@@ -60,7 +60,8 @@ SENTENCES = {
 REFERENCE = {"pt-BR": "pt_br", "es-CO": "es_419", "fr-FR": "fr_fr",
              "it-IT": "it_it", "de-DE": "de_de", "nl-NL": "nl_nl", "da-DK": "da_dk",
              "hi-IN": "hi_in", "bn-IN": "bn_in", "kab": "boffire/kabyle-ljspeech-22khz"}
-NOTES = {"kab": "sentences not checked by a native speaker"}
+NOTES = {"kab": "sentences not checked by a native speaker",
+         "mwr": "no sentence set and no ASR model: nothing was spoken; the voice language is mtr (Mewari)"}
 PATHS = ("manual", "index", "plugin")
 
 

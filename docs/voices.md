@@ -8,7 +8,7 @@ verify: .venv/bin/python -I tools/build_voice_table.py --check
 see: voice_sweep.md, choose_voice.md
 -->
 
-This table shows how well the default voice of each leader language speaks. `tools/voice_qa.py` measured it with phoonnx 11.0.0a2 and wrote `docs/data/voice_qa.json`. The plugin picks each voice from the language tag alone. Each voice speaks two fixed sentences with a digit and punctuation through three load paths. A path cell gives the class and the mean WER of the two sentences. The result file holds the WER of each sentence.
+This table shows how well the default voice of each leader language speaks. `tools/voice_qa.py` measured it with phoonnx 11.0.0a2 and wrote `docs/data/voice_qa.json`. The plugin picks each voice from the language tag alone. Each voice speaks two fixed sentences with a digit and punctuation through three load paths, except mwr, which has no sentence. A path cell gives the class and the mean WER of the two sentences. The result file holds the WER of each sentence.
 
 The WER of each language comes from its own onnx-asr model, the one that the ovos-stt-plugin-onnx-asr registry names. The ASR floor is the WER of that model on real speech: two clips, or the set that the Note cell names. A WER of 0.35 or less passes, and 0.5 or less for kab, hi-IN and bn-IN. When the floor is above 0.25, the cell is ASR-UNVERIFIED and gives no WER.
 
@@ -32,7 +32,7 @@ The WER of each language comes from its own onnx-asr model, the one that the ovo
 | kab | `OpenVoiceOS/phoonnx_kab-DZ_miro_o2i` | phoonnx | orthography2ipa / ipa | `OpenVoiceOS/nvidia-kab-conformer-transducer-large-onnx` | 0.10 | PASS 0.40 | PASS 0.40 | PASS 0.40 | sentences not checked by a native speaker |
 | hi-IN | `facebook/mms-tts-hin-Hindi` | transformers | graphemes / unicode | `OpenVoiceOS/ai4bharat-indicconformer-hi-onnx` | 0.02 | PASS 0.00 | PASS 0.00 | PASS 0.00 |  |
 | bn-IN | `facebook/mms-tts-ben-Bengali` | transformers | graphemes / unicode | `OpenVoiceOS/ai4bharat-indicconformer-bn-onnx` | 0.15 | PASS 0.21 | PASS 0.21 | PASS 0.21 |  |
-| mwr | `omnivoice/mtr` | omnivoice | unicode / graphemes | ASR-UNVERIFIED | ASR-UNVERIFIED | [ASR-UNVERIFIED](https://github.com/TigreGotico/phoonnx/issues/1410) | [ASR-UNVERIFIED](https://github.com/TigreGotico/phoonnx/issues/1410) | [ASR-UNVERIFIED](https://github.com/TigreGotico/phoonnx/issues/1410) |  |
+| mwr | `omnivoice/mtr` | omnivoice | unicode / graphemes | ASR-UNVERIFIED | ASR-UNVERIFIED | [ASR-UNVERIFIED](https://github.com/TigreGotico/phoonnx/issues/1410) | [ASR-UNVERIFIED](https://github.com/TigreGotico/phoonnx/issues/1410) | [ASR-UNVERIFIED](https://github.com/TigreGotico/phoonnx/issues/1410) | no sentence set and no ASR model: nothing was spoken; the voice language is mtr (Mewari) |
 
 ---
 

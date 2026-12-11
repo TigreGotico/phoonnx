@@ -578,7 +578,7 @@
  {
   "lang": "mwr",
   "sentences": [],
-  "note": null,
+  "note": "no sentence set and no ASR model: nothing was spoken; the voice language is mtr (Mewari)",
   "phoonnx": "11.0.0a2",
   "text2spoken": "0.0.2a313",
   "voice_id": "omnivoice/mtr",

@@ -18,8 +18,7 @@ LOW_RESOURCE = ("kab", "hi-IN", "bn-IN")
 MAX_FLOOR = 0.25
 PAGE = ROOT / "docs/voices.md"
 PATHS = ("manual", "index", "plugin")
-ISSUES = {"bn-IN": "https://github.com/TigreGotico/phoonnx/issues/1182",
-          "da-DK": "https://github.com/TigreGotico/phoonnx/issues/1329",
+ISSUES = {"da-DK": "https://github.com/TigreGotico/phoonnx/issues/1329",
           "mwr": "https://github.com/TigreGotico/phoonnx/issues/1410"}
 
 
@@ -77,7 +76,7 @@ def render(records: list) -> str:
         f"This table shows how well the default voice of each leader language speaks. "
         f"`tools/voice_qa.py` measured it with phoonnx {', '.join(versions)} and wrote "
         f"`docs/data/voice_qa.json`. The plugin picks each voice from the language tag alone. "
-        f"Each voice speaks two fixed sentences with a digit and punctuation through three load paths. "
+        f"Each voice speaks two fixed sentences with a digit and punctuation through three load paths, except mwr, which has no sentence. "
         "A path cell gives the class and the mean WER of the two sentences. "
         "The result file holds the WER of each sentence.",
         "",
