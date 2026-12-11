@@ -233,6 +233,28 @@ def test_normalise_removes_arabic_harakat(tag):
     assert vs.normalise("مَدْرَسَة", tag) == "\u0645\u062f\u0631\u0633\u0647"
 
 
+def test_normalise_removes_persian_marks_and_keeps_teh_marbuta():
+    # U+0645 U+064E U+062F U+0631 U+0650 U+0633 U+0647 space U+06A9 U+0650 U+062A U+0627 U+0628:
+    # fatha U+064E and kasra U+0650 go; U+0629 is not folded outside Arabic.
+    assert vs.normalise("\u0645\u064e\u062f\u0631\u0650\u0633\u0647 \u06a9\u0650\u062a\u0627\u0628", "fa") == \
+        "\u0645\u062f\u0631\u0633\u0647 \u06a9\u062a\u0627\u0628"
+    # U+0645 U+062F U+0631 U+0633 U+0629
+    assert vs.normalise("\u0645\u062f\u0631\u0633\u0629", "fa") == "\u0645\u062f\u0631\u0633\u0629"
+    assert vs.normalise("\u0645\u062f\u0631\u0633\u0629", "ar") == "\u0645\u062f\u0631\u0633\u0647"
+
+
+def test_normalise_removes_the_persian_tanwin():
+    # U+062A U+0642 U+0631 U+06CC U+0628 U+0627 U+064B: the fathatan U+064B goes.
+    assert vs.normalise("\u062a\u0642\u0631\u06cc\u0628\u0627\u064b", "fa") == "\u062a\u0642\u0631\u06cc\u0628\u0627"
+
+
+def test_normalise_removes_urdu_marks():
+    # U+0627 U+064F U+0631 U+062F U+064F U+0648 space U+0632 U+064E U+0628 U+0627 U+0646:
+    # damma U+064F and fatha U+064E go.
+    assert vs.normalise("\u0627\u064f\u0631\u062f\u064f\u0648 \u0632\u064e\u0628\u0627\u0646", "ur") == \
+        "\u0627\u0631\u062f\u0648 \u0632\u0628\u0627\u0646"
+
+
 def test_normalise_keeps_the_cyrillic_stress_mark():
     # U+0437 U+0430 U+043C U+043E U+0301 U+043A: the acute U+0301 stays, so a transcript
     # without the mark differs from a reference with it.

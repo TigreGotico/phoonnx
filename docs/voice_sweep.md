@@ -27,7 +27,7 @@ Each bound sits far from the values of working voices.
 
 Where an ASR model is verified for the language, the tool also transcribes the audio and records WER and CER. A wrong token id or a wrong phonemizer gives fluent audio that says the wrong thing, and only the transcript shows it. Coloured noise and speech under noise also pass the audio checks. For a language without a verified ASR model, `ok` means that the audio has none of the faults above. It does not mean that the speech is intelligible.
 
-Before the tool compares the reference and the transcript, it reads the numbers with text2spoken, composes both texts to NFC, converts them to lower case and replaces punctuation and symbols with a space. Letters and combining marks stay, so the Hindi virama and the Cyrillic stress mark are part of the word. For Arabic, the tool also removes the nonspacing marks (harakat) and folds the letter variants.
+Before the tool compares the reference and the transcript, it reads the numbers with text2spoken, composes both texts to NFC, converts them to lower case and replaces punctuation and symbols with a space. Letters and combining marks stay, so the Hindi virama and the Cyrillic stress mark are part of the word. The nonspacing marks of the Arabic script (the blocks U+0600 to U+06FF and U+08A0 to U+08FF) are removed for every language, because the ASR models do not write them, in Persian and Urdu as in Arabic. For Arabic, the tool also folds the letter variants.
 
 ## Install
 
