@@ -37,7 +37,8 @@ def speechlike(seconds: float) -> np.ndarray:
     return (0.3 * np.sin(2 * np.pi * 180 * t) * (0.5 + 0.5 * np.sin(2 * np.pi * 3 * t))).astype(np.float32)
 
 
-def synthesise(monkeypatch, audio_for, sentences=SENTENCES) -> dict:
+def synthesise(monkeypatch, audio_for, sentences=SENTENCES, entry=ENTRY, seed=0, calls=None,
+               reference_dir=None) -> dict:
     """Run synthesise_voice on a fake voice whose n-th sentence is `audio_for(n)`."""
     import phoonnx.model_manager
 
@@ -50,6 +51,8 @@ def synthesise(monkeypatch, audio_for, sentences=SENTENCES) -> dict:
             self.calls = 0
 
         def synthesize(self, text, syn):
+            if calls is not None:
+                calls.append(syn)
             audio = audio_for(self.calls)
             self.calls += 1
             return iter([SimpleNamespace(audio_float_array=audio, sample_rate=RATE)])
@@ -63,7 +66,8 @@ def synthesise(monkeypatch, audio_for, sentences=SENTENCES) -> dict:
 
     monkeypatch.setattr(phoonnx.model_manager, "TTSModelInfo", FakeInfo)
     record = {"voice": "fake"}
-    vs.synthesise_voice(record, ENTRY, sentences, SimpleNamespace(reference_dir=None, audio_dir=None))
+    vs.synthesise_voice(record, entry, sentences,
+                        SimpleNamespace(reference_dir=reference_dir, audio_dir=None, seed=seed))
     return record
 
 
@@ -147,6 +151,166 @@ class TestWerLimit:
         assert record["wer"] == 0.0
         assert record["status"] == "ok"
         assert code == 0
+
+
+class TestPooledWer:
+    def test_voice_wer_weights_sentences_by_reference_words(self, tmp_path, monkeypatch):
+        wav = tmp_path / "plain.wav"
+        sf.write(wav, speechlike(3), RATE)
+        floor = tmp_path / "floor.json"
+        floor.write_text(json.dumps({"en": {"verified": True, "model": "fake", "sentences": []}}))
+        monkeypatch.setattr(vs, "spoken", lambda text, lang: text)
+        heard = {"one two": "one three", "a b c d e f g h": "a b c d e f g h"}
+        sentences = []
+        for number, text in enumerate(heard):
+            sentences.append({"id": f"s{number}", "text": text, "native": True, "wav": str(wav)})
+        texts = iter(heard.values())
+        monkeypatch.setattr(vs.Recognisers, "transcribe", lambda self, name, lang, audio, rate: next(texts))
+        done = {"v": {"voice": "v", "lang": "en-US", "status": "ok", "sentences": sentences}}
+        out = tmp_path / "run.jsonl"
+        args = SimpleNamespace(asr_floor=str(floor), threads=1, jobs=1, out=str(out), keep_audio=True,
+                               max_wer=0.5, max_cer=0.35)
+        vs.score_run(args, {"v": ("x.json", {"lang": "en-US"})}, {"v": None}, done)
+        record = json.loads(out.read_text().splitlines()[0])
+        assert [s["wer"] for s in record["sentences"]] == [0.5, 0.0]
+        assert record["wer"] == 0.1
+
+    def test_pooled_cer_weights_by_reference_characters(self):
+        scored = [{"reference": "ab cd", "wer": 0.5, "cer": 0.25},
+                  {"reference": "abcdefgh", "wer": 0.0, "cer": 0.0}]
+        assert vs.pooled(scored) == (0.5 * 2 / 3, 1 / 12)
+
+
+class TestFloorPooling:
+    def test_floor_wer_is_pooled_over_words(self, tmp_path, monkeypatch):
+        import io
+        import huggingface_hub
+        wav = io.BytesIO()
+        sf.write(wav, speechlike(1), RATE, format="WAV")
+        rows = [{"audio": {"bytes": wav.getvalue()}, "transcription": text, "raw_transcription": text}
+                for text in ("one two", "a b c d e f g h", "spare one", "spare two")]
+
+        class FakeTable:
+            def slice(self, start, length):
+                return self
+
+            def to_pylist(self):
+                return rows
+
+        class FakeFile:
+            def __init__(self, path):
+                pass
+
+            def read_row_group(self, number):
+                return FakeTable()
+
+        fake = SimpleNamespace(ParquetFile=FakeFile)
+        monkeypatch.setitem(sys.modules, "pyarrow", SimpleNamespace(parquet=fake))
+        monkeypatch.setitem(sys.modules, "pyarrow.parquet", fake)
+        monkeypatch.setattr(huggingface_hub, "hf_hub_download", lambda *a, **k: "unused.parquet")
+        monkeypatch.setattr(vs, "fleurs_codes", lambda: {"en": "en_us"})
+        heard = iter(["one three", "a b c d e f g h"])
+        monkeypatch.setattr(vs.Recognisers, "transcribe", lambda self, name, lang, audio, rate: next(heard))
+        out = tmp_path / "floor.json"
+        args = SimpleNamespace(threads=1, lang=["en"], out=str(out), clips=2, reference_dir=None,
+                               max_wer=0.30, max_cer=0.20)
+        vs.floor(args)
+        result = json.loads(out.read_text())["en"]
+        # words: 2 + 8 = 10, wrong 1, so 0.1.
+        # characters: "onetwo" (6) against "onethree" is 4 edits; "abcdefgh" (8) has 0; 4 / 14.
+        assert result["wer"] == 0.1
+        assert result["cer"] == pytest.approx(4 / 14)
+
+    def test_pooled_of_no_sentence_is_zero(self):
+        assert vs.pooled([]) == (0.0, 0.0)
+
+    def test_voice_with_no_native_sentence_gets_no_wer(self, tmp_path, monkeypatch):
+        floor = tmp_path / "floor.json"
+        floor.write_text(json.dumps({"en": {"verified": True, "model": "fake", "sentences": []}}))
+        done = {"v": {"voice": "v", "lang": "en-US", "status": "ok",
+                      "sentences": [{"id": "digits", "text": "123", "native": False, "wav": "x.wav"}]}}
+        out = tmp_path / "run.jsonl"
+        args = SimpleNamespace(asr_floor=str(floor), threads=1, jobs=1, out=str(out), keep_audio=True,
+                               max_wer=0.5, max_cer=0.35)
+        vs.score_run(args, {"v": ("x.json", {"lang": "en-US"})}, {"v": None}, done)
+        record = json.loads(out.read_text().splitlines()[0])
+        assert "wer" not in record and "cer" not in record
+        assert record["status"] == "ok"
+
+
+class TestEngineSeed:
+    def test_seed_reaches_the_synthesis_call(self, monkeypatch):
+        calls = []
+        record = synthesise(monkeypatch, lambda n: speechlike(3), seed=5, calls=calls)
+        assert [dict(syn.extra) for syn in calls] == [{"seed": 5}, {"seed": 5}]
+        assert "seeded" not in record
+
+    def test_seed_zero_reaches_the_synthesis_call(self, monkeypatch):
+        calls = []
+        synthesise(monkeypatch, lambda n: speechlike(3), seed=0, calls=calls)
+        assert [dict(syn.extra) for syn in calls] == [{"seed": 0}, {"seed": 0}]
+
+    def test_seed_reaches_the_call_of_a_voice_that_needs_a_reference(self, monkeypatch, tmp_path):
+        sf.write(tmp_path / "default.wav", speechlike(1), RATE)
+        calls = []
+        record = synthesise(monkeypatch, lambda n: speechlike(3), entry={**ENTRY, "requires_reference": True},
+                            seed=5, calls=calls, reference_dir=str(tmp_path))
+        assert record["status"] == "ok"
+        assert [dict(syn.extra) for syn in calls] == [{"seed": 5}, {"seed": 5}]
+        assert all(syn.reference is not None for syn in calls)
+
+
+class TestRunPassesTheSeed:
+    def worker_command(self, tmp_path, run_files, *seed_option):
+        """The arguments that `run` hands to its worker: the worker is a script that writes them out."""
+        fake = tmp_path / "fake_python"
+        fake.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > ' + str(tmp_path / "argv.txt") + '\nexit 1\n')
+        fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
+        run_files["voices"].write_text(voices_with_own_repo(1)[0] + "\n")
+        sweep(tmp_path, "--sentences", run_files["sentences"], "--voices", str(run_files["voices"]),
+              "--out", run_files["out"], "--nice", "0", "--timeout", "30", *seed_option,
+              executable=fake, timeout=60)
+        return (tmp_path / "argv.txt").read_text().splitlines()
+
+    def test_run_passes_a_given_seed_to_the_worker(self, tmp_path, run_files):
+        argv = self.worker_command(tmp_path, run_files, "--seed", "7")
+        assert argv[argv.index("--seed") + 1] == "7"
+
+    def test_run_passes_seed_zero_to_the_worker(self, tmp_path, run_files):
+        argv = self.worker_command(tmp_path, run_files, "--seed", "0")
+        assert argv[argv.index("--seed") + 1] == "0"
+
+
+class TestSeed:
+    def worker(self, monkeypatch, capsys, seed):
+        import io
+        import onnxruntime
+        events = []
+        monkeypatch.setattr(onnxruntime, "set_seed", lambda value: events.append(("set_seed", value)))
+        monkeypatch.setattr(vs, "cap_threads", lambda threads: None)
+        monkeypatch.setattr(vs, "read_index", lambda: {"v": ("x.json", {"lang": "en-US", "engine": "vits"})})
+        monkeypatch.setattr(vs, "read_sentences", lambda path, ids: {})
+        monkeypatch.setattr(vs, "synthesise_voice", lambda record, entry, rows, args: events.append(("load", 0)))
+        monkeypatch.setattr(sys, "stdin", io.StringIO("v\n"))
+        args = SimpleNamespace(threads=1, sentences="s.tsv", sentence_ids=["plain"], asr_floor=None,
+                               timeout=5, seed=seed)
+        vs.worker(args)
+        results = [json.loads(l) for l in capsys.readouterr().out.splitlines() if '"result"' in l]
+        return events, results[0]["record"]
+
+    def test_worker_seeds_onnxruntime_before_a_voice_loads(self, monkeypatch, capsys):
+        events, _ = self.worker(monkeypatch, capsys, 5)
+        assert events == [("set_seed", 5), ("load", 0)]
+
+    def test_record_holds_the_seed(self, monkeypatch, capsys):
+        assert self.worker(monkeypatch, capsys, 5)[1]["seed"] == 5
+
+    def test_default_seed_is_zero(self, monkeypatch):
+        seen = []
+        monkeypatch.setattr(sys, "argv", ["voice_sweep.py", "run", "--sentences", "s.tsv", "--out", "o.jsonl"])
+        monkeypatch.setattr(vs, "run", lambda args: seen.append(args.seed) or 0)
+        vs.main()
+        assert seen == [0]
 
 
 class TestDiff:

@@ -244,6 +244,14 @@ def score(lang: str, reference: str, transcript: str) -> dict:
             "wer": wer(ref, hyp), "cer": cer(ref, hyp)}
 
 
+def pooled(scored: list) -> tuple[float, float]:
+    """WER and CER of all sentences together: wrong units over reference units."""
+    words = sum(len(s["reference"].split()) for s in scored)
+    chars = sum(len(s["reference"].replace(" ", "")) for s in scored)
+    return (sum(s["wer"] * len(s["reference"].split()) for s in scored) / max(words, 1),
+            sum(s["cer"] * len(s["reference"].replace(" ", "")) for s in scored) / max(chars, 1))
+
+
 # ---------------------------------------------------------------- floor
 
 def fleurs_codes() -> dict:
@@ -294,11 +302,8 @@ def floor(args) -> int:
             except Exception as error:
                 tried.append({"model": model, "error": f"{type(error).__name__}: {error}"[:300]})
                 continue
-            words = sum(len(s["reference"].split()) for s in scored)
-            chars = sum(len(s["reference"].replace(" ", "")) for s in scored)
-            tried.append({"model": model, "clips": len(scored),
-                          "wer": sum(s["wer"] * len(s["reference"].split()) for s in scored) / max(words, 1),
-                          "cer": sum(s["cer"] * len(s["reference"].replace(" ", "")) for s in scored) / max(chars, 1),
+            pooled_wer, pooled_cer = pooled(scored)
+            tried.append({"model": model, "clips": len(scored), "wer": pooled_wer, "cer": pooled_cer,
                           "seconds": round(time.time() - started, 1)})
             metric = "cer" if lang in UNSEGMENTED else "wer"
             if tried[-1][metric] <= (args.max_cer if metric == "cer" else args.max_wer):
@@ -540,13 +545,15 @@ def synthesise_voice(record: dict, entry: dict, sentences: list, args) -> None:
         path = try_to_load_from_cache(repo_id, filename, revision=revision)
         if isinstance(path, str) and "/snapshots/" in path:
             record["snapshot"] = path.split("/snapshots/")[1].split("/")[0]
-    syn = SynthesisConfig()
+    # Engines that draw noise in numpy read `seed` from the call's extra parameters; the
+    # others ignore it, and their noise comes from onnxruntime, which the worker seeded.
+    syn = SynthesisConfig(extra={"seed": args.seed})
     if entry.get("requires_reference"):
         clip = reference_clip(args.reference_dir, entry["lang"])
         if clip is None:
             record.update(status="needs_reference", error="requires_reference and no --reference-dir clip")
             return
-        syn = SynthesisConfig(reference=SpeakerReference(audio=clip[0], text=clip[1]))
+        syn = SynthesisConfig(reference=SpeakerReference(audio=clip[0], text=clip[1]), extra={"seed": args.seed})
     for number, sentence in enumerate(sentences):
         result = {"id": sentence["id"], "text": sentence["text"], "native": sentence["native"]}
         random.seed(number)
@@ -582,6 +589,11 @@ def synthesise_voice(record: dict, entry: dict, sentences: list, args) -> None:
 
 def worker(args) -> int:
     """Synthesise the voices named on stdin, printing one JSON event per line."""
+    # The seed must be set before the first InferenceSession exists: a session reads it
+    # when it is built. cap_threads only patches the class, read_index only reads the
+    # index file, and voices load in the loop below.
+    import onnxruntime
+    onnxruntime.set_seed(args.seed)
     cap_threads(args.threads)
     signal.signal(signal.SIGALRM, on_alarm)
     index = read_index()
@@ -598,7 +610,8 @@ def worker(args) -> int:
             rows += [{"id": f"fleurs_{n}", "text": text, "native": True}
                      for n, text in enumerate(verified.get("sentences", []))]
         print(json.dumps({"event": "start", "voice": voice_id}), flush=True)
-        record = {"voice": voice_id, "index_file": index_file, "engine": entry.get("engine"), "lang": entry["lang"]}
+        record = {"voice": voice_id, "index_file": index_file, "engine": entry.get("engine"), "lang": entry["lang"],
+                  "seed": args.seed}
         signal.alarm(args.timeout)
         try:
             synthesise_voice(record, entry, rows, args)
@@ -683,7 +696,7 @@ def run(args) -> int:
         os.makedirs(args.audio_dir, exist_ok=True)
 
     command = [sys.executable, os.path.abspath(__file__), "worker", "--sentences", args.sentences,
-               "--timeout", str(args.timeout), "--threads", str(args.threads),
+               "--timeout", str(args.timeout), "--threads", str(args.threads), "--seed", str(args.seed),
                "--sentence-ids", *args.sentence_ids]
     for flag in ("asr_floor", "reference_dir", "audio_dir"):
         if getattr(args, flag):
@@ -810,8 +823,7 @@ def score_run(args, index, chosen, done) -> int:
                                           asr.transcribe(verified["model"], lang, audio, rate)))
                     scored.append(sentence)
                 if scored:
-                    record["wer"] = round(sum(s["wer"] for s in scored) / len(scored), 4)
-                    record["cer"] = round(sum(s["cer"] for s in scored) / len(scored), 4)
+                    record["wer"], record["cer"] = (round(value, 4) for value in pooled(scored))
                     metric = "cer" if lang in UNSEGMENTED else "wer"
                     limit = args.max_cer if metric == "cer" else args.max_wer
                     if record["status"] == "ok" and record[metric] > limit:
@@ -886,6 +898,7 @@ def main() -> int:
         command.add_argument("--audio-dir")
         command.add_argument("--timeout", type=int, default=600, help="seconds per voice")
         command.add_argument("--threads", type=int, default=4, help="onnxruntime threads per worker")
+        command.add_argument("--seed", type=int, default=0, help="onnxruntime seed of every worker")
 
     run_args = commands.add_parser("run", help="synthesise every voice and write one JSON line per voice")
     synth_options(run_args)
