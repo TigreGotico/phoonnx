@@ -177,6 +177,63 @@ class TestPooledWer:
         assert vs.pooled(scored) == (0.5 * 2 / 3, 1 / 12)
 
 
+class TestFloorPooling:
+    def test_floor_wer_is_pooled_over_words(self, tmp_path, monkeypatch):
+        import io
+        import huggingface_hub
+        wav = io.BytesIO()
+        sf.write(wav, speechlike(1), RATE, format="WAV")
+        rows = [{"audio": {"bytes": wav.getvalue()}, "transcription": text, "raw_transcription": text}
+                for text in ("one two", "a b c d e f g h", "spare one", "spare two")]
+
+        class FakeTable:
+            def slice(self, start, length):
+                return self
+
+            def to_pylist(self):
+                return rows
+
+        class FakeFile:
+            def __init__(self, path):
+                pass
+
+            def read_row_group(self, number):
+                return FakeTable()
+
+        fake = SimpleNamespace(ParquetFile=FakeFile)
+        monkeypatch.setitem(sys.modules, "pyarrow", SimpleNamespace(parquet=fake))
+        monkeypatch.setitem(sys.modules, "pyarrow.parquet", fake)
+        monkeypatch.setattr(huggingface_hub, "hf_hub_download", lambda *a, **k: "unused.parquet")
+        monkeypatch.setattr(vs, "fleurs_codes", lambda: {"en": "en_us"})
+        heard = iter(["one three", "a b c d e f g h"])
+        monkeypatch.setattr(vs.Recognisers, "transcribe", lambda self, name, lang, audio, rate: next(heard))
+        out = tmp_path / "floor.json"
+        args = SimpleNamespace(threads=1, lang=["en"], out=str(out), clips=2, reference_dir=None,
+                               max_wer=0.30, max_cer=0.20)
+        vs.floor(args)
+        result = json.loads(out.read_text())["en"]
+        # words: 2 + 8 = 10, wrong 1, so 0.1.
+        # characters: "onetwo" (6) against "onethree" is 4 edits; "abcdefgh" (8) has 0; 4 / 14.
+        assert result["wer"] == 0.1
+        assert result["cer"] == pytest.approx(4 / 14)
+
+    def test_pooled_of_no_sentence_is_zero(self):
+        assert vs.pooled([]) == (0.0, 0.0)
+
+    def test_voice_with_no_native_sentence_gets_no_wer(self, tmp_path, monkeypatch):
+        floor = tmp_path / "floor.json"
+        floor.write_text(json.dumps({"en": {"verified": True, "model": "fake", "sentences": []}}))
+        done = {"v": {"voice": "v", "lang": "en-US", "status": "ok",
+                      "sentences": [{"id": "digits", "text": "123", "native": False, "wav": "x.wav"}]}}
+        out = tmp_path / "run.jsonl"
+        args = SimpleNamespace(asr_floor=str(floor), threads=1, jobs=1, out=str(out), keep_audio=True,
+                               max_wer=0.5, max_cer=0.35)
+        vs.score_run(args, {"v": ("x.json", {"lang": "en-US"})}, {"v": None}, done)
+        record = json.loads(out.read_text().splitlines()[0])
+        assert "wer" not in record and "cer" not in record
+        assert record["status"] == "ok"
+
+
 class TestSeed:
     def worker(self, monkeypatch, capsys, seed):
         import io
