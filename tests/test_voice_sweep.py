@@ -242,12 +242,7 @@ class TestEngineSeed:
         calls = []
         record = synthesise(monkeypatch, lambda n: speechlike(3), seed=5, calls=calls)
         assert [dict(syn.extra) for syn in calls] == [{"seed": 5}, {"seed": 5}]
-        assert record["seeded"] is True
-
-    def test_engine_without_a_seed_path_records_seeded_false(self, monkeypatch):
-        entry = {**ENTRY, "engine": "supertonic"}
-        record = synthesise(monkeypatch, lambda n: speechlike(3), entry=entry, seed=5)
-        assert record["seeded"] is False
+        assert "seeded" not in record
 
 
 class TestSeed:
