@@ -1,0 +1,379 @@
+{
+    "libratts/aliya/ar": {
+        "voice_id": "libratts/aliya/ar",
+        "model_url": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/talker.onnx",
+        "config_url": null,
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "libratts",
+        "lang": "ar",
+        "aux_model_urls": {
+            "predictor_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/predictor.onnx",
+            "decoder_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/decoder.onnx",
+            "libra_config_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/config.json",
+            "bpe_tokenizer_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/tokenizer.json",
+            "en_lexicon_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_lexicon.tsv",
+            "en_acronyms_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_acronyms.txt",
+            "zh_rare_tokens_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/zh_rare_tokens.json"
+        },
+        "display_name": "Libra-TTS Aliya (female, Arabic)",
+        "engine_options": {
+            "speaker": "aliya",
+            "language": "ar"
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
+    },
+    "libratts/aliya/zh": {
+        "voice_id": "libratts/aliya/zh",
+        "model_url": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/talker.onnx",
+        "config_url": null,
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "libratts",
+        "lang": "zh",
+        "aux_model_urls": {
+            "predictor_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/predictor.onnx",
+            "decoder_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/decoder.onnx",
+            "libra_config_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/config.json",
+            "bpe_tokenizer_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/tokenizer.json",
+            "en_lexicon_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_lexicon.tsv",
+            "en_acronyms_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_acronyms.txt",
+            "zh_rare_tokens_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/zh_rare_tokens.json"
+        },
+        "display_name": "Libra-TTS Aliya (female, Chinese)",
+        "engine_options": {
+            "speaker": "aliya",
+            "language": "zh"
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
+    },
+    "libratts/bob/en": {
+        "voice_id": "libratts/bob/en",
+        "model_url": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/talker.onnx",
+        "config_url": null,
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "libratts",
+        "lang": "en",
+        "aux_model_urls": {
+            "predictor_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/predictor.onnx",
+            "decoder_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/decoder.onnx",
+            "libra_config_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/config.json",
+            "bpe_tokenizer_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/tokenizer.json",
+            "en_lexicon_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_lexicon.tsv",
+            "en_acronyms_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_acronyms.txt",
+            "zh_rare_tokens_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/zh_rare_tokens.json"
+        },
+        "display_name": "Libra-TTS Bob (male, English)",
+        "engine_options": {
+            "speaker": "bob",
+            "language": "en"
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
+    },
+    "libratts/bob/pa": {
+        "voice_id": "libratts/bob/pa",
+        "model_url": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/talker.onnx",
+        "config_url": null,
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "libratts",
+        "lang": "pa",
+        "aux_model_urls": {
+            "predictor_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/predictor.onnx",
+            "decoder_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/decoder.onnx",
+            "libra_config_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/config.json",
+            "bpe_tokenizer_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/tokenizer.json",
+            "en_lexicon_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_lexicon.tsv",
+            "en_acronyms_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_acronyms.txt",
+            "zh_rare_tokens_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/zh_rare_tokens.json"
+        },
+        "display_name": "Libra-TTS Bob (male, Punjabi)",
+        "engine_options": {
+            "speaker": "bob",
+            "language": "pa"
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
+    },
+    "libratts/jon/es": {
+        "voice_id": "libratts/jon/es",
+        "model_url": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/talker.onnx",
+        "config_url": null,
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "libratts",
+        "lang": "es",
+        "aux_model_urls": {
+            "predictor_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/predictor.onnx",
+            "decoder_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/decoder.onnx",
+            "libra_config_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/config.json",
+            "bpe_tokenizer_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/tokenizer.json",
+            "en_lexicon_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_lexicon.tsv",
+            "en_acronyms_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_acronyms.txt",
+            "zh_rare_tokens_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/zh_rare_tokens.json"
+        },
+        "display_name": "Libra-TTS Jon (male, Spanish)",
+        "engine_options": {
+            "speaker": "jon",
+            "language": "es"
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
+    },
+    "libratts/maya/ja": {
+        "voice_id": "libratts/maya/ja",
+        "model_url": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/talker.onnx",
+        "config_url": null,
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "libratts",
+        "lang": "ja",
+        "aux_model_urls": {
+            "predictor_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/predictor.onnx",
+            "decoder_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/decoder.onnx",
+            "libra_config_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/config.json",
+            "bpe_tokenizer_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/tokenizer.json",
+            "en_lexicon_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_lexicon.tsv",
+            "en_acronyms_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_acronyms.txt",
+            "zh_rare_tokens_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/zh_rare_tokens.json"
+        },
+        "display_name": "Libra-TTS Maya (female, Japanese)",
+        "engine_options": {
+            "speaker": "maya",
+            "language": "ja"
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
+    },
+    "libratts/nina/en": {
+        "voice_id": "libratts/nina/en",
+        "model_url": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/talker.onnx",
+        "config_url": null,
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "libratts",
+        "lang": "en",
+        "aux_model_urls": {
+            "predictor_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/predictor.onnx",
+            "decoder_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/decoder.onnx",
+            "libra_config_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/config.json",
+            "bpe_tokenizer_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/tokenizer.json",
+            "en_lexicon_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_lexicon.tsv",
+            "en_acronyms_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_acronyms.txt",
+            "zh_rare_tokens_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/zh_rare_tokens.json"
+        },
+        "display_name": "Libra-TTS Nina (female, English)",
+        "engine_options": {
+            "speaker": "nina",
+            "language": "en"
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
+    },
+    "libratts/nina/fr": {
+        "voice_id": "libratts/nina/fr",
+        "model_url": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/talker.onnx",
+        "config_url": null,
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "libratts",
+        "lang": "fr",
+        "aux_model_urls": {
+            "predictor_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/predictor.onnx",
+            "decoder_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/decoder.onnx",
+            "libra_config_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/config.json",
+            "bpe_tokenizer_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/tokenizer.json",
+            "en_lexicon_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_lexicon.tsv",
+            "en_acronyms_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_acronyms.txt",
+            "zh_rare_tokens_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/zh_rare_tokens.json"
+        },
+        "display_name": "Libra-TTS Nina (female, French)",
+        "engine_options": {
+            "speaker": "nina",
+            "language": "fr"
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
+    },
+    "libratts/omar/de": {
+        "voice_id": "libratts/omar/de",
+        "model_url": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/talker.onnx",
+        "config_url": null,
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "libratts",
+        "lang": "de",
+        "aux_model_urls": {
+            "predictor_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/predictor.onnx",
+            "decoder_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/decoder.onnx",
+            "libra_config_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/config.json",
+            "bpe_tokenizer_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/tokenizer.json",
+            "en_lexicon_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_lexicon.tsv",
+            "en_acronyms_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_acronyms.txt",
+            "zh_rare_tokens_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/zh_rare_tokens.json"
+        },
+        "display_name": "Libra-TTS Omar (male, German)",
+        "engine_options": {
+            "speaker": "omar",
+            "language": "de"
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
+    },
+    "libratts/omar/hi": {
+        "voice_id": "libratts/omar/hi",
+        "model_url": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/talker.onnx",
+        "config_url": null,
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "libratts",
+        "lang": "hi",
+        "aux_model_urls": {
+            "predictor_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/predictor.onnx",
+            "decoder_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/decoder.onnx",
+            "libra_config_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/config.json",
+            "bpe_tokenizer_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/tokenizer.json",
+            "en_lexicon_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_lexicon.tsv",
+            "en_acronyms_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_acronyms.txt",
+            "zh_rare_tokens_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/zh_rare_tokens.json"
+        },
+        "display_name": "Libra-TTS Omar (male, Hindi)",
+        "engine_options": {
+            "speaker": "omar",
+            "language": "hi"
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
+    },
+    "libratts/sam/ko": {
+        "voice_id": "libratts/sam/ko",
+        "model_url": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/talker.onnx",
+        "config_url": null,
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "libratts",
+        "lang": "ko",
+        "aux_model_urls": {
+            "predictor_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/predictor.onnx",
+            "decoder_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/decoder.onnx",
+            "libra_config_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/config.json",
+            "bpe_tokenizer_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/tokenizer.json",
+            "en_lexicon_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_lexicon.tsv",
+            "en_acronyms_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_acronyms.txt",
+            "zh_rare_tokens_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/zh_rare_tokens.json"
+        },
+        "display_name": "Libra-TTS Sam (male, Korean)",
+        "engine_options": {
+            "speaker": "sam",
+            "language": "ko"
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
+    },
+    "libratts/sofia/en": {
+        "voice_id": "libratts/sofia/en",
+        "model_url": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/talker.onnx",
+        "config_url": null,
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "libratts",
+        "lang": "en",
+        "aux_model_urls": {
+            "predictor_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/predictor.onnx",
+            "decoder_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/decoder.onnx",
+            "libra_config_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/config.json",
+            "bpe_tokenizer_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/tokenizer.json",
+            "en_lexicon_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_lexicon.tsv",
+            "en_acronyms_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_acronyms.txt",
+            "zh_rare_tokens_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/zh_rare_tokens.json"
+        },
+        "display_name": "Libra-TTS Sofia (female, English)",
+        "engine_options": {
+            "speaker": "sofia",
+            "language": "en"
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
+    },
+    "libratts/sofia/pt": {
+        "voice_id": "libratts/sofia/pt",
+        "model_url": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/talker.onnx",
+        "config_url": null,
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "unicode",
+        "alphabet": "graphemes",
+        "engine": "libratts",
+        "lang": "pt",
+        "aux_model_urls": {
+            "predictor_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/predictor.onnx",
+            "decoder_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/onnx/decoder.onnx",
+            "libra_config_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/config.json",
+            "bpe_tokenizer_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/tokenizer.json",
+            "en_lexicon_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_lexicon.tsv",
+            "en_acronyms_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/en_acronyms.txt",
+            "zh_rare_tokens_path": "https://huggingface.co/Ekam/Libra-TTS/resolve/a29b9e64155bffd08966f180502ca412cb358c92/frontend/zh_rare_tokens.json"
+        },
+        "display_name": "Libra-TTS Sofia (female, Portuguese)",
+        "engine_options": {
+            "speaker": "sofia",
+            "language": "pt"
+        },
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/Ekam/Libra-TTS"
+    }
+}

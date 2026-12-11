@@ -1,36 +1,2155 @@
 # Changelog
 
-## [1.3.3a2](https://github.com/TigreGotico/phoonnx/tree/1.3.3a2) (2026-02-15)
+## [13.0.3a1](https://github.com/TigreGotico/phoonnx/tree/13.0.3a1) (2026-12-11)
 
-[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.3.3a1...1.3.3a2)
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.0.2a1...13.0.3a1)
 
 **Merged pull requests:**
 
-- lazy load voice info config [\#107](https://github.com/TigreGotico/phoonnx/pull/107) ([JarbasAl](https://github.com/JarbasAl))
+- fix: seed the voice sweep and pool the voice WER over words [\#1427](https://github.com/TigreGotico/phoonnx/pull/1427) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [13.0.2a1](https://github.com/TigreGotico/phoonnx/tree/13.0.2a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.0.1a1...13.0.2a1)
+
+**Merged pull requests:**
+
+- fix: plain text with no language takes the language id of the voice [\#1425](https://github.com/TigreGotico/phoonnx/pull/1425) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [13.0.1a1](https://github.com/TigreGotico/phoonnx/tree/13.0.1a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.0.0a1...13.0.1a1)
+
+**Merged pull requests:**
+
+- fix: SuperTonic takes a seed from the call [\#1423](https://github.com/TigreGotico/phoonnx/pull/1423) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [13.0.0a1](https://github.com/TigreGotico/phoonnx/tree/13.0.0a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/12.0.1a1...13.0.0a1)
+
+**Breaking changes:**
+
+- fix!: keep the newest 3 checkpoints by default in the Vocos and MOSS-TTS trainers [\#1419](https://github.com/TigreGotico/phoonnx/pull/1419) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [12.0.1a1](https://github.com/TigreGotico/phoonnx/tree/12.0.1a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/12.0.0a1...12.0.1a1)
+
+**Merged pull requests:**
+
+- fix: keep nonspacing marks in the WER normalisation [\#1415](https://github.com/TigreGotico/phoonnx/pull/1415) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [12.0.0a1](https://github.com/TigreGotico/phoonnx/tree/12.0.0a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/11.0.1a2...12.0.0a1)
+
+**Breaking changes:**
+
+- fix!: keep the newest 3 periodic checkpoints by default [\#1407](https://github.com/TigreGotico/phoonnx/pull/1407) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [11.0.1a2](https://github.com/TigreGotico/phoonnx/tree/11.0.1a2) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/11.0.1a1...11.0.1a2)
+
+**Merged pull requests:**
+
+- docs: voice QA records of the leader languages on 11.0.0a2 [\#1409](https://github.com/TigreGotico/phoonnx/pull/1409) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [11.0.1a1](https://github.com/TigreGotico/phoonnx/tree/11.0.1a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/11.0.0a2...11.0.1a1)
+
+**Merged pull requests:**
+
+- fix: give the VAD session its thread counts at creation [\#1408](https://github.com/TigreGotico/phoonnx/pull/1408) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [11.0.0a2](https://github.com/TigreGotico/phoonnx/tree/11.0.0a2) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/11.0.0a1...11.0.0a2)
+
+**Merged pull requests:**
+
+- refactor: read the graph inputs once per session [\#1405](https://github.com/TigreGotico/phoonnx/pull/1405) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [11.0.0a1](https://github.com/TigreGotico/phoonnx/tree/11.0.0a1) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.1.0a2...11.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: read the model cache under the current repo id only [\#1401](https://github.com/TigreGotico/phoonnx/pull/1401) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [10.1.0a2](https://github.com/TigreGotico/phoonnx/tree/10.1.0a2) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.1.0a1...10.1.0a2)
+
+**Merged pull requests:**
+
+- refactor: stop reading four private scriptconv names [\#1402](https://github.com/TigreGotico/phoonnx/pull/1402) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [10.1.0a1](https://github.com/TigreGotico/phoonnx/tree/10.1.0a1) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.1a1...10.1.0a1)
+
+**Merged pull requests:**
+
+- feat: train and export a VITS voice with a language input [\#1397](https://github.com/TigreGotico/phoonnx/pull/1397) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [10.0.1a1](https://github.com/TigreGotico/phoonnx/tree/10.0.1a1) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.0a5...10.0.1a1)
+
+**Merged pull requests:**
+
+- fix\(deps\): apply the numba floor on every Python version [\#1398](https://github.com/TigreGotico/phoonnx/pull/1398) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [10.0.0a5](https://github.com/TigreGotico/phoonnx/tree/10.0.0a5) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.0a4...10.0.0a5)
+
+**Merged pull requests:**
+
+- refactor: normalise the named engine once in detect\_engine [\#1395](https://github.com/TigreGotico/phoonnx/pull/1395) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [10.0.0a4](https://github.com/TigreGotico/phoonnx/tree/10.0.0a4) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.0a3...10.0.0a4)
+
+**Merged pull requests:**
+
+- refactor: shorten the TTSVoice.\_infer docstring [\#1393](https://github.com/TigreGotico/phoonnx/pull/1393) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [10.0.0a3](https://github.com/TigreGotico/phoonnx/tree/10.0.0a3) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.0a2...10.0.0a3)
+
+**Merged pull requests:**
+
+- refactor: read attributes that always exist directly [\#1391](https://github.com/TigreGotico/phoonnx/pull/1391) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [10.0.0a2](https://github.com/TigreGotico/phoonnx/tree/10.0.0a2) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.0a1...10.0.0a2)
+
+**Merged pull requests:**
+
+- refactor: no getattr guard in the checkpoint resolver and the YourTTS speaker encoder cache [\#1388](https://github.com/TigreGotico/phoonnx/pull/1388) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [10.0.0a1](https://github.com/TigreGotico/phoonnx/tree/10.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/9.0.0a1...10.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: read the engine defaults once per voice, clip the scaled audio in place, and drop the encode alias of the BPE tokenizer [\#1385](https://github.com/TigreGotico/phoonnx/pull/1385) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [9.0.0a1](https://github.com/TigreGotico/phoonnx/tree/9.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/8.0.0a1...9.0.0a1)
+
+## [8.0.0a1](https://github.com/TigreGotico/phoonnx/tree/8.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/7.0.0a2...8.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: read the session and the training objects directly, and remove dead adapter helpers [\#1383](https://github.com/TigreGotico/phoonnx/pull/1383) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor!: inline the forwarding helpers of the model manager, the plugin, the voice cache and the voice [\#1382](https://github.com/TigreGotico/phoonnx/pull/1382) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [7.0.0a2](https://github.com/TigreGotico/phoonnx/tree/7.0.0a2) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/7.0.0a1...7.0.0a2)
+
+**Merged pull requests:**
+
+- docs: correct citations and state weight licences [\#1381](https://github.com/TigreGotico/phoonnx/pull/1381) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [7.0.0a1](https://github.com/TigreGotico/phoonnx/tree/7.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/6.0.0a1...7.0.0a1)
+
+## [6.0.0a1](https://github.com/TigreGotico/phoonnx/tree/6.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/5.0.0a2...6.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: read foreign voice configs with no deprecation warning, and read the voice config fields directly [\#1374](https://github.com/TigreGotico/phoonnx/pull/1374) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor!: remove the deprecated TTSVoice methods and the use\_cuda argument [\#1367](https://github.com/TigreGotico/phoonnx/pull/1367) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [5.0.0a2](https://github.com/TigreGotico/phoonnx/tree/5.0.0a2) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/5.0.0a1...5.0.0a2)
+
+**Merged pull requests:**
+
+- test: stop reading feature names from the orthography2ipa docstring [\#1377](https://github.com/TigreGotico/phoonnx/pull/1377) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [5.0.0a1](https://github.com/TigreGotico/phoonnx/tree/5.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/4.0.0a1...5.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: remove the 1.x names of SynthesisConfig [\#1368](https://github.com/TigreGotico/phoonnx/pull/1368) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [4.0.0a1](https://github.com/TigreGotico/phoonnx/tree/4.0.0a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/3.0.0a2...4.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: remove the phoonnx.normalization package and the phoonnx.util.normalize forwarder [\#1358](https://github.com/TigreGotico/phoonnx/pull/1358) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [3.0.0a2](https://github.com/TigreGotico/phoonnx/tree/3.0.0a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/3.0.0a1...3.0.0a2)
+
+## [3.0.0a1](https://github.com/TigreGotico/phoonnx/tree/3.0.0a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/2.0.0a1...3.0.0a1)
+
+## [2.0.0a1](https://github.com/TigreGotico/phoonnx/tree/2.0.0a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.6a3...2.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: drop the edwixx/pt-BR-rapido-int8 voice id alias [\#1362](https://github.com/TigreGotico/phoonnx/pull/1362) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor!: remove the moved config-loader, tokenizer and phonemizer names [\#1361](https://github.com/TigreGotico/phoonnx/pull/1361) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+**Merged pull requests:**
+
+- refactor: remove dead names, forwarding helpers and guards for cases that cannot occur [\#1363](https://github.com/TigreGotico/phoonnx/pull/1363) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.150.6a3](https://github.com/TigreGotico/phoonnx/tree/1.150.6a3) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.6a2...1.150.6a3)
+
+## [1.150.6a2](https://github.com/TigreGotico/phoonnx/tree/1.150.6a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.6a1...1.150.6a2)
+
+**Merged pull requests:**
+
+- perf: resolve the reference transcription and the VITS input names once per call [\#1359](https://github.com/TigreGotico/phoonnx/pull/1359) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- chore: raise the scriptconv floor to 0.0.4a210 and the tugaphone floor to 3.7.0a1 [\#1357](https://github.com/TigreGotico/phoonnx/pull/1357) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.150.6a1](https://github.com/TigreGotico/phoonnx/tree/1.150.6a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.5a1...1.150.6a1)
+
+## [1.150.5a1](https://github.com/TigreGotico/phoonnx/tree/1.150.5a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.4a4...1.150.5a1)
+
+## [1.150.4a4](https://github.com/TigreGotico/phoonnx/tree/1.150.4a4) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.4a3...1.150.4a4)
+
+**Merged pull requests:**
+
+- fix: raise for a voice config that no loader recognises [\#1356](https://github.com/TigreGotico/phoonnx/pull/1356) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: give each engine adapter a unique detect priority [\#1355](https://github.com/TigreGotico/phoonnx/pull/1355) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- ci: set the coverage floor to 91 percent [\#1351](https://github.com/TigreGotico/phoonnx/pull/1351) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.150.4a3](https://github.com/TigreGotico/phoonnx/tree/1.150.4a3) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.4a2...1.150.4a3)
+
+**Merged pull requests:**
+
+- test: require a comment that names the package above every upper cap [\#1352](https://github.com/TigreGotico/phoonnx/pull/1352) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.150.4a2](https://github.com/TigreGotico/phoonnx/tree/1.150.4a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.4a1...1.150.4a2)
+
+## [1.150.4a1](https://github.com/TigreGotico/phoonnx/tree/1.150.4a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.3a4...1.150.4a1)
+
+**Merged pull requests:**
+
+- chore: raise the text2spoken floor to 0.0.2a276 [\#1344](https://github.com/TigreGotico/phoonnx/pull/1344) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: name the error type when Russian stress labeling fails [\#1343](https://github.com/TigreGotico/phoonnx/pull/1343) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.150.3a4](https://github.com/TigreGotico/phoonnx/tree/1.150.3a4) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.3a3...1.150.3a4)
+
+## [1.150.3a3](https://github.com/TigreGotico/phoonnx/tree/1.150.3a3) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.3a2...1.150.3a3)
+
+## [1.150.3a2](https://github.com/TigreGotico/phoonnx/tree/1.150.3a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.3a1...1.150.3a2)
+
+## [1.150.3a1](https://github.com/TigreGotico/phoonnx/tree/1.150.3a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.2a2...1.150.3a1)
+
+## [1.150.2a2](https://github.com/TigreGotico/phoonnx/tree/1.150.2a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.2a1...1.150.2a2)
+
+**Merged pull requests:**
+
+- chore\(deps\): raise the text2spoken floor to 0.0.2a274 [\#1342](https://github.com/TigreGotico/phoonnx/pull/1342) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- test: pin the word break at a clause mark with no space after it \(kab-DZ\) [\#1340](https://github.com/TigreGotico/phoonnx/pull/1340) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- ci: print the reason of every skipped test [\#1339](https://github.com/TigreGotico/phoonnx/pull/1339) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: the Chatterbox error for a missing reference clip says how to pass one [\#1338](https://github.com/TigreGotico/phoonnx/pull/1338) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- test: make the worker threads of two concurrency tests daemon threads [\#1337](https://github.com/TigreGotico/phoonnx/pull/1337) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.150.2a1](https://github.com/TigreGotico/phoonnx/tree/1.150.2a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a5...1.150.2a1)
+
+**Merged pull requests:**
+
+- fix: the load arguments for providers and threads win over the config's engine\_params keys [\#1336](https://github.com/TigreGotico/phoonnx/pull/1336) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.150.1a5](https://github.com/TigreGotico/phoonnx/tree/1.150.1a5) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a4...1.150.1a5)
+
+**Merged pull requests:**
+
+- test: pin the engine\_params merge of TTSVoice.load and correct two comments [\#1331](https://github.com/TigreGotico/phoonnx/pull/1331) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.150.1a4](https://github.com/TigreGotico/phoonnx/tree/1.150.1a4) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a3...1.150.1a4)
+
+**Merged pull requests:**
+
+- test: give thread joins and barriers a timeout [\#1333](https://github.com/TigreGotico/phoonnx/pull/1333) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.150.1a3](https://github.com/TigreGotico/phoonnx/tree/1.150.1a3) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a2...1.150.1a3)
+
+**Merged pull requests:**
+
+- chore: pass the index aux paths in the manual QA path and state the SuperTonic limit [\#1328](https://github.com/TigreGotico/phoonnx/pull/1328) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.150.1a2](https://github.com/TigreGotico/phoonnx/tree/1.150.1a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a1...1.150.1a2)
+
+**Merged pull requests:**
+
+- chore: record the model card licence of each voice index entry [\#1324](https://github.com/TigreGotico/phoonnx/pull/1324) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.150.1a1](https://github.com/TigreGotico/phoonnx/tree/1.150.1a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.0a4...1.150.1a1)
+
+## [1.150.0a4](https://github.com/TigreGotico/phoonnx/tree/1.150.0a4) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.0a3...1.150.0a4)
+
+## [1.150.0a3](https://github.com/TigreGotico/phoonnx/tree/1.150.0a3) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.0a2...1.150.0a3)
+
+## [1.150.0a2](https://github.com/TigreGotico/phoonnx/tree/1.150.0a2) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.0a1...1.150.0a2)
+
+## [1.150.0a1](https://github.com/TigreGotico/phoonnx/tree/1.150.0a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.15a1...1.150.0a1)
+
+## [1.149.15a1](https://github.com/TigreGotico/phoonnx/tree/1.149.15a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.14a1...1.149.15a1)
+
+## [1.149.14a1](https://github.com/TigreGotico/phoonnx/tree/1.149.14a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.13a1...1.149.14a1)
+
+## [1.149.13a1](https://github.com/TigreGotico/phoonnx/tree/1.149.13a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.12a2...1.149.13a1)
+
+## [1.149.12a2](https://github.com/TigreGotico/phoonnx/tree/1.149.12a2) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.12a1...1.149.12a2)
+
+## [1.149.12a1](https://github.com/TigreGotico/phoonnx/tree/1.149.12a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.11a2...1.149.12a1)
+
+## [1.149.11a2](https://github.com/TigreGotico/phoonnx/tree/1.149.11a2) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.11a1...1.149.11a2)
+
+## [1.149.11a1](https://github.com/TigreGotico/phoonnx/tree/1.149.11a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.10a1...1.149.11a1)
+
+## [1.149.10a1](https://github.com/TigreGotico/phoonnx/tree/1.149.10a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.9a1...1.149.10a1)
+
+## [1.149.9a1](https://github.com/TigreGotico/phoonnx/tree/1.149.9a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.8a1...1.149.9a1)
+
+## [1.149.8a1](https://github.com/TigreGotico/phoonnx/tree/1.149.8a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.7a2...1.149.8a1)
+
+## [1.149.7a2](https://github.com/TigreGotico/phoonnx/tree/1.149.7a2) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.7a1...1.149.7a2)
+
+## [1.149.7a1](https://github.com/TigreGotico/phoonnx/tree/1.149.7a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.6a2...1.149.7a1)
+
+## [1.149.6a2](https://github.com/TigreGotico/phoonnx/tree/1.149.6a2) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.6a1...1.149.6a2)
+
+## [1.149.6a1](https://github.com/TigreGotico/phoonnx/tree/1.149.6a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.5a1...1.149.6a1)
+
+## [1.149.5a1](https://github.com/TigreGotico/phoonnx/tree/1.149.5a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.4a3...1.149.5a1)
+
+## [1.149.4a3](https://github.com/TigreGotico/phoonnx/tree/1.149.4a3) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.4a2...1.149.4a3)
+
+## [1.149.4a2](https://github.com/TigreGotico/phoonnx/tree/1.149.4a2) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.4a1...1.149.4a2)
+
+## [1.149.4a1](https://github.com/TigreGotico/phoonnx/tree/1.149.4a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.3a1...1.149.4a1)
+
+## [1.149.3a1](https://github.com/TigreGotico/phoonnx/tree/1.149.3a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.2a1...1.149.3a1)
+
+## [1.149.2a1](https://github.com/TigreGotico/phoonnx/tree/1.149.2a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.1a2...1.149.2a1)
+
+## [1.149.1a2](https://github.com/TigreGotico/phoonnx/tree/1.149.1a2) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.1a1...1.149.1a2)
+
+## [1.149.1a1](https://github.com/TigreGotico/phoonnx/tree/1.149.1a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.0a1...1.149.1a1)
+
+## [1.149.0a1](https://github.com/TigreGotico/phoonnx/tree/1.149.0a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.148.1a1...1.149.0a1)
+
+## [1.148.1a1](https://github.com/TigreGotico/phoonnx/tree/1.148.1a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.148.0a1...1.148.1a1)
+
+## [1.148.0a1](https://github.com/TigreGotico/phoonnx/tree/1.148.0a1) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.147.0a1...1.148.0a1)
+
+## [1.147.0a1](https://github.com/TigreGotico/phoonnx/tree/1.147.0a1) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.146.2a1...1.147.0a1)
+
+## [1.146.2a1](https://github.com/TigreGotico/phoonnx/tree/1.146.2a1) (2026-11-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.146.1a1...1.146.2a1)
+
+## [1.146.1a1](https://github.com/TigreGotico/phoonnx/tree/1.146.1a1) (2026-11-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.146.0a1...1.146.1a1)
+
+## [1.146.0a1](https://github.com/TigreGotico/phoonnx/tree/1.146.0a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.145.0a1...1.146.0a1)
+
+## [1.145.0a1](https://github.com/TigreGotico/phoonnx/tree/1.145.0a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.144.0a1...1.145.0a1)
+
+## [1.144.0a1](https://github.com/TigreGotico/phoonnx/tree/1.144.0a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.143.1a2...1.144.0a1)
+
+## [1.143.1a2](https://github.com/TigreGotico/phoonnx/tree/1.143.1a2) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.143.1a1...1.143.1a2)
+
+## [1.143.1a1](https://github.com/TigreGotico/phoonnx/tree/1.143.1a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.143.0a1...1.143.1a1)
+
+## [1.143.0a1](https://github.com/TigreGotico/phoonnx/tree/1.143.0a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.3a2...1.143.0a1)
+
+## [1.142.3a2](https://github.com/TigreGotico/phoonnx/tree/1.142.3a2) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.3a1...1.142.3a2)
+
+## [1.142.3a1](https://github.com/TigreGotico/phoonnx/tree/1.142.3a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.2a1...1.142.3a1)
+
+## [1.142.2a1](https://github.com/TigreGotico/phoonnx/tree/1.142.2a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.1a1...1.142.2a1)
+
+## [1.142.1a1](https://github.com/TigreGotico/phoonnx/tree/1.142.1a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.0a2...1.142.1a1)
+
+## [1.142.0a2](https://github.com/TigreGotico/phoonnx/tree/1.142.0a2) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.142.0a1...1.142.0a2)
+
+## [1.142.0a1](https://github.com/TigreGotico/phoonnx/tree/1.142.0a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.141.1a1...1.142.0a1)
+
+## [1.141.1a1](https://github.com/TigreGotico/phoonnx/tree/1.141.1a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.141.0a1...1.141.1a1)
+
+## [1.141.0a1](https://github.com/TigreGotico/phoonnx/tree/1.141.0a1) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.6a1...1.141.0a1)
+
+## [1.140.6a1](https://github.com/TigreGotico/phoonnx/tree/1.140.6a1) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.5a1...1.140.6a1)
+
+## [1.140.5a1](https://github.com/TigreGotico/phoonnx/tree/1.140.5a1) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.4a2...1.140.5a1)
+
+## [1.140.4a2](https://github.com/TigreGotico/phoonnx/tree/1.140.4a2) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.4a1...1.140.4a2)
+
+## [1.140.4a1](https://github.com/TigreGotico/phoonnx/tree/1.140.4a1) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.3a2...1.140.4a1)
+
+## [1.140.3a2](https://github.com/TigreGotico/phoonnx/tree/1.140.3a2) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.3a1...1.140.3a2)
+
+## [1.140.3a1](https://github.com/TigreGotico/phoonnx/tree/1.140.3a1) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.2a6...1.140.3a1)
+
+## [1.140.2a6](https://github.com/TigreGotico/phoonnx/tree/1.140.2a6) (2026-11-27)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.2a5...1.140.2a6)
+
+## [1.140.2a5](https://github.com/TigreGotico/phoonnx/tree/1.140.2a5) (2026-11-27)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.2a4...1.140.2a5)
+
+## [1.140.2a4](https://github.com/TigreGotico/phoonnx/tree/1.140.2a4) (2026-11-27)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.2a3...1.140.2a4)
+
+## [1.140.2a3](https://github.com/TigreGotico/phoonnx/tree/1.140.2a3) (2026-11-27)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.2a2...1.140.2a3)
+
+## [1.140.2a2](https://github.com/TigreGotico/phoonnx/tree/1.140.2a2) (2026-11-27)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.2a1...1.140.2a2)
+
+## [1.140.2a1](https://github.com/TigreGotico/phoonnx/tree/1.140.2a1) (2026-11-27)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.1a1...1.140.2a1)
+
+## [1.140.1a1](https://github.com/TigreGotico/phoonnx/tree/1.140.1a1) (2026-11-27)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.0a2...1.140.1a1)
+
+## [1.140.0a2](https://github.com/TigreGotico/phoonnx/tree/1.140.0a2) (2026-11-27)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.140.0a1...1.140.0a2)
+
+## [1.140.0a1](https://github.com/TigreGotico/phoonnx/tree/1.140.0a1) (2026-11-27)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.139.1a2...1.140.0a1)
+
+## [1.139.1a2](https://github.com/TigreGotico/phoonnx/tree/1.139.1a2) (2026-11-27)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.139.1a1...1.139.1a2)
+
+## [1.139.1a1](https://github.com/TigreGotico/phoonnx/tree/1.139.1a1) (2026-11-26)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.139.0a2...1.139.1a1)
+
+## [1.139.0a2](https://github.com/TigreGotico/phoonnx/tree/1.139.0a2) (2026-11-26)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.139.0a1...1.139.0a2)
+
+## [1.139.0a1](https://github.com/TigreGotico/phoonnx/tree/1.139.0a1) (2026-11-26)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a10...1.139.0a1)
+
+## [1.138.10a10](https://github.com/TigreGotico/phoonnx/tree/1.138.10a10) (2026-11-26)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a9...1.138.10a10)
+
+## [1.138.10a9](https://github.com/TigreGotico/phoonnx/tree/1.138.10a9) (2026-11-26)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a8...1.138.10a9)
+
+## [1.138.10a8](https://github.com/TigreGotico/phoonnx/tree/1.138.10a8) (2026-11-26)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a7...1.138.10a8)
+
+## [1.138.10a7](https://github.com/TigreGotico/phoonnx/tree/1.138.10a7) (2026-11-26)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a6...1.138.10a7)
+
+## [1.138.10a6](https://github.com/TigreGotico/phoonnx/tree/1.138.10a6) (2026-11-26)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a5...1.138.10a6)
+
+## [1.138.10a5](https://github.com/TigreGotico/phoonnx/tree/1.138.10a5) (2026-11-26)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a4...1.138.10a5)
+
+## [1.138.10a4](https://github.com/TigreGotico/phoonnx/tree/1.138.10a4) (2026-11-26)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a3...1.138.10a4)
+
+## [1.138.10a3](https://github.com/TigreGotico/phoonnx/tree/1.138.10a3) (2026-11-26)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a2...1.138.10a3)
+
+## [1.138.10a2](https://github.com/TigreGotico/phoonnx/tree/1.138.10a2) (2026-11-26)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.10a1...1.138.10a2)
+
+## [1.138.10a1](https://github.com/TigreGotico/phoonnx/tree/1.138.10a1) (2026-11-26)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.9a2...1.138.10a1)
+
+## [1.138.9a2](https://github.com/TigreGotico/phoonnx/tree/1.138.9a2) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.9a1...1.138.9a2)
+
+## [1.138.9a1](https://github.com/TigreGotico/phoonnx/tree/1.138.9a1) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.8a1...1.138.9a1)
+
+## [1.138.8a1](https://github.com/TigreGotico/phoonnx/tree/1.138.8a1) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.7a2...1.138.8a1)
+
+## [1.138.7a2](https://github.com/TigreGotico/phoonnx/tree/1.138.7a2) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.7a1...1.138.7a2)
+
+## [1.138.7a1](https://github.com/TigreGotico/phoonnx/tree/1.138.7a1) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.6a1...1.138.7a1)
+
+## [1.138.6a1](https://github.com/TigreGotico/phoonnx/tree/1.138.6a1) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.5a1...1.138.6a1)
+
+## [1.138.5a1](https://github.com/TigreGotico/phoonnx/tree/1.138.5a1) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.4a3...1.138.5a1)
+
+## [1.138.4a3](https://github.com/TigreGotico/phoonnx/tree/1.138.4a3) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.4a2...1.138.4a3)
+
+## [1.138.4a2](https://github.com/TigreGotico/phoonnx/tree/1.138.4a2) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.4a1...1.138.4a2)
+
+## [1.138.4a1](https://github.com/TigreGotico/phoonnx/tree/1.138.4a1) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.3a2...1.138.4a1)
+
+## [1.138.3a2](https://github.com/TigreGotico/phoonnx/tree/1.138.3a2) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.3a1...1.138.3a2)
+
+## [1.138.3a1](https://github.com/TigreGotico/phoonnx/tree/1.138.3a1) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.2a2...1.138.3a1)
+
+## [1.138.2a2](https://github.com/TigreGotico/phoonnx/tree/1.138.2a2) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.2a1...1.138.2a2)
+
+## [1.138.2a1](https://github.com/TigreGotico/phoonnx/tree/1.138.2a1) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.1a2...1.138.2a1)
+
+## [1.138.1a2](https://github.com/TigreGotico/phoonnx/tree/1.138.1a2) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.1a1...1.138.1a2)
+
+## [1.138.1a1](https://github.com/TigreGotico/phoonnx/tree/1.138.1a1) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.138.0a1...1.138.1a1)
+
+## [1.138.0a1](https://github.com/TigreGotico/phoonnx/tree/1.138.0a1) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.18a1...1.138.0a1)
+
+## [1.137.18a1](https://github.com/TigreGotico/phoonnx/tree/1.137.18a1) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.17a1...1.137.18a1)
+
+## [1.137.17a1](https://github.com/TigreGotico/phoonnx/tree/1.137.17a1) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.16a1...1.137.17a1)
+
+## [1.137.16a1](https://github.com/TigreGotico/phoonnx/tree/1.137.16a1) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.15a1...1.137.16a1)
+
+## [1.137.15a1](https://github.com/TigreGotico/phoonnx/tree/1.137.15a1) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.14a1...1.137.15a1)
+
+## [1.137.14a1](https://github.com/TigreGotico/phoonnx/tree/1.137.14a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.13a1...1.137.14a1)
+
+## [1.137.13a1](https://github.com/TigreGotico/phoonnx/tree/1.137.13a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.12a1...1.137.13a1)
+
+## [1.137.12a1](https://github.com/TigreGotico/phoonnx/tree/1.137.12a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.11a3...1.137.12a1)
+
+## [1.137.11a3](https://github.com/TigreGotico/phoonnx/tree/1.137.11a3) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.11a2...1.137.11a3)
+
+## [1.137.11a2](https://github.com/TigreGotico/phoonnx/tree/1.137.11a2) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.11a1...1.137.11a2)
+
+## [1.137.11a1](https://github.com/TigreGotico/phoonnx/tree/1.137.11a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.10a1...1.137.11a1)
+
+## [1.137.10a1](https://github.com/TigreGotico/phoonnx/tree/1.137.10a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.9a1...1.137.10a1)
+
+## [1.137.9a1](https://github.com/TigreGotico/phoonnx/tree/1.137.9a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.8a1...1.137.9a1)
+
+## [1.137.8a1](https://github.com/TigreGotico/phoonnx/tree/1.137.8a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.7a1...1.137.8a1)
+
+## [1.137.7a1](https://github.com/TigreGotico/phoonnx/tree/1.137.7a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.6a1...1.137.7a1)
+
+## [1.137.6a1](https://github.com/TigreGotico/phoonnx/tree/1.137.6a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.5a1...1.137.6a1)
+
+## [1.137.5a1](https://github.com/TigreGotico/phoonnx/tree/1.137.5a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.4a1...1.137.5a1)
+
+## [1.137.4a1](https://github.com/TigreGotico/phoonnx/tree/1.137.4a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.3a1...1.137.4a1)
+
+## [1.137.3a1](https://github.com/TigreGotico/phoonnx/tree/1.137.3a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.2a1...1.137.3a1)
+
+## [1.137.2a1](https://github.com/TigreGotico/phoonnx/tree/1.137.2a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.1a1...1.137.2a1)
+
+## [1.137.1a1](https://github.com/TigreGotico/phoonnx/tree/1.137.1a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.0a2...1.137.1a1)
+
+## [1.137.0a2](https://github.com/TigreGotico/phoonnx/tree/1.137.0a2) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.137.0a1...1.137.0a2)
+
+## [1.137.0a1](https://github.com/TigreGotico/phoonnx/tree/1.137.0a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.136.4a1...1.137.0a1)
+
+## [1.136.4a1](https://github.com/TigreGotico/phoonnx/tree/1.136.4a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.136.3a2...1.136.4a1)
+
+## [1.136.3a2](https://github.com/TigreGotico/phoonnx/tree/1.136.3a2) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.136.3a1...1.136.3a2)
+
+## [1.136.3a1](https://github.com/TigreGotico/phoonnx/tree/1.136.3a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.136.2a1...1.136.3a1)
+
+## [1.136.2a1](https://github.com/TigreGotico/phoonnx/tree/1.136.2a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.136.1a1...1.136.2a1)
+
+## [1.136.1a1](https://github.com/TigreGotico/phoonnx/tree/1.136.1a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.136.0a1...1.136.1a1)
+
+## [1.136.0a1](https://github.com/TigreGotico/phoonnx/tree/1.136.0a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.135.2a2...1.136.0a1)
+
+## [1.135.2a2](https://github.com/TigreGotico/phoonnx/tree/1.135.2a2) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.135.2a1...1.135.2a2)
+
+## [1.135.2a1](https://github.com/TigreGotico/phoonnx/tree/1.135.2a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.135.1a2...1.135.2a1)
+
+## [1.135.1a2](https://github.com/TigreGotico/phoonnx/tree/1.135.1a2) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.135.1a1...1.135.1a2)
+
+## [1.135.1a1](https://github.com/TigreGotico/phoonnx/tree/1.135.1a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.135.0a3...1.135.1a1)
+
+## [1.135.0a3](https://github.com/TigreGotico/phoonnx/tree/1.135.0a3) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.135.0a2...1.135.0a3)
+
+## [1.135.0a2](https://github.com/TigreGotico/phoonnx/tree/1.135.0a2) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.135.0a1...1.135.0a2)
+
+## [1.135.0a1](https://github.com/TigreGotico/phoonnx/tree/1.135.0a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.134.0a2...1.135.0a1)
+
+## [1.134.0a2](https://github.com/TigreGotico/phoonnx/tree/1.134.0a2) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.134.0a1...1.134.0a2)
+
+## [1.134.0a1](https://github.com/TigreGotico/phoonnx/tree/1.134.0a1) (2026-11-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.133.2a1...1.134.0a1)
+
+## [1.133.2a1](https://github.com/TigreGotico/phoonnx/tree/1.133.2a1) (2026-11-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.133.1a1...1.133.2a1)
+
+## [1.133.1a1](https://github.com/TigreGotico/phoonnx/tree/1.133.1a1) (2026-11-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.133.0a1...1.133.1a1)
+
+## [1.133.0a1](https://github.com/TigreGotico/phoonnx/tree/1.133.0a1) (2026-11-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.132.0a1...1.133.0a1)
+
+## [1.132.0a1](https://github.com/TigreGotico/phoonnx/tree/1.132.0a1) (2026-11-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.131.1a2...1.132.0a1)
+
+## [1.131.1a2](https://github.com/TigreGotico/phoonnx/tree/1.131.1a2) (2026-11-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.131.1a1...1.131.1a2)
+
+## [1.131.1a1](https://github.com/TigreGotico/phoonnx/tree/1.131.1a1) (2026-11-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.131.0a2...1.131.1a1)
+
+## [1.131.0a2](https://github.com/TigreGotico/phoonnx/tree/1.131.0a2) (2026-11-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.131.0a1...1.131.0a2)
+
+## [1.131.0a1](https://github.com/TigreGotico/phoonnx/tree/1.131.0a1) (2026-11-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.130.9a1...1.131.0a1)
+
+## [1.130.9a1](https://github.com/TigreGotico/phoonnx/tree/1.130.9a1) (2026-11-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.130.8a1...1.130.9a1)
+
+## [1.130.8a1](https://github.com/TigreGotico/phoonnx/tree/1.130.8a1) (2026-11-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.130.7a1...1.130.8a1)
+
+## [1.130.7a1](https://github.com/TigreGotico/phoonnx/tree/1.130.7a1) (2026-11-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.130.6a2...1.130.7a1)
+
+## [1.130.6a2](https://github.com/TigreGotico/phoonnx/tree/1.130.6a2) (2026-11-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.130.6a1...1.130.6a2)
+
+## [1.130.6a1](https://github.com/TigreGotico/phoonnx/tree/1.130.6a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.130.5a2...1.130.6a1)
+
+## [1.130.5a2](https://github.com/TigreGotico/phoonnx/tree/1.130.5a2) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.130.5a1...1.130.5a2)
+
+## [1.130.5a1](https://github.com/TigreGotico/phoonnx/tree/1.130.5a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.130.4a1...1.130.5a1)
+
+## [1.130.4a1](https://github.com/TigreGotico/phoonnx/tree/1.130.4a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.130.3a1...1.130.4a1)
+
+## [1.130.3a1](https://github.com/TigreGotico/phoonnx/tree/1.130.3a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.130.2a1...1.130.3a1)
+
+## [1.130.2a1](https://github.com/TigreGotico/phoonnx/tree/1.130.2a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.130.1a1...1.130.2a1)
+
+## [1.130.1a1](https://github.com/TigreGotico/phoonnx/tree/1.130.1a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.130.0a1...1.130.1a1)
+
+## [1.130.0a1](https://github.com/TigreGotico/phoonnx/tree/1.130.0a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.129.12a1...1.130.0a1)
+
+## [1.129.12a1](https://github.com/TigreGotico/phoonnx/tree/1.129.12a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.129.11a1...1.129.12a1)
+
+## [1.129.11a1](https://github.com/TigreGotico/phoonnx/tree/1.129.11a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.129.10a1...1.129.11a1)
+
+## [1.129.10a1](https://github.com/TigreGotico/phoonnx/tree/1.129.10a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.129.9a1...1.129.10a1)
+
+## [1.129.9a1](https://github.com/TigreGotico/phoonnx/tree/1.129.9a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.129.8a1...1.129.9a1)
+
+## [1.129.8a1](https://github.com/TigreGotico/phoonnx/tree/1.129.8a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.129.7a1...1.129.8a1)
+
+## [1.129.7a1](https://github.com/TigreGotico/phoonnx/tree/1.129.7a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.129.6a1...1.129.7a1)
+
+## [1.129.6a1](https://github.com/TigreGotico/phoonnx/tree/1.129.6a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.129.5a1...1.129.6a1)
+
+## [1.129.5a1](https://github.com/TigreGotico/phoonnx/tree/1.129.5a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.129.4a1...1.129.5a1)
+
+## [1.129.4a1](https://github.com/TigreGotico/phoonnx/tree/1.129.4a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.129.3a1...1.129.4a1)
+
+## [1.129.3a1](https://github.com/TigreGotico/phoonnx/tree/1.129.3a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.129.2a1...1.129.3a1)
+
+## [1.129.2a1](https://github.com/TigreGotico/phoonnx/tree/1.129.2a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.129.1a1...1.129.2a1)
+
+## [1.129.1a1](https://github.com/TigreGotico/phoonnx/tree/1.129.1a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.129.0a1...1.129.1a1)
+
+## [1.129.0a1](https://github.com/TigreGotico/phoonnx/tree/1.129.0a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.128.0a1...1.129.0a1)
+
+## [1.128.0a1](https://github.com/TigreGotico/phoonnx/tree/1.128.0a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.127.0a1...1.128.0a1)
+
+## [1.127.0a1](https://github.com/TigreGotico/phoonnx/tree/1.127.0a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.126.1a1...1.127.0a1)
+
+## [1.126.1a1](https://github.com/TigreGotico/phoonnx/tree/1.126.1a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.126.0a1...1.126.1a1)
+
+## [1.126.0a1](https://github.com/TigreGotico/phoonnx/tree/1.126.0a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.14a1...1.126.0a1)
+
+## [1.125.14a1](https://github.com/TigreGotico/phoonnx/tree/1.125.14a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.13a1...1.125.14a1)
+
+## [1.125.13a1](https://github.com/TigreGotico/phoonnx/tree/1.125.13a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.12a2...1.125.13a1)
+
+## [1.125.12a2](https://github.com/TigreGotico/phoonnx/tree/1.125.12a2) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.12a1...1.125.12a2)
+
+## [1.125.12a1](https://github.com/TigreGotico/phoonnx/tree/1.125.12a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.11a1...1.125.12a1)
+
+## [1.125.11a1](https://github.com/TigreGotico/phoonnx/tree/1.125.11a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.10a3...1.125.11a1)
+
+## [1.125.10a3](https://github.com/TigreGotico/phoonnx/tree/1.125.10a3) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.10a2...1.125.10a3)
+
+## [1.125.10a2](https://github.com/TigreGotico/phoonnx/tree/1.125.10a2) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.10a1...1.125.10a2)
+
+## [1.125.10a1](https://github.com/TigreGotico/phoonnx/tree/1.125.10a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.9a4...1.125.10a1)
+
+## [1.125.9a4](https://github.com/TigreGotico/phoonnx/tree/1.125.9a4) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.9a3...1.125.9a4)
+
+## [1.125.9a3](https://github.com/TigreGotico/phoonnx/tree/1.125.9a3) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.9a2...1.125.9a3)
+
+## [1.125.9a2](https://github.com/TigreGotico/phoonnx/tree/1.125.9a2) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.9a1...1.125.9a2)
+
+## [1.125.9a1](https://github.com/TigreGotico/phoonnx/tree/1.125.9a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.8a1...1.125.9a1)
+
+## [1.125.8a1](https://github.com/TigreGotico/phoonnx/tree/1.125.8a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.7a1...1.125.8a1)
+
+## [1.125.7a1](https://github.com/TigreGotico/phoonnx/tree/1.125.7a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.6a1...1.125.7a1)
+
+## [1.125.6a1](https://github.com/TigreGotico/phoonnx/tree/1.125.6a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.5a1...1.125.6a1)
+
+## [1.125.5a1](https://github.com/TigreGotico/phoonnx/tree/1.125.5a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.4a1...1.125.5a1)
+
+## [1.125.4a1](https://github.com/TigreGotico/phoonnx/tree/1.125.4a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.3a1...1.125.4a1)
+
+## [1.125.3a1](https://github.com/TigreGotico/phoonnx/tree/1.125.3a1) (2026-11-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.2a1...1.125.3a1)
+
+## [1.125.2a1](https://github.com/TigreGotico/phoonnx/tree/1.125.2a1) (2026-11-21)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.1a2...1.125.2a1)
+
+## [1.125.1a2](https://github.com/TigreGotico/phoonnx/tree/1.125.1a2) (2026-11-21)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.1a1...1.125.1a2)
+
+## [1.125.1a1](https://github.com/TigreGotico/phoonnx/tree/1.125.1a1) (2026-11-21)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.125.0a1...1.125.1a1)
+
+## [1.125.0a1](https://github.com/TigreGotico/phoonnx/tree/1.125.0a1) (2026-11-21)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.124.6a1...1.125.0a1)
+
+## [1.124.6a1](https://github.com/TigreGotico/phoonnx/tree/1.124.6a1) (2026-11-21)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.124.5a1...1.124.6a1)
+
+## [1.124.5a1](https://github.com/TigreGotico/phoonnx/tree/1.124.5a1) (2026-11-21)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.124.4a1...1.124.5a1)
+
+## [1.124.4a1](https://github.com/TigreGotico/phoonnx/tree/1.124.4a1) (2026-11-21)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.124.3a2...1.124.4a1)
+
+## [1.124.3a2](https://github.com/TigreGotico/phoonnx/tree/1.124.3a2) (2026-11-21)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.124.3a1...1.124.3a2)
+
+## [1.124.3a1](https://github.com/TigreGotico/phoonnx/tree/1.124.3a1) (2026-11-21)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.124.2a2...1.124.3a1)
+
+## [1.124.2a2](https://github.com/TigreGotico/phoonnx/tree/1.124.2a2) (2026-11-21)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.124.2a1...1.124.2a2)
+
+## [1.124.2a1](https://github.com/TigreGotico/phoonnx/tree/1.124.2a1) (2026-11-21)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.124.1a2...1.124.2a1)
+
+## [1.124.1a2](https://github.com/TigreGotico/phoonnx/tree/1.124.1a2) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.124.1a1...1.124.1a2)
+
+## [1.124.1a1](https://github.com/TigreGotico/phoonnx/tree/1.124.1a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.124.0a1...1.124.1a1)
+
+## [1.124.0a1](https://github.com/TigreGotico/phoonnx/tree/1.124.0a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.123.8a1...1.124.0a1)
+
+## [1.123.8a1](https://github.com/TigreGotico/phoonnx/tree/1.123.8a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.123.7a1...1.123.8a1)
+
+## [1.123.7a1](https://github.com/TigreGotico/phoonnx/tree/1.123.7a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.123.6a1...1.123.7a1)
+
+## [1.123.6a1](https://github.com/TigreGotico/phoonnx/tree/1.123.6a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.123.5a1...1.123.6a1)
+
+## [1.123.5a1](https://github.com/TigreGotico/phoonnx/tree/1.123.5a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.123.4a1...1.123.5a1)
+
+## [1.123.4a1](https://github.com/TigreGotico/phoonnx/tree/1.123.4a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.123.3a1...1.123.4a1)
+
+## [1.123.3a1](https://github.com/TigreGotico/phoonnx/tree/1.123.3a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.123.2a1...1.123.3a1)
+
+## [1.123.2a1](https://github.com/TigreGotico/phoonnx/tree/1.123.2a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.123.1a2...1.123.2a1)
+
+## [1.123.1a2](https://github.com/TigreGotico/phoonnx/tree/1.123.1a2) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.123.1a1...1.123.1a2)
+
+## [1.123.1a1](https://github.com/TigreGotico/phoonnx/tree/1.123.1a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.123.0a1...1.123.1a1)
+
+## [1.123.0a1](https://github.com/TigreGotico/phoonnx/tree/1.123.0a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.122.0a1...1.123.0a1)
+
+## [1.122.0a1](https://github.com/TigreGotico/phoonnx/tree/1.122.0a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.121.0a1...1.122.0a1)
+
+## [1.121.0a1](https://github.com/TigreGotico/phoonnx/tree/1.121.0a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.120.2a1...1.121.0a1)
+
+## [1.120.2a1](https://github.com/TigreGotico/phoonnx/tree/1.120.2a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.120.1a1...1.120.2a1)
+
+## [1.120.1a1](https://github.com/TigreGotico/phoonnx/tree/1.120.1a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.120.0a1...1.120.1a1)
+
+## [1.120.0a1](https://github.com/TigreGotico/phoonnx/tree/1.120.0a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.119.0a1...1.120.0a1)
+
+## [1.119.0a1](https://github.com/TigreGotico/phoonnx/tree/1.119.0a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.118.8a1...1.119.0a1)
+
+## [1.118.8a1](https://github.com/TigreGotico/phoonnx/tree/1.118.8a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.118.7a1...1.118.8a1)
+
+## [1.118.7a1](https://github.com/TigreGotico/phoonnx/tree/1.118.7a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.118.6a1...1.118.7a1)
+
+## [1.118.6a1](https://github.com/TigreGotico/phoonnx/tree/1.118.6a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.118.5a1...1.118.6a1)
+
+## [1.118.5a1](https://github.com/TigreGotico/phoonnx/tree/1.118.5a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.118.4a2...1.118.5a1)
+
+## [1.118.4a2](https://github.com/TigreGotico/phoonnx/tree/1.118.4a2) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.118.4a1...1.118.4a2)
+
+## [1.118.4a1](https://github.com/TigreGotico/phoonnx/tree/1.118.4a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.118.3a1...1.118.4a1)
+
+## [1.118.3a1](https://github.com/TigreGotico/phoonnx/tree/1.118.3a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.118.2a1...1.118.3a1)
+
+## [1.118.2a1](https://github.com/TigreGotico/phoonnx/tree/1.118.2a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.118.1a1...1.118.2a1)
+
+## [1.118.1a1](https://github.com/TigreGotico/phoonnx/tree/1.118.1a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.118.0a3...1.118.1a1)
+
+## [1.118.0a3](https://github.com/TigreGotico/phoonnx/tree/1.118.0a3) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.118.0a2...1.118.0a3)
+
+## [1.118.0a2](https://github.com/TigreGotico/phoonnx/tree/1.118.0a2) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.118.0a1...1.118.0a2)
+
+## [1.118.0a1](https://github.com/TigreGotico/phoonnx/tree/1.118.0a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.117.0a1...1.118.0a1)
+
+## [1.117.0a1](https://github.com/TigreGotico/phoonnx/tree/1.117.0a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.116.2a1...1.117.0a1)
+
+## [1.116.2a1](https://github.com/TigreGotico/phoonnx/tree/1.116.2a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.116.1a3...1.116.2a1)
+
+## [1.116.1a3](https://github.com/TigreGotico/phoonnx/tree/1.116.1a3) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.116.1a2...1.116.1a3)
+
+## [1.116.1a2](https://github.com/TigreGotico/phoonnx/tree/1.116.1a2) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.116.1a1...1.116.1a2)
+
+## [1.116.1a1](https://github.com/TigreGotico/phoonnx/tree/1.116.1a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.116.0a1...1.116.1a1)
+
+## [1.116.0a1](https://github.com/TigreGotico/phoonnx/tree/1.116.0a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.115.4a1...1.116.0a1)
+
+## [1.115.4a1](https://github.com/TigreGotico/phoonnx/tree/1.115.4a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.115.3a1...1.115.4a1)
+
+## [1.115.3a1](https://github.com/TigreGotico/phoonnx/tree/1.115.3a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.115.2a3...1.115.3a1)
+
+## [1.115.2a3](https://github.com/TigreGotico/phoonnx/tree/1.115.2a3) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.115.2a2...1.115.2a3)
+
+## [1.115.2a2](https://github.com/TigreGotico/phoonnx/tree/1.115.2a2) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.115.2a1...1.115.2a2)
+
+## [1.115.2a1](https://github.com/TigreGotico/phoonnx/tree/1.115.2a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.115.1a1...1.115.2a1)
+
+## [1.115.1a1](https://github.com/TigreGotico/phoonnx/tree/1.115.1a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.115.0a2...1.115.1a1)
+
+## [1.115.0a2](https://github.com/TigreGotico/phoonnx/tree/1.115.0a2) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.115.0a1...1.115.0a2)
+
+## [1.115.0a1](https://github.com/TigreGotico/phoonnx/tree/1.115.0a1) (2026-11-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.114.2a1...1.115.0a1)
+
+## [1.114.2a1](https://github.com/TigreGotico/phoonnx/tree/1.114.2a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.114.1a1...1.114.2a1)
+
+## [1.114.1a1](https://github.com/TigreGotico/phoonnx/tree/1.114.1a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.114.0a1...1.114.1a1)
+
+## [1.114.0a1](https://github.com/TigreGotico/phoonnx/tree/1.114.0a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.19a1...1.114.0a1)
+
+## [1.113.19a1](https://github.com/TigreGotico/phoonnx/tree/1.113.19a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.18a3...1.113.19a1)
+
+## [1.113.18a3](https://github.com/TigreGotico/phoonnx/tree/1.113.18a3) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.18a2...1.113.18a3)
+
+## [1.113.18a2](https://github.com/TigreGotico/phoonnx/tree/1.113.18a2) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.18a1...1.113.18a2)
+
+## [1.113.18a1](https://github.com/TigreGotico/phoonnx/tree/1.113.18a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.17a1...1.113.18a1)
+
+## [1.113.17a1](https://github.com/TigreGotico/phoonnx/tree/1.113.17a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.16a1...1.113.17a1)
+
+## [1.113.16a1](https://github.com/TigreGotico/phoonnx/tree/1.113.16a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.15a2...1.113.16a1)
+
+## [1.113.15a2](https://github.com/TigreGotico/phoonnx/tree/1.113.15a2) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.15a1...1.113.15a2)
+
+## [1.113.15a1](https://github.com/TigreGotico/phoonnx/tree/1.113.15a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.14a1...1.113.15a1)
+
+## [1.113.14a1](https://github.com/TigreGotico/phoonnx/tree/1.113.14a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.13a1...1.113.14a1)
+
+## [1.113.13a1](https://github.com/TigreGotico/phoonnx/tree/1.113.13a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.12a1...1.113.13a1)
+
+## [1.113.12a1](https://github.com/TigreGotico/phoonnx/tree/1.113.12a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.11a1...1.113.12a1)
+
+## [1.113.11a1](https://github.com/TigreGotico/phoonnx/tree/1.113.11a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.10a2...1.113.11a1)
+
+## [1.113.10a2](https://github.com/TigreGotico/phoonnx/tree/1.113.10a2) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.10a1...1.113.10a2)
+
+## [1.113.10a1](https://github.com/TigreGotico/phoonnx/tree/1.113.10a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.9a1...1.113.10a1)
+
+## [1.113.9a1](https://github.com/TigreGotico/phoonnx/tree/1.113.9a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.8a1...1.113.9a1)
+
+## [1.113.8a1](https://github.com/TigreGotico/phoonnx/tree/1.113.8a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.7a1...1.113.8a1)
+
+## [1.113.7a1](https://github.com/TigreGotico/phoonnx/tree/1.113.7a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.6a1...1.113.7a1)
+
+## [1.113.6a1](https://github.com/TigreGotico/phoonnx/tree/1.113.6a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.5a2...1.113.6a1)
+
+## [1.113.5a2](https://github.com/TigreGotico/phoonnx/tree/1.113.5a2) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.5a1...1.113.5a2)
+
+## [1.113.5a1](https://github.com/TigreGotico/phoonnx/tree/1.113.5a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.4a1...1.113.5a1)
+
+## [1.113.4a1](https://github.com/TigreGotico/phoonnx/tree/1.113.4a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.3a2...1.113.4a1)
+
+## [1.113.3a2](https://github.com/TigreGotico/phoonnx/tree/1.113.3a2) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.3a1...1.113.3a2)
+
+## [1.113.3a1](https://github.com/TigreGotico/phoonnx/tree/1.113.3a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.2a1...1.113.3a1)
+
+## [1.113.2a1](https://github.com/TigreGotico/phoonnx/tree/1.113.2a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.1a2...1.113.2a1)
+
+## [1.113.1a2](https://github.com/TigreGotico/phoonnx/tree/1.113.1a2) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.1a1...1.113.1a2)
+
+## [1.113.1a1](https://github.com/TigreGotico/phoonnx/tree/1.113.1a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.113.0a1...1.113.1a1)
+
+## [1.113.0a1](https://github.com/TigreGotico/phoonnx/tree/1.113.0a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.112.1a1...1.113.0a1)
+
+## [1.112.1a1](https://github.com/TigreGotico/phoonnx/tree/1.112.1a1) (2026-11-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.112.0a2...1.112.1a1)
+
+## [1.112.0a2](https://github.com/TigreGotico/phoonnx/tree/1.112.0a2) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.112.0a1...1.112.0a2)
+
+## [1.112.0a1](https://github.com/TigreGotico/phoonnx/tree/1.112.0a1) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.111.0a1...1.112.0a1)
+
+## [1.111.0a1](https://github.com/TigreGotico/phoonnx/tree/1.111.0a1) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.110.0a1...1.111.0a1)
+
+## [1.110.0a1](https://github.com/TigreGotico/phoonnx/tree/1.110.0a1) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.109.4a1...1.110.0a1)
+
+## [1.109.4a1](https://github.com/TigreGotico/phoonnx/tree/1.109.4a1) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.109.3a1...1.109.4a1)
+
+## [1.109.3a1](https://github.com/TigreGotico/phoonnx/tree/1.109.3a1) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.109.2a1...1.109.3a1)
+
+## [1.109.2a1](https://github.com/TigreGotico/phoonnx/tree/1.109.2a1) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.109.1a1...1.109.2a1)
+
+## [1.109.1a1](https://github.com/TigreGotico/phoonnx/tree/1.109.1a1) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.109.0a1...1.109.1a1)
+
+## [1.109.0a1](https://github.com/TigreGotico/phoonnx/tree/1.109.0a1) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.108.0a1...1.109.0a1)
+
+## [1.108.0a1](https://github.com/TigreGotico/phoonnx/tree/1.108.0a1) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.107.2a1...1.108.0a1)
+
+## [1.107.2a1](https://github.com/TigreGotico/phoonnx/tree/1.107.2a1) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.107.1a1...1.107.2a1)
+
+## [1.107.1a1](https://github.com/TigreGotico/phoonnx/tree/1.107.1a1) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.107.0a1...1.107.1a1)
+
+## [1.107.0a1](https://github.com/TigreGotico/phoonnx/tree/1.107.0a1) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.106.0a1...1.107.0a1)
+
+## [1.106.0a1](https://github.com/TigreGotico/phoonnx/tree/1.106.0a1) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.105.0a1...1.106.0a1)
+
+## [1.105.0a1](https://github.com/TigreGotico/phoonnx/tree/1.105.0a1) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.104.1a1...1.105.0a1)
+
+## [1.104.1a1](https://github.com/TigreGotico/phoonnx/tree/1.104.1a1) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.104.0a1...1.104.1a1)
+
+## [1.104.0a1](https://github.com/TigreGotico/phoonnx/tree/1.104.0a1) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.103.0a1...1.104.0a1)
+
+## [1.103.0a1](https://github.com/TigreGotico/phoonnx/tree/1.103.0a1) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.102.5a1...1.103.0a1)
+
+## [1.102.5a1](https://github.com/TigreGotico/phoonnx/tree/1.102.5a1) (2026-11-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.102.4a1...1.102.5a1)
+
+## [1.102.4a1](https://github.com/TigreGotico/phoonnx/tree/1.102.4a1) (2026-11-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.102.3a1...1.102.4a1)
+
+## [1.102.3a1](https://github.com/TigreGotico/phoonnx/tree/1.102.3a1) (2026-11-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.102.2a1...1.102.3a1)
+
+## [1.102.2a1](https://github.com/TigreGotico/phoonnx/tree/1.102.2a1) (2026-11-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.102.1a1...1.102.2a1)
+
+## [1.102.1a1](https://github.com/TigreGotico/phoonnx/tree/1.102.1a1) (2026-11-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.102.0a2...1.102.1a1)
+
+## [1.102.0a2](https://github.com/TigreGotico/phoonnx/tree/1.102.0a2) (2026-11-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.102.0a1...1.102.0a2)
+
+## [1.102.0a1](https://github.com/TigreGotico/phoonnx/tree/1.102.0a1) (2026-11-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.101.0a1...1.102.0a1)
+
+## [1.101.0a1](https://github.com/TigreGotico/phoonnx/tree/1.101.0a1) (2026-11-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.100.0a2...1.101.0a1)
+
+## [1.100.0a2](https://github.com/TigreGotico/phoonnx/tree/1.100.0a2) (2026-11-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.100.0a1...1.100.0a2)
+
+## [1.100.0a1](https://github.com/TigreGotico/phoonnx/tree/1.100.0a1) (2026-11-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.99.4a1...1.100.0a1)
+
+## [1.99.4a1](https://github.com/TigreGotico/phoonnx/tree/1.99.4a1) (2026-11-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.99.3a2...1.99.4a1)
+
+## [1.99.3a2](https://github.com/TigreGotico/phoonnx/tree/1.99.3a2) (2026-11-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.99.3a1...1.99.3a2)
+
+## [1.99.3a1](https://github.com/TigreGotico/phoonnx/tree/1.99.3a1) (2026-11-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.99.2a1...1.99.3a1)
+
+## [1.99.2a1](https://github.com/TigreGotico/phoonnx/tree/1.99.2a1) (2026-11-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.99.1a1...1.99.2a1)
+
+## [1.99.1a1](https://github.com/TigreGotico/phoonnx/tree/1.99.1a1) (2026-11-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.99.0a1...1.99.1a1)
+
+## [1.99.0a1](https://github.com/TigreGotico/phoonnx/tree/1.99.0a1) (2026-11-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.98.4a1...1.99.0a1)
+
+## [1.98.4a1](https://github.com/TigreGotico/phoonnx/tree/1.98.4a1) (2026-11-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.98.3a1...1.98.4a1)
+
+## [1.98.3a1](https://github.com/TigreGotico/phoonnx/tree/1.98.3a1) (2026-11-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.98.2a1...1.98.3a1)
+
+## [1.98.2a1](https://github.com/TigreGotico/phoonnx/tree/1.98.2a1) (2026-11-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.98.1a4...1.98.2a1)
+
+## [1.98.1a4](https://github.com/TigreGotico/phoonnx/tree/1.98.1a4) (2026-11-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.98.1a3...1.98.1a4)
+
+## [1.98.1a3](https://github.com/TigreGotico/phoonnx/tree/1.98.1a3) (2026-11-14)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.98.1a2...1.98.1a3)
+
+## [1.98.1a2](https://github.com/TigreGotico/phoonnx/tree/1.98.1a2) (2026-11-14)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.98.1a1...1.98.1a2)
+
+## [1.98.1a1](https://github.com/TigreGotico/phoonnx/tree/1.98.1a1) (2026-11-14)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.98.0a2...1.98.1a1)
+
+## [1.98.0a2](https://github.com/TigreGotico/phoonnx/tree/1.98.0a2) (2026-11-14)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.98.0a1...1.98.0a2)
+
+## [1.98.0a1](https://github.com/TigreGotico/phoonnx/tree/1.98.0a1) (2026-11-14)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.97.1a2...1.98.0a1)
+
+## [1.97.1a2](https://github.com/TigreGotico/phoonnx/tree/1.97.1a2) (2026-11-14)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.97.1a1...1.97.1a2)
+
+## [1.97.1a1](https://github.com/TigreGotico/phoonnx/tree/1.97.1a1) (2026-11-14)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.97.0a1...1.97.1a1)
+
+## [1.97.0a1](https://github.com/TigreGotico/phoonnx/tree/1.97.0a1) (2026-11-13)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.96.6a1...1.97.0a1)
+
+## [1.96.6a1](https://github.com/TigreGotico/phoonnx/tree/1.96.6a1) (2026-11-12)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.96.5a1...1.96.6a1)
+
+## [1.96.5a1](https://github.com/TigreGotico/phoonnx/tree/1.96.5a1) (2026-11-12)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.96.4a1...1.96.5a1)
+
+## [1.96.4a1](https://github.com/TigreGotico/phoonnx/tree/1.96.4a1) (2026-11-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.96.3a1...1.96.4a1)
+
+## [1.96.3a1](https://github.com/TigreGotico/phoonnx/tree/1.96.3a1) (2026-11-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.96.2a2...1.96.3a1)
+
+## [1.96.2a2](https://github.com/TigreGotico/phoonnx/tree/1.96.2a2) (2026-11-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.96.2a1...1.96.2a2)
+
+## [1.96.2a1](https://github.com/TigreGotico/phoonnx/tree/1.96.2a1) (2026-11-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.96.1a1...1.96.2a1)
+
+## [1.96.1a1](https://github.com/TigreGotico/phoonnx/tree/1.96.1a1) (2026-11-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.96.0a1...1.96.1a1)
+
+## [1.96.0a1](https://github.com/TigreGotico/phoonnx/tree/1.96.0a1) (2026-11-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.95.1a1...1.96.0a1)
+
+## [1.95.1a1](https://github.com/TigreGotico/phoonnx/tree/1.95.1a1) (2026-11-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.95.0a2...1.95.1a1)
+
+## [1.95.0a2](https://github.com/TigreGotico/phoonnx/tree/1.95.0a2) (2026-11-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.95.0a1...1.95.0a2)
+
+## [1.95.0a1](https://github.com/TigreGotico/phoonnx/tree/1.95.0a1) (2026-11-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.94.8a3...1.95.0a1)
+
+## [1.94.8a3](https://github.com/TigreGotico/phoonnx/tree/1.94.8a3) (2026-11-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.94.8a2...1.94.8a3)
+
+## [1.94.8a2](https://github.com/TigreGotico/phoonnx/tree/1.94.8a2) (2026-11-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.94.8a1...1.94.8a2)
+
+## [1.94.8a1](https://github.com/TigreGotico/phoonnx/tree/1.94.8a1) (2026-11-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.94.7a2...1.94.8a1)
+
+## [1.94.7a2](https://github.com/TigreGotico/phoonnx/tree/1.94.7a2) (2026-11-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.94.7a1...1.94.7a2)
+
+## [1.94.7a1](https://github.com/TigreGotico/phoonnx/tree/1.94.7a1) (2026-11-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.94.6a1...1.94.7a1)
+
+## [1.94.6a1](https://github.com/TigreGotico/phoonnx/tree/1.94.6a1) (2026-11-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.94.5a4...1.94.6a1)
+
+## [1.94.5a4](https://github.com/TigreGotico/phoonnx/tree/1.94.5a4) (2026-11-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.94.5a3...1.94.5a4)
+
+## [1.94.5a3](https://github.com/TigreGotico/phoonnx/tree/1.94.5a3) (2026-11-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.94.5a2...1.94.5a3)
+
+## [1.94.5a2](https://github.com/TigreGotico/phoonnx/tree/1.94.5a2) (2026-11-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.94.5a1...1.94.5a2)
+
+## [1.94.5a1](https://github.com/TigreGotico/phoonnx/tree/1.94.5a1) (2026-11-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.94.4a1...1.94.5a1)
+
+## [1.94.4a1](https://github.com/TigreGotico/phoonnx/tree/1.94.4a1) (2026-11-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.94.3a1...1.94.4a1)
+
+## [1.94.3a1](https://github.com/TigreGotico/phoonnx/tree/1.94.3a1) (2026-11-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.94.2a1...1.94.3a1)
+
+## [1.94.2a1](https://github.com/TigreGotico/phoonnx/tree/1.94.2a1) (2026-11-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.94.1a3...1.94.2a1)
+
+## [1.94.1a3](https://github.com/TigreGotico/phoonnx/tree/1.94.1a3) (2026-11-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.94.1a2...1.94.1a3)
+
+## [1.94.1a2](https://github.com/TigreGotico/phoonnx/tree/1.94.1a2) (2026-11-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.94.1a1...1.94.1a2)
+
+## [1.94.1a1](https://github.com/TigreGotico/phoonnx/tree/1.94.1a1) (2026-10-28)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.94.0a1...1.94.1a1)
+
+## [1.94.0a1](https://github.com/TigreGotico/phoonnx/tree/1.94.0a1) (2026-10-28)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.93.3a1...1.94.0a1)
+
+## [1.93.3a1](https://github.com/TigreGotico/phoonnx/tree/1.93.3a1) (2026-10-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.93.2a1...1.93.3a1)
+
+## [1.93.2a1](https://github.com/TigreGotico/phoonnx/tree/1.93.2a1) (2026-10-12)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.93.1a2...1.93.2a1)
+
+## [1.93.1a2](https://github.com/TigreGotico/phoonnx/tree/1.93.1a2) (2026-10-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.93.1a1...1.93.1a2)
+
+## [1.93.1a1](https://github.com/TigreGotico/phoonnx/tree/1.93.1a1) (2026-09-27)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.93.0a1...1.93.1a1)
+
+## [1.93.0a1](https://github.com/TigreGotico/phoonnx/tree/1.93.0a1) (2026-09-19)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.92.1a1...1.93.0a1)
+
+## [1.92.1a1](https://github.com/TigreGotico/phoonnx/tree/1.92.1a1) (2026-09-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.92.0a1...1.92.1a1)
+
+## [1.92.0a1](https://github.com/TigreGotico/phoonnx/tree/1.92.0a1) (2026-09-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.91.13a1...1.92.0a1)
+
+## [1.91.13a1](https://github.com/TigreGotico/phoonnx/tree/1.91.13a1) (2026-09-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.91.12a1...1.91.13a1)
+
+## [1.91.12a1](https://github.com/TigreGotico/phoonnx/tree/1.91.12a1) (2026-09-18)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.91.11a1...1.91.12a1)
+
+## [1.91.11a1](https://github.com/TigreGotico/phoonnx/tree/1.91.11a1) (2026-09-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.91.10a1...1.91.11a1)
+
+## [1.91.10a1](https://github.com/TigreGotico/phoonnx/tree/1.91.10a1) (2026-09-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.91.9a1...1.91.10a1)
+
+## [1.91.9a1](https://github.com/TigreGotico/phoonnx/tree/1.91.9a1) (2026-09-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.91.8a2...1.91.9a1)
+
+## [1.91.8a2](https://github.com/TigreGotico/phoonnx/tree/1.91.8a2) (2026-09-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.91.8a1...1.91.8a2)
+
+## [1.91.8a1](https://github.com/TigreGotico/phoonnx/tree/1.91.8a1) (2026-09-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.91.7a1...1.91.8a1)
+
+## [1.91.7a1](https://github.com/TigreGotico/phoonnx/tree/1.91.7a1) (2026-09-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.91.6a1...1.91.7a1)
+
+## [1.91.6a1](https://github.com/TigreGotico/phoonnx/tree/1.91.6a1) (2026-09-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.91.5a1...1.91.6a1)
+
+## [1.91.5a1](https://github.com/TigreGotico/phoonnx/tree/1.91.5a1) (2026-09-13)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.91.4a1...1.91.5a1)
+
+## [1.91.4a1](https://github.com/TigreGotico/phoonnx/tree/1.91.4a1) (2026-09-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.91.3a1...1.91.4a1)
+
+## [1.91.3a1](https://github.com/TigreGotico/phoonnx/tree/1.91.3a1) (2026-09-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.91.2a1...1.91.3a1)
+
+## [1.91.2a1](https://github.com/TigreGotico/phoonnx/tree/1.91.2a1) (2026-09-09)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.91.1a1...1.91.2a1)
+
+## [1.91.1a1](https://github.com/TigreGotico/phoonnx/tree/1.91.1a1) (2026-09-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.91.0a1...1.91.1a1)
+
+## [1.91.0a1](https://github.com/TigreGotico/phoonnx/tree/1.91.0a1) (2026-09-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.90.1a1...1.91.0a1)
+
+## [1.90.1a1](https://github.com/TigreGotico/phoonnx/tree/1.90.1a1) (2026-09-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.90.0a1...1.90.1a1)
+
+## [1.90.0a1](https://github.com/TigreGotico/phoonnx/tree/1.90.0a1) (2026-08-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.89.0a1...1.90.0a1)
+
+## [1.89.0a1](https://github.com/TigreGotico/phoonnx/tree/1.89.0a1) (2026-08-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.88.0a1...1.89.0a1)
+
+## [1.88.0a1](https://github.com/TigreGotico/phoonnx/tree/1.88.0a1) (2026-08-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.87.0a1...1.88.0a1)
+
+## [1.87.0a1](https://github.com/TigreGotico/phoonnx/tree/1.87.0a1) (2026-08-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.86.0a1...1.87.0a1)
+
+## [1.86.0a1](https://github.com/TigreGotico/phoonnx/tree/1.86.0a1) (2026-08-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.85.0a1...1.86.0a1)
+
+## [1.85.0a1](https://github.com/TigreGotico/phoonnx/tree/1.85.0a1) (2026-08-17)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.84.1a3...1.85.0a1)
+
+## [1.84.1a3](https://github.com/TigreGotico/phoonnx/tree/1.84.1a3) (2026-08-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.84.1a2...1.84.1a3)
+
+## [1.84.1a2](https://github.com/TigreGotico/phoonnx/tree/1.84.1a2) (2026-08-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.84.1a1...1.84.1a2)
+
+## [1.84.1a1](https://github.com/TigreGotico/phoonnx/tree/1.84.1a1) (2026-08-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.84.0a2...1.84.1a1)
+
+## [1.84.0a2](https://github.com/TigreGotico/phoonnx/tree/1.84.0a2) (2026-08-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.84.0a1...1.84.0a2)
+
+## [1.84.0a1](https://github.com/TigreGotico/phoonnx/tree/1.84.0a1) (2026-08-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.83.0a1...1.84.0a1)
+
+## [1.83.0a1](https://github.com/TigreGotico/phoonnx/tree/1.83.0a1) (2026-08-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.82.3a1...1.83.0a1)
+
+## [1.82.3a1](https://github.com/TigreGotico/phoonnx/tree/1.82.3a1) (2026-08-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.82.2a1...1.82.3a1)
+
+## [1.82.2a1](https://github.com/TigreGotico/phoonnx/tree/1.82.2a1) (2026-08-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.82.1a1...1.82.2a1)
+
+## [1.82.1a1](https://github.com/TigreGotico/phoonnx/tree/1.82.1a1) (2026-08-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.82.0a1...1.82.1a1)
+
+## [1.82.0a1](https://github.com/TigreGotico/phoonnx/tree/1.82.0a1) (2026-08-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.81.4a2...1.82.0a1)
+
+## [1.81.4a2](https://github.com/TigreGotico/phoonnx/tree/1.81.4a2) (2026-08-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.81.4a1...1.81.4a2)
+
+## [1.81.4a1](https://github.com/TigreGotico/phoonnx/tree/1.81.4a1) (2026-08-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.81.3a1...1.81.4a1)
+
+## [1.81.3a1](https://github.com/TigreGotico/phoonnx/tree/1.81.3a1) (2026-08-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.81.2a1...1.81.3a1)
+
+## [1.81.2a1](https://github.com/TigreGotico/phoonnx/tree/1.81.2a1) (2026-08-14)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.81.1a1...1.81.2a1)
+
+## [1.81.1a1](https://github.com/TigreGotico/phoonnx/tree/1.81.1a1) (2026-08-14)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.81.0a2...1.81.1a1)
+
+## [1.81.0a2](https://github.com/TigreGotico/phoonnx/tree/1.81.0a2) (2026-08-14)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.81.0a1...1.81.0a2)
+
+## [1.81.0a1](https://github.com/TigreGotico/phoonnx/tree/1.81.0a1) (2026-08-14)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.80.1a1...1.81.0a1)
+
+## [1.80.1a1](https://github.com/TigreGotico/phoonnx/tree/1.80.1a1) (2026-08-14)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.80.0a2...1.80.1a1)
+
+## [1.80.0a2](https://github.com/TigreGotico/phoonnx/tree/1.80.0a2) (2026-08-13)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.80.0a1...1.80.0a2)
+
+## [1.80.0a1](https://github.com/TigreGotico/phoonnx/tree/1.80.0a1) (2026-08-13)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.79.5a1...1.80.0a1)
+
+## [1.79.5a1](https://github.com/TigreGotico/phoonnx/tree/1.79.5a1) (2026-08-13)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.79.4a1...1.79.5a1)
+
+## [1.79.4a1](https://github.com/TigreGotico/phoonnx/tree/1.79.4a1) (2026-08-13)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.79.3a1...1.79.4a1)
+
+## [1.79.3a1](https://github.com/TigreGotico/phoonnx/tree/1.79.3a1) (2026-08-13)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.79.2a1...1.79.3a1)
+
+## [1.79.2a1](https://github.com/TigreGotico/phoonnx/tree/1.79.2a1) (2026-08-12)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.79.1a1...1.79.2a1)
+
+## [1.79.1a1](https://github.com/TigreGotico/phoonnx/tree/1.79.1a1) (2026-08-12)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.79.0a1...1.79.1a1)
+
+## [1.79.0a1](https://github.com/TigreGotico/phoonnx/tree/1.79.0a1) (2026-08-12)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.78.1a2...1.79.0a1)
+
+## [1.78.1a2](https://github.com/TigreGotico/phoonnx/tree/1.78.1a2) (2026-08-12)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.78.1a1...1.78.1a2)
+
+## [1.78.1a1](https://github.com/TigreGotico/phoonnx/tree/1.78.1a1) (2026-08-12)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.78.0a2...1.78.1a1)
+
+## [1.78.0a2](https://github.com/TigreGotico/phoonnx/tree/1.78.0a2) (2026-08-10)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.78.0a1...1.78.0a2)
+
+## [1.78.0a1](https://github.com/TigreGotico/phoonnx/tree/1.78.0a1) (2026-08-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.77.0a1...1.78.0a1)
+
+## [1.77.0a1](https://github.com/TigreGotico/phoonnx/tree/1.77.0a1) (2026-08-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.76.0a1...1.77.0a1)
+
+## [1.76.0a1](https://github.com/TigreGotico/phoonnx/tree/1.76.0a1) (2026-08-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.75.1a1...1.76.0a1)
+
+## [1.75.1a1](https://github.com/TigreGotico/phoonnx/tree/1.75.1a1) (2026-08-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.75.0a1...1.75.1a1)
+
+## [1.75.0a1](https://github.com/TigreGotico/phoonnx/tree/1.75.0a1) (2026-08-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.74.0a1...1.75.0a1)
+
+## [1.74.0a1](https://github.com/TigreGotico/phoonnx/tree/1.74.0a1) (2026-08-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.73.0a1...1.74.0a1)
+
+## [1.73.0a1](https://github.com/TigreGotico/phoonnx/tree/1.73.0a1) (2026-08-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.72.0a2...1.73.0a1)
+
+## [1.72.0a2](https://github.com/TigreGotico/phoonnx/tree/1.72.0a2) (2026-08-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.72.0a1...1.72.0a2)
+
+## [1.72.0a1](https://github.com/TigreGotico/phoonnx/tree/1.72.0a1) (2026-08-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.71.0a1...1.72.0a1)
+
+## [1.71.0a1](https://github.com/TigreGotico/phoonnx/tree/1.71.0a1) (2026-08-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.70.0a2...1.71.0a1)
+
+## [1.70.0a2](https://github.com/TigreGotico/phoonnx/tree/1.70.0a2) (2026-08-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.70.0a1...1.70.0a2)
+
+## [1.70.0a1](https://github.com/TigreGotico/phoonnx/tree/1.70.0a1) (2026-08-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.69.0a1...1.70.0a1)
+
+## [1.69.0a1](https://github.com/TigreGotico/phoonnx/tree/1.69.0a1) (2026-08-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.68.0a1...1.69.0a1)
+
+## [1.68.0a1](https://github.com/TigreGotico/phoonnx/tree/1.68.0a1) (2026-08-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.67.0a1...1.68.0a1)
+
+## [1.67.0a1](https://github.com/TigreGotico/phoonnx/tree/1.67.0a1) (2026-08-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.66.1a1...1.67.0a1)
+
+## [1.66.1a1](https://github.com/TigreGotico/phoonnx/tree/1.66.1a1) (2026-08-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.66.0a1...1.66.1a1)
+
+## [1.66.0a1](https://github.com/TigreGotico/phoonnx/tree/1.66.0a1) (2026-08-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.65.0a1...1.66.0a1)
+
+## [1.65.0a1](https://github.com/TigreGotico/phoonnx/tree/1.65.0a1) (2026-08-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.64.2a1...1.65.0a1)
+
+## [1.64.2a1](https://github.com/TigreGotico/phoonnx/tree/1.64.2a1) (2026-08-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.64.1a2...1.64.2a1)
+
+## [1.64.1a2](https://github.com/TigreGotico/phoonnx/tree/1.64.1a2) (2026-08-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.64.1a1...1.64.1a2)
+
+## [1.64.1a1](https://github.com/TigreGotico/phoonnx/tree/1.64.1a1) (2026-07-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.64.0a1...1.64.1a1)
+
+## [1.64.0a1](https://github.com/TigreGotico/phoonnx/tree/1.64.0a1) (2026-07-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.63.0a2...1.64.0a1)
+
+## [1.63.0a2](https://github.com/TigreGotico/phoonnx/tree/1.63.0a2) (2026-07-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.63.0a1...1.63.0a2)
+
+## [1.63.0a1](https://github.com/TigreGotico/phoonnx/tree/1.63.0a1) (2026-07-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.62.0a1...1.63.0a1)
+
+## [1.62.0a1](https://github.com/TigreGotico/phoonnx/tree/1.62.0a1) (2026-07-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.61.8a1...1.62.0a1)
+
+## [1.61.8a1](https://github.com/TigreGotico/phoonnx/tree/1.61.8a1) (2026-07-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.61.7a1...1.61.8a1)
+
+## [1.61.7a1](https://github.com/TigreGotico/phoonnx/tree/1.61.7a1) (2026-07-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.61.6a1...1.61.7a1)
+
+## [1.61.6a1](https://github.com/TigreGotico/phoonnx/tree/1.61.6a1) (2026-07-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.61.5a1...1.61.6a1)
+
+## [1.61.5a1](https://github.com/TigreGotico/phoonnx/tree/1.61.5a1) (2026-07-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.61.4a1...1.61.5a1)
+
+## [1.61.4a1](https://github.com/TigreGotico/phoonnx/tree/1.61.4a1) (2026-07-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.61.3a1...1.61.4a1)
+
+## [1.61.3a1](https://github.com/TigreGotico/phoonnx/tree/1.61.3a1) (2026-07-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.61.2a1...1.61.3a1)
+
+## [1.61.2a1](https://github.com/TigreGotico/phoonnx/tree/1.61.2a1) (2026-07-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.61.1a1...1.61.2a1)
+
+## [1.61.1a1](https://github.com/TigreGotico/phoonnx/tree/1.61.1a1) (2026-07-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.61.0a3...1.61.1a1)
+
+## [1.61.0a3](https://github.com/TigreGotico/phoonnx/tree/1.61.0a3) (2026-07-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.61.0a2...1.61.0a3)
+
+## [1.61.0a2](https://github.com/TigreGotico/phoonnx/tree/1.61.0a2) (2026-07-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.61.0a1...1.61.0a2)
+
+## [1.61.0a1](https://github.com/TigreGotico/phoonnx/tree/1.61.0a1) (2026-07-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.60.0a1...1.61.0a1)
+
+## [1.60.0a1](https://github.com/TigreGotico/phoonnx/tree/1.60.0a1) (2026-07-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.59.9a2...1.60.0a1)
+
+## [1.59.9a2](https://github.com/TigreGotico/phoonnx/tree/1.59.9a2) (2026-07-21)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.59.9a1...1.59.9a2)
+
+## [1.59.9a1](https://github.com/TigreGotico/phoonnx/tree/1.59.9a1) (2026-07-21)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.59.8a1...1.59.9a1)
+
+## [1.59.8a1](https://github.com/TigreGotico/phoonnx/tree/1.59.8a1) (2026-07-21)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.59.7a1...1.59.8a1)
+
+## [1.59.7a1](https://github.com/TigreGotico/phoonnx/tree/1.59.7a1) (2026-07-21)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.59.6a2...1.59.7a1)
+
+## [1.59.6a2](https://github.com/TigreGotico/phoonnx/tree/1.59.6a2) (2026-07-21)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.3.4a1...1.59.6a2)
+
+## [1.3.4a1](https://github.com/TigreGotico/phoonnx/tree/1.3.4a1) (2026-02-21)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.3.3...1.3.4a1)
+
+## [1.3.3](https://github.com/TigreGotico/phoonnx/tree/1.3.3) (2026-02-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.3.3a2...1.3.3)
+
+## [1.3.3a2](https://github.com/TigreGotico/phoonnx/tree/1.3.3a2) (2026-02-15)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.3.3a1...1.3.3a2)
 
 ## [1.3.3a1](https://github.com/TigreGotico/phoonnx/tree/1.3.3a1) (2026-02-15)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.3.2a5...1.3.3a1)
 
-**Merged pull requests:**
-
-- fix: dont chunk on commas, update voice index [\#104](https://github.com/TigreGotico/phoonnx/pull/104) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [1.3.2a5](https://github.com/TigreGotico/phoonnx/tree/1.3.2a5) (2026-01-18)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.3.2a4...1.3.2a5)
 
-**Merged pull requests:**
-
-- 📝 Add docstrings to `patch-2` [\#102](https://github.com/TigreGotico/phoonnx/pull/102) ([coderabbitai[bot]](https://github.com/apps/coderabbitai))
-
 ## [1.3.2a4](https://github.com/TigreGotico/phoonnx/tree/1.3.2a4) (2026-01-14)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.3.2a3...1.3.2a4)
-
-**Merged pull requests:**
-
-- add more voices [\#99](https://github.com/TigreGotico/phoonnx/pull/99) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [1.3.2a3](https://github.com/TigreGotico/phoonnx/tree/1.3.2a3) (2025-12-27)
 
@@ -44,83 +2163,181 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.3.1a2...1.3.2a1)
 
-**Merged pull requests:**
-
-- chore\(deps\): update actions/setup-python action to v6 [\#96](https://github.com/TigreGotico/phoonnx/pull/96) ([renovate[bot]](https://github.com/apps/renovate))
-- chore\(deps\): update actions/checkout action to v6 [\#92](https://github.com/TigreGotico/phoonnx/pull/92) ([renovate[bot]](https://github.com/apps/renovate))
-- fix: mantoq2ipa + improve lang code normalization [\#90](https://github.com/TigreGotico/phoonnx/pull/90) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [1.3.1a2](https://github.com/TigreGotico/phoonnx/tree/1.3.1a2) (2025-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.3.1a1...1.3.1a2)
-
-**Merged pull requests:**
-
-- chore: Configure Renovate [\#89](https://github.com/TigreGotico/phoonnx/pull/89) ([renovate[bot]](https://github.com/apps/renovate))
 
 ## [1.3.1a1](https://github.com/TigreGotico/phoonnx/tree/1.3.1a1) (2025-11-24)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.3.0a4...1.3.1a1)
 
-**Merged pull requests:**
-
-- fix: improve lang code standardization [\#86](https://github.com/TigreGotico/phoonnx/pull/86) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [1.3.0a4](https://github.com/TigreGotico/phoonnx/tree/1.3.0a4) (2025-11-24)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.3.0a3...1.3.0a4)
-
-**Merged pull requests:**
-
-- Refactor/drop raw phonemizer [\#84](https://github.com/TigreGotico/phoonnx/pull/84) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [1.3.0a3](https://github.com/TigreGotico/phoonnx/tree/1.3.0a3) (2025-11-23)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.3.0a2...1.3.0a3)
 
-**Merged pull requests:**
-
-- refactor: drop raw phonemes [\#82](https://github.com/TigreGotico/phoonnx/pull/82) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [1.3.0a2](https://github.com/TigreGotico/phoonnx/tree/1.3.0a2) (2025-11-23)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.3.0a1...1.3.0a2)
-
-**Merged pull requests:**
-
-- documentation: supported voices and languages [\#80](https://github.com/TigreGotico/phoonnx/pull/80) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [1.3.0a1](https://github.com/TigreGotico/phoonnx/tree/1.3.0a1) (2025-11-23)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.2.0a1...1.3.0a1)
 
-**Merged pull requests:**
-
-- feat: MMS/transformers voices support [\#78](https://github.com/TigreGotico/phoonnx/pull/78) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [1.2.0a1](https://github.com/TigreGotico/phoonnx/tree/1.2.0a1) (2025-11-12)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.1.0a1...1.2.0a1)
-
-**Merged pull requests:**
-
-- feat: more piper english community voices [\#76](https://github.com/TigreGotico/phoonnx/pull/76) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [1.1.0a1](https://github.com/TigreGotico/phoonnx/tree/1.1.0a1) (2025-11-12)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.0.0a1...1.1.0a1)
 
-**Merged pull requests:**
-
-- feat: community piper voices + pygoruut support [\#73](https://github.com/TigreGotico/phoonnx/pull/73) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [1.0.0a1](https://github.com/TigreGotico/phoonnx/tree/1.0.0a1) (2025-11-12)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.5.4...1.0.0a1)
 
-**Breaking changes:**
+## [0.5.4](https://github.com/TigreGotico/phoonnx/tree/0.5.4) (2025-11-06)
 
-- refactor!: tokenizer class + deprecate phoneme\_ids.py [\#70](https://github.com/TigreGotico/phoonnx/pull/70) ([JarbasAl](https://github.com/JarbasAl))
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.5.4a1...0.5.4)
+
+## [0.5.4a1](https://github.com/TigreGotico/phoonnx/tree/0.5.4a1) (2025-11-06)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.5.3a1...0.5.4a1)
+
+## [0.5.3a1](https://github.com/TigreGotico/phoonnx/tree/0.5.3a1) (2025-11-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.5.2...0.5.3a1)
+
+## [0.5.2](https://github.com/TigreGotico/phoonnx/tree/0.5.2) (2025-10-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.5.2a2...0.5.2)
+
+## [0.5.2a2](https://github.com/TigreGotico/phoonnx/tree/0.5.2a2) (2025-10-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.5.2a1...0.5.2a2)
+
+## [0.5.2a1](https://github.com/TigreGotico/phoonnx/tree/0.5.2a1) (2025-10-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.5.1a1...0.5.2a1)
+
+## [0.5.1a1](https://github.com/TigreGotico/phoonnx/tree/0.5.1a1) (2025-10-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.5.0a2...0.5.1a1)
+
+## [0.5.0a2](https://github.com/TigreGotico/phoonnx/tree/0.5.0a2) (2025-10-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.5.0a1...0.5.0a2)
+
+## [0.5.0a1](https://github.com/TigreGotico/phoonnx/tree/0.5.0a1) (2025-10-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.4.0a1...0.5.0a1)
+
+## [0.4.0a1](https://github.com/TigreGotico/phoonnx/tree/0.4.0a1) (2025-10-16)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.3.0...0.4.0a1)
+
+## [0.3.0](https://github.com/TigreGotico/phoonnx/tree/0.3.0) (2025-10-12)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.3.0a1...0.3.0)
+
+## [0.3.0a1](https://github.com/TigreGotico/phoonnx/tree/0.3.0a1) (2025-10-12)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.2.7a1...0.3.0a1)
+
+## [0.2.7a1](https://github.com/TigreGotico/phoonnx/tree/0.2.7a1) (2025-10-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.2.6...0.2.7a1)
+
+## [0.2.6](https://github.com/TigreGotico/phoonnx/tree/0.2.6) (2025-10-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.2.6a2...0.2.6)
+
+## [0.2.6a2](https://github.com/TigreGotico/phoonnx/tree/0.2.6a2) (2025-10-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.2.6a1...0.2.6a2)
+
+## [0.2.6a1](https://github.com/TigreGotico/phoonnx/tree/0.2.6a1) (2025-10-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.2.5a1...0.2.6a1)
+
+## [0.2.5a1](https://github.com/TigreGotico/phoonnx/tree/0.2.5a1) (2025-10-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.2.4...0.2.5a1)
+
+## [0.2.4](https://github.com/TigreGotico/phoonnx/tree/0.2.4) (2025-10-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.2.4a1...0.2.4)
+
+## [0.2.4a1](https://github.com/TigreGotico/phoonnx/tree/0.2.4a1) (2025-10-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.2.3...0.2.4a1)
+
+## [0.2.3](https://github.com/TigreGotico/phoonnx/tree/0.2.3) (2025-10-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.2.3a1...0.2.3)
+
+## [0.2.3a1](https://github.com/TigreGotico/phoonnx/tree/0.2.3a1) (2025-10-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.2.2a1...0.2.3a1)
+
+## [0.2.2a1](https://github.com/TigreGotico/phoonnx/tree/0.2.2a1) (2025-10-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.2.1a1...0.2.2a1)
+
+## [0.2.1a1](https://github.com/TigreGotico/phoonnx/tree/0.2.1a1) (2025-10-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.2.0...0.2.1a1)
+
+## [0.2.0](https://github.com/TigreGotico/phoonnx/tree/0.2.0) (2025-10-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.2.0a2...0.2.0)
+
+## [0.2.0a2](https://github.com/TigreGotico/phoonnx/tree/0.2.0a2) (2025-10-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.2.0a1...0.2.0a2)
+
+## [0.2.0a1](https://github.com/TigreGotico/phoonnx/tree/0.2.0a1) (2025-10-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.1.1a1...0.2.0a1)
+
+## [0.1.1a1](https://github.com/TigreGotico/phoonnx/tree/0.1.1a1) (2025-10-04)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.1.0...0.1.1a1)
+
+## [0.1.0](https://github.com/TigreGotico/phoonnx/tree/0.1.0) (2025-10-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.1.0a3...0.1.0)
+
+## [0.1.0a3](https://github.com/TigreGotico/phoonnx/tree/0.1.0a3) (2025-10-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.1.0a1...0.1.0a3)
+
+## [0.1.0a1](https://github.com/TigreGotico/phoonnx/tree/0.1.0a1) (2025-08-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.0.2a2...0.1.0a1)
+
+## [0.0.2a2](https://github.com/TigreGotico/phoonnx/tree/0.0.2a2) (2025-08-05)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.0.2a1...0.0.2a2)
+
+## [0.0.2a1](https://github.com/TigreGotico/phoonnx/tree/0.0.2a1) (2025-08-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.0.1a1...0.0.2a1)
+
+## [0.0.1a1](https://github.com/TigreGotico/phoonnx/tree/0.0.1a1) (2025-08-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.0.0...0.0.1a1)
+
+## [0.0.0](https://github.com/TigreGotico/phoonnx/tree/0.0.0) (2025-08-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/0.0.0a2...0.0.0)
+
+## [0.0.0a2](https://github.com/TigreGotico/phoonnx/tree/0.0.0a2) (2025-08-03)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/c98b63dedf62c824a9e0e85fca13ddd719550d82...0.0.0a2)
 
 
 

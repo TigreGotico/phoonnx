@@ -1,0 +1,40 @@
+{
+    "tiny-vanya/M1/ru": {
+        "voice_id": "tiny-vanya/M1/ru",
+        "model_url": "https://huggingface.co/region23/tiny-vanya/resolve/6c70de90541d739bc468d436d91741efd1d66973/onnx/m1.onnx",
+        "config_url": "https://huggingface.co/region23/tiny-vanya/resolve/6c70de90541d739bc468d436d91741efd1d66973/onnx/m1.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "tiny_vanya",
+        "alphabet": "ipa",
+        "engine": "tinyvoca",
+        "lang": "ru",
+        "engine_options": {
+            "speaker_id": 1
+        },
+        "display_name": "Tiny Vanya M1 (Ваня)",
+        "license": "other",
+        "license_source": "https://huggingface.co/region23/tiny-vanya"
+    },
+    "tiny-vanya/F1/ru": {
+        "voice_id": "tiny-vanya/F1/ru",
+        "model_url": "https://huggingface.co/region23/tiny-vanya/resolve/6c70de90541d739bc468d436d91741efd1d66973/onnx/f1.onnx",
+        "config_url": "https://huggingface.co/region23/tiny-vanya/resolve/6c70de90541d739bc468d436d91741efd1d66973/onnx/f1.json",
+        "vocab_url": null,
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "tiny_vanya",
+        "alphabet": "ipa",
+        "engine": "tinyvoca",
+        "lang": "ru",
+        "engine_options": {
+            "speaker_id": 0
+        },
+        "display_name": "Tiny Vanya F1",
+        "license": "other",
+        "license_source": "https://huggingface.co/region23/tiny-vanya"
+    }
+}

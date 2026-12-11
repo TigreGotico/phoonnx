@@ -1,0 +1,604 @@
+[
+ {
+  "lang": "pt-PT",
+  "sentences": [
+   "O comboio parte às 8 horas, não te atrases!",
+   "Comprei 3 livros na feira."
+  ],
+  "note": null,
+  "phoonnx": "11.0.0a2",
+  "text2spoken": "0.0.2a313",
+  "voice_id": "OpenVoiceOS/phoonnx_pt-PT_miro_unicode",
+  "engine": "phoonnx",
+  "lang_code": "pt-PT",
+  "phoneme_type": "unicode",
+  "alphabet": "unicode",
+  "asr_model": "OpenVoiceOS/yuriyvnv-parakeet-tdt-0.6b-pt-onnx",
+  "asr_floor_set": "fsicoli/common_voice_22_0@ae911de, pt locale, speakers with Brazilian spelling in their prompts removed",
+  "asr_floor": 0.115,
+  "manual": {
+   "wer": [
+    0.111,
+    0.0
+   ],
+   "mean": 0.056,
+   "class": "PASS",
+   "audio_sha256": [
+    "114cea80679bdb41",
+    "2e16654c1da1cfd3"
+   ]
+  },
+  "index": {
+   "wer": [
+    0.111,
+    0.0
+   ],
+   "mean": 0.056,
+   "class": "PASS",
+   "audio_sha256": [
+    "114cea80679bdb41",
+    "2e16654c1da1cfd3"
+   ]
+  },
+  "plugin": {
+   "wer": [
+    0.111,
+    0.0
+   ],
+   "mean": 0.056,
+   "class": "PASS",
+   "audio_sha256": [
+    "114cea80679bdb41",
+    "2e16654c1da1cfd3"
+   ]
+  }
+ },
+ {
+  "lang": "pt-BR",
+  "sentences": [
+   "O ônibus chega em 5 minutos, fique tranquilo.",
+   "Tenho 2 irmãos e uma irmã."
+  ],
+  "note": null,
+  "phoonnx": "11.0.0a2",
+  "text2spoken": "0.0.2a313",
+  "voice_id": "OpenVoiceOS/pipertts_pt-BR_miro",
+  "engine": "piper",
+  "lang_code": "pt-BR",
+  "phoneme_type": "espeak",
+  "alphabet": "ipa",
+  "asr_model": "OpenVoiceOS/yuriyvnv-parakeet-tdt-0.6b-pt-onnx",
+  "asr_floor": 0.021,
+  "manual": {
+   "wer": [
+    0.0,
+    0.0
+   ],
+   "mean": 0.0,
+   "class": "PASS",
+   "audio_sha256": [
+    "193d897e7c4fa489",
+    "72285efdb81407e2"
+   ]
+  },
+  "index": {
+   "wer": [
+    0.0,
+    0.0
+   ],
+   "mean": 0.0,
+   "class": "PASS",
+   "audio_sha256": [
+    "193d897e7c4fa489",
+    "72285efdb81407e2"
+   ]
+  },
+  "plugin": {
+   "wer": [
+    0.0,
+    0.0
+   ],
+   "mean": 0.0,
+   "class": "PASS",
+   "audio_sha256": [
+    "193d897e7c4fa489",
+    "72285efdb81407e2"
+   ]
+  }
+ },
+ {
+  "lang": "es-CO",
+  "sentences": [
+   "El bus sale a las 7, ¿vienes conmigo?",
+   "Compré 4 mangos en la plaza."
+  ],
+  "note": null,
+  "phoonnx": "11.0.0a2",
+  "text2spoken": "0.0.2a313",
+  "voice_id": "OpenVoiceOS/phoonnx_es-CO_miro_espeak",
+  "engine": "phoonnx",
+  "lang_code": "es-CO",
+  "phoneme_type": "espeak",
+  "alphabet": "ipa",
+  "asr_model": "OpenVoiceOS/stt_es_fastconformer_hybrid_large_pc_onnx",
+  "asr_floor": 0.08,
+  "manual": {
+   "wer": [
+    0.375,
+    0.0
+   ],
+   "mean": 0.188,
+   "class": "PASS",
+   "audio_sha256": [
+    "393085d884c48d0d",
+    "0083e0bce7d0aa1a"
+   ]
+  },
+  "index": {
+   "wer": [
+    0.375,
+    0.0
+   ],
+   "mean": 0.188,
+   "class": "PASS",
+   "audio_sha256": [
+    "393085d884c48d0d",
+    "0083e0bce7d0aa1a"
+   ]
+  },
+  "plugin": {
+   "wer": [
+    0.375,
+    0.0
+   ],
+   "mean": 0.188,
+   "class": "PASS",
+   "audio_sha256": [
+    "393085d884c48d0d",
+    "0083e0bce7d0aa1a"
+   ]
+  }
+ },
+ {
+  "lang": "fr-FR",
+  "sentences": [
+   "Le train part à 9 heures, ne sois pas en retard !",
+   "J'ai acheté 3 baguettes ce matin."
+  ],
+  "note": null,
+  "phoonnx": "11.0.0a2",
+  "text2spoken": "0.0.2a313",
+  "voice_id": "OpenVoiceOS/pipertts_fr-FR_miro",
+  "engine": "piper",
+  "lang_code": "fr-FR",
+  "phoneme_type": "espeak",
+  "alphabet": "ipa",
+  "asr_model": "OpenVoiceOS/stt_fr_fastconformer_hybrid_large_pc_onnx",
+  "asr_floor": 0.032,
+  "manual": {
+   "wer": [
+    0.182,
+    0.286
+   ],
+   "mean": 0.234,
+   "class": "PASS",
+   "audio_sha256": [
+    "9ff7eb86c5e02b3e",
+    "7e6e2032ca00686b"
+   ]
+  },
+  "index": {
+   "wer": [
+    0.182,
+    0.286
+   ],
+   "mean": 0.234,
+   "class": "PASS",
+   "audio_sha256": [
+    "9ff7eb86c5e02b3e",
+    "7e6e2032ca00686b"
+   ]
+  },
+  "plugin": {
+   "wer": [
+    0.182,
+    0.286
+   ],
+   "mean": 0.234,
+   "class": "PASS",
+   "audio_sha256": [
+    "9ff7eb86c5e02b3e",
+    "7e6e2032ca00686b"
+   ]
+  }
+ },
+ {
+  "lang": "it-IT",
+  "sentences": [
+   "Il treno parte alle 6, non fare tardi!",
+   "Ho comprato 2 chili di mele."
+  ],
+  "note": null,
+  "phoonnx": "11.0.0a2",
+  "text2spoken": "0.0.2a313",
+  "voice_id": "OpenVoiceOS/pipertts_it-IT_miro",
+  "engine": "piper",
+  "lang_code": "it-IT",
+  "phoneme_type": "espeak",
+  "alphabet": "ipa",
+  "asr_model": "OpenVoiceOS/stt_it_fastconformer_hybrid_large_pc_onnx",
+  "asr_floor": 0.016,
+  "manual": {
+   "wer": [
+    0.0,
+    0.0
+   ],
+   "mean": 0.0,
+   "class": "PASS",
+   "audio_sha256": [
+    "9c9be58c44af52e6",
+    "69cb852345be6f49"
+   ]
+  },
+  "index": {
+   "wer": [
+    0.0,
+    0.0
+   ],
+   "mean": 0.0,
+   "class": "PASS",
+   "audio_sha256": [
+    "9c9be58c44af52e6",
+    "69cb852345be6f49"
+   ]
+  },
+  "plugin": {
+   "wer": [
+    0.0,
+    0.0
+   ],
+   "mean": 0.0,
+   "class": "PASS",
+   "audio_sha256": [
+    "9c9be58c44af52e6",
+    "69cb852345be6f49"
+   ]
+  }
+ },
+ {
+  "lang": "de-DE",
+  "sentences": [
+   "Der Zug fährt um 8 Uhr ab, sei pünktlich!",
+   "Ich habe 3 Bücher gekauft."
+  ],
+  "note": null,
+  "phoonnx": "11.0.0a2",
+  "text2spoken": "0.0.2a313",
+  "voice_id": "OpenVoiceOS/pipertts_de-DE_miro",
+  "engine": "piper",
+  "lang_code": "de-DE",
+  "phoneme_type": "espeak",
+  "alphabet": "ipa",
+  "asr_model": "OpenVoiceOS/stt_de_fastconformer_hybrid_large_pc_onnx",
+  "asr_floor": 0.075,
+  "manual": {
+   "wer": [
+    0.111,
+    0.0
+   ],
+   "mean": 0.056,
+   "class": "PASS",
+   "audio_sha256": [
+    "7b0d08e0cf9312b6",
+    "d52ca5c2dd9893fc"
+   ]
+  },
+  "index": {
+   "wer": [
+    0.111,
+    0.0
+   ],
+   "mean": 0.056,
+   "class": "PASS",
+   "audio_sha256": [
+    "7b0d08e0cf9312b6",
+    "d52ca5c2dd9893fc"
+   ]
+  },
+  "plugin": {
+   "wer": [
+    0.111,
+    0.0
+   ],
+   "mean": 0.056,
+   "class": "PASS",
+   "audio_sha256": [
+    "7b0d08e0cf9312b6",
+    "d52ca5c2dd9893fc"
+   ]
+  }
+ },
+ {
+  "lang": "nl-NL",
+  "sentences": [
+   "De trein vertrekt om 7 uur, kom niet te laat!",
+   "Ik heb 4 appels gekocht."
+  ],
+  "note": null,
+  "phoonnx": "11.0.0a2",
+  "text2spoken": "0.0.2a313",
+  "voice_id": "OpenVoiceOS/pipertts_nl-NL_miro",
+  "engine": "piper",
+  "lang_code": "nl-NL",
+  "phoneme_type": "espeak",
+  "alphabet": "ipa",
+  "asr_model": "OpenVoiceOS/yuriyvnv-parakeet-tdt-0.6b-nl-onnx",
+  "asr_floor": 0.067,
+  "manual": {
+   "wer": [
+    0.0,
+    0.0
+   ],
+   "mean": 0.0,
+   "class": "PASS",
+   "audio_sha256": [
+    "a395504a5504bf21",
+    "1a5213129da1a274"
+   ]
+  },
+  "index": {
+   "wer": [
+    0.0,
+    0.0
+   ],
+   "mean": 0.0,
+   "class": "PASS",
+   "audio_sha256": [
+    "a395504a5504bf21",
+    "1a5213129da1a274"
+   ]
+  },
+  "plugin": {
+   "wer": [
+    0.0,
+    0.0
+   ],
+   "mean": 0.0,
+   "class": "PASS",
+   "audio_sha256": [
+    "a395504a5504bf21",
+    "1a5213129da1a274"
+   ]
+  }
+ },
+ {
+  "lang": "da-DK",
+  "sentences": [
+   "Toget kører klokken 8, kom ikke for sent!",
+   "Jeg har købt 3 bøger."
+  ],
+  "note": null,
+  "phoonnx": "11.0.0a2",
+  "text2spoken": "0.0.2a313",
+  "voice_id": "supertonic/F1/da",
+  "engine": "supertonic",
+  "lang_code": "da",
+  "phoneme_type": "unicode",
+  "alphabet": "graphemes",
+  "asr_model": "nemo-parakeet-tdt-0.6b-v3",
+  "asr_floor": 0.246,
+  "manual": {
+   "class": "FAIL",
+   "error": "ValueError: Invalid language for supertonic: und"
+  },
+  "index": {
+   "wer": [
+    0.25,
+    0.0
+   ],
+   "mean": 0.125,
+   "class": "PASS",
+   "audio_sha256": [
+    "e2c8102c66363b73",
+    "a58ba1824d6f9a32"
+   ]
+  },
+  "plugin": {
+   "wer": [
+    0.25,
+    0.0
+   ],
+   "mean": 0.125,
+   "class": "PASS",
+   "audio_sha256": [
+    "6a9f070f937172d5",
+    "d91a96a394d4ccbe"
+   ]
+  }
+ },
+ {
+  "lang": "kab",
+  "sentences": [
+   "Azul, ɣriɣ 2 n yedlisen ass-a.",
+   "Ad d-uɣaleɣ ɣef 5, ur ttɛeṭṭil ara!"
+  ],
+  "note": "sentences not checked by a native speaker",
+  "phoonnx": "11.0.0a2",
+  "text2spoken": "0.0.2a313",
+  "voice_id": "OpenVoiceOS/phoonnx_kab-DZ_miro_o2i",
+  "engine": "phoonnx",
+  "lang_code": "kab-DZ",
+  "phoneme_type": "orthography2ipa",
+  "alphabet": "ipa",
+  "asr_model": "OpenVoiceOS/nvidia-kab-conformer-transducer-large-onnx",
+  "asr_floor": 0.1,
+  "manual": {
+   "wer": [
+    0.429,
+    0.375
+   ],
+   "mean": 0.402,
+   "class": "PASS",
+   "audio_sha256": [
+    "9b7575e49307e7bd",
+    "cf85e1b0d9dc6ef3"
+   ]
+  },
+  "index": {
+   "wer": [
+    0.429,
+    0.375
+   ],
+   "mean": 0.402,
+   "class": "PASS",
+   "audio_sha256": [
+    "9b7575e49307e7bd",
+    "cf85e1b0d9dc6ef3"
+   ]
+  },
+  "plugin": {
+   "wer": [
+    0.429,
+    0.375
+   ],
+   "mean": 0.402,
+   "class": "PASS",
+   "audio_sha256": [
+    "9b7575e49307e7bd",
+    "cf85e1b0d9dc6ef3"
+   ]
+  }
+ },
+ {
+  "lang": "hi-IN",
+  "sentences": [
+   "मेरे पास 3 किताबें हैं।",
+   "ट्रेन 5 बजे आएगी, देर मत करना!"
+  ],
+  "note": null,
+  "phoonnx": "11.0.0a2",
+  "text2spoken": "0.0.2a313",
+  "voice_id": "facebook/mms-tts-hin-Hindi",
+  "engine": "transformers",
+  "lang_code": "hi",
+  "phoneme_type": "graphemes",
+  "alphabet": "unicode",
+  "asr_model": "OpenVoiceOS/ai4bharat-indicconformer-hi-onnx",
+  "asr_floor": 0.021,
+  "manual": {
+   "wer": [
+    0.0,
+    0.0
+   ],
+   "mean": 0.0,
+   "class": "PASS",
+   "audio_sha256": [
+    "46c4e97f949855e4",
+    "e051e8c430a7588c"
+   ]
+  },
+  "index": {
+   "wer": [
+    0.0,
+    0.0
+   ],
+   "mean": 0.0,
+   "class": "PASS",
+   "audio_sha256": [
+    "46c4e97f949855e4",
+    "e051e8c430a7588c"
+   ]
+  },
+  "plugin": {
+   "wer": [
+    0.0,
+    0.0
+   ],
+   "mean": 0.0,
+   "class": "PASS",
+   "audio_sha256": [
+    "46c4e97f949855e4",
+    "e051e8c430a7588c"
+   ]
+  }
+ },
+ {
+  "lang": "bn-IN",
+  "sentences": [
+   "আমার 2 ভাই আছে।",
+   "ট্রেন 5 টায় আসবে, দেরি কোরো না!"
+  ],
+  "note": null,
+  "phoonnx": "11.0.0a2",
+  "text2spoken": "0.0.2a313",
+  "voice_id": "facebook/mms-tts-ben-Bengali",
+  "engine": "transformers",
+  "lang_code": "bn",
+  "phoneme_type": "graphemes",
+  "alphabet": "unicode",
+  "asr_model": "OpenVoiceOS/ai4bharat-indicconformer-bn-onnx",
+  "asr_floor": 0.153,
+  "manual": {
+   "wer": [
+    0.0,
+    0.429
+   ],
+   "mean": 0.214,
+   "class": "PASS",
+   "audio_sha256": [
+    "d5f13b9fa4c2b34d",
+    "2cff0673f5d51341"
+   ]
+  },
+  "index": {
+   "wer": [
+    0.0,
+    0.429
+   ],
+   "mean": 0.214,
+   "class": "PASS",
+   "audio_sha256": [
+    "d5f13b9fa4c2b34d",
+    "2cff0673f5d51341"
+   ]
+  },
+  "plugin": {
+   "wer": [
+    0.0,
+    0.429
+   ],
+   "mean": 0.214,
+   "class": "PASS",
+   "audio_sha256": [
+    "d5f13b9fa4c2b34d",
+    "2cff0673f5d51341"
+   ]
+  }
+ },
+ {
+  "lang": "mwr",
+  "sentences": [],
+  "note": "no sentence set and no ASR model: nothing was spoken; the voice language is mtr (Mewari)",
+  "phoonnx": "11.0.0a2",
+  "text2spoken": "0.0.2a313",
+  "voice_id": "omnivoice/mtr",
+  "engine": "omnivoice",
+  "lang_code": "mtr",
+  "phoneme_type": "unicode",
+  "alphabet": "graphemes",
+  "asr_model": null,
+  "asr_floor": null,
+  "manual": {
+   "class": "ASR-UNVERIFIED",
+   "audio_sha256": []
+  },
+  "index": {
+   "class": "ASR-UNVERIFIED",
+   "audio_sha256": []
+  },
+  "plugin": {
+   "class": "ASR-UNVERIFIED",
+   "audio_sha256": []
+  }
+ }
+]
