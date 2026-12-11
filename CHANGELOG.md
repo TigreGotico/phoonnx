@@ -1,5 +1,13 @@
 # Changelog
 
+## [12.0.0a1](https://github.com/TigreGotico/phoonnx/tree/12.0.0a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/11.0.1a2...12.0.0a1)
+
+**Breaking changes:**
+
+- fix!: keep the newest 3 periodic checkpoints by default [\#1407](https://github.com/TigreGotico/phoonnx/pull/1407) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [11.0.1a2](https://github.com/TigreGotico/phoonnx/tree/11.0.1a2) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/11.0.1a1...11.0.1a2)
@@ -338,11 +346,6 @@
 ## [1.149.13a1](https://github.com/TigreGotico/phoonnx/tree/1.149.13a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.12a2...1.149.13a1)
-
-**Merged pull requests:**
-
-- fix: load the super-resolution engine per requested model, under a lock [\#1310](https://github.com/TigreGotico/phoonnx/pull/1310) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: treat voice=None in a TTS request as an absent voice [\#1309](https://github.com/TigreGotico/phoonnx/pull/1309) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.149.12a2](https://github.com/TigreGotico/phoonnx/tree/1.149.12a2) (2026-12-04)
 
