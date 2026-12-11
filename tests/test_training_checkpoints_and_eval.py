@@ -547,6 +547,11 @@ class TestVocosKeepCheckpoints(unittest.TestCase):
         self.assertEqual(result.exit_code, 2)
         self.assertIn("must be 1 or more", result.output)
 
+    def test_below_minus_one_is_a_usage_error(self):
+        result, _ = self._invoke(["--keep-checkpoints", "-2"])
+        self.assertEqual(result.exit_code, 2)
+        self.assertIn("-2 is not in the range x>=-1", result.output)
+
 
 class TestMossKeepCheckpoints(unittest.TestCase):
     def _run(self, extra_args):
@@ -572,6 +577,8 @@ class TestMossKeepCheckpoints(unittest.TestCase):
         self.assertEqual(kwargs["mode"], "max")
         self.assertEqual(kwargs["every_n_train_steps"], 10)
         self.assertIs(kwargs["save_last"], True)
+        self.assertEqual(kwargs["filename"], "moss-tts-nano-{step:07d}")
+        self.assertIs(kwargs["enable_version_counter"], False)
 
     def test_minus_one_keeps_every_checkpoint(self):
         self.assertEqual(self._checkpoint_kwargs(["--keep-checkpoints", "-1"])["save_top_k"], -1)
@@ -623,6 +630,30 @@ class TestRealStepCheckpointPruning(unittest.TestCase):
         self.assertEqual(
             self._checkpoint_names(-1),
             ["last.ckpt", *[f"moss-tts-nano-step={n:07d}.ckpt" for n in range(1, 7)]])
+
+    def test_resume_from_the_earlier_trainer_overwrites_last(self):
+        # The earlier trainer saved every step with no monitor. Its callback state
+        # does not load into the present callback, so the version counter would
+        # write last-v1.ckpt and leave last.ckpt at the old step.
+        loader = torch.utils.data.DataLoader(torch.zeros(6, 1, 2), batch_size=1)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            def fit(callback, max_epochs, ckpt_path=None):
+                trainer = pl.Trainer(
+                    max_epochs=max_epochs, default_root_dir=tmp_dir, enable_progress_bar=False,
+                    logger=False, accelerator="cpu", enable_model_summary=False,
+                    callbacks=[callback])
+                trainer.fit(_OneOptimizerModule(), loader, ckpt_path=ckpt_path)
+
+            fit(ModelCheckpoint(
+                dirpath=tmp_dir, filename="moss-tts-nano-{step:07d}", save_last=True,
+                save_top_k=-1, every_n_train_steps=1), max_epochs=1)
+            fit(ModelCheckpoint(
+                dirpath=tmp_dir, filename="moss-tts-nano-{step:07d}", save_last=True,
+                save_top_k=3, monitor="step", mode="max", every_n_train_steps=1),
+                max_epochs=2, ckpt_path=str(Path(tmp_dir) / "last.ckpt"))
+            last = torch.load(Path(tmp_dir) / "last.ckpt", weights_only=False)
+            self.assertEqual(last["global_step"], 12)
+            self.assertFalse((Path(tmp_dir) / "last-v1.ckpt").exists())
 
 
 if __name__ == "__main__":
