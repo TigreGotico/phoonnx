@@ -4,9 +4,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from phoonnx.config import Alphabet, SynthesisConfig, VoiceConfig
+from phoonnx.config import Alphabet, Stages, SynthesisConfig, VoiceConfig
 from phoonnx.engines import get_adapter
-from phoonnx.voice import TTSVoice
+from phoonnx.voice import TTSVoice, Utterance
 
 LETTERS = "abcdefghijklmnopqrstuvwxyz"
 MULTI = {"und": 0, "pt-PT": 1, "pt-BR": 2}
@@ -119,3 +119,51 @@ def test_ssml_pieces_take_their_own_language_or_the_voice_one():
     voice = _voice(lang_id_map=MULTI)
     list(voice.synthesize_ssml('<speak><lang xml:lang="pt-BR">abc</lang> <lang xml:lang="">def</lang></speak>'))
     assert _fed(voice) == [2, 1]
+
+
+def test_graphemes_named_as_the_input_alphabet_are_plain_text():
+    voice = _voice(lang_id_map=MULTI)
+    list(voice.synthesize("abc", SynthesisConfig(input_alphabet=Alphabet.GRAPHEMES)))
+    assert _fed(voice) == [1]
+
+
+def test_phonemic_input_prepared_then_rendered_with_a_default_config_feeds_0():
+    voice = _voice(lang_id_map=MULTI)
+    for utterance in voice.prepare("abc", SynthesisConfig(input_alphabet=Alphabet.IPA)):
+        voice.render(utterance)
+    assert _fed(voice) == [0]
+
+
+def test_an_utterance_built_by_the_caller_feeds_0():
+    voice = _voice(lang_id_map=MULTI)
+    voice.render(Utterance(text="", symbols=None, ids=(1, 5, 6, 2)))
+    assert _fed(voice) == [0]
+
+
+def test_plain_text_prepared_then_rendered_with_no_config_feeds_the_voice_id():
+    voice = _voice(lang_id_map=MULTI)
+    for utterance in voice.prepare("abc"):
+        assert utterance.language_id == 1
+        voice.render(utterance)
+    assert _fed(voice) == [1]
+
+
+def test_a_language_named_to_render_wins_over_the_utterance():
+    voice = _voice(lang_id_map=MULTI)
+    for utterance in voice.prepare("abc"):
+        voice.render(utterance, SynthesisConfig(language="pt-BR"))
+    assert _fed(voice) == [2]
+
+
+def test_a_language_named_to_prepare_stays_on_the_utterance():
+    voice = _voice(lang_id_map=MULTI)
+    for utterance in voice.prepare("abc", SynthesisConfig(language="pt-BR")):
+        voice.render(utterance)
+    assert _fed(voice) == [2]
+
+
+def test_a_text_language_that_the_map_lacks_keeps_the_voice_id():
+    voice = _voice(lang_id_map=MULTI)
+    list(voice.synthesize_ssml('<speak><lang xml:lang="fr-FR">abc</lang></speak>'))
+    list(voice.synthesize("abc", SynthesisConfig(stages=Stages(lang="fr-FR"))))
+    assert _fed(voice) == [1, 1]

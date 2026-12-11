@@ -912,7 +912,16 @@ class TTSVoice:
         """
         config = self._with_voice_defaults(config or SynthesisConfig())
         # An unknown language code fails here, before the phonemizer reads it.
-        self._language_id(config.language)
+        language_id = self._language_id(config.language)
+        if language_id is None and config.input_alphabet in (None, Alphabet.GRAPHEMES):
+            # Plain text with no language is read in the voice's own language. Phonemic
+            # input keeps None: id 0 of a multi-language model is its IPA mode.
+            language_id = lang_id_for(self.config.lang_id_map, self.config.lang_code)
+        for utterance in self._read(text, config):
+            yield replace(utterance, language_id=language_id)
+
+    def _read(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
+        """The utterances of :meth:`prepare`, with no language id."""
         LOG.debug("text=%s", text)
         spoken = text
         if self.phonetic_spellings and config.phonetic_spellings:
@@ -1272,7 +1281,9 @@ class TTSVoice:
 
     @staticmethod
     def _with_params(syn_config: SynthesisConfig, utterance: Utterance) -> SynthesisConfig:
-        """*syn_config* with the params of *utterance* joined to its ``extra``."""
+        """*syn_config* with the language id of *utterance* where the call names none, and its params joined to ``extra``."""
+        if syn_config.language is None and utterance.language_id is not None:
+            syn_config = replace(syn_config, language=utterance.language_id)
         if not utterance.params:
             return syn_config
         return replace(syn_config, extra={**syn_config.extra, **utterance.params})
@@ -1841,10 +1852,6 @@ class TTSVoice:
         if speaker_id is None and self.config.num_speakers > 1:
             speaker_id = self.config.default_speaker_id
         language_id = self._language_id(syn_config.language)
-        if language_id is None and syn_config.input_alphabet in (None, Alphabet.GRAPHEMES):
-            # Plain text with no language is read in the voice's own language. Phonemic
-            # input keeps None: id 0 of a multi-language model is its IPA mode.
-            language_id = lang_id_for(self.config.lang_id_map, self.config.lang_code)
 
         return AdapterSynthesisRequest(
             phoneme_ids=phoneme_ids_array,
