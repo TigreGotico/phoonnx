@@ -60,8 +60,8 @@ SENTENCES = {
 REFERENCE = {"pt-BR": "pt_br", "es-CO": "es_419", "fr-FR": "fr_fr",
              "it-IT": "it_it", "de-DE": "de_de", "nl-NL": "nl_nl", "da-DK": "da_dk",
              "hi-IN": "hi_in", "bn-IN": "bn_in", "kab": "boffire/kabyle-ljspeech-22khz"}
-NOTES = {"kab": "sentences not checked by a native speaker"}
-ISSUES = {"bn-IN": "https://github.com/TigreGotico/phoonnx/issues/1182"}
+NOTES = {"kab": "sentences not checked by a native speaker",
+         "mwr": "no sentence set and no ASR model: nothing was spoken; the voice language is mtr (Mewari)"}
 PATHS = ("manual", "index", "plugin")
 
 
@@ -211,8 +211,6 @@ def qa(lang: str, scratch: Path) -> dict:
     record["asr_floor"] = floor
     for name in PATHS:
         result = run_path(name, info, lang, SENTENCES[lang], asr, floor, scratch)
-        if result["class"] == "FAIL" and lang in ISSUES:
-            result["issue"] = ISSUES[lang]
         record[name] = result
         print(f"  {name}: {result}", flush=True)
     return record
