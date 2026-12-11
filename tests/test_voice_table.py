@@ -67,3 +67,15 @@ def test_the_manual_path_gives_the_aux_graphs_of_the_index_entry(monkeypatch, tm
     result = voice_qa.run_path("manual", _AuxEntry(), "da-DK", ["x"], None, None, tmp_path)
     assert result["class"] == "FAIL"
     assert calls[0]["engine_params"] == {"unicode_indexer_path": "/cache/unicode_indexer.json"}
+
+
+@pytest.mark.parametrize("lang, result, text", [
+    ("da-DK", {"class": "FAIL", "error": "x"},
+     "[FAIL (load error)](https://github.com/TigreGotico/phoonnx/issues/1329)"),
+    ("mwr", {"class": "ASR-UNVERIFIED"},
+     "[ASR-UNVERIFIED](https://github.com/TigreGotico/phoonnx/issues/1410)"),
+    ("bn-IN", {"class": "PASS", "wer": [0.0], "mean": 0.0}, "PASS 0.00"),
+    ("de-DE", {"class": "FAIL", "error": "x"}, "FAIL (load error)"),
+])
+def test_a_cell_that_does_not_pass_links_the_issue_of_its_language(lang, result, text):
+    assert build_voice_table.cell(result, lang) == text

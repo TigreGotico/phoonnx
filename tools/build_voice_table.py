@@ -18,6 +18,9 @@ LOW_RESOURCE = ("kab", "hi-IN", "bn-IN")
 MAX_FLOOR = 0.25
 PAGE = ROOT / "docs/voices.md"
 PATHS = ("manual", "index", "plugin")
+ISSUES = {"bn-IN": "https://github.com/TigreGotico/phoonnx/issues/1182",
+          "da-DK": "https://github.com/TigreGotico/phoonnx/issues/1329",
+          "mwr": "https://github.com/TigreGotico/phoonnx/issues/1410"}
 
 
 def figure_data(records: list) -> list:
@@ -36,13 +39,13 @@ def alt_text(rows: list) -> str:
             f"against a limit of {worst['limit']}.")
 
 
-def cell(result: dict) -> str:
+def cell(result: dict, lang: str) -> str:
     label = result["class"]
     if "wer" in result:
         label += f" {result['mean']:.2f}"
     elif "error" in result:
         label += " (load error)"
-    return f"[{label}]({result['issue']})" if "issue" in result else label
+    return f"[{label}]({ISSUES[lang]})" if result["class"] != "PASS" and lang in ISSUES else label
 
 
 def row(record: dict) -> str:
@@ -53,7 +56,7 @@ def row(record: dict) -> str:
         cells = [record["lang"], f"`{record['voice_id']}`", record["engine"],
                  f"{record['phoneme_type']} / {record['alphabet']}",
                  f"`{record['asr_model']}`" if record["asr_model"] else "ASR-UNVERIFIED", floor,
-                 *(cell(record[name]) for name in PATHS),
+                 *(cell(record[name], record["lang"]) for name in PATHS),
                  "; ".join(filter(None, [record.get("asr_floor_set"), record["note"]]))]
     return "| " + " | ".join(cells) + " |"
 
