@@ -29,6 +29,12 @@ from phoonnx_train.vocos.lightning import VocosTrainingModule
 _LOGGER = logging.getLogger(__package__)
 
 
+def _validate_keep_checkpoints(ctx, param, value):
+    if value == 0:
+        raise click.BadParameter("must be 1 or more, or -1 to keep every checkpoint")
+    return value
+
+
 @click.command()
 @click.option("--audio-dir", "audio_dirs", multiple=True, required=True,
               type=click.Path(exists=True, file_okay=False),
@@ -46,6 +52,11 @@ _LOGGER = logging.getLogger(__package__)
               help="Resume a previous training run (restores optimizers/epoch)")
 @click.option("--checkpoint-epochs", default=1, type=int,
               help="Save a checkpoint every N epochs (default: 1)")
+@click.option("--keep-checkpoints", default=3,
+              type=click.IntRange(min=-1),
+              callback=_validate_keep_checkpoints,
+              help="Keep the newest N periodic checkpoints; "
+                   "-1 keeps every checkpoint (default: 3)")
 @click.option("--max-epochs", type=int, default=1000)
 @click.option("--devices", default="1", type=str)
 @click.option("--accelerator", default="auto")
@@ -61,6 +72,7 @@ def main(
     warm_start: Optional[str],
     resume_from_checkpoint: Optional[str],
     checkpoint_epochs: int,
+    keep_checkpoints: int,
     max_epochs: int,
     devices,
     accelerator: str,
@@ -89,7 +101,9 @@ def main(
 
     checkpoint_callback = ModelCheckpoint(
         every_n_epochs=checkpoint_epochs,
-        save_top_k=-1,
+        save_top_k=keep_checkpoints,
+        monitor="step",  # grows with training, so the top-k are the newest
+        mode="max",
     )
     trainer = Trainer(
         max_epochs=max_epochs,

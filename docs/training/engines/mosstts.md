@@ -70,6 +70,8 @@ python -m phoonnx_train.mosstts.train ... --resume-from runs/moss-pt/last.ckpt
 
 You cannot give both flags.
 
+`--save-every-n-steps N` saves a checkpoint every N steps; without it, a checkpoint is saved at the end of each epoch. The trainer keeps the newest 3 of these step checkpoints, and `--keep-checkpoints N` changes the count (`-1` keeps every checkpoint; `0` is a usage error). The trainer also writes `last.ckpt` after each save. `last.ckpt` is not one of the counted checkpoints, so it is never deleted.
+
 ## 4. Export
 
 ```bash

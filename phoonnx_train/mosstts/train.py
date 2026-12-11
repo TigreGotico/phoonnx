@@ -78,13 +78,18 @@ def build_argparser() -> argparse.ArgumentParser:
     parser.add_argument("--gradient-checkpointing", action="store_true")
     parser.add_argument("--attn-implementation", default=None, choices=(None, "eager", "sdpa"))
     parser.add_argument("--save-every-n-steps", type=int, default=0)
+    parser.add_argument("--keep-checkpoints", type=int, default=3,
+                        help="keep the newest N step checkpoints; -1 keeps every checkpoint")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--log-every-n-steps", type=int, default=1)
     return parser
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    args = build_argparser().parse_args(argv)
+    parser = build_argparser()
+    args = parser.parse_args(argv)
+    if args.keep_checkpoints == 0 or args.keep_checkpoints < -1:
+        parser.error("--keep-checkpoints must be 1 or more, or -1 to keep every checkpoint")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     pl.seed_everything(args.seed, workers=True)
 
@@ -139,7 +144,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         dirpath=str(output_dir),
         filename="moss-tts-nano-{step:07d}",
         save_last=True,
-        save_top_k=-1,
+        save_top_k=args.keep_checkpoints,
+        monitor="step",  # grows with training, so the top-k are the newest
+        mode="max",
         every_n_train_steps=args.save_every_n_steps or None,
     )
 

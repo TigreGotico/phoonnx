@@ -471,7 +471,7 @@ python -m phoonnx_train.train_vocos \
   --max-epochs 100 --default-root-dir vocos_train
 ```
 
-`--warm-start` takes a local `.ckpt` or `.bin` file, or a Hugging Face repo id with reference Vocos weights. The command copies the parameters that match and logs the fraction that matched. `--resume-from-checkpoint` continues an interrupted run. The command also takes the `train.py` flags `--checkpoint-epochs`, `--devices`, `--accelerator`, `--precision`, `--num-workers` and `--seed`.
+`--warm-start` takes a local `.ckpt` or `.bin` file, or a Hugging Face repo id with reference Vocos weights. The command copies the parameters that match and logs the fraction that matched. `--resume-from-checkpoint` continues an interrupted run. The command keeps the newest 3 periodic checkpoints and writes no `last.ckpt`. `--keep-checkpoints N` changes the count, and `-1` keeps every checkpoint. The command also takes the `train.py` flags `--checkpoint-epochs`, `--devices`, `--accelerator`, `--precision`, `--num-workers` and `--seed`.
 
 Export the vocoder:
 
