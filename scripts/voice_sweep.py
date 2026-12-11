@@ -102,6 +102,8 @@ MACRO = {
     "uzn": "uz", "khk": "mn", "npi": "ne", "ory": "or", "azj": "az", "als": "sq", "nob": "nb",
     "plt": "mg", "gaz": "om", "ydd": "yi", "tl": "fil", "fil": "fil", "no": "nb",
 }
+#: The Arabic, Arabic Supplement-A and Extended-A blocks: ASR models do not write their marks.
+ARABIC_SCRIPT = re.compile("[\u0600-\u06ff\u08a0-\u08ff]")
 BLOCK = re.compile(r"\[\[.*?\]\]")
 ARABIC_LETTERS = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ة": "ه", "ـ": None})
 SILENCE_RMS = 1e-3
@@ -158,11 +160,16 @@ def spoken(text: str, lang: str) -> str:
 
 
 def normalise(text: str, lang: str) -> str:
-    """text2spoken's reading, NFC, lower case, no combining marks, no punctuation."""
+    """text2spoken's reading, NFC, lower case, no punctuation.
+
+    Letters and combining marks stay (a virama or a stress mark is part of the word),
+    except the nonspacing marks of the Arabic script, which go for every language.
+    Arabic also folds letter variants.
+    """
     text = unicodedata.normalize("NFC", spoken(BLOCK.sub(" ", text), lang)).lower()
-    text = "".join(c for c in text if unicodedata.category(c) != "Mn")
+    text = "".join(c for c in text if not (unicodedata.category(c) == "Mn" and ARABIC_SCRIPT.match(c)))
     text = "".join(" " if unicodedata.category(c)[0] in "PSZC" else c for c in text)
-    if lang == "ar":
+    if asr_lang(lang) == "ar":
         text = text.translate(ARABIC_LETTERS)
     return " ".join(text.split())
 
