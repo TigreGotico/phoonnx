@@ -24,7 +24,7 @@ def figure_data(records: list) -> list:
     """One row per language with a voice: the mean WER of the plugin path and the pass limit."""
     return [{"lang": r["lang"], "wer": r["plugin"]["mean"],
              "limit": LOW_RESOURCE_PASS_WER if r["lang"] in LOW_RESOURCE else PASS_WER}
-            for r in records if r.get("class") != "NO-VOICE"]
+            for r in records if "mean" in r.get("plugin", {})]
 
 
 def alt_text(rows: list) -> str:
