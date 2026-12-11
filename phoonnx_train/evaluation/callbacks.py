@@ -136,8 +136,8 @@ class EvalScoreboardCallback(Callback):
             # Per-epoch per-utterance file for every scored epoch (overfit
             # diagnosis across epochs, not only the best epoch's samples).
             write_epoch_perutt(self.output_dir, row, self.scorer.metrics)
-            if self.selection.is_improvement(row, best):
-                self.selection.commit_best(row, self.output_dir, work_dir=work_dir)
+            if (self.selection.is_improvement(row, best)
+                    and self.selection.commit_best(row, self.output_dir, work_dir=work_dir)):
                 best = row
 
             best_epoch = best.epoch if best is not None else None
