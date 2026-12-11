@@ -142,6 +142,16 @@ voice = TTSVoice.load(model_path="vector_estimator.onnx", config_path="phoonnx.j
                                      "style_path": "F1.json"})
 ```
 
+### Seed
+
+The call parameter `seed` fixes the start noise of the Euler loop. The same seed and the same text give the same audio. Each chunk of a long text draws its own noise, because the engine joins the seed with the ids of the chunk. Without a seed the noise is random and no default seed exists.
+
+```python
+from phoonnx.config import SynthesisConfig
+
+audio = list(voice.synthesize("Hello.", SynthesisConfig(extra={"seed": 0})))
+```
+
 ### Fixed shapes on a GPU (optional, off by default)
 
 A CUDA session pays a set-up cost of 0.1 to 0.2 s each time one of its graphs gets a shape that differs from its last call. A SuperTonic request runs four graphs, and the length of the text and of the speech change with every sentence, so on a Tesla P40 most of a 1.3 s request was this cost and not computation.
