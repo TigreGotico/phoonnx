@@ -610,9 +610,7 @@ class TestRealStepCheckpointPruning(unittest.TestCase):
     def _checkpoint_names(self, keep_checkpoints):
         loader = torch.utils.data.DataLoader(torch.zeros(6, 1, 2), batch_size=1)
         with tempfile.TemporaryDirectory() as tmp_dir:
-            callback = ModelCheckpoint(
-                dirpath=tmp_dir, filename="moss-tts-nano-{step:07d}", save_last=True,
-                save_top_k=keep_checkpoints, every_n_train_steps=1, monitor="step", mode="max")
+            callback = moss_train.step_checkpoint_callback(Path(tmp_dir), 1, keep_checkpoints)
             trainer = pl.Trainer(
                 max_epochs=1, default_root_dir=tmp_dir, enable_progress_bar=False,
                 logger=False, accelerator="cpu", enable_model_summary=False,
@@ -647,9 +645,7 @@ class TestRealStepCheckpointPruning(unittest.TestCase):
             fit(ModelCheckpoint(
                 dirpath=tmp_dir, filename="moss-tts-nano-{step:07d}", save_last=True,
                 save_top_k=-1, every_n_train_steps=1), max_epochs=1)
-            fit(ModelCheckpoint(
-                dirpath=tmp_dir, filename="moss-tts-nano-{step:07d}", save_last=True,
-                save_top_k=3, monitor="step", mode="max", every_n_train_steps=1),
+            fit(moss_train.step_checkpoint_callback(Path(tmp_dir), 1, 3),
                 max_epochs=2, ckpt_path=str(Path(tmp_dir) / "last.ckpt"))
             last = torch.load(Path(tmp_dir) / "last.ckpt", weights_only=False)
             self.assertEqual(last["global_step"], 12)

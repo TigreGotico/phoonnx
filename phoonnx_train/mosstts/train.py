@@ -85,6 +85,23 @@ def build_argparser() -> argparse.ArgumentParser:
     return parser
 
 
+def step_checkpoint_callback(output_dir: Path, save_every_n_steps: int,
+                             keep_checkpoints: int) -> ModelCheckpoint:
+    # "step" grows with training, so the top-k are the newest. Without the version
+    # counter, a run in a folder that holds last.ckpt overwrites it and does not
+    # write last-v1.ckpt.
+    return ModelCheckpoint(
+        dirpath=str(output_dir),
+        filename="moss-tts-nano-{step:07d}",
+        save_last=True,
+        save_top_k=keep_checkpoints,
+        monitor="step",
+        mode="max",
+        every_n_train_steps=save_every_n_steps or None,
+        enable_version_counter=False,
+    )
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = build_argparser()
     args = parser.parse_args(argv)
@@ -140,15 +157,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     config.save_json(output_dir / "config.json")
-    checkpoint_callback = ModelCheckpoint(
-        dirpath=str(output_dir),
-        filename="moss-tts-nano-{step:07d}",
-        save_last=True,
-        save_top_k=args.keep_checkpoints,
-        monitor="step",  # grows with training, so the top-k are the newest
-        mode="max",
-        every_n_train_steps=args.save_every_n_steps or None,
-    )
+    checkpoint_callback = step_checkpoint_callback(
+        output_dir, args.save_every_n_steps, args.keep_checkpoints)
 
     trainer = pl.Trainer(
         default_root_dir=str(output_dir),
