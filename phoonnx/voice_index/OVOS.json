@@ -151,7 +151,7 @@
     },
     "OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone": {
         "voice_id": "OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone",
-        "model_url": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_dii_tugaphone/resolve/8457bf5a81586f3d71f3b8d6123b454828dda117/dii_pt-PT.onnx",
+        "model_url": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_dii_tugaphone/resolve/69f92573e486a4dfa2240e25ed07a1b4edaf0ab4/model.onnx",
         "phoneme_type": "tugaphone",
         "lang": "pt-PT",
         "tokens_url": null,
@@ -160,7 +160,7 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_dii_tugaphone/resolve/8457bf5a81586f3d71f3b8d6123b454828dda117/phoonnx.json",
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_dii_tugaphone/resolve/69f92573e486a4dfa2240e25ed07a1b4edaf0ab4/config.json",
         "license": "CC-BY-NC-ND-4.0",
         "license_source": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_dii_tugaphone"
     },

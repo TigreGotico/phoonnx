@@ -274,5 +274,16 @@ class TestValidateIndexFile(unittest.TestCase):
         self.assertIn("unknown field 'phonemizer_langg'", problems[0])
 
 
+class TestDiiTugaphoneEntry(unittest.TestCase):
+
+    def test_files_are_pinned_to_one_revision(self):
+        base = ("https://huggingface.co/Phoonnx/phoonnx_pt-PT_dii_tugaphone/resolve/"
+                "69f92573e486a4dfa2240e25ed07a1b4edaf0ab4/")
+        manager = TTSModelManager()
+        manager.merge_default_voices()
+        voice = manager.voices["OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone"]
+        self.assertEqual((voice.model_url, voice.config_url), (base + "model.onnx", base + "config.json"))
+
+
 if __name__ == "__main__":
     unittest.main()
