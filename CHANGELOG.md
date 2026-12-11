@@ -1,5 +1,13 @@
 # Changelog
 
+## [11.0.1a2](https://github.com/TigreGotico/phoonnx/tree/11.0.1a2) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/11.0.1a1...11.0.1a2)
+
+**Merged pull requests:**
+
+- docs: voice QA records of the leader languages on 11.0.0a2 [\#1409](https://github.com/TigreGotico/phoonnx/pull/1409) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [11.0.1a1](https://github.com/TigreGotico/phoonnx/tree/11.0.1a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/11.0.0a2...11.0.1a1)
@@ -339,10 +347,6 @@
 ## [1.149.12a2](https://github.com/TigreGotico/phoonnx/tree/1.149.12a2) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.149.12a1...1.149.12a2)
-
-**Merged pull requests:**
-
-- test: every voice-index entry resolves to an adapter class [\#1307](https://github.com/TigreGotico/phoonnx/pull/1307) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.149.12a1](https://github.com/TigreGotico/phoonnx/tree/1.149.12a1) (2026-12-04)
 
