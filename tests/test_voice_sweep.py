@@ -149,6 +149,66 @@ class TestWerLimit:
         assert code == 0
 
 
+class TestPooledWer:
+    def test_voice_wer_weights_sentences_by_reference_words(self, tmp_path, monkeypatch):
+        wav = tmp_path / "plain.wav"
+        sf.write(wav, speechlike(3), RATE)
+        floor = tmp_path / "floor.json"
+        floor.write_text(json.dumps({"en": {"verified": True, "model": "fake", "sentences": []}}))
+        monkeypatch.setattr(vs, "spoken", lambda text, lang: text)
+        heard = {"one two": "one three", "a b c d e f g h": "a b c d e f g h"}
+        sentences = []
+        for number, text in enumerate(heard):
+            sentences.append({"id": f"s{number}", "text": text, "native": True, "wav": str(wav)})
+        texts = iter(heard.values())
+        monkeypatch.setattr(vs.Recognisers, "transcribe", lambda self, name, lang, audio, rate: next(texts))
+        done = {"v": {"voice": "v", "lang": "en-US", "status": "ok", "sentences": sentences}}
+        out = tmp_path / "run.jsonl"
+        args = SimpleNamespace(asr_floor=str(floor), threads=1, jobs=1, out=str(out), keep_audio=True,
+                               max_wer=0.5, max_cer=0.35)
+        vs.score_run(args, {"v": ("x.json", {"lang": "en-US"})}, {"v": None}, done)
+        record = json.loads(out.read_text().splitlines()[0])
+        assert [s["wer"] for s in record["sentences"]] == [0.5, 0.0]
+        assert record["wer"] == 0.1
+
+    def test_pooled_cer_weights_by_reference_characters(self):
+        scored = [{"reference": "ab cd", "wer": 0.5, "cer": 0.25},
+                  {"reference": "abcdefgh", "wer": 0.0, "cer": 0.0}]
+        assert vs.pooled(scored) == (0.5 * 2 / 3, 1 / 12)
+
+
+class TestSeed:
+    def worker(self, monkeypatch, capsys, seed):
+        import io
+        import onnxruntime
+        events = []
+        monkeypatch.setattr(onnxruntime, "set_seed", lambda value: events.append(("set_seed", value)))
+        monkeypatch.setattr(vs, "cap_threads", lambda threads: None)
+        monkeypatch.setattr(vs, "read_index", lambda: {"v": ("x.json", {"lang": "en-US", "engine": "vits"})})
+        monkeypatch.setattr(vs, "read_sentences", lambda path, ids: {})
+        monkeypatch.setattr(vs, "synthesise_voice", lambda record, entry, rows, args: events.append(("load", 0)))
+        monkeypatch.setattr(sys, "stdin", io.StringIO("v\n"))
+        args = SimpleNamespace(threads=1, sentences="s.tsv", sentence_ids=["plain"], asr_floor=None,
+                               timeout=5, seed=seed)
+        vs.worker(args)
+        results = [json.loads(l) for l in capsys.readouterr().out.splitlines() if '"result"' in l]
+        return events, results[0]["record"]
+
+    def test_worker_seeds_onnxruntime_before_a_voice_loads(self, monkeypatch, capsys):
+        events, _ = self.worker(monkeypatch, capsys, 5)
+        assert events == [("set_seed", 5), ("load", 0)]
+
+    def test_record_holds_the_seed(self, monkeypatch, capsys):
+        assert self.worker(monkeypatch, capsys, 5)[1]["seed"] == 5
+
+    def test_default_seed_is_zero(self, monkeypatch):
+        seen = []
+        monkeypatch.setattr(sys, "argv", ["voice_sweep.py", "run", "--sentences", "s.tsv", "--out", "o.jsonl"])
+        monkeypatch.setattr(vs, "run", lambda args: seen.append(args.seed) or 0)
+        vs.main()
+        assert seen == [0]
+
+
 class TestDiff:
     def diff(self, tmp_path, capsys, a, b):
         for name, rows in (("a", a), ("b", b)):
