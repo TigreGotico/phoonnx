@@ -158,11 +158,17 @@ def spoken(text: str, lang: str) -> str:
 
 
 def normalise(text: str, lang: str) -> str:
-    """text2spoken's reading, NFC, lower case, no combining marks, no punctuation."""
+    """text2spoken's reading, NFC, lower case, no punctuation.
+
+    Letters and combining marks stay (a virama or a stress mark is part of the word).
+    Arabic loses its nonspacing marks (harakat) and folds letter variants.
+    """
+    arabic = asr_lang(lang) == "ar"
     text = unicodedata.normalize("NFC", spoken(BLOCK.sub(" ", text), lang)).lower()
-    text = "".join(c for c in text if unicodedata.category(c) != "Mn")
+    if arabic:
+        text = "".join(c for c in text if unicodedata.category(c) != "Mn")
     text = "".join(" " if unicodedata.category(c)[0] in "PSZC" else c for c in text)
-    if lang == "ar":
+    if arabic:
         text = text.translate(ARABIC_LETTERS)
     return " ".join(text.split())
 

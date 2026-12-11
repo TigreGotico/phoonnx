@@ -9,6 +9,7 @@ import os
 import stat
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -206,6 +207,37 @@ def make_repo(cache: Path, repo: str, commit: str | None = None) -> Path:
     (folder / "snapshots" / commit).mkdir(parents=True)
     (folder / "snapshots" / commit / "model.onnx").symlink_to(f"../../blobs/{blob}")
     return folder
+
+
+# Hindi U+0939 U+093F U+0928 U+094D U+0926 U+0940: the virama U+094D is a nonspacing mark.
+@pytest.mark.parametrize("lang", ["hi", "hi-IN"])
+def test_normalise_keeps_the_hindi_virama(lang):
+    assert vs.normalise("हिन्दी", lang) == "हिन्दी"
+
+
+def test_normalise_keeps_the_bengali_virama():
+    # U+09CD is the Bengali virama.
+    assert vs.normalise("বাংলা ভাষা আন্দোলন", "bn-IN") == unicodedata.normalize("NFC", "বাংলা ভাষা আন্দোলন").lower()
+    assert vs.normalise("বাংলা ভাষা আন্দোলন", "bn") == "বাংলা ভাষা আন্দোলন"
+
+
+def test_normalise_composes_accents_to_nfc():
+    assert vs.normalise("café", "fr") == "café"
+    assert vs.normalise("cafe\u0301", "fr") == "caf\u00e9"
+
+
+@pytest.mark.parametrize("tag", ["ar", "ar-EG", "AR", "ar_EG", "arb", "ary-MA"])
+def test_normalise_removes_arabic_harakat(tag):
+    # U+0645 U+064E U+062F U+0652 U+0631 U+064E U+0633 U+064E U+0629: the four marks are
+    # U+064E fatha (3 times) and U+0652 sukun; the final U+0629 teh marbuta folds to U+0647.
+    assert vs.normalise("مَدْرَسَة", tag) == "\u0645\u062f\u0631\u0633\u0647"
+
+
+def test_normalise_keeps_the_cyrillic_stress_mark():
+    # U+0437 U+0430 U+043C U+043E U+0301 U+043A: the acute U+0301 stays, so a transcript
+    # without the mark differs from a reference with it.
+    assert vs.normalise("замо\u0301к", "ru") == "замо\u0301к"
+    assert vs.normalise("замок", "ru") != vs.normalise("замо\u0301к", "ru")
 
 
 def test_evict_removes_the_named_repos_when_commits_match(tmp_path):

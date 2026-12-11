@@ -13,7 +13,7 @@ takes its floor from the corpus WER of the set that file names. A floor above 0.
 ASR-UNVERIFIED, with no WER, because then the WER of the voice tells nothing.
 
 WER: text2spoken reads the digits of the reference, then both sides are lower-cased,
-stripped of punctuation and combining marks (``voice_sweep.normalise``).
+stripped of punctuation (``voice_sweep.normalise``; Arabic also loses its combining marks).
 
     tools/voice_qa.py [--lang pt-PT ...] [--out docs/data/voice_qa.json]
 
