@@ -1,5 +1,13 @@
 # Changelog
 
+## [13.0.1a1](https://github.com/TigreGotico/phoonnx/tree/13.0.1a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.0.0a1...13.0.1a1)
+
+**Merged pull requests:**
+
+- fix: SuperTonic takes a seed from the call [\#1423](https://github.com/TigreGotico/phoonnx/pull/1423) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [13.0.0a1](https://github.com/TigreGotico/phoonnx/tree/13.0.0a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/12.0.1a1...13.0.0a1)
