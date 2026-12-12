@@ -1,5 +1,13 @@
 # Changelog
 
+## [13.1.0a1](https://github.com/TigreGotico/phoonnx/tree/13.1.0a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.0.3a1...13.1.0a1)
+
+**Merged pull requests:**
+
+- feat: Dii tugaphone pt-PT voice files [\#1429](https://github.com/TigreGotico/phoonnx/pull/1429) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [13.0.3a1](https://github.com/TigreGotico/phoonnx/tree/13.0.3a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.0.2a1...13.0.3a1)
