@@ -6,7 +6,7 @@ from typing import Any, Callable, Mapping, Optional, Union, Dict
 
 import text2spoken
 
-from phoonnx.util import is_arabic, normalize_lang
+from phoonnx.util import LOG, is_arabic, normalize_lang
 from phoonnx.version import VERSION_STR
 from phoonnx.errors import UnsupportedVoiceLanguage
 from phoonnx.tokenizer import (TTSTokenizer, Vocabulary, BlankBetween,
@@ -229,6 +229,11 @@ class VoiceConfig:
     load and warns on a difference. ``None`` for a voice that records none.
     """
 
+    phonemizer_identity_by_lang: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    """The phonemizer of each language of a multi-language voice, keyed by the codes of
+    ``lang_id_map``. An entry names ``backend`` (a ``phoneme_type``) and ``lang``, the
+    language that backend reads. A language with no entry keeps ``phoneme_type``."""
+
     keep_punctuation: bool = False
     """Whether the model was trained with clause punctuation (``, . ? ! : ;``).
 
@@ -282,6 +287,15 @@ class VoiceConfig:
                 self.add_diacritics = True
 
         self.lang_code = normalize_lang(self.lang_code or "und", default_region=False)
+
+        for key, entry in self.phonemizer_identity_by_lang.items():
+            try:
+                PhonemeType(entry["backend"])
+            except (KeyError, ValueError):
+                raise ValueError(f"phonemizer_identity_by_lang[{key!r}] has no valid backend: "
+                                 f"{entry.get('backend')!r}") from None
+            if key not in self.lang_id_map:
+                LOG.warning("phonemizer_identity_by_lang key %r is not in lang_id_map", key)
 
     @staticmethod
     def is_mimic3(config: dict[str, Any]) -> bool:
@@ -400,6 +414,8 @@ class VoiceConfig:
         }
         if self.phonemizer_identity is not None:
             native["phonemizer_identity"] = dict(self.phonemizer_identity)
+        if self.phonemizer_identity_by_lang:
+            native["phonemizer_identity_by_lang"] = {k: dict(v) for k, v in self.phonemizer_identity_by_lang.items()}
         return native
 
 

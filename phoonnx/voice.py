@@ -447,6 +447,9 @@ class TTSVoice:
     # The thread of the provenance check; None when the voice has nothing to check.
     _provenance_thread: Optional[threading.Thread] = field(default=None, init=False, repr=False,
                                                            compare=False)
+    # The encoder of each language that phonemizer_identity_by_lang names, by language code.
+    _lang_encoders: Dict[str, Encoder] = field(default_factory=dict, init=False, repr=False, compare=False)
+    _lang_lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False, compare=False)
 
     def __post_init__(self):
         """
@@ -917,10 +920,36 @@ class TTSVoice:
             # Plain text with no language is read in the voice's own language. Phonemic
             # input keeps None: id 0 of a multi-language model is its IPA mode.
             language_id = lang_id_for(self.config.lang_id_map, self.config.lang_code)
-        for utterance in self._read(text, config):
+        encoder = self.encoder
+        if self.config.phonemizer_identity_by_lang and isinstance(language_id, int):
+            if language_id == 0 and config.input_alphabet in (None, Alphabet.GRAPHEMES):
+                # id 0 of a multi-language model reads IPA: no phonemizer
+                config = replace(config, input_alphabet=Alphabet.IPA)
+            else:
+                name = next((n for n, i in self.config.lang_id_map.items() if i == language_id), None)
+                if name in self.config.phonemizer_identity_by_lang and self.adapter.READS_TEXT is not True:
+                    encoder = self._lang_encoder(name)
+                    config = replace(config, stages=replace(stages_of(config), lang=name))
+        for utterance in self._read(text, config, encoder):
             yield replace(utterance, language_id=language_id)
 
-    def _read(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
+    def _lang_encoder(self, name: str) -> Encoder:
+        """The encoder that reads language *name* through the phonemizer of its
+        ``phonemizer_identity_by_lang`` entry. One phonemizer serves each entry."""
+        with self._lang_lock:
+            encoder = self._lang_encoders.get(name)
+            if encoder is None:
+                entry = self.config.phonemizer_identity_by_lang[name]
+                phonemizer = _voice_phonemizer(PhonemeType(entry["backend"]), self.config.alphabet,
+                                               self.config.phonemizer_model,
+                                               keep_punctuation=self.config.keep_punctuation)
+                casing = None if self.config.text_casing == "ignore" else get_text_casing(self.config.text_casing)
+                frontend = voice_frontend(phonemizer, name, Stages(casing=casing), phonemizer_lang=entry["lang"])
+                encoder = self.adapter.make_encoder(self.config, frontend, self.tokenizer)
+                self._lang_encoders[name] = encoder
+            return encoder
+
+    def _read(self, text: str, config: SynthesisConfig, encoder: Encoder) -> Iterator[Utterance]:
         """The utterances of :meth:`prepare`, with no language id."""
         LOG.debug("text=%s", text)
         spoken = text
@@ -933,7 +962,7 @@ class TTSVoice:
             if self.adapter.READS_TEXT is True:
                 yield from self.adapter.read_text(spoken, self, config, stages_of(config))
             else:
-                yield from self.encoder.encode(spoken, config)
+                yield from encoder.encode(spoken, config)
             return
 
         if not self.adapter.takes_symbols:

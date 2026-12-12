@@ -108,6 +108,7 @@ def _make_voice(session_outputs, phonemize_result=None, token_ids=None, char2idx
     session.run.return_value = session_outputs
 
     cfg = MagicMock(spec=VoiceConfig)
+    cfg.phonemizer_identity_by_lang = {}
     cfg.lang_code = "en-US"
     cfg.lang_id_map = {}
     cfg.sample_rate = 22050
@@ -475,6 +476,7 @@ class TestTwoStageEngineAlignment(unittest.TestCase):
         session.get_outputs.return_value = [out_mel, out_durs]
 
         cfg = MagicMock(spec=VoiceConfig)
+        cfg.phonemizer_identity_by_lang = {}
         cfg.hop_length = hop_length
         cfg.noise_scale = None
         cfg.length_scale = None
@@ -515,6 +517,7 @@ class TestTwoStageEngineAlignment(unittest.TestCase):
         session.get_outputs.return_value = [_Input("mel_spec")]
 
         cfg = MagicMock(spec=VoiceConfig)
+        cfg.phonemizer_identity_by_lang = {}
         cfg.hop_length = 256
         cfg.noise_scale = None
         cfg.length_scale = None
@@ -556,6 +559,7 @@ class TestSingleTokenZeroDimDuration(unittest.TestCase):
         session.run.return_value = [audio[np.newaxis, np.newaxis, :], dur_0d]
 
         cfg = MagicMock(spec=VoiceConfig)
+        cfg.phonemizer_identity_by_lang = {}
         cfg.hop_length = 1
         cfg.noise_scale = 0.667
         cfg.length_scale = 1.0
