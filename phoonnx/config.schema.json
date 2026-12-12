@@ -101,6 +101,18 @@
       "type": "object",
       "description": "The phonemizer that made the training phonemes."
     },
+    "phonemizer_identity_by_lang": {
+      "type": "object",
+      "description": "The phonemizer of each language of a multi-language voice, keyed by the codes of lang_id_map.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "backend": {"type": "string"},
+          "lang": {"type": "string"}
+        },
+        "required": ["backend", "lang"]
+      }
+    },
     "keep_punctuation": {
       "type": "boolean"
     },

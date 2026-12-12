@@ -43,6 +43,7 @@ The default is the value that `VoiceConfig.from_dict` gives when a native config
 | `keep_punctuation` | `bool` | `False` (`True` for Piper configs) | The model was trained with clause punctuation (`, . ? ! : ;`), so synthesis keeps it. A phoonnx config without the key, or a Piper side-car phoonnx exported (`piper_version` starting with `phoonnx`, or an `alphabet` key), was trained without it |
 | `text_casing` | `str` | `"ignore"` | The casing training applied to the text: `lower`, `upper`, `casefold` or `ignore`. Synthesis applies the same casing after normalisation. A backend that normalises its own text, such as tugaphone, euskaphone, dizione or tltk, receives no casing, and scriptconv logs a warning. A config without the key keeps the text as written |
 | `phonemizer_identity` | `dict` \| `None` | `None` | The phonemizer that made the training phonemes. See [Phonemizer provenance](#phonemizer-provenance) |
+| `phonemizer_identity_by_lang` | `dict` | `{}` | The phonemizer of each language of a multi-language voice. See [Phonemizer for each language](#phonemizer-for-each-language) |
 | `speaker_id_map` | `dict` | `{}` | Maps speaker names to integer IDs |
 | `default_speaker_id` | `int` \| `None` | `None` | The speaker of a multi-speaker voice when the call names none. `None` is speaker 0 |
 | `lang_id_map` | `dict` | `{}` | Maps language codes to integer IDs (multi-lang voices) |
@@ -252,6 +253,38 @@ them. Mimic 3 adds `auto_append_text` (usually `.`) to the end of the text when
 the text does not end with it. With `minor_break_ms` set, Mimic 3 also sends
 each clause to the model in a separate call. phoonnx sends one call for each
 sentence.
+
+## Phonemizer for each language
+
+A multi-language voice can read each of its languages with another phonemizer.
+The key `phonemizer_identity_by_lang` maps a code of `lang_id_map` to the
+phonemizer of that language. An entry names `backend`, a `phoneme_type`, and
+`lang`, the language that the backend reads:
+
+```json
+{
+  "phoneme_type": "tugaphone",
+  "lang_id_map": {"und": 0, "pt-PT": 1, "gl": 3, "es-CO": 5},
+  "phonemizer_identity_by_lang": {
+    "pt-PT": {"backend": "tugaphone", "lang": "pt-PT"},
+    "gl": {"backend": "orthography2ipa", "lang": "gl-ES"},
+    "es-CO": {"backend": "orthography2ipa", "lang": "es-419"}
+  }
+}
+```
+
+`TTSVoice.prepare` finds the id of the language of the call (`language`, or else
+the `lang_code` of the voice) and uses the entry of that code. The text
+normalisation reads the code of the key, and the backend reads `lang`. phoonnx
+builds one phonemizer for each entry, on the first call that needs it. The other
+keys of an entry, such as `version` and `revision`, are provenance data that phoonnx does not read.
+
+- A language with no entry keeps `phoneme_type`.
+- Language id 0 (`und`) takes IPA input and uses no phonemizer.
+- A code that `lang_id_map` lacks gives a `ValueError`, as for any
+  multi-language voice.
+- A dropped symbol, such as U+0361, gives one warning for each voice, for all
+  languages.
 
 ## Phonemizer provenance
 

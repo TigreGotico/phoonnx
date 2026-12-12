@@ -229,6 +229,11 @@ class VoiceConfig:
     load and warns on a difference. ``None`` for a voice that records none.
     """
 
+    phonemizer_identity_by_lang: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    """The phonemizer of each language of a multi-language voice, keyed by the codes of
+    ``lang_id_map``. An entry names ``backend`` (a ``phoneme_type``) and ``lang``, the
+    language that backend reads. A language with no entry keeps ``phoneme_type``."""
+
     keep_punctuation: bool = False
     """Whether the model was trained with clause punctuation (``, . ? ! : ;``).
 
@@ -400,6 +405,8 @@ class VoiceConfig:
         }
         if self.phonemizer_identity is not None:
             native["phonemizer_identity"] = dict(self.phonemizer_identity)
+        if self.phonemizer_identity_by_lang:
+            native["phonemizer_identity_by_lang"] = {k: dict(v) for k, v in self.phonemizer_identity_by_lang.items()}
         return native
 
 

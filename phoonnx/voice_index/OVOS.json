@@ -164,6 +164,21 @@
         "license": "CC-BY-NC-ND-4.0",
         "license_source": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_dii_tugaphone"
     },
+    "TigreGotico/IberianVITS_dii_o2i": {
+        "voice_id": "TigreGotico/IberianVITS_dii_o2i",
+        "model_url": "https://huggingface.co/TigreGotico/IberianVITS_dii_o2i/resolve/674bc8270d45cdd2dd8a1c70911ff1df1a073474/model.onnx",
+        "phoneme_type": "tugaphone",
+        "lang": "pt-PT",
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "vocab_url": null,
+        "phoneme_map_url": null,
+        "alphabet": "ipa",
+        "engine": "phoonnx",
+        "config_url": "https://huggingface.co/TigreGotico/IberianVITS_dii_o2i/resolve/674bc8270d45cdd2dd8a1c70911ff1df1a073474/config.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/TigreGotico/IberianVITS_dii_o2i"
+    },
     "OpenVoiceOS/phoonnx_eu-ES_miro_espeak": {
         "voice_id": "OpenVoiceOS/phoonnx_eu-ES_miro_espeak",
         "model_url": "https://huggingface.co/Phoonnx/phoonnx_eu-ES_miro_espeak/resolve/25df42311d1045a442137240a7b6b19b6059cdd1/miro_eu-ES.onnx",
