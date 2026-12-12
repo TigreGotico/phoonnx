@@ -1,5 +1,6 @@
 """A voice with ``phonemizer_identity_by_lang`` reads each language through the phonemizer of its entry."""
 import logging
+from unittest.mock import patch
 from types import SimpleNamespace
 
 import numpy as np
@@ -130,24 +131,14 @@ def test_a_dropped_character_warns_once_for_the_voice(caplog):
     assert len(warnings) == 1
 
 
-IBERIAN = "TigreGotico/IberianVITS_dii_o2i"
-IBERIAN_REVISION = "674bc8270d45cdd2dd8a1c70911ff1df1a073474"
+
+def test_a_backend_that_is_no_phonemizer_fails_at_load():
+    with pytest.raises(ValueError) as error:
+        _voice({"gl": _entry("nonsense", "gl-ES")})
+    assert str(error.value) == "phonemizer_identity_by_lang['gl'] has no valid backend: 'nonsense'"
 
 
-def test_the_index_pins_the_iberian_voice_to_one_revision():
-    from phoonnx.model_manager import TTSModelManager
-    manager = TTSModelManager()
-    manager.merge_default_voices()
-    base = f"https://huggingface.co/{IBERIAN}/resolve/{IBERIAN_REVISION}/"
-    voice = manager.voices[IBERIAN]
-    assert (voice.model_url, voice.config_url) == (base + "model.onnx", base + "config.json")
-
-
-def test_the_plugin_resolves_the_iberian_voice_from_the_index():
-    from unittest.mock import patch
-    from phoonnx.opm import PhoonnxTTSPlugin
-    with patch("phoonnx.model_manager.hf_hub_download") as download:
-        plugin = PhoonnxTTSPlugin(config={"voice": IBERIAN})
-        info = plugin.get_voice_info(IBERIAN)
-    assert (info.voice_id, info.engine.value, str(info.phoneme_type)) == (IBERIAN, "phoonnx", "Phonemizer.TUGAPHONE")
-    download.assert_not_called()
+def test_a_key_outside_the_language_map_warns_once():
+    with patch("phoonnx.config.LOG.warning") as warning:
+        _voice({"xx": _entry("orthography2ipa", "gl-ES")})
+    warning.assert_called_once_with("phonemizer_identity_by_lang key %r is not in lang_id_map", "xx")

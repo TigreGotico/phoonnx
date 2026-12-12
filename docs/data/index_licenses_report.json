@@ -26654,13 +26654,5 @@
   "raw_tag": "mit",
   "reason": null,
   "repo": "Phoonnx/vits-ru_ru-tamara-vosk"
- },
- "TigreGotico/IberianVITS_dii_o2i": {
-  "index_file": "OVOS.json",
-  "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/TigreGotico/IberianVITS_dii_o2i",
-  "raw_tag": "cc-by-nc-nd-4.0",
-  "reason": null,
-  "repo": "TigreGotico/IberianVITS_dii_o2i"
  }
 }

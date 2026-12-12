@@ -6,7 +6,7 @@ from typing import Any, Callable, Mapping, Optional, Union, Dict
 
 import text2spoken
 
-from phoonnx.util import is_arabic, normalize_lang
+from phoonnx.util import LOG, is_arabic, normalize_lang
 from phoonnx.version import VERSION_STR
 from phoonnx.errors import UnsupportedVoiceLanguage
 from phoonnx.tokenizer import (TTSTokenizer, Vocabulary, BlankBetween,
@@ -287,6 +287,15 @@ class VoiceConfig:
                 self.add_diacritics = True
 
         self.lang_code = normalize_lang(self.lang_code or "und", default_region=False)
+
+        for key, entry in self.phonemizer_identity_by_lang.items():
+            try:
+                PhonemeType(entry["backend"])
+            except (KeyError, ValueError):
+                raise ValueError(f"phonemizer_identity_by_lang[{key!r}] has no valid backend: "
+                                 f"{entry.get('backend')!r}") from None
+            if key not in self.lang_id_map:
+                LOG.warning("phonemizer_identity_by_lang key %r is not in lang_id_map", key)
 
     @staticmethod
     def is_mimic3(config: dict[str, Any]) -> bool:

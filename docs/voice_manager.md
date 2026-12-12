@@ -153,8 +153,8 @@ downloaded, is stored once.
 The model file, its config, the tokenizer files and any vocoder, style, speaker encoder or
 other graph of a voice go into the same hub snapshot folder.
 
-A voice in a private Hugging Face repository, such as `TigreGotico/IberianVITS_dii_o2i`, needs
-the environment variable `HF_TOKEN`. The hub client reads it.
+A voice in a private Hugging Face repository needs the environment variable `HF_TOKEN`.
+The hub client reads it.
 
 A voice whose URL is not a Hugging Face file URL, such as a self-hosted voice, gets a
 private copy under the hub cache. Other programs do not share that copy.

@@ -1,6 +1,6 @@
 ## Supported Voices
 
-**Total Voices:** 3333
+**Total Voices:** 3332
 **Total Languages:** 1821
 
 > ⚠️ some languages are duplicated, either using a different script or less specific language code (eg. Kurdish is available in latin, cyrillic and arabic scripts)
@@ -2496,7 +2496,6 @@
 | `OpenVoiceOS/phoonnx_pt-PT_miro_unicode` | `pt-PT` | `phoonnx` | `unicode` |
 | `OpenVoiceOS/pipertts_pt-PT_dii` | `pt-PT` | `piper` | `espeak` |
 | `OpenVoiceOS/pipertts_pt-PT_miro` | `pt-PT` | `piper` | `espeak` |
-| `TigreGotico/IberianVITS_dii_o2i` | `pt-PT` | `phoonnx` | `tugaphone` |
 | `chatterbox/multilingual/pt` | `pt-PT` | `chatterbox` | `unicode` |
 | `outetts/1B/pt` | `pt-PT` | `outetts` | `unicode` |
 | `piper/pt_PT-tugão-medium` | `pt-PT` | `piper` | `espeak` |
