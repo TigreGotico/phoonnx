@@ -175,7 +175,7 @@ If neither `decode_path` nor `vocoder_path` is set, synthesis raises `RuntimeErr
 
 ### Indexed voices
 
-The voices are in `phoonnx/voice_index/f5tts.json`, and each has its own Hub repository in the [F5-TTS collection](https://huggingface.co/collections/Phoonnx/f5-tts-6af8ea7f407234f6f1f08b30).
+The voices are in `phoonnx/voice_index/f5tts.json`, and each has its own Hub repository in the [F5-TTS collection](https://huggingface.co/collections/OpenVoiceOS-Model-Exports/f5-tts-6b1e3f3c3465d27c94acf616).
 
 | voice id | Hub repo | Model | Language | Licence |
 |---|---|---|---|---|
@@ -205,7 +205,7 @@ The Habibi-TTS licence is per model (see its [model card](https://huggingface.co
 | Repo | <https://github.com/SWivid/F5-TTS> |
 | Paper | [arXiv:2410.06885](https://arxiv.org/abs/2410.06885) |
 | ONNX export | <https://github.com/DakeQQ/F5-TTS-ONNX> |
-| ONNX voices | [F5-TTS collection](https://huggingface.co/collections/Phoonnx/f5-tts-6af8ea7f407234f6f1f08b30) |
+| ONNX voices | [F5-TTS collection](https://huggingface.co/collections/OpenVoiceOS-Model-Exports/f5-tts-6b1e3f3c3465d27c94acf616) |
 
 ---
 
