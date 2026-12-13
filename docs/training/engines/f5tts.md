@@ -189,12 +189,12 @@ The voices are in `phoonnx/voice_index/f5tts.json`, and each has its own Hub rep
 | `habibi/ar-irq` | `OpenVoiceOS-Model-Exports/f5tts-ar_iq-habibi_irq-graphemes` | Habibi-TTS IRQ | Iraqi Arabic | apache-2.0 |
 | `habibi/ar-mar` | `OpenVoiceOS-Model-Exports/f5tts-ar_ma-habibi_mar-graphemes` | Habibi-TTS MAR | Moroccan Arabic | apache-2.0 |
 | `namaa/ar-sa-v2` | `OpenVoiceOS-Model-Exports/f5tts-ar_sa-namaa_space-v2-graphemes` | NAMAA Saudi TTS V2, a Habibi fine-tune | Saudi Arabic | cc-by-nc-sa-4.0 |
-| `silma/v1` | `Phoonnx/f5tts-multi-silma_ai-v1-graphemes` | SILMA TTS v1 | Arabic | apache-2.0 |
-| `silma/v1-en` | `Phoonnx/f5tts-multi-silma_ai-v1-graphemes` | SILMA TTS v1, English entry | English | apache-2.0 |
+| `silma/v1` | `OpenVoiceOS-Model-Exports/f5tts-multi-silma_ai-v1-graphemes` | SILMA TTS v1 | Arabic | apache-2.0 |
+| `silma/v1-en` | `OpenVoiceOS-Model-Exports/f5tts-multi-silma_ai-v1-graphemes` | SILMA TTS v1, English entry | English | apache-2.0 |
 | `openbible/tw-asante` | `OpenVoiceOS-Model-Exports/f5tts-tw-asante_openbible-graphemes` | F5-TTS OpenBible Twi (Asante) | Twi (Asante) | cc-by-sa-4.0 |
-| `openbible/ckb` | `Phoonnx/f5tts-ckb-openbible-graphemes` | F5-TTS OpenBible Central Kurdish | Central Kurdish | cc-by-sa-4.0 |
-| `f5tts/sema-afro` | `Phoonnx/f5tts-multi-sema_afro-unicode` | Sema TTS Afro (`travis-moore/sema-tts-afro`) | English and 22 African languages | apache-2.0 |
-| `f5tts/spring` | `Phoonnx/f5tts-multi-spring-unicode` | SPRING F5 (`SPRINGLab/SPRING_F5`) | English and 23 Indian languages | apache-2.0 |
+| `openbible/ckb` | `OpenVoiceOS-Model-Exports/f5tts-ckb-openbible-graphemes` | F5-TTS OpenBible Central Kurdish | Central Kurdish | cc-by-sa-4.0 |
+| `f5tts/sema-afro` | `OpenVoiceOS-Model-Exports/f5tts-multi-sema_afro-unicode` | Sema TTS Afro (`travis-moore/sema-tts-afro`) | English and 22 African languages | apache-2.0 |
+| `f5tts/spring` | `OpenVoiceOS-Model-Exports/f5tts-multi-spring-unicode` | SPRING F5 (`SPRINGLab/SPRING_F5`) | English and 23 Indian languages | apache-2.0 |
 
 The Habibi-TTS licence is per model (see its [model card](https://huggingface.co/SWivid/Habibi-TTS)). Unified, SAU and UAE are non-commercial because of the SADA and Mixat datasets, and NAMAA inherits that licence from its Habibi base.
 

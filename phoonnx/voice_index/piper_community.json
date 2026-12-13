@@ -16,7 +16,7 @@
     },
     "piper_community/MahtaFetrat/Mana-Persian-Piper": {
         "voice_id": "piper_community/MahtaFetrat/Mana-Persian-Piper",
-        "model_url": "https://huggingface.co/Phoonnx/vits-fa_ir-mana-espeak/resolve/fa1bbf2ecd4b0add2fd2de86131637399bb2e0c3/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-mana-espeak/resolve/fa1bbf2ecd4b0add2fd2de86131637399bb2e0c3/model.onnx",
         "phoneme_type": "espeak",
         "lang": "fa-IR",
         "tokens_url": null,
@@ -25,13 +25,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-fa_ir-mana-espeak/resolve/fa1bbf2ecd4b0add2fd2de86131637399bb2e0c3/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-mana-espeak/resolve/fa1bbf2ecd4b0add2fd2de86131637399bb2e0c3/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-fa_ir-mana-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-mana-espeak"
     },
     "piper_community/SadeghK/amir": {
         "voice_id": "piper_community/SadeghK/amir",
-        "model_url": "https://huggingface.co/Phoonnx/vits-fa_ir-amir-espeak/resolve/1b1dc3e7b7f86489309cc3f407accbd4bad843ca/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-amir-espeak/resolve/1b1dc3e7b7f86489309cc3f407accbd4bad843ca/model.onnx",
         "phoneme_type": "espeak",
         "lang": "fa-IR",
         "tokens_url": null,
@@ -40,13 +40,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-fa_ir-amir-espeak/resolve/1b1dc3e7b7f86489309cc3f407accbd4bad843ca/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-amir-espeak/resolve/1b1dc3e7b7f86489309cc3f407accbd4bad843ca/phoonnx.json",
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-fa_ir-amir-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-amir-espeak"
     },
     "piper_community/SadeghK/amir-v2": {
         "voice_id": "piper_community/SadeghK/amir-v2",
-        "model_url": "https://huggingface.co/Phoonnx/vits-fa_ir-amir-espeak-v2/resolve/fd64f8a6a0184edc8ce13548ea1bbb776b2ad678/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-amir-espeak-v2/resolve/fd64f8a6a0184edc8ce13548ea1bbb776b2ad678/model.onnx",
         "phoneme_type": "espeak",
         "lang": "fa-IR",
         "tokens_url": null,
@@ -55,18 +55,18 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-fa_ir-amir-espeak-v2/resolve/fd64f8a6a0184edc8ce13548ea1bbb776b2ad678/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-amir-espeak-v2/resolve/fd64f8a6a0184edc8ce13548ea1bbb776b2ad678/config.json",
         "variants": {
             "int8": {
-                "model_url": "https://huggingface.co/Phoonnx/vits-fa_ir-amir-espeak-v2/resolve/fd64f8a6a0184edc8ce13548ea1bbb776b2ad678/model_int8.onnx"
+                "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-amir-espeak-v2/resolve/fd64f8a6a0184edc8ce13548ea1bbb776b2ad678/model_int8.onnx"
             }
         },
         "license": "CC0-1.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-fa_ir-amir-espeak-v2"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-amir-espeak-v2"
     },
     "piper_community/SadeghK/ganji": {
         "voice_id": "piper_community/SadeghK/ganji",
-        "model_url": "https://huggingface.co/Phoonnx/vits-fa_ir-ganji-espeak/resolve/67ca47ee7c5213fe8f8d94cb670cc1e682f0f933/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-ganji-espeak/resolve/67ca47ee7c5213fe8f8d94cb670cc1e682f0f933/model.onnx",
         "phoneme_type": "espeak",
         "lang": "fa-IR",
         "tokens_url": null,
@@ -75,9 +75,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-fa_ir-ganji-espeak/resolve/67ca47ee7c5213fe8f8d94cb670cc1e682f0f933/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-ganji-espeak/resolve/67ca47ee7c5213fe8f8d94cb670cc1e682f0f933/phoonnx.json",
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-fa_ir-ganji-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-ganji-espeak"
     },
     "piper_community/SadeghK/ganji-adabi": {
         "voice_id": "piper_community/SadeghK/ganji-adabi",
@@ -96,7 +96,7 @@
     },
     "piper_community/mbarnig/lb-LU_androgynous": {
         "voice_id": "piper_community/mbarnig/lb-LU_androgynous",
-        "model_url": "https://huggingface.co/Phoonnx/vits-lb_lu-androgynous-espeak/resolve/6304daec0212e00aaa3f7e1edebb63e52e37b87c/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-lb_lu-androgynous-espeak/resolve/6304daec0212e00aaa3f7e1edebb63e52e37b87c/model.onnx",
         "phoneme_type": "espeak",
         "lang": "lb-LU",
         "tokens_url": null,
@@ -105,13 +105,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-lb_lu-androgynous-espeak/resolve/6304daec0212e00aaa3f7e1edebb63e52e37b87c/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-lb_lu-androgynous-espeak/resolve/6304daec0212e00aaa3f7e1edebb63e52e37b87c/phoonnx.json",
         "license": "CC-BY-4.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-lb_lu-androgynous-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-lb_lu-androgynous-espeak"
     },
     "piper_community/mbarnig/lb-LU_femaleLOD": {
         "voice_id": "piper_community/mbarnig/lb-LU_femaleLOD",
-        "model_url": "https://huggingface.co/Phoonnx/vits-lb_lu-femalelod-espeak/resolve/5b2bf981043069ccf195e9dfff201745c9445bc8/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-lb_lu-femalelod-espeak/resolve/5b2bf981043069ccf195e9dfff201745c9445bc8/model.onnx",
         "phoneme_type": "espeak",
         "lang": "lb-LU",
         "tokens_url": null,
@@ -120,13 +120,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-lb_lu-femalelod-espeak/resolve/5b2bf981043069ccf195e9dfff201745c9445bc8/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-lb_lu-femalelod-espeak/resolve/5b2bf981043069ccf195e9dfff201745c9445bc8/phoonnx.json",
         "license": "CC-BY-4.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-lb_lu-femalelod-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-lb_lu-femalelod-espeak"
     },
     "piper_community/mbarnig/lb-LU_marylux": {
         "voice_id": "piper_community/mbarnig/lb-LU_marylux",
-        "model_url": "https://huggingface.co/Phoonnx/vits-lb_lu-marylux-espeak/resolve/55ed1cf1a8b4979d02698ff37e4ddc9e2b7997d6/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-lb_lu-marylux-espeak/resolve/55ed1cf1a8b4979d02698ff37e4ddc9e2b7997d6/model.onnx",
         "phoneme_type": "espeak",
         "lang": "lb-LU",
         "tokens_url": null,
@@ -135,13 +135,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-lb_lu-marylux-espeak/resolve/55ed1cf1a8b4979d02698ff37e4ddc9e2b7997d6/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-lb_lu-marylux-espeak/resolve/55ed1cf1a8b4979d02698ff37e4ddc9e2b7997d6/phoonnx.json",
         "license": "CC-BY-4.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-lb_lu-marylux-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-lb_lu-marylux-espeak"
     },
     "piper_community/superkeka/ru-RU_luka": {
         "voice_id": "piper_community/superkeka/ru-RU_luka",
-        "model_url": "https://huggingface.co/Phoonnx/vits-ru_ru-luka-espeak/resolve/6f5b86998707ed4bc8e68239435e8957d4e8ead7/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ru_ru-luka-espeak/resolve/6f5b86998707ed4bc8e68239435e8957d4e8ead7/model.onnx",
         "phoneme_type": "espeak",
         "lang": "ru-RU",
         "tokens_url": null,
@@ -150,13 +150,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-ru_ru-luka-espeak/resolve/6f5b86998707ed4bc8e68239435e8957d4e8ead7/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ru_ru-luka-espeak/resolve/6f5b86998707ed4bc8e68239435e8957d4e8ead7/phoonnx.json",
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-ru_ru-luka-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ru_ru-luka-espeak"
     },
     "piper_community/davit312/hy-AM_gor": {
         "voice_id": "piper_community/davit312/hy-AM_gor",
-        "model_url": "https://huggingface.co/Phoonnx/vits-hy_am-gor-espeak/resolve/25b5eb3fadf6eda03b06f07864818d246cf405f8/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-hy_am-gor-espeak/resolve/25b5eb3fadf6eda03b06f07864818d246cf405f8/model.onnx",
         "phoneme_type": "espeak",
         "lang": "hy-AM",
         "tokens_url": null,
@@ -165,13 +165,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-hy_am-gor-espeak/resolve/25b5eb3fadf6eda03b06f07864818d246cf405f8/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-hy_am-gor-espeak/resolve/25b5eb3fadf6eda03b06f07864818d246cf405f8/phoonnx.json",
         "license": "GPL-2.0-only",
-        "license_source": "https://huggingface.co/Phoonnx/vits-hy_am-gor-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-hy_am-gor-espeak"
     },
     "piper_community/raphaelmerx/tdt-TL_joao": {
         "voice_id": "piper_community/raphaelmerx/tdt-TL_joao",
-        "model_url": "https://huggingface.co/Phoonnx/vits-tdt_tl-joao-espeak/resolve/6a0d1e8ee79e36668c4c7a64ade4c07a9a828460/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-tdt_tl-joao-espeak/resolve/6a0d1e8ee79e36668c4c7a64ade4c07a9a828460/model.onnx",
         "phoneme_type": "espeak",
         "lang": "tdt-TL",
         "phonemizer_lang": "pt",
@@ -181,13 +181,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-tdt_tl-joao-espeak/resolve/6a0d1e8ee79e36668c4c7a64ade4c07a9a828460/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-tdt_tl-joao-espeak/resolve/6a0d1e8ee79e36668c4c7a64ade4c07a9a828460/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-tdt_tl-joao-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-tdt_tl-joao-espeak"
     },
     "piper_community/wezzmeister/sv-SE_lisa": {
         "voice_id": "piper_community/wezzmeister/sv-SE_lisa",
-        "model_url": "https://huggingface.co/Phoonnx/vits-sv_se-lisa-espeak/resolve/9f717faf9528ddfb8d741f67cd548766678edf4a/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-sv_se-lisa-espeak/resolve/9f717faf9528ddfb8d741f67cd548766678edf4a/model.onnx",
         "phoneme_type": "espeak",
         "lang": "sv-SE",
         "tokens_url": null,
@@ -196,13 +196,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-sv_se-lisa-espeak/resolve/9f717faf9528ddfb8d741f67cd548766678edf4a/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-sv_se-lisa-espeak/resolve/9f717faf9528ddfb8d741f67cd548766678edf4a/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-sv_se-lisa-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-sv_se-lisa-espeak"
     },
     "piper_community/larcanio/es-AR_daniela": {
         "voice_id": "piper_community/larcanio/es-AR_daniela",
-        "model_url": "https://huggingface.co/Phoonnx/vits-es_ar-daniela-espeak/resolve/338375a0122f606ab04b762d3c70cdba33a9878c/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-es_ar-daniela-espeak/resolve/338375a0122f606ab04b762d3c70cdba33a9878c/model.onnx",
         "phoneme_type": "espeak",
         "lang": "es-AR",
         "tokens_url": null,
@@ -211,13 +211,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-es_ar-daniela-espeak/resolve/338375a0122f606ab04b762d3c70cdba33a9878c/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-es_ar-daniela-espeak/resolve/338375a0122f606ab04b762d3c70cdba33a9878c/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-es_ar-daniela-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-es_ar-daniela-espeak"
     },
     "piper_community/friyin/es-ES_friyin": {
         "voice_id": "piper_community/friyin/es-ES_friyin",
-        "model_url": "https://huggingface.co/Phoonnx/vits-es_es-carlfm-high-espeak/resolve/2aaed963051486e1104896c6e971d120ae213a49/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-es_es-carlfm-high-espeak/resolve/2aaed963051486e1104896c6e971d120ae213a49/model.onnx",
         "phoneme_type": "espeak",
         "lang": "es-ES",
         "tokens_url": null,
@@ -226,13 +226,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-es_es-carlfm-high-espeak/resolve/2aaed963051486e1104896c6e971d120ae213a49/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-es_es-carlfm-high-espeak/resolve/2aaed963051486e1104896c6e971d120ae213a49/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-es_es-carlfm-high-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-es_es-carlfm-high-espeak"
     },
     "piper_community/Wiseyak/ne-NP_seto_bagh": {
         "voice_id": "piper_community/Wiseyak/ne-NP_seto_bagh",
-        "model_url": "https://huggingface.co/Phoonnx/vits-ne_np-seto_bagh-espeak/resolve/05a36838aae6a7e08d1736d6246df893ce9378e0/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ne_np-seto_bagh-espeak/resolve/05a36838aae6a7e08d1736d6246df893ce9378e0/model.onnx",
         "phoneme_type": "espeak",
         "lang": "ne-NP",
         "tokens_url": null,
@@ -241,13 +241,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-ne_np-seto_bagh-espeak/resolve/05a36838aae6a7e08d1736d6246df893ce9378e0/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ne_np-seto_bagh-espeak/resolve/05a36838aae6a7e08d1736d6246df893ce9378e0/phoonnx.json",
         "license": "other",
-        "license_source": "https://huggingface.co/Phoonnx/vits-ne_np-seto_bagh-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ne_np-seto_bagh-espeak"
     },
     "piper_community/colafly/zh-TW_yt-chinese_female": {
         "voice_id": "piper_community/colafly/zh-TW_yt-chinese_female",
-        "model_url": "https://huggingface.co/Phoonnx/vits-zh_tw-yt_female-espeak/resolve/36a480bee5b4c2c717065cb4cdc0f31a5879ace0/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-zh_tw-yt_female-espeak/resolve/36a480bee5b4c2c717065cb4cdc0f31a5879ace0/model.onnx",
         "phoneme_type": "espeak",
         "lang": "zh-TW",
         "tokens_url": null,
@@ -256,13 +256,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-zh_tw-yt_female-espeak/resolve/36a480bee5b4c2c717065cb4cdc0f31a5879ace0/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-zh_tw-yt_female-espeak/resolve/36a480bee5b4c2c717065cb4cdc0f31a5879ace0/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-zh_tw-yt_female-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-zh_tw-yt_female-espeak"
     },
     "piper_community/ppisljar/sl-SI_artur": {
         "voice_id": "piper_community/ppisljar/sl-SI_artur",
-        "model_url": "https://huggingface.co/Phoonnx/vits-sl_si-artur-espeak/resolve/70af96d789dd18b352f6beea0a4e8e51d713fd1f/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-sl_si-artur-espeak/resolve/70af96d789dd18b352f6beea0a4e8e51d713fd1f/model.onnx",
         "phoneme_type": "espeak",
         "lang": "sl-SI",
         "tokens_url": null,
@@ -271,13 +271,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-sl_si-artur-espeak/resolve/70af96d789dd18b352f6beea0a4e8e51d713fd1f/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-sl_si-artur-espeak/resolve/70af96d789dd18b352f6beea0a4e8e51d713fd1f/phoonnx.json",
         "license": "CC-BY-4.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-sl_si-artur-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-sl_si-artur-espeak"
     },
     "piper_community/giganticlab/id-ID_news": {
         "voice_id": "piper_community/giganticlab/id-ID_news",
-        "model_url": "https://huggingface.co/Phoonnx/vits-id_id-news-espeak/resolve/f859cfe14325acf8a457d297dfc8704c6190d564/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-id_id-news-espeak/resolve/f859cfe14325acf8a457d297dfc8704c6190d564/model.onnx",
         "phoneme_type": "espeak",
         "lang": "id-ID",
         "tokens_url": null,
@@ -286,13 +286,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-id_id-news-espeak/resolve/f859cfe14325acf8a457d297dfc8704c6190d564/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-id_id-news-espeak/resolve/f859cfe14325acf8a457d297dfc8704c6190d564/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-id_id-news-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-id_id-news-espeak"
     },
     "piper_community/phcatan9921/vi-VN_vais1000": {
         "voice_id": "piper_community/phcatan9921/vi-VN_vais1000",
-        "model_url": "https://huggingface.co/Phoonnx/vits-vi_vn-vais1000-espeak/resolve/2be30840b788d603da8c50cb76234c6289d04ca7/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-vi_vn-vais1000-espeak/resolve/2be30840b788d603da8c50cb76234c6289d04ca7/model.onnx",
         "phoneme_type": "espeak",
         "lang": "vi-VN",
         "tokens_url": null,
@@ -301,13 +301,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-vi_vn-vais1000-espeak/resolve/2be30840b788d603da8c50cb76234c6289d04ca7/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-vi_vn-vais1000-espeak/resolve/2be30840b788d603da8c50cb76234c6289d04ca7/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-vi_vn-vais1000-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-vi_vn-vais1000-espeak"
     },
     "piper_community/phcatan9921/vi-VN_vais1000-v2": {
         "voice_id": "piper_community/phcatan9921/vi-VN_vais1000-v2",
-        "model_url": "https://huggingface.co/Phoonnx/vits-vi_vn-vais1000-espeak-v2/resolve/bcdd99d69208616750077a2c2655900403864b2f/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-vi_vn-vais1000-espeak-v2/resolve/bcdd99d69208616750077a2c2655900403864b2f/model.onnx",
         "phoneme_type": "espeak",
         "lang": "vi-VN",
         "tokens_url": null,
@@ -316,18 +316,18 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-vi_vn-vais1000-espeak-v2/resolve/bcdd99d69208616750077a2c2655900403864b2f/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-vi_vn-vais1000-espeak-v2/resolve/bcdd99d69208616750077a2c2655900403864b2f/config.json",
         "variants": {
             "int8": {
-                "model_url": "https://huggingface.co/Phoonnx/vits-vi_vn-vais1000-espeak-v2/resolve/bcdd99d69208616750077a2c2655900403864b2f/model_int8.onnx"
+                "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-vi_vn-vais1000-espeak-v2/resolve/bcdd99d69208616750077a2c2655900403864b2f/model_int8.onnx"
             }
         },
         "license": "CC-BY-4.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-vi_vn-vais1000-espeak-v2"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-vi_vn-vais1000-espeak-v2"
     },
     "piper_community/phatjkk/vi-VN_InfoRe": {
         "voice_id": "piper_community/phatjkk/vi-VN_InfoRe",
-        "model_url": "https://huggingface.co/Phoonnx/vits-vi_vn-infore-espeak/resolve/371666573e0033e0357356ec8bc95d455236cd73/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-vi_vn-infore-espeak/resolve/371666573e0033e0357356ec8bc95d455236cd73/model.onnx",
         "phoneme_type": "espeak",
         "lang": "vi-VN",
         "tokens_url": null,
@@ -336,9 +336,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-vi_vn-infore-espeak/resolve/371666573e0033e0357356ec8bc95d455236cd73/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-vi_vn-infore-espeak/resolve/371666573e0033e0357356ec8bc95d455236cd73/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-vi_vn-infore-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-vi_vn-infore-espeak"
     },
     "piper_community/RaivisDejus/lv-LV_Aivars": {
         "voice_id": "piper_community/RaivisDejus/lv-LV_Aivars",
@@ -357,7 +357,7 @@
     },
     "piper_community/PravalX/hi-IN_priyamvada": {
         "voice_id": "piper_community/PravalX/hi-IN_priyamvada",
-        "model_url": "https://huggingface.co/Phoonnx/vits-hi_in-priyamvada-espeak/resolve/ded09dc9d6f53695aad63e8a089a4d19ae17f64d/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-hi_in-priyamvada-espeak/resolve/ded09dc9d6f53695aad63e8a089a4d19ae17f64d/model.onnx",
         "phoneme_type": "espeak",
         "lang": "hi-IN",
         "tokens_url": null,
@@ -366,13 +366,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-hi_in-priyamvada-espeak/resolve/ded09dc9d6f53695aad63e8a089a4d19ae17f64d/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-hi_in-priyamvada-espeak/resolve/ded09dc9d6f53695aad63e8a089a4d19ae17f64d/phoonnx.json",
         "license": "other",
-        "license_source": "https://huggingface.co/Phoonnx/vits-hi_in-priyamvada-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-hi_in-priyamvada-espeak"
     },
     "piper_community/PravalX/hi-IN_pratham": {
         "voice_id": "piper_community/PravalX/hi-IN_pratham",
-        "model_url": "https://huggingface.co/Phoonnx/vits-hi_in-pratham-espeak/resolve/d8db2f88c8eb408121bdc3b654a5b72ff529e446/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-hi_in-pratham-espeak/resolve/d8db2f88c8eb408121bdc3b654a5b72ff529e446/model.onnx",
         "phoneme_type": "espeak",
         "lang": "hi-IN",
         "tokens_url": null,
@@ -381,9 +381,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-hi_in-pratham-espeak/resolve/d8db2f88c8eb408121bdc3b654a5b72ff529e446/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-hi_in-pratham-espeak/resolve/d8db2f88c8eb408121bdc3b654a5b72ff529e446/phoonnx.json",
         "license": "other",
-        "license_source": "https://huggingface.co/Phoonnx/vits-hi_in-pratham-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-hi_in-pratham-espeak"
     },
     "piper_community/WitoldG/pl-PL_jarvis": {
         "voice_id": "piper_community/WitoldG/pl-PL_jarvis",
@@ -402,7 +402,7 @@
     },
     "piper_community/WitoldG/pl-PL_justyna": {
         "voice_id": "piper_community/WitoldG/pl-PL_justyna",
-        "model_url": "https://huggingface.co/Phoonnx/vits-pl_pl-justyna-espeak/resolve/8bba68861d004609080a09d2c629eb6d3b3ded81/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-pl_pl-justyna-espeak/resolve/8bba68861d004609080a09d2c629eb6d3b3ded81/model.onnx",
         "phoneme_type": "espeak",
         "lang": "pl-PL",
         "tokens_url": null,
@@ -411,13 +411,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-pl_pl-justyna-espeak/resolve/8bba68861d004609080a09d2c629eb6d3b3ded81/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-pl_pl-justyna-espeak/resolve/8bba68861d004609080a09d2c629eb6d3b3ded81/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-pl_pl-justyna-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-pl_pl-justyna-espeak"
     },
     "piper_community/WitoldG/pl-PL_meski": {
         "voice_id": "piper_community/WitoldG/pl-PL_meski",
-        "model_url": "https://huggingface.co/Phoonnx/vits-pl_pl-meski-espeak/resolve/029ed5f627076c28009a8a000050e55350e44a94/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-pl_pl-meski-espeak/resolve/029ed5f627076c28009a8a000050e55350e44a94/model.onnx",
         "phoneme_type": "espeak",
         "lang": "pl-PL",
         "tokens_url": null,
@@ -426,13 +426,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-pl_pl-meski-espeak/resolve/029ed5f627076c28009a8a000050e55350e44a94/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-pl_pl-meski-espeak/resolve/029ed5f627076c28009a8a000050e55350e44a94/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-pl_pl-meski-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-pl_pl-meski-espeak"
     },
     "piper_community/WitoldG/pl-PL_zenski": {
         "voice_id": "piper_community/WitoldG/pl-PL_zenski",
-        "model_url": "https://huggingface.co/Phoonnx/vits-pl_pl-zenski-espeak/resolve/8f9a243794824095fd026f2bbde9468a173a3d35/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-pl_pl-zenski-espeak/resolve/8f9a243794824095fd026f2bbde9468a173a3d35/model.onnx",
         "phoneme_type": "espeak",
         "lang": "pl-PL",
         "tokens_url": null,
@@ -441,13 +441,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-pl_pl-zenski-espeak/resolve/8f9a243794824095fd026f2bbde9468a173a3d35/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-pl_pl-zenski-espeak/resolve/8f9a243794824095fd026f2bbde9468a173a3d35/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-pl_pl-zenski-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-pl_pl-zenski-espeak"
     },
     "piper_community/srxz/pt-BR_sage": {
         "voice_id": "piper_community/srxz/pt-BR_sage",
-        "model_url": "https://huggingface.co/Phoonnx/vits-pt_br-sage-espeak/resolve/461df7e6ba6cf1a7a5be943082474074d92e4a16/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-pt_br-sage-espeak/resolve/461df7e6ba6cf1a7a5be943082474074d92e4a16/model.onnx",
         "phoneme_type": "espeak",
         "lang": "pt-BR",
         "tokens_url": null,
@@ -456,13 +456,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-pt_br-sage-espeak/resolve/461df7e6ba6cf1a7a5be943082474074d92e4a16/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-pt_br-sage-espeak/resolve/461df7e6ba6cf1a7a5be943082474074d92e4a16/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-pt_br-sage-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-pt_br-sage-espeak"
     },
     "piper_community/Thomcles/cs-CZ_honza_medium": {
         "voice_id": "piper_community/Thomcles/cs-CZ_honza_medium",
-        "model_url": "https://huggingface.co/Phoonnx/vits-cs_cz-honza-medium-espeak/resolve/bc167a18a3ec446a95c5285a93765dc7cc1ad5b1/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-cs_cz-honza-medium-espeak/resolve/bc167a18a3ec446a95c5285a93765dc7cc1ad5b1/model.onnx",
         "phoneme_type": "espeak",
         "lang": "cs-CZ",
         "tokens_url": null,
@@ -471,13 +471,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-cs_cz-honza-medium-espeak/resolve/bc167a18a3ec446a95c5285a93765dc7cc1ad5b1/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-cs_cz-honza-medium-espeak/resolve/bc167a18a3ec446a95c5285a93765dc7cc1ad5b1/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-cs_cz-honza-medium-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-cs_cz-honza-medium-espeak"
     },
     "piper_community/Thomcles/cs-CZ_honza_high": {
         "voice_id": "piper_community/Thomcles/cs-CZ_honza_high",
-        "model_url": "https://huggingface.co/Phoonnx/vits-cs_cz-honza-high-espeak/resolve/a4e8d39379c4fbb6e71800832992ee7f2cedbc4a/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-cs_cz-honza-high-espeak/resolve/a4e8d39379c4fbb6e71800832992ee7f2cedbc4a/model.onnx",
         "phoneme_type": "espeak",
         "lang": "cs-CZ",
         "tokens_url": null,
@@ -486,13 +486,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-cs_cz-honza-high-espeak/resolve/a4e8d39379c4fbb6e71800832992ee7f2cedbc4a/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-cs_cz-honza-high-espeak/resolve/a4e8d39379c4fbb6e71800832992ee7f2cedbc4a/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-cs_cz-honza-high-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-cs_cz-honza-high-espeak"
     },
     "piper_community/AsmoKoskinen/fi-FI_asmo": {
         "voice_id": "piper_community/AsmoKoskinen/fi-FI_asmo",
-        "model_url": "https://huggingface.co/Phoonnx/vits-fi_fi-asmo-espeak/resolve/52e2c75fdd8fae0dff872e3e7e3c9fe40f99b4dd/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fi_fi-asmo-espeak/resolve/52e2c75fdd8fae0dff872e3e7e3c9fe40f99b4dd/model.onnx",
         "phoneme_type": "espeak",
         "lang": "fi-FI",
         "tokens_url": null,
@@ -501,13 +501,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-fi_fi-asmo-espeak/resolve/52e2c75fdd8fae0dff872e3e7e3c9fe40f99b4dd/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fi_fi-asmo-espeak/resolve/52e2c75fdd8fae0dff872e3e7e3c9fe40f99b4dd/phoonnx.json",
         "license": "CC-BY-NC-4.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-fi_fi-asmo-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fi_fi-asmo-espeak"
     },
     "piper_community/gyroing/fa-IR_gyro": {
         "voice_id": "piper_community/gyroing/fa-IR_gyro",
-        "model_url": "https://huggingface.co/Phoonnx/vits-fa_ir-gyro-espeak/resolve/5acd2cde9c92cae36bb5ad51eaf9efe99773b1de/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-gyro-espeak/resolve/5acd2cde9c92cae36bb5ad51eaf9efe99773b1de/model.onnx",
         "phoneme_type": "espeak",
         "lang": "fa-IR",
         "tokens_url": null,
@@ -516,13 +516,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-fa_ir-gyro-espeak/resolve/5acd2cde9c92cae36bb5ad51eaf9efe99773b1de/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-gyro-espeak/resolve/5acd2cde9c92cae36bb5ad51eaf9efe99773b1de/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-fa_ir-gyro-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-gyro-espeak"
     },
     "piper_community/mah92/fa-IR_Reza-And-Ibrahim": {
         "voice_id": "piper_community/mah92/fa-IR_Reza-And-Ibrahim",
-        "model_url": "https://huggingface.co/Phoonnx/vits-fa_ir-reza_and_ibrahim-espeak/resolve/0e62e3bd752997b4789f42a62e39255bce62dba4/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-reza_and_ibrahim-espeak/resolve/0e62e3bd752997b4789f42a62e39255bce62dba4/model.onnx",
         "phoneme_type": "espeak",
         "lang": "fa-IR",
         "tokens_url": null,
@@ -531,13 +531,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-fa_ir-reza_and_ibrahim-espeak/resolve/0e62e3bd752997b4789f42a62e39255bce62dba4/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-reza_and_ibrahim-espeak/resolve/0e62e3bd752997b4789f42a62e39255bce62dba4/phoonnx.json",
         "license": "CC0-1.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-fa_ir-reza_and_ibrahim-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fa_ir-reza_and_ibrahim-espeak"
     },
     "piper_community/Einrich99/it-IT_ugo": {
         "voice_id": "piper_community/Einrich99/it-IT_ugo",
-        "model_url": "https://huggingface.co/Phoonnx/vits-it_it-ugo-espeak/resolve/aa9acc7900e1df1f7f261e8e9a2a4f8c708751d4/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-it_it-ugo-espeak/resolve/aa9acc7900e1df1f7f261e8e9a2a4f8c708751d4/model.onnx",
         "phoneme_type": "espeak",
         "lang": "it-IT",
         "tokens_url": null,
@@ -546,9 +546,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-it_it-ugo-espeak/resolve/aa9acc7900e1df1f7f261e8e9a2a4f8c708751d4/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-it_it-ugo-espeak/resolve/aa9acc7900e1df1f7f261e8e9a2a4f8c708751d4/phoonnx.json",
         "license": "CC-BY-4.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-it_it-ugo-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-it_it-ugo-espeak"
     },
     "piper_community/paolapersico1/it-IT_paola": {
         "voice_id": "piper_community/paolapersico1/it-IT_paola",
@@ -567,7 +567,7 @@
     },
     "piper_community/paolapersico1/it-IT_paola-v2": {
         "voice_id": "piper_community/paolapersico1/it-IT_paola-v2",
-        "model_url": "https://huggingface.co/Phoonnx/vits-it_it-paola-espeak-v2/resolve/a17e4a752a5208fd8e09a83f62927365ac0e4590/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-it_it-paola-espeak-v2/resolve/a17e4a752a5208fd8e09a83f62927365ac0e4590/model.onnx",
         "phoneme_type": "espeak",
         "lang": "it-IT",
         "tokens_url": null,
@@ -576,14 +576,14 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-it_it-paola-espeak-v2/resolve/a17e4a752a5208fd8e09a83f62927365ac0e4590/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-it_it-paola-espeak-v2/resolve/a17e4a752a5208fd8e09a83f62927365ac0e4590/config.json",
         "variants": {
             "int8": {
-                "model_url": "https://huggingface.co/Phoonnx/vits-it_it-paola-espeak-v2/resolve/a17e4a752a5208fd8e09a83f62927365ac0e4590/model_int8.onnx"
+                "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-it_it-paola-espeak-v2/resolve/a17e4a752a5208fd8e09a83f62927365ac0e4590/model_int8.onnx"
             }
         },
         "license": "CC0-1.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-it_it-paola-espeak-v2"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-it_it-paola-espeak-v2"
     },
     "piper_community/kirys79/it-IT_Aurora": {
         "voice_id": "piper_community/kirys79/it-IT_Aurora",
@@ -602,7 +602,7 @@
     },
     "piper_community/kirys79/it-IT_Giorgio": {
         "voice_id": "piper_community/kirys79/it-IT_Giorgio",
-        "model_url": "https://huggingface.co/Phoonnx/vits-it_it-giorgio-espeak/resolve/b35283f728858b80ea4825285b41f4c394b12811/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-it_it-giorgio-espeak/resolve/b35283f728858b80ea4825285b41f4c394b12811/model.onnx",
         "phoneme_type": "espeak",
         "lang": "it-IT",
         "tokens_url": null,
@@ -611,13 +611,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-it_it-giorgio-espeak/resolve/b35283f728858b80ea4825285b41f4c394b12811/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-it_it-giorgio-espeak/resolve/b35283f728858b80ea4825285b41f4c394b12811/phoonnx.json",
         "license": "CC-BY-4.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-it_it-giorgio-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-it_it-giorgio-espeak"
     },
     "piper_community/kirys79/it-IT_Leonardo": {
         "voice_id": "piper_community/kirys79/it-IT_Leonardo",
-        "model_url": "https://huggingface.co/Phoonnx/vits-it_it-leonardo-espeak/resolve/497a7ef7f2617e2b78717a21f9e7b9996c04cb2b/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-it_it-leonardo-espeak/resolve/497a7ef7f2617e2b78717a21f9e7b9996c04cb2b/model.onnx",
         "phoneme_type": "espeak",
         "lang": "it-IT",
         "tokens_url": null,
@@ -626,9 +626,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-it_it-leonardo-espeak/resolve/497a7ef7f2617e2b78717a21f9e7b9996c04cb2b/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-it_it-leonardo-espeak/resolve/497a7ef7f2617e2b78717a21f9e7b9996c04cb2b/phoonnx.json",
         "license": "CC-BY-4.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-it_it-leonardo-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-it_it-leonardo-espeak"
     },
     "piper_community/nardocolin/en-GB_Colin": {
         "voice_id": "piper_community/nardocolin/en-GB_Colin",
@@ -662,7 +662,7 @@
     },
     "piper_community/agentvibe/en-US_kristin": {
         "voice_id": "piper_community/agentvibe/en-US_kristin",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-kristin-espeak/resolve/e7db2c160b32801960dd93ac0e7870a1c34a5a5b/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-kristin-espeak/resolve/e7db2c160b32801960dd93ac0e7870a1c34a5a5b/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -671,13 +671,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-kristin-espeak/resolve/e7db2c160b32801960dd93ac0e7870a1c34a5a5b/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-kristin-espeak/resolve/e7db2c160b32801960dd93ac0e7870a1c34a5a5b/phoonnx.json",
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-kristin-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-kristin-espeak"
     },
     "piper_community/agentvibe/en-IE_jenny": {
         "voice_id": "piper_community/agentvibe/en-IE_jenny",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_ie-jenny-espeak/resolve/faa3763f68bc4def80043a6169b2df7f0e7c6410/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_ie-jenny-espeak/resolve/faa3763f68bc4def80043a6169b2df7f0e7c6410/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-IE",
         "tokens_url": null,
@@ -686,9 +686,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_ie-jenny-espeak/resolve/faa3763f68bc4def80043a6169b2df7f0e7c6410/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_ie-jenny-espeak/resolve/faa3763f68bc4def80043a6169b2df7f0e7c6410/phoonnx.json",
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_ie-jenny-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_ie-jenny-espeak"
     },
     "piper_community/agentvibe/en_16Speakers": {
         "voice_id": "piper_community/agentvibe/en_16Speakers",
@@ -707,7 +707,7 @@
     },
     "piper_community/agentvibe/en-US_Cheetah": {
         "voice_id": "piper_community/agentvibe/en-US_Cheetah",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-cheetah-espeak/resolve/6a198a596d9b5a0a50251c81cc7528f2750aa355/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-cheetah-espeak/resolve/6a198a596d9b5a0a50251c81cc7528f2750aa355/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -716,13 +716,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-cheetah-espeak/resolve/6a198a596d9b5a0a50251c81cc7528f2750aa355/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-cheetah-espeak/resolve/6a198a596d9b5a0a50251c81cc7528f2750aa355/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-cheetah-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-cheetah-espeak"
     },
     "piper_community/agentvibe/en-US_KingCheetah": {
         "voice_id": "piper_community/agentvibe/en-US_KingCheetah",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-kingcheetah-espeak/resolve/6538720bfaa6d5cf47743e526fc604a4eea6c33d/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-kingcheetah-espeak/resolve/6538720bfaa6d5cf47743e526fc604a4eea6c33d/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -731,13 +731,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-kingcheetah-espeak/resolve/6538720bfaa6d5cf47743e526fc604a4eea6c33d/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-kingcheetah-espeak/resolve/6538720bfaa6d5cf47743e526fc604a4eea6c33d/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-kingcheetah-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-kingcheetah-espeak"
     },
     "piper_community/agentvibe/en-US_silverfox": {
         "voice_id": "piper_community/agentvibe/en-US_silverfox",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-silverfox-espeak/resolve/2b8846e306c14efd0f0cb72cbc01ca62a49be992/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-silverfox-espeak/resolve/2b8846e306c14efd0f0cb72cbc01ca62a49be992/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -746,13 +746,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-silverfox-espeak/resolve/2b8846e306c14efd0f0cb72cbc01ca62a49be992/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-silverfox-espeak/resolve/2b8846e306c14efd0f0cb72cbc01ca62a49be992/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-silverfox-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-silverfox-espeak"
     },
     "piper_community/campwill/en-US_HAL-9000": {
         "voice_id": "piper_community/campwill/en-US_HAL-9000",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-hal_9000-espeak/resolve/64e45d4020d66986455d5b7c433ffd6f2d420510/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-hal_9000-espeak/resolve/64e45d4020d66986455d5b7c433ffd6f2d420510/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -761,13 +761,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-hal_9000-espeak/resolve/64e45d4020d66986455d5b7c433ffd6f2d420510/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-hal_9000-espeak/resolve/64e45d4020d66986455d5b7c433ffd6f2d420510/phoonnx.json",
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-hal_9000-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-hal_9000-espeak"
     },
     "piper_community/redromnon/en-US_elise": {
         "voice_id": "piper_community/redromnon/en-US_elise",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-elise-espeak/resolve/2758ed1e7f3db9b6a2fb2c9d345ab0b697db0918/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-elise-espeak/resolve/2758ed1e7f3db9b6a2fb2c9d345ab0b697db0918/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -776,13 +776,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-elise-espeak/resolve/2758ed1e7f3db9b6a2fb2c9d345ab0b697db0918/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-elise-espeak/resolve/2758ed1e7f3db9b6a2fb2c9d345ab0b697db0918/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-elise-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-elise-espeak"
     },
     "piper_community/poisson-fish/en-US_vasco": {
         "voice_id": "piper_community/poisson-fish/en-US_vasco",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-vasco-espeak/resolve/dd141d88c1c7b09a8b4d4b356e26ef22bc82d148/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-vasco-espeak/resolve/dd141d88c1c7b09a8b4d4b356e26ef22bc82d148/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -791,13 +791,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-vasco-espeak/resolve/dd141d88c1c7b09a8b4d4b356e26ef22bc82d148/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-vasco-espeak/resolve/dd141d88c1c7b09a8b4d4b356e26ef22bc82d148/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-vasco-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-vasco-espeak"
     },
     "piper_community/rokeya71/en-US_GlaDOS": {
         "voice_id": "piper_community/rokeya71/en-US_GlaDOS",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-glados-espeak/resolve/840a9c23cf31031a5c5270e716de797ae14d5984/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-glados-espeak/resolve/840a9c23cf31031a5c5270e716de797ae14d5984/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -806,13 +806,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-glados-espeak/resolve/840a9c23cf31031a5c5270e716de797ae14d5984/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-glados-espeak/resolve/840a9c23cf31031a5c5270e716de797ae14d5984/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-glados-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-glados-espeak"
     },
     "piper_community/Aquaaa123/en-US_pda-subnautica": {
         "voice_id": "piper_community/Aquaaa123/en-US_pda-subnautica",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-pda_subnautica-espeak/resolve/86ae829595a354f2138b4f3f94239a85d4a5a101/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-pda_subnautica-espeak/resolve/86ae829595a354f2138b4f3f94239a85d4a5a101/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -821,9 +821,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-pda_subnautica-espeak/resolve/86ae829595a354f2138b4f3f94239a85d4a5a101/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-pda_subnautica-espeak/resolve/86ae829595a354f2138b4f3f94239a85d4a5a101/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-pda_subnautica-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-pda_subnautica-espeak"
     },
     "piper_community/drewThomasson/en-US_death_from_puss_and_boots": {
         "voice_id": "piper_community/drewThomasson/en-US_death_from_puss_and_boots",
@@ -842,7 +842,7 @@
     },
     "piper_community/samarthshrivas/en-US_Andrew-Huberman": {
         "voice_id": "piper_community/samarthshrivas/en-US_Andrew-Huberman",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-andrew_huberman-espeak/resolve/74c2f09f12059cfd533be03fc15550220be2dece/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-andrew_huberman-espeak/resolve/74c2f09f12059cfd533be03fc15550220be2dece/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -851,9 +851,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-andrew_huberman-espeak/resolve/74c2f09f12059cfd533be03fc15550220be2dece/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-andrew_huberman-espeak/resolve/74c2f09f12059cfd533be03fc15550220be2dece/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-andrew_huberman-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-andrew_huberman-espeak"
     },
     "piper_community/swqg-messiah/en-US_chitti": {
         "voice_id": "piper_community/swqg-messiah/en-US_chitti",
@@ -872,7 +872,7 @@
     },
     "piper_community/brycebeattie/en-US_Clean100": {
         "voice_id": "piper_community/brycebeattie/en-US_Clean100",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-clean100-espeak/resolve/05e1d6f9259a8589dcd224dd0f1bdb2874ab73a6/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-clean100-espeak/resolve/05e1d6f9259a8589dcd224dd0f1bdb2874ab73a6/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -881,13 +881,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-clean100-espeak/resolve/05e1d6f9259a8589dcd224dd0f1bdb2874ab73a6/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-clean100-espeak/resolve/05e1d6f9259a8589dcd224dd0f1bdb2874ab73a6/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-clean100-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-clean100-espeak"
     },
     "piper_community/simoniz0r/en-US_bobby": {
         "voice_id": "piper_community/simoniz0r/en-US_bobby",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-bobby-espeak/resolve/467c22532425a00e315e78a1d0c94b219d57b34b/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-bobby-espeak/resolve/467c22532425a00e315e78a1d0c94b219d57b34b/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -896,13 +896,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-bobby-espeak/resolve/467c22532425a00e315e78a1d0c94b219d57b34b/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-bobby-espeak/resolve/467c22532425a00e315e78a1d0c94b219d57b34b/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-bobby-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-bobby-espeak"
     },
     "piper_community/simoniz0r/en-US_carl": {
         "voice_id": "piper_community/simoniz0r/en-US_carl",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-carl-espeak/resolve/ddd5a3c1fb72153ae06884fecc8300fa3c5422a6/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-carl-espeak/resolve/ddd5a3c1fb72153ae06884fecc8300fa3c5422a6/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -911,13 +911,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-carl-espeak/resolve/ddd5a3c1fb72153ae06884fecc8300fa3c5422a6/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-carl-espeak/resolve/ddd5a3c1fb72153ae06884fecc8300fa3c5422a6/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-carl-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-carl-espeak"
     },
     "piper_community/simoniz0r/en-US_eminem": {
         "voice_id": "piper_community/simoniz0r/en-US_eminem",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-eminem-espeak/resolve/fa7de90b9233789751a4a6896faed1a3e269abf3/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-eminem-espeak/resolve/fa7de90b9233789751a4a6896faed1a3e269abf3/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -926,13 +926,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-eminem-espeak/resolve/fa7de90b9233789751a4a6896faed1a3e269abf3/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-eminem-espeak/resolve/fa7de90b9233789751a4a6896faed1a3e269abf3/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-eminem-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-eminem-espeak"
     },
     "piper_community/simoniz0r/en-US_patrick": {
         "voice_id": "piper_community/simoniz0r/en-US_patrick",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-patrick-espeak/resolve/94bb783c5e4975bfcee6fdc978a2a5070a0b3da5/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-patrick-espeak/resolve/94bb783c5e4975bfcee6fdc978a2a5070a0b3da5/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -941,13 +941,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-patrick-espeak/resolve/94bb783c5e4975bfcee6fdc978a2a5070a0b3da5/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-patrick-espeak/resolve/94bb783c5e4975bfcee6fdc978a2a5070a0b3da5/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-patrick-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-patrick-espeak"
     },
     "piper_community/dividebysandwich/en-US_Data": {
         "voice_id": "piper_community/dividebysandwich/en-US_Data",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-data-espeak/resolve/3c32259da8c121a1845f73dee5afc5c098c51db6/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-data-espeak/resolve/3c32259da8c121a1845f73dee5afc5c098c51db6/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -956,13 +956,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-data-espeak/resolve/3c32259da8c121a1845f73dee5afc5c098c51db6/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-data-espeak/resolve/3c32259da8c121a1845f73dee5afc5c098c51db6/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-data-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-data-espeak"
     },
     "piper_community/dividebysandwich/en-US_Picard": {
         "voice_id": "piper_community/dividebysandwich/en-US_Picard",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-picard-espeak/resolve/e071ee2fe71704c24894c22e220f5dfdb38deb53/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-picard-espeak/resolve/e071ee2fe71704c24894c22e220f5dfdb38deb53/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -971,13 +971,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-picard-espeak/resolve/e071ee2fe71704c24894c22e220f5dfdb38deb53/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-picard-espeak/resolve/e071ee2fe71704c24894c22e220f5dfdb38deb53/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-picard-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-picard-espeak"
     },
     "piper_community/dividebysandwich/en-US_HAL9000-denoised": {
         "voice_id": "piper_community/dividebysandwich/en-US_HAL9000-denoised",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-hal9000_denoised-espeak/resolve/ac33fa3cbd2ba9bea27fc73c00a9c9607f5d583f/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-hal9000_denoised-espeak/resolve/ac33fa3cbd2ba9bea27fc73c00a9c9607f5d583f/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -986,13 +986,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-hal9000_denoised-espeak/resolve/ac33fa3cbd2ba9bea27fc73c00a9c9607f5d583f/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-hal9000_denoised-espeak/resolve/ac33fa3cbd2ba9bea27fc73c00a9c9607f5d583f/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-hal9000_denoised-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-hal9000_denoised-espeak"
     },
     "piper_community/dividebysandwich/en-US_HAL9000-no-denoise": {
         "voice_id": "piper_community/dividebysandwich/en-US_HAL9000-no-denoise",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-hal9000_no_denoise-espeak/resolve/5065287c22e8f0f789a0b648a3085a0a432b63b2/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-hal9000_no_denoise-espeak/resolve/5065287c22e8f0f789a0b648a3085a0a432b63b2/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -1001,9 +1001,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-hal9000_no_denoise-espeak/resolve/5065287c22e8f0f789a0b648a3085a0a432b63b2/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-hal9000_no_denoise-espeak/resolve/5065287c22e8f0f789a0b648a3085a0a432b63b2/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-hal9000_no_denoise-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-hal9000_no_denoise-espeak"
     },
     "piper_community/russdill/en-US_kronk": {
         "voice_id": "piper_community/russdill/en-US_kronk",
@@ -1022,7 +1022,7 @@
     },
     "piper_community/davet2001/en-US_cave_johnson": {
         "voice_id": "piper_community/davet2001/en-US_cave_johnson",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-cave_johnson-espeak/resolve/3ffef6987a5721853a659062db9b34dd0b9de2a7/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-cave_johnson-espeak/resolve/3ffef6987a5721853a659062db9b34dd0b9de2a7/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -1031,9 +1031,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-cave_johnson-espeak/resolve/3ffef6987a5721853a659062db9b34dd0b9de2a7/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-cave_johnson-espeak/resolve/3ffef6987a5721853a659062db9b34dd0b9de2a7/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-cave_johnson-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-cave_johnson-espeak"
     },
     "piper_community/davet2001/en-US_wheatley": {
         "voice_id": "piper_community/davet2001/en-US_wheatley",
@@ -1052,7 +1052,7 @@
     },
     "piper_community/robit-man/en-US_overwatch": {
         "voice_id": "piper_community/robit-man/en-US_overwatch",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-overwatch-espeak/resolve/bd0027300770ffd597d8c9f86386cbda1a3d0bf7/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-overwatch-espeak/resolve/bd0027300770ffd597d8c9f86386cbda1a3d0bf7/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -1061,13 +1061,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-overwatch-espeak/resolve/bd0027300770ffd597d8c9f86386cbda1a3d0bf7/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-overwatch-espeak/resolve/bd0027300770ffd597d8c9f86386cbda1a3d0bf7/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-overwatch-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-overwatch-espeak"
     },
     "piper_community/DJMalachite/en-US_BT7274": {
         "voice_id": "piper_community/DJMalachite/en-US_BT7274",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-bt7274-espeak/resolve/f0a7dd7cadd5a37762ef78ce48d0165a951b9c09/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-bt7274-espeak/resolve/f0a7dd7cadd5a37762ef78ce48d0165a951b9c09/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -1076,13 +1076,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-bt7274-espeak/resolve/f0a7dd7cadd5a37762ef78ce48d0165a951b9c09/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-bt7274-espeak/resolve/f0a7dd7cadd5a37762ef78ce48d0165a951b9c09/phoonnx.json",
         "license": "GPL-3.0-only",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-bt7274-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-bt7274-espeak"
     },
     "piper_community/hopkira/en-US_k9": {
         "voice_id": "piper_community/hopkira/en-US_k9",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-k9-espeak/resolve/31da9f6f6dfd5010f429ce562eb45e33b31d15e8/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-k9-espeak/resolve/31da9f6f6dfd5010f429ce562eb45e33b31d15e8/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -1091,13 +1091,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-k9-espeak/resolve/31da9f6f6dfd5010f429ce562eb45e33b31d15e8/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-k9-espeak/resolve/31da9f6f6dfd5010f429ce562eb45e33b31d15e8/phoonnx.json",
         "license": "Unlicense",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-k9-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-k9-espeak"
     },
     "piper_community/hopkira/en-US_k9_2449": {
         "voice_id": "piper_community/hopkira/en-US_k9_2449",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-k9-2449-espeak/resolve/3784314498db4961bf4a597a18fce00f70230d44/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-k9-2449-espeak/resolve/3784314498db4961bf4a597a18fce00f70230d44/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -1106,13 +1106,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-k9-2449-espeak/resolve/3784314498db4961bf4a597a18fce00f70230d44/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-k9-2449-espeak/resolve/3784314498db4961bf4a597a18fce00f70230d44/phoonnx.json",
         "license": "Unlicense",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-k9-2449-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-k9-2449-espeak"
     },
     "piper_community/1liminal1/en-US_bmo": {
         "voice_id": "piper_community/1liminal1/en-US_bmo",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-bmo-espeak/resolve/2a576afd2b03866de42a6c303fc8834d1f3c02bb/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-bmo-espeak/resolve/2a576afd2b03866de42a6c303fc8834d1f3c02bb/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -1121,9 +1121,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-bmo-espeak/resolve/2a576afd2b03866de42a6c303fc8834d1f3c02bb/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-bmo-espeak/resolve/2a576afd2b03866de42a6c303fc8834d1f3c02bb/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-bmo-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-bmo-espeak"
     },
     "piper_community/jstlntchh/en_Scaramouche": {
         "voice_id": "piper_community/jstlntchh/en_Scaramouche",
@@ -1142,7 +1142,7 @@
     },
     "piper_community/Rikels/nl-NL_anna": {
         "voice_id": "piper_community/Rikels/nl-NL_anna",
-        "model_url": "https://huggingface.co/Phoonnx/vits-nl_nl-anna-espeak/resolve/47c42448b8a9162e33ea7341c505240ada937375/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-nl_nl-anna-espeak/resolve/47c42448b8a9162e33ea7341c505240ada937375/model.onnx",
         "phoneme_type": "espeak",
         "lang": "nl-NL",
         "tokens_url": null,
@@ -1151,13 +1151,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-nl_nl-anna-espeak/resolve/47c42448b8a9162e33ea7341c505240ada937375/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-nl_nl-anna-espeak/resolve/47c42448b8a9162e33ea7341c505240ada937375/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-nl_nl-anna-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-nl_nl-anna-espeak"
     },
     "piper_community/systemofapwne/de-DE_glados_high": {
         "voice_id": "piper_community/systemofapwne/de-DE_glados_high",
-        "model_url": "https://huggingface.co/Phoonnx/vits-de_de-glados-high-espeak/resolve/8f5884e4e8dea4b6e0cb3f5a0a8605486204dd69/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-glados-high-espeak/resolve/8f5884e4e8dea4b6e0cb3f5a0a8605486204dd69/model.onnx",
         "phoneme_type": "espeak",
         "lang": "de-DE",
         "tokens_url": null,
@@ -1166,9 +1166,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-de_de-glados-high-espeak/resolve/8f5884e4e8dea4b6e0cb3f5a0a8605486204dd69/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-glados-high-espeak/resolve/8f5884e4e8dea4b6e0cb3f5a0a8605486204dd69/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-de_de-glados-high-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-glados-high-espeak"
     },
     "piper_community/systemofapwne/de-DE_glados-turret_high": {
         "voice_id": "piper_community/systemofapwne/de-DE_glados-turret_high",
@@ -1187,7 +1187,7 @@
     },
     "piper_community/systemofapwne/de-DE_glados_medium": {
         "voice_id": "piper_community/systemofapwne/de-DE_glados_medium",
-        "model_url": "https://huggingface.co/Phoonnx/vits-de_de-glados-medium-espeak/resolve/8f239fb127d7ebd23dd2e346d403bf07f351ebfa/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-glados-medium-espeak/resolve/8f239fb127d7ebd23dd2e346d403bf07f351ebfa/model.onnx",
         "phoneme_type": "espeak",
         "lang": "de-DE",
         "tokens_url": null,
@@ -1196,13 +1196,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-de_de-glados-medium-espeak/resolve/8f239fb127d7ebd23dd2e346d403bf07f351ebfa/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-glados-medium-espeak/resolve/8f239fb127d7ebd23dd2e346d403bf07f351ebfa/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-de_de-glados-medium-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-glados-medium-espeak"
     },
     "piper_community/systemofapwne/de-DE_glados-turret_medium": {
         "voice_id": "piper_community/systemofapwne/de-DE_glados-turret_medium",
-        "model_url": "https://huggingface.co/Phoonnx/vits-de_de-glados_turret-medium-espeak/resolve/ede7725f827bc6351529d77d640b7f85284ed034/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-glados_turret-medium-espeak/resolve/ede7725f827bc6351529d77d640b7f85284ed034/model.onnx",
         "phoneme_type": "espeak",
         "lang": "de-DE",
         "tokens_url": null,
@@ -1211,13 +1211,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-de_de-glados_turret-medium-espeak/resolve/ede7725f827bc6351529d77d640b7f85284ed034/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-glados_turret-medium-espeak/resolve/ede7725f827bc6351529d77d640b7f85284ed034/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-de_de-glados_turret-medium-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-glados_turret-medium-espeak"
     },
     "piper_community/systemofapwne/de-DE_glados_low": {
         "voice_id": "piper_community/systemofapwne/de-DE_glados_low",
-        "model_url": "https://huggingface.co/Phoonnx/vits-de_de-glados-low-espeak/resolve/c105b181633fc6e44ab862fcddce75837770d90a/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-glados-low-espeak/resolve/c105b181633fc6e44ab862fcddce75837770d90a/model.onnx",
         "phoneme_type": "espeak",
         "lang": "de-DE",
         "tokens_url": null,
@@ -1226,13 +1226,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-de_de-glados-low-espeak/resolve/c105b181633fc6e44ab862fcddce75837770d90a/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-glados-low-espeak/resolve/c105b181633fc6e44ab862fcddce75837770d90a/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-de_de-glados-low-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-glados-low-espeak"
     },
     "piper_community/systemofapwne/de-DE_glados-turret_low": {
         "voice_id": "piper_community/systemofapwne/de-DE_glados-turret_low",
-        "model_url": "https://huggingface.co/Phoonnx/vits-de_de-glados_turret-low-espeak/resolve/df6233f5b551bbd344572ceb8de738bc62751239/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-glados_turret-low-espeak/resolve/df6233f5b551bbd344572ceb8de738bc62751239/model.onnx",
         "phoneme_type": "espeak",
         "lang": "de-DE",
         "tokens_url": null,
@@ -1241,13 +1241,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-de_de-glados_turret-low-espeak/resolve/df6233f5b551bbd344572ceb8de738bc62751239/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-glados_turret-low-espeak/resolve/df6233f5b551bbd344572ceb8de738bc62751239/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-de_de-glados_turret-low-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-glados_turret-low-espeak"
     },
     "piper_community/nullnullvier/de-DE_kantodel": {
         "voice_id": "piper_community/nullnullvier/de-DE_kantodel",
-        "model_url": "https://huggingface.co/Phoonnx/vits-de_de-kantodel-espeak/resolve/9e41ae40597d121c67125f72276ecdcbd902a44d/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-kantodel-espeak/resolve/9e41ae40597d121c67125f72276ecdcbd902a44d/model.onnx",
         "phoneme_type": "espeak",
         "lang": "de-DE",
         "tokens_url": null,
@@ -1256,13 +1256,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-de_de-kantodel-espeak/resolve/9e41ae40597d121c67125f72276ecdcbd902a44d/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-kantodel-espeak/resolve/9e41ae40597d121c67125f72276ecdcbd902a44d/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-de_de-kantodel-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-kantodel-espeak"
     },
     "piper_community/HirCoir/es-MX_Laura": {
         "voice_id": "piper_community/HirCoir/es-MX_Laura",
-        "model_url": "https://huggingface.co/Phoonnx/vits-es_mx-laura-espeak/resolve/b1ccf76183ceb84aa136a9e84f6e3db92e36aa31/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-es_mx-laura-espeak/resolve/b1ccf76183ceb84aa136a9e84f6e3db92e36aa31/model.onnx",
         "phoneme_type": "espeak",
         "lang": "es-MX",
         "tokens_url": null,
@@ -1271,13 +1271,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-es_mx-laura-espeak/resolve/b1ccf76183ceb84aa136a9e84f6e3db92e36aa31/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-es_mx-laura-espeak/resolve/b1ccf76183ceb84aa136a9e84f6e3db92e36aa31/phoonnx.json",
         "license": "CC-BY-NC-4.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-es_mx-laura-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-es_mx-laura-espeak"
     },
     "piper_community/itzune/eu-maider-medium": {
         "voice_id": "piper_community/itzune/eu-maider-medium",
-        "model_url": "https://huggingface.co/Phoonnx/vits-eu-maider-espeak/resolve/afc612d183a6387eb48bd7d4044e014d7683be1b/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu-maider-espeak/resolve/afc612d183a6387eb48bd7d4044e014d7683be1b/model.onnx",
         "phoneme_type": "espeak",
         "lang": "eu",
         "tokens_url": null,
@@ -1286,13 +1286,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-eu-maider-espeak/resolve/afc612d183a6387eb48bd7d4044e014d7683be1b/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu-maider-espeak/resolve/afc612d183a6387eb48bd7d4044e014d7683be1b/phoonnx.json",
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-eu-maider-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu-maider-espeak"
     },
     "piper_community/itzune/eu-maider-medium-v2": {
         "voice_id": "piper_community/itzune/eu-maider-medium-v2",
-        "model_url": "https://huggingface.co/Phoonnx/vits-eu-maider-espeak-v2/resolve/69d71bed9bbe0da737dc717aca42d65ab2aabfcb/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu-maider-espeak-v2/resolve/69d71bed9bbe0da737dc717aca42d65ab2aabfcb/model.onnx",
         "phoneme_type": "espeak",
         "lang": "eu",
         "tokens_url": null,
@@ -1301,18 +1301,18 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-eu-maider-espeak-v2/resolve/69d71bed9bbe0da737dc717aca42d65ab2aabfcb/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu-maider-espeak-v2/resolve/69d71bed9bbe0da737dc717aca42d65ab2aabfcb/config.json",
         "variants": {
             "int8": {
-                "model_url": "https://huggingface.co/Phoonnx/vits-eu-maider-espeak-v2/resolve/69d71bed9bbe0da737dc717aca42d65ab2aabfcb/model_int8.onnx"
+                "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu-maider-espeak-v2/resolve/69d71bed9bbe0da737dc717aca42d65ab2aabfcb/model_int8.onnx"
             }
         },
         "license": "CC-BY-4.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-eu-maider-espeak-v2"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu-maider-espeak-v2"
     },
     "piper_community/itzune/eu-antton-medium": {
         "voice_id": "piper_community/itzune/eu-antton-medium",
-        "model_url": "https://huggingface.co/Phoonnx/vits-eu-antton-espeak/resolve/6385c14d3c17aa30e2d937c7dcc40d05cc6aece0/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu-antton-espeak/resolve/6385c14d3c17aa30e2d937c7dcc40d05cc6aece0/model.onnx",
         "phoneme_type": "espeak",
         "lang": "eu",
         "tokens_url": null,
@@ -1321,13 +1321,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-eu-antton-espeak/resolve/6385c14d3c17aa30e2d937c7dcc40d05cc6aece0/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu-antton-espeak/resolve/6385c14d3c17aa30e2d937c7dcc40d05cc6aece0/phoonnx.json",
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-eu-antton-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu-antton-espeak"
     },
     "piper_community/itzune/eu-antton-medium-v2": {
         "voice_id": "piper_community/itzune/eu-antton-medium-v2",
-        "model_url": "https://huggingface.co/Phoonnx/vits-eu-antton-espeak-v2/resolve/d60e40861fbfca310c9caff575f09b412895f045/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu-antton-espeak-v2/resolve/d60e40861fbfca310c9caff575f09b412895f045/model.onnx",
         "phoneme_type": "espeak",
         "lang": "eu",
         "tokens_url": null,
@@ -1336,18 +1336,18 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-eu-antton-espeak-v2/resolve/d60e40861fbfca310c9caff575f09b412895f045/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu-antton-espeak-v2/resolve/d60e40861fbfca310c9caff575f09b412895f045/config.json",
         "variants": {
             "int8": {
-                "model_url": "https://huggingface.co/Phoonnx/vits-eu-antton-espeak-v2/resolve/d60e40861fbfca310c9caff575f09b412895f045/model_int8.onnx"
+                "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu-antton-espeak-v2/resolve/d60e40861fbfca310c9caff575f09b412895f045/model_int8.onnx"
             }
         },
         "license": "CC-BY-4.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-eu-antton-espeak-v2"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu-antton-espeak-v2"
     },
     "hitz/eu_antton-vits": {
         "voice_id": "hitz/eu_antton-vits",
-        "model_url": "https://huggingface.co/Phoonnx/vits-eu_es-antton-ahotts/resolve/3bfa7c30cb540bf4ed71d0805541a23e40e0a045/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu_es-antton-ahotts/resolve/3bfa7c30cb540bf4ed71d0805541a23e40e0a045/model.onnx",
         "phoneme_type": "ahotts",
         "phonemizer_model": "classic",
         "lang": "eu-ES",
@@ -1357,13 +1357,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-eu_es-antton-ahotts/resolve/3bfa7c30cb540bf4ed71d0805541a23e40e0a045/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu_es-antton-ahotts/resolve/3bfa7c30cb540bf4ed71d0805541a23e40e0a045/phoonnx.json",
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-eu_es-antton-ahotts"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu_es-antton-ahotts"
     },
     "hitz/eu_maider-vits": {
         "voice_id": "hitz/eu_maider-vits",
-        "model_url": "https://huggingface.co/Phoonnx/vits-eu_es-maider-ahotts/resolve/697cadbf9ae9b6e336348971556e924d3a902033/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu_es-maider-ahotts/resolve/697cadbf9ae9b6e336348971556e924d3a902033/model.onnx",
         "phoneme_type": "ahotts",
         "phonemizer_model": "classic",
         "lang": "eu-ES",
@@ -1373,13 +1373,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-eu_es-maider-ahotts/resolve/697cadbf9ae9b6e336348971556e924d3a902033/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu_es-maider-ahotts/resolve/697cadbf9ae9b6e336348971556e924d3a902033/phoonnx.json",
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-eu_es-maider-ahotts"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-eu_es-maider-ahotts"
     },
     "hitz/gl_brais-vits": {
         "voice_id": "hitz/gl_brais-vits",
-        "model_url": "https://huggingface.co/Phoonnx/vits-gl_es-brais-hitz_center-cotovia/resolve/84c6d0a122f30cd881d7037494ca9e363beca439/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-gl_es-brais-hitz_center-cotovia/resolve/84c6d0a122f30cd881d7037494ca9e363beca439/model.onnx",
         "phoneme_type": "cotovia",
         "lang": "gl-ES",
         "tokens_url": null,
@@ -1388,10 +1388,10 @@
         "phoneme_map_url": null,
         "alphabet": "cotovia",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-brais-hitz_center-cotovia/resolve/84c6d0a122f30cd881d7037494ca9e363beca439/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-gl_es-brais-hitz_center-cotovia/resolve/84c6d0a122f30cd881d7037494ca9e363beca439/phoonnx.json",
         "phonemizer_model": "stress",
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-gl_es-brais-hitz_center-cotovia"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-gl_es-brais-hitz_center-cotovia"
     },
     "hitz/gl_celtia-vits": {
         "voice_id": "hitz/gl_celtia-vits",
@@ -1411,7 +1411,7 @@
     },
     "hitz/gl_iago-vits": {
         "voice_id": "hitz/gl_iago-vits",
-        "model_url": "https://huggingface.co/Phoonnx/vits-gl_es-iago-hitz_center-cotovia/resolve/0b295c27423a55d46d29e0777e27be120ee1c4b4/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-gl_es-iago-hitz_center-cotovia/resolve/0b295c27423a55d46d29e0777e27be120ee1c4b4/model.onnx",
         "phoneme_type": "cotovia",
         "lang": "gl-ES",
         "tokens_url": null,
@@ -1420,14 +1420,14 @@
         "phoneme_map_url": null,
         "alphabet": "cotovia",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-iago-hitz_center-cotovia/resolve/0b295c27423a55d46d29e0777e27be120ee1c4b4/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-gl_es-iago-hitz_center-cotovia/resolve/0b295c27423a55d46d29e0777e27be120ee1c4b4/phoonnx.json",
         "phonemizer_model": "stress",
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-gl_es-iago-hitz_center-cotovia"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-gl_es-iago-hitz_center-cotovia"
     },
     "hitz/gl_icia-vits": {
         "voice_id": "hitz/gl_icia-vits",
-        "model_url": "https://huggingface.co/Phoonnx/vits-gl_es-icia-hitz_center-cotovia/resolve/6464fd503a08759091b4091884013ed0998b39f9/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-gl_es-icia-hitz_center-cotovia/resolve/6464fd503a08759091b4091884013ed0998b39f9/model.onnx",
         "phoneme_type": "cotovia",
         "lang": "gl-ES",
         "tokens_url": null,
@@ -1436,14 +1436,14 @@
         "phoneme_map_url": null,
         "alphabet": "cotovia",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-icia-hitz_center-cotovia/resolve/6464fd503a08759091b4091884013ed0998b39f9/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-gl_es-icia-hitz_center-cotovia/resolve/6464fd503a08759091b4091884013ed0998b39f9/phoonnx.json",
         "phonemizer_model": "stress",
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-gl_es-icia-hitz_center-cotovia"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-gl_es-icia-hitz_center-cotovia"
     },
     "hitz/gl_paulo-vits": {
         "voice_id": "hitz/gl_paulo-vits",
-        "model_url": "https://huggingface.co/Phoonnx/vits-gl_es-paulo-hitz_center-cotovia/resolve/05a94da6d7010221a667e066e3eae4de760dd679/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-gl_es-paulo-hitz_center-cotovia/resolve/05a94da6d7010221a667e066e3eae4de760dd679/model.onnx",
         "phoneme_type": "cotovia",
         "lang": "gl-ES",
         "tokens_url": null,
@@ -1452,10 +1452,10 @@
         "phoneme_map_url": null,
         "alphabet": "cotovia",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-gl_es-paulo-hitz_center-cotovia/resolve/05a94da6d7010221a667e066e3eae4de760dd679/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-gl_es-paulo-hitz_center-cotovia/resolve/05a94da6d7010221a667e066e3eae4de760dd679/phoonnx.json",
         "phonemizer_model": "stress",
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-gl_es-paulo-hitz_center-cotovia"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-gl_es-paulo-hitz_center-cotovia"
     },
     "hitz/gl_sabela-vits": {
         "voice_id": "hitz/gl_sabela-vits",
@@ -1475,7 +1475,7 @@
     },
     "hitz/ca_ona-vits": {
         "voice_id": "hitz/ca_ona-vits",
-        "model_url": "https://huggingface.co/Phoonnx/vits-ca_es-ona-espeak/resolve/43bc1fb883798c7684b1b67e5f9f551a30455c4d/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ca_es-ona-espeak/resolve/43bc1fb883798c7684b1b67e5f9f551a30455c4d/model.onnx",
         "phoneme_type": "espeak",
         "lang": "ca-ES",
         "tokens_url": null,
@@ -1484,13 +1484,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-ca_es-ona-espeak/resolve/43bc1fb883798c7684b1b67e5f9f551a30455c4d/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ca_es-ona-espeak/resolve/43bc1fb883798c7684b1b67e5f9f551a30455c4d/phoonnx.json",
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-ca_es-ona-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ca_es-ona-espeak"
     },
     "hitz/ca_pau-vits": {
         "voice_id": "hitz/ca_pau-vits",
-        "model_url": "https://huggingface.co/Phoonnx/vits-ca_es-pau-espeak/resolve/e2e77a5702a1c165fc679f5a51537acf717a2155/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ca_es-pau-espeak/resolve/e2e77a5702a1c165fc679f5a51537acf717a2155/model.onnx",
         "phoneme_type": "espeak",
         "lang": "ca-ES",
         "tokens_url": null,
@@ -1499,9 +1499,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-ca_es-pau-espeak/resolve/e2e77a5702a1c165fc679f5a51537acf717a2155/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ca_es-pau-espeak/resolve/e2e77a5702a1c165fc679f5a51537acf717a2155/phoonnx.json",
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-ca_es-pau-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ca_es-pau-espeak"
     },
     "hitz/es_laura-vits": {
         "voice_id": "hitz/es_laura-vits",
@@ -1521,7 +1521,7 @@
     },
     "hitz/es_alejandro-vits": {
         "voice_id": "hitz/es_alejandro-vits",
-        "model_url": "https://huggingface.co/Phoonnx/vits-es_es-alejandro-ahotts/resolve/c563727363825ea2555658c67ffa7c4862afe5e2/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-es_es-alejandro-ahotts/resolve/c563727363825ea2555658c67ffa7c4862afe5e2/model.onnx",
         "phoneme_type": "ahotts",
         "lang": "es-ES",
         "tokens_url": null,
@@ -1530,14 +1530,14 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-es_es-alejandro-ahotts/resolve/c563727363825ea2555658c67ffa7c4862afe5e2/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-es_es-alejandro-ahotts/resolve/c563727363825ea2555658c67ffa7c4862afe5e2/phoonnx.json",
         "phonemizer_model": "classic",
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-es_es-alejandro-ahotts"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-es_es-alejandro-ahotts"
     },
     "piper_community/ghananlpcommunity/kasanoma-twi": {
         "voice_id": "piper_community/ghananlpcommunity/kasanoma-twi",
-        "model_url": "https://huggingface.co/Phoonnx/vits-tw-kasanoma-espeak/resolve/5b762c9e2940855b7d8148e367e0f3537bc61bae/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-tw-kasanoma-espeak/resolve/5b762c9e2940855b7d8148e367e0f3537bc61bae/model.onnx",
         "phoneme_type": "espeak",
         "lang": "tw",
         "tokens_url": null,
@@ -1546,15 +1546,15 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-tw-kasanoma-espeak/resolve/5b762c9e2940855b7d8148e367e0f3537bc61bae/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-tw-kasanoma-espeak/resolve/5b762c9e2940855b7d8148e367e0f3537bc61bae/phoonnx.json",
         "phonemizer_lang": "lfn",
         "display_name": "Twi (kasanoma, {engine})",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-tw-kasanoma-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-tw-kasanoma-espeak"
     },
     "piper_community/michsethowusu/kasanoma-chichewa": {
         "voice_id": "piper_community/michsethowusu/kasanoma-chichewa",
-        "model_url": "https://huggingface.co/Phoonnx/vits-ny-kasanoma-espeak/resolve/c9592c75735b08b1ecbd2dc426ff0162d6a43773/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ny-kasanoma-espeak/resolve/c9592c75735b08b1ecbd2dc426ff0162d6a43773/model.onnx",
         "phoneme_type": "espeak",
         "lang": "ny",
         "tokens_url": null,
@@ -1563,15 +1563,15 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-ny-kasanoma-espeak/resolve/c9592c75735b08b1ecbd2dc426ff0162d6a43773/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ny-kasanoma-espeak/resolve/c9592c75735b08b1ecbd2dc426ff0162d6a43773/phoonnx.json",
         "phonemizer_lang": "lfn",
         "display_name": "Chichewa (kasanoma, {engine})",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-ny-kasanoma-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ny-kasanoma-espeak"
     },
     "piper_community/michsethowusu/kasanoma-makhuwa": {
         "voice_id": "piper_community/michsethowusu/kasanoma-makhuwa",
-        "model_url": "https://huggingface.co/Phoonnx/vits-vmw-kasanoma-espeak/resolve/130219f55d240564978a5b82643237cf6b1fc632/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-vmw-kasanoma-espeak/resolve/130219f55d240564978a5b82643237cf6b1fc632/model.onnx",
         "phoneme_type": "espeak",
         "lang": "vmw",
         "tokens_url": null,
@@ -1580,16 +1580,16 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-vmw-kasanoma-espeak/resolve/130219f55d240564978a5b82643237cf6b1fc632/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-vmw-kasanoma-espeak/resolve/130219f55d240564978a5b82643237cf6b1fc632/phoonnx.json",
         "phonemizer_lang": "lfn",
         "display_name": "Makhuwa (kasanoma, {engine})",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-vmw-kasanoma-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-vmw-kasanoma-espeak"
     },
     "piper_community/chan4lk/piper-tts-sinhala": {
         "voice_id": "piper_community/chan4lk/piper-tts-sinhala",
-        "model_url": "https://huggingface.co/Phoonnx/vits-si-chan4lk-espeak/resolve/8b8f7040d82af974326dcc9e810ce8b6d776df90/model.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/vits-si-chan4lk-espeak/resolve/8b8f7040d82af974326dcc9e810ce8b6d776df90/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-si-chan4lk-espeak/resolve/8b8f7040d82af974326dcc9e810ce8b6d776df90/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-si-chan4lk-espeak/resolve/8b8f7040d82af974326dcc9e810ce8b6d776df90/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -1600,11 +1600,11 @@
         "lang": "si",
         "display_name": "Sinhala (chan4lk, {engine})",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-si-chan4lk-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-si-chan4lk-espeak"
     },
     "piper_community/jgkawell/en_GB-jarvis-high": {
         "voice_id": "piper_community/jgkawell/en_GB-jarvis-high",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_gb-jarvis-high-espeak/resolve/fe577700822e5533a0c4b4b2bcdca3865f103c33/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_gb-jarvis-high-espeak/resolve/fe577700822e5533a0c4b4b2bcdca3865f103c33/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-GB",
         "tokens_url": null,
@@ -1613,18 +1613,18 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_gb-jarvis-high-espeak/resolve/fe577700822e5533a0c4b4b2bcdca3865f103c33/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_gb-jarvis-high-espeak/resolve/fe577700822e5533a0c4b4b2bcdca3865f103c33/config.json",
         "variants": {
             "int8": {
-                "model_url": "https://huggingface.co/Phoonnx/vits-en_gb-jarvis-high-espeak/resolve/fe577700822e5533a0c4b4b2bcdca3865f103c33/model_int8.onnx"
+                "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_gb-jarvis-high-espeak/resolve/fe577700822e5533a0c4b4b2bcdca3865f103c33/model_int8.onnx"
             }
         },
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_gb-jarvis-high-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_gb-jarvis-high-espeak"
     },
     "piper_community/jgkawell/en_GB-jarvis-medium": {
         "voice_id": "piper_community/jgkawell/en_GB-jarvis-medium",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_gb-jarvis-medium-espeak/resolve/f8c982310d81508494bac50e1c91a7e5340c0187/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_gb-jarvis-medium-espeak/resolve/f8c982310d81508494bac50e1c91a7e5340c0187/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-GB",
         "tokens_url": null,
@@ -1633,18 +1633,18 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_gb-jarvis-medium-espeak/resolve/f8c982310d81508494bac50e1c91a7e5340c0187/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_gb-jarvis-medium-espeak/resolve/f8c982310d81508494bac50e1c91a7e5340c0187/config.json",
         "variants": {
             "int8": {
-                "model_url": "https://huggingface.co/Phoonnx/vits-en_gb-jarvis-medium-espeak/resolve/f8c982310d81508494bac50e1c91a7e5340c0187/model_int8.onnx"
+                "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_gb-jarvis-medium-espeak/resolve/f8c982310d81508494bac50e1c91a7e5340c0187/model_int8.onnx"
             }
         },
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_gb-jarvis-medium-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_gb-jarvis-medium-espeak"
     },
     "piper_community/ondrazarici/cs_CZ-kasandra_v3": {
         "voice_id": "piper_community/ondrazarici/cs_CZ-kasandra_v3",
-        "model_url": "https://huggingface.co/Phoonnx/vits-cs_cz-kasandra_v3-medium-espeak/resolve/cf0c5974af0a8ddc99035915027645435309faee/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-cs_cz-kasandra_v3-medium-espeak/resolve/cf0c5974af0a8ddc99035915027645435309faee/model.onnx",
         "phoneme_type": "espeak",
         "lang": "cs-CZ",
         "tokens_url": null,
@@ -1653,18 +1653,18 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-cs_cz-kasandra_v3-medium-espeak/resolve/cf0c5974af0a8ddc99035915027645435309faee/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-cs_cz-kasandra_v3-medium-espeak/resolve/cf0c5974af0a8ddc99035915027645435309faee/config.json",
         "variants": {
             "int8": {
-                "model_url": "https://huggingface.co/Phoonnx/vits-cs_cz-kasandra_v3-medium-espeak/resolve/cf0c5974af0a8ddc99035915027645435309faee/model_int8.onnx"
+                "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-cs_cz-kasandra_v3-medium-espeak/resolve/cf0c5974af0a8ddc99035915027645435309faee/model_int8.onnx"
             }
         },
         "license": "CC-BY-4.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-cs_cz-kasandra_v3-medium-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-cs_cz-kasandra_v3-medium-espeak"
     },
     "piper_community/Dave1475/af_heart": {
         "voice_id": "piper_community/Dave1475/af_heart",
-        "model_url": "https://huggingface.co/Phoonnx/vits-en_us-af_heart-espeak/resolve/8352586a5f20917a1ca505148045f8ad59ed4014/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-af_heart-espeak/resolve/8352586a5f20917a1ca505148045f8ad59ed4014/model.onnx",
         "phoneme_type": "espeak",
         "lang": "en-US",
         "tokens_url": null,
@@ -1673,13 +1673,13 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-en_us-af_heart-espeak/resolve/8352586a5f20917a1ca505148045f8ad59ed4014/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-af_heart-espeak/resolve/8352586a5f20917a1ca505148045f8ad59ed4014/config.json",
         "variants": {
             "int8": {
-                "model_url": "https://huggingface.co/Phoonnx/vits-en_us-af_heart-espeak/resolve/8352586a5f20917a1ca505148045f8ad59ed4014/model_int8.onnx"
+                "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-af_heart-espeak/resolve/8352586a5f20917a1ca505148045f8ad59ed4014/model_int8.onnx"
             }
         },
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-en_us-af_heart-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-af_heart-espeak"
     }
 }

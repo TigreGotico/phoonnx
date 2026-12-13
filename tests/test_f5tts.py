@@ -363,7 +363,7 @@ def test_silma_voice_index_entries():
     for info in (ar, en):
         assert info.engine == "f5tts"
         assert info.phoneme_type == "f5tts_char"
-        assert info.model_url.startswith("https://huggingface.co/Phoonnx/f5tts-multi-silma_ai-v1-graphemes/")
+        assert info.model_url.startswith("https://huggingface.co/OpenVoiceOS-Model-Exports/f5tts-multi-silma_ai-v1-graphemes/")
         assert info.model_url.endswith("model.onnx")
         assert info.aux_model_urls["preprocess_path"].endswith("F5_Preprocess.onnx")
         assert info.aux_model_urls["decode_path"].endswith("F5_Decode.onnx")

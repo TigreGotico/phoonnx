@@ -81,7 +81,7 @@ print(plugin.get_tts("Olá, isto é um teste.", "offline.wav", voice=config["voi
 A voice that is not in the cache cannot load. The error names the missing file, its repository and the pinned commit. Python stops with this error:
 
 ```
-huggingface_hub.errors.LocalEntryNotFoundError: model.onnx of Phoonnx/vits-en_us-danny-low-espeak at commit aeaf5a3ab43f6d25a6798581793de0b97818e3ab is not in the hub cache, and the hub cannot be reached. Connect once so that phoonnx can download it. After a phoonnx upgrade, the voice index can name a file that no cached snapshot holds.
+huggingface_hub.errors.LocalEntryNotFoundError: model.onnx of OpenVoiceOS-Model-Exports/vits-en_us-danny-low-espeak at commit aeaf5a3ab43f6d25a6798581793de0b97818e3ab is not in the hub cache, and the hub cannot be reached. Connect once so that phoonnx can download it. After a phoonnx upgrade, the voice index can name a file that no cached snapshot holds.
 ```
 
 The download command gives the same error and exits with status 1:
@@ -90,7 +90,7 @@ The download command gives the same error and exits with status 1:
 $ HF_HUB_OFFLINE=1 phoonnx-voices download piper/en_US-danny-low
 Attempting to download files for: piper/en_US-danny-low (en-US)
 -> Downloading ONNX model and side files (this may take a while)...
-An unexpected error occurred during download: model.onnx of Phoonnx/vits-en_us-danny-low-espeak at commit aeaf5a3ab43f6d25a6798581793de0b97818e3ab is not in the hub cache, and the hub cannot be reached. Connect once so that phoonnx can download it. After a phoonnx upgrade, the voice index can name a file that no cached snapshot holds.
+An unexpected error occurred during download: model.onnx of OpenVoiceOS-Model-Exports/vits-en_us-danny-low-espeak at commit aeaf5a3ab43f6d25a6798581793de0b97818e3ab is not in the hub cache, and the hub cannot be reached. Connect once so that phoonnx can download it. After a phoonnx upgrade, the voice index can name a file that no cached snapshot holds.
 ```
 
 Fix: connect the machine, download the voice, and go offline again.

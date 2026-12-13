@@ -602,8 +602,8 @@
  },
  "arktts/realistic-air-lj/en": {
   "voice_id": "arktts/realistic-air-lj/en",
-  "model_url": "https://huggingface.co/Phoonnx/arktts-multi-realistic-unicode/resolve/33e613f47b3215d1adde34344bced06e37c4b5dd/slow_ar_fp32.onnx",
-  "config_url": "https://huggingface.co/Phoonnx/arktts-multi-realistic-unicode/resolve/33e613f47b3215d1adde34344bced06e37c4b5dd/phoonnx.json",
+  "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/arktts-multi-realistic-unicode/resolve/33e613f47b3215d1adde34344bced06e37c4b5dd/slow_ar_fp32.onnx",
+  "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/arktts-multi-realistic-unicode/resolve/33e613f47b3215d1adde34344bced06e37c4b5dd/phoonnx.json",
   "vocab_url": null,
   "tokens_url": null,
   "tokenizer_config_url": null,
@@ -613,16 +613,16 @@
   "engine": "arktts",
   "lang": "en-US",
   "aux_model_urls": {
-   "fast_ar_path": "https://huggingface.co/Phoonnx/arktts-multi-realistic-unicode/resolve/33e613f47b3215d1adde34344bced06e37c4b5dd/fast_ar_fp32.onnx",
-   "codec_decoder_path": "https://huggingface.co/Phoonnx/arktts-multi-realistic-unicode/resolve/33e613f47b3215d1adde34344bced06e37c4b5dd/codec_decoder_fp32.onnx",
-   "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/arktts-multi-realistic-unicode/resolve/33e613f47b3215d1adde34344bced06e37c4b5dd/tokenizer.json",
-   "voice_codes_path": "https://huggingface.co/Phoonnx/arktts-multi-realistic-unicode/resolve/33e613f47b3215d1adde34344bced06e37c4b5dd/voices/lj.json"
+   "fast_ar_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/arktts-multi-realistic-unicode/resolve/33e613f47b3215d1adde34344bced06e37c4b5dd/fast_ar_fp32.onnx",
+   "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/arktts-multi-realistic-unicode/resolve/33e613f47b3215d1adde34344bced06e37c4b5dd/codec_decoder_fp32.onnx",
+   "bpe_tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/arktts-multi-realistic-unicode/resolve/33e613f47b3215d1adde34344bced06e37c4b5dd/tokenizer.json",
+   "voice_codes_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/arktts-multi-realistic-unicode/resolve/33e613f47b3215d1adde34344bced06e37c4b5dd/voices/lj.json"
   },
   "display_name": "Audio8-TTS Realistic-Air LJ (English)",
   "engine_options": {
    "voice": "lj"
   },
   "license": "Apache-2.0",
-  "license_source": "https://huggingface.co/Phoonnx/arktts-multi-realistic-unicode"
+  "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/arktts-multi-realistic-unicode"
  }
 }

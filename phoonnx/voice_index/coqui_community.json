@@ -16,7 +16,7 @@
     },
     "hf_community/denZLS/luxembourgish-male-vits-tts": {
         "voice_id": "hf_community/denZLS/luxembourgish-male-vits-tts",
-        "model_url": "https://huggingface.co/Phoonnx/vits-lb_lu-male-graphemes/resolve/d0fa42204e6ef1afdab168a1f731a5426b30acd6/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-lb_lu-male-graphemes/resolve/d0fa42204e6ef1afdab168a1f731a5426b30acd6/model.onnx",
         "phoneme_type": "graphemes",
         "lang": "lb-LU",
         "tokens_url": null,
@@ -25,13 +25,13 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-lb_lu-male-graphemes/resolve/d0fa42204e6ef1afdab168a1f731a5426b30acd6/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-lb_lu-male-graphemes/resolve/d0fa42204e6ef1afdab168a1f731a5426b30acd6/config.json",
         "license": "CC-BY-NC-4.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-lb_lu-male-graphemes"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-lb_lu-male-graphemes"
     },
     "hf_community/denZLS/luxembourgish-female-vits-tts": {
         "voice_id": "hf_community/denZLS/luxembourgish-female-vits-tts",
-        "model_url": "https://huggingface.co/Phoonnx/vits-lb_lu-female-graphemes/resolve/255cdbc1a8b718e9f4dadb0f02bf83658eb21a1e/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-lb_lu-female-graphemes/resolve/255cdbc1a8b718e9f4dadb0f02bf83658eb21a1e/model.onnx",
         "phoneme_type": "graphemes",
         "lang": "lb-LU",
         "tokens_url": null,
@@ -40,13 +40,13 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-lb_lu-female-graphemes/resolve/255cdbc1a8b718e9f4dadb0f02bf83658eb21a1e/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-lb_lu-female-graphemes/resolve/255cdbc1a8b718e9f4dadb0f02bf83658eb21a1e/config.json",
         "license": "CC-BY-NC-4.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-lb_lu-female-graphemes"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-lb_lu-female-graphemes"
     },
     "hf_community/anzorq/kbd-vits-tts-female": {
         "voice_id": "hf_community/anzorq/kbd-vits-tts-female",
-        "model_url": "https://huggingface.co/Phoonnx/vits-kbd-female-graphemes/resolve/0704c974a267a0140d749ef03a2cea5b3dc767a2/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-kbd-female-graphemes/resolve/0704c974a267a0140d749ef03a2cea5b3dc767a2/model.onnx",
         "phoneme_type": "graphemes",
         "lang": "kbd",
         "tokens_url": null,
@@ -55,9 +55,9 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-kbd-female-graphemes/resolve/0704c974a267a0140d749ef03a2cea5b3dc767a2/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-kbd-female-graphemes/resolve/0704c974a267a0140d749ef03a2cea5b3dc767a2/config.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-kbd-female-graphemes"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-kbd-female-graphemes"
     },
     "hf_community/anzorq/kbd-vits-tts-male": {
         "voice_id": "hf_community/anzorq/kbd-vits-tts-male",
@@ -76,8 +76,8 @@
     },
     "hf_community/multilingual-tts/VITS-OpenBible-Igbo": {
         "voice_id": "hf_community/multilingual-tts/VITS-OpenBible-Igbo",
-        "model_url": "https://huggingface.co/Phoonnx/vits-ig-openbible-graphemes/resolve/eeb9ba146287c20f46bcd76c31e28c1f534c0ce0/model.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/vits-ig-openbible-graphemes/resolve/eeb9ba146287c20f46bcd76c31e28c1f534c0ce0/config.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ig-openbible-graphemes/resolve/eeb9ba146287c20f46bcd76c31e28c1f534c0ce0/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ig-openbible-graphemes/resolve/eeb9ba146287c20f46bcd76c31e28c1f534c0ce0/config.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -88,6 +88,6 @@
         "lang": "ig",
         "display_name": "Igbo (OpenBible, {engine})",
         "license": "CC-BY-SA-4.0",
-        "license_source": "https://huggingface.co/Phoonnx/vits-ig-openbible-graphemes"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ig-openbible-graphemes"
     }
 }
