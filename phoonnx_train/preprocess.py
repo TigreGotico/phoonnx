@@ -107,6 +107,14 @@ class PathEncoder(json.JSONEncoder):
         return super().default(o)
 
 
+def build_row_frontend(phoneme_type: PhonemeType, alphabet: Alphabet, model: Optional[str],
+                       keep_punctuation: bool, add_diacritics: bool, default_language: str,
+                       language: Optional[str] = None) -> TextFrontend:
+    """:func:`build_frontend` for the language of a row, or for the default language. Module level, so a partial of it pickles."""
+    return build_frontend(phoneme_type, alphabet, model, keep_punctuation, language or default_language,
+                          add_diacritics)
+
+
 def build_frontend(phoneme_type: PhonemeType, alphabet: Alphabet, model: Optional[str],
                    keep_punctuation: bool, language: str, add_diacritics: bool) -> TextFrontend:
     """Build the text frontend a worker uses, the one a voice builds at inference.
@@ -117,6 +125,12 @@ def build_frontend(phoneme_type: PhonemeType, alphabet: Alphabet, model: Optiona
     """
     phonemizer = _voice_phonemizer(phoneme_type, alphabet, model, keep_punctuation=keep_punctuation)
     return voice_frontend(phonemizer, language, Stages(diacritize=add_diacritics), strict=True)
+
+
+def row_language(utt: Utterance, config: PreprocessorConfig) -> Optional[str]:
+    """The language code of the ``--lang-column`` of *utt*, or None when the row has none or has the default language."""
+    code = utt.extras.get(config.lang_column) if config.lang_column else None
+    return code if code and code != config.language else None
 
 
 def _parse_lang_id_map(ctx: click.Context, param: click.Parameter, text: Optional[str]) -> Dict[str, int]:
@@ -143,7 +157,7 @@ def phonemize_worker(
         config: PreprocessorConfig,
         task_queue: JoinableQueue,
         result_queue: Queue,
-        make_frontend: Callable[[], TextFrontend],
+        make_frontend: Callable[..., TextFrontend],
 ) -> None:
     """
     Worker process for phonemization and audio processing.
@@ -152,7 +166,10 @@ def phonemize_worker(
         config: The configuration object containing runtime parameters.
         task_queue: Queue for receiving batches of Utterance objects.
         result_queue: Queue for sending processed results (Utterance, set of phonemes).
-        make_frontend: Builds this worker's text frontend. The worker builds its
+        make_frontend: Builds this worker's text frontend; called with the language
+            code of a row that has another language than ``config.language``
+            (``--lang-column``), and with no argument for the rest. The worker
+            keeps one frontend for each language, and builds its
             own because a loaded phonemizer may hold native handles that do not
             pickle, and the ``spawn`` and ``forkserver`` start methods pickle
             every argument. ``forkserver`` is the Linux default from Python 3.14.
@@ -160,7 +177,13 @@ def phonemize_worker(
     try:
         # Built on the first row that needs it: a run of precomputed phonemes
         # never reads text, so a backend that rejects the language must not stop it.
-        frontend: Optional[TextFrontend] = None
+        frontends: Dict[Optional[str], TextFrontend] = {}
+
+        def frontend_for(language: Optional[str]) -> TextFrontend:
+            if language not in frontends:
+                frontends[language] = make_frontend(language) if language else make_frontend()
+            return frontends[language]
+
         casing: Callable[[str], str] = get_text_casing(config.text_casing)
         silence_detector = make_silence_detector()
 
@@ -174,24 +197,21 @@ def phonemize_worker(
 
             for utt in utterance_batch:
                 try:
+                    language = row_language(utt, config)
                     if utt.phonemes_precomputed:
                         # Phonemes come verbatim from a dataset column: use them
                         # as-is, never normalized or case-mangled.
                         if not utt.phonemes:
                             raise RuntimeError("empty precomputed phonemes")
                     else:
-                        if frontend is None:
-                            frontend = make_frontend()
                         # Normalize, case, diacritize and phonemize as synthesis does
-                        utt.phonemes = frontend.phonemize_flat(
+                        utt.phonemes = frontend_for(language).phonemize_flat(
                             utt.text, Stages(diacritize=config.add_diacritics, casing=casing))
                         if not utt.phonemes:
                             raise RuntimeError(f"Phonemes not found for '{utt.text}'")
                     if config.phonevits:
-                        if frontend is None:
-                            frontend = make_frontend()
                         # NFC: a combining mark must not take a grapheme id of its own
-                        utt.prepared_text = unicodedata.normalize("NFC", frontend.prepare(
+                        utt.prepared_text = unicodedata.normalize("NFC", frontend_for(language).prepare(
                             utt.text, Stages(diacritize=config.add_diacritics, casing=casing,
                                              chunk=Chunk.SENTENCE)))
 
@@ -902,9 +922,15 @@ def cli(
                             resumed_casing)
         config.text_casing = resumed_casing
 
-    make_frontend = functools.partial(build_frontend, config.phoneme_type, config.alphabet,
-                                      config.phonemizer_model, keep_punctuation, config.language,
-                                      config.add_diacritics)
+    make_frontend = functools.partial(build_row_frontend, config.phoneme_type, config.alphabet,
+                                      config.phonemizer_model, keep_punctuation, config.add_diacritics,
+                                      config.language)
+    if lang_column and lang_id_map:
+        codes = {str(u.extras[lang_column]) for u in utterances if u.extras.get(lang_column)}
+        unknown = sorted(c for c in codes if lang_id_for(lang_id_map, c) is None)
+        if unknown:
+            raise click.UsageError(f"--lang-id-map has no id for the languages {unknown} of the "
+                                   f"column {lang_column!r}")
     # The parent keeps its own phonemizer for the alphabet and the provenance record.
     phonemizer = _voice_phonemizer(config.phoneme_type,
                                    config.alphabet,
@@ -1170,7 +1196,9 @@ def cli(
                         len(utt.phoneme_ids), spec_frames, utt.audio_path)
                     continue
 
-            if language_id is not None:
+            if lang_column and lang_id_map and utt.extras.get(lang_column):
+                utt.language_id = lang_id_for(lang_id_map, str(utt.extras[lang_column]))
+            elif language_id is not None:
                 utt.language_id = language_id
 
             if training_engine is not None and utt.audio_path:
