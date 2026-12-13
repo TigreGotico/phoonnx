@@ -1,5 +1,13 @@
 # Changelog
 
+## [13.2.1a1](https://github.com/TigreGotico/phoonnx/tree/13.2.1a1) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.2.0a1...13.2.1a1)
+
+**Merged pull requests:**
+
+- fix: route TTSVoice.phonemize and the provenance check by language [\#1433](https://github.com/TigreGotico/phoonnx/pull/1433) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [13.2.0a1](https://github.com/TigreGotico/phoonnx/tree/13.2.0a1) (2026-12-12)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.1.0a1...13.2.0a1)
