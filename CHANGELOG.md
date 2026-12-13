@@ -1,5 +1,13 @@
 # Changelog
 
+## [13.5.1a1](https://github.com/TigreGotico/phoonnx/tree/13.5.1a1) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.5.0a1...13.5.1a1)
+
+**Merged pull requests:**
+
+- fix: read phonematcher tone features by name [\#1449](https://github.com/TigreGotico/phoonnx/pull/1449) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [13.5.0a1](https://github.com/TigreGotico/phoonnx/tree/13.5.0a1) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.4.1a1...13.5.0a1)
@@ -345,7 +353,6 @@
 **Merged pull requests:**
 
 - chore: raise the text2spoken floor to 0.0.2a276 [\#1344](https://github.com/TigreGotico/phoonnx/pull/1344) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: name the error type when Russian stress labeling fails [\#1343](https://github.com/TigreGotico/phoonnx/pull/1343) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.150.3a4](https://github.com/TigreGotico/phoonnx/tree/1.150.3a4) (2026-12-05)
 
@@ -366,10 +373,6 @@
 ## [1.150.2a2](https://github.com/TigreGotico/phoonnx/tree/1.150.2a2) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.2a1...1.150.2a2)
-
-**Merged pull requests:**
-
-- chore\(deps\): raise the text2spoken floor to 0.0.2a274 [\#1342](https://github.com/TigreGotico/phoonnx/pull/1342) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.150.2a1](https://github.com/TigreGotico/phoonnx/tree/1.150.2a1) (2026-12-05)
 
