@@ -22,8 +22,8 @@ PROSODY_NAMES = ["pros_word_boundary", "pros_pause_minor", "pros_pause_major", "
 TONE_NAMES = ["tone_is", "tone_start", "tone_mid", "tone_end"]
 NO_PROSODY = [0] * 7
 NO_TONE = [0] * 4
-# phonematcher's features end with the four tone features
-PM_PHONE = len(phonematcher.FEATURES) - 4
+# the positions of phonematcher's tone features, read by name
+TONE_AT = [phonematcher.FEATURES.index(n) for n in TONE_NAMES]
 
 
 def ternary(values):
@@ -55,7 +55,7 @@ def test_phonematcher_tiny_map(tmp_path):
     assert table["format"] == "phoonnx-input-features/1"
     assert table["source"] == {"name": "phonematcher", "version": phonematcher.__version__,
                                "tone": {"name": "phonematcher", "version": phonematcher.__version__}}
-    assert list(phonematcher.FEATURES[PM_PHONE:]) == TONE_NAMES
+    assert set(TONE_NAMES) <= set(phonematcher.FEATURES)
     assert table["feature_names"] == list(phonematcher.FEATURES) + PROSODY_NAMES
     assert set(table["vectors"]) == {"0", "1", "2", "3"}
     assert table["vectors"]["0"] == {"symbol": "_", "vector": None}
@@ -63,7 +63,7 @@ def test_phonematcher_tiny_map(tmp_path):
                                      "vector": ternary(phonematcher.vectorize_phones("a")) + NO_PROSODY}
     assert table["vectors"]["2"]["vector"] == ternary(phonematcher.vectorize_phones("ɐ̃")) + NO_PROSODY
     # a toneless phone is 0 on the tone features
-    assert table["vectors"]["1"]["vector"][PM_PHONE:PM_PHONE + 4] == NO_TONE
+    assert [table["vectors"]["1"]["vector"][i] for i in TONE_AT] == NO_TONE
     assert "ids in: 4" in result.output and "ids out: 4" in result.output
     assert "null ids: 1" in result.output and "0 '_' pad" in result.output
 
@@ -298,10 +298,19 @@ TONE_ACCENTED = [
 ]
 
 
+def with_pm_tone(vector, tone):
+    """*vector* of phonematcher's features with the tone features set by name."""
+    vector = list(vector)
+    for at, value in zip(TONE_AT, tone):
+        vector[at] = value
+    return vector
+
+
 def base_features(source, base):
     """The phone features of *base*, without phonematcher's tone features."""
     if source == "phonematcher":
-        return ternary(phonematcher.vectorize_phones(base))[:PM_PHONE]
+        vector = ternary(phonematcher.vectorize_phones(base))
+        return [v for i, v in enumerate(vector) if i not in TONE_AT]
     return ternary(o2i_feats.vectorize_phones(base))
 
 
@@ -330,8 +339,9 @@ def test_phonematcher_reads_the_tone_of_a_phone_itself(tmp_path):
     # the tone sits in phonematcher's own tone features, before the prosody block
     result, table = run(tmp_path, {**TINY_MAP, "a˥˩": [4], "á": [5]}, "phonematcher")
     assert result.exit_code == 0, result.output
-    assert table["vectors"]["4"]["vector"] == base_features("phonematcher", "a") + [1, 1, 0, -1] + NO_PROSODY
-    assert table["vectors"]["5"]["vector"] == base_features("phonematcher", "a") + [1, 0.5, 0.5, 0.5] + NO_PROSODY
+    a = ternary(phonematcher.vectorize_phones("a"))
+    assert table["vectors"]["4"]["vector"] == with_pm_tone(a, [1, 1, 0, -1]) + NO_PROSODY
+    assert table["vectors"]["5"]["vector"] == with_pm_tone(a, [1, 0.5, 0.5, 0.5]) + NO_PROSODY
 
 
 def test_orthography2ipa_appends_the_tone_block(tmp_path):
@@ -351,7 +361,7 @@ LONE_TONES = [("˧˧", [1, 0, 0, 0]), ("\ua714\ua712", [1, 0, 0.5, 1]), ("⁵¹"
 def test_a_lone_tone_id_fills_the_tone_features_of_phonematcher(tmp_path, symbol, tone):
     result, table = run(tmp_path, {**TINY_MAP, symbol: [4]}, "phonematcher")
     assert result.exit_code == 0, result.output
-    assert table["vectors"]["4"]["vector"] == [0] * PM_PHONE + tone + NO_PROSODY
+    assert table["vectors"]["4"]["vector"] == with_pm_tone([0] * len(phonematcher.FEATURES), tone) + NO_PROSODY
 
 
 @pytest.mark.parametrize("args", [("--pause", ".."), ("--pause", ""), ("--non-phone", "")])
