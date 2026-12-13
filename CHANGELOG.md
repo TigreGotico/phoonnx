@@ -1,5 +1,13 @@
 # Changelog
 
+## [13.4.0a1](https://github.com/TigreGotico/phoonnx/tree/13.4.0a1) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.3.0a2...13.4.0a1)
+
+**Merged pull requests:**
+
+- feat: list the pt multilect tugaphone voice in the index [\#1440](https://github.com/TigreGotico/phoonnx/pull/1440) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [13.3.0a2](https://github.com/TigreGotico/phoonnx/tree/13.3.0a2) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.3.0a1...13.3.0a2)
