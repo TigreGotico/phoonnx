@@ -67,6 +67,24 @@ class TestRowLanguage(unittest.TestCase):
         self.assertEqual("".join(done[0].phonemes), "darhi")
         self.assertEqual(built, [None])
 
+    def test_precomputed_rows_build_no_phonemizer_of_their_language(self):
+        """espeak has no voice for gl or ast: a row with its own phonemes still gets its text prepared."""
+        from functools import partial
+
+        with TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            config = _config(tmp, add_diacritics=False, phonevits=True, language="es")
+            rows = [Utterance("Tengo 21 casas", tmp / "a.wav", phonemes=list("tengo"), phonemes_precomputed=True,
+                              extras={"lang": lang}) for lang in ("gl", "ast")]
+            task_q, result_q = queue.Queue(), queue.Queue()
+            task_q.put(rows)
+            task_q.put(None)
+            make = partial(preprocess.build_row_frontend, PhonemeType.ESPEAK, Alphabet.IPA, "", True, False, "es")
+            with patch.object(preprocess, "make_silence_detector", return_value=_Detector()):
+                preprocess.phonemize_worker(config, task_q, result_q, make)
+            done = [result_q.get()[0] for _ in rows]
+        self.assertEqual([u.prepared_text for u in done], ["Tengo vinte e unha casas", "Tengo ventiún casas"])
+
     def test_row_language_is_none_for_the_default_language(self):
         config = _config(Path("."))
         self.assertIsNone(preprocess.row_language(Utterance("x", Path("a"), extras={"lang": "ar"}), config))

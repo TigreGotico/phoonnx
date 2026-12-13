@@ -61,6 +61,10 @@ class TestLoader(unittest.TestCase):
         self.assertEqual(utt.phonemes, ["h", "i", "̯", " ", "a"])
         self.assertTrue(utt.phonemes_precomputed)
 
+    def test_a_precomposed_symbol_becomes_its_base_and_marks(self):
+        utt, = self._load(["ã", " ", "õ", "d͡ʒ", "i", "\u032f", "t"])
+        self.assertEqual(utt.phonemes, ["a", "\u0303", " ", "o", "\u0303", "d͡ʒ", "i", "\u032f", "t"])
+
     def test_an_empty_list_falls_back_to_the_phonemizer(self):
         utt, = self._load([])
         self.assertIsNone(utt.phonemes)
@@ -104,9 +108,12 @@ class TestPreprocessEndToEnd(unittest.TestCase):
             tmp = Path(tmp)
             src = tmp / "metadata.jsonl"
             src.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8")
+            symbols = ["_", "^", "$", " ", "o", "l", "a", "\u0301", "m", "u", "n", "d", "s", "i", "e", "r"]
+            (tmp / "prev.json").write_text(json.dumps({"phoneme_id_map": {s: [i] for i, s in enumerate(symbols)},
+                                                       "num_symbols": len(symbols)}), encoding="utf-8")
             args = ["-i", str(src), "-o", str(tmp / "out"), "-l", "pt-PT", "--phoneme-type", "graphemes",
                     "--alphabet", "unicode", "--skip-audio", "--max-workers", "1", "--phonevits",
-                    "--phonemes-column", "phon", "--lang-column", "lang",
+                    "--phonemes-column", "phon", "--lang-column", "lang", "--prev-config", str(tmp / "prev.json"),
                     "--lang-id-map", "pt-PT=0,es=14,ca=15"]
             with patch.object(preprocess, "Process", multiprocessing.get_context("fork").Process):
                 result = click.testing.CliRunner().invoke(preprocess.cli, args)
@@ -118,6 +125,55 @@ class TestPreprocessEndToEnd(unittest.TestCase):
         self.assertEqual([r["language_id"] for r in out], [0, 0])
         self.assertTrue(all(r["word_spans"] is not None and len(r["word_spans"]) == 2 for r in out))
         self.assertIn("2 mixable, 0 not mixable", result.output)
+
+
+class TestNumLangs(unittest.TestCase):
+    def _run(self, *extra):
+        row = {"text": "olá mundo", "audio": "a.wav", "phon": ["o", "l", "á", " ", "m", "u", "n", "d", "o"]}
+        with TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            src = tmp / "metadata.jsonl"
+            src.write_text(json.dumps(row, ensure_ascii=False) + "\n", encoding="utf-8")
+            args = ["-i", str(src), "-o", str(tmp / "out"), "-l", "pt-PT", "--phoneme-type", "graphemes",
+                    "--alphabet", "unicode", "--skip-audio", "--max-workers", "1", "--phonemes-column", "phon",
+                    "--lang-id-map", "pt-PT=0,es=1", "--prev-config", str(tmp / "prev.json"), *extra]
+            symbols = ["_", "^", "$", " ", "o", "l", "a", "\u0301", "m", "u", "n", "d"]
+            (tmp / "prev.json").write_text(json.dumps({"phoneme_id_map": {s: [i] for i, s in enumerate(symbols)},
+                                                       "num_symbols": len(symbols)}), encoding="utf-8")
+            with patch.object(preprocess, "Process", multiprocessing.get_context("fork").Process):
+                result = click.testing.CliRunner().invoke(preprocess.cli, args)
+            cfg = None
+            if result.exit_code == 0:
+                cfg = json.loads((tmp / "out" / "config.json").read_text(encoding="utf-8"))
+        return result, cfg
+
+    def test_num_langs_sets_the_language_count_of_the_config(self):
+        result, cfg = self._run("--num-langs", "16")
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual((cfg["num_langs"], cfg["lang_id_map"]), (16, {"pt-PT": 0, "es": 1}))
+
+    def test_without_num_langs_the_count_is_the_highest_id_plus_one(self):
+        result, cfg = self._run()
+        self.assertEqual(cfg["num_langs"], 2)
+
+    def test_num_langs_below_the_map_stops_the_run(self):
+        result, _ = self._run("--num-langs", "1")
+        self.assertEqual(result.exit_code, 2)
+        self.assertIn("--num-langs 1 is below the highest id", result.output)
+
+
+class TestCheckpointLangs(unittest.TestCase):
+    def test_the_checkpoint_count_wins_only_when_it_is_larger(self):
+        import torch
+        from phoonnx_train.train import _checkpoint_langs
+
+        with TemporaryDirectory() as tmp:
+            ckpt = Path(tmp) / "c.ckpt"
+            torch.save({"state_dict": {}, "hyper_parameters": {"n_langs": 16}}, ckpt)
+            self.assertEqual(_checkpoint_langs(str(ckpt), 14), 16)
+            self.assertIsNone(_checkpoint_langs(str(ckpt), 16))
+            self.assertIsNone(_checkpoint_langs(str(ckpt), 18))
+            self.assertIsNone(_checkpoint_langs(str(Path(tmp) / "missing.ckpt"), 14))
 
 
 if __name__ == "__main__":

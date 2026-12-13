@@ -109,9 +109,17 @@ class PathEncoder(json.JSONEncoder):
 
 def build_row_frontend(phoneme_type: PhonemeType, alphabet: Alphabet, model: Optional[str],
                        keep_punctuation: bool, add_diacritics: bool, default_language: str,
-                       language: Optional[str] = None) -> TextFrontend:
-    """:func:`build_frontend` for the language of a row, or for the default language. Module level, so a partial of it pickles."""
-    return build_frontend(phoneme_type, alphabet, model, keep_punctuation, language or default_language,
+                       language: Optional[str] = None, text_only: bool = False) -> TextFrontend:
+    """:func:`build_frontend` for the language of a row, or for the default language. Module level, so a partial of it pickles.
+
+    With *text_only*, the backend is the grapheme one, which serves every language: the frontend
+    runs its text stages (normalization, casing, diacritics) and the row has its own phonemes.
+    """
+    if text_only:
+        phone_type, phone_alphabet, model = PhonemeType.GRAPHEMES, Alphabet.UNICODE, None
+    else:
+        phone_type, phone_alphabet = phoneme_type, alphabet
+    return build_frontend(phone_type, phone_alphabet, model, keep_punctuation, language or default_language,
                           add_diacritics)
 
 
@@ -177,12 +185,14 @@ def phonemize_worker(
     try:
         # Built on the first row that needs it: a run of precomputed phonemes
         # never reads text, so a backend that rejects the language must not stop it.
-        frontends: Dict[Optional[str], TextFrontend] = {}
+        frontends: Dict[Tuple[Optional[str], bool], TextFrontend] = {}
 
-        def frontend_for(language: Optional[str]) -> TextFrontend:
-            if language not in frontends:
-                frontends[language] = make_frontend(language) if language else make_frontend()
-            return frontends[language]
+        def frontend_for(language: Optional[str], text_only: bool = False) -> TextFrontend:
+            key = (language, text_only)
+            if key not in frontends:
+                frontends[key] = make_frontend(language, True) if text_only else (
+                    make_frontend(language) if language else make_frontend())
+            return frontends[key]
 
         casing: Callable[[str], str] = get_text_casing(config.text_casing)
         silence_detector = make_silence_detector()
@@ -211,7 +221,8 @@ def phonemize_worker(
                             raise RuntimeError(f"Phonemes not found for '{utt.text}'")
                     if config.phonevits:
                         # NFC: a combining mark must not take a grapheme id of its own
-                        utt.prepared_text = unicodedata.normalize("NFC", frontend_for(language).prepare(
+                        utt.prepared_text = unicodedata.normalize("NFC", frontend_for(
+                            language, utt.phonemes_precomputed).prepare(
                             utt.text, Stages(diacritize=config.add_diacritics, casing=casing,
                                              chunk=Chunk.SENTENCE)))
 
@@ -535,6 +546,15 @@ def next_result(result_queue: Queue, task_queue: JoinableQueue,
          "num_langs. Give the same map for each language of the voice.",
 )
 @click.option(
+    "--num-langs",
+    "num_langs_flag",
+    type=click.IntRange(min=1),
+    default=None,
+    help="The number of languages of the voice, when it is larger than the highest id of "
+         "--lang-id-map plus one: a checkpoint with ids that have no rows. config.json records "
+         "it as num_langs. Default: the highest id of --lang-id-map plus one.",
+)
+@click.option(
     "--f0-method",
     "f0_method",
     default="pyin",
@@ -641,6 +661,7 @@ def cli(
     speaker_encoder_path: Optional[str],
     language_id: Optional[int],
     lang_id_map: Dict[str, int],
+    num_langs_flag: Optional[int],
     f0_method: str,
     quality_filters: Tuple[str, ...],
     vad_model: str,
@@ -739,6 +760,13 @@ def cli(
         raise click.Abort()
 
     num_langs = max(lang_id_map.values(), default=-1) + 1
+    if num_langs_flag is not None:
+        if not lang_id_map:
+            raise click.UsageError("--num-langs needs --lang-id-map")
+        if num_langs_flag < num_langs:
+            raise click.UsageError(f"--num-langs {num_langs_flag} is below the highest id of --lang-id-map "
+                                   f"plus one, {num_langs}")
+        num_langs = num_langs_flag
     if lang_id_map:
         if language_id is None:
             language_id = lang_id_for(lang_id_map, language)
@@ -757,8 +785,8 @@ def cli(
             "config's phoneme map is kept, and its own tokenizer reads the corpus.")
     # the default seed table holds single code points, not segments
     corpus_only_map = corpus_only_map or segment_map
-    if phonevits and (prev_config or resume):
-        raise click.UsageError("--phonevits cannot be combined with --prev-config or --resume: "
+    if phonevits and resume:
+        raise click.UsageError("--phonevits cannot be combined with --resume: "
                                "the grapheme id range and the word spans cover the whole corpus.")
     if resume and corpus_only_map:
         raise click.UsageError(
@@ -938,7 +966,9 @@ def cli(
                                    config.phonemizer_model,
                                    keep_punctuation=keep_punctuation)
 
-    if phonevits or any(not utt.phonemes_precomputed for utt in utterances):
+    if phonevits and all(utt.phonemes_precomputed for utt in utterances):
+        make_frontend(None, True)
+    elif phonevits or any(not utt.phonemes_precomputed for utt in utterances):
         # A worker that cannot build its frontend (an unsupported language, a
         # missing backend) dies before it reads a task, and the run would wait
         # for its results forever.

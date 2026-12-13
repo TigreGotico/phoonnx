@@ -398,7 +398,7 @@ def test_a_frozen_backbone_needs_a_warm_start(tmp_path):
     result = CliRunner().invoke(main, ["--dataset-dir", str(tmp_path), "--engine", "phonevits",
                                        "--freeze-backbone"])
     assert result.exit_code == 2
-    assert "need a warm start" in result.output
+    assert "needs --resume-from-checkpoint" in result.output
 
 
 # --- the language count of the checkpoint ----------------------------------------------------

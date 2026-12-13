@@ -38,6 +38,8 @@ An utterance with `word_spans` set to `null` is never mixed. Its text and IPA pr
 
 ## Prepare the data
 
+The phone feature table gives a null vector to a symbol that is a standalone mark or modifier letter (Unicode categories Mn, Lm and Sk, such as U+0303 or `ː`) and to a symbol that phonematcher cannot read. The log gives the count.
+
 Preprocess the dataset with `--phonevits` (see [PhoneVITS fields](preprocess.md#phonevits-fields)). The training command stops with an error when the `config.json` or the first row of `dataset.jsonl` has no PhoneVITS fields.
 
 ## Train
@@ -74,7 +76,7 @@ python -m phoonnx_train.train --dataset-dir train_out --engine phonevits \
   --duration-start-step 2000 --quality medium --default-root-dir train_out/runs
 ```
 
-`--resume-from-checkpoint` with `--discard-encoder` copies each weight that has the same key and shape in the model. A weight with another shape stops the run, and so does a weight that the frozen backbone needs and the checkpoint does not have. The input layer, the language vector of the text encoder and the IPA head keep their start values.
+When the checkpoint has more languages than `num_langs` of the dataset, the model takes the count of the checkpoint, and the log says so. A dataset with more languages than the checkpoint stops the run. `--resume-from-checkpoint` with `--discard-encoder` copies each weight that has the same key and shape in the model. A weight with another shape stops the run, and so does a language count that differs from the checkpoint, and so does a weight that the frozen backbone needs and the checkpoint does not have. The input layer, the language vector of the text encoder and the IPA head keep their start values.
 
 | Option | Description |
 |---|---|

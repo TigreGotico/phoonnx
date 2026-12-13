@@ -53,6 +53,20 @@ def _weights_only_reason(path: str, engine, model) -> Optional[str]:
     return None
 
 
+def _checkpoint_langs(path: str, dataset_langs: int) -> Optional[int]:
+    """The language count of the checkpoint at *path* when it is above *dataset_langs*, else None.
+
+    A checkpoint can have ids that the dataset has no rows for. The model takes the count of the
+    checkpoint, so the language embedding keeps all its rows.
+    """
+    from phoonnx_train.torch_compat import read_checkpoint
+
+    if not os.path.isfile(path):
+        return None
+    rows = read_checkpoint(path)["hyper_parameters"].get("n_langs", 0)
+    return rows if rows > dataset_langs else None
+
+
 def _floats(flag: str, text: str, count: int) -> list:
     try:
         values = [float(v) for v in text.split(",")]
@@ -82,7 +96,7 @@ def _phonevits_extra(dataset_config: dict, dataset_path: Path, num_symbols: int,
         phone_features = load_input_features(Path(input_features), phoneme_id_map, num_symbols)
     else:
         from phoonnx_train.features_json import build_features
-        table, _, _ = build_features(phoneme_id_map, "phonematcher")
+        table, _, _ = build_features(phoneme_id_map, "phonematcher", lenient=True)
         phone_features = input_features_from_table(table, phoneme_id_map, num_symbols)
     return {
         "phoneme_id_map": phoneme_id_map,
@@ -320,6 +334,11 @@ def main(
                                       consistency_teacher=consistency_teacher,
                                       init_phone_emb_from_checkpoint=init_phone_emb_from_checkpoint,
                                       checkpoint_config=checkpoint_config))
+        if resume_from_checkpoint and discard_encoder and (
+                rows := _checkpoint_langs(resume_from_checkpoint, dataset_config.get("num_langs", 0))):
+            _LOGGER.info("The checkpoint has %d languages and the dataset %d: the model has %d",
+                         rows, dataset_config.get("num_langs", 0), rows)
+            extra["n_langs"] = rows
         if freeze_backbone and not resume_from_checkpoint:
             raise click.UsageError("--freeze-backbone needs --resume-from-checkpoint: the checkpoint to adapt "
                                    "(with --discard-encoder), or the checkpoint of the frozen run to continue")
