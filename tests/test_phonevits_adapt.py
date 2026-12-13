@@ -494,6 +494,27 @@ def test_a_frozen_run_resumes_from_its_own_checkpoint_with_the_full_state(tmp_pa
     assert changed(trained, second) != []
 
 
+def test_a_frozen_run_takes_the_language_count_of_its_checkpoint(tmp_path):
+    from phoonnx_train.train import _checkpoint_langs
+
+    write_dataset(tmp_path, lang_ids=[0, 1, 2, 1], num_langs=3)
+    torch.manual_seed(0)
+    first = get_engine("phonevits").create_model(
+        adapt_config(freeze_backbone=True, learning_rate=1e-2, n_langs=5), [tmp_path])
+    trainer = fit(first, steps=2)
+    ckpt = tmp_path / "frozen.ckpt"
+    trainer.save_checkpoint(ckpt)
+    assert first.model_g.emb_l.num_embeddings == 5
+
+    rows = _checkpoint_langs(str(ckpt), 3)
+    assert rows == 5
+    second = get_engine("phonevits").create_model(
+        adapt_config(freeze_backbone=True, learning_rate=1e-2, n_langs=rows), [tmp_path])
+    again = fit(second, steps=2, ckpt_path=str(ckpt))
+    assert again.global_step == 2
+    assert second.model_g.emb_l.num_embeddings == 5 and second.model_g.enc_p.enc_lang.num_embeddings == 5
+
+
 def test_a_checkpoint_without_encoder_lang_loads_without_it(tmp_path):
     from phoonnx_train.phonevits.warmstart import load_encoder
 

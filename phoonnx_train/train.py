@@ -334,7 +334,7 @@ def main(
                                       consistency_teacher=consistency_teacher,
                                       init_phone_emb_from_checkpoint=init_phone_emb_from_checkpoint,
                                       checkpoint_config=checkpoint_config))
-        if resume_from_checkpoint and discard_encoder and (
+        if resume_from_checkpoint and (
                 rows := _checkpoint_langs(resume_from_checkpoint, dataset_config.get("num_langs", 0))):
             _LOGGER.info("The checkpoint has %d languages and the dataset %d: the model has %d",
                          rows, dataset_config.get("num_langs", 0), rows)
