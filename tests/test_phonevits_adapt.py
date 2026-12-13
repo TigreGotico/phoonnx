@@ -248,6 +248,24 @@ def test_phone_rows_count_the_unmatched_symbols_that_no_row_uses_apart(tmp_path)
     assert (report["unmatched"], report["unmatched_unused"]) == (["t"], ["k"])
 
 
+DEVICES = ["cpu"] + (["cuda"] if torch.cuda.is_available() else [])
+
+
+@pytest.mark.parametrize("device", DEVICES)
+def test_phone_rows_follow_the_device_and_dtype_of_the_model(tmp_path, device):
+    """The checkpoint is read on the CPU in float32; the model can be on a GPU or in another dtype."""
+    teacher, ckpt, config = make_teacher(tmp_path)
+    model = build_model().to(device=device, dtype=torch.float64)
+    report = init_phone_rows(model, ckpt, config)
+    layer = model.model_g.enc_p.input_layer
+    assert layer.phones.base.weight.dtype == torch.float64
+    emb = teacher.model_g.enc_p.emb.weight.detach().double()
+    with torch.no_grad():
+        for symbol in report["exact"]:
+            got = layer(torch.tensor([PHONE_MAP[symbol]], device=device))[0].cpu()
+            torch.testing.assert_close(got, emb[TEACHER_MAP[symbol]] * 4.0, rtol=1e-4, atol=1e-5)
+
+
 def test_used_phone_ids_come_from_the_rows_of_the_dataset(tmp_path):
     from phoonnx_train.phonevits.warmstart import used_phone_ids
 

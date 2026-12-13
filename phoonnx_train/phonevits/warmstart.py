@@ -122,8 +122,9 @@ def init_phone_rows(model, checkpoint_path: Path, config_path: Optional[Path] = 
     """
     source = load_encoder(checkpoint_path)
     symbols = checkpoint_symbols(source, checkpoint_path, config_path)
-    emb = source.model_g.enc_p.emb.weight.detach()
     layer = model.model_g.enc_p.input_layer
+    weight = layer.phones.base.weight
+    emb = source.model_g.enc_p.emb.weight.detach().to(weight.device, weight.dtype)
     scale = layer.scale
     if emb.size(1) != model.hparams.hidden_channels:
         raise ValueError(f"the checkpoint has {emb.size(1)} hidden channels; "
@@ -137,9 +138,9 @@ def init_phone_rows(model, checkpoint_path: Path, config_path: Optional[Path] = 
             if split_marks(symbol)[1]:
                 base_only.append(symbol)
                 continue
-            ids = torch.tensor([i])
+            ids = torch.tensor([i], device=weight.device)
             fixed = layer.phones.proj(layer.phones.features[ids]) * layer.phones.has_vector[ids] \
-                + layer.kind(torch.tensor([0])) * scale
+                + layer.kind(torch.zeros_like(ids)) * scale
             target = emb[symbols[symbol]][None] * math.sqrt(model.hparams.hidden_channels)
             layer.phones.base.weight[layer.phones.base_ids[i]] = ((target - fixed) / layer.phones.scale)[0]
             exact.append(symbol)
