@@ -215,14 +215,6 @@
   "reason": null,
   "repo": "TigreGotico/phoonnx_pt-PT_dii_tugaphone"
  },
- "OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone": {
-  "index_file": "OVOS.json",
-  "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_tugaphone",
-  "raw_tag": "cc-by-nc-nd-4.0",
-  "reason": null,
-  "repo": "Phoonnx/phoonnx_pt-PT_miro_tugaphone"
- },
  "OpenVoiceOS/phoonnx_pt-PT_miro_unicode": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
