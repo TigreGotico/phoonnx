@@ -32,6 +32,13 @@ PHONEVITS_HPARAMS = ("grapheme_id_map", "feature_names", "ctc_segments", "segmen
 _LOG = logging.getLogger(__name__)
 
 
+def check_checkpoint_format(hparams: Dict[str, Any], name: Any) -> None:
+    """Refuse a checkpoint of the id-table PhoneVITS, which has no feature input layer."""
+    if "symbol_kinds" in hparams or ("c_ctc" in hparams and "feature_names" not in hparams):
+        raise ValueError(f"{name} is a checkpoint of the earlier PhoneVITS format (phone ids, no feature input "
+                         "layer). Preprocess the dataset again with --phonevits and train again")
+
+
 def check_symbols(config: Dict[str, Any]) -> None:
     """Raise ValueError when the symbol ids or the features of a PhoneVITS config cannot be exported.
 
@@ -145,8 +152,15 @@ class PhoneVitsTrainingEngine(VitsTrainingEngine):
             self.export_g2p(checkpoint_path, output_dir)
         return onnx_path
 
+    def resumes_training_state(self, model, checkpoint: Dict[str, Any]) -> bool:
+        check_checkpoint_format(checkpoint["hyper_parameters"], "the checkpoint")
+        return super().resumes_training_state(model, checkpoint)
+
     def _load_for_export(self, checkpoint_path: Path):
         from phoonnx_train.phonevits.lightning import PhoneVitsModel
+        from phoonnx_train.torch_compat import read_checkpoint
+
+        check_checkpoint_format(read_checkpoint(checkpoint_path)["hyper_parameters"], checkpoint_path)
         return PhoneVitsModel.load_from_checkpoint(checkpoint_path, dataset=None)
 
     def _prepare_input(self, model_g: "torch.nn.Module") -> None:

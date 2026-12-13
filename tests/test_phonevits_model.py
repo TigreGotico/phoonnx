@@ -307,6 +307,26 @@ def test_a_checkpoint_with_another_inventory_does_not_load():
     model.on_load_checkpoint({"hyper_parameters": dict(model.hparams), "state_dict": model.state_dict()})
 
 
+def _old_format_checkpoint(tmp_path):
+    hparams = {"num_symbols": 20, "symbol_kinds": [0, 1], "phoneme_id_map": {"a": [4]}, "c_ctc": 0.1}
+    path = tmp_path / "old.ckpt"
+    torch.save({"hyper_parameters": hparams, "state_dict": {}, "pytorch-lightning_version": "2.0"}, path)
+    return path
+
+
+def test_an_old_format_checkpoint_is_refused_by_the_export_with_a_clear_message(tmp_path):
+    path = _old_format_checkpoint(tmp_path)
+    with pytest.raises(ValueError, match=r"earlier PhoneVITS format.*Preprocess the dataset again with --phonevits"):
+        get_engine("phonevits")._load_for_export(path)
+
+
+def test_an_old_format_checkpoint_is_refused_by_the_resume_with_a_clear_message(tmp_path):
+    from phoonnx_train.torch_compat import read_checkpoint
+    path = _old_format_checkpoint(tmp_path)
+    with pytest.raises(ValueError, match=r"earlier PhoneVITS format.*train again"):
+        get_engine("phonevits").resumes_training_state(build_model(), read_checkpoint(path))
+
+
 def test_hyperparameters_keep_the_phonevits_fields():
     model = build_model(c_ctc=0.3, residual_dropout=0.2)
     assert model.hparams.ctc_segments == INVENTORY
