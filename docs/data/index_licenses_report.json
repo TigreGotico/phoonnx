@@ -359,6 +359,14 @@
   "reason": null,
   "repo": "Phoonnx/pipertts_pt-PT_miro"
  },
+ "TigreGotico/IberianVITS_dii_o2i": {
+  "index_file": "OVOS.json",
+  "license": "CC-BY-NC-ND-4.0",
+  "license_source": "https://huggingface.co/TigreGotico/IberianVITS_dii_o2i",
+  "raw_tag": "cc-by-nc-nd-4.0",
+  "reason": null,
+  "repo": "TigreGotico/IberianVITS_dii_o2i"
+ },
  "Tushe/shami-tts": {
   "index_file": "shami.json",
   "license": "CC-BY-NC-4.0",
