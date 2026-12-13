@@ -28,7 +28,7 @@ from phoonnx.tokenizer import TTSTokenizer, DEFAULT_IPA_PHONEME_ID_MAP, DEFAULT_
     phoneme_map_seed, untrained_map_symbols, \
     DEFAULT_EOS_TOKEN, DEFAULT_BLANK_WORD_TOKEN
 from phoonnx.version import VERSION_STR
-from phoonnx_train.dataset_loaders import (PreprocessorConfig, Utterance, _decomposed,
+from phoonnx_train.dataset_loaders import (PreprocessorConfig, Utterance,
                                            ensure_audio_path,
                                            known_loaders, load_source)
 from phoonnx_train.norm_audio import cache_norm_audio, make_silence_detector
@@ -489,6 +489,20 @@ def next_result(result_queue: Queue, task_queue: JoinableQueue,
          "A row with a phoneme_ids column keeps that column instead.",
 )
 @click.option(
+    "--allow-unreadable",
+    "allow_unreadable",
+    is_flag=True,
+    help="PhoneVITS: go on when phonematcher cannot read a phone item. Without it the run fails "
+         "and names each symbol with its count.",
+)
+@click.option(
+    "--allow-teacher-gaps",
+    "allow_teacher_gaps",
+    is_flag=True,
+    help="PhoneVITS: go on when the teacher has no symbol for a phone code point. Without it the "
+         "run fails and names each code point with its count.",
+)
+@click.option(
     "--debug",
     "debug",
     is_flag=True,
@@ -662,6 +676,8 @@ def cli(
     skip_audio: bool,
     phonevits: bool,
     teacher_config: Optional[Path],
+    allow_unreadable: bool,
+    allow_teacher_gaps: bool,
     debug: bool,
     add_diacritics: bool,
     keep_punctuation: bool,
@@ -1103,7 +1119,7 @@ def cli(
             current_id += 1
             _LOGGER.debug(f"New phoneme: {pho}")
 
-    unused = untrained_map_symbols(final_phoneme_id_map, corpus_phonemes)
+    unused = [] if phonevits else untrained_map_symbols(final_phoneme_id_map, corpus_phonemes)
     if unused:
         _LOGGER.warning(
             "%d phoneme map symbols never occur in the corpus and their embeddings will "
@@ -1190,10 +1206,14 @@ def cli(
     unit_lists: Dict[int, List[Tuple[int, Optional[str]]]] = {}
     segment_ids: Dict[str, int] = {}
     teacher_tokenizer = None
+    unreadable: Counter = Counter()
+    teacher_missing: Counter = Counter()
     if phonevits:
         from phoonnx_train.phonevits.units import phone_units
-        unit_lists = {id(utt): phone_units(utt.phonemes or (), joined=not utt.phonemes_precomputed)
+        unit_lists = {id(utt): phone_units(utt.phonemes or (), joined=not utt.phonemes_precomputed,
+                                           dropped=unreadable)
                       for utt in processed_utterances}
+        _check_unreadable(unreadable, "phonematcher cannot read", allow_unreadable, "--allow-unreadable")
         grapheme_id_map, segment_ids = phonevits_symbols(config_data, processed_utterances, unit_lists)
         if teacher_config:
             teacher_tokenizer = TTSTokenizer.from_phoonnx_config(json.loads(teacher_config.read_text(encoding="utf-8")))
@@ -1228,7 +1248,8 @@ def cli(
 
             fields: Dict[str, Any] = {}
             if phonevits:
-                fields = phonevits_fields(utt, unit_lists[id(utt)], grapheme_id_map, segment_ids, teacher_tokenizer)
+                fields = phonevits_fields(utt, unit_lists[id(utt)], grapheme_id_map, segment_ids, teacher_tokenizer,
+                                       teacher_missing)
                 # the generic loader reads the length of phoneme_ids
                 utt.phoneme_ids = fields["phone_ids"] if unit_lists[id(utt)] else []
             elif utt.phonemes:
@@ -1292,6 +1313,14 @@ def cli(
                 written_from_column += 1
             else:
                 written_phonemized += 1
+
+    if teacher_missing:
+        try:
+            _check_unreadable(teacher_missing, "the teacher has no symbol for", allow_teacher_gaps,
+                              "--allow-teacher-gaps")
+        except click.ClickException:
+            dataset_tmp.unlink()
+            raise
 
     if not valid_utterances_count:
         dataset_tmp.unlink()
@@ -1362,7 +1391,9 @@ def cli(
     if phonevits:
         click.echo(f"PhoneVITS: {len(utterances)} utterances in, {valid_utterances_count} out, "
                    f"{mixable_count} mixable, {valid_utterances_count - mixable_count} not mixable "
-                   "(the word counts of the text and the phonemes differ)")
+                   "(the word counts of the text and the phonemes differ), "
+                   f"{sum(unreadable.values())} unreadable phone items dropped, "
+                   f"{sum(teacher_missing.values())} teacher symbols missing")
 
 
 # -----------------------------------------------------------------------------
@@ -1390,14 +1421,18 @@ def phonevits_symbols(config_data: Dict[str, Any], utterances: List[Utterance],
         phonematcher_version=phonematcher_version(), ctc_segments=inventory,
         segment_features=[segment_vector(segment, names) for segment in inventory],
         num_symbols=FIRST_GRAPHEME_ID + len(grapheme_map))
-    for group in equal_vector_pairs(inventory, names):
+    groups = equal_vector_pairs(inventory, names)
+    for group in groups:
         _LOGGER.warning("The segments %s have one feature vector: only their residual rows keep them apart, "
                         "and an unseen segment cannot use the contrast", " ".join(group))
+    click.echo(f"PhoneVITS segments with an equal feature vector: {len(groups)} groups"
+               + (": " + "; ".join(" ".join(group) for group in groups) if groups else ": none"))
     return grapheme_map, {segment: i for i, segment in enumerate(inventory)}
 
 
 def phonevits_fields(utt: Utterance, units: List[Tuple[int, Optional[str]]], grapheme_map: Dict[str, int],
-                     segment_ids: Dict[str, int], teacher_tokenizer: Optional[TTSTokenizer] = None) -> Dict[str, Any]:
+                     segment_ids: Dict[str, int], teacher_tokenizer: Optional[TTSTokenizer] = None,
+                     teacher_missing: Optional[Counter] = None) -> Dict[str, Any]:
     """The ``text_ids``, ``phone_ids``, ``segment_index``, ``word_spans`` and ``teacher_ids`` of one utterance.
 
     ``phone_ids`` and ``segment_index`` have BOS and EOS around the units, and
@@ -1405,9 +1440,10 @@ def phonevits_fields(utt: Utterance, units: List[Tuple[int, Optional[str]]], gra
     [start, end) range of the word in ``text_ids`` and in ``phone_ids``. Text words split on
     whitespace, phone words on the word blank. ``word_spans`` is None when the word counts
     differ. ``teacher_ids`` is the ``phoneme_ids`` column of the row, or the phones in the
-    tokenization of *teacher_tokenizer*, or absent.
+    tokenization of *teacher_tokenizer* (a code point that it lacks is counted in
+    *teacher_missing*), or absent.
     """
-    from phoonnx_train.phonevits.units import BOS, EOS, WORD
+    from phoonnx_train.phonevits.units import BOS, EOS, WORD, teacher_tokens
 
     text = utt.prepared_text or ""
     text_ids = [BOS] + [WORD if c.isspace() else grapheme_map[c] for c in text] + [EOS]
@@ -1432,8 +1468,24 @@ def phonevits_fields(utt: Utterance, units: List[Tuple[int, Optional[str]]], gra
     if utt.extras.get("phoneme_ids"):
         fields["teacher_ids"] = [int(i) for i in utt.extras["phoneme_ids"]]
     elif teacher_tokenizer is not None:
-        fields["teacher_ids"] = teacher_tokenizer.tokenize([part for token in utt.phonemes for part in _decomposed(token)])
+        # a teacher with an unknown id keeps every symbol, so nothing is missing
+        lacking = teacher_missing if teacher_tokenizer.unknown_id is None else None
+        fields["teacher_ids"] = teacher_tokenizer.tokenize(
+            teacher_tokens(utt.phonemes, teacher_tokenizer.vocabulary.char2idx, lacking,
+                           teacher_tokenizer.fold_compounds))
     return fields
+
+
+def _check_unreadable(counts: Counter, what: str, allowed: bool, flag: str) -> None:
+    """Warn about each symbol in *counts*; fail unless *allowed*."""
+    if not counts:
+        return
+    listing = ", ".join(f"{symbol!r} x{count}" for symbol, count in counts.most_common())
+    if allowed:
+        _LOGGER.warning("%s %d symbols, which are dropped: %s", what, sum(counts.values()), listing)
+        return
+    raise click.ClickException(f"{what} {sum(counts.values())} symbols: {listing}. "
+                               f"Fix the data, or pass {flag} to drop them.")
 
 
 def _row_key(row: Dict[str, Any]) -> str:

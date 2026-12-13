@@ -184,9 +184,9 @@ Text words split on whitespace. A `--phonemes-column` value that is a list has o
 | `segment_features` | The vector of each segment of `ctc_segments`. True is 1, False is -1, an unspecified feature is 0, and a number (tone) stays as it is |
 | `num_symbols` | 13 plus the number of graphemes |
 
-The command logs each group of inventory segments that have one feature vector. The residual rows keep such segments apart in training, but a segment outside the inventory cannot use that contrast. In PanPhon, the apical sibilant is the plain one: write a laminal or dental sibilant as `s̻` or `s̪`.
+The command prints one line with the number of groups of inventory segments that have one feature vector, and the groups, or `none`. The residual rows keep such segments apart in training, but a segment outside the inventory cannot use that contrast. In PanPhon, the apical sibilant is the plain one: write a laminal or dental sibilant as `s̻` or `s̪`.
 
-At the end, the command prints the number of utterances in, the number out, and how many of them are mixable.
+At the end, the command prints the number of utterances in, the number out, how many of them are mixable, and how many phone items were unreadable. An unreadable phone item stops the command with the symbols and their counts. `--allow-unreadable` drops them with a warning. A phone code point that the teacher lacks stops the command in the same way. `--allow-teacher-gaps` drops it with a warning. A word blank or punctuation mark that the teacher lacks is dropped without a count.
 
 A training batch must have the PhoneVITS fields in all of its rows or in none of them. A batch with the fields in only some rows raises a `ValueError`.
 
@@ -197,7 +197,7 @@ A training batch must have the PhoneVITS fields in all of its rows or in none of
 A consistency teacher is a VITS checkpoint that reads each row in its own tokenization. A row gets `teacher_ids` from the first of these that applies:
 
 1. The row has a `phoneme_ids` column in the source dataset. The field keeps that column.
-2. `--teacher-config FILE` names the `config.json` of the teacher voice. The command tokenizes the phonemes of the row with its `phoneme_id_map`.
+2. `--teacher-config FILE` names the `config.json` of the teacher voice. The command tokenizes the phonemes of the row with its `phoneme_id_map`. When the teacher folds compounds, an item that its map holds is one token. When it does not, the teacher read each item as its NFD code points, and so does the command. Any other item is one token for each code point of its NFD form.
 
 ### Example: a warm start of IberianVITS
 
