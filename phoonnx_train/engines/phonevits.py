@@ -255,6 +255,7 @@ class PhoneVitsTrainingEngine(VitsTrainingEngine):
         _LOG.info("Loaded %d of %d weights from %s; not in the checkpoint: %s", len(new_state) - len(missing),
                   len(state), checkpoint_path, missing)
         if model.hparams.init_phone_emb_from_checkpoint:
+            dataset = model.hparams.dataset
             init_phone_rows(model, checkpoint_path, _optional_path(model.hparams.checkpoint_config),
-                            used_phone_ids(Path(p) for p in model.hparams.dataset))
+                            used_phone_ids(Path(p) for p in dataset) if dataset else None)
         return model

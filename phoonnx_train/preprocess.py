@@ -1059,7 +1059,7 @@ def cli(
     else:
         prev_num_symbols = MAX_PHONEMES
         final_phoneme_id_map: Dict[str, int] = DEFAULT_SPECIAL_PHONEME_ID_MAP.copy()
-        if corpus_only_map:
+        if phonevits and corpus_only_map and not segment_map:
             all_phonemes = all_phonemes | precomputed_symbols
         all_phonemes = phoneme_map_seed(all_phonemes,
                                         ipa=phonemizer.alphabet == Alphabet.IPA,

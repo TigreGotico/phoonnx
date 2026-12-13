@@ -136,7 +136,7 @@ class TestCorpusOnlyMap(unittest.TestCase):
             src.write_text(json.dumps(rows[0], ensure_ascii=False) + "\n", encoding="utf-8")
             args = ["-i", str(src), "-o", str(tmp / "out"), "-l", "pt-PT", "--phoneme-type", "graphemes",
                     "--alphabet", "unicode", "--skip-audio", "--max-workers", "1", "--corpus-only-map",
-                    "--phonemes-column", "phon"]
+                    "--phonevits", "--phonemes-column", "phon"]
             with patch.object(preprocess, "Process", multiprocessing.get_context("fork").Process):
                 result = click.testing.CliRunner().invoke(preprocess.cli, args)
             self.assertEqual(result.exit_code, 0, result.output)
