@@ -929,3 +929,27 @@ def test_a_voice_of_no_single_language_asks_for_the_tag_of_the_text():
     text = card_examples.without_phoonnx({"engine": "f5tts", "lang": "mul", "voice_id": "f5tts/x"})
     assert "give text2spoken the tag of the language of the text" in text
     assert "no language file" not in text
+
+
+def test_all_inhouse_lists_the_voices_of_each_inhouse_org(tmp_path, monkeypatch):
+    import huggingface_hub
+    from types import SimpleNamespace
+    from click.testing import CliRunner
+
+    listed = {
+        "OpenVoiceOS": ["OpenVoiceOS/phoonnx_an_dii_unicode", "OpenVoiceOS/stt-model"],
+        "TigreGotico": ["TigreGotico/pipertts_pt-PT_voice3"],
+    }
+
+    class FakeApi:
+        def list_models(self, author):
+            return [SimpleNamespace(id=i) for i in listed.get(author, [])]
+
+    def download(repo, name, force_download=False):
+        raise KeyError(name)
+
+    monkeypatch.setattr(huggingface_hub, "HfApi", FakeApi)
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", download)
+    monkeypatch.setattr(model_card, "load_voice_index", dict)
+    result = CliRunner().invoke(model_card.main, ["--all-inhouse", "--out", str(tmp_path / "out")])
+    assert "repos 2 rendered 0 refused 2" in result.output
