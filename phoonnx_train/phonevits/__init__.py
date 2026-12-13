@@ -1,5 +1,5 @@
-"""PhoneVITS training: VITS that reads graphemes, phones, or a mix of the two.
+"""PhoneVITS: VITS that reads graphemes, phone features, or a mix of the two.
 
-The model, the losses and the input layer import from :mod:`phoonnx_train.vits`.
-Export and inference are not part of this package yet.
+The input layer, the losses, the warm start and the ONNX export are in this package.
+The model and its encoder import from :mod:`phoonnx_train.vits`.
 """

@@ -146,34 +146,72 @@ These options drop the utterances whose metric is outside `[MIN, MAX]`. You can 
 
 ## PhoneVITS fields
 
-`--phonevits` writes the data for a PhoneVITS model, which reads text, phonemes, or a mix of the two. Without the flag, `config.json` and `dataset.jsonl` do not change.
+`--phonevits` writes the data for a PhoneVITS model, which reads text, IPA, or a mix of the two. Without the flag, `config.json` and `dataset.jsonl` do not change.
 
-Each row of `dataset.jsonl` gets three more fields:
+A phone is one IPA segment. The command cuts the phones of each row into units:
+
+- An element that is exactly `" "` is the word blank. An element that is exactly one of `, . ! ? : ;` is a punctuation unit. In IPA, `.` is a syllable boundary, so punctuation never comes from the segmenter.
+- Any other element is NFC-normalised and cut with `phonematcher.segments(..., keep_stress=True)`. The stress marks `ˈ` and `ˌ` are units of their own. A segment keeps its base and its marks: `ã`, `t͡ʃ`, `ɐ̃` and `xʲː` are one segment each.
+- A phonemizer that gives one code point for each element has its elements joined between the separators before the cut, so a combining mark joins its base.
+- phonematcher must read the segment. When it cannot, the command removes marks from the end until it can, and logs a warning. A segment with no readable base is dropped, with a warning.
+
+The special ids are fixed: pad 0, BOS 1, EOS 2, word blank 3, phone 4, `ˈ` 5, `ˌ` 6, and the punctuation `,` 7, `.` 8, `!` 9, `?` 10, `:` 11, `;` 12. The grapheme ids start at 13.
+
+Each row of `dataset.jsonl` gets these fields:
 
 | Field | Content |
 |---|---|
-| `text_ids` | The text after the frontend stages (normalization, casing, diacritics), without the phonemizer. It has one grapheme id for each character, between the BOS and EOS ids. Whitespace takes the word blank id |
-| `phone_ids` | The phoneme ids. They are equal to `phoneme_ids` |
-| `word_spans` | For each word, its `[start, end)` range in `text_ids` and in `phone_ids`, as `{"text": [s, e], "phone": [s, e]}`. A phone range starts on the first id of the word and ends after its last id, so the blanks between symbols are in the range |
+| `text_ids` | The text after the frontend stages (normalization, casing, diacritics), without the phonemizer. It has one grapheme id for each character, between the BOS and EOS ids. Whitespace takes the word blank id. There is no blank between characters |
+| `phone_ids` | BOS, one id for each unit, EOS. A phone has the id 4. There is no pad between units. `phoneme_ids` holds the same list |
+| `segment_index` | For each position of `phone_ids`, the index of its segment in `ctc_segments`. It is -1 at every position that is not a phone |
+| `word_spans` | For each word, its `[start, end)` range in `text_ids` and in `phone_ids`, as `{"text": [s, e], "phone": [s, e]}`. A phone word is a run of units between word blanks, so its punctuation is in the range |
+| `teacher_ids` | The phones of the row in the tokenization of a VITS teacher. See [Teacher ids](#teacher-ids). The field is absent when there is no teacher |
 
 The text is in Unicode NFC form before the command collects the graphemes, so a letter with a combining mark has one grapheme id. The text uses the same sentence chunks as the phonemes.
 
-Text words split on whitespace. Phoneme words split on the word blank symbol. A `--phonemes-column` value that is a list has one symbol for each element, and an element `" "` is a word blank. A precomposed element (`ã`) becomes its base and its marks (`a` and U+0303), as the tokenizer reads it. With `--phonevits`, a row with its own phonemes gets its text prepared by the text stages of its language alone, so a language that the phonemizer backend does not have still works. A value that is a string splits on whitespace, so such a row has no word blank symbol and one phoneme word: its `word_spans` is `null` unless its text is one word. When the two word counts are different, `word_spans` is `null`. That row can train on text only and on phonemes only, but not on a mix. Punctuation that the phonemizer removes, such as a dash between spaces, gives a different count.
+Text words split on whitespace. A `--phonemes-column` value that is a list has one unit source for each element, as the list above says. A value that is a string splits on whitespace, so such a row has one phone word: its `word_spans` is `null` unless its text is one word. With `--phonevits`, a row with its own phonemes gets its text prepared by the text stages of its language alone, so a language that the phonemizer backend does not have still works. When the two word counts are different, `word_spans` is `null`. That row can train on text only and on phonemes only, but not on a mix. Punctuation that the phonemizer removes, such as a dash between spaces, gives a different count.
 
-`config.json` gets these fields:
+`config.json` gets these fields. It has no `phoneme_id_map`, because a phone is its feature vector and not an id.
 
 | Field | Content |
 |---|---|
-| `engine` | `"phonevits"`. phoonnx has no inference adapter for this engine, so a synthesis load of the voice raises an error. `phoneme_type` keeps the phonemizer that made the phone ids |
-| `grapheme_id_map` | The grapheme ids. They start after the last phone id, so one embedding table holds both kinds. A grapheme and a phone with the same character have different ids |
-| `symbol_kinds` | The kind of each id: `"grapheme"` or `"phone"`. The special ids (pad, BOS, EOS, word blank) are of the `"phone"` kind, because they come from the phoneme map. Both kinds of sequence use them |
-| `num_symbols` | The number of phone ids plus the number of grapheme ids |
+| `engine` | `"phonevits"`. `phoneme_type` keeps the phonemizer that labelled the phones |
+| `special_ids` | The special ids, by symbol |
+| `grapheme_id_map` | One id for each character of the prepared text, from 13, in code point order |
+| `feature_names` | The names of the phonematcher features, in order |
+| `phonematcher_version` | The phonematcher version that computed the vectors |
+| `ctc_segments` | The segments of all rows, sorted. The IPA head predicts them, and the residual table of the model has one row for each |
+| `segment_features` | The vector of each segment of `ctc_segments`. True is 1, False is -1, an unspecified feature is 0, and a number (tone) stays as it is |
+| `num_symbols` | 13 plus the number of graphemes |
+
+The command logs each group of inventory segments that have one feature vector. The residual rows keep such segments apart in training, but a segment outside the inventory cannot use that contrast. In PanPhon, the apical sibilant is the plain one: write a laminal or dental sibilant as `s̻` or `s̪`.
 
 At the end, the command prints the number of utterances in, the number out, and how many of them are mixable.
 
 A training batch must have the PhoneVITS fields in all of its rows or in none of them. A batch with the fields in only some rows raises a `ValueError`.
 
-`--phonevits` cannot be used with `--resume`, because the grapheme range and the word spans cover the full corpus. With `--prev-config`, the phone ids are those of the earlier map and the grapheme ids follow its last id. A corpus with its own phonemes (`--phonemes-column`) needs a `--prev-config`, or phonemized rows, to have a phoneme map.
+`--phonevits` cannot be used with `--resume`, because the grapheme range, the inventory and the word spans cover the full corpus.
+
+### Teacher ids
+
+A consistency teacher is a VITS checkpoint that reads each row in its own tokenization. A row gets `teacher_ids` from the first of these that applies:
+
+1. The row has a `phoneme_ids` column in the source dataset. The field keeps that column.
+2. `--teacher-config FILE` names the `config.json` of the teacher voice. The command tokenizes the phonemes of the row with its `phoneme_id_map`.
+
+### Example: a warm start of IberianVITS
+
+The source dataset has a text column, an audio column, a language column, a `phonemes` column that is a list with the stress marks and the punctuation as elements, and the `phoneme_ids` of the IberianVITS tokenization. The language ids are those of `IberianVITS_dii_o2i`, which has 16 language rows.
+
+```bash
+python -m phoonnx_train.preprocess -i DATASET -o train_out -l pt-PT --sample-rate 22050 \
+  --phoneme-type tugaphone --alphabet ipa --phonevits \
+  --phonemes-column phonemes --lang-column lang \
+  --lang-id-map "und=0,pt-PT=1,pt-BR=2,gl=3,es-ES=4,es-CO=5,ca=6,an=7,ast=8,mwl=9,eu=10,ca-x-balear=11,ca-x-occident=12,ca-x-valencia=13" \
+  --num-langs 16
+```
+
+The training command is in [PhoneVITS](phonevits.md#adapt-a-trained-vits-checkpoint).
 
 ## Cross-machine paths
 

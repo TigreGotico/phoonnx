@@ -28,7 +28,7 @@ from phoonnx.tokenizer import TTSTokenizer, DEFAULT_IPA_PHONEME_ID_MAP, DEFAULT_
     phoneme_map_seed, untrained_map_symbols, \
     DEFAULT_EOS_TOKEN, DEFAULT_BLANK_WORD_TOKEN
 from phoonnx.version import VERSION_STR
-from phoonnx_train.dataset_loaders import (PreprocessorConfig, Utterance,
+from phoonnx_train.dataset_loaders import (PreprocessorConfig, Utterance, _decomposed,
                                            ensure_audio_path,
                                            known_loaders, load_source)
 from phoonnx_train.norm_audio import cache_norm_audio, make_silence_detector
@@ -475,9 +475,18 @@ def next_result(result_queue: Queue, task_queue: JoinableQueue,
     "--phonevits",
     "phonevits",
     is_flag=True,
-    help="Also write text_ids, phone_ids and word_spans per utterance, and a "
-         "grapheme id range after the phone ids, for a PhoneVITS model. See "
-         "docs/training/preprocess.md.",
+    help="Write the PhoneVITS fields of each utterance: text_ids, phone_ids, segment_index "
+         "and word_spans, and the grapheme ids, the feature names and the segment inventory "
+         "in config.json. See docs/training/preprocess.md.",
+)
+@click.option(
+    "--teacher-config",
+    "teacher_config",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    default=None,
+    help="PhoneVITS: the config.json of the VITS voice that is the consistency teacher. "
+         "Each row gets teacher_ids, the phones in the tokenization of its phoneme_id_map. "
+         "A row with a phoneme_ids column keeps that column instead.",
 )
 @click.option(
     "--debug",
@@ -652,6 +661,7 @@ def cli(
     audio_quality: Optional[str],
     skip_audio: bool,
     phonevits: bool,
+    teacher_config: Optional[Path],
     debug: bool,
     add_diacritics: bool,
     keep_punctuation: bool,
@@ -785,6 +795,8 @@ def cli(
             "config's phoneme map is kept, and its own tokenizer reads the corpus.")
     # the default seed table holds single code points, not segments
     corpus_only_map = corpus_only_map or segment_map
+    if teacher_config and not phonevits:
+        raise click.UsageError("--teacher-config needs --phonevits")
     if phonevits and resume:
         raise click.UsageError("--phonevits cannot be combined with --resume: "
                                "the grapheme id range and the word spans cover the whole corpus.")
@@ -1059,7 +1071,8 @@ def cli(
     else:
         prev_num_symbols = MAX_PHONEMES
         final_phoneme_id_map: Dict[str, int] = DEFAULT_SPECIAL_PHONEME_ID_MAP.copy()
-        if phonevits and corpus_only_map and not segment_map:
+        if phonevits:
+            # the VITS phoneme map is not used by PhoneVITS; it must cover the column
             all_phonemes = all_phonemes | precomputed_symbols
         all_phonemes = phoneme_map_seed(all_phonemes,
                                         ipa=phonemizer.alphabet == Alphabet.IPA,
@@ -1174,8 +1187,16 @@ def cli(
 
     tokenizer = TTSTokenizer.from_phoonnx_config(config_data)
     grapheme_id_map: Dict[str, int] = {}
+    unit_lists: Dict[int, List[Tuple[int, Optional[str]]]] = {}
+    segment_ids: Dict[str, int] = {}
+    teacher_tokenizer = None
     if phonevits:
-        grapheme_id_map = phonevits_symbols(config_data, processed_utterances)
+        from phoonnx_train.phonevits.units import phone_units
+        unit_lists = {id(utt): phone_units(utt.phonemes or (), joined=not utt.phonemes_precomputed)
+                      for utt in processed_utterances}
+        grapheme_id_map, segment_ids = phonevits_symbols(config_data, processed_utterances, unit_lists)
+        if teacher_config:
+            teacher_tokenizer = TTSTokenizer.from_phoonnx_config(json.loads(teacher_config.read_text(encoding="utf-8")))
     mixable_count: int = 0
 
     dataset_tmp = config.output_dir / "dataset.jsonl.tmp"
@@ -1205,8 +1226,13 @@ def cli(
                     continue
                 utt.speaker_id = speaker_ids[utt.speaker]
 
-            # Apply the final phoneme ID map to each utterance
-            if utt.phonemes:
+            fields: Dict[str, Any] = {}
+            if phonevits:
+                fields = phonevits_fields(utt, unit_lists[id(utt)], grapheme_id_map, segment_ids, teacher_tokenizer)
+                # the generic loader reads the length of phoneme_ids
+                utt.phoneme_ids = fields["phone_ids"] if unit_lists[id(utt)] else []
+            elif utt.phonemes:
+                # Apply the final phoneme ID map to each utterance
                 utt.phoneme_ids = tokenizer.tokenize(utt.phonemes)
 
             if not utt.phoneme_ids:
@@ -1247,7 +1273,7 @@ def cli(
                 utt.audio_path = Path(jsonl_audio_path) / utt.audio_path.absolute().relative_to(audio_base)
             row = utt.asdict()
             if phonevits:
-                row.update(phonevits_fields(utt, tokenizer, grapheme_id_map))
+                row.update(fields)
                 mixable_count += row["word_spans"] is not None
             if jsonl_audio_spec_path:
                 for key in _CACHE_PATH_FIELDS:
@@ -1341,66 +1367,73 @@ def cli(
 
 # -----------------------------------------------------------------------------
 
-def phonevits_symbols(config_data: Dict[str, Any], utterances: List[Utterance]) -> Dict[str, int]:
-    """Add the PhoneVITS grapheme range and symbol kinds to *config_data*; return the grapheme map.
+def phonevits_symbols(config_data: Dict[str, Any], utterances: List[Utterance],
+                      units: Dict[int, List[Tuple[int, Optional[str]]]]) -> Tuple[Dict[str, int], Dict[str, int]]:
+    """Write the PhoneVITS symbols into *config_data*; return the grapheme map and the segment index map.
 
-    The grapheme ids follow the last phone id, so one embedding table holds
-    both kinds. A grapheme and a phone with the same character have different
-    ids, so the graphemes have a map of their own. Whitespace takes the shared
-    word blank id, and text ids use the shared BOS and EOS ids. The special ids
-    (pad, BOS, EOS, word blank) have the kind "phone": they come from the
-    phoneme map, and both kinds of sequence use them. ``phoneme_type`` keeps
-    the phonemizer that labelled the phone ids.
+    The grapheme ids start at 13, after the special ids. The segment inventory
+    (``ctc_segments``) lists the segments of all rows in sorted order, with the
+    feature vector of each. The VITS ``phoneme_id_map`` is dropped: a phone is
+    its feature vector. ``phoneme_type`` keeps the phonemizer that labelled the phones.
+    The equal-vector pairs of the inventory are logged.
     """
-    phone_map: Dict[str, int] = config_data["phoneme_id_map"]
-    first = max(phone_map.values()) + 1
+    from phoonnx_train.phonevits.units import (FIRST_GRAPHEME_ID, SPECIAL_IDS, equal_vector_pairs, feature_names,
+                                               phonematcher_version, segment_vector)
+
     graphemes = sorted({c for utt in utterances for c in utt.prepared_text or "" if not c.isspace()})
-    grapheme_map = {c: first + i for i, c in enumerate(graphemes)}
-    config_data["engine"] = "phonevits"
-    config_data["grapheme_id_map"] = grapheme_map
-    config_data["symbol_kinds"] = {
-        **{str(i): "phone" for i in sorted(phone_map.values())},
-        **{str(i): "grapheme" for i in grapheme_map.values()},
-    }
-    config_data["num_symbols"] = first + len(grapheme_map)
-    return grapheme_map
+    grapheme_map = {c: FIRST_GRAPHEME_ID + i for i, c in enumerate(graphemes)}
+    inventory = sorted({segment for row in units.values() for _, segment in row if segment})
+    names = feature_names()
+    config_data.pop("phoneme_id_map")
+    config_data.update(
+        engine="phonevits", special_ids=SPECIAL_IDS, grapheme_id_map=grapheme_map, feature_names=names,
+        phonematcher_version=phonematcher_version(), ctc_segments=inventory,
+        segment_features=[segment_vector(segment, names) for segment in inventory],
+        num_symbols=FIRST_GRAPHEME_ID + len(grapheme_map))
+    for group in equal_vector_pairs(inventory, names):
+        _LOGGER.warning("The segments %s have one feature vector: only their residual rows keep them apart, "
+                        "and an unseen segment cannot use the contrast", " ".join(group))
+    return grapheme_map, {segment: i for i, segment in enumerate(inventory)}
 
 
-def phonevits_fields(utt: Utterance, tokenizer: TTSTokenizer,
-                     grapheme_map: Dict[str, int]) -> Dict[str, Any]:
-    """The ``text_ids``, ``phone_ids`` and ``word_spans`` of one utterance.
+def phonevits_fields(utt: Utterance, units: List[Tuple[int, Optional[str]]], grapheme_map: Dict[str, int],
+                     segment_ids: Dict[str, int], teacher_tokenizer: Optional[TTSTokenizer] = None) -> Dict[str, Any]:
+    """The ``text_ids``, ``phone_ids``, ``segment_index``, ``word_spans`` and ``teacher_ids`` of one utterance.
 
-    Each word span holds the [start, end) range of the word in ``text_ids``
-    and in ``phone_ids``. Text words split on whitespace, phone words on the
-    word blank symbol. A phone range starts on the first id of the word and
-    ends after its last id, so the blanks that the tokenizer puts between
-    symbols are inside it. ``word_spans`` is None when the word counts differ.
+    ``phone_ids`` and ``segment_index`` have BOS and EOS around the units, and
+    ``segment_index`` is -1 at every position that is not a phone. A word span holds the
+    [start, end) range of the word in ``text_ids`` and in ``phone_ids``. Text words split on
+    whitespace, phone words on the word blank. ``word_spans`` is None when the word counts
+    differ. ``teacher_ids`` is the ``phoneme_ids`` column of the row, or the phones in the
+    tokenization of *teacher_tokenizer*, or absent.
     """
+    from phoonnx_train.phonevits.units import BOS, EOS, WORD
+
     text = utt.prepared_text or ""
-    vocabulary = tokenizer.vocabulary
-    bos, eos, blank = vocabulary.bos_id, vocabulary.eos_id, vocabulary.char2idx[DEFAULT_BLANK_WORD_TOKEN]
-    text_ids = [bos] + [blank if c.isspace() else grapheme_map[c] for c in text] + [eos]
+    text_ids = [BOS] + [WORD if c.isspace() else grapheme_map[c] for c in text] + [EOS]
     text_words = [(m.start() + 1, m.end() + 1) for m in re.finditer(r"\S+", text)]
 
-    # word number of each phoneme symbol, from 1; 0 on a word blank
-    word_of, count = [], 0
-    for prev, sym in zip([DEFAULT_BLANK_WORD_TOKEN, *utt.phonemes], utt.phonemes):
-        if sym == DEFAULT_BLANK_WORD_TOKEN:
-            word_of.append(0)
+    phone_ids = [BOS] + [unit_id for unit_id, _ in units] + [EOS]
+    segment_index = [-1] + [segment_ids[segment] if segment else -1 for _, segment in units] + [-1]
+    phone_words: List[Tuple[int, int]] = []
+    for position, (unit_id, _) in enumerate(units, 1):
+        if unit_id == WORD:
+            continue
+        if phone_words and phone_words[-1][1] == position:
+            phone_words[-1] = (phone_words[-1][0], position + 1)
         else:
-            count += prev == DEFAULT_BLANK_WORD_TOKEN
-            word_of.append(count)
-    phone_ids, streams = tokenizer.tokenize_with_streams(utt.phonemes, {"word": word_of})
-    phone_words: Dict[int, List[int]] = {}
-    for index, word in enumerate(streams["word"]):
-        if word:
-            phone_words.setdefault(word, [index, index])[1] = index
+            phone_words.append((position, position + 1))
 
     spans: Optional[List[Dict[str, List[int]]]] = None
-    if len(text_words) == count == len(phone_words):
-        spans = [{"text": [ts, te], "phone": [phone_words[w][0], phone_words[w][1] + 1]}
-                 for w, (ts, te) in enumerate(text_words, 1)]
-    return {"text_ids": text_ids, "phone_ids": phone_ids, "word_spans": spans}
+    if len(text_words) == len(phone_words):
+        spans = [{"text": [ts, te], "phone": [ps, pe]} for (ts, te), (ps, pe) in zip(text_words, phone_words)]
+    fields: Dict[str, Any] = {"text_ids": text_ids, "phone_ids": phone_ids, "segment_index": segment_index,
+                              "word_spans": spans}
+    if utt.extras.get("phoneme_ids"):
+        fields["teacher_ids"] = [int(i) for i in utt.extras["phoneme_ids"]]
+    elif teacher_tokenizer is not None:
+        fields["teacher_ids"] = teacher_tokenizer.tokenize([part for token in utt.phonemes for part in _decomposed(token)])
+    return fields
 
 
 def _row_key(row: Dict[str, Any]) -> str:

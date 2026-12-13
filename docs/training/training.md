@@ -129,9 +129,11 @@ chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 | `--cons-every-n INT` | `1` | `phonevits` only. Calculate the consistency loss on every Nth step |
 | `--freeze-backbone` | off | `phonevits` only. Train only the text encoder, the duration predictor and the IPA head of a warm-started model. Needs `--resume-from-checkpoint`. See [PhoneVITS](phonevits.md#adapt-a-trained-vits-checkpoint) |
 | `--duration-start-step INT` | `0` | `phonevits` only. With `--freeze-backbone`, the duration loss counts from this step |
-| `--consistency-teacher PATH` | unset | `phonevits` only. A VITS or PhoneVITS checkpoint whose frozen text encoder gives the target of the consistency loss |
-| `--init-phone-emb-from-checkpoint` | off | `phonevits` only. Start the phone vectors from the text embedding rows of the warm-start checkpoint, matched by symbol |
-| `--checkpoint-config PATH` | unset | `phonevits` only. The `config.json` with the `phoneme_id_map` of the warm-start and teacher checkpoints |
+| `--consistency-teacher PATH` | unset | `phonevits` only. A VITS checkpoint whose frozen text encoder gives the target of the consistency loss |
+| `--init-phone-emb-from-checkpoint` | off | `phonevits` only. Start the phone vectors from the text embedding rows of the warm-start checkpoint, fitted by least squares, so a symbol with marks takes the sum of its parts |
+| `--checkpoint-config PATH` | unset | `phonevits` only. The `config.json` with the `phoneme_id_map` of the warm-start checkpoint |
+| `--residual-dropout FLOAT` | `0.1` | `phonevits` only. The chance that the residual row of a phone position is zero in training |
+| `--feature-dropout FLOAT` | `0.0` | `phonevits` only. The chance that one feature value of a phone is zero in training |
 | `--modality-probs T,I,M` | `0.4,0.3,0.3` | `phonevits` only. The probabilities of text, IPA and mixed input for each utterance |
 | `--mix-word-ratio LOW,HIGH` | `0.3,0.5` | `phonevits` only. The range of the fraction of words that a mixed input replaces with phones |
 | `--log-audio-samples / --no-log-audio-samples` | off | Log synthesized validation audio after each epoch. It needs a TensorBoard logger |
@@ -154,7 +156,7 @@ There is no `--learning-rate` flag. The engine and its quality preset set the op
 | `--engine` | Architecture | Notes |
 |---|---|---|
 | `vits` | VITS, end to end | The default. One graph that gives the waveform |
-| `phonevits` | PhoneVITS, VITS that reads text, IPA or a mix | Needs `preprocess --phonevits`. See [PhoneVITS](phonevits.md). No export yet |
+| `phonevits` | PhoneVITS, VITS that reads text, IPA or a mix | Needs `preprocess --phonevits`. See [PhoneVITS](phonevits.md) |
 | `glowtts` | GlowTTS, flow-based mel | Two stages. See the [GlowTTS guide](engines/glowtts.md) |
 | `matcha` | Matcha, flow-matching mel | Two stages. See the [Matcha guide](engines/matcha.md) |
 | `fastpitch` | ForwardTTS, FastPitch variant | Two stages. See the [FastPitch guide](engines/fastpitch.md) |

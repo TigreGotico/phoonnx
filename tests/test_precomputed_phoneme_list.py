@@ -77,25 +77,32 @@ class TestLoader(unittest.TestCase):
 
 class TestWordSpans(unittest.TestCase):
     def test_the_spanish_example_has_ten_spans_aligned_to_its_ten_words(self):
+        from phoonnx_train.phonevits.units import BOS, EOS, FIRST_GRAPHEME_ID, WORD, phone_units
         tokens = with_blanks(WORDS)
-        symbols = ["_", "^", "$", " "] + sorted({t for t in tokens if t != " "})
-        phone_map = {s: i for i, s in enumerate(symbols)}
-        id_to_symbol = {i: s for s, i in phone_map.items()}
-        graphemes = {c: 100 + i for i, c in enumerate(sorted({c for c in TEXT if c != " "}))}
-        tokenizer = TTSTokenizer.from_phoonnx_config({"phoneme_id_map": phone_map})
-        utt = Utterance(TEXT, Path("a.wav"), phonemes=tokens, phonemes_precomputed=True, prepared_text=TEXT)
+        graphemes = {c: FIRST_GRAPHEME_ID + i for i, c in enumerate(sorted({c for c in TEXT if c != " "}))}
+        utt = Utterance(TEXT, Path("a.wav"), phonemes=tokens, phonemes_precomputed=False, prepared_text=TEXT)
+        units = phone_units(tokens, joined=True)
+        segments = sorted({segment for _, segment in units if segment})
+        segment_ids = {segment: i for i, segment in enumerate(segments)}
 
-        fields = preprocess.phonevits_fields(utt, tokenizer, graphemes)
+        fields = preprocess.phonevits_fields(utt, units, graphemes, segment_ids)
 
         spans = fields["word_spans"]
         self.assertEqual(len(spans), 10)
         text_ids, phone_ids = fields["text_ids"], fields["phone_ids"]
+        self.assertEqual((phone_ids[0], phone_ids[-1]), (BOS, EOS))
         id_to_grapheme = {i: c for c, i in graphemes.items()}
+        position = 1
         for span, word, phones in zip(spans, TEXT.split(), WORDS):
             start, end = span["text"]
             self.assertEqual("".join(id_to_grapheme[i] for i in text_ids[start:end]), word)
-            got = [id_to_symbol[i] for i in phone_ids[span["phone"][0]:span["phone"][1]] if i != phone_map["_"]]
-            self.assertEqual(got, phones)
+            # one unit for each element, except the offglide mark that joins the vowel before it
+            expected = len(phones) - phones.count("\u032f")
+            self.assertEqual(span["phone"], [position, position + expected])
+            position += expected + 1
+            self.assertNotIn(WORD, phone_ids[span["phone"][0]:span["phone"][1]])
+        self.assertEqual(position, len(phone_ids))
+        self.assertIn("i\u032f", segments)
 
 
 class TestPreprocessEndToEnd(unittest.TestCase):
@@ -140,9 +147,10 @@ class TestCorpusOnlyMap(unittest.TestCase):
             with patch.object(preprocess, "Process", multiprocessing.get_context("fork").Process):
                 result = click.testing.CliRunner().invoke(preprocess.cli, args)
             self.assertEqual(result.exit_code, 0, result.output)
-            ids = json.loads((tmp / "out" / "config.json").read_text(encoding="utf-8"))["phoneme_id_map"]
-        self.assertEqual(sorted(s for s in ids if s not in ("_", "^", "$")),
-                         sorted([" ", "a", "\u0303", "l", "m", "o", "u"]))
+            config_out = json.loads((tmp / "out" / "config.json").read_text(encoding="utf-8"))
+        self.assertNotIn("phoneme_id_map", config_out)
+        # phonematcher keeps the nasal vowel as one segment
+        self.assertEqual(config_out["ctc_segments"], ["l", "m", "o", "u", "\u00e3"])
 
 
 class TestNumLangs(unittest.TestCase):

@@ -93,7 +93,7 @@ test = [
     # tests/test_features_json.py runs the feature-table generator, and
     # tests/test_segment_map.py cuts segments with its segment_spans();
     # 3.0 puts a tone on its tone-bearing segment as four features
-    "phonematcher>=3.0.1a1",
+    "phonematcher>=3.3.0a1",
     "o2i-lexicons>=0.1.0a1",
     "arbtok>=0.0.3a2",
     # >=1.0.1a1: the first alpha that imports with text2spoken>=0.0.2a297
@@ -178,7 +178,8 @@ train = [
     "onnx<1.18; python_version<'3.13'",
     "onnx>=1.18; python_version>='3.13'",
     # the phone features of a PhoneVITS input layer; phonematcher 3.x keeps the feature names and values
-    "phonematcher>=3.1.6a9,<4",
+    # and adds a feature only at the end. 3.3 has the apical feature.
+    "phonematcher>=3.3.0a1,<4",
 ]
 # StyleTTS2 training (phoonnx_train/styletts2/), on top of [train]
 train-styletts2 = [

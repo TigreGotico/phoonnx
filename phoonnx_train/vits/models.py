@@ -223,11 +223,14 @@ class TextEncoder(nn.Module):
         self.emb = emb
         self.input_layer = None
 
-    def forward(self, x, x_lengths, lid=None):
+    def forward(self, x, x_lengths, lid=None, features=None, segment_index=None):
         if self.input_layer is None:
             x = self.emb(x) * math.sqrt(self.hidden_channels)  # [b, t, h]
-        else:
+        elif features is None:
             x = self.input_layer(x)
+        else:
+            # a PhoneVITS input layer also reads the phone features
+            x = self.input_layer(x, features, segment_index)
         if self.enc_lang is not None and lid is not None:
             x = x + self.enc_lang(lid)[:, None, :]
         x = torch.transpose(x, 1, -1)  # [b, h, t]
@@ -750,11 +753,11 @@ class SynthesizerTrn(nn.Module):
         return g
 
     def forward(self, x, x_lengths, y, y_lengths, sid=None, speaker_embedding=None, lid=None,
-                prior_only=False):
+                prior_only=False, features=None, segment_index=None):
         """Training pass. With ``prior_only``, the posterior encoder and the flow run
         with no gradient and the decoder does not run: ``o`` and ``ids_slice`` are None."""
 
-        x, m_p, logs_p, x_mask = self.enc_p(x, x_lengths, lid)
+        x, m_p, logs_p, x_mask = self.enc_p(x, x_lengths, lid, features, segment_index)
         g = self._compute_g(sid=sid, speaker_embedding=speaker_embedding, lid=lid)
 
         with torch.set_grad_enabled(torch.is_grad_enabled() and not prior_only):
@@ -806,8 +809,10 @@ class SynthesizerTrn(nn.Module):
         max_len=None,
         speaker_embedding=None,
         lid=None,
+        features=None,
+        segment_index=None,
     ):
-        x, m_p, logs_p, x_mask = self.enc_p(x, x_lengths, lid)
+        x, m_p, logs_p, x_mask = self.enc_p(x, x_lengths, lid, features, segment_index)
         g = self._compute_g(sid=sid, speaker_embedding=speaker_embedding, lid=lid)
 
         if self.use_sdp:

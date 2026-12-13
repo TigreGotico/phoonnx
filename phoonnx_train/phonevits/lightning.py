@@ -1,23 +1,23 @@
-"""``PhoneVitsModel``: VITS with a mixed input layer, an IPA CTC head and a consistency loss."""
+"""``PhoneVitsModel``: VITS with a feature input layer, an IPA CTC head and a consistency loss."""
 import logging
-from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
+from typing import Dict, Mapping, Optional, Sequence, Tuple
 
 import torch
 from torch import nn
 from torch import autocast
 from torch.nn import functional as F
 
-from phoonnx.tokenizer import DEFAULT_BOS_TOKEN, DEFAULT_EOS_TOKEN, DEFAULT_PAD_TOKEN
-from phoonnx_train.phonevits.input_layer import MixedInput
+from phoonnx_train.phonevits.input_layer import PhoneInput, SegmentFeatures
 from phoonnx_train.phonevits.sampler import IPA, ModalitySampler, PhoneVitsBatch, PhoneVitsCollate
 from phoonnx_train.vits.lightning import VitsModel
+from phoonnx_train.phonevits.units import PHONE
 from phoonnx_train.vits.losses import kl_loss
 from phoonnx_train.vits.models import maximum_path_attn
 
 _LOGGER = logging.getLogger("phonevits.lightning")
 
 #: Hyperparameters that fix the meaning of each input id; a checkpoint with other values does not resume.
-SYMBOL_HPARAMS = ("num_symbols", "symbol_kinds", "grapheme_id_map", "phoneme_id_map", "phone_features")
+SYMBOL_HPARAMS = ("num_symbols", "grapheme_id_map", "ctc_segments", "feature_names")
 
 
 class PhoneVitsModel(VitsModel):
@@ -26,8 +26,9 @@ class PhoneVitsModel(VitsModel):
     Two training-only losses teach the text path the phonetics:
 
     * The IPA head, a linear layer over the text-encoder hidden states,
-      repeated x2 in time, with a CTC loss against the phone ids (pad, BOS and
-      EOS removed). Weight ``c_ctc``; it applies to text and mixed rows.
+      repeated x2 in time, with a CTC loss against the segments of the phone
+      positions, as indices of ``ctc_segments``; the blank is ``len(ctc_segments)``.
+      Weight ``c_ctc``; it applies to text and mixed rows.
     * The consistency loss: the encoder also reads the phone sequence, with no
       gradient. Both priors are aligned to the same ``z_p`` with MAS and
       compared frame by frame with an L2 loss. Weight ``c_cons``, ramped up
@@ -42,7 +43,8 @@ class PhoneVitsModel(VitsModel):
     and the IPA head train on the KL, duration, CTC and consistency losses, with no
     decoder pass and no discriminator. ``consistency_teacher`` is a frozen text
     encoder that replaces the model's own IPA pass as the consistency target
-    (see :func:`phoonnx_train.phonevits.warmstart.attach_teacher`).
+    (see :func:`phoonnx_train.phonevits.warmstart.attach_teacher`). The teacher reads
+    the row in its own tokenization, ``teacher_ids``.
 
     With ``encoder_lang`` and ``n_langs`` above 1 the text encoder adds a language
     vector, which starts at zero, to every input token. The engine turns it on for
@@ -53,10 +55,12 @@ class PhoneVitsModel(VitsModel):
         self,
         num_symbols: int,
         num_speakers: int,
-        symbol_kinds: Mapping[str, str],
         grapheme_id_map: Mapping[str, int],
-        phoneme_id_map: Mapping[str, Any],
-        phone_features: Dict[str, Any],
+        feature_names: Sequence[str],
+        ctc_segments: Sequence[str],
+        segment_features: Sequence[Sequence[float]],
+        residual_dropout: float = 0.1,
+        feature_dropout: float = 0.0,
         c_ctc: float = 0.1,
         c_cons: float = 0.1,
         cons_warmup_steps: int = 0,
@@ -71,8 +75,10 @@ class PhoneVitsModel(VitsModel):
         **kwargs,
     ):
         if kwargs.get("input_layer", "ids") != "ids" or kwargs.get("input_features") is not None:
-            raise ValueError("PhoneVITS builds its own input layer from phone_features; "
+            raise ValueError("PhoneVITS builds its own input layer from the segment features; "
                              "do not pass input_layer or input_features")
+        if len(segment_features) != len(ctc_segments) or any(len(v) != len(feature_names) for v in segment_features):
+            raise ValueError("segment_features needs one vector of len(feature_names) values for each ctc_segments entry")
         if cons_every_n < 1:
             raise ValueError(f"cons_every_n must be 1 or more; got {cons_every_n}")
         if duration_start_step < 0 or (duration_start_step and not freeze_backbone):
@@ -83,19 +89,17 @@ class PhoneVitsModel(VitsModel):
 
         enc_p = self.model_g.enc_p
         del enc_p.emb
-        enc_p.input_layer = MixedInput(symbol_kinds, phone_features, self.hparams.hidden_channels)
-        phone_ids = [int(i) for i, kind in symbol_kinds.items() if kind == "phone"]
-        self.num_phones = max(phone_ids) + 1
-        # one class per phone id, and the CTC blank after them
-        self.ipa_head = nn.Linear(self.hparams.hidden_channels, self.num_phones + 1)
-        self.ctc = nn.CTCLoss(blank=self.num_phones, zero_infinity=True)
-        self.register_buffer("ctc_dropped_ids", torch.tensor(
-            [phoneme_id_map[t][0] if isinstance(phoneme_id_map[t], list) else phoneme_id_map[t]
-             for t in (DEFAULT_PAD_TOKEN, DEFAULT_BOS_TOKEN, DEFAULT_EOS_TOKEN)]), persistent=False)
+        enc_p.input_layer = PhoneInput(num_symbols, len(ctc_segments), len(feature_names),
+                                       self.hparams.hidden_channels, residual_dropout, feature_dropout)
+        self.segment_features = SegmentFeatures(segment_features)
+        self.num_segments = len(ctc_segments)
+        # one class per inventory segment, and the CTC blank after them
+        self.ipa_head = nn.Linear(self.hparams.hidden_channels, self.num_segments + 1)
+        self.ctc = nn.CTCLoss(blank=self.num_segments, zero_infinity=True)
         self._enc_hidden: Optional[torch.Tensor] = None
         enc_p.register_forward_hook(self._keep_enc_hidden)
         # a plain attribute: the teacher is not a parameter of the model and not in its checkpoints
-        self._teacher: Optional[Tuple[nn.Module, torch.Tensor]] = None
+        self._teacher: Optional[Tuple[nn.Module]] = None
         if freeze_backbone:
             for module in self._frozen_modules():
                 module.requires_grad_(False)
@@ -113,9 +117,12 @@ class PhoneVitsModel(VitsModel):
                 module.eval()
         return self
 
-    def set_consistency_teacher(self, enc_p: nn.Module, id_table: torch.Tensor) -> None:
-        """Use *enc_p* as the consistency target; ``id_table[i]`` is the teacher id of the phone id ``i``."""
-        self._teacher = (enc_p, id_table)
+    def set_consistency_teacher(self, enc_p: nn.Module) -> None:
+        """Use *enc_p* as the consistency target; it reads the ``teacher_ids`` of the batch."""
+        self._teacher = (enc_p,)
+
+    def _encoder_inputs(self, batch: PhoneVitsBatch) -> Dict[str, torch.Tensor]:
+        return {"features": self.segment_features(batch.input_segments), "segment_index": batch.input_segments}
 
     def _keep_enc_hidden(self, module, inputs, outputs) -> None:
         self._enc_hidden = outputs[0]
@@ -178,7 +185,7 @@ class PhoneVitsModel(VitsModel):
         outputs = self.model_g(
             batch.phoneme_ids, batch.phoneme_lengths, batch.spectrograms, batch.spectrogram_lengths,
             sid=batch.speaker_ids, speaker_embedding=batch.d_vectors, lid=batch.language_ids,
-            prior_only=True)
+            prior_only=True, **self._encoder_inputs(batch))
         _, l_length, _, _, _, y_mask, (_, z_p, m_p, logs_p, _, logs_q) = outputs
         with autocast(self.device.type, enabled=False):
             loss_kl = kl_loss(z_p, logs_q, m_p, logs_p, y_mask) * self.hparams.c_kl
@@ -194,33 +201,33 @@ class PhoneVitsModel(VitsModel):
         self.log("loss_gen_all", loss)
         return loss
 
-    def ctc_loss(self, hidden: torch.Tensor, hidden_lengths: torch.Tensor,
-                 phone_ids: torch.Tensor, phone_lengths: torch.Tensor) -> torch.Tensor:
-        """The CTC loss of the IPA head on encoder states ``[b, h, t]`` against padded phone ids."""
+    def ctc_loss(self, hidden: torch.Tensor, hidden_lengths: torch.Tensor, phone_ids: torch.Tensor,
+                 phone_lengths: torch.Tensor, phone_segments: torch.Tensor) -> torch.Tensor:
+        """The CTC loss of the IPA head on encoder states ``[b, h, t]`` against the segments of the phone positions."""
         logits = self.ipa_head(hidden.transpose(1, 2)).repeat_interleave(2, dim=1)
         log_probs = F.log_softmax(logits.float(), dim=-1).transpose(0, 1)
-        targets = [row[:n][~torch.isin(row[:n], self.ctc_dropped_ids)]
-                   for row, n in zip(phone_ids, phone_lengths)]
+        targets = [segments[:n][ids[:n] == PHONE] for ids, segments, n in zip(phone_ids, phone_segments, phone_lengths)]
         target_lengths = torch.tensor([t.numel() for t in targets], device=phone_ids.device)
         padded = nn.utils.rnn.pad_sequence(targets, batch_first=True)
         return self.ctc(log_probs, padded, hidden_lengths * 2, target_lengths)
 
-    def consistency_loss(self, ipa_ids: torch.Tensor, ipa_lengths: torch.Tensor, z_p: torch.Tensor,
-                         m_p: torch.Tensor, logs_p: torch.Tensor, y_mask: torch.Tensor,
-                         lid: Optional[torch.Tensor] = None) -> torch.Tensor:
+    def consistency_loss(self, ipa_ids: torch.Tensor, ipa_lengths: torch.Tensor, ipa_segments: torch.Tensor,
+                         z_p: torch.Tensor, m_p: torch.Tensor, logs_p: torch.Tensor, y_mask: torch.Tensor,
+                         lid: Optional[torch.Tensor] = None, teacher_ids: Optional[torch.Tensor] = None,
+                         teacher_lengths: Optional[torch.Tensor] = None) -> torch.Tensor:
         """The L2 distance per frame between the text-path prior and the IPA-path prior.
 
         ``m_p`` and ``logs_p`` are the text-path prior, already expanded to the
         frames of ``z_p``. The IPA path runs with no gradient, so it is the teacher:
-        the model's own text encoder, or the frozen one of :meth:`set_consistency_teacher`.
+        the model's own text encoder on the segment sequence, or the frozen one of
+        :meth:`set_consistency_teacher` on ``teacher_ids``.
         """
         with torch.no_grad():
             if self._teacher is None:
-                _, m_i, logs_i, x_mask_i = self.model_g.enc_p(ipa_ids, ipa_lengths, lid)
+                _, m_i, logs_i, x_mask_i = self.model_g.enc_p(
+                    ipa_ids, ipa_lengths, lid, self.segment_features(ipa_segments), ipa_segments)
             else:
-                enc_p, id_table = self._teacher
-                _, m_i, logs_i, x_mask_i = enc_p.to(ipa_ids.device)(
-                    id_table.to(ipa_ids.device)[ipa_ids], ipa_lengths, lid)
+                _, m_i, logs_i, x_mask_i = self._teacher[0].to(teacher_ids.device)(teacher_ids, teacher_lengths, lid)
             attn = maximum_path_attn(z_p, m_i, logs_i, x_mask_i, y_mask).squeeze(1)
             m_i = torch.matmul(attn, m_i.transpose(1, 2)).transpose(1, 2)
             logs_i = torch.matmul(attn, logs_i.transpose(1, 2)).transpose(1, 2)
@@ -241,14 +248,20 @@ class PhoneVitsModel(VitsModel):
         if not rows.any():
             return None
         loss_ctc = self.ctc_loss(hidden[rows], batch.phoneme_lengths[rows],
-                                 batch.phone_ids[rows], batch.phone_lengths[rows])
+                                 batch.phone_ids[rows], batch.phone_lengths[rows], batch.phone_segments[rows])
         self.log("loss_ctc", loss_ctc)
         loss = self.hparams.c_ctc * loss_ctc
         weight = self.consistency_weight()
         if weight > 0:
-            loss_cons = self.consistency_loss(batch.phone_ids[rows], batch.phone_lengths[rows],
-                                              z_p[rows], m_p[rows], logs_p[rows], y_mask[rows],
-                                              None if batch.language_ids is None else batch.language_ids[rows])
+            if self._teacher is not None and batch.teacher_ids is None:
+                raise ValueError("--consistency-teacher needs the teacher_ids of each row: give the dataset "
+                                 "a phoneme_ids column, or preprocess with --teacher-config")
+            teacher = self._teacher is not None
+            loss_cons = self.consistency_loss(
+                batch.phone_ids[rows], batch.phone_lengths[rows], batch.phone_segments[rows],
+                z_p[rows], m_p[rows], logs_p[rows], y_mask[rows],
+                None if batch.language_ids is None else batch.language_ids[rows],
+                batch.teacher_ids[rows] if teacher else None, batch.teacher_lengths[rows] if teacher else None)
             self.log("loss_cons", loss_cons)
             loss = loss + weight * loss_cons
         return loss
