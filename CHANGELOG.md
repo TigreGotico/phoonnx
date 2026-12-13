@@ -1,5 +1,13 @@
 # Changelog
 
+## [13.3.0a1](https://github.com/TigreGotico/phoonnx/tree/13.3.0a1) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.2.1a1...13.3.0a1)
+
+**Merged pull requests:**
+
+- feat: index the Iberian Dii o2i voice [\#1434](https://github.com/TigreGotico/phoonnx/pull/1434) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [13.2.1a1](https://github.com/TigreGotico/phoonnx/tree/13.2.1a1) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.2.0a1...13.2.1a1)
@@ -354,10 +362,6 @@
 ## [1.150.1a3](https://github.com/TigreGotico/phoonnx/tree/1.150.1a3) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a2...1.150.1a3)
-
-**Merged pull requests:**
-
-- chore: pass the index aux paths in the manual QA path and state the SuperTonic limit [\#1328](https://github.com/TigreGotico/phoonnx/pull/1328) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.150.1a2](https://github.com/TigreGotico/phoonnx/tree/1.150.1a2) (2026-12-05)
 
