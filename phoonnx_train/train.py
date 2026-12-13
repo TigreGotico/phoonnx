@@ -171,15 +171,15 @@ def _validate_engine(ctx, param, value):
 @click.option('--freeze-backbone', is_flag=True, default=False,
               help='PhoneVITS: train only the text encoder, the duration predictor and the IPA head; '
                    'the decoder, flow, posterior encoder and embeddings stay fixed, with no '
-                   'discriminator. Needs --resume-from-checkpoint and --discard-encoder')
+                   'discriminator. Needs a warm start')
 @click.option('--duration-start-step', type=int, default=0,
-              help='PhoneVITS with --freeze-backbone: the duration loss counts from this step (default: 0)')
+              help='PhoneVITS: the duration loss counts from this step; needs the frozen backbone (default: 0)')
 @click.option('--consistency-teacher', type=click.Path(exists=True, dir_okay=False), default=None,
               help='PhoneVITS: a VITS or PhoneVITS checkpoint whose frozen text encoder gives the '
                    'target of the consistency loss')
 @click.option('--init-phone-emb-from-checkpoint', is_flag=True, default=False,
               help='PhoneVITS: start the phone vectors from the text embedding rows of the '
-                   '--resume-from-checkpoint checkpoint, matched by symbol')
+                   'warm-start checkpoint, matched by symbol. Needs a warm start')
 @click.option('--checkpoint-config', type=click.Path(exists=True, dir_okay=False), default=None,
               help='PhoneVITS: config.json with the phoneme_id_map of the warm-start and teacher '
                    'checkpoints, when they do not record their symbols')

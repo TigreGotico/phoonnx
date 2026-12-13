@@ -127,6 +127,11 @@ chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 | `--c-cons FLOAT` | `0.1` | `phonevits` only. The weight of the consistency loss |
 | `--cons-warmup-steps INT` | `0` | `phonevits` only. The number of steps over which the consistency weight increases linearly to `--c-cons`. `0` gives the full weight at once |
 | `--cons-every-n INT` | `1` | `phonevits` only. Calculate the consistency loss on every Nth step |
+| `--freeze-backbone` | off | `phonevits` only. Train only the text encoder, the duration predictor and the IPA head of a warm-started model. See [PhoneVITS](phonevits.md#adapt-a-trained-vits-checkpoint) |
+| `--duration-start-step INT` | `0` | `phonevits` only. With `--freeze-backbone`, the duration loss counts from this step |
+| `--consistency-teacher PATH` | unset | `phonevits` only. A VITS or PhoneVITS checkpoint whose frozen text encoder gives the target of the consistency loss |
+| `--init-phone-emb-from-checkpoint` | off | `phonevits` only. Start the phone vectors from the text embedding rows of the warm-start checkpoint, matched by symbol |
+| `--checkpoint-config PATH` | unset | `phonevits` only. The `config.json` with the `phoneme_id_map` of the warm-start and teacher checkpoints |
 | `--modality-probs T,I,M` | `0.4,0.3,0.3` | `phonevits` only. The probabilities of text, IPA and mixed input for each utterance |
 | `--mix-word-ratio LOW,HIGH` | `0.3,0.5` | `phonevits` only. The range of the fraction of words that a mixed input replaces with phones |
 | `--log-audio-samples / --no-log-audio-samples` | off | Log synthesized validation audio after each epoch. It needs a TensorBoard logger |
