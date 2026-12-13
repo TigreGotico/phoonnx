@@ -39,7 +39,7 @@ for chunk in voice.synthesize("Azul fellawen.", config, include_alignments=True)
         print("  (no alignment available)")
 ```
 
-With the files of the Kabyle voice `Phoonnx/phoonnx_kab-DZ_miro_o2i` and the `streaming`
+With the files of the Kabyle voice `TigreGotico/phoonnx_kab-DZ_miro_o2i` and the `streaming`
 extra (which installs `onnx`), the output is:
 
 ```text

@@ -277,7 +277,7 @@ class TestValidateIndexFile(unittest.TestCase):
 class TestDiiTugaphoneEntry(unittest.TestCase):
 
     def test_files_are_pinned_to_one_revision(self):
-        base = ("https://huggingface.co/Phoonnx/phoonnx_pt-PT_dii_tugaphone/resolve/"
+        base = ("https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/"
                 "69f92573e486a4dfa2240e25ed07a1b4edaf0ab4/")
         manager = TTSModelManager()
         manager.merge_default_voices()

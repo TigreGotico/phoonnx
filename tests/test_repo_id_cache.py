@@ -56,6 +56,6 @@ def test_a_repo_cached_under_its_own_id_loads(tmp_path, repo_id):
 
 def test_a_repo_cached_only_under_another_id_does_not_load_offline(tmp_path):
     cache_repo(tmp_path, "OpenVoiceOS/phoonnx_an_dii_unicode", {"model.onnx": b"graph"})
-    result = load_offline(tmp_path, url("Phoonnx/phoonnx_an_dii_unicode", "model.onnx"))
+    result = load_offline(tmp_path, url("TigreGotico/phoonnx_an_dii_unicode", "model.onnx"))
     assert result.returncode != 0
     assert "LocalEntryNotFoundError" in result.stderr

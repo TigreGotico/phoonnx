@@ -50,170 +50,170 @@
  "OpenVoiceOS/phoonnx_an_dii_unicode": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_an_dii_unicode",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_an_dii_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_an_dii_unicode"
+  "repo": "TigreGotico/phoonnx_an_dii_unicode"
  },
  "OpenVoiceOS/phoonnx_an_miro_unicode": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_an_miro_unicode",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_an_miro_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_an_miro_unicode"
+  "repo": "TigreGotico/phoonnx_an_miro_unicode"
  },
  "OpenVoiceOS/phoonnx_ar_dii_espeak": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_ar_dii_espeak",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_ar_dii_espeak",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_ar_dii_espeak"
+  "repo": "TigreGotico/phoonnx_ar_dii_espeak"
  },
  "OpenVoiceOS/phoonnx_ar_miro_espeak_V2": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_ar_miro_espeak_V2",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_ar_miro_espeak_V2",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_ar_miro_espeak_V2"
+  "repo": "TigreGotico/phoonnx_ar_miro_espeak_V2"
  },
  "OpenVoiceOS/phoonnx_ast_dii_unicode": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_ast_dii_unicode",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_ast_dii_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_ast_dii_unicode"
+  "repo": "TigreGotico/phoonnx_ast_dii_unicode"
  },
  "OpenVoiceOS/phoonnx_ast_miro_unicode": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_ast_miro_unicode",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_ast_miro_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_ast_miro_unicode"
+  "repo": "TigreGotico/phoonnx_ast_miro_unicode"
  },
  "OpenVoiceOS/phoonnx_ca_miro_espeak": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_ca_miro_espeak",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_ca_miro_espeak",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_ca_miro_espeak"
+  "repo": "TigreGotico/phoonnx_ca_miro_espeak"
  },
  "OpenVoiceOS/phoonnx_da-DK_miro_espeak": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_da-DK_miro_espeak",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_da-DK_miro_espeak",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_da-DK_miro_espeak"
+  "repo": "TigreGotico/phoonnx_da-DK_miro_espeak"
  },
  "OpenVoiceOS/phoonnx_es-CO_dii_espeak": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_es-CO_dii_espeak",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_es-CO_dii_espeak",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_es-CO_dii_espeak"
+  "repo": "TigreGotico/phoonnx_es-CO_dii_espeak"
  },
  "OpenVoiceOS/phoonnx_es-CO_miro_espeak": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_es-CO_miro_espeak",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_es-CO_miro_espeak",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_es-CO_miro_espeak"
+  "repo": "TigreGotico/phoonnx_es-CO_miro_espeak"
  },
  "OpenVoiceOS/phoonnx_es-ES_dii_espeak": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_es-ES_dii_espeak",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_es-ES_dii_espeak",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_es-ES_dii_espeak"
+  "repo": "TigreGotico/phoonnx_es-ES_dii_espeak"
  },
  "OpenVoiceOS/phoonnx_eu-ES_dii_espeak": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_eu-ES_dii_espeak",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_eu-ES_dii_espeak",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_eu-ES_dii_espeak"
+  "repo": "TigreGotico/phoonnx_eu-ES_dii_espeak"
  },
  "OpenVoiceOS/phoonnx_eu-ES_miro_espeak": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_eu-ES_miro_espeak",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_eu-ES_miro_espeak",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_eu-ES_miro_espeak"
+  "repo": "TigreGotico/phoonnx_eu-ES_miro_espeak"
  },
  "OpenVoiceOS/phoonnx_fy-NL_dii_unicode": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_fy-NL_dii_unicode",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_fy-NL_dii_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_fy-NL_dii_unicode"
+  "repo": "TigreGotico/phoonnx_fy-NL_dii_unicode"
  },
  "OpenVoiceOS/phoonnx_fy-NL_miro_unicode": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_fy-NL_miro_unicode",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_fy-NL_miro_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_fy-NL_miro_unicode"
+  "repo": "TigreGotico/phoonnx_fy-NL_miro_unicode"
  },
  "OpenVoiceOS/phoonnx_gl-ES_miro_unicode": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_gl-ES_miro_unicode",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_gl-ES_miro_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_gl-ES_miro_unicode"
+  "repo": "TigreGotico/phoonnx_gl-ES_miro_unicode"
  },
  "OpenVoiceOS/phoonnx_kab-DZ_dii_o2i": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_kab-DZ_dii_o2i",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_kab-DZ_dii_o2i",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_kab-DZ_dii_o2i"
+  "repo": "TigreGotico/phoonnx_kab-DZ_dii_o2i"
  },
  "OpenVoiceOS/phoonnx_kab-DZ_miro_o2i": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_kab-DZ_miro_o2i",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_kab-DZ_miro_o2i",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_kab-DZ_miro_o2i"
+  "repo": "TigreGotico/phoonnx_kab-DZ_miro_o2i"
  },
  "OpenVoiceOS/phoonnx_oc_dii_unicode": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_oc_dii_unicode",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_oc_dii_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_oc_dii_unicode"
+  "repo": "TigreGotico/phoonnx_oc_dii_unicode"
  },
  "OpenVoiceOS/phoonnx_oc_miro_unicode": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_oc_miro_unicode",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_oc_miro_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_oc_miro_unicode"
+  "repo": "TigreGotico/phoonnx_oc_miro_unicode"
  },
  "OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_dii_tugaphone",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_pt-PT_dii_tugaphone"
+  "repo": "TigreGotico/phoonnx_pt-PT_dii_tugaphone"
  },
  "OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone": {
   "index_file": "OVOS.json",
@@ -226,138 +226,138 @@
  "OpenVoiceOS/phoonnx_pt-PT_miro_unicode": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_unicode",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_pt-PT_miro_unicode",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_pt-PT_miro_unicode"
+  "repo": "TigreGotico/phoonnx_pt-PT_miro_unicode"
  },
  "OpenVoiceOS/phoonnx_sv-SE_miro_espeak": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/phoonnx_sv-SE_miro_espeak",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_sv-SE_miro_espeak",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/phoonnx_sv-SE_miro_espeak"
+  "repo": "TigreGotico/phoonnx_sv-SE_miro_espeak"
  },
  "OpenVoiceOS/pipertts_de-DE_dii": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/pipertts_de-DE_dii",
+  "license_source": "https://huggingface.co/TigreGotico/pipertts_de-DE_dii",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/pipertts_de-DE_dii"
+  "repo": "TigreGotico/pipertts_de-DE_dii"
  },
  "OpenVoiceOS/pipertts_de-DE_miro": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/pipertts_de-DE_miro",
+  "license_source": "https://huggingface.co/TigreGotico/pipertts_de-DE_miro",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/pipertts_de-DE_miro"
+  "repo": "TigreGotico/pipertts_de-DE_miro"
  },
  "OpenVoiceOS/pipertts_en-GB_dii": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/pipertts_en-GB_dii",
+  "license_source": "https://huggingface.co/TigreGotico/pipertts_en-GB_dii",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/pipertts_en-GB_dii"
+  "repo": "TigreGotico/pipertts_en-GB_dii"
  },
  "OpenVoiceOS/pipertts_en-GB_miro": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/pipertts_en-GB_miro",
+  "license_source": "https://huggingface.co/TigreGotico/pipertts_en-GB_miro",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/pipertts_en-GB_miro"
+  "repo": "TigreGotico/pipertts_en-GB_miro"
  },
  "OpenVoiceOS/pipertts_en-US_miro": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/pipertts_en-US_miro",
+  "license_source": "https://huggingface.co/TigreGotico/pipertts_en-US_miro",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/pipertts_en-US_miro"
+  "repo": "TigreGotico/pipertts_en-US_miro"
  },
  "OpenVoiceOS/pipertts_es-ES_miro": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/pipertts_es-ES_miro",
+  "license_source": "https://huggingface.co/TigreGotico/pipertts_es-ES_miro",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/pipertts_es-ES_miro"
+  "repo": "TigreGotico/pipertts_es-ES_miro"
  },
  "OpenVoiceOS/pipertts_fr-FR_miro": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/pipertts_fr-FR_miro",
+  "license_source": "https://huggingface.co/TigreGotico/pipertts_fr-FR_miro",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/pipertts_fr-FR_miro"
+  "repo": "TigreGotico/pipertts_fr-FR_miro"
  },
  "OpenVoiceOS/pipertts_it-IT_dii": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/pipertts_it-IT_dii",
+  "license_source": "https://huggingface.co/TigreGotico/pipertts_it-IT_dii",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/pipertts_it-IT_dii"
+  "repo": "TigreGotico/pipertts_it-IT_dii"
  },
  "OpenVoiceOS/pipertts_it-IT_miro": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/pipertts_it-IT_miro",
+  "license_source": "https://huggingface.co/TigreGotico/pipertts_it-IT_miro",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/pipertts_it-IT_miro"
+  "repo": "TigreGotico/pipertts_it-IT_miro"
  },
  "OpenVoiceOS/pipertts_nl-NL_dii": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/pipertts_nl-NL_dii",
+  "license_source": "https://huggingface.co/TigreGotico/pipertts_nl-NL_dii",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/pipertts_nl-NL_dii"
+  "repo": "TigreGotico/pipertts_nl-NL_dii"
  },
  "OpenVoiceOS/pipertts_nl-NL_miro": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/pipertts_nl-NL_miro",
+  "license_source": "https://huggingface.co/TigreGotico/pipertts_nl-NL_miro",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/pipertts_nl-NL_miro"
+  "repo": "TigreGotico/pipertts_nl-NL_miro"
  },
  "OpenVoiceOS/pipertts_pt-BR_dii": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/pipertts_pt-BR_dii",
+  "license_source": "https://huggingface.co/TigreGotico/pipertts_pt-BR_dii",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/pipertts_pt-BR_dii"
+  "repo": "TigreGotico/pipertts_pt-BR_dii"
  },
  "OpenVoiceOS/pipertts_pt-BR_miro": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/pipertts_pt-BR_miro",
+  "license_source": "https://huggingface.co/TigreGotico/pipertts_pt-BR_miro",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/pipertts_pt-BR_miro"
+  "repo": "TigreGotico/pipertts_pt-BR_miro"
  },
  "OpenVoiceOS/pipertts_pt-PT_dii": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/pipertts_pt-PT_dii",
+  "license_source": "https://huggingface.co/TigreGotico/pipertts_pt-PT_dii",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/pipertts_pt-PT_dii"
+  "repo": "TigreGotico/pipertts_pt-PT_dii"
  },
  "OpenVoiceOS/pipertts_pt-PT_miro": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/Phoonnx/pipertts_pt-PT_miro",
+  "license_source": "https://huggingface.co/TigreGotico/pipertts_pt-PT_miro",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "Phoonnx/pipertts_pt-PT_miro"
+  "repo": "TigreGotico/pipertts_pt-PT_miro"
  },
  "TigreGotico/IberianVITS_dii_o2i": {
   "index_file": "OVOS.json",
