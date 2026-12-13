@@ -29,6 +29,7 @@ Example::
 """
 import hashlib
 import json
+import logging
 import sys
 import unicodedata
 from importlib.metadata import version
@@ -38,6 +39,9 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple, Union
 import click
 
 FORMAT = "phoonnx-input-features/1"
+_LOGGER = logging.getLogger(__name__)
+#: Unicode categories of a standalone mark or modifier letter: they have no phone features of their own.
+MARK_CATEGORIES = frozenset({"Mn", "Lm", "Sk"})
 
 #: The prosody features that end every vector. A punctuation character
 #: (category P) sets a row when its Unicode name contains one of the row's
@@ -199,13 +203,15 @@ def non_phone_reason(symbol: str, extra: Dict[str, str]) -> Optional[str]:
 
 
 def build_features(phoneme_id_map: dict, source: str,
-                   non_phones: Sequence[str] = (), pauses: Sequence[str] = ()
+                   non_phones: Sequence[str] = (), pauses: Sequence[str] = (), lenient: bool = False
                    ) -> Tuple[dict, List[Tuple[int, str, str]], List[Tuple[int, str, List[str]]]]:
     """The features.json object, the null ids as (id, symbol, reason) and the
     punctuation and stress ids as (id, symbol, prosody rows).
 
     Raises ``click.ClickException`` listing every symbol that looks like a
-    phone and does not read.
+    phone and does not read. With *lenient*, a standalone mark or modifier
+    letter (Unicode Mn, Lm, Sk) and a symbol that the source cannot read get
+    null, and the log gives their count.
     """
     src_version, names, vectorize = load_source(source)
     # a source that has the tone features reads the tone of a phone itself
@@ -224,6 +230,7 @@ def build_features(phoneme_id_map: dict, source: str,
     nulls: List[Tuple[int, str, str]] = []
     prosody: List[Tuple[int, str, List[str]]] = []
     unread: List[str] = []
+    unread_nulls: List[str] = []
     for i, symbol in sorted(id_symbols(phoneme_id_map).items()):
         vector = None
         reason = extra.get(symbol)
@@ -239,6 +246,8 @@ def build_features(phoneme_id_map: dict, source: str,
             reason = non_phone_reason(symbol, extra)
             if reason == "punctuation" and len(symbol) == 1:
                 reason = f"punctuation {unicodedata.name(symbol, '?')}, no prosody rule"
+            if reason is None and lenient and all(unicodedata.category(c) in MARK_CATEGORIES for c in symbol):
+                reason = "standalone mark or modifier letter"
             if reason is None:
                 phone, tone = symbol, None
                 if tone_at is None and (marked := split_tone_marks(symbol)):
@@ -253,8 +262,12 @@ def build_features(phoneme_id_map: dict, source: str,
                     if source == "orthography2ipa" and TIE_BARS & set(symbol):
                         e = ("orthography2ipa feats.py does not read tie bars; a tied affricate or "
                              "double articulation reads with --source phonematcher")
-                    unread.append(f"  id {i} {symbol!r} ({' '.join(f'U+{ord(c):04X}' for c in symbol)}): {e}")
-                    continue
+                    if lenient:
+                        reason = f"{source} cannot read it"
+                        unread_nulls.append(symbol)
+                    else:
+                        unread.append(f"  id {i} {symbol!r} ({' '.join(f'U+{ord(c):04X}' for c in symbol)}): {e}")
+                        continue
         if vector is None:
             nulls.append((i, symbol, reason))
         vectors[str(i)] = {"symbol": symbol, "vector": vector}
@@ -263,6 +276,11 @@ def build_features(phoneme_id_map: dict, source: str,
             f"{len(unread)} symbols look like phones and {source} cannot read them:\n"
             + "\n".join(unread)
             + "\nFix the source, or pass --non-phone SYMBOL for a symbol that is not a phone.")
+    if lenient and nulls:
+        marks = sum(reason == "standalone mark or modifier letter" for _, _, reason in nulls)
+        _LOGGER.warning("%d null ids in the feature table: %d standalone marks or modifier letters, "
+                        "%d symbols that %s cannot read %s", len(nulls), marks, len(unread_nulls), source,
+                        unread_nulls)
     table = {
         "format": FORMAT,
         "source": {"name": source, "version": src_version,

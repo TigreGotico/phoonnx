@@ -44,8 +44,8 @@ Preprocess and synthesis build their text frontend with the same function, `phoo
 | `--text-column NAME` | `text`, `sentence`, `transcription`, `transcript` | The transcript column (jsonl, parquet, hf) |
 | `--audio-column NAME` | `audio` | The column with an audio path or embedded bytes (jsonl, parquet, hf) |
 | `--speaker-column NAME` | `speaker`, `speaker_id` | The speaker label column (jsonl, parquet, hf) |
-| `--phonemes-column NAME` | unset | Opt-in precomputed phonemes. Preprocess uses them as written and stops with an error on a symbol that the phoneme map does not have |
-| `--lang-column NAME` | unset | A language code for each row, copied into the extras of `dataset.jsonl` |
+| `--phonemes-column NAME` | unset | Opt-in precomputed phonemes, as a string with spaces between the symbols or as a list with one symbol for each element. Preprocess uses them as written and stops with an error on a symbol that the phoneme map does not have |
+| `--lang-column NAME` | unset | A language code for each row, copied into the extras of `dataset.jsonl`. A row with a code other than `--language` runs the text frontend of its own language (normalization, casing, diacritics and the phonemizer), with one frontend for each language. With `--lang-id-map`, the row also gets the id of its code, and preprocess stops with a usage error for a code that the map does not have |
 
 Hugging Face and Parquet audio columns often hold embedded bytes and not a path. The loaders read the bytes and write the audio when they need it.
 
@@ -87,10 +87,11 @@ These options are for a voice with a language input. Such a model speaks more th
 
 | Option | Default | Description |
 |---|---|---|
-| `--lang-id-map TEXT` | none | The languages of the voice and their ids, as `CODE=ID` pairs with commas between them, such as `"pt=0,pt-PT=1,pt-BR=2"`. Preprocess writes the map to `lang_id_map` in `config.json`, and the highest id plus one to `num_langs`. Every row gets the id of `--language`: that of its code, or else that of its primary subtag, so `pt-AO` gets the id of `pt`. Two codes can have the same id. A code can occur only one time: `PT` and `pt` are one code, and so are `pt_PT` and `pt-PT` |
+| `--lang-id-map TEXT` | none | The languages of the voice and their ids, as `CODE=ID` pairs with commas between them, such as `"pt=0,pt-PT=1,pt-BR=2"`. Preprocess writes the map to `lang_id_map` in `config.json`, and the highest id plus one to `num_langs`. The count does not depend on the languages that the rows have, so an id without rows still counts. Every row gets the id of `--language`, or the id of its `--lang-column` code: that of its code, or else that of its primary subtag, so `pt-AO` gets the id of `pt`. Two codes can have the same id. A code can occur only one time: `PT` and `pt` are one code, and so are `pt_PT` and `pt-PT` |
+| `--num-langs INT` | none | The number of languages of the voice, for a checkpoint that has ids with no rows. It is written to `num_langs` in `config.json`. It needs `--lang-id-map` and cannot be below the highest id of the map plus one. Without it, `num_langs` is the highest id plus one |
 | `--language-id INT` | none | The language id of every row, as `language_id` in `dataset.jsonl`. With `--lang-id-map`, it replaces the id of `--language`, and it must be an id of the map. Without `--lang-id-map`, `config.json` gets no language key |
 
-Preprocess one language in each run, into its own folder, and give every run the same `--lang-id-map`. When the map has no id for `--language` and you give no `--language-id`, preprocess stops with a usage error. Each id of the map needs rows in the training folder.
+Preprocess one language in each run, into its own folder, and give every run the same `--lang-id-map`. A dataset that has a `--lang-column` can have all the languages in one run. When the map has no id for `--language` and you give no `--language-id`, preprocess stops with a usage error. Each id of the map needs rows in the training folder.
 
 ## Fine-tuning (phoneme map)
 
@@ -98,7 +99,7 @@ Preprocess one language in each run, into its own folder, and give every run the
 |---|---|---|
 | `-c, --prev-config FILE` | none | Use the `phoneme_id_map` of an earlier `config.json`, so the vocabulary stays the same |
 | `--drop-extra-phonemes BOOL` | `True` | Drop the symbols that the earlier map does not have, so fine-tuning can continue. Set it to `False` to stop with an error on such a symbol |
-| `--corpus-only-map` | off | Build the phoneme map only from the symbols in the corpus, not from the full default IPA table. A symbol outside the map then fails at tokenization, and does not map to an embedding that the model never trained. You can fine-tune such a model only from a config whose map is a subset of it |
+| `--corpus-only-map` | off | Build the phoneme map only from the symbols in the corpus, not from the full default IPA table. A symbol outside the map then fails at tokenization, and does not map to an embedding that the model never trained. You can fine-tune such a model only from a config whose map is a subset of it. With `--phonemes-column`, the map holds the symbols of that column |
 | `--segment-map` | off | Give each phoneme segment one id. See [Segment map](#segment-map). It implies `--corpus-only-map`. You cannot use it together with `--resume` or `--prev-config` |
 
 When you fine-tune with `--prev-config`, preprocess drops each symbol that the earlier map does not have and logs a warning. Give `--drop-extra-phonemes False` to stop with an error.
@@ -157,7 +158,7 @@ Each row of `dataset.jsonl` gets three more fields:
 
 The text is in Unicode NFC form before the command collects the graphemes, so a letter with a combining mark has one grapheme id. The text uses the same sentence chunks as the phonemes.
 
-Text words split on whitespace. Phoneme words split on the word blank symbol. When the two word counts are different, `word_spans` is `null`. That row can train on text only and on phonemes only, but not on a mix. Punctuation that the phonemizer removes, such as a dash between spaces, gives a different count.
+Text words split on whitespace. Phoneme words split on the word blank symbol. A `--phonemes-column` value that is a list has one symbol for each element, and an element `" "` is a word blank. A precomposed element (`ã`) becomes its base and its marks (`a` and U+0303), as the tokenizer reads it. With `--phonevits`, a row with its own phonemes gets its text prepared by the text stages of its language alone, so a language that the phonemizer backend does not have still works. A value that is a string splits on whitespace, so such a row has no word blank symbol and one phoneme word: its `word_spans` is `null` unless its text is one word. When the two word counts are different, `word_spans` is `null`. That row can train on text only and on phonemes only, but not on a mix. Punctuation that the phonemizer removes, such as a dash between spaces, gives a different count.
 
 `config.json` gets these fields:
 
@@ -172,7 +173,7 @@ At the end, the command prints the number of utterances in, the number out, and 
 
 A training batch must have the PhoneVITS fields in all of its rows or in none of them. A batch with the fields in only some rows raises a `ValueError`.
 
-`--phonevits` cannot be used with `--prev-config` or `--resume`, because the grapheme range and the word spans cover the full corpus.
+`--phonevits` cannot be used with `--resume`, because the grapheme range and the word spans cover the full corpus. With `--prev-config`, the phone ids are those of the earlier map and the grapheme ids follow its last id. A corpus with its own phonemes (`--phonemes-column`) needs a `--prev-config`, or phonemized rows, to have a phoneme map.
 
 ## Cross-machine paths
 
