@@ -1,6 +1,6 @@
 """Plan the split of a Phoonnx mirror repo into one Hugging Face repo per model.
 
-A mirror repo (``Phoonnx/phoonnx-<family>``) holds one model per top-level folder.
+A mirror repo (``Phoonnx/phoonnx-<family>``, now deleted) held one model per top-level folder.
 Each model folder becomes ``OpenVoiceOS-Model-Exports/<family>-<folder>``. The voice index decides
 what a new repo holds: every file in the model folder, plus every file that an
 index entry of that model references elsewhere in the same mirror repo, at the
@@ -14,7 +14,8 @@ without a licence gets no new repos; it is listed as a gap. Paths inside a new
 repo are the paths in the mirror repo, so an index URL changes only its repo id.
 
 Usage: split_mirrors.py plan <repo>... --index-dir DIR --out plan.json
-The plan step reads the Hub and writes nothing to it.
+The plan step reads the Hub and writes nothing to it. The mirror repos no longer exist,
+so the step has no source to read today; the module stays for its tests.
 """
 import json
 import re

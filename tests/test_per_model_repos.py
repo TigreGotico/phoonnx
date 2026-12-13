@@ -49,6 +49,13 @@ class TestCacheFromTheMirror(_Cache):
         self.assertEqual(path.read_bytes(), b"graph")
         self.assertIn(f"models--{MIRROR_MMS.replace('/', '--')}", str(path))
 
+    def test_a_cache_under_the_phoonnx_family_id_still_routes(self):
+        self.assertEqual(MIRROR_MMS, "Phoonnx/phoonnx-mms")
+        self.snapshot(PINNED, {f"{FOLDER}/model.onnx": b"graph"}, mtime=1000, repo="Phoonnx/phoonnx-mms")
+        path = _hf_fetch(index_url(MMS, "model.onnx"))
+        self.assertEqual(path.read_bytes(), b"graph")
+        self.assertIn("models--Phoonnx--phoonnx-mms", str(path))
+
     def test_the_mirror_commit_in_the_table_is_the_one_asked_for(self):
         self.snapshot(SPLIT[MMS]["rev"], {f"{FOLDER}/model.onnx": b"pinned"}, mtime=1000, repo=MIRROR_MMS)
         self.snapshot(PINNED, {f"{FOLDER}/model.onnx": b"newer"}, mtime=2000, repo=MIRROR_MMS)

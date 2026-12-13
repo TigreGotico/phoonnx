@@ -154,7 +154,7 @@
       }
     }
   },
-  "Phoonnx/phoonnx_pt-PT_miro_tugaphone": {
+  "TigreGotico/phoonnx_pt-PT_miro_tugaphone": {
     "punctuation_note": "The training code passed the punctuation tokens of tugaphone 0.0.x to the model.",
     "version_at_most": {
       "uploaded": "2025-10-13",

@@ -22,7 +22,7 @@ Inference needs only the phonemizer of the voice: gruut for the English voices (
 
 ## Load an indexed voice
 
-The FastPitch voices are in `phoonnx/voice_index/fastpitch.json`. Each voice has its own Hub repository under `Phoonnx/`, and its index entry names its vocoder. `nipponjo/tts-arabic-fastpitch` is the multi-speaker Arabic FastPitch from [nipponjo/tts_arabic](https://github.com/nipponjo/tts_arabic), with `mantoq` Buckwalter tokens and the matched tts_arabic HiFi-GAN.
+The FastPitch voices are in `phoonnx/voice_index/fastpitch.json`. Each voice has its own Hub repository under `OpenVoiceOS-Model-Exports/`, and its index entry names its vocoder. `nipponjo/tts-arabic-fastpitch` is the multi-speaker Arabic FastPitch from [nipponjo/tts_arabic](https://github.com/nipponjo/tts_arabic), with `mantoq` Buckwalter tokens and the matched tts_arabic HiFi-GAN.
 
 ```python
 from phoonnx.model_manager import TTSModelManager

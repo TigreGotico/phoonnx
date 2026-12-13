@@ -22,7 +22,7 @@ Inference needs only the phonemizer of the voice: espeak for English (`pip insta
 
 ## Load an indexed voice
 
-The Mixer-TTS voices are in `phoonnx/voice_index/mixertts.json`. Each voice has its own Hub repository under `Phoonnx/`. The English voices are the [nipponjo/mixer-tts-pytorch](https://github.com/nipponjo/mixer-tts-pytorch) LJSpeech checkpoints at 22.05 kHz.
+The Mixer-TTS voices are in `phoonnx/voice_index/mixertts.json`. Each voice has its own Hub repository under `OpenVoiceOS-Model-Exports/`. The English voices are the [nipponjo/mixer-tts-pytorch](https://github.com/nipponjo/mixer-tts-pytorch) LJSpeech checkpoints at 22.05 kHz.
 
 ```python
 from phoonnx.config import SynthesisConfig

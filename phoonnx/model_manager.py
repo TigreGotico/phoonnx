@@ -259,13 +259,14 @@ _HF_URL = re.compile(
 _NO_SUCH_FILE = (EntryNotFoundError, OfflineModeIsEnabled, LocalEntryNotFoundError)
 
 
-# Each model of a Phoonnx mirror repo (Phoonnx/phoonnx-<family>) has a repo of its own, with the
-# model's folder at the repo root. The table maps such a repo to its mirror, the folder, the mirror
-# commit the index pinned (rev), and the files that keep their mirror path (kept: shared files from
-# outside the folder). "also" lists other mirror folders that served the same files, each with its
-# commit and its own repo path -> mirror path map. The mirrors are to be deleted, so a voice is
-# fetched through a mirror only while the cache holds every file the voice names there; a voice
-# the cache does not hold comes from its own repo.
+# Each model of a deleted Phoonnx mirror repo (Phoonnx/phoonnx-<family>) has a repo of its own, with
+# the model's folder at the repo root. The table maps such a repo to its old mirror, the folder, the
+# mirror commit the index pinned (rev), and the files that keep their mirror path (kept: shared files
+# from outside the folder). "from" is the id under which an old cache holds the mirror: the route
+# reads only models--<from>--... in the local cache and never the network. "also" lists other mirror
+# folders that served the same files, each with its commit and its own repo path -> mirror path map.
+# A voice is read through a cached mirror only while the cache holds every file the voice names
+# there; a voice the cache does not hold comes from its own repo.
 _SPLIT_FROM: Dict[str, Dict[str, Any]] = json.loads(
     (Path(__file__).parent / "split_repos.json").read_text(encoding="utf-8"))
 
