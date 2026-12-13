@@ -1,5 +1,13 @@
 # Changelog
 
+## [13.4.0a2](https://github.com/TigreGotico/phoonnx/tree/13.4.0a2) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.4.0a1...13.4.0a2)
+
+**Merged pull requests:**
+
+- chore: point the index at the OpenVoiceOS-Model-Exports and OpenVoiceOS ids of moved models [\#1442](https://github.com/TigreGotico/phoonnx/pull/1442) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [13.4.0a1](https://github.com/TigreGotico/phoonnx/tree/13.4.0a1) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.3.0a2...13.4.0a1)
@@ -349,15 +357,10 @@
 - test: pin the word break at a clause mark with no space after it \(kab-DZ\) [\#1340](https://github.com/TigreGotico/phoonnx/pull/1340) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - ci: print the reason of every skipped test [\#1339](https://github.com/TigreGotico/phoonnx/pull/1339) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix: the Chatterbox error for a missing reference clip says how to pass one [\#1338](https://github.com/TigreGotico/phoonnx/pull/1338) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test: make the worker threads of two concurrency tests daemon threads [\#1337](https://github.com/TigreGotico/phoonnx/pull/1337) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.150.2a1](https://github.com/TigreGotico/phoonnx/tree/1.150.2a1) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a5...1.150.2a1)
-
-**Merged pull requests:**
-
-- fix: the load arguments for providers and threads win over the config's engine\_params keys [\#1336](https://github.com/TigreGotico/phoonnx/pull/1336) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.150.1a5](https://github.com/TigreGotico/phoonnx/tree/1.150.1a5) (2026-12-05)
 
