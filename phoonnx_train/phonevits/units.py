@@ -98,7 +98,8 @@ def group_items(items: Sequence[str]) -> List[str]:
     attachable = False
     for raw in items:
         item = unicodedata.normalize("NFC", raw)
-        joinable = attachable and (_is_mark(item) or grouped[-1][-1] in TIE_BARS) and item not in PUNCTUATION
+        joinable = (attachable and (_is_mark(item) or grouped[-1][-1] in TIE_BARS)
+                    and item != " " and item not in STRESS and item not in PUNCTUATION)
         if (joinable
                 and len(phonematcher.segments(grouped[-1] + item)) == len(phonematcher.segments(grouped[-1]))):
             grouped[-1] += item
@@ -108,21 +109,25 @@ def group_items(items: Sequence[str]) -> List[str]:
     return grouped
 
 
-def teacher_tokens(items: Sequence[str], known: Container[str], missing: Optional[Counter] = None) -> List[str]:
+def teacher_tokens(items: Sequence[str], known: Container[str], missing: Optional[Counter] = None,
+                   fold_compounds: bool = True) -> List[str]:
     """The tokens of *items* for a teacher whose symbols are *known*.
 
-    An item is one token when the teacher knows it, else one token for each
-    code point of its NFD form. A code point that the teacher lacks is counted
-    in *missing*.
+    With *fold_compounds*, an item that the teacher knows is one token. Without
+    it, only a single code point is: the teacher read every other item as its
+    NFD code points. An item that is not one token is one token for each code
+    point of its NFD form. A phone code point that the teacher lacks is counted
+    in *missing*. The teacher never saw the word blank and the punctuation it
+    lacks: they go uncounted.
     """
     tokens: List[str] = []
     for item in group_items(items):
-        if item == " " or item in known:
+        if item == " " or item in PUNCTUATION or (item in known and (fold_compounds or len(item) == 1)):
             tokens.append(item)
             continue
         parts = list(unicodedata.normalize("NFD", item))
         if missing is not None:
-            missing.update(c for c in parts if c != " " and c not in known)
+            missing.update(c for c in parts if c not in known)
         tokens.extend(parts)
     return tokens
 

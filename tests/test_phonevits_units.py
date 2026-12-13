@@ -7,7 +7,8 @@ import pytest
 phonematcher = pytest.importorskip("phonematcher")
 
 from phoonnx_train.phonevits.units import (  # noqa: E402
-    SPECIAL_IDS, equal_vector_pairs, feature_names, group_items, phone_units, readable_segment, segment_units, segment_vector, teacher_tokens)
+    SPECIAL_IDS, equal_vector_pairs, feature_names, group_items, phone_units, readable_segment, segment_units, segment_vector,
+    teacher_tokens)
 
 STRESS_1, STRESS_2, WORD, PHONE = 5, 6, 3, 4
 
@@ -117,3 +118,24 @@ def test_a_missing_teacher_code_point_is_counted():
     missing = Counter()
     teacher_tokens(["x", " ", "s", "x"], {"s"}, missing)
     assert missing == {"x": 2}
+
+
+def test_a_dangling_tie_bar_never_joins_a_blank_or_stress_mark():
+    assert group_items(["t", "\u0361", " ", "\u0283"]) == ["t\u0361", " ", "\u0283"]
+    assert group_items(["t", "\u0361", "\u02c8", "\u0283"]) == ["t\u0361", "\u02c8", "\u0283"]
+    assert phone_units(["t", "\u0361", " ", "\u0283"]) == [(PHONE, "t"), (WORD, None), (PHONE, "\u0283")]
+    assert phone_units(["t", "\u0361", "\u02c8", "\u0283"]) == [(PHONE, "t"), (STRESS_1, None),
+                                                                  (PHONE, "\u0283")]
+
+
+def test_punctuation_and_the_blank_that_the_teacher_lacks_go_uncounted():
+    missing = Counter()
+    assert teacher_tokens(["s", " ", "?", "s"], {"s"}, missing) == ["s", " ", "?", "s"]
+    assert not missing
+
+
+def test_a_teacher_without_folding_gets_the_nfd_parts_even_if_its_map_has_the_compound():
+    known = {"s", "i", "\u032f", "i\u032f"}
+    assert teacher_tokens(["s", "i\u032f"], known, fold_compounds=False) == ["s", "i", "\u032f"]
+    assert teacher_tokens(["s", "i\u032f"], known, fold_compounds=True) == ["s", "i\u032f"]
+    assert teacher_tokens(["s", "i", "\u032f"], known, fold_compounds=False) == ["s", "i", "\u032f"]

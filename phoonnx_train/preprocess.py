@@ -492,8 +492,15 @@ def next_result(result_queue: Queue, task_queue: JoinableQueue,
     "--allow-unreadable",
     "allow_unreadable",
     is_flag=True,
-    help="PhoneVITS: go on when phonematcher cannot read a phone item, or when the teacher "
-         "lacks a code point of one. Without it the run fails and names each symbol with its count.",
+    help="PhoneVITS: go on when phonematcher cannot read a phone item. Without it the run fails "
+         "and names each symbol with its count.",
+)
+@click.option(
+    "--allow-teacher-gaps",
+    "allow_teacher_gaps",
+    is_flag=True,
+    help="PhoneVITS: go on when the teacher has no symbol for a phone code point. Without it the "
+         "run fails and names each code point with its count.",
 )
 @click.option(
     "--debug",
@@ -670,6 +677,7 @@ def cli(
     phonevits: bool,
     teacher_config: Optional[Path],
     allow_unreadable: bool,
+    allow_teacher_gaps: bool,
     debug: bool,
     add_diacritics: bool,
     keep_punctuation: bool,
@@ -1205,7 +1213,7 @@ def cli(
         unit_lists = {id(utt): phone_units(utt.phonemes or (), joined=not utt.phonemes_precomputed,
                                            dropped=unreadable)
                       for utt in processed_utterances}
-        _check_unreadable(unreadable, "phonematcher cannot read", allow_unreadable)
+        _check_unreadable(unreadable, "phonematcher cannot read", allow_unreadable, "--allow-unreadable")
         grapheme_id_map, segment_ids = phonevits_symbols(config_data, processed_utterances, unit_lists)
         if teacher_config:
             teacher_tokenizer = TTSTokenizer.from_phoonnx_config(json.loads(teacher_config.read_text(encoding="utf-8")))
@@ -1308,7 +1316,8 @@ def cli(
 
     if teacher_missing:
         try:
-            _check_unreadable(teacher_missing, "the teacher has no symbol for", allow_unreadable)
+            _check_unreadable(teacher_missing, "the teacher has no symbol for", allow_teacher_gaps,
+                              "--allow-teacher-gaps")
         except click.ClickException:
             dataset_tmp.unlink()
             raise
@@ -1462,11 +1471,12 @@ def phonevits_fields(utt: Utterance, units: List[Tuple[int, Optional[str]]], gra
         # a teacher with an unknown id keeps every symbol, so nothing is missing
         lacking = teacher_missing if teacher_tokenizer.unknown_id is None else None
         fields["teacher_ids"] = teacher_tokenizer.tokenize(
-            teacher_tokens(utt.phonemes, teacher_tokenizer.vocabulary.char2idx, lacking))
+            teacher_tokens(utt.phonemes, teacher_tokenizer.vocabulary.char2idx, lacking,
+                           teacher_tokenizer.fold_compounds))
     return fields
 
 
-def _check_unreadable(counts: Counter, what: str, allowed: bool) -> None:
+def _check_unreadable(counts: Counter, what: str, allowed: bool, flag: str) -> None:
     """Warn about each symbol in *counts*; fail unless *allowed*."""
     if not counts:
         return
@@ -1475,7 +1485,7 @@ def _check_unreadable(counts: Counter, what: str, allowed: bool) -> None:
         _LOGGER.warning("%s %d symbols, which are dropped: %s", what, sum(counts.values()), listing)
         return
     raise click.ClickException(f"{what} {sum(counts.values())} symbols: {listing}. "
-                               "Fix the data, or pass --allow-unreadable to drop them.")
+                               f"Fix the data, or pass {flag} to drop them.")
 
 
 def _row_key(row: Dict[str, Any]) -> str:

@@ -307,7 +307,8 @@ class TestMarksAndTeacher(unittest.TestCase):
 
     def test_allow_unreadable_drops_the_items_and_reports_the_count(self):
         with TemporaryDirectory() as tmp:
-            result = self._run(Path(tmp), ["\u02d0", "s", "e"], "--allow-unreadable")
+            result = self._run(Path(tmp), ["\u02d0", "s", "e"], "--allow-unreadable",
+                               "--allow-teacher-gaps")
             self.assertEqual(result.exit_code, 0, result.output)
             rows, _ = _outputs(Path(tmp))
         self.assertEqual(rows[0]["phone_ids"], [1, 4, 4, 2])
@@ -318,6 +319,24 @@ class TestMarksAndTeacher(unittest.TestCase):
             result = self._run(Path(tmp), ["s", "e", "x"])
         self.assertNotEqual(result.exit_code, 0)
         self.assertIn("'x' x1", result.output)
+        self.assertIn("--allow-teacher-gaps", result.output)
+
+    def test_allow_teacher_gaps_drops_the_code_point_but_allow_unreadable_does_not(self):
+        with TemporaryDirectory() as tmp:
+            result = self._run(Path(tmp), ["s", "e", "x"], "--allow-unreadable")
+        self.assertNotEqual(result.exit_code, 0)
+        with TemporaryDirectory() as tmp:
+            result = self._run(Path(tmp), ["s", "e", "x"], "--allow-teacher-gaps")
+            self.assertEqual(result.exit_code, 0, result.output)
+            rows, _ = _outputs(Path(tmp))
+        self.assertEqual(rows[0]["teacher_ids"], [1, 0, 5, 0, 6, 0, 2])
+
+    def test_punctuation_that_the_teacher_lacks_passes_without_a_flag(self):
+        with TemporaryDirectory() as tmp:
+            result = self._run(Path(tmp), ["s", "e", "?"])
+            self.assertEqual(result.exit_code, 0, result.output)
+            rows, _ = _outputs(Path(tmp))
+        self.assertEqual(rows[0]["teacher_ids"], [1, 0, 5, 0, 6, 0, 2])
 
     def test_the_equal_vector_line_is_printed_when_no_pair_exists(self):
         _, _, output = self._row(self.GROUPED)
