@@ -1,0 +1,73 @@
+"""PhoneVITS units: IPA segments, specials and phonematcher features read by name."""
+import logging
+
+import pytest
+
+phonematcher = pytest.importorskip("phonematcher")
+
+from phoonnx_train.phonevits.units import (  # noqa: E402
+    SPECIAL_IDS, equal_vector_pairs, feature_names, phone_units, readable_segment, segment_units, segment_vector)
+
+STRESS_1, STRESS_2, WORD, PHONE = 5, 6, 3, 4
+
+
+def test_special_ids():
+    assert list(SPECIAL_IDS.values()) == list(range(13))
+    assert SPECIAL_IDS[","] == 7 and SPECIAL_IDS[";"] == 12 and SPECIAL_IDS["\u02c8"] == 5
+
+
+def test_a_list_row_has_stress_punctuation_and_the_word_blank_as_specials():
+    items = ["\u02c8ka", "\u0283", ",", " ", "\u02cct", "o", "."]
+    assert phone_units(items) == [(STRESS_1, None), (PHONE, "k"), (PHONE, "a"), (PHONE, "\u0283"), (7, None),
+                                  (WORD, None), (STRESS_2, None), (PHONE, "t"), (PHONE, "o"), (8, None)]
+
+
+def test_a_dot_inside_an_item_is_a_syllable_boundary_not_punctuation():
+    assert segment_units("ka.sa") == [(PHONE, s) for s in "kasa"]
+
+
+def test_marks_stay_in_their_segment_and_nfd_equals_nfc():
+    expected = [(PHONE, "\u00e3"), (PHONE, "t\u0361\u0283"), (PHONE, "\u0250\u0303"), (PHONE, "x\u02b2\u02d0")]
+    assert phone_units(["\u00e3", "t\u0361\u0283", "\u0250\u0303", "x\u02b2\u02d0"]) == expected
+    assert phone_units(["a\u0303"]) == [(PHONE, "\u00e3")]
+
+
+def test_a_phonemizer_row_of_code_points_is_joined_before_it_is_cut():
+    assert phone_units(list("ka\u0303 t\u0361\u0283"), joined=True) == [
+        (PHONE, "k"), (PHONE, "\u00e3"), (WORD, None), (PHONE, "t\u0361\u0283")]
+
+
+def test_a_stress_item_never_reaches_vectorize_phones():
+    assert phone_units(["\u02c8", "\u02cc", "a"]) == [(STRESS_1, None), (STRESS_2, None), (PHONE, "a")]
+
+
+def test_features_are_read_by_name_with_true_1_false_minus_1_none_0_and_numbers_as_they_are():
+    names = ["tone_is", "syl", "cons", "tone_start", "voi"]
+    vowel = dict(zip(names, segment_vector("a", names)))
+    assert vowel == {"tone_is": 0, "syl": 1, "cons": -1, "tone_start": 0, "voi": 1}
+    # a high tone letter sets the numeric tone features
+    toned = dict(zip(names, segment_vector("a\u02e5", names)))
+    assert toned["tone_is"] == 1.0 and toned["tone_start"] == 1.0
+    # the order of the request is the order of the vector
+    assert segment_vector("a", ["voi", "syl"]) == [1, 1]
+    assert len(segment_vector("a", feature_names())) == len(phonematcher.FEATURES)
+
+
+def test_an_unreadable_mark_is_stripped_from_the_end_with_a_warning(caplog):
+    readable_segment.cache_clear()
+    with caplog.at_level(logging.WARNING, logger="phonevits.units"):
+        assert phone_units(["\u0250\u0303\u02b0"]) == [(PHONE, "\u0250\u0303")]
+    assert "\u0250\u0303\u02b0" in caplog.text
+
+
+def test_a_segment_with_no_readable_base_is_dropped_with_a_warning(caplog):
+    readable_segment.cache_clear()
+    with caplog.at_level(logging.WARNING, logger="phonevits.units"):
+        assert phone_units(["@", "a"]) == [(PHONE, "a")]
+    assert "dropped" in caplog.text
+
+
+def test_segments_with_equal_vectors_are_reported():
+    names = feature_names()
+    # ASCII g and the IPA letter U+0261 have one vector; the apical sibilant differs from s
+    assert equal_vector_pairs(["a", "g", "\u0261", "s", "s\u033a"], names) == [["g", "\u0261"]]
