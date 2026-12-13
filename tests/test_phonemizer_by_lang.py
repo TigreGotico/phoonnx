@@ -162,3 +162,9 @@ def test_phonemize_without_a_language_reads_the_default_language_through_its_ent
 
 def test_phonemize_of_a_voice_with_no_map_keeps_the_global_phonemizer():
     assert _voice({}).phonemize("casa", "pt-BR") == [["ˈ", "k", "a", "z", "ɐ"]]
+
+
+@pytest.mark.parametrize("code, expected", [("gl", True), ("gl-ES", True), ("es-CO", True), ("fr-FR", False), (None, False)])
+def test_a_voice_with_a_language_map_takes_the_codes_of_its_map(code, expected):
+    """The OVOS plugin passes ``language`` only when ``takes_language`` is True."""
+    assert _voice().takes_language(code) is expected

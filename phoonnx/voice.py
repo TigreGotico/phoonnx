@@ -1768,8 +1768,10 @@ class TTSVoice:
         """Whether this voice speaks the language *code* when a call asks for it as
         ``SynthesisConfig.language``, through an engine that is told the tag itself
         (SuperTonic). A voice with a ``lang_id_map`` takes the codes of its map instead."""
-        if not code or self.config.lang_id_map:
+        if not code:
             return False
+        if self.config.lang_id_map:
+            return lang_id_for(self.config.lang_id_map, code) is not None
         return self.adapter.takes_language(code) is True
 
     def synthesize_ssml_wav(
