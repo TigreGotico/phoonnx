@@ -32,7 +32,7 @@ class TestBundledIndexFiles(unittest.TestCase):
         self.assertEqual(problems, [], "\n".join(problems))
 
     def test_private_repo_voice_is_not_in_the_index(self):
-        """The repo of this voice, Phoonnx/phoonnx_pt-PT_miro_tugaphone, is private, so its
+        """The repo of this voice, TigreGotico/phoonnx_pt-PT_miro_tugaphone, is private, so its
         download fails for every user. Add the entry back only when the repo is public."""
         private_id = "OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone"
         for path in TTSModelManager.voice_index_files():

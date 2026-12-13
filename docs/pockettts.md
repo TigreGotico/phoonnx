@@ -15,7 +15,7 @@ Pocket TTS is a small text-to-speech model from [Kyutai](https://kyutai.org/tts/
 languages: English, French, German, Italian, Portuguese and Spanish.
 
 Each language is a separate weight bundle. phoonnx loads each bundle from its own
-repository in the [Phoonnx](https://huggingface.co/Phoonnx) organization on the Hugging Face
+repository in the [OpenVoiceOS-Model-Exports](https://huggingface.co/OpenVoiceOS-Model-Exports) organization on the Hugging Face
 Hub, with 26 speakers per language. The 7m and 18m English bundles add 27 speakers each.
 
 ## Use a voice

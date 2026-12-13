@@ -1,6 +1,6 @@
 """Plan the split of a Phoonnx mirror repo into one Hugging Face repo per model.
 
-A mirror repo (``Phoonnx/phoonnx-<family>``) holds one model per top-level folder.
+A mirror repo (``OpenVoiceOS-Model-Exports/phoonnx-<family>``) holds one model per top-level folder.
 Each model folder becomes ``OpenVoiceOS-Model-Exports/<family>-<folder>``. The voice index decides
 what a new repo holds: every file in the model folder, plus every file that an
 index entry of that model references elsewhere in the same mirror repo, at the

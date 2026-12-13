@@ -259,7 +259,7 @@ _HF_URL = re.compile(
 _NO_SUCH_FILE = (EntryNotFoundError, OfflineModeIsEnabled, LocalEntryNotFoundError)
 
 
-# Each model of a Phoonnx mirror repo (Phoonnx/phoonnx-<family>) has a repo of its own, with the
+# Each model of a Phoonnx mirror repo (OpenVoiceOS-Model-Exports/phoonnx-<family>) has a repo of its own, with the
 # model's folder at the repo root. The table maps such a repo to its mirror, the folder, the mirror
 # commit the index pinned (rev), and the files that keep their mirror path (kept: shared files from
 # outside the folder). "also" lists other mirror folders that served the same files, each with its

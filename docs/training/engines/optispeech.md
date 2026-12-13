@@ -26,7 +26,7 @@ pip install --pre "phoonnx[espeak]"
 
 ## Load an indexed voice
 
-The OptiSpeech voices are in `phoonnx/voice_index/optispeech.json`. They mirror [`mush42/optispeech`](https://huggingface.co/mush42/optispeech), and each voice has its own Hub repository under `Phoonnx/` with `model.onnx` and a native `config.json`.
+The OptiSpeech voices are in `phoonnx/voice_index/optispeech.json`. They mirror [`mush42/optispeech`](https://huggingface.co/mush42/optispeech), and each voice has its own Hub repository under `OpenVoiceOS-Model-Exports/` with `model.onnx` and a native `config.json`.
 
 ```python
 from phoonnx.config import SynthesisConfig

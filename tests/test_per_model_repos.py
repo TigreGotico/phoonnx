@@ -83,7 +83,7 @@ class TestCacheFromTheMirror(_Cache):
             self.assertIn(f"models--{MIRROR_MMS.replace('/', '--')}/snapshots/{PINNED}/{FOLDER}/", str(path))
 
     def test_a_cache_without_the_mirror_does_not_reach_for_it(self):
-        self.snapshot(PINNED, {f"{FOLDER}/model.onnx": b"graph"}, mtime=1000, repo="Phoonnx/phoonnx-other")
+        self.snapshot(PINNED, {f"{FOLDER}/model.onnx": b"graph"}, mtime=1000, repo="OpenVoiceOS-Model-Exports/phoonnx-other")
         with self.assertRaises(LocalEntryNotFoundError):
             _hf_fetch(index_url(MMS, "model.onnx"))
 
@@ -279,7 +279,7 @@ class TestTheIndexNamesTheModelRepos(unittest.TestCase):
         for repo, entry in SPLIT.items():
             with self.subTest(repo=repo):
                 self.assertRegex(entry["rev"], r"^[0-9a-f]{40}$")
-                self.assertTrue(entry["from"].startswith("Phoonnx/phoonnx-"))
+                self.assertTrue(entry["from"].startswith("OpenVoiceOS-Model-Exports/phoonnx-"))
                 self.assertTrue(entry["folder"])
 
     def test_every_url_of_a_model_repo_is_pinned_to_one_commit(self):

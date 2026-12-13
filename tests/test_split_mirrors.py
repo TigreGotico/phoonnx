@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 from split_mirrors import SplitError, card_licence, plan_mirror, target_name  # noqa: E402
 
-SOURCE = "Phoonnx/phoonnx-vits"
+SOURCE = "OpenVoiceOS-Model-Exports/phoonnx-vits"
 README = """---
 license: other
 ---
@@ -78,7 +78,7 @@ def test_a_repo_with_one_model_folder_stays():
 
 
 def test_a_voice_of_another_repo_must_find_its_file_in_a_new_repo():
-    index = {"glow/x": {"model_url": url("x/model.onnx", "Phoonnx/phoonnx-glowtts"),
+    index = {"glow/x": {"model_url": url("x/model.onnx", "OpenVoiceOS-Model-Exports/phoonnx-glowtts"),
                         "vocoder_url": url("speakers/other.wav")}}
     assert plan_mirror(SOURCE, FILES, README, index).orphan_references == ["speakers/other.wav"]
     index["glow/x"]["vocoder_url"] = url("en_US-amy-medium/model.onnx")
