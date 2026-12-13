@@ -17,7 +17,7 @@ from phoonnx.engines.outetts import OuteTTSAdapter  # noqa: E402
 OUTETTS = {"voice_id": "outetts/0.6B/en", "engine": "outetts", "lang": "en-US",
            "model_url": "https://huggingface.co/Phoonnx/outetts-0.6b/resolve/main/model.onnx",
            "aux_model_urls": {
-               "codec_decoder_path": "https://huggingface.co/Phoonnx/outetts-dac/resolve/main/decoder_model.onnx",
+               "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/main/decoder_model.onnx",
                "tokenizer_path": "https://huggingface.co/Phoonnx/outetts-0.6b/resolve/main/tokenizer.json",
                "speakers_path": "https://huggingface.co/Phoonnx/outetts-0.6b/resolve/main/speakers/en.json"}}
 SPEAKER = {"text": "The cat sat on the mat.",
@@ -62,7 +62,7 @@ def test_names_the_files_of_the_entry():
     code = outetts_code(None)
     assert 'repo = "Phoonnx/outetts-0.6b"' in code
     assert 'hf_hub_download(repo, "model.onnx_data")' in code
-    assert 'hf_hub_download("Phoonnx/outetts-dac", "decoder_model.onnx")' in code
+    assert 'hf_hub_download("OpenVoiceOS-Model-Exports/outetts-dac", "decoder_model.onnx")' in code
     assert 'text = "..."  # a sentence in en-US' in code
 
 

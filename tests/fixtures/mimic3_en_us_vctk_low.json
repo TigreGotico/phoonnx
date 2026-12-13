@@ -1,5 +1,5 @@
 {
- "source": "Phoonnx/vits-en_us-vctk-low-gruut config.json with the Mimic 3 rules in native keys; upstream ids from mycroft-mimic3-tts 0.2.4 (Mimic3TextToSpeechSystem.speak_text, end_utterance) and phonemes2ids 1.2.2 with gruut 2.4.0, voice en_US/vctk_low of MycroftAI/mimic3-voices b239a908",
+ "source": "OpenVoiceOS-Model-Exports/vits-en_us-vctk-low-gruut config.json with the Mimic 3 rules in native keys; upstream ids from mycroft-mimic3-tts 0.2.4 (Mimic3TextToSpeechSystem.speak_text, end_utterance) and phonemes2ids 1.2.2 with gruut 2.4.0, voice en_US/vctk_low of MycroftAI/mimic3-voices b239a908",
  "config": {
   "phoonnx_version": "1.0",
   "engine": "mimic3",

@@ -13,7 +13,7 @@
   "lang_code": "pt-PT",
   "phoneme_type": "unicode",
   "alphabet": "unicode",
-  "asr_model": "OpenVoiceOS/yuriyvnv-parakeet-tdt-0.6b-pt-onnx",
+  "asr_model": "OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-pt-onnx",
   "asr_floor_set": "fsicoli/common_voice_22_0@ae911de, pt locale, speakers with Brazilian spelling in their prompts removed",
   "asr_floor": 0.115,
   "manual": {
@@ -67,7 +67,7 @@
   "lang_code": "pt-BR",
   "phoneme_type": "espeak",
   "alphabet": "ipa",
-  "asr_model": "OpenVoiceOS/yuriyvnv-parakeet-tdt-0.6b-pt-onnx",
+  "asr_model": "OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-pt-onnx",
   "asr_floor": 0.021,
   "manual": {
    "wer": [
@@ -120,7 +120,7 @@
   "lang_code": "es-CO",
   "phoneme_type": "espeak",
   "alphabet": "ipa",
-  "asr_model": "OpenVoiceOS/stt_es_fastconformer_hybrid_large_pc_onnx",
+  "asr_model": "OpenVoiceOS-Model-Exports/stt_es_fastconformer_hybrid_large_pc_onnx",
   "asr_floor": 0.08,
   "manual": {
    "wer": [
@@ -173,7 +173,7 @@
   "lang_code": "fr-FR",
   "phoneme_type": "espeak",
   "alphabet": "ipa",
-  "asr_model": "OpenVoiceOS/stt_fr_fastconformer_hybrid_large_pc_onnx",
+  "asr_model": "OpenVoiceOS-Model-Exports/stt_fr_fastconformer_hybrid_large_pc_onnx",
   "asr_floor": 0.032,
   "manual": {
    "wer": [
@@ -226,7 +226,7 @@
   "lang_code": "it-IT",
   "phoneme_type": "espeak",
   "alphabet": "ipa",
-  "asr_model": "OpenVoiceOS/stt_it_fastconformer_hybrid_large_pc_onnx",
+  "asr_model": "OpenVoiceOS-Model-Exports/stt_it_fastconformer_hybrid_large_pc_onnx",
   "asr_floor": 0.016,
   "manual": {
    "wer": [
@@ -279,7 +279,7 @@
   "lang_code": "de-DE",
   "phoneme_type": "espeak",
   "alphabet": "ipa",
-  "asr_model": "OpenVoiceOS/stt_de_fastconformer_hybrid_large_pc_onnx",
+  "asr_model": "OpenVoiceOS-Model-Exports/stt_de_fastconformer_hybrid_large_pc_onnx",
   "asr_floor": 0.075,
   "manual": {
    "wer": [
@@ -332,7 +332,7 @@
   "lang_code": "nl-NL",
   "phoneme_type": "espeak",
   "alphabet": "ipa",
-  "asr_model": "OpenVoiceOS/yuriyvnv-parakeet-tdt-0.6b-nl-onnx",
+  "asr_model": "OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-nl-onnx",
   "asr_floor": 0.067,
   "manual": {
    "wer": [
@@ -430,7 +430,7 @@
   "lang_code": "kab-DZ",
   "phoneme_type": "orthography2ipa",
   "alphabet": "ipa",
-  "asr_model": "OpenVoiceOS/nvidia-kab-conformer-transducer-large-onnx",
+  "asr_model": "OpenVoiceOS-Model-Exports/nvidia-kab-conformer-transducer-large-onnx",
   "asr_floor": 0.1,
   "manual": {
    "wer": [
@@ -483,7 +483,7 @@
   "lang_code": "hi",
   "phoneme_type": "graphemes",
   "alphabet": "unicode",
-  "asr_model": "OpenVoiceOS/ai4bharat-indicconformer-hi-onnx",
+  "asr_model": "OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-hi-onnx",
   "asr_floor": 0.021,
   "manual": {
    "wer": [
@@ -536,7 +536,7 @@
   "lang_code": "bn",
   "phoneme_type": "graphemes",
   "alphabet": "unicode",
-  "asr_model": "OpenVoiceOS/ai4bharat-indicconformer-bn-onnx",
+  "asr_model": "OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-bn-onnx",
   "asr_floor": 0.153,
   "manual": {
    "wer": [

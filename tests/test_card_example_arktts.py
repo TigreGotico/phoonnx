@@ -10,7 +10,7 @@ import card_examples  # noqa: E402
 
 from phoonnx.engines.arktts import ArkTTSAdapter  # noqa: E402
 
-REPO = "Phoonnx/arktts-eu_es-zortzi-unicode"
+REPO = "OpenVoiceOS-Model-Exports/arktts-eu_es-zortzi-unicode"
 ENTRY = {"voice_id": "arktts/zortzi-maider/eu", "engine": "arktts", "lang": "eu-ES"}
 FILES = {key: {"repo": REPO, "file": name} for key, name in (
     ("model", "slow_ar_fp16.onnx"), ("fast_ar_path", "fast_ar_fp16.onnx"),

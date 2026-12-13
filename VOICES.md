@@ -2496,8 +2496,8 @@
 | `OpenVoiceOS/phoonnx_pt-PT_miro_unicode` | `pt-PT` | `phoonnx` | `unicode` |
 | `OpenVoiceOS/pipertts_pt-PT_dii` | `pt-PT` | `piper` | `espeak` |
 | `OpenVoiceOS/pipertts_pt-PT_miro` | `pt-PT` | `piper` | `espeak` |
-| `Phoonnx/phoonnx_pt-multilect_dii_tugaphone` | `pt-PT` | `phoonnx` | `tugaphone` |
 | `TigreGotico/IberianVITS_dii_o2i` | `pt-PT` | `phoonnx` | `tugaphone` |
+| `TigreGotico/phoonnx_pt-multilect_dii_tugaphone` | `pt-PT` | `phoonnx` | `tugaphone` |
 | `chatterbox/multilingual/pt` | `pt-PT` | `chatterbox` | `unicode` |
 | `outetts/1B/pt` | `pt-PT` | `outetts` | `unicode` |
 | `piper/pt_PT-tugão-medium` | `pt-PT` | `piper` | `espeak` |

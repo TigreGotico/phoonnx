@@ -99,7 +99,7 @@ for chunk in voice.synthesize("The quick brown fox jumps over the lazy dog."):
 
 Every group has its own embedding table and its own output head, so the step graph takes the group index as an input and gathers both from a stacked weight. The graphs are float32 and hold about 4.4 GB in total. All 15 voices share them, so the first voice downloads them once.
 
-The mirror is [`Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode`](https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode).
+The mirror is [`OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode`](https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode).
 The export script is `scripts/conversion/qwen3tts/export_qwen3tts_onnx.py`.
 
 ## Control parameters

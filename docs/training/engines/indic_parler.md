@@ -44,7 +44,7 @@ for chunk in voice.synthesize("नमस्ते, आप कैसे हैं
 
 The checkpoint also supports Urdu (`ur`), Sindhi (`sd`), Maithili (`mai`), Konkani (`kok`) and Santali (`sat`). AI4Bharat lists no recommended speaker for them, so the index has no voice for them. Reach them with a custom `description`.
 
-The decoder runs one step per codec frame, plus 8 steps for the delay pattern, so synthesis is slow on a CPU. Samples of each language are in the [`samples/`](https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode/tree/main/samples) folder of the mirror.
+The decoder runs one step per codec frame, plus 8 steps for the delay pattern, so synthesis is slow on a CPU. Samples of each language are in the [`samples/`](https://huggingface.co/OpenVoiceOS-Model-Exports/parlertts-multi-indic-unicode/tree/main/samples) folder of the mirror.
 
 ## How it works
 
@@ -57,7 +57,7 @@ So there are two tokenizers with different vocabularies: the tokenizer of the ch
 
 ### Graphs
 
-All voices use the graphs of [`Phoonnx/parlertts-multi-indic-unicode`](https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode).
+All voices use the graphs of [`OpenVoiceOS-Model-Exports/parlertts-multi-indic-unicode`](https://huggingface.co/OpenVoiceOS-Model-Exports/parlertts-multi-indic-unicode).
 
 | `engine_params` key | Graph | Contract |
 |---|---|---|

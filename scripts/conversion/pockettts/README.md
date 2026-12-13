@@ -59,7 +59,7 @@ The bundle loads with `torch.load(weights_only=True)`, which runs no pickled cod
 | `voices/<name>.safetensors` | 27 speaker states |
 
 The input and output names, the manifest format and the file names are the same
-as in `Phoonnx/pockettts-en-kyutai-2026_04-unicode`.
+as in `OpenVoiceOS-Model-Exports/pockettts-en-kyutai-2026_04-unicode`.
 
 ### Differences from the 2026-04 export
 

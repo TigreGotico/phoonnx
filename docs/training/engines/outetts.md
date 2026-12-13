@@ -92,9 +92,9 @@ The adapter splits text into chunks of 10 to 30 words at sentence boundaries, an
 
 The index voices use three Hub repositories:
 
-- `Phoonnx/outetts-multi-outeai-0.6b-unicode`: the 0.6B language model, its tokenizer and the speaker profiles.
-- `Phoonnx/outetts-multi-outeai-1b-unicode`: the 1B language model. `scripts/conversion/outetts/export_outetts_onnx.py` exported it from `OuteAI/Llama-OuteTTS-1.0-1B`, because the float32 1B ONNX of OuteAI does not reproduce its torch weights.
-- `Phoonnx/outetts-dac`: the DAC decoder.
+- `OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode`: the 0.6B language model, its tokenizer and the speaker profiles.
+- `OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode`: the 1B language model. `scripts/conversion/outetts/export_outetts_onnx.py` exported it from `OuteAI/Llama-OuteTTS-1.0-1B`, because the float32 1B ONNX of OuteAI does not reproduce its torch weights.
+- `OpenVoiceOS-Model-Exports/outetts-dac`: the DAC decoder.
 
 The index uses float32 graphs only.
 

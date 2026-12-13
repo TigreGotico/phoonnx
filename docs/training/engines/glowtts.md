@@ -133,7 +133,7 @@ Put the config next to the exported `.onnx` mel model in a folder, then set that
 
 Each indexed voice names its vocoder (see [Vocoders](../../vocoders.md)):
 
-- A neural vocoder (`vocoder_type: hifigan` or `melgan`) is an ONNX file in its own `Phoonnx/` repository, downloaded with the model. 51 Larynx voices share `Phoonnx/hifigan-multi-vctk-small`. The Coqui voices use the vocoder that Coqui paired with the model.
+- A neural vocoder (`vocoder_type: hifigan` or `melgan`) is an ONNX file in its own `Phoonnx/` repository, downloaded with the model. 51 Larynx voices share `OpenVoiceOS-Model-Exports/hifigan-multi-vctk-small`. The Coqui voices use the vocoder that Coqui paired with the model.
 - Griffin-Lim (`vocoder_type: griffinlim`) needs no model file. The voices with no mel-matched neural vocoder use it. Its config carries the mel settings (`ref_level_db`, `spec_gain`, `max_norm`) so that a Coqui mel inverts correctly.
 
 ## Notes

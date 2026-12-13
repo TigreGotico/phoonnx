@@ -92,7 +92,7 @@ $ phoonnx-voices download pockettts/it/alba --precision int8
 Attempting to download files for: pockettts/it/alba (it)
 -> Downloading ONNX model and side files (this may take a while)...
 
-Download complete. Files saved to: ~/.cache/huggingface/hub/models--Phoonnx--pockettts-it-kyutai-unicode/snapshots/8a5d2d456f99075eb69b84f4f5dc009ed683fa9f
+Download complete. Files saved to: ~/.cache/huggingface/hub/models--OpenVoiceOS-Model-Exports--pockettts-it-kyutai-unicode/snapshots/8a5d2d456f99075eb69b84f4f5dc009ed683fa9f
 ```
 
 Then load the voice with the same precision and speak:

@@ -21,17 +21,17 @@ The WER of each language comes from its own onnx-asr model, the one that the ovo
 
 | Language | Voice | Engine | Phonemes / alphabet | ASR model | ASR floor | Manual | Index | Plugin | Note |
 | :--- | :--- | :--- | :--- | :--- | ---: | :--- | :--- | :--- | :--- |
-| pt-PT | `OpenVoiceOS/phoonnx_pt-PT_miro_unicode` | phoonnx | unicode / unicode | `OpenVoiceOS/yuriyvnv-parakeet-tdt-0.6b-pt-onnx` | 0.12 | PASS 0.06 | PASS 0.06 | PASS 0.06 | fsicoli/common_voice_22_0@ae911de, pt locale, speakers with Brazilian spelling in their prompts removed |
-| pt-BR | `OpenVoiceOS/pipertts_pt-BR_miro` | piper | espeak / ipa | `OpenVoiceOS/yuriyvnv-parakeet-tdt-0.6b-pt-onnx` | 0.02 | PASS 0.00 | PASS 0.00 | PASS 0.00 |  |
-| es-CO | `OpenVoiceOS/phoonnx_es-CO_miro_espeak` | phoonnx | espeak / ipa | `OpenVoiceOS/stt_es_fastconformer_hybrid_large_pc_onnx` | 0.08 | PASS 0.19 | PASS 0.19 | PASS 0.19 |  |
-| fr-FR | `OpenVoiceOS/pipertts_fr-FR_miro` | piper | espeak / ipa | `OpenVoiceOS/stt_fr_fastconformer_hybrid_large_pc_onnx` | 0.03 | PASS 0.23 | PASS 0.23 | PASS 0.23 |  |
-| it-IT | `OpenVoiceOS/pipertts_it-IT_miro` | piper | espeak / ipa | `OpenVoiceOS/stt_it_fastconformer_hybrid_large_pc_onnx` | 0.02 | PASS 0.00 | PASS 0.00 | PASS 0.00 |  |
-| de-DE | `OpenVoiceOS/pipertts_de-DE_miro` | piper | espeak / ipa | `OpenVoiceOS/stt_de_fastconformer_hybrid_large_pc_onnx` | 0.07 | PASS 0.06 | PASS 0.06 | PASS 0.06 |  |
-| nl-NL | `OpenVoiceOS/pipertts_nl-NL_miro` | piper | espeak / ipa | `OpenVoiceOS/yuriyvnv-parakeet-tdt-0.6b-nl-onnx` | 0.07 | PASS 0.00 | PASS 0.00 | PASS 0.00 |  |
+| pt-PT | `OpenVoiceOS/phoonnx_pt-PT_miro_unicode` | phoonnx | unicode / unicode | `OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-pt-onnx` | 0.12 | PASS 0.06 | PASS 0.06 | PASS 0.06 | fsicoli/common_voice_22_0@ae911de, pt locale, speakers with Brazilian spelling in their prompts removed |
+| pt-BR | `OpenVoiceOS/pipertts_pt-BR_miro` | piper | espeak / ipa | `OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-pt-onnx` | 0.02 | PASS 0.00 | PASS 0.00 | PASS 0.00 |  |
+| es-CO | `OpenVoiceOS/phoonnx_es-CO_miro_espeak` | phoonnx | espeak / ipa | `OpenVoiceOS-Model-Exports/stt_es_fastconformer_hybrid_large_pc_onnx` | 0.08 | PASS 0.19 | PASS 0.19 | PASS 0.19 |  |
+| fr-FR | `OpenVoiceOS/pipertts_fr-FR_miro` | piper | espeak / ipa | `OpenVoiceOS-Model-Exports/stt_fr_fastconformer_hybrid_large_pc_onnx` | 0.03 | PASS 0.23 | PASS 0.23 | PASS 0.23 |  |
+| it-IT | `OpenVoiceOS/pipertts_it-IT_miro` | piper | espeak / ipa | `OpenVoiceOS-Model-Exports/stt_it_fastconformer_hybrid_large_pc_onnx` | 0.02 | PASS 0.00 | PASS 0.00 | PASS 0.00 |  |
+| de-DE | `OpenVoiceOS/pipertts_de-DE_miro` | piper | espeak / ipa | `OpenVoiceOS-Model-Exports/stt_de_fastconformer_hybrid_large_pc_onnx` | 0.07 | PASS 0.06 | PASS 0.06 | PASS 0.06 |  |
+| nl-NL | `OpenVoiceOS/pipertts_nl-NL_miro` | piper | espeak / ipa | `OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-nl-onnx` | 0.07 | PASS 0.00 | PASS 0.00 | PASS 0.00 |  |
 | da-DK | `supertonic/F1/da` | supertonic | unicode / graphemes | `nemo-parakeet-tdt-0.6b-v3` | 0.25 | [FAIL (load error)](https://github.com/TigreGotico/phoonnx/issues/1329) | PASS 0.12 | PASS 0.12 |  |
-| kab | `OpenVoiceOS/phoonnx_kab-DZ_miro_o2i` | phoonnx | orthography2ipa / ipa | `OpenVoiceOS/nvidia-kab-conformer-transducer-large-onnx` | 0.10 | PASS 0.40 | PASS 0.40 | PASS 0.40 | sentences not checked by a native speaker |
-| hi-IN | `facebook/mms-tts-hin-Hindi` | transformers | graphemes / unicode | `OpenVoiceOS/ai4bharat-indicconformer-hi-onnx` | 0.02 | PASS 0.00 | PASS 0.00 | PASS 0.00 |  |
-| bn-IN | `facebook/mms-tts-ben-Bengali` | transformers | graphemes / unicode | `OpenVoiceOS/ai4bharat-indicconformer-bn-onnx` | 0.15 | PASS 0.21 | PASS 0.21 | PASS 0.21 |  |
+| kab | `OpenVoiceOS/phoonnx_kab-DZ_miro_o2i` | phoonnx | orthography2ipa / ipa | `OpenVoiceOS-Model-Exports/nvidia-kab-conformer-transducer-large-onnx` | 0.10 | PASS 0.40 | PASS 0.40 | PASS 0.40 | sentences not checked by a native speaker |
+| hi-IN | `facebook/mms-tts-hin-Hindi` | transformers | graphemes / unicode | `OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-hi-onnx` | 0.02 | PASS 0.00 | PASS 0.00 | PASS 0.00 |  |
+| bn-IN | `facebook/mms-tts-ben-Bengali` | transformers | graphemes / unicode | `OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-bn-onnx` | 0.15 | PASS 0.21 | PASS 0.21 | PASS 0.21 |  |
 | mwr | `omnivoice/mtr` | omnivoice | unicode / graphemes | ASR-UNVERIFIED | ASR-UNVERIFIED | [ASR-UNVERIFIED](https://github.com/TigreGotico/phoonnx/issues/1410) | [ASR-UNVERIFIED](https://github.com/TigreGotico/phoonnx/issues/1410) | [ASR-UNVERIFIED](https://github.com/TigreGotico/phoonnx/issues/1410) | no sentence set and no ASR model: nothing was spoken; the voice language is mtr (Mewari) |
 
 ---

@@ -24,10 +24,10 @@ path with a much larger sample.
 
 | Lang | Model | Notes |
 |---|---|---|
-| fr | `OpenVoiceOS/nvidia-fr-conformer-transducer-large-onnx` | in-house OVOS ONNX ASR |
-| it | `OpenVoiceOS/nvidia-it-conformer-transducer-large-onnx` | in-house OVOS ONNX ASR |
-| vi | `OpenVoiceOS/nvidia-parakeet-ctc-0.6b-vietnamese-onnx` | in-house OVOS ONNX ASR |
-| ar | `OpenVoiceOS/stt_ar_fastconformer_hybrid_large_pc_v1.0_onnx` | in-house OVOS ONNX ASR |
+| fr | `OpenVoiceOS-Model-Exports/nvidia-fr-conformer-transducer-large-onnx` | in-house OVOS ONNX ASR |
+| it | `OpenVoiceOS-Model-Exports/nvidia-it-conformer-transducer-large-onnx` | in-house OVOS ONNX ASR |
+| vi | `OpenVoiceOS-Model-Exports/nvidia-parakeet-ctc-0.6b-vietnamese-onnx` | in-house OVOS ONNX ASR |
+| ar | `OpenVoiceOS-Model-Exports/stt_ar_fastconformer_hybrid_large_pc_v1.0_onnx` | in-house OVOS ONNX ASR |
 | ko | `onnx-community/whisper-large-v3-turbo` | **fallback, not an OVOS-org model** |
 
 **Korean ASR caveat.** The OpenVoiceOS org does not ship a Korean ASR model — none of the

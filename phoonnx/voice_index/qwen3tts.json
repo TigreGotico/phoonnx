@@ -1,8 +1,8 @@
 {
     "qwen3tts/vivian/zh": {
         "voice_id": "qwen3tts/vivian/zh",
-        "model_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -12,13 +12,13 @@
         "engine": "qwen3tts",
         "lang": "zh-CN",
         "aux_model_urls": {
-            "text_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
-            "codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
-            "code_predictor_prefill_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
-            "code_predictor_step_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
-            "sub_codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
-            "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
+            "text_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
+            "codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
+            "code_predictor_prefill_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
+            "code_predictor_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
+            "sub_codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
+            "bpe_tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
         },
         "display_name": "Qwen3-TTS Vivian (bright young female)",
         "engine_options": {
@@ -26,12 +26,12 @@
             "language": "zh-CN"
         },
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/serena/zh": {
         "voice_id": "qwen3tts/serena/zh",
-        "model_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -41,13 +41,13 @@
         "engine": "qwen3tts",
         "lang": "zh-CN",
         "aux_model_urls": {
-            "text_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
-            "codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
-            "code_predictor_prefill_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
-            "code_predictor_step_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
-            "sub_codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
-            "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
+            "text_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
+            "codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
+            "code_predictor_prefill_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
+            "code_predictor_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
+            "sub_codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
+            "bpe_tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
         },
         "display_name": "Qwen3-TTS Serena (warm gentle young female)",
         "engine_options": {
@@ -55,12 +55,12 @@
             "language": "zh-CN"
         },
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/uncle_fu/zh": {
         "voice_id": "qwen3tts/uncle_fu/zh",
-        "model_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -70,13 +70,13 @@
         "engine": "qwen3tts",
         "lang": "zh-CN",
         "aux_model_urls": {
-            "text_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
-            "codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
-            "code_predictor_prefill_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
-            "code_predictor_step_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
-            "sub_codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
-            "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
+            "text_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
+            "codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
+            "code_predictor_prefill_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
+            "code_predictor_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
+            "sub_codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
+            "bpe_tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
         },
         "display_name": "Qwen3-TTS Uncle Fu (seasoned male, mellow)",
         "engine_options": {
@@ -84,12 +84,12 @@
             "language": "zh-CN"
         },
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/dylan/zh": {
         "voice_id": "qwen3tts/dylan/zh",
-        "model_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -99,13 +99,13 @@
         "engine": "qwen3tts",
         "lang": "zh-CN",
         "aux_model_urls": {
-            "text_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
-            "codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
-            "code_predictor_prefill_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
-            "code_predictor_step_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
-            "sub_codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
-            "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
+            "text_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
+            "codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
+            "code_predictor_prefill_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
+            "code_predictor_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
+            "sub_codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
+            "bpe_tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
         },
         "display_name": "Qwen3-TTS Dylan (youthful Beijing male)",
         "engine_options": {
@@ -113,12 +113,12 @@
             "language": "zh-CN"
         },
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/eric/zh": {
         "voice_id": "qwen3tts/eric/zh",
-        "model_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -128,13 +128,13 @@
         "engine": "qwen3tts",
         "lang": "zh-CN",
         "aux_model_urls": {
-            "text_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
-            "codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
-            "code_predictor_prefill_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
-            "code_predictor_step_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
-            "sub_codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
-            "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
+            "text_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
+            "codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
+            "code_predictor_prefill_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
+            "code_predictor_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
+            "sub_codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
+            "bpe_tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
         },
         "display_name": "Qwen3-TTS Eric (lively Chengdu male)",
         "engine_options": {
@@ -142,12 +142,12 @@
             "language": "zh-CN"
         },
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/ryan/en": {
         "voice_id": "qwen3tts/ryan/en",
-        "model_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -157,13 +157,13 @@
         "engine": "qwen3tts",
         "lang": "en-US",
         "aux_model_urls": {
-            "text_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
-            "codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
-            "code_predictor_prefill_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
-            "code_predictor_step_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
-            "sub_codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
-            "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
+            "text_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
+            "codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
+            "code_predictor_prefill_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
+            "code_predictor_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
+            "sub_codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
+            "bpe_tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
         },
         "display_name": "Qwen3-TTS Ryan (dynamic male)",
         "engine_options": {
@@ -171,12 +171,12 @@
             "language": "en-US"
         },
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/aiden/en": {
         "voice_id": "qwen3tts/aiden/en",
-        "model_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -186,13 +186,13 @@
         "engine": "qwen3tts",
         "lang": "en-US",
         "aux_model_urls": {
-            "text_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
-            "codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
-            "code_predictor_prefill_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
-            "code_predictor_step_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
-            "sub_codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
-            "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
+            "text_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
+            "codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
+            "code_predictor_prefill_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
+            "code_predictor_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
+            "sub_codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
+            "bpe_tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
         },
         "display_name": "Qwen3-TTS Aiden (sunny American male)",
         "engine_options": {
@@ -200,12 +200,12 @@
             "language": "en-US"
         },
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/ono_anna/ja": {
         "voice_id": "qwen3tts/ono_anna/ja",
-        "model_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -215,13 +215,13 @@
         "engine": "qwen3tts",
         "lang": "ja-JP",
         "aux_model_urls": {
-            "text_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
-            "codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
-            "code_predictor_prefill_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
-            "code_predictor_step_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
-            "sub_codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
-            "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
+            "text_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
+            "codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
+            "code_predictor_prefill_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
+            "code_predictor_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
+            "sub_codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
+            "bpe_tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
         },
         "display_name": "Qwen3-TTS Ono Anna (playful Japanese female)",
         "engine_options": {
@@ -229,12 +229,12 @@
             "language": "ja-JP"
         },
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/sohee/ko": {
         "voice_id": "qwen3tts/sohee/ko",
-        "model_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -244,13 +244,13 @@
         "engine": "qwen3tts",
         "lang": "ko-KR",
         "aux_model_urls": {
-            "text_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
-            "codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
-            "code_predictor_prefill_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
-            "code_predictor_step_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
-            "sub_codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
-            "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
+            "text_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
+            "codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
+            "code_predictor_prefill_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
+            "code_predictor_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
+            "sub_codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
+            "bpe_tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
         },
         "display_name": "Qwen3-TTS Sohee (warm Korean female)",
         "engine_options": {
@@ -258,12 +258,12 @@
             "language": "ko-KR"
         },
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/ryan/de": {
         "voice_id": "qwen3tts/ryan/de",
-        "model_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -273,13 +273,13 @@
         "engine": "qwen3tts",
         "lang": "de-DE",
         "aux_model_urls": {
-            "text_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
-            "codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
-            "code_predictor_prefill_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
-            "code_predictor_step_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
-            "sub_codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
-            "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
+            "text_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
+            "codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
+            "code_predictor_prefill_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
+            "code_predictor_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
+            "sub_codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
+            "bpe_tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
         },
         "display_name": "Qwen3-TTS Ryan (German)",
         "engine_options": {
@@ -287,12 +287,12 @@
             "language": "de-DE"
         },
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/ryan/fr": {
         "voice_id": "qwen3tts/ryan/fr",
-        "model_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -302,13 +302,13 @@
         "engine": "qwen3tts",
         "lang": "fr-FR",
         "aux_model_urls": {
-            "text_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
-            "codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
-            "code_predictor_prefill_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
-            "code_predictor_step_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
-            "sub_codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
-            "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
+            "text_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
+            "codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
+            "code_predictor_prefill_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
+            "code_predictor_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
+            "sub_codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
+            "bpe_tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
         },
         "display_name": "Qwen3-TTS Ryan (French)",
         "engine_options": {
@@ -316,12 +316,12 @@
             "language": "fr-FR"
         },
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/ryan/ru": {
         "voice_id": "qwen3tts/ryan/ru",
-        "model_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -331,13 +331,13 @@
         "engine": "qwen3tts",
         "lang": "ru-RU",
         "aux_model_urls": {
-            "text_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
-            "codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
-            "code_predictor_prefill_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
-            "code_predictor_step_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
-            "sub_codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
-            "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
+            "text_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
+            "codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
+            "code_predictor_prefill_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
+            "code_predictor_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
+            "sub_codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
+            "bpe_tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
         },
         "display_name": "Qwen3-TTS Ryan (Russian)",
         "engine_options": {
@@ -345,12 +345,12 @@
             "language": "ru-RU"
         },
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/ryan/pt": {
         "voice_id": "qwen3tts/ryan/pt",
-        "model_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -360,13 +360,13 @@
         "engine": "qwen3tts",
         "lang": "pt-BR",
         "aux_model_urls": {
-            "text_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
-            "codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
-            "code_predictor_prefill_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
-            "code_predictor_step_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
-            "sub_codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
-            "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
+            "text_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
+            "codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
+            "code_predictor_prefill_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
+            "code_predictor_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
+            "sub_codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
+            "bpe_tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
         },
         "display_name": "Qwen3-TTS Ryan (Portuguese)",
         "engine_options": {
@@ -374,12 +374,12 @@
             "language": "pt-BR"
         },
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/ryan/es": {
         "voice_id": "qwen3tts/ryan/es",
-        "model_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -389,13 +389,13 @@
         "engine": "qwen3tts",
         "lang": "es-ES",
         "aux_model_urls": {
-            "text_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
-            "codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
-            "code_predictor_prefill_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
-            "code_predictor_step_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
-            "sub_codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
-            "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
+            "text_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
+            "codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
+            "code_predictor_prefill_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
+            "code_predictor_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
+            "sub_codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
+            "bpe_tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
         },
         "display_name": "Qwen3-TTS Ryan (Spanish)",
         "engine_options": {
@@ -403,12 +403,12 @@
             "language": "es-ES"
         },
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode"
     },
     "qwen3tts/ryan/it": {
         "voice_id": "qwen3tts/ryan/it",
-        "model_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/talker.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -418,13 +418,13 @@
         "engine": "qwen3tts",
         "lang": "it-IT",
         "aux_model_urls": {
-            "text_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
-            "codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
-            "code_predictor_prefill_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
-            "code_predictor_step_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
-            "sub_codec_embed_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
-            "bpe_tokenizer_path": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
+            "text_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/text_embed.onnx",
+            "codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_embed.onnx",
+            "code_predictor_prefill_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_prefill.onnx",
+            "code_predictor_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/code_predictor_step.onnx",
+            "sub_codec_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/sub_codec_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/codec_decoder.onnx",
+            "bpe_tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode/resolve/e1d5a96da4366dbb93f81b98f0dddf12f16df80a/tokenizer.json"
         },
         "display_name": "Qwen3-TTS Ryan (Italian)",
         "engine_options": {
@@ -432,6 +432,6 @@
             "language": "it-IT"
         },
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/qwen3tts-multi-customvoice-0.6b-unicode"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode"
     }
 }

@@ -289,4 +289,4 @@ def test_lahgtna_voice_index_entries():
         for field in ("model_url", "speech_encoder_url", "embed_tokens_url",
                       "conditional_decoder_url", "tokenizer_config_url"):
             assert entry[field].startswith(
-                "https://huggingface.co/Phoonnx/chatterbox-ar-lahgtna-v1-unicode/")
+                "https://huggingface.co/OpenVoiceOS-Model-Exports/chatterbox-ar-lahgtna-v1-unicode/")

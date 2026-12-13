@@ -13,7 +13,7 @@ import card_examples  # noqa: E402
 
 from phoonnx.engines.omnivoice import OmniVoiceAdapter  # noqa: E402
 
-REPO = "Phoonnx/omnivoice-multi-unicode"
+REPO = "OpenVoiceOS-Model-Exports/omnivoice-multi-unicode"
 ENTRIES = [e for e in json.loads((ROOT / "phoonnx/voice_index/omnivoice.json").read_text()).values()
            if isinstance(e, dict)]
 FILES = {key: {"repo": REPO, "file": name} for key, name in (

@@ -20,7 +20,7 @@ OmniVoice is a masked diffusion language model. The audio starts as a grid of MA
 
 ## Graphs
 
-All voices use the graphs of [`Phoonnx/omnivoice-multi-unicode`](https://huggingface.co/Phoonnx/omnivoice-multi-unicode).
+All voices use the graphs of [`OpenVoiceOS-Model-Exports/omnivoice-multi-unicode`](https://huggingface.co/OpenVoiceOS-Model-Exports/omnivoice-multi-unicode).
 
 | `engine_params` key | Graph | Contract |
 |---|---|---|
@@ -103,7 +103,7 @@ Each step runs the backbone twice: once over the full prompt, and once over the 
 
 ## A warning about the community export
 
-`onnx-community/OmniVoice-Onnx` routes the backbone through `com.microsoft::GroupQueryAttention`, which is always causal. OmniVoice needs bidirectional attention, so do not use that backbone with this adapter. The backbone in `Phoonnx/omnivoice-multi-unicode` keeps the bidirectional mask. Its codec graphs are copies of the community codec graphs.
+`onnx-community/OmniVoice-Onnx` routes the backbone through `com.microsoft::GroupQueryAttention`, which is always causal. OmniVoice needs bidirectional attention, so do not use that backbone with this adapter. The backbone in `OpenVoiceOS-Model-Exports/omnivoice-multi-unicode` keeps the bidirectional mask. Its codec graphs are copies of the community codec graphs.
 
 ## Cost
 
