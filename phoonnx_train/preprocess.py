@@ -551,8 +551,8 @@ def next_result(result_queue: Queue, task_queue: JoinableQueue,
     type=click.IntRange(min=1),
     default=None,
     help="The number of languages of the voice, when it is larger than the highest id of "
-         "--lang-id-map plus one: a checkpoint with ids that have no rows. config.json records "
-         "it as num_langs. Default: the highest id of --lang-id-map plus one.",
+         "the language map plus one: a checkpoint with ids that have no rows. config.json records "
+         "it as num_langs. Default: the highest id of the map plus one.",
 )
 @click.option(
     "--f0-method",
