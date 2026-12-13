@@ -4,7 +4,7 @@
 covers: how to load an F5-TTS, Habibi or SILMA voice, clone with a reference clip and its transcription, and set the dialect
 source: phoonnx/engines/f5tts.py, phoonnx/voice_index/f5tts.json, phoonnx/opm.py
 generated: no
-verify: .venv/bin/python -c "import re,sys,json; import phoonnx.engines.f5tts as F; p=open('docs/training/engines/f5tts.md').read().replace(chr(96),''); d={k:float(v) for k,v in re.findall(r'^\| ([a-z_]+) \| (-?[\d.]+) \| [A-Z]',p,re.M)}; v=dict(re.findall(r'^\| ([a-z0-9]+/[\w-]+) \| (Phoonnx/[\w-]+) \|',p,re.M)); idx={k:re.search(r'co/([^/]+/[^/]+)',x['model_url']).group(1) for k,x in json.load(open('phoonnx/voice_index/f5tts.json')).items()}; m=dict(re.findall(r'\b([A-Z]{3}) ([⓪①-⑫])',p)); sys.exit(0 if d=={k:float(x) for k,x in F.F5TTSAdapter().default_params().items()} and v==idx and m==F.HABIBI_DIALECT_MAP else 1)"
+verify: .venv/bin/python -c "import re,sys,json; import phoonnx.engines.f5tts as F; p=open('docs/training/engines/f5tts.md').read().replace(chr(96),''); d={k:float(v) for k,v in re.findall(r'^\| ([a-z_]+) \| (-?[\d.]+) \| [A-Z]',p,re.M)}; v=dict(re.findall(r'^\| ([a-z0-9]+/[\w-]+) \| (OpenVoiceOS-Model-Exports/[\w-]+) \|',p,re.M)); idx={k:re.search(r'co/([^/]+/[^/]+)',x['model_url']).group(1) for k,x in json.load(open('phoonnx/voice_index/f5tts.json')).items()}; m=dict(re.findall(r'\b([A-Z]{3}) ([⓪①-⑫])',p)); sys.exit(0 if d=={k:float(x) for k,x in F.F5TTSAdapter().default_params().items()} and v==idx and m==F.HABIBI_DIALECT_MAP else 1)"
 see: ../../cloning.md, zipvoice.md, ../../ovos_plugin.md
 -->
 
