@@ -178,6 +178,7 @@ class TextEncoder(nn.Module):
         kernel_size: int,
         p_dropout: float,
         input_layer: typing.Optional[nn.Module] = None,
+        n_langs: int = 0,
     ):
         super().__init__()
         self.n_vocab = n_vocab
@@ -194,6 +195,13 @@ class TextEncoder(nn.Module):
         if input_layer is None:
             self.emb = nn.Embedding(n_vocab, hidden_channels)
             nn.init.normal_(self.emb.weight, 0.0, hidden_channels**-0.5)
+
+        # A language vector added to every input token. It starts at zero, so a
+        # model without it and one with it give the same output.
+        self.enc_lang = None
+        if n_langs > 1:
+            self.enc_lang = nn.Embedding(n_langs, hidden_channels)
+            nn.init.zeros_(self.enc_lang.weight)
 
         self.encoder = attentions.Encoder(
             hidden_channels, filter_channels, n_heads, n_layers, kernel_size, p_dropout
@@ -215,11 +223,13 @@ class TextEncoder(nn.Module):
         self.emb = emb
         self.input_layer = None
 
-    def forward(self, x, x_lengths):
+    def forward(self, x, x_lengths, lid=None):
         if self.input_layer is None:
             x = self.emb(x) * math.sqrt(self.hidden_channels)  # [b, t, h]
         else:
             x = self.input_layer(x)
+        if self.enc_lang is not None and lid is not None:
+            x = x + self.enc_lang(lid)[:, None, :]
         x = torch.transpose(x, 1, -1)  # [b, h, t]
         x_mask = torch.unsqueeze(
             commons.sequence_mask(x_lengths, x.size(2)), 1
@@ -600,10 +610,14 @@ class SynthesizerTrn(nn.Module):
         speaker_embedding_dim: int = 512,
         input_layer: str = "ids",
         input_features: typing.Optional[typing.Dict[str, typing.Any]] = None,
+        encoder_lang: bool = False,
     ):
         """
         Parameters
         ----------
+        encoder_lang : bool
+            Give the text encoder a language embedding (``enc_p.enc_lang``), added to
+            every input token. Needs ``n_langs`` above 1 and ``gin_channels`` above 0.
         input_layer : str
             ``"ids"`` for the id embedding (default), or ``"residual"`` or
             ``"composition"`` to build the text-encoder input from
@@ -663,6 +677,7 @@ class SynthesizerTrn(nn.Module):
             kernel_size,
             p_dropout,
             input_layer=make_input_layer(input_layer, input_features, hidden_channels),
+            n_langs=n_langs if encoder_lang and gin_channels != 0 else 0,
         )
         self.dec = Generator(
             inter_channels,
@@ -734,13 +749,17 @@ class SynthesizerTrn(nn.Module):
 
         return g
 
-    def forward(self, x, x_lengths, y, y_lengths, sid=None, speaker_embedding=None, lid=None):
+    def forward(self, x, x_lengths, y, y_lengths, sid=None, speaker_embedding=None, lid=None,
+                prior_only=False):
+        """Training pass. With ``prior_only``, the posterior encoder and the flow run
+        with no gradient and the decoder does not run: ``o`` and ``ids_slice`` are None."""
 
-        x, m_p, logs_p, x_mask = self.enc_p(x, x_lengths)
+        x, m_p, logs_p, x_mask = self.enc_p(x, x_lengths, lid)
         g = self._compute_g(sid=sid, speaker_embedding=speaker_embedding, lid=lid)
 
-        z, m_q, logs_q, y_mask = self.enc_q(y, y_lengths, g=g)
-        z_p = self.flow(z, y_mask, g=g)
+        with torch.set_grad_enabled(torch.is_grad_enabled() and not prior_only):
+            z, m_q, logs_q, y_mask = self.enc_q(y, y_lengths, g=g)
+            z_p = self.flow(z, y_mask, g=g)
 
         attn = maximum_path_attn(z_p, m_p, logs_p, x_mask, y_mask)
 
@@ -759,10 +778,13 @@ class SynthesizerTrn(nn.Module):
         m_p = torch.matmul(attn.squeeze(1), m_p.transpose(1, 2)).transpose(1, 2)
         logs_p = torch.matmul(attn.squeeze(1), logs_p.transpose(1, 2)).transpose(1, 2)
 
-        z_slice, ids_slice = commons.rand_slice_segments(
-            z, y_lengths, self.segment_size
-        )
-        o = self.dec(z_slice, g=g)
+        if prior_only:
+            o = ids_slice = None
+        else:
+            z_slice, ids_slice = commons.rand_slice_segments(
+                z, y_lengths, self.segment_size
+            )
+            o = self.dec(z_slice, g=g)
         return (
             o,
             l_length,
@@ -785,7 +807,7 @@ class SynthesizerTrn(nn.Module):
         speaker_embedding=None,
         lid=None,
     ):
-        x, m_p, logs_p, x_mask = self.enc_p(x, x_lengths)
+        x, m_p, logs_p, x_mask = self.enc_p(x, x_lengths, lid)
         g = self._compute_g(sid=sid, speaker_embedding=speaker_embedding, lid=lid)
 
         if self.use_sdp:

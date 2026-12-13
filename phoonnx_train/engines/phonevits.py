@@ -6,10 +6,10 @@ input layer into one id embedding, so ``model.onnx`` has the VITS signature.
 import json
 import logging
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from phoonnx_train.engines.base import BaseTrainingEngine, TrainingEngineConfig
-from phoonnx_train.engines.vits import VitsTrainingEngine
+from phoonnx_train.engines.vits import VitsTrainingEngine, _dataset_config
 
 #: config.json fields that preprocess --phonevits writes and the model reads.
 CONFIG_FIELDS = ("phoneme_id_map", "grapheme_id_map", "symbol_kinds")
@@ -19,7 +19,9 @@ ROW_FIELDS = ("text_ids", "phone_ids", "word_spans")
 INPUT_MODES = ["text", "ipa", "mixed"]
 #: Hyperparameters of PhoneVitsModel that a plain VitsModel does not take.
 PHONEVITS_HPARAMS = ("symbol_kinds", "grapheme_id_map", "phoneme_id_map", "phone_features", "c_ctc",
-                     "c_cons", "cons_warmup_steps", "cons_every_n", "modality_probs", "mix_word_ratio")
+                     "c_cons", "cons_warmup_steps", "cons_every_n", "modality_probs", "mix_word_ratio",
+                     "freeze_backbone", "duration_start_step", "consistency_teacher", "checkpoint_config",
+                     "init_phone_emb_from_checkpoint")
 
 _LOG = logging.getLogger(__name__)
 
@@ -62,6 +64,10 @@ def symbol_kind_list(dataset_config: Dict[str, Any]) -> List[int]:
     return [kinds[i] for i in range(num_symbols)]
 
 
+def _optional_path(value: Optional[str]) -> Optional[Path]:
+    return Path(value) if value else None
+
+
 def check_dataset(dataset_config: Dict[str, Any], dataset_files: List[Path]) -> None:
     """Raise ValueError when the config or a dataset file has no PhoneVITS fields."""
     missing = [key for key in CONFIG_FIELDS if key not in dataset_config]
@@ -94,14 +100,26 @@ class PhoneVitsTrainingEngine(VitsTrainingEngine):
 
         dataset_files = [Path(p) / "dataset.jsonl" if Path(p).is_dir() else Path(p) for p in dataset_paths]
         check_dataset({"engine": "phonevits", **config.extra}, dataset_files)
-        return PhoneVitsModel(
+        extra = dict(config.extra)
+        num_langs = _dataset_config(dataset_files).get("num_langs")
+        if isinstance(num_langs, int) and num_langs > 1:
+            extra.setdefault("n_langs", num_langs)
+        # the language embeddings have the size of the conditioning vector
+        if extra.get("n_langs", 0) > 1 and not extra.get("gin_channels"):
+            extra["gin_channels"] = 512
+        model = PhoneVitsModel(
             num_symbols=config.num_symbols,
             num_speakers=config.num_speakers,
             sample_rate=config.sample_rate,
             dataset=[str(p) for p in dataset_files],
-            **config.extra,
+            **extra,
             **kwargs,
         )
+        if model.hparams.consistency_teacher:
+            from phoonnx_train.phonevits.warmstart import attach_teacher
+            attach_teacher(model, Path(model.hparams.consistency_teacher),
+                           _optional_path(model.hparams.checkpoint_config))
+        return model
 
     def export_onnx(self, checkpoint_path: Path, config_path: Path, output_dir: Path, **kwargs: Any) -> Path:
         """Export ``<ckpt>.onnx``, ``<stem>.baked.ckpt`` (+ ``.json``), ``<stem>.json`` and, with ``g2p=True``, ``<stem>.g2p.onnx``.
@@ -194,5 +212,43 @@ class PhoneVitsTrainingEngine(VitsTrainingEngine):
 
     def load_checkpoint(self, model, checkpoint_path: Path, discard_encoder: bool = False,
                         resume_from_single_speaker_checkpoint: bool = False):
-        raise NotImplementedError("a PhoneVITS run resumes only from its own Lightning checkpoint; "
-                                  "a weight-only warm start is not available yet")
+        """Warm start from a VITS or PhoneVITS checkpoint, with the new input side at its own values.
+
+        Every weight whose key and shape the model has is copied. The input layer, the
+        language vector of the text encoder and the IPA head keep their values, unless
+        ``init_phone_emb_from_checkpoint`` sets the phone vectors. A weight of the
+        model that has the key but another shape raises ValueError, and so does a
+        frozen part that the checkpoint lacks.
+        """
+        from phoonnx_train.phonevits.warmstart import init_phone_rows, load_encoder
+
+        if resume_from_single_speaker_checkpoint:
+            raise NotImplementedError("--resume-from-single-speaker-checkpoint is not available for PhoneVITS")
+        if not discard_encoder:
+            raise NotImplementedError("a PhoneVITS run resumes from its own Lightning checkpoint; "
+                                      "a warm start from another checkpoint needs --discard-encoder")
+        saved = load_encoder(checkpoint_path).state_dict()
+        state = model.state_dict()
+        new_state, wrong, missing = {}, [], []
+        for key, value in state.items():
+            if key.startswith(("model_g.enc_p.input_layer.", "model_g.enc_p.enc_lang.", "ipa_head.")):
+                new_state[key] = value
+            elif key not in saved:
+                new_state[key] = value
+                missing.append(key)
+            elif saved[key].shape != value.shape:
+                wrong.append(f"{key} {tuple(saved[key].shape)} != {tuple(value.shape)}")
+            else:
+                new_state[key] = saved[key]
+        if wrong:
+            raise ValueError(f"{checkpoint_path} does not fit this model: {'; '.join(wrong)}")
+        if model.hparams.freeze_backbone:
+            frozen = tuple(f"model_g.{n}." for n in ("dec", "flow", "enc_q", "emb_g", "emb_l", "speaker_embedding_proj"))
+            if absent := [k for k in missing if k.startswith(frozen)]:
+                raise ValueError(f"--freeze-backbone keeps weights that {checkpoint_path} does not have: {absent}")
+        model.load_state_dict(new_state)
+        _LOG.info("Loaded %d of %d weights from %s; not in the checkpoint: %s", len(new_state) - len(missing),
+                  len(state), checkpoint_path, missing)
+        if model.hparams.init_phone_emb_from_checkpoint:
+            init_phone_rows(model, checkpoint_path, _optional_path(model.hparams.checkpoint_config))
+        return model

@@ -168,6 +168,21 @@ def _validate_engine(ctx, param, value):
               help='PhoneVITS: steps of the linear ramp of the consistency weight (default: 0, no ramp)')
 @click.option('--cons-every-n', type=int, default=1,
               help='PhoneVITS: compute the consistency loss every N steps (default: 1)')
+@click.option('--freeze-backbone', is_flag=True, default=False,
+              help='PhoneVITS: train only the text encoder, the duration predictor and the IPA head; '
+                   'the decoder, flow, posterior encoder and embeddings stay fixed, with no '
+                   'discriminator. Needs --resume-from-checkpoint and --discard-encoder')
+@click.option('--duration-start-step', type=int, default=0,
+              help='PhoneVITS with --freeze-backbone: the duration loss counts from this step (default: 0)')
+@click.option('--consistency-teacher', type=click.Path(exists=True, dir_okay=False), default=None,
+              help='PhoneVITS: a VITS or PhoneVITS checkpoint whose frozen text encoder gives the '
+                   'target of the consistency loss')
+@click.option('--init-phone-emb-from-checkpoint', is_flag=True, default=False,
+              help='PhoneVITS: start the phone vectors from the text embedding rows of the '
+                   '--resume-from-checkpoint checkpoint, matched by symbol')
+@click.option('--checkpoint-config', type=click.Path(exists=True, dir_okay=False), default=None,
+              help='PhoneVITS: config.json with the phoneme_id_map of the warm-start and teacher '
+                   'checkpoints, when they do not record their symbols')
 @click.option('--modality-probs', default='0.4,0.3,0.3',
               help='PhoneVITS: probabilities of text, IPA and mixed input (default: 0.4,0.3,0.3)')
 @click.option('--mix-word-ratio', default='0.3,0.5',
@@ -218,6 +233,11 @@ def main(
     c_cons: float,
     cons_warmup_steps: int,
     cons_every_n: int,
+    freeze_backbone: bool,
+    duration_start_step: int,
+    consistency_teacher: Optional[str],
+    init_phone_emb_from_checkpoint: bool,
+    checkpoint_config: Optional[str],
     modality_probs: str,
     mix_word_ratio: str,
     eval_sentences: Optional[str],
@@ -286,14 +306,26 @@ def main(
         num_workers=num_workers,
         log_audio_samples=log_audio_samples,
     )
-    phonevits_flags = ("c_ctc", "c_cons", "cons_warmup_steps", "cons_every_n", "modality_probs", "mix_word_ratio")
+    phonevits_flags = ("c_ctc", "c_cons", "cons_warmup_steps", "cons_every_n", "modality_probs", "mix_word_ratio",
+                       "freeze_backbone", "duration_start_step", "consistency_teacher",
+                       "init_phone_emb_from_checkpoint", "checkpoint_config")
     if engine == "phonevits":
         if input_layer != "ids":
             raise click.UsageError("the phonevits engine builds its own input layer: do not pass --input-layer")
         extra.update(_phonevits_extra(dataset_config, dataset_path, num_symbols, input_features,
                                       c_ctc=c_ctc, c_cons=c_cons, cons_warmup_steps=cons_warmup_steps,
                                       cons_every_n=cons_every_n, modality_probs=modality_probs,
-                                      mix_word_ratio=mix_word_ratio))
+                                      mix_word_ratio=mix_word_ratio, freeze_backbone=freeze_backbone,
+                                      duration_start_step=duration_start_step,
+                                      consistency_teacher=consistency_teacher,
+                                      init_phone_emb_from_checkpoint=init_phone_emb_from_checkpoint,
+                                      checkpoint_config=checkpoint_config))
+        warm_start = resume_from_checkpoint and discard_encoder
+        if (freeze_backbone or init_phone_emb_from_checkpoint) and not warm_start:
+            raise click.UsageError("--freeze-backbone and --init-phone-emb-from-checkpoint need a warm start: "
+                                   "--resume-from-checkpoint with --discard-encoder")
+        if duration_start_step and not freeze_backbone:
+            raise click.UsageError("--duration-start-step needs --freeze-backbone")
     elif given := [n for n in phonevits_flags
                    if click.get_current_context().get_parameter_source(n).name == "COMMANDLINE"]:
         raise click.UsageError(f"{', '.join('--' + n.replace('_', '-') for n in given)} "

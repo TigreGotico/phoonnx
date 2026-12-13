@@ -4,12 +4,14 @@ from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
 
 import torch
 from torch import nn
+from torch import autocast
 from torch.nn import functional as F
 
 from phoonnx.tokenizer import DEFAULT_BOS_TOKEN, DEFAULT_EOS_TOKEN, DEFAULT_PAD_TOKEN
 from phoonnx_train.phonevits.input_layer import MixedInput
 from phoonnx_train.phonevits.sampler import IPA, ModalitySampler, PhoneVitsBatch, PhoneVitsCollate
 from phoonnx_train.vits.lightning import VitsModel
+from phoonnx_train.vits.losses import kl_loss
 from phoonnx_train.vits.models import maximum_path_attn
 
 _LOGGER = logging.getLogger("phonevits.lightning")
@@ -33,6 +35,17 @@ class PhoneVitsModel(VitsModel):
       steps; it applies to text and mixed rows.
 
     Neither loss is in the inference graph: ``model_g`` does not hold the IPA head.
+
+    ``freeze_backbone`` adapts a trained VITS checkpoint to a new input side. The
+    decoder, the flow, the posterior encoder and the speaker and language
+    embeddings stay fixed, in eval mode. The text encoder, the duration predictor
+    and the IPA head train on the KL, duration, CTC and consistency losses, with no
+    decoder pass and no discriminator. ``consistency_teacher`` is a frozen text
+    encoder that replaces the model's own IPA pass as the consistency target
+    (see :func:`phoonnx_train.phonevits.warmstart.attach_teacher`).
+
+    With ``n_langs`` above 1 the text encoder adds a language vector, which starts
+    at zero, to every input token (``encoder_lang``).
     """
 
     def __init__(
@@ -49,6 +62,11 @@ class PhoneVitsModel(VitsModel):
         cons_every_n: int = 1,
         modality_probs: Sequence[float] = (0.4, 0.3, 0.3),
         mix_word_ratio: Tuple[float, float] = (0.3, 0.5),
+        freeze_backbone: bool = False,
+        duration_start_step: int = 0,
+        consistency_teacher: Optional[str] = None,
+        checkpoint_config: Optional[str] = None,
+        init_phone_emb_from_checkpoint: bool = False,
         **kwargs,
     ):
         if kwargs.get("input_layer", "ids") != "ids" or kwargs.get("input_features") is not None:
@@ -56,6 +74,9 @@ class PhoneVitsModel(VitsModel):
                              "do not pass input_layer or input_features")
         if cons_every_n < 1:
             raise ValueError(f"cons_every_n must be 1 or more; got {cons_every_n}")
+        if duration_start_step < 0 or (duration_start_step and not freeze_backbone):
+            raise ValueError("duration_start_step is 0 or more, and needs freeze_backbone")
+        kwargs.setdefault("encoder_lang", True)
         super().__init__(num_symbols, num_speakers, **kwargs)
         # checks the values before a dataset loader would fail on them
         ModalitySampler(modality_probs, mix_word_ratio)
@@ -73,6 +94,28 @@ class PhoneVitsModel(VitsModel):
              for t in (DEFAULT_PAD_TOKEN, DEFAULT_BOS_TOKEN, DEFAULT_EOS_TOKEN)]), persistent=False)
         self._enc_hidden: Optional[torch.Tensor] = None
         enc_p.register_forward_hook(self._keep_enc_hidden)
+        # a plain attribute: the teacher is not a parameter of the model and not in its checkpoints
+        self._teacher: Optional[Tuple[nn.Module, torch.Tensor]] = None
+        if freeze_backbone:
+            for module in self._frozen_modules():
+                module.requires_grad_(False)
+                module.eval()
+
+    def _frozen_modules(self):
+        """The parts that ``freeze_backbone`` keeps fixed."""
+        names = ("dec", "flow", "enc_q", "emb_g", "emb_l", "speaker_embedding_proj")
+        return [m for name in names if (m := self.model_g._modules.get(name)) is not None]
+
+    def train(self, mode: bool = True):
+        super().train(mode)
+        if mode and self.hparams.freeze_backbone:
+            for module in self._frozen_modules():
+                module.eval()
+        return self
+
+    def set_consistency_teacher(self, enc_p: nn.Module, id_table: torch.Tensor) -> None:
+        """Use *enc_p* as the consistency target; ``id_table[i]`` is the teacher id of the phone id ``i``."""
+        self._teacher = (enc_p, id_table)
 
     def _keep_enc_hidden(self, module, inputs, outputs) -> None:
         self._enc_hidden = outputs[0]
@@ -96,7 +139,58 @@ class PhoneVitsModel(VitsModel):
     def configure_optimizers(self):
         optimizers, schedulers = super().configure_optimizers()
         optimizers[0].add_param_group({"params": self.ipa_head.parameters()})
+        if self.hparams.freeze_backbone:
+            # no discriminator: the generator optimizer alone
+            return optimizers[:1], schedulers[:1]
         return optimizers, schedulers
+
+    def training_step(self, batch: PhoneVitsBatch, batch_idx: int):
+        if not self.hparams.freeze_backbone:
+            return super().training_step(batch, batch_idx)
+        optimizer = self.optimizers()
+        loss = self.adapt_loss(batch)
+        optimizer.zero_grad()
+        self.manual_backward(loss)
+        optimizer.step()
+
+    def validation_step(self, batch: PhoneVitsBatch, batch_idx: int):
+        if not self.hparams.freeze_backbone:
+            return super().validation_step(batch, batch_idx)
+        val_loss = self.adapt_loss(batch)
+        self.log("val_loss", val_loss)
+        return val_loss
+
+    def on_train_epoch_end(self):
+        if not self.hparams.freeze_backbone:
+            return super().on_train_epoch_end()
+        schedulers = self.lr_schedulers()
+        for scheduler in schedulers if isinstance(schedulers, list) else [schedulers]:
+            scheduler.step()
+
+    def adapt_loss(self, batch: PhoneVitsBatch) -> torch.Tensor:
+        """The generator loss of a frozen backbone: KL, duration, CTC and consistency.
+
+        The posterior encoder and the flow give the target latent with no gradient;
+        the decoder does not run.
+        """
+        outputs = self.model_g(
+            batch.phoneme_ids, batch.phoneme_lengths, batch.spectrograms, batch.spectrogram_lengths,
+            sid=batch.speaker_ids, speaker_embedding=batch.d_vectors, lid=batch.language_ids,
+            prior_only=True)
+        _, l_length, _, _, _, y_mask, (_, z_p, m_p, logs_p, _, logs_q) = outputs
+        with autocast(self.device.type, enabled=False):
+            loss_kl = kl_loss(z_p, logs_q, m_p, logs_p, y_mask) * self.hparams.c_kl
+            loss_dur = torch.sum(l_length.float())
+            loss = loss_kl
+            if self.global_step >= self.hparams.duration_start_step:
+                loss = loss + loss_dur
+            loss_extra = self._extra_generator_loss(batch, outputs)
+            if loss_extra is not None:
+                loss = loss + loss_extra
+        self.log("loss_kl", loss_kl)
+        self.log("loss_dur", loss_dur)
+        self.log("loss_gen_all", loss)
+        return loss
 
     def ctc_loss(self, hidden: torch.Tensor, hidden_lengths: torch.Tensor,
                  phone_ids: torch.Tensor, phone_lengths: torch.Tensor) -> torch.Tensor:
@@ -110,14 +204,20 @@ class PhoneVitsModel(VitsModel):
         return self.ctc(log_probs, padded, hidden_lengths * 2, target_lengths)
 
     def consistency_loss(self, ipa_ids: torch.Tensor, ipa_lengths: torch.Tensor, z_p: torch.Tensor,
-                         m_p: torch.Tensor, logs_p: torch.Tensor, y_mask: torch.Tensor) -> torch.Tensor:
+                         m_p: torch.Tensor, logs_p: torch.Tensor, y_mask: torch.Tensor,
+                         lid: Optional[torch.Tensor] = None) -> torch.Tensor:
         """The L2 distance per frame between the text-path prior and the IPA-path prior.
 
         ``m_p`` and ``logs_p`` are the text-path prior, already expanded to the
-        frames of ``z_p``. The IPA path runs with no gradient, so it is the teacher.
+        frames of ``z_p``. The IPA path runs with no gradient, so it is the teacher:
+        the model's own text encoder, or the frozen one of :meth:`set_consistency_teacher`.
         """
         with torch.no_grad():
-            _, m_i, logs_i, x_mask_i = self.model_g.enc_p(ipa_ids, ipa_lengths)
+            if self._teacher is None:
+                _, m_i, logs_i, x_mask_i = self.model_g.enc_p(ipa_ids, ipa_lengths, lid)
+            else:
+                enc_p, id_table = self._teacher
+                _, m_i, logs_i, x_mask_i = enc_p.to(ipa_ids.device)(id_table.to(ipa_ids.device)[ipa_ids], ipa_lengths)
             attn = maximum_path_attn(z_p, m_i, logs_i, x_mask_i, y_mask).squeeze(1)
             m_i = torch.matmul(attn, m_i.transpose(1, 2)).transpose(1, 2)
             logs_i = torch.matmul(attn, logs_i.transpose(1, 2)).transpose(1, 2)
@@ -144,7 +244,8 @@ class PhoneVitsModel(VitsModel):
         weight = self.consistency_weight()
         if weight > 0:
             loss_cons = self.consistency_loss(batch.phone_ids[rows], batch.phone_lengths[rows],
-                                              z_p[rows], m_p[rows], logs_p[rows], y_mask[rows])
+                                              z_p[rows], m_p[rows], logs_p[rows], y_mask[rows],
+                                              None if batch.language_ids is None else batch.language_ids[rows])
             self.log("loss_cons", loss_cons)
             loss = loss + weight * loss_cons
         return loss
