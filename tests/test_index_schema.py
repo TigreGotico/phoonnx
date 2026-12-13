@@ -31,6 +31,14 @@ class TestBundledIndexFiles(unittest.TestCase):
             problems += validate_index_file(path)
         self.assertEqual(problems, [], "\n".join(problems))
 
+    def test_private_repo_voice_is_not_in_the_index(self):
+        """The repo of this voice, Phoonnx/phoonnx_pt-PT_miro_tugaphone, is private, so its
+        download fails for every user. Add the entry back only when the repo is public."""
+        private_id = "OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone"
+        for path in TTSModelManager.voice_index_files():
+            index = json.loads(path.read_text(encoding="utf-8"))
+            self.assertFalse(private_id in index, f"{private_id} is in {path.name}")
+
     def test_every_bundled_entry_loads_into_the_dataclass(self):
         for path in TTSModelManager.voice_index_files():
             with open(path, encoding="utf-8") as f:

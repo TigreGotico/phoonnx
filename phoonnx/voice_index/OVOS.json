@@ -134,21 +134,6 @@
         "license": "CC-BY-NC-ND-4.0",
         "license_source": "https://huggingface.co/OpenVoiceOS/phoonnx_pt-PT_miro_unicode"
     },
-    "OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone": {
-        "voice_id": "OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone",
-        "model_url": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_tugaphone/resolve/ddaeacc8fdb74ceed69eb9f8c3b9571c8327d6b9/miro_pt-PT.onnx",
-        "phoneme_type": "tugaphone",
-        "lang": "pt-PT",
-        "tokens_url": null,
-        "tokenizer_config_url": null,
-        "vocab_url": null,
-        "phoneme_map_url": null,
-        "alphabet": "ipa",
-        "engine": "phoonnx",
-        "config_url": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_tugaphone/resolve/ddaeacc8fdb74ceed69eb9f8c3b9571c8327d6b9/phoonnx.json",
-        "license": "CC-BY-NC-ND-4.0",
-        "license_source": "https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_tugaphone"
-    },
     "OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone": {
         "voice_id": "OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone",
         "model_url": "https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/69f92573e486a4dfa2240e25ed07a1b4edaf0ab4/model.onnx",
