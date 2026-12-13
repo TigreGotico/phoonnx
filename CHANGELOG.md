@@ -1,5 +1,13 @@
 # Changelog
 
+## [13.5.1a2](https://github.com/TigreGotico/phoonnx/tree/13.5.1a2) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.5.1a1...13.5.1a2)
+
+**Merged pull requests:**
+
+- chore: drop the deleted family mirrors from network paths [\#1447](https://github.com/TigreGotico/phoonnx/pull/1447) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [13.5.1a1](https://github.com/TigreGotico/phoonnx/tree/13.5.1a1) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.5.0a1...13.5.1a1)
@@ -349,10 +357,6 @@
 ## [1.150.4a1](https://github.com/TigreGotico/phoonnx/tree/1.150.4a1) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.3a4...1.150.4a1)
-
-**Merged pull requests:**
-
-- chore: raise the text2spoken floor to 0.0.2a276 [\#1344](https://github.com/TigreGotico/phoonnx/pull/1344) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.150.3a4](https://github.com/TigreGotico/phoonnx/tree/1.150.3a4) (2026-12-05)
 
