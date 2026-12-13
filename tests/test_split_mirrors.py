@@ -30,9 +30,9 @@ FILES = {"README.md": 900, "en_US-amy-medium/model.onnx": 60, "en_US-amy-medium/
 
 
 @pytest.mark.parametrize("folder, expected", [
-    ("facebook__mms-tts-agr-Awajún", "Phoonnx/vits-facebook_mms-tts-agr-Awajun"),
-    ("SadeghK__persian-tts__epoch=5261-step=2455712", "Phoonnx/vits-SadeghK_persian-tts_epoch_5261-step_2455712"),
-    ("a b  c", "Phoonnx/vits-a_b_c"),
+    ("facebook__mms-tts-agr-Awajún", "OpenVoiceOS-Model-Exports/vits-facebook_mms-tts-agr-Awajun"),
+    ("SadeghK__persian-tts__epoch=5261-step=2455712", "OpenVoiceOS-Model-Exports/vits-SadeghK_persian-tts_epoch_5261-step_2455712"),
+    ("a b  c", "OpenVoiceOS-Model-Exports/vits-a_b_c"),
 ])
 def test_a_folder_name_becomes_a_valid_repo_name(folder, expected):
     assert target_name(SOURCE, folder) == expected
@@ -47,8 +47,8 @@ def test_a_name_the_hub_refuses_is_refused(folder):
 def test_each_model_folder_becomes_one_repo_with_its_files():
     plan = plan_mirror(SOURCE, FILES, README, {})
     assert [(r.target, sorted(r.files), r.size) for r in plan.repos] == [
-        ("Phoonnx/vits-en_US-amy-medium", ["en_US-amy-medium/model.json", "en_US-amy-medium/model.onnx"], 64),
-        ("Phoonnx/vits-en_US-amy-medium-v2", ["en_US-amy-medium-v2/model.json", "en_US-amy-medium-v2/model.onnx"], 66),
+        ("OpenVoiceOS-Model-Exports/vits-en_US-amy-medium", ["en_US-amy-medium/model.json", "en_US-amy-medium/model.onnx"], 64),
+        ("OpenVoiceOS-Model-Exports/vits-en_US-amy-medium-v2", ["en_US-amy-medium-v2/model.json", "en_US-amy-medium-v2/model.onnx"], 66),
     ]
     assert plan.not_models == ["speakers"]
     assert not plan.stays

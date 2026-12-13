@@ -1,7 +1,7 @@
 """Plan the split of a Phoonnx mirror repo into one Hugging Face repo per model.
 
 A mirror repo (``Phoonnx/phoonnx-<family>``) holds one model per top-level folder.
-Each model folder becomes ``Phoonnx/<family>-<folder>``. The voice index decides
+Each model folder becomes ``OpenVoiceOS-Model-Exports/<family>-<folder>``. The voice index decides
 what a new repo holds: every file in the model folder, plus every file that an
 index entry of that model references elsewhere in the same mirror repo, at the
 same relative path, and the licence files at the top of the mirror repo. A
@@ -27,7 +27,7 @@ import click
 from huggingface_hub.errors import HFValidationError
 from huggingface_hub.utils import validate_repo_id
 
-ORG = "Phoonnx"
+ORG = "OpenVoiceOS-Model-Exports"
 MIRROR_PREFIX = "phoonnx-"
 LICENCE_FILE = re.compile(r"(?i)(licen[cs]e|notice|copying)(\.\w+)?")
 HF_FILE_URL = re.compile(r"https://huggingface\.co/(?P<repo>[^/]+/[^/]+)/resolve/(?P<rev>[^/]+)/(?P<path>.+)")
@@ -66,7 +66,7 @@ class MirrorPlan:
 
 
 def target_name(source: str, folder: str) -> str:
-    """``Phoonnx/{family}-{folder}``: the folder folded to ASCII, each run of other characters as one ``_``."""
+    """``OpenVoiceOS-Model-Exports/{family}-{folder}``: the folder folded to ASCII, each run of other characters as one ``_``."""
     family = source.split("/", 1)[1].removeprefix(MIRROR_PREFIX)
     folded = unicodedata.normalize("NFKD", folder).encode("ascii", "ignore").decode()
     target = f"{ORG}/{family}-{re.sub(r'(?:[^A-Za-z0-9.-]|_)+', '_', folded)}"

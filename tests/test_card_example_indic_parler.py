@@ -10,7 +10,7 @@ import card_examples  # noqa: E402
 
 from phoonnx.engines.indic_parler import apply_delay_pattern_mask, build_delay_pattern_mask, strip_delay_pattern  # noqa: E402
 
-REPO = "Phoonnx/parlertts-multi-indic-unicode"
+REPO = "OpenVoiceOS-Model-Exports/parlertts-multi-indic-unicode"
 ENTRY = {"voice_id": "indic_parler/rohit/hi", "engine": "indic_parler", "lang": "hi",
          "engine_options": {"description": "Rohit's voice is clear.", "speaker": "Rohit"}}
 FILES = {key: {"repo": REPO, "file": name} for key, name in (

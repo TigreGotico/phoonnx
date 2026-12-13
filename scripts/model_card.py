@@ -21,7 +21,7 @@ an upper bound that holds if a released package was used.
 
 Usage::
 
-    python scripts/model_card.py TigreGotico/phoonnx_pt-PT_miro_unicode --out cards/
+    python scripts/model_card.py OpenVoiceOS/phoonnx_pt-PT_miro_unicode --out cards/
     python scripts/model_card.py --all-inhouse --out cards/
 """
 import json

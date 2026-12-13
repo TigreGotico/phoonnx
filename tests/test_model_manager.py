@@ -1860,10 +1860,10 @@ class TestDiskSize(unittest.TestCase):
 class TestTheCacheIsReadUnderTheCurrentRepoId(unittest.TestCase):
     """A copy cached under the id a repo had before it moved is not read."""
 
-    BASE = "https://huggingface.co/TigreGotico/phoonnx_pt-PT_miro_unicode/resolve/main"
+    BASE = "https://huggingface.co/OpenVoiceOS/phoonnx_pt-PT_miro_unicode/resolve/main"
     URL = f"{BASE}/miro_pt-PT.onnx"
     OLD = "OpenVoiceOS/phoonnx_pt-PT_miro_unicode"
-    NEW = "TigreGotico/phoonnx_pt-PT_miro_unicode"
+    NEW = "OpenVoiceOS/phoonnx_pt-PT_miro_unicode"
 
     def setUp(self):
         self._cache = tempfile.TemporaryDirectory()

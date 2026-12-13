@@ -381,7 +381,7 @@
     },
     "piper/de_DE-thorsten-medium": {
         "voice_id": "piper/de_DE-thorsten-medium",
-        "model_url": "https://huggingface.co/Phoonnx/vits-de_de-thorsten-medium-espeak/resolve/0ba07d59f65ab3d011ab840c94037caed52608cd/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-thorsten-medium-espeak/resolve/0ba07d59f65ab3d011ab840c94037caed52608cd/model.onnx",
         "phoneme_type": "espeak",
         "lang": "de-DE",
         "tokens_url": null,
@@ -390,9 +390,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-de_de-thorsten-medium-espeak/resolve/0ba07d59f65ab3d011ab840c94037caed52608cd/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-thorsten-medium-espeak/resolve/0ba07d59f65ab3d011ab840c94037caed52608cd/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-de_de-thorsten-medium-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de_de-thorsten-medium-espeak"
     },
     "piper/de_DE-thorsten-medium-v2": {
         "voice_id": "piper/de_DE-thorsten-medium-v2",
@@ -1547,7 +1547,7 @@
     },
     "piper/fr_FR-siwis-medium": {
         "voice_id": "piper/fr_FR-siwis-medium",
-        "model_url": "https://huggingface.co/Phoonnx/vits-fr_fr-siwis-medium-espeak/resolve/e6978efcbc8f92b5b41b8b59d9608c8c19c69745/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fr_fr-siwis-medium-espeak/resolve/e6978efcbc8f92b5b41b8b59d9608c8c19c69745/model.onnx",
         "phoneme_type": "espeak",
         "lang": "fr-FR",
         "tokens_url": null,
@@ -1556,9 +1556,9 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "piper",
-        "config_url": "https://huggingface.co/Phoonnx/vits-fr_fr-siwis-medium-espeak/resolve/e6978efcbc8f92b5b41b8b59d9608c8c19c69745/phoonnx.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fr_fr-siwis-medium-espeak/resolve/e6978efcbc8f92b5b41b8b59d9608c8c19c69745/phoonnx.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-fr_fr-siwis-medium-espeak"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fr_fr-siwis-medium-espeak"
     },
     "piper/fr_FR-siwis-medium-v2": {
         "voice_id": "piper/fr_FR-siwis-medium-v2",

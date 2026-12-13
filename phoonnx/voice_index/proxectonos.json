@@ -136,7 +136,7 @@
     },
     "proxectonos/icia-matcha-phonemes": {
         "voice_id": "proxectonos/icia-matcha-phonemes",
-        "model_url": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_phonemes-cotovia/resolve/64948a1b5436347f5981c4f3445c618f330b4a3d/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/matcha-gl_es-icia_phonemes-cotovia/resolve/64948a1b5436347f5981c4f3445c618f330b4a3d/model.onnx",
         "phoneme_type": "cotovia",
         "lang": "gl-ES",
         "tokens_url": null,
@@ -145,15 +145,15 @@
         "phoneme_map_url": null,
         "alphabet": "cotovia",
         "engine": "matcha",
-        "config_url": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_phonemes-cotovia/resolve/64948a1b5436347f5981c4f3445c618f330b4a3d/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/matcha-gl_es-icia_phonemes-cotovia/resolve/64948a1b5436347f5981c4f3445c618f330b4a3d/config.json",
         "vocoder_url": null,
         "vocoder_type": null,
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_phonemes-cotovia"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/matcha-gl_es-icia_phonemes-cotovia"
     },
     "proxectonos/icia-extended-matcha-phonemes": {
         "voice_id": "proxectonos/icia-extended-matcha-phonemes",
-        "model_url": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_extended_phonemes-cotovia/resolve/f07ba35eea33f5a795ce3e0678d0bfb9921b7dfa/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/matcha-gl_es-icia_extended_phonemes-cotovia/resolve/f07ba35eea33f5a795ce3e0678d0bfb9921b7dfa/model.onnx",
         "phoneme_type": "cotovia",
         "lang": "gl-ES",
         "tokens_url": null,
@@ -162,15 +162,15 @@
         "phoneme_map_url": null,
         "alphabet": "cotovia",
         "engine": "matcha",
-        "config_url": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_extended_phonemes-cotovia/resolve/f07ba35eea33f5a795ce3e0678d0bfb9921b7dfa/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/matcha-gl_es-icia_extended_phonemes-cotovia/resolve/f07ba35eea33f5a795ce3e0678d0bfb9921b7dfa/config.json",
         "vocoder_url": null,
         "vocoder_type": null,
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_extended_phonemes-cotovia"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/matcha-gl_es-icia_extended_phonemes-cotovia"
     },
     "proxectonos/icia-matcha-phonemes-ljspeech": {
         "voice_id": "proxectonos/icia-matcha-phonemes-ljspeech",
-        "model_url": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_phonemes_ljspeech-cotovia/resolve/28950eafa9dd3cd077085f47609bba20a2c54aa1/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/matcha-gl_es-icia_phonemes_ljspeech-cotovia/resolve/28950eafa9dd3cd077085f47609bba20a2c54aa1/model.onnx",
         "phoneme_type": "cotovia",
         "lang": "gl-ES",
         "tokens_url": null,
@@ -179,15 +179,15 @@
         "phoneme_map_url": null,
         "alphabet": "cotovia",
         "engine": "matcha",
-        "config_url": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_phonemes_ljspeech-cotovia/resolve/28950eafa9dd3cd077085f47609bba20a2c54aa1/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/matcha-gl_es-icia_phonemes_ljspeech-cotovia/resolve/28950eafa9dd3cd077085f47609bba20a2c54aa1/config.json",
         "vocoder_url": null,
         "vocoder_type": null,
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_phonemes_ljspeech-cotovia"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/matcha-gl_es-icia_phonemes_ljspeech-cotovia"
     },
     "proxectonos/icia-extended-matcha-phonemes-ljspeech": {
         "voice_id": "proxectonos/icia-extended-matcha-phonemes-ljspeech",
-        "model_url": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_extended_phonemes_ljspeech-cotovia/resolve/01c41a294774f1cda4cdc522e89e81938d0f5dfa/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/matcha-gl_es-icia_extended_phonemes_ljspeech-cotovia/resolve/01c41a294774f1cda4cdc522e89e81938d0f5dfa/model.onnx",
         "phoneme_type": "cotovia",
         "lang": "gl-ES",
         "tokens_url": null,
@@ -196,15 +196,15 @@
         "phoneme_map_url": null,
         "alphabet": "cotovia",
         "engine": "matcha",
-        "config_url": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_extended_phonemes_ljspeech-cotovia/resolve/01c41a294774f1cda4cdc522e89e81938d0f5dfa/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/matcha-gl_es-icia_extended_phonemes_ljspeech-cotovia/resolve/01c41a294774f1cda4cdc522e89e81938d0f5dfa/config.json",
         "vocoder_url": null,
         "vocoder_type": null,
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/matcha-gl_es-icia_extended_phonemes_ljspeech-cotovia"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/matcha-gl_es-icia_extended_phonemes_ljspeech-cotovia"
     },
     "proxectonos/brais-matcha-graphemes": {
         "voice_id": "proxectonos/brais-matcha-graphemes",
-        "model_url": "https://huggingface.co/Phoonnx/matcha-gl_es-brais-graphemes/resolve/76849c8b2b92a87f7a0a9a0e22e7a4253fc9a42b/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/matcha-gl_es-brais-graphemes/resolve/76849c8b2b92a87f7a0a9a0e22e7a4253fc9a42b/model.onnx",
         "phoneme_type": "graphemes",
         "lang": "gl-ES",
         "tokens_url": null,
@@ -213,15 +213,15 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "matcha",
-        "config_url": "https://huggingface.co/Phoonnx/matcha-gl_es-brais-graphemes/resolve/76849c8b2b92a87f7a0a9a0e22e7a4253fc9a42b/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/matcha-gl_es-brais-graphemes/resolve/76849c8b2b92a87f7a0a9a0e22e7a4253fc9a42b/config.json",
         "vocoder_url": null,
         "vocoder_type": null,
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/matcha-gl_es-brais-graphemes"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/matcha-gl_es-brais-graphemes"
     },
     "proxectonos/celtia-matcha-graphemes": {
         "voice_id": "proxectonos/celtia-matcha-graphemes",
-        "model_url": "https://huggingface.co/Phoonnx/matcha-gl_es-celtia-graphemes/resolve/abd231af7b6f3dc86216e7049d5ae9d3b6ab2e30/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/matcha-gl_es-celtia-graphemes/resolve/abd231af7b6f3dc86216e7049d5ae9d3b6ab2e30/model.onnx",
         "phoneme_type": "graphemes",
         "lang": "gl-ES",
         "tokens_url": null,
@@ -230,10 +230,10 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "matcha",
-        "config_url": "https://huggingface.co/Phoonnx/matcha-gl_es-celtia-graphemes/resolve/abd231af7b6f3dc86216e7049d5ae9d3b6ab2e30/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/matcha-gl_es-celtia-graphemes/resolve/abd231af7b6f3dc86216e7049d5ae9d3b6ab2e30/config.json",
         "vocoder_url": null,
         "vocoder_type": null,
         "license": "Apache-2.0",
-        "license_source": "https://huggingface.co/Phoonnx/matcha-gl_es-celtia-graphemes"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/matcha-gl_es-celtia-graphemes"
     }
 }

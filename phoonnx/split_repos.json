@@ -1,395 +1,395 @@
 {
- "Phoonnx/fastpitch-ar-nipponjo-mantoq": {
+ "OpenVoiceOS-Model-Exports/fastpitch-ar-nipponjo-mantoq": {
   "folder": "nipponjo-arabic-fastpitch",
   "from": "Phoonnx/phoonnx-fastpitch",
   "rev": "740b32cef74d2ea00c6b80547c35344ef9b6ba8f"
  },
- "Phoonnx/fastpitch-en_us-ljspeech-gruut": {
+ "OpenVoiceOS-Model-Exports/fastpitch-en_us-ljspeech-gruut": {
   "folder": "coqui-ljspeech-fastpitch",
   "from": "Phoonnx/phoonnx-fastpitch",
   "rev": "740b32cef74d2ea00c6b80547c35344ef9b6ba8f"
  },
- "Phoonnx/fastpitch-en_us-ljspeech_speedyspeech-gruut": {
+ "OpenVoiceOS-Model-Exports/fastpitch-en_us-ljspeech_speedyspeech-gruut": {
   "folder": "coqui-ljspeech-speedyspeech",
   "from": "Phoonnx/phoonnx-fastpitch",
   "rev": "740b32cef74d2ea00c6b80547c35344ef9b6ba8f"
  },
- "Phoonnx/fastpitch-en_us-vctk-gruut": {
+ "OpenVoiceOS-Model-Exports/fastpitch-en_us-vctk-gruut": {
   "folder": "coqui-vctk-fastpitch",
   "from": "Phoonnx/phoonnx-fastpitch",
   "rev": "740b32cef74d2ea00c6b80547c35344ef9b6ba8f"
  },
- "Phoonnx/glowtts-be_by-common-graphemes": {
+ "OpenVoiceOS-Model-Exports/glowtts-be_by-common-graphemes": {
   "folder": "coqui-be-common-voice-glow-tts",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-de_de-eva_k-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-de_de-eva_k-gruut": {
   "folder": "de-de-eva_k",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-de_de-hokuspokus-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-de_de-hokuspokus-gruut": {
   "folder": "de-de-hokuspokus",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-de_de-karlsson-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-de_de-karlsson-gruut": {
   "folder": "de-de-karlsson",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-de_de-kerstin-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-de_de-kerstin-gruut": {
   "folder": "de-de-kerstin",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-de_de-pavoque-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-de_de-pavoque-gruut": {
   "folder": "de-de-pavoque",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-de_de-rebecca_braunert_plunkett-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-de_de-rebecca_braunert_plunkett-gruut": {
   "folder": "de-de-rebecca_braunert_plunkett",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-de_de-thorsten-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-de_de-thorsten-gruut": {
   "folder": "de-de-thorsten",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-blizzard_fls-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-blizzard_fls-gruut": {
   "folder": "en-us-blizzard_fls",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-blizzard_lessac-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-blizzard_lessac-gruut": {
   "folder": "en-us-blizzard_lessac",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-cmu_aew-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-cmu_aew-gruut": {
   "folder": "en-us-cmu_aew",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-cmu_ahw-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-cmu_ahw-gruut": {
   "folder": "en-us-cmu_ahw",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-cmu_aup-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-cmu_aup-gruut": {
   "folder": "en-us-cmu_aup",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-cmu_bdl-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-cmu_bdl-gruut": {
   "folder": "en-us-cmu_bdl",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-cmu_clb-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-cmu_clb-gruut": {
   "folder": "en-us-cmu_clb",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-cmu_eey-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-cmu_eey-gruut": {
   "folder": "en-us-cmu_eey",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-cmu_fem-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-cmu_fem-gruut": {
   "folder": "en-us-cmu_fem",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-cmu_jmk-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-cmu_jmk-gruut": {
   "folder": "en-us-cmu_jmk",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-cmu_ksp-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-cmu_ksp-gruut": {
   "folder": "en-us-cmu_ksp",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-cmu_ljm-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-cmu_ljm-gruut": {
   "folder": "en-us-cmu_ljm",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-cmu_lnh-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-cmu_lnh-gruut": {
   "folder": "en-us-cmu_lnh",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-cmu_rms-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-cmu_rms-gruut": {
   "folder": "en-us-cmu_rms",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-cmu_rxr-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-cmu_rxr-gruut": {
   "folder": "en-us-cmu_rxr",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-cmu_slp-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-cmu_slp-gruut": {
   "folder": "en-us-cmu_slp",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-cmu_slt-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-cmu_slt-gruut": {
   "folder": "en-us-cmu_slt",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-ek-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-ek-gruut": {
   "folder": "en-us-ek",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-glados-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-glados-gruut": {
   "folder": "en-us-glados",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-harvard-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-harvard-gruut": {
   "folder": "en-us-harvard",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-judy_bieber-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-judy_bieber-gruut": {
   "folder": "en-us-judy_bieber",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-kathleen-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-kathleen-gruut": {
   "folder": "en-us-kathleen",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-ljspeech-coqui-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-ljspeech-coqui-gruut": {
   "folder": "coqui-en-ljspeech-glow-tts",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-ljspeech-rhasspy-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-ljspeech-rhasspy-gruut": {
   "folder": "en-us-ljspeech",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-mary_ann-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-mary_ann-gruut": {
   "folder": "en-us-mary_ann",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-northern_male-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-northern_male-gruut": {
   "folder": "en-us-northern_english_male",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-scottish_male-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-scottish_male-gruut": {
   "folder": "en-us-scottish_english_male",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-southern_female-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-southern_female-gruut": {
   "folder": "en-us-southern_english_female",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-en_us-southern_male-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-en_us-southern_male-gruut": {
   "folder": "en-us-southern_english_male",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-es_es-carlfm-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-es_es-carlfm-gruut": {
   "folder": "es-es-carlfm",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-es_es-karen_savage-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-es_es-karen_savage-gruut": {
   "folder": "es-es-karen_savage",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-fa-custom-espeak": {
+ "OpenVoiceOS-Model-Exports/glowtts-fa-custom-espeak": {
   "folder": "coqui-fa-custom-glow-tts",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-fr_fr-gilles_le_blanc-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-fr_fr-gilles_le_blanc-gruut": {
   "folder": "fr-fr-gilles_le_blanc",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-fr_fr-siwis-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-fr_fr-siwis-gruut": {
   "folder": "fr-fr-siwis",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-fr_fr-tom-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-fr_fr-tom-gruut": {
   "folder": "fr-fr-tom",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-it-mai_female-graphemes": {
+ "OpenVoiceOS-Model-Exports/glowtts-it-mai_female-graphemes": {
   "folder": "coqui-it-mai_female-glow-tts",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-it-mai_male-graphemes": {
+ "OpenVoiceOS-Model-Exports/glowtts-it-mai_male-graphemes": {
   "folder": "coqui-it-mai_male-glow-tts",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-it_it-lisa-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-it_it-lisa-gruut": {
   "folder": "it-it-lisa",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-it_it-riccardo_fasol-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-it_it-riccardo_fasol-gruut": {
   "folder": "it-it-riccardo_fasol",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-nl-bart_de_leeuw-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-nl-bart_de_leeuw-gruut": {
   "folder": "nl-bart_de_leeuw",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-nl-flemishguy-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-nl-flemishguy-gruut": {
   "folder": "nl-flemishguy",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-nl-nathalie-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-nl-nathalie-gruut": {
   "folder": "nl-nathalie",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-nl-rdh-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-nl-rdh-gruut": {
   "folder": "nl-rdh",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-ru_ru-hajdurova-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-ru_ru-hajdurova-gruut": {
   "folder": "ru-ru-hajdurova",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-ru_ru-minaev-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-ru_ru-minaev-gruut": {
   "folder": "ru-ru-minaev",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-ru_ru-nikolaev-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-ru_ru-nikolaev-gruut": {
   "folder": "ru-ru-nikolaev",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-sv_se-talesyntese-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-sv_se-talesyntese-gruut": {
   "folder": "sv-se-talesyntese",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-sw-biblia_takatifu-gruut": {
+ "OpenVoiceOS-Model-Exports/glowtts-sw-biblia_takatifu-gruut": {
   "folder": "sw-biblia_takatifu",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-tr_tr-common-graphemes": {
+ "OpenVoiceOS-Model-Exports/glowtts-tr_tr-common-graphemes": {
   "folder": "coqui-tr-common-voice-glow-tts",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/glowtts-uk_ua-mai-graphemes": {
+ "OpenVoiceOS-Model-Exports/glowtts-uk_ua-mai-graphemes": {
   "folder": "coqui-uk-mai-glow-tts",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
- "Phoonnx/hifigan-ar-nipponjo": {
+ "OpenVoiceOS-Model-Exports/hifigan-ar-nipponjo": {
   "folder": "tts-arabic-hifigan",
   "from": "Phoonnx/phoonnx-vocoders",
   "rev": "71f313fd2cf3f9897b7fb850fb9514f7e83689c7"
  },
- "Phoonnx/hifigan-be_by-common": {
+ "OpenVoiceOS-Model-Exports/hifigan-be_by-common": {
   "folder": "be-common-voice-hifigan",
   "from": "Phoonnx/phoonnx-vocoders",
   "rev": "71f313fd2cf3f9897b7fb850fb9514f7e83689c7"
  },
- "Phoonnx/hifigan-en_us-ljspeech-v2": {
+ "OpenVoiceOS-Model-Exports/hifigan-en_us-ljspeech-v2": {
   "folder": "coqui-ljspeech-hifigan-v2",
   "from": "Phoonnx/phoonnx-vocoders",
   "rev": "71f313fd2cf3f9897b7fb850fb9514f7e83689c7"
  },
- "Phoonnx/hifigan-multi-vctk-small": {
+ "OpenVoiceOS-Model-Exports/hifigan-multi-vctk-small": {
   "folder": "larynx-hifigan-vctk-small",
   "from": "Phoonnx/phoonnx-vocoders",
   "rev": "71f313fd2cf3f9897b7fb850fb9514f7e83689c7"
  },
- "Phoonnx/hifigan-tr_tr-common": {
+ "OpenVoiceOS-Model-Exports/hifigan-tr_tr-common": {
   "folder": "tr-common-voice-hifigan",
   "from": "Phoonnx/phoonnx-vocoders",
   "rev": "71f313fd2cf3f9897b7fb850fb9514f7e83689c7"
  },
- "Phoonnx/matcha-ca-central-v2-graphemes": {
+ "OpenVoiceOS-Model-Exports/matcha-ca-central-v2-graphemes": {
   "folder": "cat-central-graphemes-v2",
   "from": "Phoonnx/phoonnx-matcha",
   "rev": "65bf71e4c8b2e5d4170c9905243cae412a268acb"
  },
- "Phoonnx/matcha-ca-multiaccent_wavenext-espeak": {
+ "OpenVoiceOS-Model-Exports/matcha-ca-multiaccent_wavenext-espeak": {
   "folder": "cat-multiaccent-wavenext",
   "from": "Phoonnx/phoonnx-matcha",
   "rev": "65bf71e4c8b2e5d4170c9905243cae412a268acb"
  },
- "Phoonnx/matcha-ca-multispeaker_acoustic-espeak": {
+ "OpenVoiceOS-Model-Exports/matcha-ca-multispeaker_acoustic-espeak": {
   "folder": "cat-multispeaker-acoustic",
   "from": "Phoonnx/phoonnx-matcha",
   "rev": "65bf71e4c8b2e5d4170c9905243cae412a268acb"
  },
- "Phoonnx/matcha-ca-multispeaker_hifigan-espeak": {
+ "OpenVoiceOS-Model-Exports/matcha-ca-multispeaker_hifigan-espeak": {
   "folder": "cat-multispeaker-hifigan",
   "from": "Phoonnx/phoonnx-matcha",
   "rev": "65bf71e4c8b2e5d4170c9905243cae412a268acb"
  },
- "Phoonnx/matcha-ca-multispeaker_wavenext-espeak": {
+ "OpenVoiceOS-Model-Exports/matcha-ca-multispeaker_wavenext-espeak": {
   "folder": "cat-multispeaker-wavenext",
   "from": "Phoonnx/phoonnx-matcha",
   "rev": "65bf71e4c8b2e5d4170c9905243cae412a268acb"
  },
- "Phoonnx/matcha-gl_es-brais-graphemes": {
+ "OpenVoiceOS-Model-Exports/matcha-gl_es-brais-graphemes": {
   "folder": "proxectonos__brais-matcha-graphemes",
   "from": "Phoonnx/phoonnx-matcha",
   "rev": "65bf71e4c8b2e5d4170c9905243cae412a268acb"
  },
- "Phoonnx/matcha-gl_es-celtia-graphemes": {
+ "OpenVoiceOS-Model-Exports/matcha-gl_es-celtia-graphemes": {
   "folder": "proxectonos__celtia-matcha-graphemes",
   "from": "Phoonnx/phoonnx-matcha",
   "rev": "65bf71e4c8b2e5d4170c9905243cae412a268acb"
  },
- "Phoonnx/matcha-gl_es-icia_extended_phonemes-cotovia": {
+ "OpenVoiceOS-Model-Exports/matcha-gl_es-icia_extended_phonemes-cotovia": {
   "folder": "proxectonos__icia-extended-matcha-phonemes",
   "from": "Phoonnx/phoonnx-matcha",
   "rev": "65bf71e4c8b2e5d4170c9905243cae412a268acb"
  },
- "Phoonnx/matcha-gl_es-icia_extended_phonemes_ljspeech-cotovia": {
+ "OpenVoiceOS-Model-Exports/matcha-gl_es-icia_extended_phonemes_ljspeech-cotovia": {
   "folder": "proxectonos__icia-extended-matcha-phonemes-ljspeech",
   "from": "Phoonnx/phoonnx-matcha",
   "rev": "65bf71e4c8b2e5d4170c9905243cae412a268acb"
  },
- "Phoonnx/matcha-gl_es-icia_phonemes-cotovia": {
+ "OpenVoiceOS-Model-Exports/matcha-gl_es-icia_phonemes-cotovia": {
   "folder": "proxectonos__icia-matcha-phonemes",
   "from": "Phoonnx/phoonnx-matcha",
   "rev": "65bf71e4c8b2e5d4170c9905243cae412a268acb"
  },
- "Phoonnx/matcha-gl_es-icia_phonemes_ljspeech-cotovia": {
+ "OpenVoiceOS-Model-Exports/matcha-gl_es-icia_phonemes_ljspeech-cotovia": {
   "folder": "proxectonos__icia-matcha-phonemes-ljspeech",
   "from": "Phoonnx/phoonnx-matcha",
   "rev": "65bf71e4c8b2e5d4170c9905243cae412a268acb"
  },
- "Phoonnx/matcha-tw-ghananlpcommunity-nano-espeak": {
+ "OpenVoiceOS-Model-Exports/matcha-tw-ghananlpcommunity-nano-espeak": {
   "folder": "ghananlpcommunity__nano-twi",
   "from": "Phoonnx/phoonnx-matcha",
   "kept": [
@@ -397,37 +397,37 @@
   ],
   "rev": "65bf71e4c8b2e5d4170c9905243cae412a268acb"
  },
- "Phoonnx/mixertts-ar-mixer128-mantoq": {
+ "OpenVoiceOS-Model-Exports/mixertts-ar-mixer128-mantoq": {
   "folder": "nipponjo-arabic-mixer128",
   "from": "Phoonnx/phoonnx-mixertts",
   "rev": "1dea7b69a8429dc1b7b51d51ccbc86ee6a9473f5"
  },
- "Phoonnx/mixertts-ar-mixer80-mantoq": {
+ "OpenVoiceOS-Model-Exports/mixertts-ar-mixer80-mantoq": {
   "folder": "nipponjo-arabic-mixer80",
   "from": "Phoonnx/phoonnx-mixertts",
   "rev": "1dea7b69a8429dc1b7b51d51ccbc86ee6a9473f5"
  },
- "Phoonnx/mixertts-en_us-ljspeech-128-espeak": {
+ "OpenVoiceOS-Model-Exports/mixertts-en_us-ljspeech-128-espeak": {
   "folder": "ljspeech-128",
   "from": "Phoonnx/phoonnx-mixertts",
   "rev": "1dea7b69a8429dc1b7b51d51ccbc86ee6a9473f5"
  },
- "Phoonnx/mixertts-en_us-ljspeech-384-espeak": {
+ "OpenVoiceOS-Model-Exports/mixertts-en_us-ljspeech-384-espeak": {
   "folder": "ljspeech-384",
   "from": "Phoonnx/phoonnx-mixertts",
   "rev": "1dea7b69a8429dc1b7b51d51ccbc86ee6a9473f5"
  },
- "Phoonnx/mixertts-en_us-ljspeech-80-espeak": {
+ "OpenVoiceOS-Model-Exports/mixertts-en_us-ljspeech-80-espeak": {
   "folder": "ljspeech-80",
   "from": "Phoonnx/phoonnx-mixertts",
   "rev": "1dea7b69a8429dc1b7b51d51ccbc86ee6a9473f5"
  },
- "Phoonnx/mosstts-audio_tokenizer-nano": {
+ "OpenVoiceOS-Model-Exports/mosstts-audio_tokenizer-nano": {
   "folder": "audio-tokenizer-nano-onnx",
   "from": "Phoonnx/phoonnx-moss",
   "rev": "32870c37dbcb869a2ebda6c8cd2bd05cd3c5f138"
  },
- "Phoonnx/mosstts-multi-openmoss_team-nano_100m-unicode": {
+ "OpenVoiceOS-Model-Exports/mosstts-multi-openmoss_team-nano_100m-unicode": {
   "folder": "tts-nano-100m-onnx",
   "from": "Phoonnx/phoonnx-moss",
   "kept": [
@@ -438,37 +438,37 @@
   ],
   "rev": "32870c37dbcb869a2ebda6c8cd2bd05cd3c5f138"
  },
- "Phoonnx/multiband_melgan-en_us-ljspeech": {
+ "OpenVoiceOS-Model-Exports/multiband_melgan-en_us-ljspeech": {
   "folder": "en-ljspeech-multiband-melgan",
   "from": "Phoonnx/phoonnx-vocoders",
   "rev": "71f313fd2cf3f9897b7fb850fb9514f7e83689c7"
  },
- "Phoonnx/multiband_melgan-uk_ua-mai": {
+ "OpenVoiceOS-Model-Exports/multiband_melgan-uk_ua-mai": {
   "folder": "uk-mai-multiband-melgan",
   "from": "Phoonnx/phoonnx-vocoders",
   "rev": "71f313fd2cf3f9897b7fb850fb9514f7e83689c7"
  },
- "Phoonnx/optispeech-en_us-convnext_emily-espeak": {
+ "OpenVoiceOS-Model-Exports/optispeech-en_us-convnext_emily-espeak": {
   "folder": "mush42__optispeech-convnext-en-us-emily",
   "from": "Phoonnx/phoonnx-optispeech",
   "rev": "cf254d4ceb31059478bbf8e005bdb938d9cb78df"
  },
- "Phoonnx/optispeech-en_us-lightspeech_emily-espeak": {
+ "OpenVoiceOS-Model-Exports/optispeech-en_us-lightspeech_emily-espeak": {
   "folder": "mush42__optispeech-lightspeech-en-us-emily",
   "from": "Phoonnx/phoonnx-optispeech",
   "rev": "cf254d4ceb31059478bbf8e005bdb938d9cb78df"
  },
- "Phoonnx/optispeech-en_us-lightspeech_mike-espeak": {
+ "OpenVoiceOS-Model-Exports/optispeech-en_us-lightspeech_mike-espeak": {
   "folder": "mush42__optispeech-lightspeech-en-us-mike",
   "from": "Phoonnx/phoonnx-optispeech",
   "rev": "cf254d4ceb31059478bbf8e005bdb938d9cb78df"
  },
- "Phoonnx/outetts-dac": {
+ "OpenVoiceOS-Model-Exports/outetts-dac": {
   "folder": "dac",
   "from": "Phoonnx/phoonnx-outetts",
   "rev": "2e6be8bc3f8e103edf3f53b8009534d867a06434"
  },
- "Phoonnx/outetts-multi-outeai-0.6b-unicode": {
+ "OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode": {
   "folder": "0.6B",
   "from": "Phoonnx/phoonnx-outetts",
   "kept": [
@@ -477,7 +477,7 @@
   ],
   "rev": "2e6be8bc3f8e103edf3f53b8009534d867a06434"
  },
- "Phoonnx/outetts-multi-outeai-1b-unicode": {
+ "OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode": {
   "folder": "1B",
   "from": "Phoonnx/phoonnx-outetts",
   "kept": [
@@ -486,7 +486,7 @@
   ],
   "rev": "2e6be8bc3f8e103edf3f53b8009534d867a06434"
  },
- "Phoonnx/pockettts-de-kyutai-unicode": {
+ "OpenVoiceOS-Model-Exports/pockettts-de-kyutai-unicode": {
   "folder": "german",
   "from": "Phoonnx/phoonnx-pocket-tts",
   "kept": [
@@ -494,7 +494,7 @@
   ],
   "rev": "81b240f24f896f4cc480dc90858d1f72c9b7d64a"
  },
- "Phoonnx/pockettts-en-kyutai-2026_04-unicode": {
+ "OpenVoiceOS-Model-Exports/pockettts-en-kyutai-2026_04-unicode": {
   "folder": "english_2026-04",
   "from": "Phoonnx/phoonnx-pocket-tts",
   "kept": [
@@ -502,7 +502,7 @@
   ],
   "rev": "81b240f24f896f4cc480dc90858d1f72c9b7d64a"
  },
- "Phoonnx/pockettts-es-kyutai-unicode": {
+ "OpenVoiceOS-Model-Exports/pockettts-es-kyutai-unicode": {
   "folder": "spanish",
   "from": "Phoonnx/phoonnx-pocket-tts",
   "kept": [
@@ -510,7 +510,7 @@
   ],
   "rev": "81b240f24f896f4cc480dc90858d1f72c9b7d64a"
  },
- "Phoonnx/pockettts-fr-kyutai-24l-unicode": {
+ "OpenVoiceOS-Model-Exports/pockettts-fr-kyutai-24l-unicode": {
   "folder": "french_24l",
   "from": "Phoonnx/phoonnx-pocket-tts",
   "kept": [
@@ -518,7 +518,7 @@
   ],
   "rev": "81b240f24f896f4cc480dc90858d1f72c9b7d64a"
  },
- "Phoonnx/pockettts-it-kyutai-unicode": {
+ "OpenVoiceOS-Model-Exports/pockettts-it-kyutai-unicode": {
   "folder": "italian",
   "from": "Phoonnx/phoonnx-pocket-tts",
   "kept": [
@@ -526,7 +526,7 @@
   ],
   "rev": "81b240f24f896f4cc480dc90858d1f72c9b7d64a"
  },
- "Phoonnx/pockettts-pt-kyutai-unicode": {
+ "OpenVoiceOS-Model-Exports/pockettts-pt-kyutai-unicode": {
   "folder": "portuguese",
   "from": "Phoonnx/phoonnx-pocket-tts",
   "kept": [
@@ -534,7 +534,7 @@
   ],
   "rev": "81b240f24f896f4cc480dc90858d1f72c9b7d64a"
  },
- "Phoonnx/rapido-pt_br-edwixx-graphemes": {
+ "OpenVoiceOS-Model-Exports/rapido-pt_br-edwixx-graphemes": {
   "also": [
    {
     "paths": {
@@ -551,17 +551,17 @@
   "from": "Phoonnx/phoonnx-rapido",
   "rev": "8d6d98e49364086419f327e0eff5f08869ad6faa"
  },
- "Phoonnx/styletts2-ca-bsc_lt-espeak": {
+ "OpenVoiceOS-Model-Exports/styletts2-ca-bsc_lt-espeak": {
   "folder": "bsc-ca-styletts2",
   "from": "Phoonnx/phoonnx-styletts2",
   "rev": "a6aca4615d27cfb00e4e2879a4e8ff404296ccbb"
  },
- "Phoonnx/styletts2-en-kokoro-v0.19-misaki": {
+ "OpenVoiceOS-Model-Exports/styletts2-en-kokoro-v0.19-misaki": {
   "folder": "kokoro-v0.19",
   "from": "Phoonnx/phoonnx-styletts2",
   "rev": "a6aca4615d27cfb00e4e2879a4e8ff404296ccbb"
  },
- "Phoonnx/styletts2-en_gh-poto_kokoro-espeak": {
+ "OpenVoiceOS-Model-Exports/styletts2-en_gh-poto_kokoro-espeak": {
   "folder": "ghananlpcommunity__poto-tts-kokoro-gh",
   "from": "Phoonnx/phoonnx-styletts2",
   "kept": [
@@ -569,57 +569,57 @@
   ],
   "rev": "a6aca4615d27cfb00e4e2879a4e8ff404296ccbb"
  },
- "Phoonnx/styletts2-en_us-ddatt-espeak": {
+ "OpenVoiceOS-Model-Exports/styletts2-en_us-ddatt-espeak": {
   "folder": "ddatt-en-styletts2",
   "from": "Phoonnx/phoonnx-styletts2",
   "rev": "a6aca4615d27cfb00e4e2879a4e8ff404296ccbb"
  },
- "Phoonnx/styletts2-en_us-kitten-mini_0.1-espeak": {
+ "OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-mini_0.1-espeak": {
   "folder": "mini-0.1",
   "from": "Phoonnx/phoonnx-kitten-tts",
   "rev": "e608f0a7dde9e8e34cd854a7d3357ca9b9feb20a"
  },
- "Phoonnx/styletts2-en_us-kitten-nano_0.1-espeak": {
+ "OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.1-espeak": {
   "folder": "nano-0.1",
   "from": "Phoonnx/phoonnx-kitten-tts",
   "rev": "e608f0a7dde9e8e34cd854a7d3357ca9b9feb20a"
  },
- "Phoonnx/styletts2-en_us-kitten-nano_0.2-espeak": {
+ "OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.2-espeak": {
   "folder": "nano-0.2",
   "from": "Phoonnx/phoonnx-kitten-tts",
   "rev": "e608f0a7dde9e8e34cd854a7d3357ca9b9feb20a"
  },
- "Phoonnx/styletts2-es-bsc_lt-espeak": {
+ "OpenVoiceOS-Model-Exports/styletts2-es-bsc_lt-espeak": {
   "folder": "bsc-es-styletts2",
   "from": "Phoonnx/phoonnx-styletts2",
   "rev": "a6aca4615d27cfb00e4e2879a4e8ff404296ccbb"
  },
- "Phoonnx/styletts2-eu_es-emo-ahotts": {
+ "OpenVoiceOS-Model-Exports/styletts2-eu_es-emo-ahotts": {
   "folder": "hitz-eu-emo-styletts2",
   "from": "Phoonnx/phoonnx-styletts2",
   "rev": "a6aca4615d27cfb00e4e2879a4e8ff404296ccbb"
  },
- "Phoonnx/styletts2-eu_es-hitz-ahotts": {
+ "OpenVoiceOS-Model-Exports/styletts2-eu_es-hitz-ahotts": {
   "folder": "hitz-eu-styletts2",
   "from": "Phoonnx/phoonnx-styletts2",
   "rev": "a6aca4615d27cfb00e4e2879a4e8ff404296ccbb"
  },
- "Phoonnx/styletts2-gl_es-brais-cotovia": {
+ "OpenVoiceOS-Model-Exports/styletts2-gl_es-brais-cotovia": {
   "folder": "proxectonos-gl-brais",
   "from": "Phoonnx/phoonnx-styletts2",
   "rev": "a6aca4615d27cfb00e4e2879a4e8ff404296ccbb"
  },
- "Phoonnx/styletts2-gl_es-celtia-cotovia": {
+ "OpenVoiceOS-Model-Exports/styletts2-gl_es-celtia-cotovia": {
   "folder": "proxectonos-gl-celtia",
   "from": "Phoonnx/phoonnx-styletts2",
   "rev": "a6aca4615d27cfb00e4e2879a4e8ff404296ccbb"
  },
- "Phoonnx/styletts2-multi-kokoro-v1.1-misaki": {
+ "OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-v1.1-misaki": {
   "folder": "kokoro-v1.1-zh",
   "from": "Phoonnx/phoonnx-styletts2",
   "rev": "a6aca4615d27cfb00e4e2879a4e8ff404296ccbb"
  },
- "Phoonnx/styletts2-pt_pt_x_lisbon-tuga_kokoro-tugaphone": {
+ "OpenVoiceOS-Model-Exports/styletts2-pt_pt_x_lisbon-tuga_kokoro-tugaphone": {
   "folder": "tuga-kokoro-pt",
   "from": "Phoonnx/phoonnx-styletts2",
   "rev": "a6aca4615d27cfb00e4e2879a4e8ff404296ccbb"
@@ -849,7 +849,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-ar-ye_sa-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-ar-ye_sa-graphemes": {
   "folder": "hf_community__wasmdashai__vits-ar-ye-sa",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -859,7 +859,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-ar_ae-emirati_female-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-ar_ae-emirati_female-espeak": {
   "folder": "piper_community__vadimbelsky__arabic-emirati-female-piper",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -1119,7 +1119,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-bg_bg-cv-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-bg_bg-cv-graphemes": {
   "folder": "bg-cv-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -1269,7 +1269,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-bn-custom_male-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-bn-custom_male-graphemes": {
   "folder": "bn-custom-vits-male",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -1454,7 +1454,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-ca-custom-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-ca-custom-espeak": {
   "folder": "ca-custom-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -1464,7 +1464,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-ca_es-multispeaker-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-ca_es-multispeaker-graphemes": {
   "folder": "hf_community__projecte-aina__tts-ca-coqui-vits-multispeaker",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -1814,7 +1814,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-cs_cz-cv-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-cs_cz-cv-graphemes": {
   "folder": "cs-cv-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -1919,7 +1919,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-cy_gb-ljs_female_monospeaker-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-cy_gb-ljs_female_monospeaker-espeak": {
   "folder": "hf_community__ylacombe__vits_ljs_welsh_female_monospeaker",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -1934,7 +1934,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-da_dk-cv-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-da_dk-cv-graphemes": {
   "folder": "da-cv-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -1979,7 +1979,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-de-thorsten-gruut": {
+ "OpenVoiceOS-Model-Exports/vits-de-thorsten-gruut": {
   "folder": "de-thorsten-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -2004,7 +2004,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-de_de-glados_turret-high-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-de_de-glados_turret-high-espeak": {
   "folder": "piper_community__systemofapwne__de-DE_glados-turret_high",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -2069,12 +2069,12 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-de_de-thorsten-medium-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-de_de-thorsten-medium-espeak": {
   "folder": "piper__de_DE-thorsten-medium",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-de_de-thorsten_emotion-low-gruut": {
+ "OpenVoiceOS-Model-Exports/vits-de_de-thorsten_emotion-low-gruut": {
   "folder": "mimic3__de_DE__thorsten-emotion_low",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -2239,7 +2239,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-ee-openbible-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-ee-openbible-graphemes": {
   "folder": "ewe-openbible-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -2254,7 +2254,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-el_gr-cv-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-el_gr-cv-espeak": {
   "folder": "el-cv-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -2284,7 +2284,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-en-16speakers-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-en-16speakers-espeak": {
   "folder": "piper_community__agentvibe__en_16Speakers",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -2294,7 +2294,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-en-scaramouche-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-en-scaramouche-espeak": {
   "folder": "piper_community__jstlntchh__en_Scaramouche",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -2329,7 +2329,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-en_gb-colin-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-en_gb-colin-espeak": {
   "folder": "piper_community__nardocolin__en-GB_Colin",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -2434,7 +2434,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-en_us-chitti-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-en_us-chitti-espeak": {
   "folder": "piper_community__swqg-messiah__en-US_chitti",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -2444,7 +2444,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-en_us-cmu_arctic-low-gruut": {
+ "OpenVoiceOS-Model-Exports/vits-en_us-cmu_arctic-low-gruut": {
   "folder": "mimic3__en_US__cmu-arctic_low",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -2459,7 +2459,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-en_us-death_from_puss_and_boots-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-en_us-death_from_puss_and_boots-espeak": {
   "folder": "piper_community__drewThomasson__en-US_death_from_puss_and_boots",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -2554,7 +2554,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-en_us-kronk-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-en_us-kronk-espeak": {
   "folder": "piper_community__russdill__en-US_kronk",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -2604,7 +2604,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-en_us-ljspeech-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-en_us-ljspeech-espeak": {
   "folder": "en-ljspeech-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -2629,7 +2629,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-en_us-mikev3-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-en_us-mikev3-espeak": {
   "folder": "piper_community__Da-Bob__en-US_mikev3",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -2689,7 +2689,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-en_us-vctk-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-en_us-vctk-espeak": {
   "folder": "en-vctk-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -2699,7 +2699,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-en_us-wheatley-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-en_us-wheatley-espeak": {
   "folder": "piper_community__davet2001__en-US_wheatley",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -2714,7 +2714,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-es-css10-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-es-css10-graphemes": {
   "folder": "es-css10-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -2724,7 +2724,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-es_419-sorah_neuronal-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-es_419-sorah_neuronal-graphemes": {
   "folder": "hf_community__HirCoir__piper-sorah-neuronal",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -2774,7 +2774,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-es_es-laura-ahotts": {
+ "OpenVoiceOS-Model-Exports/vits-es_es-laura-ahotts": {
   "folder": "hitz-es_laura",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -2824,7 +2824,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-et_ee-cv-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-et_ee-cv-graphemes": {
   "folder": "et-cv-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -2864,7 +2864,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-fa-custom_female-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-fa-custom_female-espeak": {
   "folder": "fa-custom-vits-female",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -2889,7 +2889,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-fa_ir-ganji_adabi-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-fa_ir-ganji_adabi-espeak": {
   "folder": "piper_community__SadeghK__ganji-adabi",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -2934,7 +2934,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-fi_fi-css10-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-fi_fi-css10-graphemes": {
   "folder": "fi-css10-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -2984,7 +2984,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-fr-css10-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-fr-css10-graphemes": {
   "folder": "fr-css10-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -3024,7 +3024,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-fr_fr-siwis-medium-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-fr_fr-siwis-medium-espeak": {
   "folder": "piper__fr_FR-siwis-medium",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -3049,7 +3049,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-ga_ie-cv-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-ga_ie-cv-graphemes": {
   "folder": "ga-cv-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -3144,7 +3144,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-gl_es-celtia-hitz_center-cotovia": {
+ "OpenVoiceOS-Model-Exports/vits-gl_es-celtia-hitz_center-cotovia": {
   "folder": "hitz-gl_celtia",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -3194,7 +3194,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-gl_es-sabela-hitz_center-cotovia": {
+ "OpenVoiceOS-Model-Exports/vits-gl_es-sabela-hitz_center-cotovia": {
   "folder": "hitz-gl_sabela",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -3379,7 +3379,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-ha-openbible-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-ha-openbible-graphemes": {
   "folder": "hau-openbible-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -3504,7 +3504,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-hr_hr-cv-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-hr_hr-cv-graphemes": {
   "folder": "hr-cv-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -3529,7 +3529,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-hu_hu-css10-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-hu_hu-css10-graphemes": {
   "folder": "hu-css10-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -3739,17 +3739,17 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-it-mai_female-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-it-mai_female-graphemes": {
   "folder": "it-mai_female-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
  },
- "Phoonnx/vits-it-mai_male-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-it-mai_male-graphemes": {
   "folder": "it-mai_male-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
  },
- "Phoonnx/vits-it_it-aurora-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-it_it-aurora-espeak": {
   "folder": "piper_community__kirys79__it-IT_Aurora",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -3769,7 +3769,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-it_it-paola-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-it_it-paola-espeak": {
   "folder": "piper_community__paolapersico1__it-IT_paola",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -3934,7 +3934,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-kbd-male-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-kbd-male-graphemes": {
   "folder": "hf_community__anzorq__kbd-vits-tts-male",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -4639,7 +4639,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-ln-openbible-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-ln-openbible-graphemes": {
   "folder": "lin-openbible-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -4694,7 +4694,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-lt_lt-cv-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-lt_lt-cv-graphemes": {
   "folder": "lt-cv-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -4704,12 +4704,12 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-lv_lv-aivars-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-lv_lv-aivars-espeak": {
   "folder": "piper_community__RaivisDejus__lv-LV_Aivars",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-lv_lv-cv-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-lv_lv-cv-graphemes": {
   "folder": "lv-cv-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -5244,7 +5244,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-mt_mt-cv-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-mt_mt-cv-graphemes": {
   "folder": "mt-cv-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -5589,7 +5589,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-nl-css10-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-nl-css10-graphemes": {
   "folder": "nl-css10-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -6007,7 +6007,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-pl_pl-jarvis-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-pl_pl-jarvis-espeak": {
   "folder": "piper_community__WitoldG__pl-PL_jarvis",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -6022,7 +6022,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-pl_pl-mai_female-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-pl_pl-mai_female-graphemes": {
   "folder": "pl-mai_female-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -6127,7 +6127,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-pt-cv-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-pt-cv-graphemes": {
   "folder": "pt-cv-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -6432,7 +6432,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-ro_ro-cv-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-ro_ro-cv-graphemes": {
   "folder": "ro-cv-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -6697,7 +6697,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-sk_sk-cv-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-sk_sk-cv-graphemes": {
   "folder": "sk-cv-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -6717,7 +6717,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-sl_si-cv-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-sl_si-cv-graphemes": {
   "folder": "sl-cv-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -6867,7 +6867,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-sv-cv-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-sv-cv-graphemes": {
   "folder": "sv-cv-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -7365,7 +7365,7 @@
   ],
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-tw-stable-espeak": {
+ "OpenVoiceOS-Model-Exports/vits-tw-stable-espeak": {
   "folder": "ghananlpcommunity__stable-twi-tts",
   "from": "Phoonnx/phoonnx-vits",
   "kept": [
@@ -7373,12 +7373,12 @@
   ],
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-tw_gh-akuapem_openbible-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-tw_gh-akuapem_openbible-graphemes": {
   "folder": "tw_akuapem-openbible-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
  },
- "Phoonnx/vits-tw_gh-asante_openbible-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-tw_gh-asante_openbible-graphemes": {
   "folder": "tw_asante-openbible-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -7488,7 +7488,7 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "Phoonnx/vits-uk_ua-mai-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-uk_ua-mai-graphemes": {
   "folder": "uk-mai-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -7528,7 +7528,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-ur-mahwizzzz-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-ur-mahwizzzz-graphemes": {
   "folder": "hf_community__mahwizzzz__vits-ur",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -7906,7 +7906,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-yo-openbible-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-yo-openbible-graphemes": {
   "folder": "yor-openbible-vits",
   "from": "Phoonnx/phoonnx-coqui-vits",
   "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
@@ -8011,7 +8011,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vits-zh_cn-cmn-graphemes": {
+ "OpenVoiceOS-Model-Exports/vits-zh_cn-cmn-graphemes": {
   "folder": "hf_community__BricksDisplay__vits-cmn",
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
@@ -8131,7 +8131,7 @@
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
  },
- "Phoonnx/vocos-multi-alvocat-22khz": {
+ "OpenVoiceOS-Model-Exports/vocos-multi-alvocat-22khz": {
   "also": [
    {
     "paths": {
@@ -8145,7 +8145,7 @@
   "from": "Phoonnx/phoonnx-vocoders",
   "rev": "71f313fd2cf3f9897b7fb850fb9514f7e83689c7"
  },
- "Phoonnx/wavenext-ca-bsc_lt-22khz": {
+ "OpenVoiceOS-Model-Exports/wavenext-ca-bsc_lt-22khz": {
   "folder": "wavenext-22khz",
   "from": "Phoonnx/phoonnx-vocoders",
   "rev": "71f313fd2cf3f9897b7fb850fb9514f7e83689c7"

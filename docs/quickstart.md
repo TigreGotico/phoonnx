@@ -62,7 +62,7 @@ $ phoonnx-voices download OpenVoiceOS/phoonnx_pt-PT_miro_unicode
 Attempting to download files for: OpenVoiceOS/phoonnx_pt-PT_miro_unicode (pt-PT)
 -> Downloading ONNX model and side files (this may take a while)...
 
-Download complete. Files saved to: ~/.cache/huggingface/hub/models--TigreGotico--phoonnx_pt-PT_miro_unicode/snapshots/aec14a0428e6b67a47eb54b2baa4a604d42c0063
+Download complete. Files saved to: ~/.cache/huggingface/hub/models--OpenVoiceOS--phoonnx_pt-PT_miro_unicode/snapshots/aec14a0428e6b67a47eb54b2baa4a604d42c0063
 ```
 
 The download is 63 MB. The Hugging Face client can also print a warning about

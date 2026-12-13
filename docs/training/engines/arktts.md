@@ -26,8 +26,8 @@ Three checkpoints share this architecture, and one adapter runs all of them:
 
 | Checkpoint | Mirror | Index languages |
 | --- | --- | --- |
-| [`Audio8/Audio8-TTS-Preview-0.6b`](https://huggingface.co/Audio8/Audio8-TTS-Preview-0.6b) | `Phoonnx/arktts-multi-audio8_preview-0.6b-unicode` | Cantonese, Chinese, Dutch, English, French, German, Italian, Japanese, Korean, Polish, Spanish |
-| [`itzune/zortzi-tts`](https://huggingface.co/itzune/zortzi-tts) | `Phoonnx/arktts-eu_es-zortzi-unicode` | Basque |
+| [`Audio8/Audio8-TTS-Preview-0.6b`](https://huggingface.co/Audio8/Audio8-TTS-Preview-0.6b) | `OpenVoiceOS-Model-Exports/arktts-multi-audio8_preview-0.6b-unicode` | Cantonese, Chinese, Dutch, English, French, German, Italian, Japanese, Korean, Polish, Spanish |
+| [`itzune/zortzi-tts`](https://huggingface.co/itzune/zortzi-tts) | `OpenVoiceOS-Model-Exports/arktts-eu_es-zortzi-unicode` | Basque |
 | [`Edge0/Audio8-TTS-Realistic-Air`](https://huggingface.co/Edge0/Audio8-TTS-Realistic-Air) | `Phoonnx/arktts-multi-realistic-unicode` | English |
 
 All three are Apache-2.0. Zortzi is a Basque fine-tune of Audio8 and speaks only Basque. Realistic-Air is a fine-tune of Audio8.

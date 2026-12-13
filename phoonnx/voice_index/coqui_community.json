@@ -1,7 +1,7 @@
 {
     "hf_community/projecte-aina/tts-ca-coqui-vits-multispeaker": {
         "voice_id": "hf_community/projecte-aina/tts-ca-coqui-vits-multispeaker",
-        "model_url": "https://huggingface.co/Phoonnx/vits-ca_es-multispeaker-graphemes/resolve/5fbbce69e469391e70fa62091dae82d082a44ec6/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ca_es-multispeaker-graphemes/resolve/5fbbce69e469391e70fa62091dae82d082a44ec6/model.onnx",
         "phoneme_type": "graphemes",
         "lang": "ca-ES",
         "tokens_url": null,
@@ -10,9 +10,9 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-ca_es-multispeaker-graphemes/resolve/5fbbce69e469391e70fa62091dae82d082a44ec6/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ca_es-multispeaker-graphemes/resolve/5fbbce69e469391e70fa62091dae82d082a44ec6/config.json",
         "license": "GPL-3.0-only",
-        "license_source": "https://huggingface.co/Phoonnx/vits-ca_es-multispeaker-graphemes"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-ca_es-multispeaker-graphemes"
     },
     "hf_community/denZLS/luxembourgish-male-vits-tts": {
         "voice_id": "hf_community/denZLS/luxembourgish-male-vits-tts",
@@ -61,7 +61,7 @@
     },
     "hf_community/anzorq/kbd-vits-tts-male": {
         "voice_id": "hf_community/anzorq/kbd-vits-tts-male",
-        "model_url": "https://huggingface.co/Phoonnx/vits-kbd-male-graphemes/resolve/b108891a9f85253373297fb53d01020e2ac1299e/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-kbd-male-graphemes/resolve/b108891a9f85253373297fb53d01020e2ac1299e/model.onnx",
         "phoneme_type": "graphemes",
         "lang": "kbd",
         "tokens_url": null,
@@ -70,9 +70,9 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "coqui",
-        "config_url": "https://huggingface.co/Phoonnx/vits-kbd-male-graphemes/resolve/b108891a9f85253373297fb53d01020e2ac1299e/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-kbd-male-graphemes/resolve/b108891a9f85253373297fb53d01020e2ac1299e/config.json",
         "license": "MIT",
-        "license_source": "https://huggingface.co/Phoonnx/vits-kbd-male-graphemes"
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-kbd-male-graphemes"
     },
     "hf_community/multilingual-tts/VITS-OpenBible-Igbo": {
         "voice_id": "hf_community/multilingual-tts/VITS-OpenBible-Igbo",

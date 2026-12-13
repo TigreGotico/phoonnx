@@ -99,8 +99,8 @@ Apache-2.0 checkpoints of [Proxecto Nós](https://nos.gal/gl/proxecto-nos)
 (`proxectonos/Nos_StyleTTS2-Celtia-GL` and `proxectonos/Nos_StyleTTS2-Brais-GL`).
 `scripts/conversion/styletts2/export_proxectonos_gl.py` converts them to ONNX. The
 files are on the Hub in
-[`Phoonnx/styletts2-gl_es-celtia-cotovia`](https://huggingface.co/Phoonnx/styletts2-gl_es-celtia-cotovia)
-and `Phoonnx/styletts2-gl_es-brais-cotovia`.
+[`OpenVoiceOS-Model-Exports/styletts2-gl_es-celtia-cotovia`](https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-gl_es-celtia-cotovia)
+and `OpenVoiceOS-Model-Exports/styletts2-gl_es-brais-cotovia`.
 
 Each voice speaks with its own speaker style by default. It also accepts a reference
 clip, because the export ships a `styletts2_style` speaker encoder. See
@@ -143,9 +143,9 @@ the voice speak an extra syllable at the start of each utterance.
 Use a Galician ASR model to check these voices. The `onnx-asr` multilingual models
 `nemo-canary-1b-v2` and `parakeet-tdt-v3` do not cover Galician. Two Galician ONNX
 exports of Proxecto Nós models do:
-[`OpenVoiceOS/Nos_ASR-wav2vec2-xls-r-300m-gl-onnx`](https://huggingface.co/OpenVoiceOS/Nos_ASR-wav2vec2-xls-r-300m-gl-onnx)
+[`OpenVoiceOS-Model-Exports/Nos_ASR-wav2vec2-xls-r-300m-gl-onnx`](https://huggingface.co/OpenVoiceOS-Model-Exports/Nos_ASR-wav2vec2-xls-r-300m-gl-onnx)
 (wav2vec2 XLS-R 300M CTC) and
-[`OpenVoiceOS/proxectonos-gl-conformer-ctc-large-onnx`](https://huggingface.co/OpenVoiceOS/proxectonos-gl-conformer-ctc-large-onnx)
+[`OpenVoiceOS-Model-Exports/proxectonos-gl-conformer-ctc-large-onnx`](https://huggingface.co/OpenVoiceOS-Model-Exports/proxectonos-gl-conformer-ctc-large-onnx)
 (NeMo Conformer-CTC large). Both run on onnxruntime CPU.
 
 Score the speaker's own recordings with the same ASR, and report that score next to the

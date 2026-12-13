@@ -310,7 +310,7 @@ class TestIberianDiiEntry(unittest.TestCase):
 
 class TestMultilectDiiEntry(unittest.TestCase):
     REVISION = "2ac95f32c54459a9f83c13956226fd2a2939fc2c"
-    VOICE_ID = "Phoonnx/phoonnx_pt-multilect_dii_tugaphone"
+    VOICE_ID = "TigreGotico/phoonnx_pt-multilect_dii_tugaphone"
 
     def test_files_are_pinned_to_one_revision(self):
         base = f"https://huggingface.co/{self.VOICE_ID}/resolve/{self.REVISION}/"

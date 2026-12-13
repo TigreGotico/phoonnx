@@ -17,13 +17,13 @@ from tests.test_offline_pinned_cache import _Cache
 PACKAGE = Path(model_manager.__file__).parent
 SPLIT = json.loads((PACKAGE / "split_repos.json").read_text(encoding="utf-8"))
 MMS = "Phoonnx/vits-abi-mms-graphemes"
-OUTETTS = "Phoonnx/outetts-multi-outeai-0.6b-unicode"
+OUTETTS = "OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode"
 MIRROR_MMS = SPLIT[MMS]["from"]
 FOLDER = SPLIT[MMS]["folder"]
 PINNED = "a" * 40
-RAPIDO = "Phoonnx/rapido-pt_br-edwixx-graphemes"
+RAPIDO = "OpenVoiceOS-Model-Exports/rapido-pt_br-edwixx-graphemes"
 RAPIDO_INT8 = ("model_int8.onnx", "config.json", "text_encoder.onnx", "aligner.onnx", "decoder.onnx")
-VOCOS = "Phoonnx/vocos-multi-alvocat-22khz"
+VOCOS = "OpenVoiceOS-Model-Exports/vocos-multi-alvocat-22khz"
 
 
 def index_urls():

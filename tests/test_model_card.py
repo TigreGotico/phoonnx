@@ -23,7 +23,7 @@ FRONT_MATTER = """language:
 license: cc-by-nc-nd-4.0
 pipeline_tag: text-to-speech
 datasets:
-- TigreGotico/tts-train-synthetic-miro_pt-PT_v2
+- OpenVoiceOS/tts-train-synthetic-miro_pt-PT_v2
 base_model:
 - OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone
 tags:
@@ -56,7 +56,7 @@ Trained on the Miro set.
 {OWNERSHIP}
 """
 
-REPO = "TigreGotico/phoonnx_pt-PT_miro_unicode"
+REPO = "OpenVoiceOS/phoonnx_pt-PT_miro_unicode"
 VOICE_ID = "OpenVoiceOS/phoonnx_pt-PT_miro_unicode"
 VERSION_STAMP = ("(the version string of the training code; a development build carries "
                  "the stamp of an earlier release)")
@@ -142,8 +142,8 @@ def test_details_come_from_the_config():
     assert row(text, "Text input") == "Unicode codepoints of the text"
     assert row(text, "Phonemizer") == "None: the model reads Unicode codepoints"
     assert row(text, "Training data") == (
-        "[TigreGotico/tts-train-synthetic-miro_pt-PT_v2]"
-        "(https://huggingface.co/datasets/TigreGotico/tts-train-synthetic-miro_pt-PT_v2)")
+        "[OpenVoiceOS/tts-train-synthetic-miro_pt-PT_v2]"
+        "(https://huggingface.co/datasets/OpenVoiceOS/tts-train-synthetic-miro_pt-PT_v2)")
     assert row(text, "Base model") == (
         "[OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone]"
         "(https://huggingface.co/OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone)")
@@ -234,7 +234,7 @@ def test_a_config_without_a_sample_rate_is_refused():
 # --- front matter ----------------------------------------------------------
 
 def test_every_dataset_and_base_model_is_linked():
-    card = LIVE_CARD.replace("- TigreGotico/tts-train-synthetic-miro_pt-PT_v2\n",
+    card = LIVE_CARD.replace("- OpenVoiceOS/tts-train-synthetic-miro_pt-PT_v2\n",
                              "- TigreGotico/a\n- 'TigreGotico/b'\n").replace(
         "base_model:\n- OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone\n", 'base_model: "OpenVoiceOS/x"\n')
     text = rendered(phoonnx_config(keep_punctuation=True), card_text=card)
@@ -249,7 +249,7 @@ def test_a_card_without_a_base_model_says_not_recorded():
 
 
 @pytest.mark.parametrize("field, card_text", [
-    ("datasets", LIVE_CARD.replace("datasets:\n- TigreGotico/tts-train-synthetic-miro_pt-PT_v2\n", "")),
+    ("datasets", LIVE_CARD.replace("datasets:\n- OpenVoiceOS/tts-train-synthetic-miro_pt-PT_v2\n", "")),
     ("licence", LIVE_CARD.replace("license: cc-by-nc-nd-4.0\n", "")),
     ("licence", LIVE_CARD.replace("license: cc-by-nc-nd-4.0\n", "license: other\n")),
 ])
@@ -343,7 +343,7 @@ def test_a_repo_renders_from_its_single_voice_config():
 def test_a_card_that_links_a_missing_repo_is_refused():
     def exists(repo, kind):
         return kind == "model"
-    with pytest.raises(CardError, match="TigreGotico/tts-train-synthetic-miro_pt-PT_v2"):
+    with pytest.raises(CardError, match="OpenVoiceOS/tts-train-synthetic-miro_pt-PT_v2"):
         hub_repo(exists)
 
 
@@ -405,7 +405,7 @@ def test_one_failing_repo_does_not_stop_the_batch(tmp_path, monkeypatch):
 
 
 def test_an_unpublished_repo_is_named_without_a_link():
-    card = LIVE_CARD.replace("datasets:\n- TigreGotico/tts-train-synthetic-miro_pt-PT_v2\n", "")
+    card = LIVE_CARD.replace("datasets:\n- OpenVoiceOS/tts-train-synthetic-miro_pt-PT_v2\n", "")
     text = rendered(phoonnx_config(keep_punctuation=True),
                     {"unpublished_datasets": ["TigreGotico/gone"],
                      "unpublished_base_models": ["OpenVoiceOS/also_gone"]}, card_text=card)

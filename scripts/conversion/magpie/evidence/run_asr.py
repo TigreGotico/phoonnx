@@ -32,10 +32,10 @@ WAV_DIR = HERE / "wav"
 SENTENCES = json.load(open(HERE / "sentences.json"))
 
 ASR_REPOS = {
-    "fr": "OpenVoiceOS/nvidia-fr-conformer-transducer-large-onnx",
-    "it": "OpenVoiceOS/nvidia-it-conformer-transducer-large-onnx",
-    "vi": "OpenVoiceOS/nvidia-parakeet-ctc-0.6b-vietnamese-onnx",
-    "ar": "OpenVoiceOS/stt_ar_fastconformer_hybrid_large_pc_v1.0_onnx",
+    "fr": "OpenVoiceOS-Model-Exports/nvidia-fr-conformer-transducer-large-onnx",
+    "it": "OpenVoiceOS-Model-Exports/nvidia-it-conformer-transducer-large-onnx",
+    "vi": "OpenVoiceOS-Model-Exports/nvidia-parakeet-ctc-0.6b-vietnamese-onnx",
+    "ar": "OpenVoiceOS-Model-Exports/stt_ar_fastconformer_hybrid_large_pc_v1.0_onnx",
     "ko": "onnx-community/whisper-large-v3-turbo",  # no ko ASR in OpenVoiceOS org; explicit fallback
 }
 

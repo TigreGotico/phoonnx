@@ -19,7 +19,7 @@ def files(repo):
         ("tokenizer_config", "tokenizer.json"))}
 
 
-def code(voice_id, lang, text, repo="Phoonnx/chatterbox-multi-unicode", graph_files=None):
+def code(voice_id, lang, text, repo="OpenVoiceOS-Model-Exports/chatterbox-multi-unicode", graph_files=None):
     entry = {"voice_id": voice_id, "engine": "chatterbox", "lang": lang}
     block = card_examples.standalone_example(entry, graph_files or files(repo), repo_id=repo, text=text)
     return block.removeprefix("```python\n").removesuffix("\n```")
@@ -32,11 +32,11 @@ def test_compiles(voice_id, lang):
 
 
 def test_turbo_feeds_positions_from_the_graph():
-    graph_files = files("Phoonnx/chatterbox-en_us-turbo-unicode")
+    graph_files = files("OpenVoiceOS-Model-Exports/chatterbox-en_us-turbo-unicode")
     graph_files["embed_tokens"]["inputs"] = {"input_ids": 2}
     graph_files["model"]["inputs"] = {"inputs_embeds": 3, "attention_mask": 2, "position_ids": 2,
                                       "past_key_values.0.key": 4}
-    source = code("chatterbox/turbo/en", "en-US", "Hi.", repo="Phoonnx/chatterbox-en_us-turbo-unicode", graph_files=graph_files)
+    source = code("chatterbox/turbo/en", "en-US", "Hi.", repo="OpenVoiceOS-Model-Exports/chatterbox-en_us-turbo-unicode", graph_files=graph_files)
     assert '"position_ids": np.arange(length - embeds.shape[1], length)[None]' in source
     assert "exaggeration\": np.array" not in source
 
