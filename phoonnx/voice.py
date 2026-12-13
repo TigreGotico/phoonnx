@@ -7,6 +7,7 @@ which means the same TTSVoice class works for VITS or
 any future architecture without code changes here.
 """
 import copy
+import dataclasses
 import hashlib
 import json
 import os.path
@@ -519,8 +520,15 @@ class TTSVoice:
         thread.start()
         return thread
 
+    def _provenance_block(self) -> Tuple[Any, Optional[str]]:
+        """The recorded identity of the running language, and that language when the map holds it."""
+        name = self.config.lang_code
+        if self._has_lang_entry(name):
+            return self.config.phonemizer_identity_by_lang[name], name
+        return self.config.phonemizer_identity, None
+
     def _has_provenance_block(self) -> bool:
-        recorded = self.config.phonemizer_identity
+        recorded = self._provenance_block()[0]
         return not (recorded is None or recorded == {} or self.config.alphabet == Alphabet.GRAPHEMES)
 
     def _check_provenance(self, voice_name: str, frontend: Optional[TextFrontend] = None) -> None:
@@ -542,10 +550,13 @@ class TTSVoice:
         """
         if not self._has_provenance_block():
             return
-        recorded = self.config.phonemizer_identity
+        recorded, name = self._provenance_block()
         try:
-            trained = PhonemizerIdentity(**recorded)
-            if frontend is None:
+            known = {field.name for field in dataclasses.fields(PhonemizerIdentity)}
+            trained = PhonemizerIdentity(**{key: value for key, value in recorded.items() if key in known})
+            if name is not None:
+                frontend = self._lang_encoder(name).frontend
+            elif frontend is None:
                 frontend = self.frontend
             # identity() leaves the engine cache alone. An engine that runs for it, as
             # the tugaphone probe, runs in a child process, so it needs no lock against a synthesis.
@@ -827,7 +838,9 @@ class TTSVoice:
             *its* language (which may differ from the target's).
         :return: List of phonemes for each sentence.
         """
-        return self.frontend.phonemize(text, Stages(diacritize=False, lang=lang))
+        name = lang or self.config.lang_code
+        frontend = self._lang_encoder(name).frontend if self._has_lang_entry(name) else self.frontend
+        return frontend.phonemize(text, Stages(diacritize=False, lang=lang))
 
     def _iter_phonemes(
             self, text: str, src_alphabet: Alphabet, tgt_alphabet: Alphabet, stages: Stages,
@@ -927,11 +940,15 @@ class TTSVoice:
                 config = replace(config, input_alphabet=Alphabet.IPA)
             else:
                 name = next((n for n, i in self.config.lang_id_map.items() if i == language_id), None)
-                if name in self.config.phonemizer_identity_by_lang and self.adapter.READS_TEXT is not True:
+                if self._has_lang_entry(name):
                     encoder = self._lang_encoder(name)
                     config = replace(config, stages=replace(stages_of(config), lang=name))
         for utterance in self._read(text, config, encoder):
             yield replace(utterance, language_id=language_id)
+
+    def _has_lang_entry(self, name: Optional[str]) -> bool:
+        """Whether language *name* reads through its own ``phonemizer_identity_by_lang`` entry."""
+        return name in self.config.phonemizer_identity_by_lang and self.adapter.READS_TEXT is not True
 
     def _lang_encoder(self, name: str) -> Encoder:
         """The encoder that reads language *name* through the phonemizer of its

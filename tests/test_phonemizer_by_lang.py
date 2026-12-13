@@ -57,6 +57,10 @@ def _voice(by_lang=BY_LANG, lang_code="pt-PT"):
     session = _Session()
     voice = TTSVoice(session=session, config=VoiceConfig.from_dict(config), adapter=get_adapter("vits"))
     voice.feeds = session.feeds
+    # The provenance check of the default language builds its encoder: leave a cache that only the test fills.
+    if voice._provenance_thread is not None:
+        voice._provenance_thread.join(timeout=30)
+    voice._lang_encoders.clear()
     return voice
 
 
@@ -142,3 +146,19 @@ def test_a_key_outside_the_language_map_warns_once():
     with patch("phoonnx.config.LOG.warning") as warning:
         _voice({"xx": _entry("orthography2ipa", "gl-ES")})
     warning.assert_called_once_with("phonemizer_identity_by_lang key %r is not in lang_id_map", "xx")
+
+
+@pytest.mark.parametrize("language,expected", [
+    ("gl", [["ˈ", "k", "a", "s", "a"]]),
+    ("pt-BR", [["ˈ", "k", "a", "z", "ɐ"]]),
+])
+def test_phonemize_reads_a_language_through_its_entry(language, expected):
+    assert _voice().phonemize("casa", language) == expected
+
+
+def test_phonemize_without_a_language_reads_the_default_language_through_its_entry():
+    assert _voice().phonemize("casa") == [["ˈ", "k", "a", "z", "ɐ"]]
+
+
+def test_phonemize_of_a_voice_with_no_map_keeps_the_global_phonemizer():
+    assert _voice({}).phonemize("casa", "pt-BR") == [["ˈ", "k", "a", "z", "ɐ"]]

@@ -21,6 +21,7 @@ def _voice(phonemizer):
         phonemizer_lang = None
         phoneme_type = PhonemeType.UNICODE
         text_casing = "ignore"
+        phonemizer_identity_by_lang = {}
 
     v.config = _Cfg()
     return v
