@@ -73,6 +73,8 @@ class VitsModel(pl.LightningModule):
         # phoonnx_train.vits.input_features with "residual" or "composition"
         input_layer: str = "ids",
         input_features: Optional[Dict[str, Any]] = None,
+        # a language embedding in the text encoder, added to every input token
+        encoder_lang: bool = False,
         # training
         dataset: Optional[List[Union[str, Path]]] = None,
         learning_rate: float = 2e-4,
@@ -134,6 +136,7 @@ class VitsModel(pl.LightningModule):
             n_langs=self.hparams.n_langs,
             input_layer=self.hparams.input_layer,
             input_features=self.hparams.input_features,
+            encoder_lang=self.hparams.encoder_lang,
         )
         self.model_d = MultiPeriodDiscriminator(
             use_spectral_norm=self.hparams.use_spectral_norm
