@@ -67,7 +67,7 @@ class TestNonFiniteAudioRaises(unittest.TestCase):
 
     def test_the_error_names_the_model_file_and_is_a_runtime_error(self):
         # every kokoro/* voice loads the same model.onnx, so the stem alone names nothing
-        path = "/cache/models--OpenVoiceOS-Model-Exports--phoonnx-styletts2/snapshots/a6aca46/kokoro-82m/model.onnx"
+        path = "/cache/models--Phoonnx--phoonnx-styletts2/snapshots/a6aca46/kokoro-82m/model.onnx"
         voice = _voice(np.nan)
         voice.model_path = path
         with self.assertRaises(RuntimeError) as caught:

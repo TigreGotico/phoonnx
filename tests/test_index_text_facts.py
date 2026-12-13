@@ -19,10 +19,10 @@ FIXTURES = Path(__file__).parent / "fixtures" / "index_text_facts"
 
 # voice id -> config fixture, with the Hub commit it was read at
 VOICES = {
-    # OpenVoiceOS-Model-Exports/phoonnx-glowtts@b796c880 coqui-be-common-voice-glow-tts/config.json:
+    # Phoonnx/phoonnx-glowtts@b796c880 coqui-be-common-voice-glow-tts/config.json:
     # its phoneme_id_map is espeak IPA and holds no Belarusian Cyrillic letter
     "coqui-be-common-voice-glow-tts": "coqui-be-common-voice-glow-tts.json",
-    # OpenVoiceOS-Model-Exports/phoonnx-vits@c0d756d3 hf_community__HirCoir__piper-sorah-neuronal/config.json:
+    # Phoonnx/phoonnx-vits@c0d756d3 hf_community__HirCoir__piper-sorah-neuronal/config.json:
     # a Piper voice with the standard Piper espeak IPA map
     "hf_community/HirCoir/piper-sorah-neuronal": "piper-sorah-neuronal.json",
     # OpenVoiceOS/phoonnx_es-CO_dii_espeak@d4747c60 dii_es-CO.json and
@@ -30,7 +30,7 @@ VOICES = {
     # which has the seseo of Colombian Spanish; espeak reads es-CO as Castilian es
     "OpenVoiceOS/phoonnx_es-CO_dii_espeak": "phoonnx_es-CO_dii_espeak.json",
     "OpenVoiceOS/phoonnx_es-CO_miro_espeak": "phoonnx_es-CO_miro_espeak.json",
-    # OpenVoiceOS-Model-Exports/phoonnx-vits@c0d756d3 mimic3__uk_UK__m-ailabs_low/config.json: Ukrainian of Ukraine
+    # Phoonnx/phoonnx-vits@c0d756d3 mimic3__uk_UK__m-ailabs_low/config.json: Ukrainian of Ukraine
     "mimic3/uk_UK/m-ailabs_low": "mimic3_uk_UK_m-ailabs_low.json",
 }
 

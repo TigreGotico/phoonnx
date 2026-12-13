@@ -7,7 +7,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from card_examples import UnsupportedExample, index_files, standalone_example  # noqa: E402
-REPO = "OpenVoiceOS-Model-Exports/phoonnx-moss"
+REPO = "Phoonnx/phoonnx-moss"
 
 
 def _entry():
