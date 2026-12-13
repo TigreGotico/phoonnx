@@ -308,5 +308,20 @@ class TestIberianDiiEntry(unittest.TestCase):
         download.assert_not_called()
 
 
+class TestMultilectDiiEntry(unittest.TestCase):
+    REVISION = "2ac95f32c54459a9f83c13956226fd2a2939fc2c"
+    VOICE_ID = "Phoonnx/phoonnx_pt-multilect_dii_tugaphone"
+
+    def test_files_are_pinned_to_one_revision(self):
+        base = f"https://huggingface.co/{self.VOICE_ID}/resolve/{self.REVISION}/"
+        manager = TTSModelManager()
+        manager.merge_default_voices()
+        voice = manager.voices[self.VOICE_ID]
+        self.assertEqual((voice.model_url, voice.config_url), (base + "model.onnx", base + "config.json"))
+        self.assertEqual((voice.lang, voice.engine, voice.phoneme_type, voice.license),
+                         ("pt-PT", "phoonnx", "tugaphone", "CC-BY-NC-ND-4.0"))
+        self.assertEqual(voice.license_source, f"https://huggingface.co/{self.VOICE_ID}")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -179,6 +179,21 @@
         "license": "CC-BY-NC-ND-4.0",
         "license_source": "https://huggingface.co/TigreGotico/IberianVITS_dii_o2i"
     },
+    "Phoonnx/phoonnx_pt-multilect_dii_tugaphone": {
+        "voice_id": "Phoonnx/phoonnx_pt-multilect_dii_tugaphone",
+        "model_url": "https://huggingface.co/Phoonnx/phoonnx_pt-multilect_dii_tugaphone/resolve/2ac95f32c54459a9f83c13956226fd2a2939fc2c/model.onnx",
+        "phoneme_type": "tugaphone",
+        "lang": "pt-PT",
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "vocab_url": null,
+        "phoneme_map_url": null,
+        "alphabet": "ipa",
+        "engine": "phoonnx",
+        "config_url": "https://huggingface.co/Phoonnx/phoonnx_pt-multilect_dii_tugaphone/resolve/2ac95f32c54459a9f83c13956226fd2a2939fc2c/config.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/Phoonnx/phoonnx_pt-multilect_dii_tugaphone"
+    },
     "OpenVoiceOS/phoonnx_eu-ES_miro_espeak": {
         "voice_id": "OpenVoiceOS/phoonnx_eu-ES_miro_espeak",
         "model_url": "https://huggingface.co/TigreGotico/phoonnx_eu-ES_miro_espeak/resolve/25df42311d1045a442137240a7b6b19b6059cdd1/miro_eu-ES.onnx",
