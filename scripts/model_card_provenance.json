@@ -1,5 +1,5 @@
 {
-  "Phoonnx/phoonnx_an_miro_espeak": {
+  "TigreGotico/phoonnx_an_miro_espeak": {
     "version_at_most": {
       "uploaded": "2026-10-12",
       "phonemizer": {
@@ -9,7 +9,7 @@
       }
     }
   },
-  "Phoonnx/phoonnx_ar_dii_espeak": {
+  "TigreGotico/phoonnx_ar_dii_espeak": {
     "punctuation_note": "Each clause break reached training as the line-break token that espeak-ng prints. phoonnx sends no such token at synthesis.",
     "version_at_most": {
       "uploaded": "2025-09-30",
@@ -20,7 +20,7 @@
       }
     }
   },
-  "Phoonnx/phoonnx_ar_miro_espeak": {
+  "TigreGotico/phoonnx_ar_miro_espeak": {
     "punctuation_note": "Each clause break reached training as the line-break token that espeak-ng prints. phoonnx sends no such token at synthesis.",
     "version_at_most": {
       "uploaded": "2025-09-21",
@@ -31,7 +31,7 @@
       }
     }
   },
-  "Phoonnx/phoonnx_ar_miro_espeak_V2": {
+  "TigreGotico/phoonnx_ar_miro_espeak_V2": {
     "punctuation_note": "Each clause break reached training as the line-break token that espeak-ng prints. phoonnx sends no such token at synthesis.",
     "version_at_most": {
       "uploaded": "2025-10-01",
@@ -42,12 +42,12 @@
       }
     }
   },
-  "Phoonnx/phoonnx_ast_dii_unicode": {
+  "TigreGotico/phoonnx_ast_dii_unicode": {
     "unpublished_base_models": [
       "OpenVoiceOS/phoonnx_gl-ES_dii_unicode"
     ]
   },
-  "Phoonnx/phoonnx_ca_miro_espeak": {
+  "TigreGotico/phoonnx_ca_miro_espeak": {
     "version_at_most": {
       "uploaded": "2025-12-17",
       "phonemizer": {
@@ -57,7 +57,7 @@
       }
     }
   },
-  "Phoonnx/phoonnx_da-DK_miro_espeak": {
+  "TigreGotico/phoonnx_da-DK_miro_espeak": {
     "version_at_most": {
       "uploaded": "2025-10-12",
       "phonemizer": {
@@ -67,7 +67,7 @@
       }
     }
   },
-  "Phoonnx/phoonnx_es-CO_dii_espeak": {
+  "TigreGotico/phoonnx_es-CO_dii_espeak": {
     "version_at_most": {
       "uploaded": "2026-01-23",
       "phonemizer": {
@@ -77,7 +77,7 @@
       }
     }
   },
-  "Phoonnx/phoonnx_es-CO_miro_espeak": {
+  "TigreGotico/phoonnx_es-CO_miro_espeak": {
     "version_at_most": {
       "uploaded": "2026-01-23",
       "phonemizer": {
@@ -87,7 +87,7 @@
       }
     }
   },
-  "Phoonnx/phoonnx_es-ES_dii_espeak": {
+  "TigreGotico/phoonnx_es-ES_dii_espeak": {
     "version_at_most": {
       "uploaded": "2025-10-10",
       "phonemizer": {
@@ -97,7 +97,7 @@
       }
     }
   },
-  "Phoonnx/phoonnx_eu-ES_dii_espeak": {
+  "TigreGotico/phoonnx_eu-ES_dii_espeak": {
     "version_at_most": {
       "uploaded": "2025-10-06",
       "phonemizer": {
@@ -107,7 +107,7 @@
       }
     }
   },
-  "Phoonnx/phoonnx_eu-ES_miro_espeak": {
+  "TigreGotico/phoonnx_eu-ES_miro_espeak": {
     "version_at_most": {
       "uploaded": "2025-10-05",
       "phonemizer": {
@@ -117,7 +117,7 @@
       }
     }
   },
-  "Phoonnx/phoonnx_kab-DZ_miro_o2i": {
+  "TigreGotico/phoonnx_kab-DZ_miro_o2i": {
     "punctuation_note": "The training run is not recorded.",
     "version_at_most": {
       "uploaded": "2026-10-12",
@@ -133,17 +133,17 @@
       }
     }
   },
-  "Phoonnx/phoonnx_oc_dii_unicode": {
+  "TigreGotico/phoonnx_oc_dii_unicode": {
     "unpublished_datasets": [
       "TigreGotico/tts_vc_mcv-scripted-v23.0_oc_dii"
     ]
   },
-  "Phoonnx/phoonnx_oc_miro_unicode": {
+  "TigreGotico/phoonnx_oc_miro_unicode": {
     "unpublished_datasets": [
       "TigreGotico/tts_vc_mcv-scripted-v23.0_oc_miro"
     ]
   },
-  "Phoonnx/phoonnx_pt-PT_dii_tugaphone": {
+  "TigreGotico/phoonnx_pt-PT_dii_tugaphone": {
     "punctuation_note": "The training code passed the punctuation tokens of tugaphone 0.0.x to the model.",
     "version_at_most": {
       "uploaded": "2025-10-13",
@@ -165,7 +165,7 @@
       }
     }
   },
-  "Phoonnx/phoonnx_sv-SE_miro_espeak": {
+  "TigreGotico/phoonnx_sv-SE_miro_espeak": {
     "version_at_most": {
       "uploaded": "2025-10-12",
       "phonemizer": {
@@ -175,7 +175,7 @@
       }
     }
   },
-  "Phoonnx/pipertts_de-DE_dii": {
+  "TigreGotico/pipertts_de-DE_dii": {
     "version_at_most": {
       "uploaded": "2025-08-24",
       "phonemizer": {
@@ -185,7 +185,7 @@
       }
     }
   },
-  "Phoonnx/pipertts_de-DE_miro": {
+  "TigreGotico/pipertts_de-DE_miro": {
     "version_at_most": {
       "uploaded": "2025-07-30",
       "phonemizer": {
@@ -195,7 +195,7 @@
       }
     }
   },
-  "Phoonnx/pipertts_en-GB_dii": {
+  "TigreGotico/pipertts_en-GB_dii": {
     "version_at_most": {
       "uploaded": "2025-07-20",
       "phonemizer": {
@@ -205,7 +205,7 @@
       }
     }
   },
-  "Phoonnx/pipertts_en-GB_miro": {
+  "TigreGotico/pipertts_en-GB_miro": {
     "version_at_most": {
       "uploaded": "2025-07-20",
       "phonemizer": {
@@ -215,7 +215,7 @@
       }
     }
   },
-  "Phoonnx/pipertts_en-US_miro": {
+  "TigreGotico/pipertts_en-US_miro": {
     "version_at_most": {
       "uploaded": "2025-08-01",
       "phonemizer": {
@@ -225,7 +225,7 @@
       }
     }
   },
-  "Phoonnx/pipertts_es-ES_miro": {
+  "TigreGotico/pipertts_es-ES_miro": {
     "version_at_most": {
       "uploaded": "2025-07-18",
       "phonemizer": {
@@ -235,7 +235,7 @@
       }
     }
   },
-  "Phoonnx/pipertts_fr-FR_miro": {
+  "TigreGotico/pipertts_fr-FR_miro": {
     "version_at_most": {
       "uploaded": "2025-07-08",
       "phonemizer": {
@@ -245,7 +245,7 @@
       }
     }
   },
-  "Phoonnx/pipertts_it-IT_dii": {
+  "TigreGotico/pipertts_it-IT_dii": {
     "version_at_most": {
       "uploaded": "2025-06-29",
       "phonemizer": {
@@ -255,7 +255,7 @@
       }
     }
   },
-  "Phoonnx/pipertts_it-IT_miro": {
+  "TigreGotico/pipertts_it-IT_miro": {
     "version_at_most": {
       "uploaded": "2025-07-19",
       "phonemizer": {
@@ -265,7 +265,7 @@
       }
     }
   },
-  "Phoonnx/pipertts_nl-NL_dii": {
+  "TigreGotico/pipertts_nl-NL_dii": {
     "version_at_most": {
       "uploaded": "2025-07-18",
       "phonemizer": {
@@ -275,7 +275,7 @@
       }
     }
   },
-  "Phoonnx/pipertts_nl-NL_miro": {
+  "TigreGotico/pipertts_nl-NL_miro": {
     "version_at_most": {
       "uploaded": "2025-07-08",
       "phonemizer": {
@@ -285,7 +285,7 @@
       }
     }
   },
-  "Phoonnx/pipertts_pt-BR_dii": {
+  "TigreGotico/pipertts_pt-BR_dii": {
     "version_at_most": {
       "uploaded": "2025-06-28",
       "phonemizer": {
@@ -295,7 +295,7 @@
       }
     }
   },
-  "Phoonnx/pipertts_pt-BR_miro": {
+  "TigreGotico/pipertts_pt-BR_miro": {
     "version_at_most": {
       "uploaded": "2025-06-27",
       "phonemizer": {
@@ -305,7 +305,7 @@
       }
     }
   },
-  "Phoonnx/pipertts_pt-PT_dii": {
+  "TigreGotico/pipertts_pt-PT_dii": {
     "version_at_most": {
       "uploaded": "2025-06-26",
       "phonemizer": {
@@ -315,7 +315,7 @@
       }
     }
   },
-  "Phoonnx/pipertts_pt-PT_miro": {
+  "TigreGotico/pipertts_pt-PT_miro": {
     "version_at_most": {
       "uploaded": "2025-06-25",
       "phonemizer": {

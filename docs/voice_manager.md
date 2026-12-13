@@ -177,7 +177,7 @@ files of an index voice:
 ```python
 from phoonnx.model_manager import TTSModelInfo
 
-base = "https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_unicode/resolve/aec14a0428e6b67a47eb54b2baa4a604d42c0063"
+base = "https://huggingface.co/TigreGotico/phoonnx_pt-PT_miro_unicode/resolve/aec14a0428e6b67a47eb54b2baa4a604d42c0063"
 info = TTSModelInfo(
     voice_id="my-copy-of-miro",
     lang="pt-PT",

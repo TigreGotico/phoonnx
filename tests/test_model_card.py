@@ -56,7 +56,7 @@ Trained on the Miro set.
 {OWNERSHIP}
 """
 
-REPO = "Phoonnx/phoonnx_pt-PT_miro_unicode"
+REPO = "TigreGotico/phoonnx_pt-PT_miro_unicode"
 VOICE_ID = "OpenVoiceOS/phoonnx_pt-PT_miro_unicode"
 VERSION_STAMP = ("(the version string of the training code; a development build carries "
                  "the stamp of an earlier release)")
