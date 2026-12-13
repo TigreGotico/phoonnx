@@ -1,5 +1,13 @@
 # Changelog
 
+## [13.2.0a1](https://github.com/TigreGotico/phoonnx/tree/13.2.0a1) (2026-12-12)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.1.0a1...13.2.0a1)
+
+**Merged pull requests:**
+
+- feat: pick the phonemizer for each language of a multi-language voice [\#1431](https://github.com/TigreGotico/phoonnx/pull/1431) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [13.1.0a1](https://github.com/TigreGotico/phoonnx/tree/13.1.0a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.0.3a1...13.1.0a1)
@@ -346,10 +354,6 @@
 ## [1.150.1a2](https://github.com/TigreGotico/phoonnx/tree/1.150.1a2) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a1...1.150.1a2)
-
-**Merged pull requests:**
-
-- chore: record the model card licence of each voice index entry [\#1324](https://github.com/TigreGotico/phoonnx/pull/1324) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.150.1a1](https://github.com/TigreGotico/phoonnx/tree/1.150.1a1) (2026-12-04)
 

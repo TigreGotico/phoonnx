@@ -132,13 +132,54 @@ def test_no_block_gives_no_warning(tmp_path, config):
 
 
 @pytest.mark.parametrize("block", ["orthography2ipa", ["orthography2ipa"], {"backend": "orthography2ipa"},
-                                   dict(backend="orthography2ipa", distribution="orthography2ipa",
-                                        version="1", lang=LANG, colour="red")])
+                                   dict(backend="orthography2ipa", distribution="orthography2ipa", lang=LANG)])
 def test_a_malformed_block_warns_and_the_voice_loads(tmp_path, block):
     warnings = _load_warnings(tmp_path, phonemizer_identity=block)
     assert len(warnings) == 1
     assert "pt_PT-provenance" in warnings[0]
     assert f"cannot compare phonemizer_identity {block!r} with the running phonemizer" in warnings[0]
+
+
+def test_an_unknown_key_in_the_block_is_ignored(tmp_path):
+    assert _load_warnings(tmp_path, phonemizer_identity=dict(_running_identity(), labeling="x")) == []
+
+
+def test_an_unknown_key_does_not_hide_a_difference(tmp_path):
+    running = _running_identity()
+    trained = dict(running, revision=OTHER_REVISION, labeling="x")
+    warnings = _load_warnings(tmp_path, phonemizer_identity=trained)
+    assert len(warnings) == 1
+    assert warnings[0].endswith(
+        f"revision: trained {OTHER_REVISION!r}, running {running['revision']!r}. "
+        "The voice loads, but its pronunciation can differ from training.")
+
+
+MAP = {"lang_id_map": {"und": 0, LANG: 1}}
+
+
+def test_the_map_entry_of_the_running_language_is_compared(tmp_path):
+    stale = dict(_running_identity(), revision=OTHER_REVISION)
+    config = dict(MAP, phonemizer_identity=stale, phonemizer_identity_by_lang={LANG: _running_identity()})
+    assert _load_warnings(tmp_path, **config) == []
+
+
+def test_a_changed_map_entry_warns_although_the_top_level_block_matches(tmp_path):
+    running = _running_identity()
+    config = dict(MAP, phonemizer_identity=running,
+                  phonemizer_identity_by_lang={LANG: dict(running, revision=OTHER_REVISION)})
+    warnings = _load_warnings(tmp_path, **config)
+    assert len(warnings) == 1
+    assert f"revision: trained {OTHER_REVISION!r}, running {running['revision']!r}" in warnings[0]
+
+
+def test_a_map_without_the_running_language_compares_the_top_level_block(tmp_path):
+    running = _running_identity()
+    other = dict(_running_identity("es-ES"), revision=OTHER_REVISION)
+    config = dict(MAP, phonemizer_identity=dict(running, revision=OTHER_REVISION),
+                  phonemizer_identity_by_lang={"es-ES": other})
+    warnings = _load_warnings(tmp_path, **config)
+    assert len(warnings) == 1
+    assert f"revision: trained {OTHER_REVISION!r}, running {running['revision']!r}" in warnings[0]
 
 
 @pytest.mark.parametrize("block", ["", [], 0])
