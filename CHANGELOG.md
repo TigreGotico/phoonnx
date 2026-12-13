@@ -1,5 +1,13 @@
 # Changelog
 
+## [13.3.0a2](https://github.com/TigreGotico/phoonnx/tree/13.3.0a2) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.3.0a1...13.3.0a2)
+
+**Merged pull requests:**
+
+- chore: point the index at the TigreGotico ids of the moved voices [\#1438](https://github.com/TigreGotico/phoonnx/pull/1438) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [13.3.0a1](https://github.com/TigreGotico/phoonnx/tree/13.3.0a1) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.2.1a1...13.3.0a1)
@@ -347,17 +355,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a4...1.150.1a5)
 
-**Merged pull requests:**
-
-- test: pin the engine\_params merge of TTSVoice.load and correct two comments [\#1331](https://github.com/TigreGotico/phoonnx/pull/1331) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.150.1a4](https://github.com/TigreGotico/phoonnx/tree/1.150.1a4) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.1a3...1.150.1a4)
-
-**Merged pull requests:**
-
-- test: give thread joins and barriers a timeout [\#1333](https://github.com/TigreGotico/phoonnx/pull/1333) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.150.1a3](https://github.com/TigreGotico/phoonnx/tree/1.150.1a3) (2026-12-05)
 
