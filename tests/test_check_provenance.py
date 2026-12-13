@@ -263,3 +263,15 @@ def test_no_block_starts_no_thread(tmp_path):
         json.dumps(copy.deepcopy(CONFIG)), encoding="utf-8")
     voice = TTSVoice.load(model)
     assert voice._provenance_thread is None
+
+
+def test_without_threads_the_check_runs_in_the_load_and_still_warns(tmp_path):
+    """Pyodide raises RuntimeError on Thread.start; the load must not fail."""
+    def no_threads(self):
+        raise RuntimeError("can't start new thread")
+
+    running = _running_identity()
+    with patch("threading.Thread.start", no_threads):
+        warnings = _load_warnings(tmp_path, phonemizer_identity=dict(running, revision=OTHER_REVISION))
+    assert len(warnings) == 1
+    assert f"revision: trained {OTHER_REVISION!r}, running {running['revision']!r}" in warnings[0]

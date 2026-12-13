@@ -517,7 +517,11 @@ class TTSVoice:
             frontend = None
         thread = threading.Thread(target=self._check_provenance, args=(voice_name, frontend),
                                   name=f"phoonnx-provenance-{voice_name}", daemon=True)
-        thread.start()
+        try:
+            thread.start()
+        except RuntimeError:  # no threads, as in Pyodide
+            self._check_provenance(voice_name, frontend)
+            return None
         return thread
 
     def _provenance_block(self) -> Tuple[Any, Optional[str]]:
