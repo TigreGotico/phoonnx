@@ -99,7 +99,7 @@ Preprocess one language in each run, into its own folder, and give every run the
 |---|---|---|
 | `-c, --prev-config FILE` | none | Use the `phoneme_id_map` of an earlier `config.json`, so the vocabulary stays the same |
 | `--drop-extra-phonemes BOOL` | `True` | Drop the symbols that the earlier map does not have, so fine-tuning can continue. Set it to `False` to stop with an error on such a symbol |
-| `--corpus-only-map` | off | Build the phoneme map only from the symbols in the corpus, not from the full default IPA table. A symbol outside the map then fails at tokenization, and does not map to an embedding that the model never trained. You can fine-tune such a model only from a config whose map is a subset of it |
+| `--corpus-only-map` | off | Build the phoneme map only from the symbols in the corpus, not from the full default IPA table. A symbol outside the map then fails at tokenization, and does not map to an embedding that the model never trained. You can fine-tune such a model only from a config whose map is a subset of it. With `--phonemes-column`, the map holds the symbols of that column |
 | `--segment-map` | off | Give each phoneme segment one id. See [Segment map](#segment-map). It implies `--corpus-only-map`. You cannot use it together with `--resume` or `--prev-config` |
 
 When you fine-tune with `--prev-config`, preprocess drops each symbol that the earlier map does not have and logs a warning. Give `--drop-extra-phonemes False` to stop with an error.

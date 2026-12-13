@@ -127,6 +127,24 @@ class TestPreprocessEndToEnd(unittest.TestCase):
         self.assertIn("2 mixable, 0 not mixable", result.output)
 
 
+class TestCorpusOnlyMap(unittest.TestCase):
+    def test_the_map_of_precomputed_phonemes_holds_their_symbols(self):
+        rows = [{"text": "olá mundo", "audio": "a.wav", "phon": ["o", "l", "ã", " ", "m", "u"]}]
+        with TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            src = tmp / "metadata.jsonl"
+            src.write_text(json.dumps(rows[0], ensure_ascii=False) + "\n", encoding="utf-8")
+            args = ["-i", str(src), "-o", str(tmp / "out"), "-l", "pt-PT", "--phoneme-type", "graphemes",
+                    "--alphabet", "unicode", "--skip-audio", "--max-workers", "1", "--corpus-only-map",
+                    "--phonemes-column", "phon"]
+            with patch.object(preprocess, "Process", multiprocessing.get_context("fork").Process):
+                result = click.testing.CliRunner().invoke(preprocess.cli, args)
+            self.assertEqual(result.exit_code, 0, result.output)
+            ids = json.loads((tmp / "out" / "config.json").read_text(encoding="utf-8"))["phoneme_id_map"]
+        self.assertEqual(sorted(s for s in ids if s not in ("_", "^", "$")),
+                         sorted([" ", "a", "\u0303", "l", "m", "o", "u"]))
+
+
 class TestNumLangs(unittest.TestCase):
     def _run(self, *extra):
         row = {"text": "olá mundo", "audio": "a.wav", "phon": ["o", "l", "á", " ", "m", "u", "n", "d", "o"]}

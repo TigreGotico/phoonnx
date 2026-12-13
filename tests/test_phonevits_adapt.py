@@ -230,6 +230,33 @@ def test_without_a_teacher_the_model_uses_its_own_ipa_pass():
     torch.testing.assert_close(loss, torch.tensor(0.0), rtol=0, atol=1e-6)
 
 
+def test_a_teacher_symbol_that_no_row_uses_is_not_required(tmp_path):
+    _, ckpt, config = make_teacher(tmp_path, drop=("k", "o"))
+    used = {i for s, i in PHONE_MAP.items() if s not in ("k", "o")}
+    model = build_model()
+    attach_teacher(model, ckpt, config, used_ids=used)
+    assert model._teacher[1][PHONE_MAP["k"]] == 0 and model._teacher[1][PHONE_MAP["o"]] == 0
+    assert model._teacher[1][PHONE_MAP["t"]] == TEACHER_MAP["t"]
+    with pytest.raises(ValueError, match=r"has no symbol for \['k'\]"):
+        attach_teacher(build_model(), ckpt, config, used_ids=used | {PHONE_MAP["k"]})
+
+
+def test_phone_rows_count_the_unmatched_symbols_that_no_row_uses_apart(tmp_path):
+    _, ckpt, config = make_teacher(tmp_path, drop=("t", "k"))
+    used = {i for s, i in PHONE_MAP.items() if s != "k"}
+    report = init_phone_rows(build_model(), ckpt, config, used_ids=used)
+    assert (report["unmatched"], report["unmatched_unused"]) == (["t"], ["k"])
+
+
+def test_used_phone_ids_come_from_the_rows_of_the_dataset(tmp_path):
+    from phoonnx_train.phonevits.warmstart import used_phone_ids
+
+    first, second = tmp_path / "a.jsonl", tmp_path / "b.jsonl"
+    first.write_text('{"phone_ids": [1, 5, 7]}\n{"phone_ids": [5, 9]}\n', encoding="utf-8")
+    second.write_text('{"phone_ids": [2]}\n\n', encoding="utf-8")
+    assert used_phone_ids([first, second]) == {1, 2, 5, 7, 9}
+
+
 # --- phone rows from the checkpoint -----------------------------------------------------
 
 def test_phone_rows_copy_the_checkpoint_rows_by_symbol(tmp_path):
@@ -240,7 +267,8 @@ def test_phone_rows_copy_the_checkpoint_rows_by_symbol(tmp_path):
     with torch.no_grad():
         t_before = layer(ids).clone()
     report = init_phone_rows(model, ckpt, config)
-    assert report == {"exact": [s for s in PHONE_MAP if s != "t"], "base_only": [], "unmatched": ["t"]}
+    assert report == {"exact": [s for s in PHONE_MAP if s != "t"], "base_only": [], "unmatched": ["t"],
+                      "unmatched_unused": []}
     emb = teacher.model_g.enc_p.emb.weight.detach()
     with torch.no_grad():
         for symbol in report["exact"]:

@@ -76,7 +76,7 @@ python -m phoonnx_train.train --dataset-dir train_out --engine phonevits \
   --duration-start-step 2000 --quality medium --default-root-dir train_out/runs
 ```
 
-When the checkpoint has more languages than `num_langs` of the dataset, the model takes the count of the checkpoint, and the log says so. A dataset with more languages than the checkpoint stops the run. `--resume-from-checkpoint` with `--discard-encoder` copies each weight that has the same key and shape in the model. A weight with another shape stops the run, and so does a language count that differs from the checkpoint, and so does a weight that the frozen backbone needs and the checkpoint does not have. The input layer, the language vector of the text encoder and the IPA head keep their start values.
+The consistency teacher and the phone rows look up only the phone symbols that occur in the rows of the dataset. A teacher without a symbol that a row uses stops the run. A symbol that no row uses needs no teacher symbol, and its start row stays. When the checkpoint has more languages than `num_langs` of the dataset, the model takes the count of the checkpoint, and the log says so. A dataset with more languages than the checkpoint stops the run. `--resume-from-checkpoint` with `--discard-encoder` copies each weight that has the same key and shape in the model. A weight with another shape stops the run, and so does a language count that differs from the checkpoint, and so does a weight that the frozen backbone needs and the checkpoint does not have. The input layer, the language vector of the text encoder and the IPA head keep their start values.
 
 | Option | Description |
 |---|---|

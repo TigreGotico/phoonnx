@@ -7,7 +7,7 @@ import json
 import logging
 import math
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Iterable, Optional, Set, Tuple
 
 import torch
 
@@ -67,14 +67,32 @@ def student_phone_symbols(model) -> Dict[str, int]:
     return {s: _single_id(i) for s, i in model.hparams.phoneme_id_map.items()}
 
 
-def attach_teacher(model, checkpoint_path: Path, config_path: Optional[Path] = None) -> None:
+def used_phone_ids(dataset_files: Iterable[Path]) -> Set[int]:
+    """The phone ids that occur in the ``phone_ids`` of any row of the dataset files."""
+    used: Set[int] = set()
+    for path in dataset_files:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    used.update(json.loads(line).get("phone_ids") or ())
+    return used
+
+
+def attach_teacher(model, checkpoint_path: Path, config_path: Optional[Path] = None,
+                   used_ids: Optional[Set[int]] = None) -> None:
     """Make the text encoder of a checkpoint the target of the consistency loss of *model*.
 
-    Raises ValueError when a phone symbol of *model* is not a symbol of the checkpoint.
+    Raises ValueError when a phone symbol of *model* that occurs in the data (*used_ids*,
+    default all) is not a symbol of the checkpoint. A symbol that no row uses maps to id 0.
     """
     teacher = load_encoder(checkpoint_path)
     symbols = checkpoint_symbols(teacher, checkpoint_path, config_path)
     phones = student_phone_symbols(model)
+    if used_ids is not None:
+        unused = sorted(s for s, i in phones.items() if i not in used_ids and s not in symbols)
+        phones = {s: i for s, i in phones.items() if i in used_ids or s in symbols}
+        if unused:
+            _LOGGER.info("The consistency teacher has no symbol for %d symbols that no row uses: %s", len(unused), unused)
     if missing := sorted(s for s in phones if s not in symbols):
         raise ValueError(f"the consistency teacher {checkpoint_path} has no symbol for {missing}")
     enc_p = teacher.model_g.enc_p
@@ -92,13 +110,15 @@ def attach_teacher(model, checkpoint_path: Path, config_path: Optional[Path] = N
     _LOGGER.info("Consistency teacher %s: %d phone symbols mapped", checkpoint_path, len(phones))
 
 
-def init_phone_rows(model, checkpoint_path: Path, config_path: Optional[Path] = None) -> Dict[str, Any]:
+def init_phone_rows(model, checkpoint_path: Path, config_path: Optional[Path] = None,
+                    used_ids: Optional[Set[int]] = None) -> Dict[str, Any]:
     """Set the phone vectors of the mixed input layer to the text embedding rows of a checkpoint.
 
     A phone symbol without marks owns one row of the base table, so its
     vector equals the checkpoint row. A symbol with marks shares its base row
     and gets the vector of its base. Returns the ``exact``, ``base_only`` and
-    ``unmatched`` symbols.
+    ``unmatched`` symbols. A symbol that is not in the checkpoint and that no row uses
+    (*used_ids*, default all) is in ``unmatched_unused`` and keeps its start row.
     """
     source = load_encoder(checkpoint_path)
     symbols = checkpoint_symbols(source, checkpoint_path, config_path)
@@ -108,11 +128,11 @@ def init_phone_rows(model, checkpoint_path: Path, config_path: Optional[Path] = 
     if emb.size(1) != model.hparams.hidden_channels:
         raise ValueError(f"the checkpoint has {emb.size(1)} hidden channels; "
                          f"the model has {model.hparams.hidden_channels}")
-    exact, base_only, unmatched = [], [], []
+    exact, base_only, unmatched, unmatched_unused = [], [], [], []
     with torch.no_grad():
         for symbol, i in student_phone_symbols(model).items():
             if symbol not in symbols:
-                unmatched.append(symbol)
+                (unmatched if used_ids is None or i in used_ids else unmatched_unused).append(symbol)
                 continue
             if split_marks(symbol)[1]:
                 base_only.append(symbol)
@@ -123,6 +143,6 @@ def init_phone_rows(model, checkpoint_path: Path, config_path: Optional[Path] = 
             target = emb[symbols[symbol]][None] * math.sqrt(model.hparams.hidden_channels)
             layer.phones.base.weight[layer.phones.base_ids[i]] = ((target - fixed) / layer.phones.scale)[0]
             exact.append(symbol)
-    _LOGGER.info("Phone rows from %s: %d exact, %d with marks (base row only), %d unmatched %s",
-                 checkpoint_path, len(exact), len(base_only), len(unmatched), unmatched)
-    return {"exact": exact, "base_only": base_only, "unmatched": unmatched}
+    _LOGGER.info("Phone rows from %s: %d exact, %d with marks (base row only), %d unmatched %s, %d unmatched and unused",
+                 checkpoint_path, len(exact), len(base_only), len(unmatched), unmatched, len(unmatched_unused))
+    return {"exact": exact, "base_only": base_only, "unmatched": unmatched, "unmatched_unused": unmatched_unused}

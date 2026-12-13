@@ -116,9 +116,9 @@ class PhoneVitsTrainingEngine(VitsTrainingEngine):
             **kwargs,
         )
         if model.hparams.consistency_teacher:
-            from phoonnx_train.phonevits.warmstart import attach_teacher
+            from phoonnx_train.phonevits.warmstart import attach_teacher, used_phone_ids
             attach_teacher(model, Path(model.hparams.consistency_teacher),
-                           _optional_path(model.hparams.checkpoint_config))
+                           _optional_path(model.hparams.checkpoint_config), used_phone_ids(dataset_files))
         return model
 
     def export_onnx(self, checkpoint_path: Path, config_path: Path, output_dir: Path, **kwargs: Any) -> Path:
@@ -220,7 +220,7 @@ class PhoneVitsTrainingEngine(VitsTrainingEngine):
         model that has the key but another shape raises ValueError, and so does a
         frozen part that the checkpoint lacks.
         """
-        from phoonnx_train.phonevits.warmstart import init_phone_rows, load_encoder
+        from phoonnx_train.phonevits.warmstart import init_phone_rows, load_encoder, used_phone_ids
 
         if resume_from_single_speaker_checkpoint:
             raise NotImplementedError("--resume-from-single-speaker-checkpoint is not available for PhoneVITS")
@@ -255,5 +255,6 @@ class PhoneVitsTrainingEngine(VitsTrainingEngine):
         _LOG.info("Loaded %d of %d weights from %s; not in the checkpoint: %s", len(new_state) - len(missing),
                   len(state), checkpoint_path, missing)
         if model.hparams.init_phone_emb_from_checkpoint:
-            init_phone_rows(model, checkpoint_path, _optional_path(model.hparams.checkpoint_config))
+            init_phone_rows(model, checkpoint_path, _optional_path(model.hparams.checkpoint_config),
+                            used_phone_ids(Path(p) for p in model.hparams.dataset))
         return model
