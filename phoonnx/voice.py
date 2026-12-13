@@ -1505,6 +1505,8 @@ class TTSVoice:
         # The language of the text where the markup says none: the caller's, which an engine
         # that is told the tag may also get as SynthesisConfig.language, else the voice's.
         asked = base.language if self.takes_language(base.language) else None
+        if isinstance(asked, int):  # an id of lang_id_map: the markup reads codes
+            asked = next(code for code, ident in self.config.lang_id_map.items() if ident == asked)
         voice_lang = lang or asked or self.config.lang_code
         # Set by the first speech chunk: voice conversion and super-resolution can move it off
         # the model's own rate, and every chunk of one stream must share it.
@@ -1768,8 +1770,12 @@ class TTSVoice:
         """Whether this voice speaks the language *code* when a call asks for it as
         ``SynthesisConfig.language``, through an engine that is told the tag itself
         (SuperTonic). A voice with a ``lang_id_map`` takes the codes of its map instead."""
-        if not code or self.config.lang_id_map:
+        if not code:
             return False
+        if self.config.lang_id_map:
+            if isinstance(code, int):
+                return code in self.config.lang_id_map.values()
+            return lang_id_for(self.config.lang_id_map, code) is not None
         return self.adapter.takes_language(code) is True
 
     def synthesize_ssml_wav(

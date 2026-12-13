@@ -285,5 +285,28 @@ class TestDiiTugaphoneEntry(unittest.TestCase):
         self.assertEqual((voice.model_url, voice.config_url), (base + "model.onnx", base + "config.json"))
 
 
+class TestIberianDiiEntry(unittest.TestCase):
+    REVISION = "98bbadce63963d7ae61686024eba6d94a279d911"
+    VOICE_ID = "TigreGotico/IberianVITS_dii_o2i"
+
+    def test_files_are_pinned_to_one_revision(self):
+        base = f"https://huggingface.co/{self.VOICE_ID}/resolve/{self.REVISION}/"
+        manager = TTSModelManager()
+        manager.merge_default_voices()
+        voice = manager.voices[self.VOICE_ID]
+        self.assertEqual((voice.model_url, voice.config_url), (base + "model.onnx", base + "config.json"))
+        self.assertEqual((voice.lang, voice.engine, voice.license), ("pt-PT", "phoonnx", "CC-BY-NC-ND-4.0"))
+        self.assertEqual(voice.license_source, f"https://huggingface.co/{self.VOICE_ID}")
+
+    def test_plugin_resolves_the_voice_for_galician(self):
+        from phoonnx.opm import PhoonnxTTSPlugin
+        with patch.object(TTSModelInfo, "download_model") as download:
+            plugin = PhoonnxTTSPlugin(config={"lang": "gl", "voice": self.VOICE_ID})
+        self.assertEqual(plugin.voice_info.voice_id, self.VOICE_ID)
+        self.assertEqual(plugin.voice_info.model_url.split("/resolve/")[1],
+                         f"{self.REVISION}/model.onnx")
+        download.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
