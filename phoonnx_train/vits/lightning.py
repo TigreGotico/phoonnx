@@ -385,6 +385,7 @@ class VitsModel(pl.LightningModule):
         outputs = self.model_g(
             x, x_lengths, spec, spec_lengths, sid=speaker_ids,
             speaker_embedding=batch.d_vectors, lid=batch.language_ids,
+            **self._encoder_inputs(batch),
         )
         (
             y_hat,
@@ -452,6 +453,10 @@ class VitsModel(pl.LightningModule):
             self.log("loss_gen_all", loss_gen_all)
 
             return loss_gen_all
+
+    def _encoder_inputs(self, batch: Batch) -> Dict[str, torch.Tensor]:
+        """Keyword arguments of ``model_g`` that the text-encoder input of the batch needs besides its ids."""
+        return {}
 
     def _extra_generator_loss(self, batch: Batch, outputs: tuple) -> Optional[torch.Tensor]:
         """A weighted loss that a subclass adds to the generator loss; *outputs* is the ``model_g`` result."""

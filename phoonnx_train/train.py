@@ -77,32 +77,17 @@ def _floats(flag: str, text: str, count: int) -> list:
     return values
 
 
-def _phonevits_extra(dataset_config: dict, dataset_path: Path, num_symbols: int,
-                     input_features: Optional[str], *, modality_probs: str, mix_word_ratio: str,
+def _phonevits_extra(dataset_config: dict, dataset_path: Path, *, modality_probs: str, mix_word_ratio: str,
                      **losses) -> dict:
-    """The PhoneVITS part of the engine extra bag: the config symbols, the phone feature table and the flags.
-
-    Without ``--input-features`` the phone features come from phonematcher.
-    """
-    from phoonnx_train.engines.phonevits import check_dataset
-    from phoonnx_train.vits.input_features import input_features_from_table
+    """The PhoneVITS part of the engine extra bag: the config symbols, the segment inventory and the flags."""
+    from phoonnx_train.engines.phonevits import CONFIG_FIELDS, check_dataset
 
     try:
         check_dataset(dataset_config, [dataset_path / "dataset.jsonl"])
     except (ValueError, FileNotFoundError) as e:
         raise click.UsageError(str(e))
-    phoneme_id_map = dataset_config["phoneme_id_map"]
-    if input_features:
-        phone_features = load_input_features(Path(input_features), phoneme_id_map, num_symbols)
-    else:
-        from phoonnx_train.features_json import build_features
-        table, _, _ = build_features(phoneme_id_map, "phonematcher", lenient=True)
-        phone_features = input_features_from_table(table, phoneme_id_map, num_symbols)
     return {
-        "phoneme_id_map": phoneme_id_map,
-        "grapheme_id_map": dataset_config["grapheme_id_map"],
-        "symbol_kinds": dataset_config["symbol_kinds"],
-        "phone_features": phone_features,
+        **{key: dataset_config[key] for key in CONFIG_FIELDS},
         "modality_probs": _floats("--modality-probs", modality_probs, 3),
         "mix_word_ratio": _floats("--mix-word-ratio", mix_word_ratio, 2),
         **losses,
@@ -189,14 +174,20 @@ def _validate_engine(ctx, param, value):
 @click.option('--duration-start-step', type=int, default=0,
               help='PhoneVITS: the duration loss counts from this step; needs the frozen backbone (default: 0)')
 @click.option('--consistency-teacher', type=click.Path(exists=True, dir_okay=False), default=None,
-              help='PhoneVITS: a VITS or PhoneVITS checkpoint whose frozen text encoder gives the '
-                   'target of the consistency loss')
+              help='PhoneVITS: a VITS checkpoint whose frozen text encoder gives the target of the '
+                   'consistency loss. It reads each row as teacher_ids, in its own tokenization')
 @click.option('--init-phone-emb-from-checkpoint', is_flag=True, default=False,
-              help='PhoneVITS: start the phone vectors from the text embedding rows of the '
-                   'warm-start checkpoint, matched by symbol. Needs a warm start')
+              help='PhoneVITS: start the input layer from the text embedding rows of the VITS '
+                   'warm-start checkpoint: fit the feature projection to the rows of the phone '
+                   'segments, and keep what the fit misses in the residual rows. Needs a warm start')
 @click.option('--checkpoint-config', type=click.Path(exists=True, dir_okay=False), default=None,
-              help='PhoneVITS: config.json with the phoneme_id_map of the warm-start and teacher '
-                   'checkpoints, when they do not record their symbols')
+              help='PhoneVITS: config.json with the phoneme_id_map of the warm-start VITS checkpoint, '
+                   'when it does not record its symbols')
+@click.option('--residual-dropout', type=click.FloatRange(0.0, 1.0, max_open=True), default=0.1,
+              help='PhoneVITS: probability that the residual row of a phone position is zeroed in training, '
+                   'so that the features alone also give a usable input (default: 0.1)')
+@click.option('--feature-dropout', type=click.FloatRange(0.0, 1.0, max_open=True), default=0.0,
+              help='PhoneVITS: probability that one feature value is zeroed in training (default: 0.0)')
 @click.option('--modality-probs', default='0.4,0.3,0.3',
               help='PhoneVITS: probabilities of text, IPA and mixed input (default: 0.4,0.3,0.3)')
 @click.option('--mix-word-ratio', default='0.3,0.5',
@@ -243,6 +234,8 @@ def main(
     discard_encoder: bool,
     input_layer: str,
     input_features: Optional[str],
+    residual_dropout: float,
+    feature_dropout: float,
     c_ctc: float,
     c_cons: float,
     cons_warmup_steps: int,
@@ -320,13 +313,17 @@ def main(
         num_workers=num_workers,
         log_audio_samples=log_audio_samples,
     )
-    phonevits_flags = ("c_ctc", "c_cons", "cons_warmup_steps", "cons_every_n", "modality_probs", "mix_word_ratio",
+    phonevits_flags = ("residual_dropout", "feature_dropout", "c_ctc", "c_cons", "cons_warmup_steps", "cons_every_n", "modality_probs", "mix_word_ratio",
                        "freeze_backbone", "duration_start_step", "consistency_teacher",
                        "init_phone_emb_from_checkpoint", "checkpoint_config")
     if engine == "phonevits":
         if input_layer != "ids":
             raise click.UsageError("the phonevits engine builds its own input layer: do not pass --input-layer")
-        extra.update(_phonevits_extra(dataset_config, dataset_path, num_symbols, input_features,
+        if input_features:
+            raise click.UsageError("the phonevits engine reads the phone features from phonematcher by name: "
+                                   "do not pass --input-features")
+        extra.update(_phonevits_extra(dataset_config, dataset_path,
+                                      residual_dropout=residual_dropout, feature_dropout=feature_dropout,
                                       c_ctc=c_ctc, c_cons=c_cons, cons_warmup_steps=cons_warmup_steps,
                                       cons_every_n=cons_every_n, modality_probs=modality_probs,
                                       mix_word_ratio=mix_word_ratio, freeze_backbone=freeze_backbone,

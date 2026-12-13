@@ -23,12 +23,16 @@ class Utterance:
     d_vector_path: Optional[Path] = None
     # YourTTS: numeric language id for the additive language embedding.
     language_id: Optional[int] = None
-    # PhoneVITS (preprocess --phonevits): grapheme ids, phone ids, and per word
+    # PhoneVITS (preprocess --phonevits): grapheme ids, phone ids with the
+    # inventory index of the segment at each phone position (-1 elsewhere), and per word
     # its [start, end) range in each ({"text": [s, e], "phone": [s, e]}).
     # word_spans is None when the word counts of the two sequences differ.
+    # teacher_ids: the phone sequence in the tokenization of the consistency teacher.
     text_ids: Optional[List[int]] = None
     phone_ids: Optional[List[int]] = None
+    segment_index: Optional[List[int]] = None
     word_spans: Optional[List[Dict[str, List[int]]]] = None
+    teacher_ids: Optional[List[int]] = None
 
 
 @dataclass
@@ -42,7 +46,9 @@ class UtteranceTensors:
     language_id: Optional[LongTensor] = None
     text_ids: Optional[LongTensor] = None
     phone_ids: Optional[LongTensor] = None
+    segment_index: Optional[LongTensor] = None
     word_spans: Optional[List[Dict[str, List[int]]]] = None
+    teacher_ids: Optional[LongTensor] = None
 
     @property
     def spec_length(self) -> int:
@@ -65,7 +71,10 @@ class Batch:
     text_lengths: Optional[LongTensor] = None
     phone_ids: Optional[LongTensor] = None
     phone_lengths: Optional[LongTensor] = None
+    phone_segments: Optional[LongTensor] = None
     word_spans: Optional[List[Optional[List[Dict[str, List[int]]]]]] = None
+    teacher_ids: Optional[LongTensor] = None
+    teacher_lengths: Optional[LongTensor] = None
 
 
 class PhoonnxDataset(Dataset):
@@ -127,7 +136,9 @@ class PhoonnxDataset(Dataset):
             else None,
             text_ids=LongTensor(utt.text_ids) if utt.text_ids is not None else None,
             phone_ids=LongTensor(utt.phone_ids) if utt.phone_ids is not None else None,
+            segment_index=LongTensor(utt.segment_index) if utt.segment_index is not None else None,
             word_spans=utt.word_spans,
+            teacher_ids=LongTensor(utt.teacher_ids) if utt.teacher_ids is not None else None,
         )
 
     @staticmethod
@@ -192,7 +203,9 @@ class PhoonnxDataset(Dataset):
             language_id=utt_dict.get("language_id"),
             text_ids=utt_dict.get("text_ids"),
             phone_ids=utt_dict.get("phone_ids"),
+            segment_index=utt_dict.get("segment_index"),
             word_spans=utt_dict.get("word_spans"),
+            teacher_ids=utt_dict.get("teacher_ids"),
         )
 
 
@@ -299,6 +312,8 @@ class UtteranceCollate:
 
         text_ids, text_lengths = _pad([u.text_ids for u in sorted_utterances])
         phone_ids, phone_lengths = _pad([u.phone_ids for u in sorted_utterances])
+        phone_segments, _ = _pad([u.segment_index for u in sorted_utterances], value=-1)
+        teacher_ids, teacher_lengths = _pad([u.teacher_ids for u in sorted_utterances])
         return Batch(
             phoneme_ids=phonemes_padded,
             phoneme_lengths=phoneme_lengths,
@@ -313,12 +328,15 @@ class UtteranceCollate:
             text_lengths=text_lengths,
             phone_ids=phone_ids,
             phone_lengths=phone_lengths,
+            phone_segments=phone_segments,
+            teacher_ids=teacher_ids,
+            teacher_lengths=teacher_lengths,
             word_spans=[u.word_spans for u in sorted_utterances] if text_ids is not None else None,
         )
 
 
-def _pad(sequences: List[Optional[LongTensor]]):
-    """*sequences* padded with 0 into one tensor, and their lengths; (None, None) when the field is absent."""
+def _pad(sequences: List[Optional[LongTensor]], value: int = 0):
+    """*sequences* padded with *value* into one tensor, and their lengths; (None, None) when the field is absent."""
     missing = sum(seq is None for seq in sequences)
     if missing == len(sequences):
         return None, None
@@ -326,7 +344,7 @@ def _pad(sequences: List[Optional[LongTensor]]):
         raise ValueError(f"{missing} of {len(sequences)} rows in the batch have no PhoneVITS fields: "
                          "preprocess the whole dataset with --phonevits")
     lengths = LongTensor([seq.size(0) for seq in sequences])
-    padded = LongTensor(len(sequences), int(lengths.max())).zero_()
+    padded = LongTensor(len(sequences), int(lengths.max())).fill_(value)
     for index, seq in enumerate(sequences):
         padded[index, :seq.size(0)] = seq
     return padded, lengths

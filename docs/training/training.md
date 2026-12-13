@@ -122,16 +122,18 @@ chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 | `--resume-from-single-speaker-checkpoint PATH` | none | Change a single-speaker checkpoint into a multi-speaker model and continue |
 | `--discard-encoder` | off | Do not load the encoder weights of the base checkpoint. Not every engine supports it |
 | `--input-layer ids\|residual\|composition` | `ids` | The input of the VITS text encoder. `ids` learns one vector per id. `residual` and `composition` read `--input-features` (see [Training with a feature table](#training-with-a-feature-table)) |
-| `--input-features PATH` | none | A `features.json` made from the `phoneme_id_map` of this dataset. For `vits`, it needs `--input-layer residual` or `composition`. For `phonevits`, it is optional: without it, the phone features come from phonematcher. The other engines do not read it |
+| `--input-features PATH` | none | A `features.json` made from the `phoneme_id_map` of this dataset. For `vits`, it needs `--input-layer residual` or `composition`. `phonevits` refuses it: its phone features are in `config.json`. The other engines do not read it |
 | `--c-ctc FLOAT` | `0.1` | `phonevits` only. The weight of the IPA head CTC loss (see [PhoneVITS](phonevits.md)) |
 | `--c-cons FLOAT` | `0.1` | `phonevits` only. The weight of the consistency loss |
 | `--cons-warmup-steps INT` | `0` | `phonevits` only. The number of steps over which the consistency weight increases linearly to `--c-cons`. `0` gives the full weight at once |
 | `--cons-every-n INT` | `1` | `phonevits` only. Calculate the consistency loss on every Nth step |
 | `--freeze-backbone` | off | `phonevits` only. Train only the text encoder, the duration predictor and the IPA head of a warm-started model. Needs `--resume-from-checkpoint`. See [PhoneVITS](phonevits.md#adapt-a-trained-vits-checkpoint) |
 | `--duration-start-step INT` | `0` | `phonevits` only. With `--freeze-backbone`, the duration loss counts from this step |
-| `--consistency-teacher PATH` | unset | `phonevits` only. A VITS or PhoneVITS checkpoint whose frozen text encoder gives the target of the consistency loss |
-| `--init-phone-emb-from-checkpoint` | off | `phonevits` only. Start the phone vectors from the text embedding rows of the warm-start checkpoint, matched by symbol |
-| `--checkpoint-config PATH` | unset | `phonevits` only. The `config.json` with the `phoneme_id_map` of the warm-start and teacher checkpoints |
+| `--consistency-teacher PATH` | unset | `phonevits` only. A VITS checkpoint whose frozen text encoder gives the target of the consistency loss |
+| `--init-phone-emb-from-checkpoint` | off | `phonevits` only. Start the phone vectors from the text embedding rows of the warm-start checkpoint, fitted by least squares, so a symbol with marks takes the sum of its parts |
+| `--checkpoint-config PATH` | unset | `phonevits` only. The `config.json` with the `phoneme_id_map` of the warm-start checkpoint |
+| `--residual-dropout FLOAT` | `0.1` | `phonevits` only. The chance that the residual row of a phone position is zero in training |
+| `--feature-dropout FLOAT` | `0.0` | `phonevits` only. The chance that one feature value of a phone is zero in training |
 | `--modality-probs T,I,M` | `0.4,0.3,0.3` | `phonevits` only. The probabilities of text, IPA and mixed input for each utterance |
 | `--mix-word-ratio LOW,HIGH` | `0.3,0.5` | `phonevits` only. The range of the fraction of words that a mixed input replaces with phones |
 | `--log-audio-samples / --no-log-audio-samples` | off | Log synthesized validation audio after each epoch. It needs a TensorBoard logger |
@@ -154,7 +156,7 @@ There is no `--learning-rate` flag. The engine and its quality preset set the op
 | `--engine` | Architecture | Notes |
 |---|---|---|
 | `vits` | VITS, end to end | The default. One graph that gives the waveform |
-| `phonevits` | PhoneVITS, VITS that reads text, IPA or a mix | Needs `preprocess --phonevits`. See [PhoneVITS](phonevits.md). No export yet |
+| `phonevits` | PhoneVITS, VITS that reads text, IPA or a mix | Needs `preprocess --phonevits`. See [PhoneVITS](phonevits.md) |
 | `glowtts` | GlowTTS, flow-based mel | Two stages. See the [GlowTTS guide](engines/glowtts.md) |
 | `matcha` | Matcha, flow-matching mel | Two stages. See the [Matcha guide](engines/matcha.md) |
 | `fastpitch` | ForwardTTS, FastPitch variant | Two stages. See the [FastPitch guide](engines/fastpitch.md) |
@@ -390,7 +392,7 @@ A feature-input text encoder reads one distinctive-feature vector per phone id f
 uv pip install --prerelease=allow 'phoonnx[train-features]'
 ```
 
-The `--source` option selects the feature table: `phonematcher` (40 features, the last four for tone) or `orthography2ipa` (the 23 features of its `feats.py`). Each value is 1 (plus), -1 (minus) or 0 (does not apply). The file also records the source version and the sha256 of the map, so a text encoder can refuse a table made for a different map.
+The `--source` option selects the feature table: `phonematcher` (41 features, four of them for tone) or `orthography2ipa` (the 23 features of its `feats.py`). Each value is 1 (plus), -1 (minus) or 0 (does not apply). The file also records the source version and the sha256 of the map, so a text encoder can refuse a table made for a different map.
 
 Seven prosody features end every vector. A space sets `pros_word_boundary`, and `ˈ` and `ˌ` set the two stress rows. A punctuation character sets rows by its Unicode name, so the rule reads every script:
 
@@ -430,7 +432,7 @@ null ids: 2
   0 '_' pad
   7 '§' punctuation SECTION SIGN, no prosody rule
 ids out: 9
-wrote small_features.json (phonematcher <version>, 47 features, 7 prosody, 4 tone)
+wrote small_features.json (phonematcher <version>, 48 features, 7 prosody, 4 tone)
 ```
 
 A codepoint-level map has a separate id for each combining mark and modifier letter, and the source reads none of them alone. Such a map is refused. Use a map with one id per whole segment. orthography2ipa's `feats.py` does not read tie bars, so with `--source orthography2ipa` the command refuses a tied segment such as `d͡ʒ`, `t͡ʃ` or `k͜p`. A tied affricate or double articulation reads with `--source phonematcher`. phonematcher reads tied affricates, but it refuses a tied diphthong such as `a͡i`, because a diphthong is two segments.

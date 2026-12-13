@@ -53,6 +53,12 @@ _QUALITY_PRESETS: Dict[str, Dict[str, Any]] = {
 
 class VitsTrainingEngine(BaseTrainingEngine):
 
+    #: The id inputs of the graph after ``scales``, in order.
+    ID_INPUTS = ("sid", "langid")
+    #: The inputs of the graph before ``scales``. ``input`` and ``input_lengths`` are the
+    #: first two arguments of ``infer``; the others are its keyword arguments.
+    LEAD_INPUTS = ("input", "input_lengths")
+
     # ------------------------------------------------------------------
     # Required
     # ------------------------------------------------------------------
@@ -116,32 +122,29 @@ class VitsTrainingEngine(BaseTrainingEngine):
         num_speakers = model_g.n_speakers
         num_langs = model_g.n_langs if model_g.emb_l is not None else 0
         # the id inputs after ``scales``, in the order of the graph
-        id_inputs = [name for name, count in (("sid", num_speakers), ("langid", num_langs)) if count > 1]
+        counts = {"sid": num_speakers, "langid": num_langs}
+        id_inputs = [name for name in self.ID_INPUTS if counts[name] > 1]
         if kwargs.get("piper") and "langid" in id_inputs:
             raise ExportNotSupported(
                 f"Piper runs a VITS graph with the inputs {', '.join(PIPER_GRAPH_INPUTS + ('sid',))}; "
                 f"this graph takes {', '.join(PIPER_GRAPH_INPUTS + tuple(id_inputs))}")
 
         model_g.eval()
-        # a feature input layer exports as the id table it computes
-        model_g.enc_p.bake_input()
-        self._after_bake(model, model_config, output_dir, checkpoint_path.stem)
+        self._prepare_input(model_g)
         with torch.no_grad():
             model_g.dec.remove_weight_norm()
 
         # Forward wrapper
-        def infer_forward(
-            text: "torch.Tensor",
-            text_lengths: "torch.Tensor",
-            scales: "torch.Tensor",
-            *ids: "torch.Tensor",
-        ) -> "torch.Tensor":
+        def infer_forward(*args: "torch.Tensor") -> "torch.Tensor":
+            lead = dict(zip(self.LEAD_INPUTS, args))
+            scales = args[len(lead)]
+            given = dict(zip(id_inputs, args[len(lead) + 1:]))
             noise_scale = scales[0]
             length_scale = scales[1]
             noise_scale_w = scales[2]
-            given = dict(zip(id_inputs, ids))
             audio = model_g.infer(
-                text, text_lengths,
+                lead.pop("input"), lead.pop("input_lengths"),
+                **lead,
                 noise_scale=noise_scale,
                 length_scale=length_scale,
                 noise_scale_w=noise_scale_w,
@@ -157,19 +160,16 @@ class VitsTrainingEngine(BaseTrainingEngine):
         # weights mid-trace and abort the export on exactly the machines that
         # trained the model.
         device = next(model_g.parameters()).device
-        sequences = torch.randint(low=0, high=num_symbols, size=(1, 50),
-                                  dtype=torch.long, device=device)
-        sequence_lengths = torch.LongTensor([sequences.size(1)]).to(device)
         scales = torch.FloatTensor([0.667, 1.0, 0.8]).to(device)
 
-        input_names = ["input", "input_lengths", "scales"]
+        input_names = [*self.LEAD_INPUTS, "scales"]
         output_names = ["output"]
         dynamic_axes = {
             "input": {0: "batch_size", 1: "phonemes"},
             "input_lengths": {0: "batch_size"},
             "output": {0: "batch_size", 1: "channels", 2: "time"},
         }
-        dummy_input = (sequences, sequence_lengths, scales)
+        dummy_input = (*self._dummy_lead(model_g, device, dynamic_axes), scales)
         for name in id_inputs:
             input_names.append(name)
             dynamic_axes[name] = {0: "batch_size"}
@@ -196,7 +196,7 @@ class VitsTrainingEngine(BaseTrainingEngine):
 
             onnx_model = _onnx.load(str(output_path))
             del onnx_model.metadata_props[:]
-            for key, value in {
+            for key, value in self._metadata({
                 "model_type": "vits",
                 "n_speakers": num_speakers,
                 "n_vocab": num_symbols,
@@ -207,8 +207,7 @@ class VitsTrainingEngine(BaseTrainingEngine):
                 "phoneme_id_map": json.dumps(phoneme_id_map),
                 "has_espeak": phoneme_type == "espeak",
                 **({"n_langs": num_langs} if num_langs else {}),
-                **self._extra_metadata(model_config),
-            }.items():
+            }, model_config).items():
                 meta = onnx_model.metadata_props.add()
                 meta.key = key
                 meta.value = str(value)
@@ -230,13 +229,21 @@ class VitsTrainingEngine(BaseTrainingEngine):
         from phoonnx_train.vits.lightning import VitsModel
         return VitsModel.load_from_checkpoint(checkpoint_path, dataset=None)
 
-    def _after_bake(self, model: "pl.LightningModule", model_config: Dict[str, Any],
-                    output_dir: Path, stem: str) -> None:
-        """Run after the input layer is baked, before the weight norm is removed and the graph is traced."""
+    def _prepare_input(self, model_g: "torch.nn.Module") -> None:
+        """Make the text-encoder input exportable. A feature input layer exports as the id table it computes."""
+        model_g.enc_p.bake_input()
 
-    def _extra_metadata(self, model_config: Dict[str, Any]) -> Dict[str, Any]:
-        """ONNX metadata that adds to or replaces the VITS keys."""
-        return {}
+    def _dummy_lead(self, model_g: "torch.nn.Module", device: "torch.device",
+                    dynamic_axes: Dict[str, Dict[int, str]]) -> tuple:
+        """Example tensors for the ``LEAD_INPUTS`` of the graph. Adds the axes of inputs beyond the VITS ones."""
+        import torch
+
+        sequences = torch.randint(low=0, high=model_g.n_vocab, size=(1, 50), dtype=torch.long, device=device)
+        return sequences, torch.LongTensor([sequences.size(1)]).to(device)
+
+    def _metadata(self, metadata: Dict[str, Any], model_config: Dict[str, Any]) -> Dict[str, Any]:
+        """The ONNX metadata of the model: *metadata* is the VITS set."""
+        return metadata
 
     def _export_config(self, model_config: Dict[str, Any]) -> Dict[str, Any]:
         """The config written beside the ONNX model."""

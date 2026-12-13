@@ -1,45 +1,73 @@
-"""The PhoneVITS text-encoder input: grapheme embeddings and phone features in one id space."""
+"""The PhoneVITS text-encoder input: grapheme and special embeddings, and phone features with a residual."""
 import math
-from typing import Any, Dict, Mapping
+from typing import Sequence
 
 import torch
 from torch import nn
 
-from phoonnx_train.vits.input_features import FeatureInput
+from phoonnx_train.phonevits.units import FIRST_GRAPHEME_ID, PHONE
 
-#: Row of each symbol kind in the kind embedding.
-KINDS = ("phone", "grapheme")
+#: Rows of the kind embedding.
+PHONE_KIND = 2  # 0 is a special, 1 a grapheme
 
 
-class MixedInput(nn.Module):
-    """An input layer for ``TextEncoder`` that reads both symbol kinds.
+class PhoneInput(nn.Module):
+    """The input layer of ``TextEncoder``.
 
-    A grapheme id takes a learned vector. A phone id takes the composition
-    :class:`FeatureInput` over its phone features. Both then add the learned
-    vector of their kind. The kind of each id is fixed, so :meth:`table` gives
-    one vector per id and ``TextEncoder.bake_input`` folds the layer into one
-    ``nn.Embedding``.
+    A special or a grapheme id takes a row of one embedding table. A phone
+    position (id ``PHONE``) takes ``W f + b + e[s]``: ``f`` is the feature vector
+    of its segment, and ``e`` is a residual row of each segment of the training
+    inventory. ``segment_index`` is the inventory index of the segment, or -1 for
+    an unseen segment and at every other position; -1 selects no residual. A kind
+    row is added to every position. ``e`` and the kind rows start at zero.
+
+    The learned tables are scaled by the square root of the hidden size, as the
+    id embedding of VITS is. ``residual_dropout`` zeroes the residual of a phone
+    position, and ``feature_dropout`` zeroes single features, both in training only.
     """
 
-    def __init__(self, symbol_kinds: Mapping[str, str], phone_features: Dict[str, Any], hidden_channels: int):
+    def __init__(self, num_symbols: int, num_segments: int, num_features: int, hidden_channels: int,
+                 residual_dropout: float = 0.1, feature_dropout: float = 0.0):
         super().__init__()
-        n_vocab = len(phone_features["features"])
-        if sorted(int(i) for i in symbol_kinds) != list(range(n_vocab)):
-            raise ValueError(f"symbol_kinds must give a kind to each of the {n_vocab} ids")
-        kinds = [KINDS.index(symbol_kinds[str(i)]) for i in range(n_vocab)]
-        self.register_buffer("kinds", torch.tensor(kinds), persistent=False)
-        self.register_buffer("is_grapheme", (self.kinds == KINDS.index("grapheme"))[:, None], persistent=False)
+        for name, value in (("residual_dropout", residual_dropout), ("feature_dropout", feature_dropout)):
+            if not 0.0 <= value < 1.0:
+                raise ValueError(f"{name} needs 0 <= p < 1; got {value}")
         self.scale = math.sqrt(hidden_channels)
-        self.phones = FeatureInput(phone_features, hidden_channels, "composition")
-        self.graphemes = nn.Embedding(n_vocab, hidden_channels)
-        nn.init.normal_(self.graphemes.weight, 0.0, hidden_channels ** -0.5)
-        self.kind = nn.Embedding(len(KINDS), hidden_channels)
-        nn.init.normal_(self.kind.weight, 0.0, hidden_channels ** -0.5)
+        self.residual_dropout = residual_dropout
+        self.feature_dropout = feature_dropout
+        self.tokens = nn.Embedding(num_symbols, hidden_channels)
+        nn.init.normal_(self.tokens.weight, 0.0, hidden_channels ** -0.5)
+        self.proj = nn.Linear(num_features, hidden_channels)
+        nn.init.normal_(self.proj.weight, 0.0, num_features ** -0.5)
+        nn.init.zeros_(self.proj.bias)
+        self.residual = nn.Embedding(num_segments, hidden_channels)
+        nn.init.zeros_(self.residual.weight)
+        self.kind = nn.Embedding(3, hidden_channels)
+        nn.init.zeros_(self.kind.weight)
 
-    def table(self) -> torch.Tensor:
-        """The input vector of every id, ``[n_vocab, hidden]``."""
-        return self(torch.arange(self.kinds.size(0), device=self.kinds.device))
+    def forward(self, ids: torch.Tensor, features: torch.Tensor, segment_index: torch.Tensor) -> torch.Tensor:
+        """Input vectors ``[b, t, hidden]`` of ids ``[b, t]``, features ``[b, t, F]`` and segment indices ``[b, t]``."""
+        is_phone = (ids == PHONE).unsqueeze(-1)
+        if self.training and self.feature_dropout > 0:
+            features = features * (torch.rand_like(features) >= self.feature_dropout)
+        residual = self.residual(segment_index.clamp(min=0)) * (segment_index >= 0).unsqueeze(-1)
+        if self.training and self.residual_dropout > 0:
+            residual = residual * (torch.rand_like(residual[..., :1]) >= self.residual_dropout)
+        phone = self.proj(features) + residual * self.scale
+        own = torch.where(is_phone, phone, self.tokens(ids) * self.scale)
+        kinds = (ids >= FIRST_GRAPHEME_ID).long()
+        kinds = torch.where(is_phone.squeeze(-1), torch.full_like(kinds, PHONE_KIND), kinds)
+        return own + self.kind(kinds) * self.scale
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        own = torch.where(self.is_grapheme[x], self.graphemes(x) * self.scale, self.phones(x))
-        return own + self.kind(self.kinds[x]) * self.scale
+
+class SegmentFeatures(nn.Module):
+    """The feature vector of each segment of the training inventory, ``[N, F]``, looked up by index."""
+
+    def __init__(self, features: Sequence[Sequence[float]]):
+        super().__init__()
+        self.register_buffer("table", torch.tensor(features, dtype=torch.float32).reshape(len(features), -1),
+                             persistent=False)
+
+    def forward(self, segment_index: torch.Tensor) -> torch.Tensor:
+        """``[b, t, F]`` features; zeros where the index is -1."""
+        return self.table[segment_index.clamp(min=0)] * (segment_index >= 0).unsqueeze(-1)

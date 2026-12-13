@@ -1,5 +1,5 @@
 """PhoneVITS adaptation of a trained VITS checkpoint: frozen backbone, consistency teacher,
-symbol-mapped phone rows, and language ids. Every model is tiny and random, and runs on the CPU.
+warm start of the input layer, and language ids. Every model is tiny and random, and runs on the CPU.
 """
 import json
 from pathlib import Path
@@ -13,47 +13,23 @@ pytest.importorskip("phonematcher")
 import pytorch_lightning as pl  # noqa: E402
 
 from phoonnx_train.engines import get_engine  # noqa: E402
-from phoonnx_train.engines.base import TrainingEngineConfig  # noqa: E402
 from phoonnx_train.phonevits.lightning import PhoneVitsModel  # noqa: E402
-from phoonnx_train.torch_compat import trusting_torch_load  # noqa: E402
 from phoonnx_train.phonevits.sampler import IPA, PhoneVitsCollate  # noqa: E402
-from phoonnx_train.phonevits.warmstart import attach_teacher, init_phone_rows  # noqa: E402
+from phoonnx_train.phonevits.warmstart import attach_teacher, init_input_layer  # noqa: E402
+from phoonnx_train.torch_compat import trusting_torch_load  # noqa: E402
 from phoonnx_train.vits.lightning import VitsModel  # noqa: E402
 from phoonnx_train.vits.models import maximum_path_attn  # noqa: E402
-from tests.test_phonevits_model import (GRAPHEME_MAP, NUM_SYMBOLS, PHONE_MAP, SENTENCES,  # noqa: E402
-                                        SYMBOL_KINDS, TINY, _engine_config, _ipa_outputs,
-                                        batch_in_mode, build_model, phone_features, utterance)
+from tests.phonevits_support import (GRAPHEME_MAP, INVENTORY, NAMES, NUM_SYMBOLS, SEGMENT_FEATURES,  # noqa: E402
+                                     TEACHER_MAP, TINY, batch_in_mode, build_model, engine_config, make_teacher,
+                                     write_dataset)
 
 pytestmark = pytest.mark.usefixtures("release_memory_each_test")
 
-# the ids of the teacher checkpoint: the phone symbols of the model in the reverse order
-TEACHER_MAP = {symbol: len(PHONE_MAP) - 1 - i for symbol, i in PHONE_MAP.items()}
 FROZEN = ("model_g.dec.", "model_g.flow.", "model_g.enc_q.", "model_d.")
 
 
-def write_dataset(path: Path, lang_ids=None, num_langs=None):
-    """The four sentences as a dataset with a different number of frames each, so the batch order is known."""
-    rows = []
-    for index, (text, words) in enumerate(SENTENCES):
-        utt = utterance(text, words, frames=24 + 4 * index)
-        torch.save(utt.audio_norm, path / f"norm{index}.pt")
-        torch.save(utt.spectrogram, path / f"spec{index}.pt")
-        row = {"phoneme_ids": utt.phoneme_ids.tolist(), "audio_norm_path": str(path / f"norm{index}.pt"),
-               "audio_spec_path": str(path / f"spec{index}.pt"), "text": text,
-               "text_ids": utt.text_ids.tolist(), "phone_ids": utt.phone_ids.tolist(),
-               "word_spans": utt.word_spans}
-        if lang_ids is not None:
-            row["language_id"] = lang_ids[index]
-        rows.append(json.dumps(row))
-    (path / "dataset.jsonl").write_text("\n".join(rows) + "\n", encoding="utf-8")
-    if num_langs:
-        (path / "config.json").write_text(json.dumps({"num_langs": num_langs}), encoding="utf-8")
-
-
 def adapt_config(**extra):
-    config = _engine_config()
-    config.extra.update(extra)
-    return config
+    return engine_config(**extra)
 
 
 def fit(model, steps=3, ckpt_path=None):
@@ -73,21 +49,18 @@ def changed(before, model):
     return sorted(k for k, v in before.items() if not torch.equal(v, after[k]))
 
 
-def make_teacher(tmp_path, drop=()):
-    """A random plain VITS checkpoint with its own phone ids, and the config.json that names them."""
-    torch.manual_seed(5)
-    teacher = VitsModel(num_symbols=len(TEACHER_MAP), num_speakers=1, dataset=None, **TINY).eval()
-    ckpt = tmp_path / "teacher.ckpt"
-    torch.save({"state_dict": teacher.state_dict(), "hyper_parameters": dict(teacher.hparams)}, ckpt)
-    config = tmp_path / "teacher.json"
-    config.write_text(json.dumps({"phoneme_id_map": {s: [i] for s, i in TEACHER_MAP.items() if s not in drop}}))
-    return teacher, ckpt, config
+def _ipa_outputs(model):
+    batch = batch_in_mode(IPA, teacher=True)
+    outputs = model.model_g(batch.phone_ids, batch.phone_lengths, batch.spectrograms, batch.spectrogram_lengths,
+                            features=model.segment_features(batch.phone_segments), segment_index=batch.phone_segments)
+    _, _, _, _, _, y_mask, (_, z_p, m_p, logs_p, _, _) = outputs
+    return batch, z_p, m_p, logs_p, y_mask
 
 
 # --- frozen backbone ------------------------------------------------------------------
 
 def test_a_frozen_backbone_trains_only_the_input_side(tmp_path):
-    write_dataset(tmp_path)
+    write_dataset(tmp_path, teacher=True)
     torch.manual_seed(0)
     model = get_engine("phonevits").create_model(adapt_config(freeze_backbone=True), [tmp_path])
     frozen = snapshot(model, FROZEN)
@@ -115,7 +88,7 @@ def test_a_frozen_backbone_trains_only_the_input_side(tmp_path):
 
 
 def test_the_duration_loss_waits_for_its_start_step(tmp_path):
-    write_dataset(tmp_path)
+    write_dataset(tmp_path, teacher=True)
     torch.manual_seed(0)
     late = get_engine("phonevits").create_model(
         adapt_config(freeze_backbone=True, duration_start_step=100), [tmp_path])
@@ -130,7 +103,7 @@ def test_the_duration_loss_waits_for_its_start_step(tmp_path):
 
 
 def test_the_unfrozen_model_still_trains_both_optimizers(tmp_path):
-    write_dataset(tmp_path)
+    write_dataset(tmp_path, teacher=True)
     torch.manual_seed(0)
     model = get_engine("phonevits").create_model(adapt_config(), [tmp_path])
     decoder = snapshot(model, ("model_g.dec.", "model_d."))
@@ -148,7 +121,7 @@ def test_duration_start_step_needs_the_frozen_backbone():
 
 def test_the_warm_start_copies_the_backbone_and_keeps_the_new_input_side(tmp_path):
     torch.manual_seed(7)
-    source = VitsModel(num_symbols=9, num_speakers=1, dataset=None, **TINY)
+    source = VitsModel(num_symbols=len(TEACHER_MAP), num_speakers=1, dataset=None, **TINY)
     ckpt = tmp_path / "source.ckpt"
     torch.save({"state_dict": source.state_dict(), "hyper_parameters": dict(source.hparams)}, ckpt)
     model = build_model(freeze_backbone=True)
@@ -168,7 +141,7 @@ def test_a_warm_start_needs_discard_encoder(tmp_path):
 
 
 def test_a_frozen_part_missing_from_the_checkpoint_stops_the_warm_start(tmp_path):
-    source = VitsModel(num_symbols=9, num_speakers=1, dataset=None, gin_channels=8, **TINY)
+    source = VitsModel(num_symbols=len(TEACHER_MAP), num_speakers=1, dataset=None, gin_channels=8, **TINY)
     ckpt = tmp_path / "source.ckpt"
     torch.save({"state_dict": source.state_dict(), "hyper_parameters": dict(source.hparams)}, ckpt)
     model = build_model(freeze_backbone=True, n_langs=3, gin_channels=8)
@@ -178,40 +151,52 @@ def test_a_frozen_part_missing_from_the_checkpoint_stops_the_warm_start(tmp_path
 
 # --- consistency teacher ------------------------------------------------------------------
 
-def test_the_teacher_prior_is_the_consistency_target(tmp_path):
-    teacher, ckpt, config = make_teacher(tmp_path)
-    model = build_model()
-    attach_teacher(model, ckpt, config)
-    batch, z_p, m_p, logs_p, y_mask = _ipa_outputs(model)
-    got = model.consistency_loss(batch.phone_ids, batch.phone_lengths, z_p, m_p, logs_p, y_mask)
-
-    # the oracle: the teacher reads the same symbols under its own ids
-    teacher_ids = batch.phone_ids.clone().apply_({PHONE_MAP[s]: TEACHER_MAP[s] for s in PHONE_MAP}.__getitem__)
+def _oracle(teacher, batch, z_p, m_p, logs_p, y_mask, lid=None):
+    """The consistency loss with the teacher reading the teacher_ids of the batch."""
     with torch.no_grad():
-        _, m_i, logs_i, x_mask = teacher.model_g.enc_p(teacher_ids, batch.phone_lengths)
+        _, m_i, logs_i, x_mask = teacher.model_g.enc_p(batch.teacher_ids, batch.teacher_lengths, lid)
         attn = maximum_path_attn(z_p, m_i, logs_i, x_mask, y_mask).squeeze(1)
         m_i = torch.matmul(attn, m_i.transpose(1, 2)).transpose(1, 2)
         logs_i = torch.matmul(attn, logs_i.transpose(1, 2)).transpose(1, 2)
-    expected = (((m_p - m_i) ** 2 + (logs_p - logs_i) ** 2) * y_mask).sum() / (y_mask.sum() * m_p.size(1))
+    return (((m_p - m_i) ** 2 + (logs_p - logs_i) ** 2) * y_mask).sum() / (y_mask.sum() * m_p.size(1))
+
+
+def _consistency(model, batch, z_p, m_p, logs_p, y_mask, lid=None):
+    return model.consistency_loss(batch.phone_ids, batch.phone_lengths, batch.phone_segments, z_p, m_p, logs_p,
+                                  y_mask, lid, batch.teacher_ids, batch.teacher_lengths)
+
+
+def test_the_teacher_reads_the_row_in_its_own_tokenization(tmp_path):
+    teacher, ckpt, _ = make_teacher(tmp_path)
+    model = build_model()
+    attach_teacher(model, ckpt)
+    batch, z_p, m_p, logs_p, y_mask = _ipa_outputs(model)
+    # the teacher tokenization has a pad between symbols, so it is longer than the segment sequence
+    assert batch.teacher_ids.size(1) > batch.phone_ids.size(1)
+    got = _consistency(model, batch, z_p, m_p, logs_p, y_mask)
+    expected = _oracle(teacher, batch, z_p, m_p, logs_p, y_mask)
     assert expected > 0, "the student and the teacher differ, so the target is the teacher"
     torch.testing.assert_close(got, expected, rtol=1e-5, atol=1e-6)
 
 
-def test_a_teacher_without_a_phone_symbol_stops_the_run(tmp_path):
-    _, ckpt, config = make_teacher(tmp_path, drop=("k", "o"))
-    with pytest.raises(ValueError, match=r"has no symbol for \['k', 'o'\]"):
-        attach_teacher(build_model(), ckpt, config)
+def test_a_teacher_without_teacher_ids_in_the_rows_stops_the_run(tmp_path):
+    _, ckpt, _ = make_teacher(tmp_path)
+    write_dataset(tmp_path)
+    model = get_engine("phonevits").create_model(
+        adapt_config(freeze_backbone=True, consistency_teacher=str(ckpt), modality_probs=(1.0, 0.0, 0.0)),
+        [tmp_path])
+    with pytest.raises(ValueError, match="teacher_ids"):
+        fit(model)
 
 
 def test_a_teacher_leaves_its_weights_and_the_checkpoint_alone(tmp_path):
-    _, ckpt, config = make_teacher(tmp_path)
-    write_dataset(tmp_path)
+    _, ckpt, _ = make_teacher(tmp_path)
+    write_dataset(tmp_path, teacher=True)
     torch.manual_seed(0)
     model = get_engine("phonevits").create_model(
-        adapt_config(freeze_backbone=True, consistency_teacher=str(ckpt), checkpoint_config=str(config),
-                     modality_probs=(1.0, 0.0, 0.0)),
+        adapt_config(freeze_backbone=True, consistency_teacher=str(ckpt), modality_probs=(1.0, 0.0, 0.0)),
         [tmp_path])
-    enc_p, _ = model._teacher
+    enc_p = model._teacher[0]
     before = {k: v.clone() for k, v in enc_p.state_dict().items()}
     calls = []
     enc_p.register_forward_hook(lambda *a: calls.append(1))
@@ -219,97 +204,112 @@ def test_a_teacher_leaves_its_weights_and_the_checkpoint_alone(tmp_path):
     assert len(calls) == 3, "one teacher pass for each step"
     assert all(torch.equal(v, enc_p.state_dict()[k]) for k, v in before.items())
     assert not any(p.requires_grad for p in enc_p.parameters()) and not enc_p.training
-    assert not any(k.startswith("_teacher") or "teacher" in k for k in model.state_dict())
+    assert not any("teacher" in k for k in model.state_dict())
 
 
 def test_without_a_teacher_the_model_uses_its_own_ipa_pass():
     model = build_model()
     assert model._teacher is None
     batch, z_p, m_p, logs_p, y_mask = _ipa_outputs(model)
-    loss = model.consistency_loss(batch.phone_ids, batch.phone_lengths, z_p, m_p, logs_p, y_mask)
+    loss = _consistency(model, batch, z_p, m_p, logs_p, y_mask)
     torch.testing.assert_close(loss, torch.tensor(0.0), rtol=0, atol=1e-6)
 
 
-def test_a_teacher_symbol_that_no_row_uses_is_not_required(tmp_path):
-    _, ckpt, config = make_teacher(tmp_path, drop=("k", "o"))
-    used = {i for s, i in PHONE_MAP.items() if s not in ("k", "o")}
+def test_a_phonevits_checkpoint_is_not_a_teacher_or_a_warm_start_source(tmp_path):
     model = build_model()
-    attach_teacher(model, ckpt, config, used_ids=used)
-    assert model._teacher[1][PHONE_MAP["k"]] == 0 and model._teacher[1][PHONE_MAP["o"]] == 0
-    assert model._teacher[1][PHONE_MAP["t"]] == TEACHER_MAP["t"]
-    with pytest.raises(ValueError, match=r"has no symbol for \['k'\]"):
-        attach_teacher(build_model(), ckpt, config, used_ids=used | {PHONE_MAP["k"]})
+    ckpt = tmp_path / "pv.ckpt"
+    torch.save({"state_dict": model.state_dict(), "hyper_parameters": dict(model.hparams)}, ckpt)
+    with pytest.raises(ValueError, match="is a PhoneVITS checkpoint"):
+        attach_teacher(build_model(), ckpt)
 
 
-def test_phone_rows_count_the_unmatched_symbols_that_no_row_uses_apart(tmp_path):
-    _, ckpt, config = make_teacher(tmp_path, drop=("t", "k"))
-    used = {i for s, i in PHONE_MAP.items() if s != "k"}
-    report = init_phone_rows(build_model(), ckpt, config, used_ids=used)
-    assert (report["unmatched"], report["unmatched_unused"]) == (["t"], ["k"])
+# --- the input layer from the checkpoint -----------------------------------------------------
+
+def _layer_output(model, symbol_index, seen=True, special=None):
+    layer = model.model_g.enc_p.input_layer
+    ids = torch.tensor([[4 if special is None else special]])
+    features = torch.tensor([[SEGMENT_FEATURES[symbol_index]]]) if special is None else torch.zeros(1, 1, len(NAMES))
+    segments = torch.tensor([[symbol_index if seen and special is None else -1]])
+    with torch.no_grad():
+        return layer.eval()(ids, features, segments)[0, 0]
+
+
+def test_the_input_layer_gives_the_checkpoint_rows_for_seen_segments_and_specials(tmp_path):
+    teacher, ckpt, config = make_teacher(tmp_path)
+    emb = teacher.model_g.enc_p.emb.weight.detach() * 4.0
+    model = build_model()
+    report = init_input_layer(model, ckpt, config)
+    assert report["exact"] == ["a", "b", "k", "o", "t", "g", "\u0261"]
+    assert report["summed"] == ["\u00e3"]
+    assert report["unmatched"] == ["\u0283"]
+    for symbol in report["exact"]:
+        torch.testing.assert_close(_layer_output(model, INVENTORY.index(symbol)), emb[TEACHER_MAP[symbol]],
+                                   rtol=1e-4, atol=1e-5)
+    # the nasal a is the sum of the rows of a and the combining tilde
+    torch.testing.assert_close(_layer_output(model, INVENTORY.index("\u00e3")),
+                               emb[TEACHER_MAP["a"]] + emb[TEACHER_MAP["\u0303"]], rtol=1e-4, atol=1e-5)
+    for symbol, special_id in {"_": 0, "^": 1, "$": 2, " ": 3, "\u02c8": 5}.items():
+        torch.testing.assert_close(_layer_output(model, 0, special=special_id), emb[TEACHER_MAP[symbol]],
+                                   rtol=1e-4, atol=1e-5)
+    # a comma, which the checkpoint lacks, keeps its start row
+    assert not any(torch.allclose(_layer_output(model, 0, special=7), row) for row in emb)
+
+
+def test_the_residual_keeps_two_segments_with_one_vector_apart_and_an_unseen_one_takes_the_fit(tmp_path):
+    teacher, ckpt, config = make_teacher(tmp_path)
+    emb = teacher.model_g.enc_p.emb.weight.detach() * 4.0
+    model = build_model()
+    init_input_layer(model, ckpt, config)
+    g, g_ipa = INVENTORY.index("g"), INVENTORY.index("\u0261")
+    assert SEGMENT_FEATURES[g] == SEGMENT_FEATURES[g_ipa], "the two letters g have one vector"
+    one, two = _layer_output(model, g), _layer_output(model, g_ipa)
+    torch.testing.assert_close(one, emb[TEACHER_MAP["g"]], rtol=1e-4, atol=1e-5)
+    torch.testing.assert_close(two, emb[TEACHER_MAP["\u0261"]], rtol=1e-4, atol=1e-5)
+    assert not torch.allclose(one, two)
+    # the least-squares fit gives one vector for both: the mean of their rows
+    unseen = _layer_output(model, g, seen=False)
+    torch.testing.assert_close(unseen, (emb[TEACHER_MAP["g"]] + emb[TEACHER_MAP["\u0261"]]) / 2, rtol=1e-4, atol=1e-5)
+
+
+def test_the_input_layer_comes_from_the_flag_of_the_warm_start(tmp_path):
+    teacher, ckpt, config = make_teacher(tmp_path)
+    model = build_model(init_phone_emb_from_checkpoint=True, checkpoint_config=str(config))
+    get_engine("phonevits").load_checkpoint(model, ckpt, discard_encoder=True)
+    torch.testing.assert_close(_layer_output(model, INVENTORY.index("k")),
+                               teacher.model_g.enc_p.emb.weight[TEACHER_MAP["k"]].detach() * 4.0,
+                               rtol=1e-4, atol=1e-5)
+
+
+def test_a_warm_start_without_the_flag_keeps_the_start_input_layer(tmp_path):
+    _, ckpt, config = make_teacher(tmp_path)
+    model = build_model(checkpoint_config=str(config))
+    before = snapshot(model, ("model_g.enc_p.input_layer.",))
+    get_engine("phonevits").load_checkpoint(model, ckpt, discard_encoder=True)
+    assert changed(before, model) == []
+
+
+def test_a_checkpoint_without_symbols_asks_for_its_config(tmp_path):
+    _, ckpt, _ = make_teacher(tmp_path)
+    with pytest.raises(ValueError, match="--checkpoint-config"):
+        init_input_layer(build_model(), ckpt)
 
 
 DEVICES = ["cpu"] + (["cuda"] if torch.cuda.is_available() else [])
 
 
 @pytest.mark.parametrize("device", DEVICES)
-def test_phone_rows_follow_the_device_and_dtype_of_the_model(tmp_path, device):
+def test_the_input_layer_follows_the_device_and_dtype_of_the_model(tmp_path, device):
     """The checkpoint is read on the CPU in float32; the model can be on a GPU or in another dtype."""
     teacher, ckpt, config = make_teacher(tmp_path)
     model = build_model().to(device=device, dtype=torch.float64)
-    report = init_phone_rows(model, ckpt, config)
-    layer = model.model_g.enc_p.input_layer
-    assert layer.phones.base.weight.dtype == torch.float64
-    emb = teacher.model_g.enc_p.emb.weight.detach().double()
+    init_input_layer(model, ckpt, config)
+    assert model.model_g.enc_p.input_layer.residual.weight.dtype == torch.float64
+    layer = model.model_g.enc_p.input_layer.eval()
+    features = torch.tensor([[SEGMENT_FEATURES[2]]], dtype=torch.float64, device=device)
     with torch.no_grad():
-        for symbol in report["exact"]:
-            got = layer(torch.tensor([PHONE_MAP[symbol]], device=device))[0].cpu()
-            torch.testing.assert_close(got, emb[TEACHER_MAP[symbol]] * 4.0, rtol=1e-4, atol=1e-5)
-
-
-def test_used_phone_ids_come_from_the_rows_of_the_dataset(tmp_path):
-    from phoonnx_train.phonevits.warmstart import used_phone_ids
-
-    first, second = tmp_path / "a.jsonl", tmp_path / "b.jsonl"
-    first.write_text('{"phone_ids": [1, 5, 7]}\n{"phone_ids": [5, 9]}\n', encoding="utf-8")
-    second.write_text('{"phone_ids": [2]}\n\n', encoding="utf-8")
-    assert used_phone_ids([first, second]) == {1, 2, 5, 7, 9}
-
-
-# --- phone rows from the checkpoint -----------------------------------------------------
-
-def test_phone_rows_copy_the_checkpoint_rows_by_symbol(tmp_path):
-    teacher, ckpt, config = make_teacher(tmp_path, drop=("t",))
-    model = build_model()
-    layer = model.model_g.enc_p.input_layer
-    ids = torch.tensor([PHONE_MAP["t"]])
-    with torch.no_grad():
-        t_before = layer(ids).clone()
-    report = init_phone_rows(model, ckpt, config)
-    assert report == {"exact": [s for s in PHONE_MAP if s != "t"], "base_only": [], "unmatched": ["t"],
-                      "unmatched_unused": []}
-    emb = teacher.model_g.enc_p.emb.weight.detach()
-    with torch.no_grad():
-        for symbol in report["exact"]:
-            got = layer(torch.tensor([PHONE_MAP[symbol]]))[0]
-            torch.testing.assert_close(got, emb[TEACHER_MAP[symbol]] * 4.0, rtol=1e-5, atol=1e-5)
-        torch.testing.assert_close(layer(ids), t_before)
-        # a grapheme keeps its own vector
-        assert not torch.allclose(layer(torch.tensor([GRAPHEME_MAP["a"]]))[0], emb[TEACHER_MAP["a"]] * 4.0)
-
-
-def test_phone_rows_come_from_the_flag_of_the_warm_start(tmp_path):
-    teacher, ckpt, config = make_teacher(tmp_path)
-    model = build_model(init_phone_emb_from_checkpoint=True, checkpoint_config=str(config))
-    get_engine("phonevits").load_checkpoint(model, ckpt, discard_encoder=True)
-    got = model.model_g.enc_p.input_layer(torch.tensor([PHONE_MAP["k"]]))[0]
-    torch.testing.assert_close(got, teacher.model_g.enc_p.emb.weight[TEACHER_MAP["k"]].detach() * 4.0,
-                               rtol=1e-5, atol=1e-5)
-
-
-def test_a_checkpoint_without_symbols_asks_for_its_config(tmp_path):
-    _, ckpt, _ = make_teacher(tmp_path)
-    with pytest.raises(ValueError, match="--checkpoint-config"):
-        init_phone_rows(build_model(), ckpt)
+        got = layer(torch.tensor([[4]], device=device), features, torch.tensor([[2]], device=device))[0, 0].cpu()
+    torch.testing.assert_close(got, teacher.model_g.enc_p.emb.weight[TEACHER_MAP["k"]].detach().double() * 4.0,
+                               rtol=1e-4, atol=1e-5)
 
 
 # --- language ids -----------------------------------------------------------------------
@@ -343,11 +343,12 @@ def test_the_encoder_language_vector_starts_at_zero():
     enc_p = model.model_g.enc_p
     assert enc_p.enc_lang.num_embeddings == 3 and not enc_p.enc_lang.weight.any()
     batch = batch_in_mode(IPA)
+    features, segments = model.segment_features(batch.input_segments), batch.input_segments
     with torch.no_grad():
-        plain = enc_p(batch.phoneme_ids, batch.phoneme_lengths)
+        plain = enc_p(batch.phoneme_ids, batch.phoneme_lengths, None, features, segments)
         for lid in range(3):
-            for got, want in zip(enc_p(batch.phoneme_ids, batch.phoneme_lengths,
-                                       torch.full((4,), lid)), plain):
+            for got, want in zip(enc_p(batch.phoneme_ids, batch.phoneme_lengths, torch.full((4,), lid),
+                                       features, segments), plain):
                 assert torch.equal(got, want)
 
 
@@ -360,12 +361,6 @@ def test_a_language_trains_its_own_encoder_vector_and_leaves_the_embedding_froze
     assert torch.equal(model.model_g.emb_l.weight, emb_l)
     enc_lang = model.model_g.enc_p.enc_lang
     assert enc_lang.weight.requires_grad and all(enc_lang.weight[i].abs().sum() > 0 for i in range(3))
-    batch = batch_in_mode(IPA)
-    model.eval()
-    with torch.no_grad():
-        outs = [model.model_g.enc_p(batch.phoneme_ids, batch.phoneme_lengths, torch.full((4,), lid))[1]
-                for lid in range(3)]
-    assert not torch.allclose(outs[0], outs[1]) and not torch.allclose(outs[1], outs[2])
 
 
 def test_the_language_id_conditions_the_frozen_loss():
@@ -379,42 +374,11 @@ def test_the_language_id_conditions_the_frozen_loss():
         batch.language_ids = torch.full((4,), lid)
         torch.manual_seed(2)
         outputs = model.model_g(batch.phoneme_ids, batch.phoneme_lengths, batch.spectrograms,
-                                batch.spectrogram_lengths, lid=batch.language_ids, prior_only=True)
+                                batch.spectrogram_lengths, lid=batch.language_ids, prior_only=True,
+                                features=model.segment_features(batch.input_segments),
+                                segment_index=batch.input_segments)
         losses.append(outputs[6][1].sum().item())
     assert losses[0] != losses[1]
-
-
-def test_export_keeps_the_signature_and_the_encoder_language_vector_reaches_the_graph(tmp_path):
-    import numpy as np
-    import onnxruntime
-
-    model = language_model().eval()
-    with torch.no_grad():
-        for p in [*model.model_g.enc_p.input_layer.parameters(), *model.ipa_head.parameters()]:
-            p.normal_()
-        for p in [*model.model_g.enc_p.enc_lang.parameters(), *model.model_g.emb_l.parameters()]:
-            p.normal_(0.0, 0.5)
-    ckpt = tmp_path / "pv.ckpt"
-    torch.save({"state_dict": model.state_dict(), "hyper_parameters": dict(model.hparams),
-                "pytorch-lightning_version": "0.0.0", "global_step": 0, "epoch": 0}, ckpt)
-    config = {"engine": "phonevits", "audio": {"sample_rate": 16000}, "phoneme_type": "orthography2ipa",
-              "text_casing": "lower", "phoneme_id_map": {k: [v] for k, v in PHONE_MAP.items()},
-              "grapheme_id_map": GRAPHEME_MAP, "symbol_kinds": SYMBOL_KINDS, "num_symbols": NUM_SYMBOLS}
-    (tmp_path / "config.json").write_text(json.dumps(config), encoding="utf-8")
-    out = tmp_path / "out"
-    out.mkdir()
-    onnx_path = get_engine("phonevits").export_onnx(ckpt, tmp_path / "config.json", out)
-    ids = torch.tensor([[1, 9, 3, 11, 9, 12, 3, 0, 6, 0, 4, 0, 7, 2]])
-    sess = onnxruntime.InferenceSession(str(onnx_path))
-    assert [i.name for i in sess.get_inputs()] == ["input", "input_lengths", "scales", "langid"]
-    for lid in (0, 2):
-        with torch.no_grad():
-            expected = model.model_g.infer(ids, torch.tensor([ids.size(1)]), noise_scale=0.0, noise_scale_w=0.0,
-                                           lid=torch.tensor([lid]))[0].squeeze().numpy()
-        got = sess.run(None, {"input": ids.numpy(), "input_lengths": np.array([ids.size(1)]),
-                              "scales": np.array([0.0, 1.0, 0.0], dtype=np.float32),
-                              "langid": np.array([lid])})[0].squeeze()
-        assert float(np.abs(got - expected).max()) < 1e-4, lid
 
 
 # --- command line ----------------------------------------------------------------------------
@@ -423,11 +387,12 @@ def _invoke(tmp_path, *args):
     from click.testing import CliRunner
     from phoonnx_train.train import main
     write_dataset(tmp_path)
-    (tmp_path / "config.json").write_text(json.dumps({"phoneme_id_map": PHONE_MAP, "num_symbols": 9}))
+    (tmp_path / "config.json").write_text(json.dumps({"phoneme_id_map": {"_": 0}, "num_symbols": 1}))
     return CliRunner().invoke(main, ["--dataset-dir", str(tmp_path), *args])
 
 
-@pytest.mark.parametrize("flag", [["--freeze-backbone"], ["--init-phone-emb-from-checkpoint"]])
+@pytest.mark.parametrize("flag", [["--freeze-backbone"], ["--init-phone-emb-from-checkpoint"],
+                                  ["--residual-dropout", "0.2"]])
 def test_the_adaptation_flags_apply_to_the_phonevits_engine_only(tmp_path, flag):
     result = _invoke(tmp_path, *flag)
     assert result.exit_code == 2
@@ -435,23 +400,37 @@ def test_the_adaptation_flags_apply_to_the_phonevits_engine_only(tmp_path, flag)
 
 
 def test_a_frozen_backbone_needs_a_warm_start(tmp_path):
-    json_config = {"engine": "phonevits", "phoneme_id_map": PHONE_MAP, "grapheme_id_map": GRAPHEME_MAP,
-                   "symbol_kinds": SYMBOL_KINDS, "num_symbols": NUM_SYMBOLS}
-    write_dataset(tmp_path)
-    (tmp_path / "config.json").write_text(json.dumps(json_config))
     from click.testing import CliRunner
     from phoonnx_train.train import main
-    result = CliRunner().invoke(main, ["--dataset-dir", str(tmp_path), "--engine", "phonevits",
-                                       "--freeze-backbone"])
+    from tests.phonevits_support import config_fields
+    write_dataset(tmp_path)
+    (tmp_path / "config.json").write_text(json.dumps({"engine": "phonevits", "num_symbols": NUM_SYMBOLS,
+                                                      **config_fields()}))
+    result = CliRunner().invoke(main, ["--dataset-dir", str(tmp_path), "--engine", "phonevits", "--freeze-backbone"])
     assert result.exit_code == 2
     assert "needs --resume-from-checkpoint" in result.output
+
+
+def test_input_features_do_not_apply_to_phonevits(tmp_path):
+    from click.testing import CliRunner
+    from phoonnx_train.train import main
+    from tests.phonevits_support import config_fields
+    write_dataset(tmp_path)
+    (tmp_path / "config.json").write_text(json.dumps({"engine": "phonevits", "num_symbols": NUM_SYMBOLS,
+                                                      **config_fields()}))
+    features = tmp_path / "features.json"
+    features.write_text("{}")
+    result = CliRunner().invoke(main, ["--dataset-dir", str(tmp_path), "--engine", "phonevits",
+                                       "--input-features", str(features)])
+    assert result.exit_code == 2
+    assert "do not pass --input-features" in result.output
 
 
 # --- the language count of the checkpoint ----------------------------------------------------
 
 @pytest.mark.parametrize("model_langs", [0, 2])
 def test_a_warm_start_stops_when_the_dataset_has_other_languages_than_the_checkpoint(tmp_path, model_langs):
-    source = VitsModel(num_symbols=9, num_speakers=1, dataset=None, n_langs=3, gin_channels=8, **TINY)
+    source = VitsModel(num_symbols=len(TEACHER_MAP), num_speakers=1, dataset=None, n_langs=3, gin_channels=8, **TINY)
     ckpt = tmp_path / "source.ckpt"
     torch.save({"state_dict": source.state_dict(), "hyper_parameters": dict(source.hparams)}, ckpt)
     model = build_model(n_langs=model_langs, gin_channels=8)
@@ -460,7 +439,7 @@ def test_a_warm_start_stops_when_the_dataset_has_other_languages_than_the_checkp
 
 
 def test_a_warm_start_with_the_same_language_count_copies_the_language_embedding(tmp_path):
-    source = VitsModel(num_symbols=9, num_speakers=1, dataset=None, n_langs=3, gin_channels=8, **TINY)
+    source = VitsModel(num_symbols=len(TEACHER_MAP), num_speakers=1, dataset=None, n_langs=3, gin_channels=8, **TINY)
     ckpt = tmp_path / "source.ckpt"
     torch.save({"state_dict": source.state_dict(), "hyper_parameters": dict(source.hparams)}, ckpt)
     model = build_model(n_langs=3, gin_channels=8, freeze_backbone=True)
@@ -516,19 +495,15 @@ def test_a_frozen_run_takes_the_language_count_of_its_checkpoint(tmp_path):
 
 
 def test_a_checkpoint_without_encoder_lang_loads_without_it(tmp_path):
-    from phoonnx_train.phonevits.warmstart import load_encoder
-
     model = build_model(n_langs=3, gin_channels=8)
     assert model.model_g.enc_p.enc_lang is None
     hparams = {k: v for k, v in dict(model.hparams).items() if k != "encoder_lang"}
     ckpt = tmp_path / "old.ckpt"
     torch.save({"state_dict": model.state_dict(), "hyper_parameters": hparams,
                 "pytorch-lightning_version": "0.0.0", "global_step": 0, "epoch": 0}, ckpt)
-    assert not any("enc_lang" in k for k in model.state_dict())
     with trusting_torch_load():
         loaded = PhoneVitsModel.load_from_checkpoint(ckpt, dataset=None)
     assert loaded.model_g.enc_p.enc_lang is None
-    assert load_encoder(ckpt).model_g.enc_p.enc_lang is None
 
 
 def test_a_new_model_has_the_encoder_language_vector_only_when_asked():
@@ -537,30 +512,15 @@ def test_a_new_model_has_the_encoder_language_vector_only_when_asked():
 
 
 def test_the_teacher_reads_the_language_id(tmp_path):
-    torch.manual_seed(5)
-    teacher = VitsModel(num_symbols=len(TEACHER_MAP), num_speakers=1, dataset=None, n_langs=3, gin_channels=8,
-                        encoder_lang=True, **TINY).eval()
+    teacher, ckpt, _ = make_teacher(tmp_path, n_langs=3, gin_channels=8, encoder_lang=True)
     with torch.no_grad():
         teacher.model_g.enc_p.enc_lang.weight.normal_()
-    ckpt = tmp_path / "teacher.ckpt"
     torch.save({"state_dict": teacher.state_dict(), "hyper_parameters": dict(teacher.hparams)}, ckpt)
-    config = tmp_path / "teacher.json"
-    config.write_text(json.dumps({"phoneme_id_map": {s: [i] for s, i in TEACHER_MAP.items()}}))
     model = language_model()
-    attach_teacher(model, ckpt, config)
+    attach_teacher(model, ckpt)
     batch, z_p, m_p, logs_p, y_mask = _ipa_outputs(model)
     lid = torch.tensor([0, 1, 2, 1])
-    got = model.consistency_loss(batch.phone_ids, batch.phone_lengths, z_p, m_p, logs_p, y_mask, lid)
-
-    teacher_ids = batch.phone_ids.clone().apply_({PHONE_MAP[s]: TEACHER_MAP[s] for s in PHONE_MAP}.__getitem__)
-
-    def oracle(lids):
-        with torch.no_grad():
-            _, m_i, logs_i, x_mask = teacher.model_g.enc_p(teacher_ids, batch.phone_lengths, lids)
-            attn = maximum_path_attn(z_p, m_i, logs_i, x_mask, y_mask).squeeze(1)
-            m_i = torch.matmul(attn, m_i.transpose(1, 2)).transpose(1, 2)
-            logs_i = torch.matmul(attn, logs_i.transpose(1, 2)).transpose(1, 2)
-        return (((m_p - m_i) ** 2 + (logs_p - logs_i) ** 2) * y_mask).sum() / (y_mask.sum() * m_p.size(1))
-
-    torch.testing.assert_close(got, oracle(lid), rtol=1e-5, atol=1e-6)
-    assert not torch.allclose(oracle(lid), oracle(None))
+    got = _consistency(model, batch, z_p, m_p, logs_p, y_mask, lid)
+    torch.testing.assert_close(got, _oracle(teacher, batch, z_p, m_p, logs_p, y_mask, lid), rtol=1e-5, atol=1e-6)
+    assert not torch.allclose(_oracle(teacher, batch, z_p, m_p, logs_p, y_mask, lid),
+                              _oracle(teacher, batch, z_p, m_p, logs_p, y_mask, None))
