@@ -263,7 +263,7 @@ def test_f5tts_voice_index_catalog():
 
 
 # voice id -> the per-voice repo of its files
-_F5_REPOS = {voice_id: f"https://huggingface.co/Phoonnx/f5tts-{name}/resolve/" for voice_id, name in {
+_F5_REPOS = {voice_id: f"https://huggingface.co/OpenVoiceOS-Model-Exports/f5tts-{name}/resolve/" for voice_id, name in {
     "f5tts/v1-base": "multi-base-v1-graphemes",
     "habibi/ar-unified": "ar-habibi_unified-graphemes",
     "habibi/ar-alg": "ar_dz-habibi_alg-graphemes",

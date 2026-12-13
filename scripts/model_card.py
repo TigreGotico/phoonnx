@@ -565,7 +565,7 @@ def main(repos: Tuple[str, ...], all_inhouse: bool, out_dir: Path) -> None:
     api = HfApi()
     repo_ids = list(repos)
     if all_inhouse:
-        repo_ids += sorted(m.id for m in api.list_models(author="Phoonnx")
+        repo_ids += sorted(m.id for m in api.list_models(author="OpenVoiceOS-Model-Exports")
                            if m.id.split("/")[1].startswith(("phoonnx_", "pipertts_")))
     provenance = load_provenance()
     index = load_voice_index()

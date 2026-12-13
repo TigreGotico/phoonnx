@@ -348,11 +348,11 @@ class TestDiff:
 # ---------------------------------------------------------------- run
 
 def voices_with_own_repo(count: int) -> list[str]:
-    """Index voices that each download from one Phoonnx repo that no other of them uses."""
+    """Index voices that each download from one exports-org repo that no other of them uses."""
     chosen, seen = [], set()
     for voice_id, (_, entry) in sorted(vs.read_index().items()):
         repos = vs.repos(entry)
-        if len(repos) == 1 and next(iter(repos)).startswith("Phoonnx/") and not repos & seen:
+        if len(repos) == 1 and next(iter(repos)).startswith("OpenVoiceOS-Model-Exports/") and not repos & seen:
             chosen.append(voice_id)
             seen |= repos
         if len(chosen) == count:
