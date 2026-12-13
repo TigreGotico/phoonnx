@@ -35,8 +35,9 @@ $ phoonnx-voices list-voices --lang pt-PT
 
 Found ... voices for language 'pt-PT':
 * OpenVoiceOS/phoonnx_pt-PT_miro_unicode (pt-PT)
-* OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone (pt-PT)
 * OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone (pt-PT)
+* TigreGotico/IberianVITS_dii_o2i (pt-PT)
+* TigreGotico/phoonnx_pt-multilect_dii_tugaphone (pt-PT)
 * OpenVoiceOS/pipertts_pt-PT_miro (pt-PT)
 * OpenVoiceOS/pipertts_pt-PT_dii (pt-PT)
 * piper/pt_PT-tugão-medium (pt-PT)
@@ -72,13 +73,13 @@ Voices at the same distance keep the order of the bundled index files. The OpenV
 Add `--verbose` to see the engine and the phonemizer of each voice:
 
 ```
-$ phoonnx-voices list-voices --verbose | grep -A6 'ID:          OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone'
-  ID:          OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone
+$ phoonnx-voices list-voices --verbose | grep -A6 'ID:          OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone'
+  ID:          OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone
   Language:    pt-PT
   Engine:      phoonnx
   Phoneme Type: Phonemizer.TUGAPHONE
-  Model URL:   https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_tugaphone/resolve/ddaeacc8fdb74ceed69eb9f8c3b9571c8327d6b9/miro_pt-PT.onnx
-  Config URL:  https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_tugaphone/resolve/ddaeacc8fdb74ceed69eb9f8c3b9571c8327d6b9/phoonnx.json
+  Model URL:   https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/69f92573e486a4dfa2240e25ed07a1b4edaf0ab4/model.onnx
+  Config URL:  https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/69f92573e486a4dfa2240e25ed07a1b4edaf0ab4/config.json
 ----------------------------------------
 ```
 

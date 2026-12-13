@@ -7,7 +7,7 @@
 # public server blocks the first caller on a real download.
 #
 # PHOONNX_PREFETCH_VOICES is a comma-separated list of voice ids, e.g.:
-#   PHOONNX_PREFETCH_VOICES=OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone,OpenVoiceOS/pipertts_en-US_miro
+#   PHOONNX_PREFETCH_VOICES=OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone,OpenVoiceOS/pipertts_en-US_miro
 #
 # Every listed voice must download. A voice id is an explicit request for a
 # specific voice, and a server that starts without it answers requests for

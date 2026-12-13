@@ -49,8 +49,9 @@ $ phoonnx-voices list-voices --lang pt-PT
 
 Found ... voices for language 'pt-PT':
 * OpenVoiceOS/phoonnx_pt-PT_miro_unicode (pt-PT)
-* OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone (pt-PT)
 * OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone (pt-PT)
+* TigreGotico/IberianVITS_dii_o2i (pt-PT)
+* TigreGotico/phoonnx_pt-multilect_dii_tugaphone (pt-PT)
 * OpenVoiceOS/pipertts_pt-PT_miro (pt-PT)
 ...
 ```
@@ -138,13 +139,13 @@ Install the extra and download the voice:
 
 ```bash
 pip install --pre "phoonnx[pt]"
-phoonnx-voices download OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone
+phoonnx-voices download OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone
 ```
 
 Then change the voice id in `hello.py` and run it again:
 
 ```python
-voice = manager.voices["OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone"].load()
+voice = manager.voices["OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone"].load()
 ```
 
 To find the extra for another voice, see [Choose a voice](choose_voice.md#2-read-what-the-voice-needs).

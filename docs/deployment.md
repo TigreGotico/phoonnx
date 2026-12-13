@@ -41,7 +41,7 @@ Set `PHOONNX_PREFETCH_VOICES` to a comma-separated list of voice ids. The contai
 services:
   phoonnx-tts:
     environment:
-      PHOONNX_PREFETCH_VOICES: "OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone,OpenVoiceOS/phoonnx_ca_miro_espeak"
+      PHOONNX_PREFETCH_VOICES: "OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone,OpenVoiceOS/phoonnx_ca_miro_espeak"
 ```
 
 Each listed voice must download. If one fails, the entrypoint stops and the server does not start. A server that started without the voice would answer requests for it with an error. The container log has a `[prefetch] FAILED` line for each voice that failed.
@@ -108,7 +108,7 @@ The plugin reads the `tts.ovos-tts-plugin-phoonnx` section of `mycroft.conf`. It
   "tts": {
     "module": "ovos-tts-plugin-phoonnx",
     "ovos-tts-plugin-phoonnx": {
-      "voice": "OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone"
+      "voice": "OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone"
     }
   }
 }

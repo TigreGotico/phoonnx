@@ -44,7 +44,7 @@ $ phoonnx-voices list-voices --lang pt-PT | head -4
 
 Found ... voices for language 'pt-PT':
 * OpenVoiceOS/phoonnx_pt-PT_miro_unicode (pt-PT)
-* OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone (pt-PT)
+* OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone (pt-PT)
 ```
 
 Download one voice:
