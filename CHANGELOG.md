@@ -1,5 +1,13 @@
 # Changelog
 
+## [13.4.1a1](https://github.com/TigreGotico/phoonnx/tree/13.4.1a1) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.4.0a2...13.4.1a1)
+
+**Merged pull requests:**
+
+- fix: drop a voice whose repo is private from the index [\#1444](https://github.com/TigreGotico/phoonnx/pull/1444) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [13.4.0a2](https://github.com/TigreGotico/phoonnx/tree/13.4.0a2) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.4.0a1...13.4.0a2)
@@ -355,8 +363,6 @@
 
 - chore\(deps\): raise the text2spoken floor to 0.0.2a274 [\#1342](https://github.com/TigreGotico/phoonnx/pull/1342) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - test: pin the word break at a clause mark with no space after it \(kab-DZ\) [\#1340](https://github.com/TigreGotico/phoonnx/pull/1340) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- ci: print the reason of every skipped test [\#1339](https://github.com/TigreGotico/phoonnx/pull/1339) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: the Chatterbox error for a missing reference clip says how to pass one [\#1338](https://github.com/TigreGotico/phoonnx/pull/1338) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.150.2a1](https://github.com/TigreGotico/phoonnx/tree/1.150.2a1) (2026-12-05)
 
