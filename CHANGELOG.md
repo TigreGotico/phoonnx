@@ -1,5 +1,13 @@
 # Changelog
 
+## [13.5.0a1](https://github.com/TigreGotico/phoonnx/tree/13.5.0a1) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.4.1a1...13.5.0a1)
+
+**Merged pull requests:**
+
+- feat: adapt a trained VITS checkpoint with a PhoneVITS run \(frozen backbone, teacher, language ids\) [\#1445](https://github.com/TigreGotico/phoonnx/pull/1445) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [13.4.1a1](https://github.com/TigreGotico/phoonnx/tree/13.4.1a1) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.4.0a2...13.4.1a1)
@@ -362,7 +370,6 @@
 **Merged pull requests:**
 
 - chore\(deps\): raise the text2spoken floor to 0.0.2a274 [\#1342](https://github.com/TigreGotico/phoonnx/pull/1342) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test: pin the word break at a clause mark with no space after it \(kab-DZ\) [\#1340](https://github.com/TigreGotico/phoonnx/pull/1340) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.150.2a1](https://github.com/TigreGotico/phoonnx/tree/1.150.2a1) (2026-12-05)
 
