@@ -320,9 +320,11 @@ def main(
                                       consistency_teacher=consistency_teacher,
                                       init_phone_emb_from_checkpoint=init_phone_emb_from_checkpoint,
                                       checkpoint_config=checkpoint_config))
-        warm_start = resume_from_checkpoint and discard_encoder
-        if (freeze_backbone or init_phone_emb_from_checkpoint) and not warm_start:
-            raise click.UsageError("--freeze-backbone and --init-phone-emb-from-checkpoint need a warm start: "
+        if freeze_backbone and not resume_from_checkpoint:
+            raise click.UsageError("--freeze-backbone needs --resume-from-checkpoint: the checkpoint to adapt "
+                                   "(with --discard-encoder), or the checkpoint of the frozen run to continue")
+        if init_phone_emb_from_checkpoint and not (resume_from_checkpoint and discard_encoder):
+            raise click.UsageError("--init-phone-emb-from-checkpoint needs a warm start: "
                                    "--resume-from-checkpoint with --discard-encoder")
         if duration_start_step and not freeze_backbone:
             raise click.UsageError("--duration-start-step needs --freeze-backbone")

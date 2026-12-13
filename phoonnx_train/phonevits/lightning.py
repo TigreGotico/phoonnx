@@ -44,8 +44,9 @@ class PhoneVitsModel(VitsModel):
     encoder that replaces the model's own IPA pass as the consistency target
     (see :func:`phoonnx_train.phonevits.warmstart.attach_teacher`).
 
-    With ``n_langs`` above 1 the text encoder adds a language vector, which starts
-    at zero, to every input token (``encoder_lang``).
+    With ``encoder_lang`` and ``n_langs`` above 1 the text encoder adds a language
+    vector, which starts at zero, to every input token. The engine turns it on for
+    a new model; a checkpoint without the setting has no such vector.
     """
 
     def __init__(
@@ -76,7 +77,6 @@ class PhoneVitsModel(VitsModel):
             raise ValueError(f"cons_every_n must be 1 or more; got {cons_every_n}")
         if duration_start_step < 0 or (duration_start_step and not freeze_backbone):
             raise ValueError("duration_start_step is 0 or more, and needs freeze_backbone")
-        kwargs.setdefault("encoder_lang", True)
         super().__init__(num_symbols, num_speakers, **kwargs)
         # checks the values before a dataset loader would fail on them
         ModalitySampler(modality_probs, mix_word_ratio)
@@ -140,7 +140,9 @@ class PhoneVitsModel(VitsModel):
         optimizers, schedulers = super().configure_optimizers()
         optimizers[0].add_param_group({"params": self.ipa_head.parameters()})
         if self.hparams.freeze_backbone:
-            # no discriminator: the generator optimizer alone
+            # no discriminator, and only the parameters that train
+            group = optimizers[0].param_groups[0]
+            group["params"] = [p for p in group["params"] if p.requires_grad]
             return optimizers[:1], schedulers[:1]
         return optimizers, schedulers
 
@@ -217,7 +219,8 @@ class PhoneVitsModel(VitsModel):
                 _, m_i, logs_i, x_mask_i = self.model_g.enc_p(ipa_ids, ipa_lengths, lid)
             else:
                 enc_p, id_table = self._teacher
-                _, m_i, logs_i, x_mask_i = enc_p.to(ipa_ids.device)(id_table.to(ipa_ids.device)[ipa_ids], ipa_lengths)
+                _, m_i, logs_i, x_mask_i = enc_p.to(ipa_ids.device)(
+                    id_table.to(ipa_ids.device)[ipa_ids], ipa_lengths, lid)
             attn = maximum_path_attn(z_p, m_i, logs_i, x_mask_i, y_mask).squeeze(1)
             m_i = torch.matmul(attn, m_i.transpose(1, 2)).transpose(1, 2)
             logs_i = torch.matmul(attn, logs_i.transpose(1, 2)).transpose(1, 2)

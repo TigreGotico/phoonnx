@@ -301,8 +301,9 @@ def next_result(result_queue: Queue, task_queue: JoinableQueue,
               help="Column holding the speaker label (jsonl/parquet/hf). "
                    "Default: first of speaker, speaker_id.")
 @click.option("--phonemes-column", "phonemes_column", default=None,
-              help="Opt-in: column holding precomputed, whitespace-separated "
-                   "phoneme symbols (jsonl/parquet/hf). Rows with a non-empty "
+              help="Opt-in: column holding precomputed phoneme symbols, a "
+                   "whitespace-separated string or a list with one symbol for "
+                   "each element (jsonl/parquet/hf). Rows with a non-empty "
                    "value skip phonemization and are used verbatim; their "
                    "symbols are validated against the final phoneme map.")
 @click.option("--lang-column", "lang_column", default=None,

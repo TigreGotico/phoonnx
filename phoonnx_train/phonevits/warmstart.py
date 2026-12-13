@@ -78,6 +78,9 @@ def attach_teacher(model, checkpoint_path: Path, config_path: Optional[Path] = N
     if missing := sorted(s for s in phones if s not in symbols):
         raise ValueError(f"the consistency teacher {checkpoint_path} has no symbol for {missing}")
     enc_p = teacher.model_g.enc_p
+    if enc_p.enc_lang is not None and enc_p.enc_lang.num_embeddings != model.hparams.n_langs:
+        raise ValueError(f"the teacher has {enc_p.enc_lang.num_embeddings} languages; "
+                         f"the model has {model.hparams.n_langs}")
     if enc_p.out_channels != model.model_g.enc_p.out_channels:
         raise ValueError(f"the teacher prior has {enc_p.out_channels} channels; "
                          f"the model has {model.model_g.enc_p.out_channels}")

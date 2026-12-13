@@ -18,7 +18,7 @@ The model is the VITS model of the `vits` engine, with three additions:
 - **An IPA head.** A linear layer reads the hidden states of the text encoder. Its output is repeated two times in time, and a CTC loss compares it with the phone ids of the utterance. Pad, BOS and EOS are not part of the CTC target. The word blank is part of it.
 - **A consistency loss.** The text encoder also reads the phone sequence of the same utterance. The model aligns the prior of each path to the same latent with monotonic alignment search (MAS). Then it compares the two priors frame by frame with an L2 loss. The IPA path has no gradient, so it is the teacher of the text path.
 
-With `n_langs` above 1, the text encoder also adds a language vector to every input token. The vector is zero at the start, so a warm start gives the output of the checkpoint. The vector is in the ONNX graph, which reads the language id from its `langid` input.
+With `n_langs` above 1, the text encoder of a new model also adds a language vector to every input token. A checkpoint of an older run, which has no such vector, loads without it. The vector is zero at the start, so a warm start gives the output of the checkpoint. The vector is in the ONNX graph, which reads the language id from its `langid` input.
 
 The IPA head and the consistency loss apply only to text and mixed samples. They are not part of the synthesis graph.
 
@@ -78,9 +78,9 @@ python -m phoonnx_train.train --dataset-dir train_out --engine phonevits \
 
 | Option | Description |
 |---|---|
-| `--freeze-backbone` | The decoder, flow, posterior encoder, speaker embedding and language embedding do not train, and stay in eval mode. The step has no decoder pass, no discriminator and no discriminator optimizer. The generator loss is the KL loss, the duration loss, the CTC loss and the consistency loss. It needs `--resume-from-checkpoint` with `--discard-encoder` |
+| `--freeze-backbone` | The decoder, flow, posterior encoder, speaker embedding and language embedding do not train, and stay in eval mode. The step has no decoder pass, no discriminator and no discriminator optimizer. The generator loss is the KL loss, the duration loss, the CTC loss and the consistency loss. It needs `--resume-from-checkpoint`. The first start uses `--discard-encoder`. To continue the run, give the Lightning checkpoint of the run without `--discard-encoder`: the weights, the optimizer, the scheduler and the step count come back, and `--duration-start-step` keeps its meaning |
 | `--duration-start-step INT` | The duration loss counts from this step. The default is `0`. It needs `--freeze-backbone` |
-| `--consistency-teacher PATH` | A VITS or PhoneVITS checkpoint. Its text encoder is frozen and reads the phone ids of each text and mixed row, with the ids mapped by symbol. Its prior is the target of the consistency loss, in place of the IPA pass of the model. The run stops with an error when the checkpoint has no symbol for a phone symbol of the dataset |
+| `--consistency-teacher PATH` | A VITS or PhoneVITS checkpoint. Its text encoder is frozen and reads the phone ids of each text and mixed row, with the ids mapped by symbol and the language id of the row. The checkpoint must have the same number of languages. Its prior is the target of the consistency loss, in place of the IPA pass of the model. The run stops with an error when the checkpoint has no symbol for a phone symbol of the dataset |
 | `--init-phone-emb-from-checkpoint` | The phone vectors start from the text embedding rows of the `--resume-from-checkpoint` checkpoint, matched by symbol. The log gives the exact rows, the rows of a symbol with marks that take the row of their base, and the symbols that the checkpoint does not have. It needs a warm start |
 | `--checkpoint-config PATH` | The `config.json` with the `phoneme_id_map` of the warm-start and teacher checkpoints. Without it, the symbols come from the checkpoint, or from a `config.json` or `<checkpoint>.json` beside it |
 

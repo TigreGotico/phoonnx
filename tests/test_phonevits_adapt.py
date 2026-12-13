@@ -15,6 +15,7 @@ import pytorch_lightning as pl  # noqa: E402
 from phoonnx_train.engines import get_engine  # noqa: E402
 from phoonnx_train.engines.base import TrainingEngineConfig  # noqa: E402
 from phoonnx_train.phonevits.lightning import PhoneVitsModel  # noqa: E402
+from phoonnx_train.torch_compat import trusting_torch_load  # noqa: E402
 from phoonnx_train.phonevits.sampler import IPA, PhoneVitsCollate  # noqa: E402
 from phoonnx_train.phonevits.warmstart import attach_teacher, init_phone_rows  # noqa: E402
 from phoonnx_train.vits.lightning import VitsModel  # noqa: E402
@@ -55,10 +56,11 @@ def adapt_config(**extra):
     return config
 
 
-def fit(model, steps=3):
+def fit(model, steps=3, ckpt_path=None):
     trainer = pl.Trainer(logger=False, enable_checkpointing=False, accelerator="cpu", max_steps=steps,
                          enable_progress_bar=False, enable_model_summary=False, limit_val_batches=0)
-    trainer.fit(model)
+    with trusting_torch_load():
+        trainer.fit(model, ckpt_path=ckpt_path)
     return trainer
 
 
@@ -99,6 +101,7 @@ def test_a_frozen_backbone_trains_only_the_input_side(tmp_path):
 
     assert trainer.global_step == 3
     assert len(trainer.optimizers) == 1, "one generator optimizer, no discriminator optimizer"
+    assert all(p.requires_grad for group in trainer.optimizers[0].param_groups for p in group["params"])
     assert changed(frozen, model) == []
     assert changed({k: v for k, v in trainable.items() if k.startswith("model_g.enc_p.")}, model)
     assert any(k.startswith("model_g.dp.") for k in changed(trainable, model))
@@ -266,7 +269,7 @@ def test_a_checkpoint_without_symbols_asks_for_its_config(tmp_path):
 # --- language ids -----------------------------------------------------------------------
 
 def language_model(**overrides):
-    return build_model(n_langs=3, gin_channels=8, **overrides)
+    return build_model(n_langs=3, gin_channels=8, encoder_lang=True, **overrides)
 
 
 def test_language_ids_reach_the_batch_in_the_batch_order(tmp_path):
@@ -396,3 +399,101 @@ def test_a_frozen_backbone_needs_a_warm_start(tmp_path):
                                        "--freeze-backbone"])
     assert result.exit_code == 2
     assert "need a warm start" in result.output
+
+
+# --- the language count of the checkpoint ----------------------------------------------------
+
+@pytest.mark.parametrize("model_langs", [0, 2])
+def test_a_warm_start_stops_when_the_dataset_has_other_languages_than_the_checkpoint(tmp_path, model_langs):
+    source = VitsModel(num_symbols=9, num_speakers=1, dataset=None, n_langs=3, gin_channels=8, **TINY)
+    ckpt = tmp_path / "source.ckpt"
+    torch.save({"state_dict": source.state_dict(), "hyper_parameters": dict(source.hparams)}, ckpt)
+    model = build_model(n_langs=model_langs, gin_channels=8)
+    with pytest.raises(ValueError, match=rf"has 3 languages .* the dataset has {model_langs}"):
+        get_engine("phonevits").load_checkpoint(model, ckpt, discard_encoder=True)
+
+
+def test_a_warm_start_with_the_same_language_count_copies_the_language_embedding(tmp_path):
+    source = VitsModel(num_symbols=9, num_speakers=1, dataset=None, n_langs=3, gin_channels=8, **TINY)
+    ckpt = tmp_path / "source.ckpt"
+    torch.save({"state_dict": source.state_dict(), "hyper_parameters": dict(source.hparams)}, ckpt)
+    model = build_model(n_langs=3, gin_channels=8, freeze_backbone=True)
+    get_engine("phonevits").load_checkpoint(model, ckpt, discard_encoder=True)
+    assert torch.equal(model.model_g.emb_l.weight, source.model_g.emb_l.weight)
+
+
+# --- resume, old checkpoints, teacher language --------------------------------------------------
+
+def test_a_frozen_run_resumes_from_its_own_checkpoint_with_the_full_state(tmp_path):
+    write_dataset(tmp_path, lang_ids=[0, 1, 2, 1], num_langs=3)
+    torch.manual_seed(0)
+    first = get_engine("phonevits").create_model(
+        adapt_config(freeze_backbone=True, duration_start_step=2, learning_rate=1e-2), [tmp_path])
+    trainer = fit(first, steps=3)
+    ckpt = tmp_path / "frozen.ckpt"
+    trainer.save_checkpoint(ckpt)
+    trained = snapshot(first, ("model_g.enc_p.", "ipa_head.", "model_g.dp."))
+
+    torch.manual_seed(99)
+    second = get_engine("phonevits").create_model(
+        adapt_config(freeze_backbone=True, duration_start_step=2, learning_rate=1e-2), [tmp_path])
+    assert changed(trained, second), "the new model starts with other weights"
+    again = fit(second, steps=3, ckpt_path=str(ckpt))
+    assert changed(trained, second) == []
+    assert second.model_g.enc_p.enc_lang.weight.abs().sum() > 0
+    assert again.global_step == 3 and len(again.optimizers) == 1
+    # the restored Adam state continues the run
+    moved = fit(second, steps=5, ckpt_path=str(ckpt))
+    assert moved.global_step == 5
+    assert changed(trained, second) != []
+
+
+def test_a_checkpoint_without_encoder_lang_loads_without_it(tmp_path):
+    from phoonnx_train.phonevits.warmstart import load_encoder
+
+    model = build_model(n_langs=3, gin_channels=8)
+    assert model.model_g.enc_p.enc_lang is None
+    hparams = {k: v for k, v in dict(model.hparams).items() if k != "encoder_lang"}
+    ckpt = tmp_path / "old.ckpt"
+    torch.save({"state_dict": model.state_dict(), "hyper_parameters": hparams,
+                "pytorch-lightning_version": "0.0.0", "global_step": 0, "epoch": 0}, ckpt)
+    assert not any("enc_lang" in k for k in model.state_dict())
+    with trusting_torch_load():
+        loaded = PhoneVitsModel.load_from_checkpoint(ckpt, dataset=None)
+    assert loaded.model_g.enc_p.enc_lang is None
+    assert load_encoder(ckpt).model_g.enc_p.enc_lang is None
+
+
+def test_a_new_model_has_the_encoder_language_vector_only_when_asked():
+    assert language_model().model_g.enc_p.enc_lang is not None
+    assert build_model(n_langs=3, gin_channels=8).model_g.enc_p.enc_lang is None
+
+
+def test_the_teacher_reads_the_language_id(tmp_path):
+    torch.manual_seed(5)
+    teacher = VitsModel(num_symbols=len(TEACHER_MAP), num_speakers=1, dataset=None, n_langs=3, gin_channels=8,
+                        encoder_lang=True, **TINY).eval()
+    with torch.no_grad():
+        teacher.model_g.enc_p.enc_lang.weight.normal_()
+    ckpt = tmp_path / "teacher.ckpt"
+    torch.save({"state_dict": teacher.state_dict(), "hyper_parameters": dict(teacher.hparams)}, ckpt)
+    config = tmp_path / "teacher.json"
+    config.write_text(json.dumps({"phoneme_id_map": {s: [i] for s, i in TEACHER_MAP.items()}}))
+    model = language_model()
+    attach_teacher(model, ckpt, config)
+    batch, z_p, m_p, logs_p, y_mask = _ipa_outputs(model)
+    lid = torch.tensor([0, 1, 2, 1])
+    got = model.consistency_loss(batch.phone_ids, batch.phone_lengths, z_p, m_p, logs_p, y_mask, lid)
+
+    teacher_ids = batch.phone_ids.clone().apply_({PHONE_MAP[s]: TEACHER_MAP[s] for s in PHONE_MAP}.__getitem__)
+
+    def oracle(lids):
+        with torch.no_grad():
+            _, m_i, logs_i, x_mask = teacher.model_g.enc_p(teacher_ids, batch.phone_lengths, lids)
+            attn = maximum_path_attn(z_p, m_i, logs_i, x_mask, y_mask).squeeze(1)
+            m_i = torch.matmul(attn, m_i.transpose(1, 2)).transpose(1, 2)
+            logs_i = torch.matmul(attn, logs_i.transpose(1, 2)).transpose(1, 2)
+        return (((m_p - m_i) ** 2 + (logs_p - logs_i) ** 2) * y_mask).sum() / (y_mask.sum() * m_p.size(1))
+
+    torch.testing.assert_close(got, oracle(lid), rtol=1e-5, atol=1e-6)
+    assert not torch.allclose(oracle(lid), oracle(None))

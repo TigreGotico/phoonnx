@@ -100,7 +100,7 @@ class PhoneVitsTrainingEngine(VitsTrainingEngine):
 
         dataset_files = [Path(p) / "dataset.jsonl" if Path(p).is_dir() else Path(p) for p in dataset_paths]
         check_dataset({"engine": "phonevits", **config.extra}, dataset_files)
-        extra = dict(config.extra)
+        extra = {"encoder_lang": True, **config.extra}
         num_langs = _dataset_config(dataset_files).get("num_langs")
         if isinstance(num_langs, int) and num_langs > 1:
             extra.setdefault("n_langs", num_langs)
@@ -229,6 +229,11 @@ class PhoneVitsTrainingEngine(VitsTrainingEngine):
                                       "a warm start from another checkpoint needs --discard-encoder")
         saved = load_encoder(checkpoint_path).state_dict()
         state = model.state_dict()
+        saved_langs = saved["model_g.emb_l.weight"].shape[0] if "model_g.emb_l.weight" in saved else 0
+        model_langs = model.model_g.emb_l.num_embeddings if model.model_g.emb_l is not None else 0
+        if saved_langs and saved_langs != model_langs:
+            raise ValueError(f"{checkpoint_path} has {saved_langs} languages (emb_l rows) and the dataset has "
+                             f"{model_langs} (num_langs): preprocess with a --lang-id-map of {saved_langs} ids")
         new_state, wrong, missing = {}, [], []
         for key, value in state.items():
             if key.startswith(("model_g.enc_p.input_layer.", "model_g.enc_p.enc_lang.", "ipa_head.")):

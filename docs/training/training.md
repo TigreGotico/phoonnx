@@ -127,7 +127,7 @@ chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 | `--c-cons FLOAT` | `0.1` | `phonevits` only. The weight of the consistency loss |
 | `--cons-warmup-steps INT` | `0` | `phonevits` only. The number of steps over which the consistency weight increases linearly to `--c-cons`. `0` gives the full weight at once |
 | `--cons-every-n INT` | `1` | `phonevits` only. Calculate the consistency loss on every Nth step |
-| `--freeze-backbone` | off | `phonevits` only. Train only the text encoder, the duration predictor and the IPA head of a warm-started model. See [PhoneVITS](phonevits.md#adapt-a-trained-vits-checkpoint) |
+| `--freeze-backbone` | off | `phonevits` only. Train only the text encoder, the duration predictor and the IPA head of a warm-started model. Needs `--resume-from-checkpoint`. See [PhoneVITS](phonevits.md#adapt-a-trained-vits-checkpoint) |
 | `--duration-start-step INT` | `0` | `phonevits` only. With `--freeze-backbone`, the duration loss counts from this step |
 | `--consistency-teacher PATH` | unset | `phonevits` only. A VITS or PhoneVITS checkpoint whose frozen text encoder gives the target of the consistency loss |
 | `--init-phone-emb-from-checkpoint` | off | `phonevits` only. Start the phone vectors from the text embedding rows of the warm-start checkpoint, matched by symbol |
