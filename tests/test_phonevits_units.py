@@ -1,12 +1,14 @@
 """PhoneVITS units: IPA segments, specials and phonematcher features read by name."""
 import logging
+from collections import Counter
 
 import pytest
 
 phonematcher = pytest.importorskip("phonematcher")
 
 from phoonnx_train.phonevits.units import (  # noqa: E402
-    SPECIAL_IDS, equal_vector_pairs, feature_names, phone_units, readable_segment, segment_units, segment_vector)
+    SPECIAL_IDS, equal_vector_pairs, feature_names, group_items, phone_units, readable_segment, segment_units, segment_vector,
+    teacher_tokens)
 
 STRESS_1, STRESS_2, WORD, PHONE = 5, 6, 3, 4
 
@@ -71,3 +73,69 @@ def test_segments_with_equal_vectors_are_reported():
     names = feature_names()
     # ASCII g and the IPA letter U+0261 have one vector; the apical sibilant differs from s
     assert equal_vector_pairs(["a", "g", "\u0261", "s", "s\u033a"], names) == [["g", "\u0261"]]
+
+
+PER_SYMBOL_NFD = ["\u02c8", "s", "e", "i", "\u032f", "s"]
+
+
+def test_a_row_of_one_symbol_per_item_gives_the_segments_of_the_grouped_row():
+    expected = [(STRESS_1, None), (PHONE, "s"), (PHONE, "e"), (PHONE, "i\u032f"), (PHONE, "s")]
+    assert phone_units(PER_SYMBOL_NFD) == expected
+    assert phone_units(["\u02c8", "s", "e", "i\u032f", "s"]) == expected
+
+
+def test_modifier_letters_and_ties_join_their_base():
+    # s + U+033A, k + U+02B2, a + U+02D0, t + U+0361 + U+0283
+    assert group_items(["s", "\u033a", "k", "\u02b2", "a", "\u02d0", "t", "\u0361", "\u0283"]) == [
+        "s\u033a", "k\u02b2", "a\u02d0", "t\u0361\u0283"]
+
+
+def test_a_mark_never_joins_across_the_blank_stress_or_punctuation():
+    for separator in (" ", "\u02c8", "\u02cc", ",", "."):
+        assert group_items(["s", separator, "\u032f"]) == ["s", separator, "\u032f"]
+    assert group_items(["\u032f", "s"]) == ["\u032f", "s"]
+
+
+def test_a_mark_after_a_blank_is_dropped_and_counted_not_joined_to_the_word_before():
+    dropped = Counter()
+    assert phone_units(["s", " ", "\u032f", "e"], dropped=dropped) == [(PHONE, "s"), (WORD, None), (PHONE, "e")]
+    assert dropped == {"\u032f": 1}
+
+
+def test_teacher_tokens_are_the_same_for_both_forms():
+    known = {c: i for i, c in enumerate("\u02c8sei\u032f")}
+    expected = ["\u02c8", "s", "e", "i", "\u032f", "s"]
+    assert teacher_tokens(PER_SYMBOL_NFD, known) == expected
+    assert teacher_tokens(["\u02c8", "s", "e", "i\u032f", "s"], known) == expected
+
+
+def test_a_teacher_that_knows_the_segment_gets_it_whole():
+    known = {"s", "e", "i\u032f"}
+    assert teacher_tokens(PER_SYMBOL_NFD[1:], known) == ["s", "e", "i\u032f", "s"]
+
+
+def test_a_missing_teacher_code_point_is_counted():
+    missing = Counter()
+    teacher_tokens(["x", " ", "s", "x"], {"s"}, missing)
+    assert missing == {"x": 2}
+
+
+def test_a_dangling_tie_bar_never_joins_a_blank_or_stress_mark():
+    assert group_items(["t", "\u0361", " ", "\u0283"]) == ["t\u0361", " ", "\u0283"]
+    assert group_items(["t", "\u0361", "\u02c8", "\u0283"]) == ["t\u0361", "\u02c8", "\u0283"]
+    assert phone_units(["t", "\u0361", " ", "\u0283"]) == [(PHONE, "t"), (WORD, None), (PHONE, "\u0283")]
+    assert phone_units(["t", "\u0361", "\u02c8", "\u0283"]) == [(PHONE, "t"), (STRESS_1, None),
+                                                                  (PHONE, "\u0283")]
+
+
+def test_punctuation_and_the_blank_that_the_teacher_lacks_go_uncounted():
+    missing = Counter()
+    assert teacher_tokens(["s", " ", "?", "s"], {"s"}, missing) == ["s", " ", "?", "s"]
+    assert not missing
+
+
+def test_a_teacher_without_folding_gets_the_nfd_parts_even_if_its_map_has_the_compound():
+    known = {"s", "i", "\u032f", "i\u032f"}
+    assert teacher_tokens(["s", "i\u032f"], known, fold_compounds=False) == ["s", "i", "\u032f"]
+    assert teacher_tokens(["s", "i\u032f"], known, fold_compounds=True) == ["s", "i\u032f"]
+    assert teacher_tokens(["s", "i", "\u032f"], known, fold_compounds=False) == ["s", "i", "\u032f"]

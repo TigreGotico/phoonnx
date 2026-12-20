@@ -249,6 +249,105 @@ class TestPhoneColumn(unittest.TestCase):
                                                   0, 11, 0, 7, 0, 4, 0, 2])
 
 
+class TestMarksAndTeacher(unittest.TestCase):
+    """One symbol per item and pre-grouped items give the same row."""
+
+    # the teacher map holds the parts of i + U+032F, not the segment
+    TEACHER_MAP = {"_": 0, "^": 1, "$": 2, " ": 3, "\u02c8": 4, "s": 5, "e": 6, "i": 7, "\u032f": 8}
+    PER_SYMBOL = ["\u02c8", "s", "e", "i", "\u032f", "s"]
+    GROUPED = ["\u02c8", "s", "e", "i\u032f", "s"]
+
+    def _run(self, tmp: Path, phones, *extra: str):
+        (tmp / "vits").mkdir()
+        vits = _run(tmp / "vits")
+        self.assertEqual(vits.exit_code, 0, vits.output)
+        teacher = json.loads((tmp / "vits" / "out" / "config.json").read_text("utf-8"))
+        teacher["phoneme_id_map"] = self.TEACHER_MAP
+        (tmp / "teacher.json").write_text(json.dumps(teacher), encoding="utf-8")
+        src = tmp / "metadata.jsonl"
+        src.write_text(json.dumps({"text": "seis", "audio": "a.wav", "phones": phones}, ensure_ascii=False) + "\n",
+                       encoding="utf-8")
+        args = ["-i", str(src), "-o", str(tmp / "out"), "-l", "pt-PT", "--phoneme-type", "graphemes",
+                "--alphabet", "unicode", "--skip-audio", "--max-workers", "1", "--phonevits",
+                "--phonemes-column", "phones", "--teacher-config", str(tmp / "teacher.json"), *extra]
+        with patch.object(preprocess, "Process", multiprocessing.get_context("fork").Process):
+            return click.testing.CliRunner().invoke(preprocess.cli, args)
+
+    def _row(self, phones):
+        with TemporaryDirectory() as tmp:
+            result = self._run(Path(tmp), phones)
+            self.assertEqual(result.exit_code, 0, result.output)
+            rows, config = _outputs(Path(tmp))
+        return rows[0], config, result.output
+
+    def test_a_mark_item_joins_its_base_and_both_forms_agree(self):
+        per_symbol, config_a, _ = self._row(self.PER_SYMBOL)
+        grouped, config_b, _ = self._row(self.GROUPED)
+        self.assertEqual(config_a["ctc_segments"], ["e", "i\u032f", "s"])
+        self.assertEqual(config_b["ctc_segments"], config_a["ctc_segments"])
+        # BOS, stress, s e i-with-mark s, EOS
+        self.assertEqual(per_symbol["phone_ids"], [1, 5, 4, 4, 4, 4, 2])
+        self.assertEqual(per_symbol["segment_index"], [-1, -1, 2, 0, 1, 2, -1])
+        for key in ("phone_ids", "segment_index", "teacher_ids"):
+            self.assertEqual(per_symbol[key], grouped[key])
+
+    def test_teacher_ids_map_each_code_point_of_a_split_segment(self):
+        row, _, _ = self._row(self.GROUPED)
+        codes = [self.TEACHER_MAP[c] for c in "\u02c8sei\u032fs"]
+        # BOS, a pad before each id and EOS: the layout of the VITS tokenization
+        self.assertEqual(row["teacher_ids"], [1, 0] + [i for code in codes for i in (code, 0)] + [2])
+
+    def test_an_unreadable_item_fails_the_run_and_is_counted(self):
+        phones = ["\u02d0", "s", "e", " ", "\u02d0"]
+        with TemporaryDirectory() as tmp:
+            result = self._run(Path(tmp), phones)
+        self.assertNotEqual(result.exit_code, 0)
+        self.assertIn("'\u02d0' x2", result.output)
+        self.assertIn("--allow-unreadable", result.output)
+
+    def test_allow_unreadable_drops_the_items_and_reports_the_count(self):
+        with TemporaryDirectory() as tmp:
+            result = self._run(Path(tmp), ["\u02d0", "s", "e"], "--allow-unreadable",
+                               "--allow-teacher-gaps")
+            self.assertEqual(result.exit_code, 0, result.output)
+            rows, _ = _outputs(Path(tmp))
+        self.assertEqual(rows[0]["phone_ids"], [1, 4, 4, 2])
+        self.assertIn("1 unreadable phone items dropped", result.output)
+
+    def test_a_teacher_that_lacks_a_code_point_fails_the_run(self):
+        with TemporaryDirectory() as tmp:
+            result = self._run(Path(tmp), ["s", "e", "x"])
+        self.assertNotEqual(result.exit_code, 0)
+        self.assertIn("'x' x1", result.output)
+        self.assertIn("--allow-teacher-gaps", result.output)
+
+    def test_allow_teacher_gaps_drops_the_code_point_but_allow_unreadable_does_not(self):
+        with TemporaryDirectory() as tmp:
+            result = self._run(Path(tmp), ["s", "e", "x"], "--allow-unreadable")
+        self.assertNotEqual(result.exit_code, 0)
+        with TemporaryDirectory() as tmp:
+            result = self._run(Path(tmp), ["s", "e", "x"], "--allow-teacher-gaps")
+            self.assertEqual(result.exit_code, 0, result.output)
+            rows, _ = _outputs(Path(tmp))
+        self.assertEqual(rows[0]["teacher_ids"], [1, 0, 5, 0, 6, 0, 2])
+
+    def test_punctuation_that_the_teacher_lacks_passes_without_a_flag(self):
+        with TemporaryDirectory() as tmp:
+            result = self._run(Path(tmp), ["s", "e", "?"])
+            self.assertEqual(result.exit_code, 0, result.output)
+            rows, _ = _outputs(Path(tmp))
+        self.assertEqual(rows[0]["teacher_ids"], [1, 0, 5, 0, 6, 0, 2])
+
+    def test_the_equal_vector_line_is_printed_when_no_pair_exists(self):
+        _, _, output = self._row(self.GROUPED)
+        self.assertIn("PhoneVITS segments with an equal feature vector: 0 groups: none", output)
+
+    def test_the_equal_vector_line_names_the_pairs(self):
+        with patch("phoonnx_train.phonevits.units.equal_vector_pairs", return_value=[["e", "s"], ["i\u032f", "s"]]):
+            _, _, output = self._row(self.GROUPED)
+        self.assertIn("PhoneVITS segments with an equal feature vector: 2 groups: e s; i\u032f s", output)
+
+
 class TestNfc(unittest.TestCase):
     def test_nfc_and_nfd_give_the_same_text_ids(self):
         nfc, nfd = "caf\u00e9", "cafe\u0301"
