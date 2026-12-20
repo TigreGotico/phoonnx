@@ -65,8 +65,9 @@ test = [
     "setuptools>=68",
     "wheel",
     # the training-engine tests train tiny models; the CPU wheels come from the
-    # pytorch-cpu index at the end of this file
-    "torch>=2.3",
+    # pytorch-cpu index at the end of this file. torch<2.16: see the torch
+    # comment in the train extra.
+    "torch>=2.3,<2.16",
     "torchaudio",
     "pytorch-lightning>=2.1",
     "ovos-plugin-manager>=2.2.0",
@@ -166,8 +167,11 @@ train = [
     "numba>=0.66",
     "pytorch-lightning>=2.1",
     # torch<2.3 is built against NumPy 1 and cannot convert NumPy 2 arrays;
-    # diffusers 0.42 needs torch.accelerator, added in torch 2.6
-    "torch>=2.6",
+    # diffusers 0.42 needs torch.accelerator, added in torch 2.6. torch 2.16
+    # removes the TorchScript frontend (torch.jit.script, torch.jit.trace;
+    # pytorch#203621): phoonnx_train.vits.commons and the zipvoice export call
+    # it, and so does curated_transformers, which misaki[en] imports through spacy
+    "torch>=2.6,<2.16",
     "tqdm",
     "scipy",
     # the training entry points are click commands
