@@ -85,6 +85,8 @@ test = [
     # these libraries' own language list, call names and default model
     "text2spoken>=0.0.2a276",
     "bifonia>=0.7.0a1",
+    # tests/test_frontend_contract.py pins the stress call of lang_preprocess
+    "stressonnx>=0.0.3a2",
     "text2tashkeel>=0.3.1a3",
     "espyak>=0.0.3a1",
     # the voice-conversion end-to-end test runs the real engine (pure ONNX)
