@@ -1,6 +1,6 @@
 {
     "da-DK": {
         "voice_id": "supertonic/F1/da",
-        "source": "docs/data/voice_qa.json"
+        "source": "docs/data/voice_qa_plugin.jsonl"
     }
 }

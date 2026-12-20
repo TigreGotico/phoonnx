@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Load and synthesise every voice in the phoonnx index, and compare two such runs.
 
-`run` takes each index entry through the index path (TTSModelInfo.load), synthesises
-a few sentences in the voice's language with TTSVoice.synthesize, and writes one JSON
+`run` takes each index entry through one load path (--path: index, the default, with
+TTSModelInfo.load; manual, with TTSVoice.load on the files; or plugin, with
+PhoonnxTTSPlugin.get_tts; see `open_voice`), synthesises a few sentences in the voice's
+language, and writes one JSON
 line per voice: load and synthesis status, duration, peak, RMS, DC offset, clipped
 fraction, spectral flatness, real-time factor, and, where a verified ASR model exists
 for the language, the transcript with its WER and CER. A failure or a timeout is a
@@ -41,7 +43,8 @@ than --wer-margin. A voice that the second run did not test (no_sentences,
 needs_reference) is listed but is not a regression.
 
     voice_sweep.py floor --out floor.json [--clips 15] [--max-wer 0.30]
-    voice_sweep.py run --sentences sentences.tsv --out run.jsonl [--asr-floor floor.json]
+    voice_sweep.py run --sentences sentences.tsv --out run.jsonl [--asr-floor floor.json ...]
+                       [--path index|manual|plugin] [--default-voices LANG ...]
                        [--jobs 3 --cpus 0-11] [--timeout 600] [--evict] [--engine NAME ...]
                        [--max-wer 0.5 --max-cer 0.35]
     voice_sweep.py diff A.jsonl B.jsonl [--wer-margin 0.15]
@@ -426,6 +429,31 @@ def read_floor(path: str) -> dict:
         "verified": data["corpus_wer"] <= FLOOR_MAX_WER, "sentences": []}}
 
 
+def read_floors(paths: list | None) -> dict:
+    """The entries of several floor files in one table. Two files may not give one language."""
+    table = {}
+    for path in paths or []:
+        for lang, entry in read_floor(path).items():
+            if lang in table:
+                raise ValueError(f"{path}: another --asr-floor file already gives the language {lang}")
+            table[lang] = entry
+    return table
+
+
+def default_voices(langs: list) -> dict:
+    """The voice that PhoonnxTTSPlugin.get_default_voice gives for each language, as
+    {voice id: language}. Raises ValueError for a language with no voice, and when two
+    languages get one voice, because a run holds one record per voice."""
+    from phoonnx.opm import PhoonnxTTSPlugin
+    chosen = {}
+    for lang in langs:
+        voice_id = PhoonnxTTSPlugin({"lang": lang}).get_default_voice(lang).voice_id
+        if voice_id in chosen:
+            raise ValueError(f"{chosen[voice_id]} and {lang} get the same default voice {voice_id}")
+        chosen[voice_id] = lang
+    return chosen
+
+
 # ---------------------------------------------------------------- index and groups
 
 def read_index() -> dict:
@@ -612,19 +640,98 @@ def voice_status(sentences: list) -> tuple[str, str | None]:
     return next((p for p in PROBLEMS if p in found), "synth_failed"), error
 
 
+def open_voice(record: dict, entry: dict, path: str, seed: int = 0):
+    """Load the voice through `path` and give it with a function that speaks one sentence.
+
+    index: TTSModelInfo.load. manual: TTSVoice.load on the downloaded files, with the
+    engine parameters of the index entry when it has auxiliary files; a config whose
+    language is `und` (one config that many languages share) gets the index language,
+    and the record holds it as `lang_code_given`. plugin: PhoonnxTTSPlugin.get_tts, with
+    `voice=` unless the record holds a `requested_lang`: then the plugin chooses the
+    voice from the language alone, as a user's device does, and the record holds that
+    choice as `plugin_voice`. The speak function takes the text and a SynthesisConfig
+    and returns (audio, sample rate). The plugin builds its own SynthesisConfig and has no
+    seed option, so on the plugin path `seed` joins the extra parameters of each call
+    that the plugin makes, and the speak function passes only the reference of its
+    config to the plugin.
+    """
+    import numpy as np
+    from phoonnx.model_manager import TTSModelInfo
+
+    def speak_with(voice):
+        def speak(text, syn):
+            chunks = list(voice.synthesize(text, syn))
+            audio = (np.concatenate([c.audio_float_array.reshape(-1) for c in chunks])
+                     if chunks else np.zeros(0, dtype=np.float32))
+            return audio, chunks[0].sample_rate if chunks else voice.config.sample_rate
+        return speak
+
+    if path == "index":
+        voice = TTSModelInfo(**entry).load()
+        return voice, speak_with(voice)
+    if path == "manual":
+        from phoonnx.voice import TTSVoice
+        info = TTSModelInfo(**entry)
+
+        def load(lang_code=None):
+            return TTSVoice.load(model_path=info.download_model(), config_path=info.hub_path(info.config_url),
+                                 vocab_path=info.hub_path(info.vocab_url),
+                                 tokenizer_config_path=info.hub_path(info.tokenizer_config_url),
+                                 # merged over the engine_params of the config
+                                 engine_params=info.engine_params() if info.aux_model_urls else None,
+                                 lang_code=lang_code)
+        voice = load()
+        if voice.config.lang_code == "und":
+            record["lang_code_given"] = entry["lang"]
+            voice = load(entry["lang"])
+        return voice, speak_with(voice)
+    import soundfile as sf
+    from phoonnx.opm import PhoonnxTTSPlugin
+    lang = record.get("requested_lang") or entry["lang"]
+    plugin = PhoonnxTTSPlugin({"lang": lang})
+    named = None if record.get("requested_lang") else record["voice"]
+    record["plugin_voice"] = named or plugin.get_default_voice(lang).voice_id
+    if record["plugin_voice"] != record["voice"]:
+        raise ValueError(f"the plugin chose {record['plugin_voice']} for {lang}")
+    voice = plugin.get_model(record["plugin_voice"])
+    plugin_synthesize = voice.synthesize
+
+    def seeded(text, syn_config=None, *args, **kwargs):
+        import dataclasses
+        from phoonnx.config import SynthesisConfig
+        syn_config = syn_config or SynthesisConfig()
+        syn_config = dataclasses.replace(syn_config, extra={"seed": seed, **syn_config.extra})
+        return plugin_synthesize(text, syn_config, *args, **kwargs)
+
+    # The plugin speaks with this voice object (its cache gives it back), and
+    # synthesize_wav calls synthesize on it.
+    voice.synthesize = seeded
+
+    def speak(text, syn):
+        reference = syn.reference
+        with tempfile.TemporaryDirectory() as folder:
+            wav = os.path.join(folder, "plugin.wav")
+            plugin.get_tts(text, wav, lang=lang, voice=named,
+                           speaker_reference=reference and reference.audio,
+                           speaker_reference_text=reference and reference.text)
+            audio, rate = sf.read(wav, dtype="float32")
+        return audio, rate
+    return voice, speak
+
+
 def synthesise_voice(record: dict, entry: dict, sentences: list, args) -> None:
     """Fill `record` as the voice loads and speaks, so a timeout keeps what was done."""
+    import hashlib
     import numpy as np
     import soundfile as sf
     from phoonnx.config import SpeakerReference, SynthesisConfig
-    from phoonnx.model_manager import TTSModelInfo
 
-    record.update(phoneme_type=entry["phoneme_type"], requires_reference=bool(entry.get("requires_reference")),
-                  sentences=[])
+    record.update(path=args.path, phoneme_type=entry["phoneme_type"],
+                  requires_reference=bool(entry.get("requires_reference")), sentences=[])
     voice_id = record["voice"]
     started = time.time()
     try:
-        voice = TTSModelInfo(**entry).load()
+        voice, speak = open_voice(record, entry, args.path, args.seed)
     except (Exception, SystemExit) as error:
         record.update(status="load_failed", error=describe(error), load_seconds=round(time.time() - started, 2))
         return
@@ -657,14 +764,12 @@ def synthesise_voice(record: dict, entry: dict, sentences: list, args) -> None:
         np.random.seed(number)
         began = time.time()
         try:
-            chunks = list(voice.synthesize(sentence["text"], syn))
-            audio = (np.concatenate([c.audio_float_array.reshape(-1) for c in chunks])
-                     if chunks else np.zeros(0, dtype=np.float32))
-            rate = chunks[0].sample_rate if chunks else config.sample_rate
+            audio, rate = speak(sentence["text"], syn)
             seconds = time.time() - began
             result.update(measure(audio, rate, sentence["text"], args.max_seconds_per_char))
             result.update(rtf=round(seconds / result["duration"], 4) if result["duration"] else None,
-                          sample_rate=rate)
+                          sample_rate=rate,
+                          sha256=hashlib.sha256(np.ascontiguousarray(audio, dtype=np.float32).tobytes()).hexdigest())
             if args.audio_dir and audio.size:
                 wav = Path(args.audio_dir) / f"{re.sub(r'[^A-Za-z0-9._-]+', '_', voice_id)}__{sentence['id']}.wav"
                 sf.write(wav, np.where(np.isfinite(audio), audio, 0.0), rate, subtype="PCM_16")
@@ -695,21 +800,24 @@ def worker(args) -> int:
     signal.signal(signal.SIGALRM, on_alarm)
     index = read_index()
     sentences = read_sentences(args.sentences, args.sentence_ids)
-    floor_file = read_floor(args.asr_floor) if args.asr_floor else {}
+    floor_file = read_floors(args.asr_floor)
     versions = package_versions()
     for line in sys.stdin:
-        voice_id = line.strip()
+        voice_id, _, requested = line.strip().partition("\t")
         if not voice_id:
             continue
         index_file, entry = index[voice_id]
-        rows = list(sentences.get(entry["lang"], []))
+        # A voice that --default-voices chose speaks the sentences of the requested language:
+        # the index can tag the voice with the bare language (da) and the sentence file with the
+        # locale (da-DK).
+        rows = list(sentences.get(requested or entry["lang"], []))
         verified = floor_file.get(asr_lang(entry["lang"]), {})
         if verified.get("verified"):
             rows += [{"id": f"fleurs_{n}", "text": text, "native": True}
                      for n, text in enumerate(verified.get("sentences", []))]
         print(json.dumps({"event": "start", "voice": voice_id}), flush=True)
         record = {"voice": voice_id, "index_file": index_file, "engine": entry.get("engine"), "lang": entry["lang"],
-                  "seed": args.seed, "versions": versions}
+                  **({"requested_lang": requested} if requested else {}), "seed": args.seed, "versions": versions}
         signal.alarm(args.timeout)
         try:
             synthesise_voice(record, entry, rows, args)
@@ -748,11 +856,10 @@ def input_errors(args, index: dict) -> list[str]:
             errors.append(f"--sentences {args.sentences}: no row has an id in --sentence-ids {args.sentence_ids}")
     except (OSError, ValueError, KeyError, csv.Error) as error:
         errors.append(f"--sentences {args.sentences}: {describe(error)}")
-    if args.asr_floor:
-        try:
-            read_floor(args.asr_floor)
-        except (OSError, ValueError, KeyError, TypeError) as error:
-            errors.append(f"--asr-floor {args.asr_floor}: {describe(error)}")
+    try:
+        read_floors(args.asr_floor)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        errors.append(f"--asr-floor: {describe(error)}")
     if args.reference_dir and not Path(args.reference_dir).is_dir():
         errors.append(f"--reference-dir {args.reference_dir}: not a directory")
     if args.voices:
@@ -771,7 +878,19 @@ def run(args) -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 2
-    chosen = {v: e for v, e in index.items() if not args.engine or e[1].get("engine") in args.engine}
+    requested = {}
+    if args.default_voices:
+        try:
+            requested = default_voices(args.default_voices)
+        except ValueError as error:
+            print(f"--default-voices: {describe(error)}", file=sys.stderr)
+            return 2
+        missing = sorted(set(requested) - set(index))
+        if missing:
+            print(f"--default-voices: not in the index: {' '.join(missing)}", file=sys.stderr)
+            return 2
+    chosen = {v: e for v, e in index.items() if (not args.engine or e[1].get("engine") in args.engine)
+              and (not requested or v in requested)}
     if args.voices:
         wanted = set(Path(args.voices).read_text().split())
         chosen = {v: e for v, e in chosen.items() if v in wanted}
@@ -797,8 +916,11 @@ def run(args) -> int:
 
     command = [sys.executable, os.path.abspath(__file__), "worker", "--sentences", args.sentences,
                "--timeout", str(args.timeout), "--threads", str(args.threads), "--seed", str(args.seed),
-               "--max-seconds-per-char", str(args.max_seconds_per_char), "--sentence-ids", *args.sentence_ids]
-    for flag in ("asr_floor", "reference_dir", "audio_dir"):
+               "--max-seconds-per-char", str(args.max_seconds_per_char), "--path", args.path,
+               "--sentence-ids", *args.sentence_ids]
+    for path in args.asr_floor or []:
+        command += ["--asr-floor", path]
+    for flag in ("reference_dir", "audio_dir"):
         if getattr(args, flag):
             command += [f"--{flag.replace('_', '-')}", getattr(args, flag)]
     slots = cpu_sets(args.cpus, args.jobs)
@@ -812,7 +934,8 @@ def run(args) -> int:
         slot = slots[number]
         prefix = ["nice", "-n", str(args.nice)] + (["taskset", "-c", slot] if slot else [])
         voice_list = Path(f"{args.out}.slot{number}")
-        voice_list.write_text("\n".join(voices) + "\n", encoding="utf-8")
+        # A line is the voice id, then a tab and the requested language for --default-voices.
+        voice_list.write_text("".join(f"{v}\t{requested.get(v, '')}\n" for v in voices), encoding="utf-8")
         with open(voice_list, encoding="utf-8") as stdin, open(args.out + ".worker.log", "a") as log:
             process = subprocess.Popen(prefix + command, stdin=stdin, stdout=subprocess.PIPE, stderr=log,
                                        env={**os.environ, "OMP_NUM_THREADS": str(args.threads)})
@@ -834,8 +957,9 @@ def run(args) -> int:
 
     def stub(voice_id, status, error):
         index_file, entry = index[voice_id]
-        return {"voice": voice_id, "index_file": index_file, "engine": entry.get("engine"),
-                "lang": entry["lang"], "status": status, "error": error, "versions": package_versions()}
+        return {"voice": voice_id, "index_file": index_file, "engine": entry.get("engine"), "lang": entry["lang"],
+                **({"requested_lang": requested[voice_id]} if voice_id in requested else {}), "path": args.path,
+                "status": status, "error": error, "versions": package_versions()}
 
     while queue or running:
         for slot in range(len(slots)):
@@ -898,7 +1022,7 @@ def run(args) -> int:
 
 def score_run(args, index, chosen, done) -> int:
     """Add ASR results to every synthesised sentence of a verified language, then write --out."""
-    floor_file = read_floor(args.asr_floor) if args.asr_floor else {}
+    floor_file = read_floors(args.asr_floor)
     asr = Recognisers(args.threads * max(args.jobs, 1))
     out_done = set()
     if Path(args.out).exists():
@@ -911,8 +1035,11 @@ def score_run(args, index, chosen, done) -> int:
             record = done[voice_id]
             lang = asr_lang(record["lang"])
             verified = floor_file.get(lang, {})
+            # floor: the score of the ASR model on human speech; set: the speech it was measured on.
             record["asr"] = {"lang": lang, "model": verified.get("model"),
-                             "verified": bool(verified.get("verified"))}
+                             "verified": bool(verified.get("verified")),
+                             "floor": verified.get(verified.get("metric", "wer")),
+                             "set": verified.get("set") or (verified.get("fleurs") and f"google/fleurs {verified['fleurs']}")}
             if verified.get("verified"):
                 scored = []
                 for sentence in record.get("sentences", []):
@@ -1016,7 +1143,10 @@ def main() -> int:
     def synth_options(command):
         command.add_argument("--sentences", required=True)
         command.add_argument("--sentence-ids", nargs="+", default=["plain", "digits"])
-        command.add_argument("--asr-floor")
+        command.add_argument("--asr-floor", action="append",
+                             help="a floor file; give it once per file, and two files may not give one language")
+        command.add_argument("--path", choices=("index", "manual", "plugin"), default="index",
+                             help="the load path of every voice (see open_voice)")
         command.add_argument("--reference-dir", help="<lang>.wav and <lang>.txt, or default.wav, for cloning voices")
         command.add_argument("--audio-dir")
         command.add_argument("--timeout", type=int, default=600, help="seconds per voice")
@@ -1033,6 +1163,8 @@ def main() -> int:
     run_args.add_argument("--nice", type=int, default=19)
     run_args.add_argument("--engine", action="append")
     run_args.add_argument("--voices", help="file with one voice id per line")
+    run_args.add_argument("--default-voices", nargs="+", metavar="LANG",
+                          help="run the voice that the OVOS plugin gives for each language")
     run_args.add_argument("--evict", action="store_true", help="remove a group's files from the cache after it")
     run_args.add_argument("--min-free-gb", type=float, default=0, help="wait while the cache disk has less free")
     run_args.add_argument("--max-cache-gb", type=float, default=0,
