@@ -171,6 +171,12 @@ def run_path(name: str, info, lang: str, sentences: list, asr: Asr, floor, scrat
     return {"wer": wers, "mean": mean, "class": classify(wers, lang, floor), "audio_sha256": sha}
 
 
+def hub_id(model: str) -> str:
+    """The id the Hub gives a model repo. A moved repo answers under its old name with its new id."""
+    from huggingface_hub import HfApi
+    return HfApi().model_info(model).id
+
+
 def measured_floor(lang: str, model: str, data: Path = ROOT / "docs/data"):
     """(floor, set name) from ``asr_floor_<lang>.json``, or None without that file.
 
@@ -180,7 +186,7 @@ def measured_floor(lang: str, model: str, data: Path = ROOT / "docs/data"):
     if not measured.exists():
         return None
     fact = json.loads(measured.read_text(encoding="utf-8"))
-    if fact["model"] != model:
+    if fact["model"] != model and hub_id(fact["model"]) != hub_id(model):
         raise ValueError(f"{measured.name} measured {fact['model']}, but the ASR model is {model}")
     return round(fact["corpus_wer"], 3), f"{fact['dataset']}@{fact['revision'][:7]}, {fact['selection']}"
 
