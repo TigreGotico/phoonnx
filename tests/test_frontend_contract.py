@@ -5,7 +5,9 @@ voice config or a synthesis call meets it. The owners agreed the pinned names:
 
 * scriptconv and text2spoken (domain ``textnorm``): ``TextFrontend``, the ``Phonemizer``
   enum and its registry, ``PhonemizerIdentity``; ``normalize(text, lang, params)``,
-  ``supports(lang)`` and ``revision(lang)``.
+  ``supports(lang)``, ``distributions(lang)`` and ``revision(lang)``. For pt, tugaphone
+  normalises the text itself, so text2spoken reaches the frontend revision only through
+  ``tugaphone.revision``.
 * tugaphone, bifonia and stressonnx (domain ``phonemizers``): the pt entry points that
   scriptconv reaches and the Russian stress call of ``phoonnx.lang_preprocess``.
 
@@ -154,11 +156,27 @@ def test_normalize_takes_the_arguments_the_frontend_passes():
 @pytest.mark.parametrize("lang", LEADER_LANGS)
 def test_each_leader_language_reads_a_number_and_names_its_revision(lang):
     import text2spoken
-    normalize, supports, revision = _public(text2spoken, "normalize", "supports", "revision")
-    assert supports(lang).code == lang.split("-")[0]
+    normalize, supports, distributions, revision = _public(
+        text2spoken, "normalize", "supports", "distributions", "revision")
+    assert supports(lang).forms
     spoken = normalize("2", lang)
     assert isinstance(spoken, str) and spoken.strip() and "2" not in spoken
-    assert "text2spoken==" in revision(lang)
+    assert distributions(lang)[0] == "text2spoken"
+    assert revision(lang).startswith("t2s2:text2spoken==")
+
+
+def test_a_tugaphone_frontend_revision_carries_text2spoken_through_tugaphone():
+    # tugaphone normalises pt itself, so scriptconv skips its normalize stage and
+    # text2spoken reaches the revision only through tugaphone.revision
+    import scriptconv.frontend as fe
+    import scriptconv.phonemizers as sc
+    import text2spoken
+    backend = sc.get_phonemizer(sc.Phonemizer.TUGAPHONE)
+    assert "normalize" in backend.owned_stages
+    frontend = fe.TextFrontend(fe.FrontendConfig(lang="pt-PT", normalizer=text2spoken.normalize), backend=backend)
+    revision = frontend.identity().revision
+    assert revision.startswith("scriptconv==")
+    assert "tugaphone==" in revision and "text2spoken==" in revision
 
 
 # ---------------------------------------------------------------------------
