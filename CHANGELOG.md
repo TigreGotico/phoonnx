@@ -1,5 +1,13 @@
 # Changelog
 
+## [14.0.0a1](https://github.com/TigreGotico/phoonnx/tree/14.0.0a1) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.5.1a2...14.0.0a1)
+
+**Breaking changes:**
+
+- feat!: PhoneVITS reads phonematcher feature vectors with a residual row [\#1451](https://github.com/TigreGotico/phoonnx/pull/1451) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [13.5.1a2](https://github.com/TigreGotico/phoonnx/tree/13.5.1a2) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.5.1a1...13.5.1a2)
