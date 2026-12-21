@@ -411,6 +411,8 @@ all = [
     "ahotts-g2p>=0.1.0",
     # spacy<4.0: see the spacy comment in the test extra.
     "spacy>=3.7,<4.0",
+    # torch<2.16: misaki[en] and misaki[vi] above; see the en extra comment.
+    "torch<2.16",
     "pycotovia>=0.4.0a1",
     "pykakasi>=2.3.0", "spacy-pkuseg",
     "soundfile", "scipy",
