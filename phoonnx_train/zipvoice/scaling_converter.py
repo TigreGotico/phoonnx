@@ -23,7 +23,10 @@ from phoonnx_train.zipvoice.scaling import (
     SwooshROnnx,
     Whiten,
 )
-from phoonnx_train.zipvoice.zipformer import CompactRelPositionalEncoding
+from phoonnx_train.zipvoice.zipformer import (
+    CompactRelPositionalEncoding,
+    CompactRelPositionalEncodingOnnx,
+)
 
 
 # Copied from https://pytorch.org/docs/1.9.0/_modules/torch/nn/modules/module.html#Module.get_submodule  # noqa
@@ -76,10 +79,9 @@ def convert_scaled_to_non_scaled(
         elif is_onnx and isinstance(m, SwooshL):
             d[name] = SwooshLOnnx()
         elif is_onnx and isinstance(m, CompactRelPositionalEncoding):
-            # We want to recreate the positional encoding vector when
-            # the input changes, so we have to use torch.jit.script()
-            # to replace torch.jit.trace()
-            d[name] = torch.jit.script(m)
+            # the exported graph must compute the encodings for each input
+            # length; a trace of the cached module keeps a fixed length
+            m.__class__ = CompactRelPositionalEncodingOnnx
 
     for k, v in d.items():
         if "." in k:
