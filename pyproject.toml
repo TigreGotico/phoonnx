@@ -82,11 +82,16 @@ test = [
     # >=0.7.0a1: the tiny_vanya phonemizer gives the ids and stress of each clause
     "scriptconv-copyleft>=0.7.1a1",
     # the model card tests render the text stack that the cards recommend, from
-    # these libraries' own language list, call names and default model
-    "text2spoken>=0.0.2a276",
+    # these libraries' own language list, call names and default model;
+    # >=0.0.2a297: euskaphone (scriptconv eu) needs it
+    "text2spoken>=0.0.2a297",
     "bifonia>=0.7.0a1",
-    # tests/test_frontend_contract.py pins the stress call of lang_preprocess
-    "stressonnx>=0.0.3a2",
+    # tests/test_frontend_contract.py pins the stress call of lang_preprocess;
+    # 0.0.3a42 is the first alpha that exports resolve_lang
+    "stressonnx>=0.0.3a42",
+    # tests/test_frontend_contract.py pins the number and date calls of text2spoken
+    "numtag>=4.31.0a1",
+    "chronologia>=0.60.13a1",
     "text2tashkeel>=0.3.1a3",
     "espyak>=0.0.3a1",
     # the voice-conversion end-to-end test runs the real engine (pure ONNX)

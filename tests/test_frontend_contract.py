@@ -10,9 +10,17 @@ voice config or a synthesis call meets it. The owners agreed the pinned names:
   ``tugaphone.revision``.
 * tugaphone, bifonia and stressonnx (domain ``phonemizers``): the pt entry points that
   scriptconv reaches and the Russian stress call of ``phoonnx.lang_preprocess``.
+* numtag and chronologia (domain ``textnorm``), which text2spoken calls for numbers and
+  dates: ``numtag.revision`` with ``numtag.UnsupportedLanguageError``, and
+  ``chronologia.spoken.writes``. For each lect tag of the voices, the test records the
+  requested tag, the canonical tag and the language code that text2spoken resolves. A lect tag that falls back to a
+  base variety must show it in the frontend identity or stop in strict mode; until
+  text2spoken does that (board card t_c4138723), that test is a strict xfail.
 
-The file imports only the public names of each package (``__all__``) and no phoonnx
-test fixture, so the CI of an upstream package can run it as it is. A new ``Phonemizer``
+The file imports only the public names of each package (``__all__``; ``chronologia.spoken``
+has no ``__all__``, so the test reads its names directly) and no test fixture. It reads
+``phoonnx/config.schema.json`` and calls ``phoonnx.config.voice_frontend``, so it runs
+against an installed phoonnx. A new ``Phonemizer``
 value changes the phoonnx config schema: add it to ``phoonnx/config.schema.json`` and to
 ``docs/phonemizers.md`` in the same change that raises the scriptconv floor.
 """
@@ -43,6 +51,22 @@ FRONTEND_METHODS = ("identity", "phonemize", "phonemize_flat", "prepare", "say_a
 # The languages of the leader voices (phoonnx roadmap, epic 2).
 LEADER_LANGS = ("pt-PT", "pt-BR", "es-CO", "fr-FR", "it-IT", "de-DE", "nl-NL", "da-DK",
                 "kab", "hi-IN", "bn-IN", "mwr")
+
+# The lect tags of the Iberian voices, with the canonical tag (``Support.tag``) and the
+# language code (``Support.code``) that text2spoken gives for each.
+LECT_TAGS = {
+    "gl": ("gl-ES", "gl"), "gl-ES": ("gl-ES", "gl"), "gl-ES-x-reintegr": ("gl-ES-x-reintegr", "gl"),
+    "mwl": ("mwl-PT", "mwl"), "mwl-x-sendim": ("mwl-PT-x-sendim", "mwl"),
+    "ext-PT-x-barranco": ("ext-PT-x-barranco", "ext"),
+}
+
+# A lect tag with no sourced variety of its own, its base variety, and a sentence in the lect
+# without digits (so an unread-digit error in strict mode cannot pass as a fallback signal).
+LECT_FALLBACKS = [
+    ("gl-ES-x-reintegr", "gl-ES", "A casa tem uma janela."),
+    ("mwl-x-sendim", "mwl-PT", "La casa ten ua jinela."),
+    ("ext-PT-x-barranco", "ext-ES", "Barrancos tem casas."),
+]
 
 
 def _public(module, *names):
@@ -207,3 +231,61 @@ def test_the_stressonnx_names_that_phoonnx_and_scriptconv_call():
     inspect.signature(stress).bind("текст", "ru")
     assert callable(resolve_lang)
     assert issubclass(UnsupportedLanguageError, Exception)
+
+# ---------------------------------------------------------------------------
+# numtag, chronologia and the lect tags: what the normaliser resolves for each tag
+# ---------------------------------------------------------------------------
+
+def _lect_record(tag):
+    """The record of one requested tag: what text2spoken resolves and what numtag and chronologia do."""
+    import chronologia.spoken
+    import numtag
+    import text2spoken
+    supports, = _public(text2spoken, "supports")
+    numtag_revision, UnsupportedLanguageError = _public(numtag, "revision", "UnsupportedLanguageError")
+    support = supports(tag)
+    try:
+        numbers = numtag_revision(tag)
+    except UnsupportedLanguageError:
+        numbers = None
+    return {"requested": tag, "tag": support.tag, "code": support.code, "forms": bool(support.forms),
+            "numtag": numbers, "chronologia": chronologia.spoken.writes(tag)}
+
+
+@pytest.mark.parametrize("tag", LECT_TAGS)
+def test_each_lect_tag_record_names_the_canonical_tag_and_the_resolved_code(tag):
+    record = _lect_record(tag)
+    assert (record["tag"], record["code"]) == LECT_TAGS[tag]
+    assert record["forms"]
+    assert record["numtag"] is None or isinstance(record["numtag"], str)
+    assert isinstance(record["chronologia"], bool)
+
+
+def test_the_chronologia_and_numtag_names_that_text2spoken_calls():
+    import chronologia.spoken
+    import numtag
+    _public(numtag, "revision", "spell", "UnsupportedLanguageError")
+    missing = [name for name in ("writes", "spoken_date", "spoken_time", "spoken_year", "UnsupportedForm")
+               if not hasattr(chronologia.spoken, name)]
+    assert missing == [], f"chronologia.spoken lacks {missing}"
+    inspect.signature(numtag.spell).bind("2", "pt-PT")
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="t_c4138723: text2spoken resolves the lect tag to its base variety "
+                          "and the frontend identity does not show it")
+@pytest.mark.parametrize("tag, base, sentence", LECT_FALLBACKS)
+def test_a_lect_tag_that_falls_back_is_recorded_or_refused(tag, base, sentence):
+    import scriptconv.phonemizers as sc
+    import text2spoken
+    from phoonnx.config import voice_frontend
+    phonemizer = sc.get_phonemizer(sc.Phonemizer.UNICODE, alphabet=sc.Alphabet.UNICODE)
+    phonemizer.normalizer = text2spoken.normalize
+    frontend = voice_frontend(phonemizer, tag, strict=True)
+    try:
+        frontend.phonemize(sentence)
+    except Exception:  # strict mode refused the fallback: the contract holds
+        return
+    base_frontend = voice_frontend(phonemizer, base, strict=True)
+    assert frontend.identity().revision != base_frontend.identity().revision, (
+        f"{tag} reads through {base} and the frontend identity does not show the fallback")
