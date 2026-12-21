@@ -335,6 +335,17 @@ class TestGetTts(unittest.TestCase):
                 plugin.get_tts("salut", "/tmp/out.wav", voice=v.voice_id, lang=lang)
                 self.assertEqual(self._synth_config_from_call(v.tts_voice).language, expected)
 
+    def test_get_tts_without_a_language_tells_the_voice_the_plugin_language(self):
+        # A multi-language voice (IberianVITS) found under the plugin language mwl must
+        # speak mwl, not the language of its config, when the call names no language.
+        v = _FakeVoiceInfo("OpenVoiceOS/multi", lang="pt-PT")
+        v.tts_voice.takes_language.side_effect = lambda code: code in ("pt-PT", "mwl")
+        plugin, _ = _make_plugin(config={"lang": "mwl"}, voices=[v])
+        with patch.object(opm, "wave"):
+            for lang, expected in ((None, "mwl"), ("pt-PT", "pt-PT"), ("mwl", "mwl")):
+                plugin.get_tts("olá", "/tmp/out.wav", voice=v.voice_id, lang=lang)
+                self.assertEqual(self._synth_config_from_call(v.tts_voice).language, expected)
+
     def test_get_tts_in_another_language_takes_that_language_default(self):
         default = _FakeVoiceInfo("OpenVoiceOS/default", lang="pt-PT")
         configured = _FakeVoiceInfo("OpenVoiceOS/configured")
