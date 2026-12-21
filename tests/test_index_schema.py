@@ -294,7 +294,7 @@ class TestDiiTugaphoneEntry(unittest.TestCase):
 
 
 class TestIberianDiiEntry(unittest.TestCase):
-    REVISION = "98bbadce63963d7ae61686024eba6d94a279d911"
+    REVISION = "7c51e360a0ad5aaf917e1ff168bd372348761edb"
     VOICE_ID = "TigreGotico/IberianVITS_dii_o2i"
 
     def test_files_are_pinned_to_one_revision(self):
