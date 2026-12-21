@@ -264,7 +264,10 @@ de = ["epitran", "gruut[de]>=2.3.0", "scriptconv[espeak]>=0.0.4a224", "scriptcon
 # scriptconv-copyleft holds the misaki wrappers. The scriptconv[misaki] extra
 # would also install the Japanese, Korean and Chinese misaki engines.
 # spacy<4.0 in the en, ja, vi and zh extras: see the spacy comment in the test extra.
-en = ["epitran", "gruut[en]>=2.3.0", "scriptconv-copyleft>=0.7.1a1", "misaki[en]", "spacy>=3.7,<4.0"]
+# torch<2.16 in the en and vi extras: misaki[en] and misaki[vi] install
+# spacy-curated-transformers. With spacy<4 it resolves curated-transformers
+# 0.1.x, which calls torch.jit.script at import; torch 2.16 removes it.
+en = ["epitran", "gruut[en]>=2.3.0", "scriptconv-copyleft>=0.7.1a1", "misaki[en]", "spacy>=3.7,<4.0", "torch<2.16"]
 es = ["epitran", "gruut[es]>=2.3.0", "scriptconv[espeak]>=0.0.4a224", "scriptconv-copyleft>=0.7.1a1", "espyak>=0.0.3a1"]
 eu = ["scriptconv[eu]>=0.0.4a224", "ahotts-g2p>=0.1.0", "euskaphone>=1.0.1a1", "epitran"]
 fa = ["epitran", "scriptconv[fa]>=0.0.4a224"]
@@ -279,8 +282,9 @@ pt = ["epitran", "scriptconv[o2i]", "tugaphone>=3.7.0a1", "gruut[pt]>=2.3.0", "s
 ru = ["epitran", "gruut[ru]>=2.3.0"]
 sv = ["epitran", "gruut[sv]>=2.3.0"]
 sw = ["epitran", "gruut[sw]>=2.3.0"]
-# spacy<4.0: see the spacy comment in the test extra.
-vi = ["epitran", "gruut[vi]>=2.3.0", "scriptconv[vi]>=0.0.4a224", "scriptconv-copyleft>=0.7.1a1", "misaki[vi]", "spacy>=3.7,<4.0", "viphoneme", "underthesea", "eng_to_ipa", "vinorm"]
+# spacy<4.0: see the spacy comment in the test extra. torch<2.16: see the
+# torch comment above the en extra.
+vi = ["epitran", "gruut[vi]>=2.3.0", "scriptconv[vi]>=0.0.4a224", "scriptconv-copyleft>=0.7.1a1", "misaki[vi]", "spacy>=3.7,<4.0", "torch<2.16", "viphoneme", "underthesea", "eng_to_ipa", "vinorm"]
 zh = ["scriptconv[zh-phonemizers]>=0.0.4a224", "epitran", "gruut[zh]>=2.3.0", "scriptconv-copyleft>=0.7.1a1", "misaki[zh]", "spacy>=3.7,<4.0", "g2pM", "pypinyin", "xpinyin", "pinyin_to_ipa", "jieba", "cn2an"]
 aa = ["epitran"]
 aii = ["epitran"]
