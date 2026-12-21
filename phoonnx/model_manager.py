@@ -771,6 +771,10 @@ class TTSModelInfo:
     # phonemizer voice (Portuguese espeak).
     phonemizer_lang: Optional[str] = None
 
+    # Every language a multi-language voice speaks, ``lang`` included; unset for a
+    # voice that speaks only ``lang``. A lookup finds the voice under each of them.
+    langs: Optional[List[str]] = None
+
     # The precision of the files this entry names: "int8" for an entry that has
     # only int8 files, unset for full files.
     precision: Optional[str] = None
@@ -1226,6 +1230,19 @@ def _lookup_distance(voice_lang: str, lang: str) -> int:
 _is_arabic = functools.lru_cache(maxsize=4096)(is_arabic)
 
 
+def _voice_distance(voice_info: "TTSModelInfo", lang: str) -> Tuple[int, bool]:
+    """How well ``voice_info`` serves ``lang``, as a sort key: the nearest of its languages,
+    and at an equal distance its main ``lang`` before the other languages of ``langs``.
+
+    A multi-language voice so comes after the voices made for the language, and before
+    the voices of a more distant form of it.
+    """
+    best = (_lookup_distance(voice_info.lang, lang), False)
+    for other in voice_info.langs or ():
+        best = min(best, (_lookup_distance(other, lang), other != voice_info.lang))
+    return best
+
+
 class TTSModelManager:
     # Explicit merge order for the bundled indexes: later files win when two
     # sources publish the same voice_id. Any index file not listed here is
@@ -1305,7 +1322,7 @@ class TTSModelManager:
 
     @property
     def supported_langs(self) -> List[str]:
-        return sorted(set(voice.lang for voice in self.all_voices))
+        return sorted({tag for voice in self.all_voices for tag in (voice.langs or [voice.lang])})
 
     def clear(self):
         with self._registry_lock:
@@ -1350,9 +1367,9 @@ class TTSModelManager:
         if voices is None:
             # checked before the scan: a voice gets its lang when its config loads
             complete = all(voice_info.lang for voice_info in registry.values())
-            ranked = sorted(((voice_info, _lookup_distance(voice_info.lang, lang))
+            ranked = sorted(((voice_info, _voice_distance(voice_info, lang))
                              for voice_info in registry.values()), key=lambda k: k[1])
-            voices = [v[0] for v in ranked if v[1] <= 10]
+            voices = [v[0] for v in ranked if v[1][0] <= 10]
             if complete:
                 answers[lang] = voices
         return list(voices)

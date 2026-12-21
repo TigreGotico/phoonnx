@@ -74,6 +74,9 @@ class TestIndexLanguageTags(unittest.TestCase):
                     tag = entry.get(field)
                     if tag and tag != _bcp47_case(tag):
                         wrong.append(f"{path.name} {voice_id} {field}={tag!r}")
+                for tag in entry.get("langs") or []:
+                    if tag != _bcp47_case(tag):
+                        wrong.append(f"{path.name} {voice_id} langs item {tag!r}")
         self.assertEqual(wrong, [], "\n".join(wrong))
 
 
@@ -87,6 +90,31 @@ class TestValidateEntry(unittest.TestCase):
 
     def test_minimal_entry_is_valid(self):
         self.assertEqual(validate_entry("org/voice", self._entry()), [])
+
+    def test_langs_that_start_with_lang_are_valid(self):
+        self.assertEqual(validate_entry("org/voice", self._entry(langs=["pt-PT", "gl", "mwl"])), [])
+
+    def test_langs_must_start_with_lang(self):
+        problems = validate_entry("org/voice", self._entry(langs=["gl", "pt-PT"]))
+        self.assertEqual(problems, ["org/voice: langs must start with lang 'pt-PT', got ['gl', 'pt-PT']"])
+
+    def test_empty_langs_is_rejected(self):
+        problems = validate_entry("org/voice", self._entry(langs=[]))
+        self.assertEqual(problems, ["org/voice: langs must start with lang 'pt-PT', got []"])
+
+    def test_langs_must_not_repeat_a_tag(self):
+        problems = validate_entry("org/voice", self._entry(langs=["pt-PT", "gl", "gl"]))
+        self.assertEqual(problems, ["org/voice: langs names 'gl' more than once"])
+
+    def test_langs_item_must_be_a_language_tag(self):
+        problems = validate_entry("org/voice", self._entry(langs=["pt-PT", "not a tag!"]))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("langs holds 'not a tag!'", problems[0])
+
+    def test_langs_must_be_a_list_of_strings(self):
+        problems = validate_entry("org/voice", self._entry(langs="pt-PT"))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("field 'langs' has 'pt-PT'", problems[0])
 
     def test_unknown_field_is_rejected(self):
         problems = validate_entry("org/voice", self._entry(vocoder_ulr="x"))
@@ -305,6 +333,36 @@ class TestIberianDiiEntry(unittest.TestCase):
         self.assertEqual((voice.model_url, voice.config_url), (base + "model.onnx", base + "config.json"))
         self.assertEqual((voice.lang, voice.engine, voice.license), ("pt-PT", "phoonnx", "CC-BY-NC-ND-4.0"))
         self.assertEqual(voice.license_source, f"https://huggingface.co/{self.VOICE_ID}")
+
+    # The keys of lang_id_map in config.json at REVISION, in id order, without "und"
+    # (id 0, IPA input): the 13 languages the voice was trained on.
+    LANGS = ["pt-PT", "pt-BR", "gl", "es-ES", "es-CO", "ca", "an", "ast", "mwl", "eu",
+             "ca-x-balear", "ca-x-occident", "ca-x-valencia"]
+
+    def test_entry_lists_every_language_of_the_voice(self):
+        manager = TTSModelManager()
+        manager.merge_default_voices()
+        self.assertEqual(manager.voices[self.VOICE_ID].langs, self.LANGS)
+
+    def test_lookup_finds_the_voice_under_each_language(self):
+        manager = TTSModelManager()
+        manager.merge_default_voices()
+        missing = [lang for lang in self.LANGS
+                   if self.VOICE_ID not in [v.voice_id for v in manager.get_lang_voices(lang)]]
+        self.assertEqual(missing, [])
+        self.assertTrue(set(self.LANGS) <= set(manager.supported_langs))
+
+    def test_voice_is_the_only_mirandese_voice(self):
+        manager = TTSModelManager()
+        manager.merge_default_voices()
+        self.assertEqual([v.voice_id for v in manager.get_lang_voices("mwl")], [self.VOICE_ID])
+
+    def test_plugin_picks_the_voice_for_mirandese(self):
+        from phoonnx.opm import PhoonnxTTSPlugin
+        with patch.object(TTSModelInfo, "download_model") as download:
+            plugin = PhoonnxTTSPlugin(config={"lang": "mwl"})
+        self.assertEqual(plugin.voice_info.voice_id, self.VOICE_ID)
+        download.assert_not_called()
 
     def test_plugin_resolves_the_voice_for_galician(self):
         from phoonnx.opm import PhoonnxTTSPlugin
