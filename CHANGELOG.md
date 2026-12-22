@@ -1,5 +1,9 @@
 # Changelog
 
+## [14.0.6a2](https://github.com/TigreGotico/phoonnx/tree/14.0.6a2) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.6a1...14.0.6a2)
+
 ## [14.0.6a1](https://github.com/TigreGotico/phoonnx/tree/14.0.6a1) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.5a1...14.0.6a1)
@@ -333,10 +337,6 @@
 ## [5.0.0a1](https://github.com/TigreGotico/phoonnx/tree/5.0.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/4.0.0a1...5.0.0a1)
-
-**Breaking changes:**
-
-- refactor!: remove the 1.x names of SynthesisConfig [\#1368](https://github.com/TigreGotico/phoonnx/pull/1368) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [4.0.0a1](https://github.com/TigreGotico/phoonnx/tree/4.0.0a1) (2026-12-05)
 
