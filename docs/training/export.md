@@ -64,6 +64,8 @@ python -m phoonnx_train.export_onnx CHECKPOINT --config CONFIG [options]
 
 `CHECKPOINT` is the only positional argument. `-o/--output-dir` sets the output folder.
 
+A checkpoint is a pickle file, and the export runs the code in it. Export only a checkpoint from a source that you trust.
+
 | Option | Default | Description |
 |---|---|---|
 | `CHECKPOINT` | required | The path of the trained `.ckpt` file (positional) |

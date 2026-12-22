@@ -4,7 +4,6 @@ Piper before 1.5 wrote the dataset folder as a ``PosixPath``. ``torch.load`` ref
 such a file from torch 2.6 on, unless the caller trusts it. The models are tiny and run on the CPU.
 """
 import json
-import pickle
 from pathlib import Path
 
 import onnx
@@ -36,7 +35,6 @@ def _checkpoint(model, path):
     return path
 
 
-@pytest.mark.xfail(strict=True, raises=pickle.UnpicklingError, reason="TigreGotico/phoonnx#1486")
 @pytest.mark.parametrize("engine, conditioning", [
     ("vits", {}),
     ("yourtts", dict(external_speaker_embedding=True, speaker_embedding_dim=8, gin_channels=8, n_langs=2)),
@@ -53,7 +51,6 @@ def test_export_reads_a_checkpoint_with_a_path_in_its_hyperparameters(tmp_path, 
     onnx.checker.check_model(onnx.load(str(exported)))
 
 
-@pytest.mark.xfail(strict=True, raises=pickle.UnpicklingError, reason="TigreGotico/phoonnx#1486")
 def test_the_phonevits_export_loads_a_checkpoint_with_a_path_in_its_hyperparameters(tmp_path):
     model = build_phonevits()
     checkpoint = _checkpoint(model, tmp_path / "phonevits.ckpt")

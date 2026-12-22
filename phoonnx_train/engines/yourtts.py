@@ -149,6 +149,7 @@ class YourttsTrainingEngine(BaseTrainingEngine):
         """Export a YourTTS checkpoint to ONNX with d-vector + langid inputs."""
         import torch
 
+        from phoonnx_train.torch_compat import trusting_torch_load
         from phoonnx_train.vits.lightning import VitsModel
 
         with open(config_path, "r", encoding="utf-8") as f:
@@ -160,7 +161,8 @@ class YourttsTrainingEngine(BaseTrainingEngine):
         phoneme_type = model_config.get("phoneme_type", "")
         phonemizer_model = model_config.get("phonemizer_model", "")
 
-        model: VitsModel = VitsModel.load_from_checkpoint(checkpoint_path, dataset=None)
+        with trusting_torch_load():
+            model: VitsModel = VitsModel.load_from_checkpoint(checkpoint_path, dataset=None)
         model_g = model.model_g
         num_symbols = model_g.n_vocab
         speaker_embedding_dim = model_g.speaker_embedding_dim

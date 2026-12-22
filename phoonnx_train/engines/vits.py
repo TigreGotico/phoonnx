@@ -226,8 +226,11 @@ class VitsTrainingEngine(BaseTrainingEngine):
         return output_path
 
     def _load_for_export(self, checkpoint_path: Path) -> "pl.LightningModule":
+        from phoonnx_train.torch_compat import trusting_torch_load
         from phoonnx_train.vits.lightning import VitsModel
-        return VitsModel.load_from_checkpoint(checkpoint_path, dataset=None)
+
+        with trusting_torch_load():
+            return VitsModel.load_from_checkpoint(checkpoint_path, dataset=None)
 
     def _prepare_input(self, model_g: "torch.nn.Module") -> None:
         """Make the text-encoder input exportable. A feature input layer exports as the id table it computes."""
