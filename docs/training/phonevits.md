@@ -183,7 +183,7 @@ There are two input modes:
 | `text` | Does not run | One unit for each character. A `[[...]]` block holds IPA and gives the units of its phones |
 | `ipa` | Runs on all the text | The units of the phonemes |
 
-BOS and EOS are around the units in each mode. Text normalisation and the `text_casing` of the voice apply first. The `text` mode is the default. `engine_params["input_mode"]` sets another default for the voice, and the `input_mode` key of `SynthesisConfig.extra` sets the mode of one call. Another value gives a `ValueError`. Input with an `input_alphabet` such as `ipa` gives phones in both modes. In this input, a `.` between two phones is a syllable boundary and gives no unit, and a `.` at the end of a word is a full stop.
+BOS and EOS are around the units in each mode. Text normalisation and the `text_casing` of the voice apply first. The `text` mode is the default. `engine_params["input_mode"]` sets another default for the voice, and the `input_mode` key of `SynthesisConfig.extra` sets the mode of one call. Another value gives a `ValueError`. Input with an `input_alphabet` such as `ipa` gives phones in both modes. In this input, a `.` inside a word is a syllable boundary and gives no unit, and a `.` at the end of a word is a full stop. The word continues when a phone or a stress mark follows the `.`, also after a parenthesis, a hyphen or a step mark (`ꜛ`, `ꜜ`). So `ˈkæm.(ə.)ɹə` has two syllable boundaries. Any other character after the `.`, such as a space, a quote, a slash or `‖`, ends the word. ARPA input has no syllable boundary, and each `.` is a full stop.
 
 In `text` mode, the adapter changes the text to Unicode NFC. Then it reads each character by the first rule that applies:
 
@@ -208,7 +208,7 @@ This table shows the units of a voice with the graphemes `a` 13, `b` 14, `c` 15,
 
 `tests/test_phonevits_inference.py` holds these rows.
 
-The adapter then fills the graph inputs. `features` takes the values of the `feature_names` of the voice, by name, from the installed phonematcher. `segment_index` is the position of the segment in `ctc_segments`. A segment outside the inventory has its features and the index -1. A multi-language voice gets `langid` from `SynthesisConfig.language`, or from the `lang_code` of the voice. This applies to text and to phonemic input, because training gives each row the id of its language in all modes.
+The adapter then fills the graph inputs. `features` takes the values of the `feature_names` of the voice, by name, from the installed phonematcher. `segment_index` is the position of the segment in `ctc_segments`. A segment outside the inventory has its features and the index -1. A multi-language voice gets `langid` from `SynthesisConfig.language`, or from the `lang_code` of the voice. When `lang_id_map` has no id for `lang_code`, `langid` is 0. This applies to text and to phonemic input, because training gives each row the id of its language in all modes.
 
 The load stops with a `VoiceLoadError` in these cases:
 
