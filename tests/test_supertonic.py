@@ -561,7 +561,6 @@ def test_configure_loads_style(tmp_path):
     assert ad.style_dp.shape == (1, 8, 16)
 
 
-@pytest.mark.xfail(strict=True, reason="phoonnx#1329")
 def test_load_resolves_aux_paths_next_to_the_config(tmp_path, monkeypatch):
     onnx = pytest.importorskip("onnx")
     from onnx import TensorProto, helper

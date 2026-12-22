@@ -404,6 +404,8 @@ from phoonnx.config import VoiceConfig
 cfg = VoiceConfig.from_dict(config, engine_params={"noise_scale": 0.5})
 ```
 
+An engine with more than one file names the others in `*_path` keys, such as `vocoder_path`. A relative path in the JSON config is relative to the folder of the config, so the voice loads from any working directory. A path in the `engine_params` option of `TTSVoice.load` is used as written.
+
 At synthesis time, phoonnx merges them into `request.params` of the adapter, after the adapter defaults and the voice scales.
 
 #### NeuTTS front end
