@@ -533,7 +533,7 @@ def _train_cli(data, tmp_path, checkpoint):
 
 
 @pytest.mark.parametrize("lightning_file, reason", [
-    (True, "does not hold every parameter of this model"),
+    (True, "was trained with other parameters than this model has"),
     (False, "is not a Lightning checkpoint"),
 ])
 def test_train_cli_warm_starts_a_language_model_from_a_single_language_checkpoint(

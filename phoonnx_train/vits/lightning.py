@@ -16,6 +16,9 @@ from .models import MultiPeriodDiscriminator, SynthesizerTrn
 
 _LOGGER = logging.getLogger("vits.lightning")
 
+#: The tensors of a second discriminator that Piper 1.5 and later train with. This model has none.
+PIPER_EXTRA_DISCRIMINATOR = "model_mrd."
+
 
 class VitsModel(pl.LightningModule):
     def __init__(
@@ -188,6 +191,12 @@ class VitsModel(pl.LightningModule):
                 k.replace("._orig_mod.", "."): v for k, v in state_dict.items()
             }
 
+    @classmethod
+    def load_from_checkpoint(cls, checkpoint_path, *args, **kwargs) -> "VitsModel":
+        """Lightning's loader. ``_instantiator`` is left out: Piper 1.5 and later train through
+        Lightning's CLI, which saves that key, and Lightning refuses the function it names."""
+        return super().load_from_checkpoint(checkpoint_path, *args, **{"_instantiator": None, **kwargs})
+
     def on_load_checkpoint(self, checkpoint: dict) -> None:
         # The feature table is not a weight, so a resume would read a changed one without a word.
         saved = checkpoint.get("hyper_parameters", {})
@@ -225,6 +234,7 @@ class VitsModel(pl.LightningModule):
             return
         clean = {
             k.replace("._orig_mod.", "."): v for k, v in state_dict.items()
+            if not k.startswith(PIPER_EXTRA_DISCRIMINATOR)
         }
         checkpoint["state_dict"] = {
             self._adapt_key_to_model(k): v for k, v in clean.items()

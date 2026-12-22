@@ -35,6 +35,8 @@ python -m phoonnx_train.train --dataset-dir train_out --default-root-dir train_o
 
 To fine-tune a voice on another speaker or dataset, first preprocess that data with `--prev-config` set to the `config.json` of the base voice. This keeps the phoneme id map (see the [fine-tuning options](preprocess.md#fine-tuning-phoneme-map)). Then train with `--resume-from-checkpoint` set to the base checkpoint.
 
+The base checkpoint can be a Piper checkpoint, such as the files in the dataset [`rhasspy/piper-checkpoints`](https://huggingface.co/datasets/rhasspy/piper-checkpoints). Its `config.json` is the file for `--prev-config`. A medium Piper voice fits `--engine vits --quality medium`. A checkpoint from Piper 1.5 or later always loads as weights only, and the log gives a warning: its optimizer state also counts a second discriminator, which phoonnx does not have. Download such a checkpoint first, because phoonnx cannot check a URL before the resume.
+
 To turn a single-speaker model into a multi-speaker model, give its checkpoint to `--resume-from-single-speaker-checkpoint`.
 
 ## A voice with a language input
@@ -118,7 +120,7 @@ chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 | `--precision TEXT` | `32` | `16`, `32`, `bf16`, `16-mixed` and the other Lightning precisions |
 | `--default-root-dir DIR` | none | The folder for logs and checkpoints |
 | `--seed INT` | `1234` | The random seed |
-| `--resume-from-checkpoint PATH` | none | Resume the run of a Lightning checkpoint, a URL or a remote path. A local file that Lightning did not write loads as weights only, and the log gives a warning. For `vits`, such a file holds `state_dict` and `hyper_parameters`, the keys of a Lightning checkpoint. A `vits` checkpoint with no language embedding also loads as weights only when the model has one (see [A voice with a language input](#a-voice-with-a-language-input)) |
+| `--resume-from-checkpoint PATH` | none | Resume the run of a Lightning checkpoint, a URL or a remote path. A local file that Lightning did not write loads as weights only, and the log gives a warning. For `vits`, such a file holds `state_dict` and `hyper_parameters`, the keys of a Lightning checkpoint. A `vits` checkpoint with no language embedding also loads as weights only when the model has one (see [A voice with a language input](#a-voice-with-a-language-input)), and so does a checkpoint from Piper 1.5 or later (see [Resuming and fine-tuning](#resuming-and-fine-tuning)) |
 | `--resume-from-single-speaker-checkpoint PATH` | none | Change a single-speaker checkpoint into a multi-speaker model and continue |
 | `--discard-encoder` | off | Do not load the encoder weights of the base checkpoint. Not every engine supports it |
 | `--input-layer ids\|residual\|composition` | `ids` | The input of the VITS text encoder. `ids` learns one vector per id. `residual` and `composition` read `--input-features` (see [Training with a feature table](#training-with-a-feature-table)) |

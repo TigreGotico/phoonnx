@@ -59,7 +59,6 @@ def _assert_same_weights(model, source):
     assert [name for name in want if not torch.equal(got[name], want[name])] == []
 
 
-@pytest.mark.xfail(strict=True, raises=ValueError, reason="TigreGotico/phoonnx#1485")
 def test_the_export_reads_it(tmp_path):
     config = tmp_path / "config.json"
     config.write_text(json.dumps(CONFIG), encoding="utf-8")
@@ -72,7 +71,6 @@ def test_the_export_reads_it(tmp_path):
     onnx.checker.check_model(onnx.load(str(exported)))
 
 
-@pytest.mark.xfail(strict=True, raises=ValueError, reason="TigreGotico/phoonnx#1485")
 def test_the_evaluation_speaks_with_it(tmp_path):
     checkpoint = _piper_checkpoint(_model(0), tmp_path / "source.ckpt")
 
@@ -82,7 +80,6 @@ def test_the_evaluation_speaks_with_it(tmp_path):
     assert audio.size and np.isfinite(audio).all()
 
 
-@pytest.mark.xfail(strict=True, raises=ValueError, reason="TigreGotico/phoonnx#1485")
 def test_a_warm_start_copies_every_weight(tmp_path):
     source = _model(0)
     checkpoint = _piper_checkpoint(source, tmp_path / "source.ckpt")
@@ -92,7 +89,6 @@ def test_a_warm_start_copies_every_weight(tmp_path):
     _assert_same_weights(model, source)
 
 
-@pytest.mark.xfail(strict=True, raises=ValueError, reason="TigreGotico/phoonnx#1485")
 def test_a_multi_speaker_model_starts_from_it(tmp_path):
     source = _model(0)
     checkpoint = _piper_checkpoint(source, tmp_path / "source.ckpt")
@@ -104,7 +100,6 @@ def test_a_multi_speaker_model_starts_from_it(tmp_path):
     assert torch.equal(model.model_g.enc_p.emb.weight, source.model_g.enc_p.emb.weight)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="TigreGotico/phoonnx#1485")
 def test_the_train_command_takes_its_weights_and_not_its_optimizer_state(tmp_path, caplog):
     """The optimizer state counts the parameters of the second discriminator, so it does not fit."""
     from phoonnx_train.train import main
