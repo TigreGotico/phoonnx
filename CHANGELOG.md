@@ -1,5 +1,13 @@
 # Changelog
 
+## [14.0.6a1](https://github.com/TigreGotico/phoonnx/tree/14.0.6a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.5a1...14.0.6a1)
+
+**Merged pull requests:**
+
+- fix: ship the copyright notices of Piper and the other copied training code [\#1490](https://github.com/TigreGotico/phoonnx/pull/1490) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [14.0.5a1](https://github.com/TigreGotico/phoonnx/tree/14.0.5a1) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.4a1...14.0.5a1)
@@ -313,7 +321,6 @@
 **Breaking changes:**
 
 - refactor!: read foreign voice configs with no deprecation warning, and read the voice config fields directly [\#1374](https://github.com/TigreGotico/phoonnx/pull/1374) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor!: remove the deprecated TTSVoice methods and the use\_cuda argument [\#1367](https://github.com/TigreGotico/phoonnx/pull/1367) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [5.0.0a2](https://github.com/TigreGotico/phoonnx/tree/5.0.0a2) (2026-12-06)
 
