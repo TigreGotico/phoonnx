@@ -7,10 +7,13 @@ by ``agbalu/Matoub-82M`` at revision 3d00056f.
 """
 import importlib.util
 import inspect
+import io
 import json
 import pathlib
 import tempfile
 import unittest
+
+import pytest
 
 _ROOT = pathlib.Path(__file__).resolve().parent.parent
 _SPEC = importlib.util.spec_from_file_location(
@@ -74,14 +77,112 @@ class TestMatoubConfig(unittest.TestCase):
         # load.
         from phoonnx.model_manager import TTSModelManager  # noqa: F401
 
-        entry = export_matoub.VOICE_INDEX_ENTRY
-        (voice_id,) = entry
-        self.assertEqual(entry[voice_id]["phoneme_type"], "matoub_kab")
-        self.assertEqual(entry[voice_id]["lang"], "kab")
         index = json.loads(
             (_ROOT / "phoonnx" / "voice_index" / "styletts2.json").read_text(
                 encoding="utf-8"))
-        self.assertNotIn(voice_id, index)
+        for name, release in export_matoub.RELEASES.items():
+            with self.subTest(release=name):
+                entry = export_matoub.voice_index_entry(release)
+                self.assertEqual(entry["phoneme_type"], "matoub_kab")
+                self.assertEqual(entry["lang"], "kab")
+                self.assertNotIn(release.voice_id, index)
+
+
+class TestTheTwoLicences(unittest.TestCase):
+    """The same weights under two licences are two voices, Apache by default."""
+
+    APACHE = export_matoub.RELEASES["apache"]
+    COMMUNITY = export_matoub.RELEASES["community"]
+    REVISION = "acb300c6de8b14410c749fafa8caca4ed9c36724"
+    LICENCE_URL = ("https://huggingface.co/agbalu/Matoub-82M/blob/"
+                   "acb300c6de8b14410c749fafa8caca4ed9c36724/LICENSE-MODEL")
+
+    def test_the_default_is_the_apache_release(self):
+        cfg = export_matoub.build_config(_VOCAB)
+        self.assertEqual(cfg["license"], "Apache-2.0")
+        self.assertEqual(cfg["license_source"],
+                         "https://huggingface.co/agbalu/Matoub-82M/blob/"
+                         "3d00056f3663d4d1d364e9b12c21230685a0ba9a/README.md")
+
+    def test_the_non_commercial_release_has_its_own_id_and_licence(self):
+        self.assertEqual(self.APACHE.voice_id, "TigreGotico/phoonnx_kab_male_matoub")
+        self.assertEqual(self.COMMUNITY.voice_id,
+                         "TigreGotico/phoonnx_kab_male_matoub_noncommercial")
+        cfg = export_matoub.build_config(_VOCAB, self.COMMUNITY)
+        self.assertEqual(cfg["source_revision"], self.REVISION)
+        self.assertEqual(cfg["license"], "other")
+        self.assertEqual(cfg["license_source"], self.LICENCE_URL)
+
+    def test_the_index_rows_state_a_licence_the_schema_accepts(self):
+        from phoonnx.index_schema import _license_problems
+
+        rows = {r: export_matoub.voice_index_entry(r) for r in (self.APACHE, self.COMMUNITY)}
+        self.assertEqual(rows[self.APACHE]["license"], "Apache-2.0")
+        self.assertEqual(rows[self.COMMUNITY]["license"], "other")
+        for release, row in rows.items():
+            self.assertEqual(_license_problems(release.voice_id, row), [])
+
+    def test_each_card_states_its_own_licence(self):
+        apache = export_matoub.build_card(self.APACHE)
+        community = export_matoub.build_card(self.COMMUNITY)
+        self.assertIn("\nlicense: apache-2.0\n", apache)
+        self.assertNotIn("Non-commercial", apache)
+        self.assertIn("\nlicense: other\n", community)
+        self.assertIn(f"\nlicense_link: {self.LICENCE_URL}\n", community)
+        self.assertIn("Non-commercial use only", community)
+        # Section 4: keep the copyright and describe the modifications.
+        self.assertIn("Copyright 2026 Abderahmane Ainouche", community)
+        self.assertIn("## Changes from the source model", community)
+
+    def test_a_directory_of_the_other_release_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            for card, asked in (("other", self.APACHE), ("apache-2.0", self.COMMUNITY)):
+                with self.subTest(card=card):
+                    (pathlib.Path(d) / "README.md").write_text(
+                        f"---\nlanguage:\n- kab\nlicense: {card}\n---\n", encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "does not state"):
+                        export_matoub.check_release(pathlib.Path(d), asked)
+
+
+class TestTheStftReplacement(unittest.TestCase):
+    """The decoder reads the raw phase, so +pi and -pi are different inputs."""
+
+    def setUp(self):
+        self.torch = torch = pytest.importorskip("torch")
+
+        class Stft(torch.nn.Module):
+            filter_length, hop_length = 20, 5
+
+            def _window(self, like):
+                return torch.hann_window(20, periodic=True)
+
+            def forward(self, waveform):
+                return export_matoub._stft_transform(self, waveform)
+
+        self.stft = Stft()
+        self.wave = torch.randn(1, 2400, generator=torch.Generator().manual_seed(0))
+        self.expected = torch.stft(
+            self.wave, 20, 5, window=torch.hann_window(20), center=True,
+            pad_mode="reflect", return_complex=True).angle()
+        # The case exists in the input: DC and Nyquist bins at +pi.
+        self.assertGreater(int((self.expected[:, [0, -1]] > 3.14).sum()), 100)
+
+    def test_the_phase_in_torch(self):
+        phase = self.stft(self.wave)[1]
+        self.assertLess(float((phase - self.expected)[:, [0, -1]].abs().max()), 1e-5)
+
+    def test_the_phase_in_the_exported_graph(self):
+        pytest.importorskip("onnx")
+        import onnxruntime
+
+        buffer = io.BytesIO()
+        self.torch.onnx.export(self.stft, (self.wave,), buffer, input_names=["wave"],
+                               opset_version=17, dynamo=False)
+        session = onnxruntime.InferenceSession(
+            buffer.getvalue(), providers=["CPUExecutionProvider"])
+        phase = session.run(None, {"wave": self.wave.numpy()})[1]
+        error = abs(phase - self.expected.numpy())[:, [0, -1]]
+        self.assertLess(float(error.max()), 1e-5)
 
 
 class TestArgumentFailsBeforeAnythingIsWritten(unittest.TestCase):
