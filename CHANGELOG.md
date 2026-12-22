@@ -1,5 +1,13 @@
 # Changelog
 
+## [14.0.1a1](https://github.com/TigreGotico/phoonnx/tree/14.0.1a1) (2026-12-20)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.0a1...14.0.1a1)
+
+**Merged pull requests:**
+
+- fix: join marks to their base in PhoneVITS list phonemes and teacher ids [\#1454](https://github.com/TigreGotico/phoonnx/pull/1454) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [14.0.0a1](https://github.com/TigreGotico/phoonnx/tree/14.0.0a1) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.5.1a2...14.0.0a1)
