@@ -73,6 +73,12 @@ def test_wheel_has_only_the_two_packages(wheel_contents):
     assert top_level == {"phoonnx", "phoonnx_train"}
 
 
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="TigreGotico/phoonnx#1488")
+def test_wheel_has_no_audiodec_code(wheel_contents):
+    """AudioDec is CC-BY-NC 4.0, and phoonnx is Apache-2.0."""
+    assert [name for name in wheel_contents if "/streaming_hifigan/" in name] == []
+
+
 @pytest.mark.parametrize("line", [
     "Copyright (c) 2022 Michael Hansen",  # Piper
     "Copyright (c) 2021 Jaehyeon Kim",  # VITS
