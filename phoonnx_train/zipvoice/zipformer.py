@@ -980,8 +980,13 @@ class CompactRelPositionalEncoding(torch.nn.Module):
                 self.pe = self.pe.to(dtype=x.dtype, device=x.device)
                 return
 
+        self.pe = self.make_pe(T, x.device).to(dtype=x.dtype)
+
+    def make_pe(self, T: int, device: torch.device) -> Tensor:
+        """The float32 encodings of the relative positions -(T-1) .. T-1,
+        of shape (2*T-1, embed_dim)."""
         # if T == 4, x would contain [ -3, -2, 1, 0, 1, 2, 3 ]
-        x = torch.arange(-(T - 1), T, device=x.device).to(torch.float32).unsqueeze(1)
+        x = torch.arange(-(T - 1), T, device=device).to(torch.float32).unsqueeze(1)
 
         freqs = 1 + torch.arange(self.embed_dim // 2, device=x.device)
 
@@ -1013,12 +1018,11 @@ class CompactRelPositionalEncoding(torch.nn.Module):
         cosines = (x_atan * freqs).cos()
         sines = (x_atan * freqs).sin()
 
-        pe = torch.zeros(x.shape[0], self.embed_dim, device=x.device)
-        pe[:, 0::2] = cosines
-        pe[:, 1::2] = sines
-        pe[:, -1] = 1.0  # for bias.
-
-        self.pe = pe.to(dtype=x.dtype)
+        # cosines in the even columns, sines in the odd columns, and a last
+        # column of ones for bias. stack and cat, not slice assignment, so
+        # that the ONNX trace keeps T dynamic.
+        pe = torch.stack([cosines, sines], dim=-1).reshape(x.size(0), self.embed_dim)
+        return torch.cat([pe[:, :-1], torch.ones_like(pe[:, -1:])], dim=1)
 
     def forward(self, x: Tensor, left_context_len: int = 0) -> Tensor:
         """Create positional encoding.
@@ -1042,6 +1046,25 @@ class CompactRelPositionalEncoding(torch.nn.Module):
             :,
         ]
         pos_emb = pos_emb.unsqueeze(0)
+        return self.dropout(pos_emb)
+
+
+class CompactRelPositionalEncodingOnnx(CompactRelPositionalEncoding):
+    """CompactRelPositionalEncoding for ONNX export.
+
+    The parent caches its encodings and extends the cache only when an input
+    is longer than the cache. A trace records only one branch of that test,
+    so a traced graph would keep a fixed-length cache. This module computes
+    the encodings for the input length on each call, so the exported graph
+    accepts an input of any length.
+    """
+
+    def forward(self, x: Tensor, left_context_len: int = 0) -> Tensor:
+        T = x.size(0) + left_context_len
+        pe = self.make_pe(T, x.device).to(dtype=x.dtype)
+        # pe holds the 2*T-1 offsets -(T-1) .. T-1; keep the offsets
+        # -(T-1) .. x.size(0)-1, as the parent does
+        pos_emb = pe[: T - 1 + x.size(0), :].unsqueeze(0)
         return self.dropout(pos_emb)
 
 

@@ -161,13 +161,11 @@ class ZipVoiceTrainingEngine(BaseTrainingEngine):
         prompt_features_len = torch.tensor(10, dtype=torch.int64)
         speed = torch.tensor(1.0, dtype=torch.float32)
         text_path = output_dir / "text_encoder.onnx"
-        # check_trace=False: the graph is shape-dynamic (token-duration
-        # expand); the exported ONNX is validated by running it instead
-        traced = torch.jit.trace(
-            text_model, (tokens, prompt_tokens, prompt_features_len, speed),
-            check_trace=False)
+        # the exporter traces the module itself; the graph is shape-dynamic
+        # (token-duration expand), so the exported ONNX is validated by
+        # running it, not by a trace check
         torch.onnx.export(
-            traced, (tokens, prompt_tokens, prompt_features_len, speed),
+            text_model, (tokens, prompt_tokens, prompt_features_len, speed),
             str(text_path), verbose=False, opset_version=_ONNX_OPSET,
             input_names=["tokens", "prompt_tokens", "prompt_features_len",
                          "speed"],
@@ -190,10 +188,8 @@ class ZipVoiceTrainingEngine(BaseTrainingEngine):
         speech = torch.randn(1, seq_len, feat_dim)
         guidance = torch.tensor(1.0, dtype=torch.float32)
         fm_path = output_dir / "fm_decoder.onnx"
-        traced = torch.jit.trace(fm_model, (t, x, cond, speech, guidance),
-                                 check_trace=False)
         torch.onnx.export(
-            traced, (t, x, cond, speech, guidance), str(fm_path),
+            fm_model, (t, x, cond, speech, guidance), str(fm_path),
             verbose=False, opset_version=_ONNX_OPSET,
             input_names=["t", "x", "text_condition", "speech_condition",
                          "guidance_scale"],
