@@ -12,6 +12,7 @@ cuts text and phones into these units with :mod:`phoonnx.phone_units`, as
 all the text.
 """
 import logging
+import re
 import unicodedata
 from dataclasses import dataclass, replace
 from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence
@@ -19,7 +20,7 @@ from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence
 import numpy as np
 from scriptconv.frontend import Chunk, TextFrontend
 
-from phoonnx.config import SynthesisConfig, lang_id_for
+from phoonnx.config import Alphabet, SynthesisConfig, lang_id_for
 from phoonnx.encoders import Utterance, stages_of
 from phoonnx.engines.base import INLINE_BLOCK, AdapterSynthesisRequest
 from phoonnx.engines.vits import VitsAdapter
@@ -34,6 +35,8 @@ INPUT_MODES = ("text", "ipa")
 SEGMENTS = "phone_segments"
 #: The config fields that synthesis reads.
 REQUIRED = ("special_ids", "grapheme_id_map", "feature_names", "ctc_segments")
+#: A "." inside an IPA word. The next syllable can start with a parenthesis, a hyphen or a step mark.
+SYLLABLE_DOT = re.compile(r"(?<=[^\s,.!?:;])\.(?=[()\-ꜛꜜ]*\w)")
 
 
 @dataclass(frozen=True)
@@ -65,12 +68,11 @@ class PhoneVitsEncoder:
                 yield self.utterance(units, segment.text, segment.phonemes)
 
     def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Utterance:
-        # in IPA a "." inside a word is a syllable boundary; elsewhere it is a full stop
-        separators = {" ", *PUNCTUATION}
-        padded = [" ", *symbols, " "]
-        spoken = [symbol for before, symbol, after in zip(padded, symbols, padded[2:])
-                  if symbol != "." or before in separators or after in separators]
-        return self.utterance(phone_units(spoken, joined=True), None, symbols)
+        ipa = "".join(symbols)
+        # the conversion of ARPA removes the spaces, so there a "." between two phones ends a word
+        if config.input_alphabet != Alphabet.ARPA:
+            ipa = SYLLABLE_DOT.sub("", ipa)
+        return self.utterance(phone_units(ipa, joined=True), None, symbols)
 
     def text_units(self, text: str) -> List[Unit]:
         """One unit per character of *text*, and the phones of each ``[[...]]`` block."""

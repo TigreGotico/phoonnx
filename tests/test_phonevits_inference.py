@@ -181,9 +181,30 @@ def test_ipa_input_joins_a_mark_to_its_base(voice):
     # at the edge of a word it is a full stop
     ("ka.to.", [1, 4, 4, 4, 4, 8, 2]),
     ("ka .to", [1, 4, 4, 3, 8, 4, 4, 2]),
+    ("“ka.to.” bo", [1, 4, 4, 4, 4, 8, 3, 4, 4, 2]),
+    ("/ˈka.to./", [1, 5, 4, 4, 4, 4, 8, 2]),
+    ("[ˈka.to.]", [1, 5, 4, 4, 4, 4, 8, 2]),
+    ("(ka.to.) bo", [1, 4, 4, 4, 4, 8, 3, 4, 4, 2]),
+    ("a.\nbo", [1, 4, 8, 4, 4, 2]),
+    ("kato.‖kato", [1, 4, 4, 4, 4, 8, 4, 4, 4, 4, 2]),
+    ("kato.↘ kato", [1, 4, 4, 4, 4, 8, 3, 4, 4, 4, 4, 2]),
+    # a parenthesis, a hyphen, a step mark or a combining mark does not end the word
+    ("ˈkæm.(ə.)ɹə", [1, 5, 4, 4, 4, 4, 4, 4, 2]),
+    ("ka.-to", [1, 4, 4, 4, 4, 2]),
+    ("ka.ꜜto", [1, 4, 4, 4, 4, 2]),
+    ("ka\u0303.to", [1, 4, 4, 4, 4, 2]),
 ])
-def test_a_dot_between_two_phones_of_ipa_input_is_a_syllable_boundary(voice, text, ids):
+def test_a_dot_inside_a_word_of_ipa_input_is_a_syllable_boundary(voice, text, ids):
     assert _units(voice, text, input_alphabet=Alphabet.IPA)[0][0] == ids
+
+
+def test_a_dot_between_two_words_of_arpa_input_is_a_full_stop(voice):
+    (ids, _segments), = _units(voice, "HH AH0 L OW1 . HH AH0 L OW1 ?", input_alphabet=Alphabet.ARPA)
+    assert ids == [1, 4, 4, 4, 4, 4, 8, 4, 4, 4, 4, 4, 10, 2]
+
+
+def test_a_dot_inside_a_word_of_x_sampa_input_is_a_syllable_boundary(voice):
+    assert _units(voice, "ka.to.", input_alphabet=Alphabet.XSAMPA)[0][0] == [1, 4, 4, 4, 4, 8, 2]
 
 
 def test_the_units_equal_those_of_the_preprocess(voice):
