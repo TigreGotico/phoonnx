@@ -450,6 +450,9 @@ class TTSVoice:
                                                            compare=False)
     # The encoder of each language that phonemizer_identity_by_lang names, by language code.
     _lang_encoders: Dict[str, Encoder] = field(default_factory=dict, init=False, repr=False, compare=False)
+    # The provenance check of each language other than the voice's own, started at its first read.
+    _lang_checks: Dict[str, threading.Thread] = field(default_factory=dict, init=False, repr=False,
+                                                      compare=False)
     _lang_lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False, compare=False)
 
     def __post_init__(self):
@@ -520,22 +523,27 @@ class TTSVoice:
         thread.start()
         return thread
 
-    def _provenance_block(self) -> Tuple[Any, Optional[str]]:
-        """The recorded identity of the running language, and that language when the map holds it."""
-        name = self.config.lang_code
+    def _provenance_block(self, name: Optional[str] = None) -> Tuple[Any, Optional[str]]:
+        """The recorded identity of language *name* (default: the voice's language), and
+        that language when the map holds it."""
+        name = name or self.config.lang_code
         if self._has_lang_entry(name):
             return self.config.phonemizer_identity_by_lang[name], name
         return self.config.phonemizer_identity, None
 
-    def _has_provenance_block(self) -> bool:
-        recorded = self._provenance_block()[0]
+    def _has_provenance_block(self, name: Optional[str] = None) -> bool:
+        recorded = self._provenance_block(name)[0]
         return not (recorded is None or recorded == {} or self.config.alphabet == Alphabet.GRAPHEMES)
 
-    def _check_provenance(self, voice_name: str, frontend: Optional[TextFrontend] = None) -> None:
+    def _check_provenance(self, voice_name: str, frontend: Optional[TextFrontend] = None,
+                          lang: Optional[str] = None) -> None:
         """Warn when the running phonemizer differs from the one the voice was trained with.
 
         A load runs it in a background thread (:meth:`_start_provenance_check`)
-        and never waits for it, so the warning comes when the thread ends. The config's
+        and never waits for it, so the warning comes when the thread ends. The
+        first read of another language of the map runs it for that language
+        (*lang*). A language of the map is compared with its entry and the
+        frontend of that entry. The config's
         ``phonemizer_identity`` names the phonemizer of training. A field that
         differs from the running identity, by
         :meth:`PhonemizerIdentity.differs_from`, gives one warning. A block that
@@ -548,9 +556,9 @@ class TTSVoice:
         it is compared with the backend's identity. A block with a ``frontend``
         is compared with :meth:`TextFrontend.identity`.
         """
-        if not self._has_provenance_block():
+        if not self._has_provenance_block(lang):
             return
-        recorded, name = self._provenance_block()
+        recorded, name = self._provenance_block(lang)
         try:
             known = {field.name for field in dataclasses.fields(PhonemizerIdentity)}
             trained = PhonemizerIdentity(**{key: value for key, value in recorded.items() if key in known})
@@ -572,7 +580,8 @@ class TTSVoice:
             f"{name}: trained {getattr(trained, name)!r}, running {getattr(running, name)!r}"
             for name in trained.differs_from(running))
         if differing:
-            LOG.warning(f"Voice {voice_name} was trained with another phonemizer: {differing}. "
+            of_lang = "" if name is None else f" for {name}"
+            LOG.warning(f"Voice {voice_name} was trained with another phonemizer{of_lang}: {differing}. "
                         "The voice loads, but its pronunciation can differ from training.")
 
     def warmup(self) -> None:
@@ -964,6 +973,14 @@ class TTSVoice:
                 frontend = voice_frontend(phonemizer, name, Stages(casing=casing), phonemizer_lang=entry["lang"])
                 encoder = self.adapter.make_encoder(self.config, frontend, self.tokenizer)
                 self._lang_encoders[name] = encoder
+                if name != self.config.lang_code and name not in self._lang_checks:
+                    # The load checks the voice's own language; another language is checked at its first read.
+                    thread = threading.Thread(target=self._check_provenance,
+                                              args=(self._voice_name, None, name),
+                                              name=f"phoonnx-provenance-{self._voice_name}-{name}",
+                                              daemon=True)
+                    self._lang_checks[name] = thread
+                    thread.start()
             return encoder
 
     def _read(self, text: str, config: SynthesisConfig, encoder: Encoder) -> Iterator[Utterance]:

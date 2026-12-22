@@ -311,18 +311,29 @@ class TestValidateIndexFile(unittest.TestCase):
 
 
 class TestDiiTugaphoneEntry(unittest.TestCase):
+    # The model owner sends these revisions; each one holds model.onnx and config.json of one checkpoint.
+    PINS = {
+        "OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone": ("TigreGotico/phoonnx_pt-PT_dii_tugaphone",
+                                                    "1c5c4006b20d2e84edfbca42c8fb4bfbddcf6693", "pt-PT"),
+        "TigreGotico/phoonnx_pt-BR_dii_tugaphone": ("TigreGotico/phoonnx_pt-BR_dii_tugaphone",
+                                                    "a87d8e3df035a2d137834586cc9fd3177360f5a7", "pt-BR"),
+    }
 
     def test_files_are_pinned_to_one_revision(self):
-        base = ("https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/"
-                "69f92573e486a4dfa2240e25ed07a1b4edaf0ab4/")
         manager = TTSModelManager()
         manager.merge_default_voices()
-        voice = manager.voices["OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone"]
-        self.assertEqual((voice.model_url, voice.config_url), (base + "model.onnx", base + "config.json"))
+        for voice_id, (repo, revision, lang) in self.PINS.items():
+            with self.subTest(voice_id=voice_id):
+                base = f"https://huggingface.co/{repo}/resolve/{revision}/"
+                voice = manager.voices[voice_id]
+                self.assertEqual((voice.model_url, voice.config_url), (base + "model.onnx", base + "config.json"))
+                self.assertEqual((voice.lang, voice.engine, voice.phoneme_type, voice.license),
+                                 (lang, "phoonnx", "tugaphone", "CC-BY-NC-ND-4.0"))
+                self.assertEqual(voice.license_source, f"https://huggingface.co/{repo}")
 
 
 class TestIberianDiiEntry(unittest.TestCase):
-    REVISION = "98bbadce63963d7ae61686024eba6d94a279d911"
+    REVISION = "7c51e360a0ad5aaf917e1ff168bd372348761edb"
     VOICE_ID = "TigreGotico/IberianVITS_dii_o2i"
 
     def test_files_are_pinned_to_one_revision(self):

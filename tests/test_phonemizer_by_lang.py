@@ -1,12 +1,14 @@
 """A voice with ``phonemizer_identity_by_lang`` reads each language through the phonemizer of its entry."""
 import logging
+from dataclasses import asdict
 from unittest.mock import patch
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
+from scriptconv.phonemizers import get_phonemizer
 
-from phoonnx.config import Alphabet, SynthesisConfig, VoiceConfig
+from phoonnx.config import Alphabet, PhonemeType, SynthesisConfig, VoiceConfig
 from phoonnx.engines import get_adapter
 from phoonnx.voice import TTSVoice
 
@@ -162,6 +164,34 @@ def test_phonemize_without_a_language_reads_the_default_language_through_its_ent
 
 def test_phonemize_of_a_voice_with_no_map_keeps_the_global_phonemizer():
     assert _voice({}).phonemize("casa", "pt-BR") == [["ˈ", "k", "a", "z", "ɐ"]]
+
+
+def _mwl_warnings(mwl_entry):
+    """The provenance warnings that two reads of mwl text log, after the load check ended."""
+    voice = _voice(dict(BY_LANG, mwl=mwl_entry))
+    with patch("phoonnx.voice.LOG") as log:
+        for _ in range(2):
+            list(voice.prepare("L sol queima", SynthesisConfig(language="mwl")))
+            voice._lang_checks["mwl"].join(timeout=30)
+    return [str(call.args[0]) for call in log.warning.call_args_list if "trained with" in str(call.args[0])]
+
+
+def _running_mwl_identity():
+    return asdict(get_phonemizer(PhonemeType.ORTHOGRAPHY2IPA).identity("mwl"))
+
+
+def test_the_first_read_of_a_language_compares_its_entry_once():
+    """IberianVITS labelled mwl with orthography2ipa 9.1.15a2: a newer release warns at the first mwl read."""
+    running = _running_mwl_identity()
+    trained = dict(running, version="9.1.15a2", revision="orthography2ipa==9.1.15a2")
+    assert _mwl_warnings(trained) == [
+        f"Voice <voice> was trained with another phonemizer for mwl: revision: trained "
+        f"'orthography2ipa==9.1.15a2', running {running['revision']!r}; version: trained '9.1.15a2', "
+        f"running {running['version']!r}. The voice loads, but its pronunciation can differ from training."]
+
+
+def test_a_language_entry_that_matches_the_running_phonemizer_gives_no_warning():
+    assert _mwl_warnings(_running_mwl_identity()) == []
 
 
 @pytest.mark.parametrize("code, expected", [("gl", True), ("gl-ES", True), ("es-CO", True), ("fr-FR", False), (None, False), (3, True), (99, False)])
