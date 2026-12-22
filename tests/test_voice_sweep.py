@@ -419,6 +419,22 @@ def test_normalise_removes_urdu_marks():
         "\u0627\u0631\u062f\u0648 \u0632\u0628\u0627\u0646"
 
 
+@pytest.mark.parametrize("mark", [
+    "\u0898",
+    pytest.param("\U00010efd", marks=pytest.mark.skipif(
+        unicodedata.category("\U00010efd") != "Mn", reason="U+10EFD needs the Unicode 15 data of Python 3.12")),
+])
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1469")
+def test_normalise_removes_marks_of_arabic_extended_b_and_c(mark):
+    # U+0628 U+0627 U+0628 with the mark on the first letter.
+    assert vs.normalise("\u0628" + mark + "\u0627\u0628", "fa") == "\u0628\u0627\u0628"
+
+
+def test_normalise_removes_marks_of_arabic_extended_a():
+    # U+08F0 is the open fathatan.
+    assert vs.normalise("\u0628\u08f0\u0627\u0628", "fa") == "\u0628\u0627\u0628"
+
+
 def test_normalise_keeps_the_cyrillic_stress_mark():
     # U+0437 U+0430 U+043C U+043E U+0301 U+043A: the acute U+0301 stays, so a transcript
     # without the mark differs from a reference with it.
