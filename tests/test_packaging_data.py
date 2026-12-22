@@ -73,6 +73,19 @@ def test_wheel_has_only_the_two_packages(wheel_contents):
     assert top_level == {"phoonnx", "phoonnx_train"}
 
 
+@pytest.mark.parametrize("line", [
+    "Copyright (c) 2022 Michael Hansen",  # Piper
+    "Copyright (c) 2021 Jaehyeon Kim",  # VITS
+    "Copyright (c) 2019 Conor Durkan, Artur Bekasov, Iain Murray, George Papamakarios",  # Neural Spline Flows
+    "Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.",  # SciPy
+    "Copyright (c) 2020-present Silero Team",  # Silero VAD
+    "The above copyright notice and this permission notice shall be included in all",
+])
+def test_wheel_carries_the_notices_of_the_copied_training_code(wheel_contents, line):
+    assert line in (REPO_ROOT / "NOTICE").read_text(encoding="utf-8").splitlines()
+    assert [name for name in wheel_contents if ".dist-info/" in name and name.endswith("/NOTICE")]
+
+
 def test_runtime_data_files_exist_in_checkout():
     """Guards the list above against naming a file that has moved or gone."""
     for relpath in RUNTIME_DATA_FILES:
