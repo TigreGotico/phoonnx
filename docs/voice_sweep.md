@@ -4,7 +4,7 @@
 covers: how to load and synthesise every index voice, check the audio and the ASR transcript, and compare two runs
 source: scripts/voice_sweep.py
 generated: no
-verify: ! comm -23 <(sed '/<!-- agent-hint/,/-->/d;/^uv /d;/^VIRTUAL_ENV/d' docs/voice_sweep.md | grep -oP -- '(?<![\w-])--[a-z][a-z-]*' | sort -u) <(for c in run floor diff; do .venv/bin/python -I scripts/voice_sweep.py $c --help; done | grep -oP -- '(?<![\w-])--[a-z][a-z-]*' | sort -u) | grep . && .venv/bin/python -c "import re,sys; sys.path.insert(0,'scripts'); import voice_sweep as v; p=open('docs/voice_sweep.md').read(); rows=re.findall('^[|] '+chr(96)+'([a-z_]+)'+chr(96)+' [|] (.*) [|]$', p, re.M)[:6]; nums=[float(x) for r in rows for x in re.findall('[0-9]+[.][0-9]+', r[1])]; pct=[float(x)/100 for r in rows for x in re.findall('([0-9]+)%', r[1])]; ok=[r[0] for r in rows]==list(v.PROBLEMS) and nums==[v.SILENCE_RMS, v.MIN_SECONDS_PER_CHAR, v.DC_LIMIT, v.FULL_SCALE, v.NOISE_FLATNESS] and pct==[v.CLIP_FRACTION]; print(rows); sys.exit(0 if ok else 1)"
+verify: ! comm -23 <(sed '/<!-- agent-hint/,/-->/d;/^uv /d;/^VIRTUAL_ENV/d' docs/voice_sweep.md | grep -oP -- '(?<![\w-])--[a-z][a-z-]*' | sort -u) <(for c in run floor diff; do .venv/bin/python -I scripts/voice_sweep.py $c --help; done | grep -oP -- '(?<![\w-])--[a-z][a-z-]*' | sort -u) | grep . && .venv/bin/python -c "import re,sys; sys.path.insert(0,'scripts'); import voice_sweep as v; p=open('docs/voice_sweep.md').read(); rows=re.findall('^[|] '+chr(96)+'([a-z_]+)'+chr(96)+' [|] (.*) [|]$', p, re.M)[:7]; nums=[float(x) for r in rows for x in re.findall('[0-9]+[.][0-9]+', r[1])]; pct=[float(x)/100 for r in rows for x in re.findall('([0-9]+)%', r[1])]; ok=[r[0] for r in rows]==list(v.PROBLEMS) and nums==[v.SILENCE_RMS, v.MIN_SECONDS_PER_CHAR, v.MAX_SECONDS_PER_CHAR, v.DC_LIMIT, v.FULL_SCALE, v.NOISE_FLATNESS] and pct==[v.CLIP_FRACTION]; print(rows); sys.exit(0 if ok else 1)"
 see: benchmarking.md, choose_voice.md
 -->
 
@@ -19,11 +19,12 @@ A voice passes when it loads through the index path (`TTSModelInfo.load`) and `T
 | `nonfinite` | a NaN or infinite sample |
 | `silent` | RMS below 0.001 |
 | `too_short` | less than 0.02 s of audio per letter or digit of the text |
+| `too_long` | more than 1.0 s of audio per letter or digit of the text (`--max-seconds-per-char`); a text without a letter or digit is not checked |
 | `dc_offset` | a mean sample value above 0.1 |
 | `clipped` | more than 1% of the samples at full scale (0.99) |
 | `noise` | a median spectral flatness above 0.3 in the frames within 20 dB of the loudest |
 
-Each bound sits far from the values of working voices.
+On full sentences, working voices measured 0.061 to 0.146 s per letter or digit, far from both bounds. On a short or number-only text ("A.", "1999.", "5 km/h"), two working piper voices measured up to 0.62 s per letter or digit. Thus a sentence file for the sweep needs full sentences, else `too_long` loses its margin. The standard sentence files have at least 21 letters per sentence. `too_long` catches a voice that loops or does not stop, also in a language without a verified ASR model.
 
 Where an ASR model is verified for the language, the tool also transcribes the audio and records WER and CER. A wrong token id or a wrong phonemizer gives fluent audio that says the wrong thing, and only the transcript shows it. Coloured noise and speech under noise also pass the audio checks. For a language without a verified ASR model, `ok` means that the audio has none of the faults above. It does not mean that the speech is intelligible.
 
@@ -49,6 +50,8 @@ An ASR model that does not know a language still returns fluent text, so its WER
 python scripts/voice_sweep.py floor --out floor.json --reference-dir refs/
 ```
 
+Each language entry names the ASR model (`model`), its Hugging Face `repo`, the `commit` of the snapshot that the session loaded, the `precision` that ran (`int8`, or `full` when the int8 graphs cannot be loaded: the export has none, or an offline cache does not hold them), and the package `versions` (see below).
+
 The file also stores two FLEURS sentences per verified language. The sweep adds them to that language's sentences, so the transcript is checked on real text in the language. With `--reference-dir`, `floor` also saves one FLEURS clip per language, with its text, for the voices that clone a speaker.
 
 ## Run
@@ -65,7 +68,9 @@ A separate `HF_HUB_CACHE` keeps the downloads of the sweep away from the cache t
 - `--reference-dir` holds `<lang>.wav` and `<lang>.txt`, or `default.wav`, for voices with `requires_reference`.
 - Voices that share model files run together in one worker process, so the files download once. A group of more than `--group-size` voices (default 40) is split between the slots. With `--evict` a repo that the run downloaded leaves the Hugging Face cache when no pending voice downloads from it. A repo that was in the cache when the run started stays. `--max-cache-gb` starts no further group while the cache holds more than that. `--min-free-gb` waits while the cache disk has less free space than that.
 - `--timeout` is the limit per voice in seconds. A voice that runs out of time is recorded as `timeout`, with the sentences it spoke before. A worker that crashes or stops answering is replaced, and the voice it was on is recorded as `crash` or `timeout`. When a worker ends before it starts a voice, the run records the failure on its next voice. So each replacement worker uses up one voice, and the run always ends.
-- The run checks its options before it starts a worker. It stops with exit status 2 for a missing or unreadable sentence file, a sentence file with no row for `--sentence-ids`, an unreadable `--asr-floor` file, or a `--voices` id that is not in the index.
+- `--asr-floor` takes the file that `floor` writes, or a measurement file of `docs/data`, `asr_floor_<lang>.json`. A measurement file holds one corpus WER of one model on a named speech set. The language in the file name gives the ASR language (`pt-PT` gives `pt`), and the model is verified for it when the WER obeys the `floor` rule (at most 0.30). Such a file has no FLEURS sentences, so the voices of that language get no extra sentences.
+- `--max-seconds-per-char` (default 1.0) is the limit of `too_long`. It must be above the limit of `too_short`, 0.02.
+- The run checks its options before it starts a worker. It stops with exit status 2 for a missing or unreadable sentence file, a sentence file with no row for `--sentence-ids`, an unreadable `--asr-floor` file or a measurement file whose name does not give the language, a `--max-seconds-per-char` that is not above 0.02, or a `--voices` id that is not in the index.
 - `--max-wer` (default 0.5) and `--max-cer` (default 0.35, for scripts without spaces) are the limits for a voice's pooled score (see `wer`, `cer` below). An ASR model passes `floor` at a WER of up to 0.30 on human speech, so the voice limit sits above that.
 - `--seed` (default 0) seeds the noise of a run. Each worker calls `onnxruntime.set_seed` before it creates its first session, and it passes the seed to every voice as the extra synthesis parameter `seed`. The engines that draw noise in numpy read it: PocketTTS, MOSS-TTS, SuperTonic, Rapido, the prior-split VITS adapter, XVITS, ArkTTS, Chatterbox, Indic Parler, LibraTTS, Llasa, Magpie, NeuTTS, OmniVoice, Orpheus, OuteTTS, Qwen3-TTS and SparkTTS. ZipVoice uses a fixed seed of its own. The other engines, the plain VITS adapter among them, take their noise from the onnxruntime graph, which the worker seeds. The noise that an onnxruntime graph draws goes on from one run of its session to the next, so the audio of a sentence depends on the sentences that the same voice spoke before it in the run: two runs repeat with the same sentence list and order for that voice, and the other voices of the run and their order do not change it. PocketTTS and SuperTonic draw their noise from a numpy generator that they build from the seed for each call, so for them a sentence does not depend on the sentences before it. An engine that reads the seed and also has noise nodes in a graph, such as Chatterbox, follows the rule of the graph. For a graph whose only random node is the first node, the seeds 0 and 1 can give the same noise, so use a seed of 2 or more to show that a seed changes the audio. The voice record holds `seed`. Two runs with the same seed, voice files and sentences gave the same audio for the voices that the check ran, and another seed gave other audio. An engine that was not run is not proved reproducible from the source alone, and neither is an engine that draws noise in torch.
 - `--threads` caps the onnxruntime threads of every session. The default is 4. With no cap, onnxruntime starts one pinned thread per core, and `--cpus` has no effect.
@@ -82,6 +87,8 @@ Each line of `run.jsonl` is one voice:
 | `snapshot` | the Hugging Face revision of the model file |
 | `sentences` | per sentence: duration, peak, RMS, DC offset, clipped fraction, flatness, the list of faults, RTF, and transcript, WER and CER where scored |
 | `seed` | the seed of the run |
+| `versions` | the installed versions of phoonnx, onnx-asr, onnxruntime, text2spoken and scriptconv, `null` for a package that is not installed |
+| `asr` | the ASR language, `model` and `verified`. Where the model ran: its `repo`, the `commit` of the snapshot that the session loaded (not the newest commit on the Hub), and the `precision` that ran |
 | `wer`, `cer` | the voice WER is pooled over words: the wrong words of all scored sentences over their reference words. The voice CER is pooled over characters the same way. The per-sentence values stay in `sentences` |
 
 ## Compare two runs
@@ -89,6 +96,8 @@ Each line of `run.jsonl` is one voice:
 ```bash
 python scripts/voice_sweep.py diff base.jsonl head.jsonl --wer-margin 0.15
 ```
+
+`diff` first prints each package whose versions differ between the two files, as `version  <package>: <A> -> <B>`, or `versions: the same`. A file that holds no `versions` shows `not recorded`. A run that resumed in another environment can show two versions of a package.
 
 `diff` compares the voice `wer` or `cer` of the two files as they are. A result file whose voice `wer` is the mean over the sentences holds another statistic than a new file, so `diff` between such a file and a new one compares two different statistics.
 

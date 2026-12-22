@@ -9,7 +9,10 @@ for the language, the transcript with its WER and CER. A failure or a timeout is
 result, recorded like any other.
 
 Each sentence's audio is checked for samples that are not finite, silence, a duration
-too short for the text, a DC offset, hard clipping and white noise (see `measure`).
+too short or too long for the text, a DC offset, hard clipping and white noise (see
+`measure`). Each record also holds the versions of the packages in PACKAGES and, where
+the ASR model ran, its repo, the commit of the files that the session loaded, and the
+precision that ran.
 A voice whose every sentence passes is "ok"; one where some sentences pass and others
 do not is "partial"; one where none passes gets the name of its fault. A voice that is
 "ok" and whose WER (CER for scripts without spaces) is above --max-wer (--max-cer)
@@ -27,9 +30,11 @@ rest of the group continues in a new worker. So every relaunch uses up one voice
 
 `floor` checks each ASR model on real speech (the FLEURS test split) and writes the
 languages whose WER is low enough for a voice's WER to mean something. `run` reads
-that file with --asr-floor; a language that is not in it gets no WER.
+that file with --asr-floor; a language that is not in it gets no WER. --asr-floor also
+takes a measurement file of docs/data, asr_floor_<lang>.json (see `read_floor`).
 
-`diff` compares two runs and lists the regressions: a voice whose status is worse in
+`diff` compares two runs: it prints the package versions that differ, then lists the
+regressions: a voice whose status is worse in
 the second run (ok, then partial, then any failure), a voice that is missing from the
 second run, a WER that is missing from the second run, and a WER that rose by more
 than --wer-margin. A voice that the second run did not test (no_sentences,
@@ -62,6 +67,8 @@ import time
 import unicodedata
 import warnings
 from collections import Counter, defaultdict
+from contextlib import contextmanager
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 #: A file with one of these endings holds a graph or its weights.
@@ -90,6 +97,14 @@ ASR_CANDIDATES = {
 #: Whisper large-v3-turbo is the fallback for every FLEURS language without a model above.
 WHISPER = "onnx-community/whisper-large-v3-turbo"
 QUANTIZATION = "int8"
+#: The precision a record names when an export has no int8 graphs and the full ones ran.
+FULL_PRECISION = "full"
+#: The packages whose versions every voice record holds.
+PACKAGES = ("phoonnx", "onnx-asr", "onnxruntime", "text2spoken", "scriptconv")
+#: The `floor` rule: an ASR model judges a language when its WER on human speech is at
+#: most FLOOR_MAX_WER, or its CER at most FLOOR_MAX_CER for scripts without spaces.
+FLOOR_MAX_WER = 0.30
+FLOOR_MAX_CER = 0.20
 #: Whisper's own codes where they differ from the ISO 639-1 code.
 WHISPER_CODES = {"nb": "no", "fil": "tl", "jv": "jw"}
 #: Scripts without spaces between words: WER is not defined there, so CER decides.
@@ -113,6 +128,9 @@ SILENCE_RMS = 1e-3
 #: Seconds of audio per letter or digit of the text, below which a sentence is too short
 #: to hold the text. The voices measured 0.061 to 0.146 s per character.
 MIN_SECONDS_PER_CHAR = 0.02
+#: Seconds of audio per letter or digit of the text, above which a sentence is too long:
+#: a voice that loops or does not stop. The default of --max-seconds-per-char.
+MAX_SECONDS_PER_CHAR = 1.0
 #: Mean sample value above which the audio carries a DC offset. The voices measured at
 #: most 0.002 in absolute value.
 DC_LIMIT = 0.1
@@ -129,7 +147,7 @@ CLIP_FRACTION = 0.01
 NOISE_FLATNESS = 0.3
 #: Sentence faults, most severe first. A voice with no passing sentence gets the first
 #: fault that any of its sentences has.
-PROBLEMS = ("nonfinite", "silent", "too_short", "dc_offset", "clipped", "noise")
+PROBLEMS = ("nonfinite", "silent", "too_short", "too_long", "dc_offset", "clipped", "noise")
 #: Statuses that mean the run did not test the voice, as opposed to a voice that failed.
 UNTESTED = {"no_sentences", "needs_reference"}
 
@@ -193,12 +211,56 @@ def cer(ref: str, hyp: str) -> float:
     return edits(list(chars), list(hyp.replace(" ", ""))) / max(len(chars), 1)
 
 
+def package_versions() -> dict:
+    """The installed version of each package in PACKAGES, None for one that is absent."""
+    found = {}
+    for name in PACKAGES:
+        try:
+            found[name] = version(name)
+        except PackageNotFoundError:
+            found[name] = None
+    return found
+
+
+def snapshot_of(path: str) -> dict:
+    """The repo and commit of a path in the Hugging Face cache, empty for another path."""
+    match = re.search(r"/models--([^/]+)/snapshots/([0-9a-f]+)", str(path))
+    return {"repo": match[1].replace("--", "/", 1), "commit": match[2]} if match else {}
+
+
+@contextmanager
+def snapshot_paths():
+    """The paths that huggingface_hub.snapshot_download returns while the block runs.
+
+    onnx-asr imports snapshot_download from huggingface_hub when it loads a model, so the
+    paths are the snapshots of the files that the session loaded.
+    """
+    import huggingface_hub
+    original, seen = huggingface_hub.snapshot_download, []
+
+    def record(*args, **kwargs):
+        path = original(*args, **kwargs)
+        seen.append(str(path))
+        return path
+
+    huggingface_hub.snapshot_download = record
+    try:
+        yield seen
+    finally:
+        huggingface_hub.snapshot_download = original
+
+
 class Recognisers:
-    """onnx-asr models, loaded once each, with a fixed thread count."""
+    """onnx-asr models, loaded once each, with a fixed thread count.
+
+    `loaded` holds, per model name, the repo and commit of the snapshot that the session
+    loaded and the precision that ran.
+    """
 
     def __init__(self, threads: int):
         self.threads = threads
         self.models: dict = {}
+        self.loaded: dict = {}
 
     def get(self, name: str):
         if name not in self.models:
@@ -208,21 +270,31 @@ class Recognisers:
             options = onnxruntime.SessionOptions()
             options.intra_op_num_threads = self.threads
             options.inter_op_num_threads = 1
-            if name == WHISPER:
-                from huggingface_hub import snapshot_download
-                path = snapshot_download(name, allow_patterns=[
-                    "*.json", "*.txt", f"onnx/encoder_model_{QUANTIZATION}.onnx",
-                    f"onnx/decoder_model_merged_{QUANTIZATION}.onnx"])
-                self.models[name] = onnx_asr.load_model("whisper", path, quantization=QUANTIZATION,
-                                                        sess_options=options)
-            else:
-                try:
-                    self.models[name] = onnx_asr.load_model(name, quantization=QUANTIZATION,
+            precision = QUANTIZATION
+            with snapshot_paths() as paths:
+                if name == WHISPER:
+                    from huggingface_hub import snapshot_download
+                    path = snapshot_download(name, allow_patterns=[
+                        "*.json", "*.txt", f"onnx/encoder_model_{QUANTIZATION}.onnx",
+                        f"onnx/decoder_model_merged_{QUANTIZATION}.onnx"])
+                    self.models[name] = onnx_asr.load_model("whisper", path, quantization=QUANTIZATION,
                                                             sess_options=options)
-                except onnx_asr.utils.ModelFileNotFoundError:
-                    # Some exports ship only the full-precision graphs.
-                    self.models[name] = onnx_asr.load_model(name, sess_options=options)
+                else:
+                    try:
+                        self.models[name] = onnx_asr.load_model(name, quantization=QUANTIZATION,
+                                                                sess_options=options)
+                    except onnx_asr.utils.ModelFileNotFoundError:
+                        # Some exports ship only the full-precision graphs.
+                        precision = FULL_PRECISION
+                        paths.clear()
+                        self.models[name] = onnx_asr.load_model(name, sess_options=options)
+            # The last snapshot is the one of the graphs; the first ones can hold the config only.
+            self.loaded[name] = {**(snapshot_of(paths[-1]) if paths else {}), "precision": precision}
         return self.models[name]
+
+    def provenance(self, name: str) -> dict:
+        """Model id, repo, commit and precision of a loaded model, the model id only otherwise."""
+        return {"model": name, **self.loaded.get(name, {})}
 
     def transcribe(self, name: str, lang: str, audio, rate: int) -> str:
         import numpy as np
@@ -303,7 +375,7 @@ def floor(args) -> int:
                 tried.append({"model": model, "error": f"{type(error).__name__}: {error}"[:300]})
                 continue
             pooled_wer, pooled_cer = pooled(scored)
-            tried.append({"model": model, "clips": len(scored), "wer": pooled_wer, "cer": pooled_cer,
+            tried.append({**asr.provenance(model), "clips": len(scored), "wer": pooled_wer, "cer": pooled_cer,
                           "seconds": round(time.time() - started, 1)})
             metric = "cer" if lang in UNSEGMENTED else "wer"
             if tried[-1][metric] <= (args.max_cer if metric == "cer" else args.max_wer):
@@ -313,8 +385,10 @@ def floor(args) -> int:
         best = min(usable, key=lambda t: t[metric]) if usable else None
         limit = args.max_cer if metric == "cer" else args.max_wer
         result[lang] = {"fleurs": codes[lang], "tried": tried, "metric": metric, "limit": limit,
-                        "model": best and best["model"], "wer": best and best["wer"],
-                        "cer": best and best["cer"],
+                        "model": best and best["model"], "repo": best and best.get("repo"),
+                        "commit": best and best.get("commit"), "precision": best and best.get("precision"),
+                        "wer": best and best["wer"], "cer": best and best["cer"],
+                        "versions": package_versions(),
                         "verified": bool(best and best[metric] <= limit),
                         # Two clips after the scored ones: real sentences for the voice sweep.
                         "sentences": [r["raw_transcription"] for r in rows[args.clips:args.clips + 2]]}
@@ -331,6 +405,25 @@ def floor(args) -> int:
     print(f"languages in: {len(wanted)}  languages out: {sum(l in result for l in wanted)}  "
           f"verified: {sum(result[l]['verified'] for l in wanted if l in result)}")
     return 0 if all(l in result for l in wanted) else 1
+
+
+def read_floor(path: str) -> dict:
+    """The verified ASR model per language, from a file of either form.
+
+    `floor` writes one entry per ASR language. A measurement file of docs/data,
+    asr_floor_<lang>.json, holds one corpus WER of one model for the language in its
+    name; it gets the entry that `floor` would write, with the same WER rule.
+    """
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if "corpus_wer" not in data:
+        return data
+    match = re.fullmatch(r"asr_floor_(.+)\.json", Path(path).name)
+    if not match:
+        raise ValueError(f"{path}: a single-language floor file must be named asr_floor_<lang>.json")
+    return {asr_lang(match[1]): {
+        "set": f"{data['dataset']}@{data['revision']}", "clips": data["clips"], "model": data["model"],
+        "metric": "wer", "limit": FLOOR_MAX_WER, "wer": data["corpus_wer"], "cer": None,
+        "verified": data["corpus_wer"] <= FLOOR_MAX_WER, "sentences": []}}
 
 
 # ---------------------------------------------------------------- index and groups
@@ -474,11 +567,12 @@ def flatness(audio) -> float:
     return float(np.median(np.exp(np.mean(np.log(power), axis=1)) / np.mean(power, axis=1)))
 
 
-def measure(audio, rate: int, text: str) -> dict:
+def measure(audio, rate: int, text: str, max_seconds_per_char: float = MAX_SECONDS_PER_CHAR) -> dict:
     """Level and faults of one sentence's audio, the faults listed in `problems`.
 
     nonfinite: a NaN or infinite sample. silent: RMS below SILENCE_RMS. too_short: less
-    than MIN_SECONDS_PER_CHAR seconds per letter or digit of `text`. dc_offset: a mean
+    than MIN_SECONDS_PER_CHAR seconds per letter or digit of `text`. too_long: more than
+    `max_seconds_per_char` seconds per letter or digit of `text`. dc_offset: a mean
     above DC_LIMIT. clipped: more than CLIP_FRACTION of the samples at full scale.
     noise: a spectral flatness above NOISE_FLATNESS, which white noise has.
     """
@@ -490,9 +584,12 @@ def measure(audio, rate: int, text: str) -> dict:
     dc = float(np.mean(clean)) if audio.size else 0.0
     clipped = float(np.mean(np.abs(clean) >= FULL_SCALE)) if audio.size else 0.0
     flat = flatness(clean)
+    chars = sum(c.isalnum() for c in text)
     checks = {"nonfinite": not finite.all(),
               "silent": rms < SILENCE_RMS,
-              "too_short": duration < sum(c.isalnum() for c in text) * MIN_SECONDS_PER_CHAR,
+              "too_short": duration < chars * MIN_SECONDS_PER_CHAR,
+              # A text with no letter or digit gives no length to measure the audio by.
+              "too_long": bool(chars) and duration > chars * max_seconds_per_char,
               "dc_offset": abs(dc) > DC_LIMIT,
               "clipped": clipped > CLIP_FRACTION,
               "noise": flat > NOISE_FLATNESS}
@@ -565,7 +662,7 @@ def synthesise_voice(record: dict, entry: dict, sentences: list, args) -> None:
                      if chunks else np.zeros(0, dtype=np.float32))
             rate = chunks[0].sample_rate if chunks else config.sample_rate
             seconds = time.time() - began
-            result.update(measure(audio, rate, sentence["text"]))
+            result.update(measure(audio, rate, sentence["text"], args.max_seconds_per_char))
             result.update(rtf=round(seconds / result["duration"], 4) if result["duration"] else None,
                           sample_rate=rate)
             if args.audio_dir and audio.size:
@@ -598,7 +695,8 @@ def worker(args) -> int:
     signal.signal(signal.SIGALRM, on_alarm)
     index = read_index()
     sentences = read_sentences(args.sentences, args.sentence_ids)
-    floor_file = json.loads(Path(args.asr_floor).read_text()) if args.asr_floor else {}
+    floor_file = read_floor(args.asr_floor) if args.asr_floor else {}
+    versions = package_versions()
     for line in sys.stdin:
         voice_id = line.strip()
         if not voice_id:
@@ -611,7 +709,7 @@ def worker(args) -> int:
                      for n, text in enumerate(verified.get("sentences", []))]
         print(json.dumps({"event": "start", "voice": voice_id}), flush=True)
         record = {"voice": voice_id, "index_file": index_file, "engine": entry.get("engine"), "lang": entry["lang"],
-                  "seed": args.seed}
+                  "seed": args.seed, "versions": versions}
         signal.alarm(args.timeout)
         try:
             synthesise_voice(record, entry, rows, args)
@@ -643,6 +741,8 @@ def input_errors(args, index: dict) -> list[str]:
     for name in ("jobs", "group_size", "timeout", "threads"):
         if getattr(args, name) < 1:
             errors.append(f"--{name.replace('_', '-')} must be at least 1")
+    if not args.max_seconds_per_char > MIN_SECONDS_PER_CHAR:
+        errors.append(f"--max-seconds-per-char must be above {MIN_SECONDS_PER_CHAR}")
     try:
         if not any(read_sentences(args.sentences, args.sentence_ids).values()):
             errors.append(f"--sentences {args.sentences}: no row has an id in --sentence-ids {args.sentence_ids}")
@@ -650,8 +750,8 @@ def input_errors(args, index: dict) -> list[str]:
         errors.append(f"--sentences {args.sentences}: {describe(error)}")
     if args.asr_floor:
         try:
-            json.loads(Path(args.asr_floor).read_text())
-        except (OSError, ValueError) as error:
+            read_floor(args.asr_floor)
+        except (OSError, ValueError, KeyError, TypeError) as error:
             errors.append(f"--asr-floor {args.asr_floor}: {describe(error)}")
     if args.reference_dir and not Path(args.reference_dir).is_dir():
         errors.append(f"--reference-dir {args.reference_dir}: not a directory")
@@ -697,7 +797,7 @@ def run(args) -> int:
 
     command = [sys.executable, os.path.abspath(__file__), "worker", "--sentences", args.sentences,
                "--timeout", str(args.timeout), "--threads", str(args.threads), "--seed", str(args.seed),
-               "--sentence-ids", *args.sentence_ids]
+               "--max-seconds-per-char", str(args.max_seconds_per_char), "--sentence-ids", *args.sentence_ids]
     for flag in ("asr_floor", "reference_dir", "audio_dir"):
         if getattr(args, flag):
             command += [f"--{flag.replace('_', '-')}", getattr(args, flag)]
@@ -735,7 +835,7 @@ def run(args) -> int:
     def stub(voice_id, status, error):
         index_file, entry = index[voice_id]
         return {"voice": voice_id, "index_file": index_file, "engine": entry.get("engine"),
-                "lang": entry["lang"], "status": status, "error": error}
+                "lang": entry["lang"], "status": status, "error": error, "versions": package_versions()}
 
     while queue or running:
         for slot in range(len(slots)):
@@ -798,7 +898,7 @@ def run(args) -> int:
 
 def score_run(args, index, chosen, done) -> int:
     """Add ASR results to every synthesised sentence of a verified language, then write --out."""
-    floor_file = json.loads(Path(args.asr_floor).read_text()) if args.asr_floor else {}
+    floor_file = read_floor(args.asr_floor) if args.asr_floor else {}
     asr = Recognisers(args.threads * max(args.jobs, 1))
     out_done = set()
     if Path(args.out).exists():
@@ -823,6 +923,7 @@ def score_run(args, index, chosen, done) -> int:
                                           asr.transcribe(verified["model"], lang, audio, rate)))
                     scored.append(sentence)
                 if scored:
+                    record["asr"].update(asr.provenance(verified["model"]))
                     record["wer"], record["cer"] = (round(value, 4) for value in pooled(scored))
                     metric = "cer" if lang in UNSEGMENTED else "wer"
                     limit = args.max_cer if metric == "cer" else args.max_wer
@@ -849,10 +950,32 @@ def score_run(args, index, chosen, done) -> int:
 RANK = {"ok": 2, "partial": 1}
 
 
+def version_lines(old: dict, new: dict) -> list[str]:
+    """One line per package whose versions differ between the records of two runs.
+
+    A run can hold more than one version of a package when it resumed in another
+    environment. A record without `versions` adds none.
+    """
+    def seen(records):
+        found = defaultdict(set)
+        for record in records.values():
+            for name, value in (record.get("versions") or {}).items():
+                found[name].add(str(value))
+        return found
+
+    def show(values):
+        return ", ".join(sorted(values)) or "not recorded"
+
+    a, b = seen(old), seen(new)
+    return [f"version  {name}: {show(a[name])} -> {show(b[name])}"
+            for name in sorted(set(a) | set(b)) if a[name] != b[name]]
+
+
 def diff(args) -> int:
     def load(path):
         return {r["voice"]: r for r in map(json.loads, Path(path).read_text(encoding="utf-8").splitlines())}
     old, new = load(args.a), load(args.b)
+    print("\n".join(version_lines(old, new)) or "versions: the same")
     lines, regressions = [], 0
     for voice_id in sorted(set(old) | set(new)):
         a, b = old.get(voice_id), new.get(voice_id)
@@ -899,6 +1022,8 @@ def main() -> int:
         command.add_argument("--timeout", type=int, default=600, help="seconds per voice")
         command.add_argument("--threads", type=int, default=4, help="onnxruntime threads per worker")
         command.add_argument("--seed", type=int, default=0, help="onnxruntime seed of every worker")
+        command.add_argument("--max-seconds-per-char", type=float, default=MAX_SECONDS_PER_CHAR,
+                             help="seconds of audio per letter or digit above which a sentence is too_long")
 
     run_args = commands.add_parser("run", help="synthesise every voice and write one JSON line per voice")
     synth_options(run_args)
@@ -932,8 +1057,8 @@ def main() -> int:
     floor_args.add_argument("--lang", action="append", help="ASR language codes; default every FLEURS language")
     floor_args.add_argument("--clips", type=int, default=15)
     floor_args.add_argument("--reference-dir", help="also save one FLEURS clip per language here, for cloning voices")
-    floor_args.add_argument("--max-wer", type=float, default=0.30)
-    floor_args.add_argument("--max-cer", type=float, default=0.20)
+    floor_args.add_argument("--max-wer", type=float, default=FLOOR_MAX_WER)
+    floor_args.add_argument("--max-cer", type=float, default=FLOOR_MAX_CER)
     floor_args.add_argument("--threads", type=int, default=4)
     floor_args.set_defaults(run=floor)
 
