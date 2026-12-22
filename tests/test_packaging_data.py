@@ -73,7 +73,6 @@ def test_wheel_has_only_the_two_packages(wheel_contents):
     assert top_level == {"phoonnx", "phoonnx_train"}
 
 
-@pytest.mark.xfail(strict=True, raises=FileNotFoundError, reason="TigreGotico/phoonnx#1484")
 @pytest.mark.parametrize("line", [
     "Copyright (c) 2022 Michael Hansen",  # Piper
     "Copyright (c) 2021 Jaehyeon Kim",  # VITS
