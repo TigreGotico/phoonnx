@@ -148,7 +148,8 @@ def build_encoder(config: Dict, noise_scale=None, length_scale=None, noise_w=Non
 
     The text settings come from :class:`~phoonnx.config.VoiceConfig`, as in
     synthesis, so a Piper config and a preprocess config both give the ids that
-    their model was trained on.
+    their model was trained on. ``phonemizer_identity_by_lang`` is not read: the
+    text goes through the ``phoneme_type`` of the config.
     """
     from phoonnx.config import VoiceConfig, _voice_phonemizer, get_text_casing, voice_frontend
     from scriptconv.frontend import Stages
