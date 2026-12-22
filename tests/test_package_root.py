@@ -124,7 +124,6 @@ class TestErrorHierarchy(unittest.TestCase):
             "PhoonnxError": Exception,
             "VoiceLoadError": errors.PhoonnxError,
             "FrontendMismatchError": errors.VoiceLoadError,
-            "UnsupportedConfigError": errors.VoiceLoadError,
             "ExportNotSupported": errors.PhoonnxError,
         }
         for name, parent in parents.items():

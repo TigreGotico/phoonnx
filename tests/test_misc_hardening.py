@@ -4,7 +4,6 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from scriptconv.phonemizers.base import BasePhonemizer
-from phoonnx.util import _normalize_word
 
 
 class TestRemovePunctuation(unittest.TestCase):
@@ -49,46 +48,6 @@ class TestRemovePunctuation(unittest.TestCase):
         result = BasePhonemizer.remove_punctuation(text)
         self.assertNotIn(",", result)
         self.assertNotIn("!", result)
-
-
-class TestContractionCurlyApostrophe(unittest.TestCase):
-    """The CONTRACTIONS lookup keys use straight apostrophes; curly variants must
-    be normalized before the lookup or they silently miss."""
-
-    def test_curly_apostrophe_contraction_expands(self):
-        rbnf_engine = MagicMock()
-        result = _normalize_word("don’t", "en-US", rbnf_engine)
-        self.assertEqual(result, "do not")
-
-    def test_straight_apostrophe_contraction_still_expands(self):
-        rbnf_engine = MagicMock()
-        result = _normalize_word("don't", "en-US", rbnf_engine)
-        self.assertEqual(result, "do not")
-
-
-class TestGruutEmptySentence(unittest.TestCase):
-    """An empty gruut sentence result must not IndexError on sent_phonemes[-1]."""
-
-    def test_empty_sentence_phonemes_skipped(self):
-        import scriptconv.phonemizers.mul as scriptconv_mul
-        from scriptconv.phonemizers.mul import GruutPhonemizer
-
-        fake_sentence = MagicMock()
-        fake_sentence.__iter__ = lambda self: iter([])
-        fake_sentence.__bool__ = lambda self: False  # empty sentence -> empty sent_phonemes
-        fake_sentence.text = ""
-
-        processor = MagicMock(return_value=(MagicMock(), MagicMock()))
-        processor.sentences.return_value = [fake_sentence]
-        processor.get_settings.return_value.lookup_phonemes = None
-        fake_gruut = MagicMock()
-        fake_gruut.TextProcessor.return_value = processor
-
-        with patch.dict(sys.modules, {"gruut": fake_gruut}), \
-                patch.object(scriptconv_mul, "_GRUUT", type(scriptconv_mul._GRUUT)()):
-            # must not raise IndexError; empty result is simply skipped
-            result = list(GruutPhonemizer()._text_to_phonemes("...", "en"))
-        self.assertEqual(result, [])
 
 
 class TestConverterCachePoisoning(unittest.TestCase):

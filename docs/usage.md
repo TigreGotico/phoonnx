@@ -103,9 +103,6 @@ voice = TTSVoice.load(
 
 Pass `warmup=True` to `TTSVoice.load` to run one inference during the load. The first
 `synthesize` call then does not pay the kernel selection cost of ONNX Runtime.
-`use_cuda=True` is a deprecated alias for `providers=["CUDAExecutionProvider"]`. Use
-`providers`.
-
 ### Reading text through another frontend
 
 A voice reads text through the frontend that its config describes. To give it another
@@ -139,7 +136,7 @@ phoonnx.errors.FrontendMismatchError: the frontend gives alphabet <Alphabet.IPA:
 phoonnx.errors.FrontendMismatchError: the frontend gives symbols that the voice vocabulary lacks: ['q', 'u']
 ```
 
-The new voice keeps its frontend. A later change to `voice.phonemizer` does not reach it.
+The returned voice keeps its frontend. A later change to `voice.phonemizer` does not reach it.
 
 ## Synthesizing Speech
 
@@ -197,6 +194,8 @@ from phoonnx.voice import Utterance
 chunk = voice.render(Utterance(text="", symbols=None, ids=(1, 5, 23, 7, 2)))
 audio = chunk.audio_float_array
 ```
+
+An utterance that you build has no language id, so a multi-language voice feeds id 0 unless `config.language` names a language. An utterance from `prepare` carries the id of the language of its text.
 
 ### Phoneme Alignment
 
@@ -424,10 +423,6 @@ of `SynthesisConfig` (diacritics, phonetic spellings, input alphabet, chunk) app
 `phonemize()` gives the phonemes of a text with no diacritizer, one list for each sentence.
 It accepts an optional `lang`, so that a cloning reference can be phonemized in its own
 language. `voice.tokenizer.tokenize(phonemes)` turns one such list into token IDs.
-
-`phonemes_to_ids()` and `phoneme_ids_to_audio()` are deprecated. Use `voice.tokenizer.tokenize`
-and `render()`. `phoneme_ids_to_audio()` returns the engine audio before the level, volume
-and clip steps.
 
 ---
 

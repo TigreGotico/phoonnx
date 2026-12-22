@@ -38,7 +38,7 @@ def _instance_norm_forward(self, x):
     mean = x.mean(dims, keepdim=True)
     var = x.var(dims, keepdim=True, unbiased=False)
     xn = (x - mean) / torch.sqrt(var + self.eps)
-    if getattr(self, "affine", False):
+    if self.affine:
         shape = [1, -1] + [1] * (x.dim() - 2)
         xn = xn * self.weight.view(*shape) + self.bias.view(*shape)
     return xn

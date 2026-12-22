@@ -74,7 +74,7 @@ def test_every_engine_gets_its_own_defaults_untouched(name):
      {"noise_scale": 0.4, "length_scale": 1.1, "noise_w_scale": 0.6}),
 ])
 def test_the_native_config_writes_only_the_scales_it_read(inference, sent):
-    written = _config(inference).to_native_dict()["inference"]
+    written = _config(inference).to_dict()["inference"]
     assert {k: written[k] for k in ("noise_scale", "length_scale", "noise_w") if k in written} == inference
     assert _sent_params(_Engine(), written) == sent
 
@@ -192,7 +192,7 @@ def test_ssml_rate_scales_a_speed_the_config_names(adapter, key, expected):
         def __init__(self):  # no model: the engine call is recorded
             self.config, self.adapter, self.session = _config({}, {key: 0.8}), engine, None
 
-        def synthesize(self, text, syn_config=None, include_alignments=False):
+        def synthesize(self, text, syn_config=None, include_alignments=False, **_):
             self._infer([3], syn_config or SynthesisConfig())
             yield AudioChunk(sample_rate=16000, sample_width=2, sample_channels=1,
                              audio_float_array=np.full(160, 0.1, dtype=np.float32))
@@ -220,7 +220,7 @@ def test_ssml_rate_is_relative_to_a_length_scale_in_engine_params(adapter, key, 
             self.config = _config({}, {"length_scale": 2.0, key: 0.8})
             self.adapter, self.session = engine, None
 
-        def synthesize(self, text, syn_config=None, include_alignments=False):
+        def synthesize(self, text, syn_config=None, include_alignments=False, **_):
             self._infer([3], syn_config or SynthesisConfig())
             yield AudioChunk(sample_rate=16000, sample_width=2, sample_channels=1,
                              audio_float_array=np.full(160, 0.1, dtype=np.float32))
@@ -239,7 +239,7 @@ class _RecordingVoice(TTSVoice):
     def __init__(self, inference):  # no model: skip TTSVoice.__init__
         self.config, self.adapter, self.calls = _config(inference), _Engine(), []
 
-    def synthesize(self, text, syn_config=None, include_alignments=False):
+    def synthesize(self, text, syn_config=None, include_alignments=False, **_):
         self.calls.append(syn_config)
         yield AudioChunk(sample_rate=16000, sample_width=2, sample_channels=1,
                          audio_float_array=np.full(160, 0.1, dtype=np.float32))

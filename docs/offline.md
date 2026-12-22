@@ -21,7 +21,7 @@ $ phoonnx-voices download OpenVoiceOS/phoonnx_pt-PT_miro_unicode
 Attempting to download files for: OpenVoiceOS/phoonnx_pt-PT_miro_unicode (pt-PT)
 -> Downloading ONNX model and side files (this may take a while)...
 
-Download complete. Files saved to: ~/.cache/huggingface/hub/models--Phoonnx--phoonnx_pt-PT_miro_unicode/snapshots/aec14a0428e6b67a47eb54b2baa4a604d42c0063
+Download complete. Files saved to: ~/.cache/huggingface/hub/models--OpenVoiceOS--phoonnx_pt-PT_miro_unicode/snapshots/aec14a0428e6b67a47eb54b2baa4a604d42c0063
 ```
 
 The files go into the Hugging Face hub cache, `~/.cache/huggingface/hub/` by default. Set `HF_HOME` or `HF_HUB_CACHE` to put the cache somewhere else. Use the same value online and offline.
@@ -81,7 +81,7 @@ print(plugin.get_tts("Olá, isto é um teste.", "offline.wav", voice=config["voi
 A voice that is not in the cache cannot load. The error names the missing file, its repository and the pinned commit. Python stops with this error:
 
 ```
-huggingface_hub.errors.LocalEntryNotFoundError: model.onnx of Phoonnx/vits-en_us-danny-low-espeak at commit aeaf5a3ab43f6d25a6798581793de0b97818e3ab is not in the hub cache, and the hub cannot be reached. Connect once so that phoonnx can download it. After a phoonnx upgrade, the voice index can name a file that no cached snapshot holds.
+huggingface_hub.errors.LocalEntryNotFoundError: model.onnx of OpenVoiceOS-Model-Exports/vits-en_us-danny-low-espeak at commit aeaf5a3ab43f6d25a6798581793de0b97818e3ab is not in the hub cache, and the hub cannot be reached. Connect once so that phoonnx can download it. After a phoonnx upgrade, the voice index can name a file that no cached snapshot holds.
 ```
 
 The download command gives the same error and exits with status 1:
@@ -90,7 +90,7 @@ The download command gives the same error and exits with status 1:
 $ HF_HUB_OFFLINE=1 phoonnx-voices download piper/en_US-danny-low
 Attempting to download files for: piper/en_US-danny-low (en-US)
 -> Downloading ONNX model and side files (this may take a while)...
-An unexpected error occurred during download: model.onnx of Phoonnx/vits-en_us-danny-low-espeak at commit aeaf5a3ab43f6d25a6798581793de0b97818e3ab is not in the hub cache, and the hub cannot be reached. Connect once so that phoonnx can download it. After a phoonnx upgrade, the voice index can name a file that no cached snapshot holds.
+An unexpected error occurred during download: model.onnx of OpenVoiceOS-Model-Exports/vits-en_us-danny-low-espeak at commit aeaf5a3ab43f6d25a6798581793de0b97818e3ab is not in the hub cache, and the hub cannot be reached. Connect once so that phoonnx can download it. After a phoonnx upgrade, the voice index can name a file that no cached snapshot holds.
 ```
 
 Fix: connect the machine, download the voice, and go offline again.
@@ -107,7 +107,11 @@ A later phoonnx release can pin a later commit of the same voice. Online, phoonn
 <repo> is not cached at the pinned commit <commit> and the hub cannot be reached; loading the cached snapshot <snapshot> instead
 ```
 
-All files of one voice come from the same snapshot, so a model and its config always match. When the pinned snapshot holds only part of the files, as after an interrupted download, phoonnx does not mix commits. The load fails, and a download while online repairs it.
+All files of one voice come from the same snapshot, so a model and its config always match. When the pinned snapshot holds only part of the files, as after an interrupted download, phoonnx does not mix commits. The load fails, and a download while online repairs it. The error says that the cached snapshot of the pinned commit is incomplete:
+
+```
+<file> of <repo> at commit <commit> is not in the hub cache, and the hub cannot be reached. The cached snapshot of that commit is incomplete, as after an interrupted download, so phoonnx does not mix it with another commit. A download while online repairs it.
+```
 
 A later release can also name a file that no cached snapshot holds, for example the native `phoonnx.json` config of a voice. Offline, that voice then fails with the error of the previous section, which names the file. So after an upgrade, load each voice once while online. A download while online fetches only the files that changed.
 

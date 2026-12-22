@@ -20,7 +20,8 @@ import click
 import torch
 from tqdm import tqdm
 
-from phoonnx.config import PhonemeType, _voice_phonemizer, get_text_casing, Alphabet, voice_frontend
+from phoonnx.config import PhonemeType, _voice_phonemizer, get_text_casing, Alphabet, lang_id_for, lang_key, \
+    voice_frontend
 from scriptconv.diacritics import diacritize
 from scriptconv.frontend import Chunk, Stages, TextFrontend
 from phoonnx.tokenizer import TTSTokenizer, DEFAULT_IPA_PHONEME_ID_MAP, DEFAULT_PAD_TOKEN, DEFAULT_BOS_TOKEN, \
@@ -106,6 +107,22 @@ class PathEncoder(json.JSONEncoder):
         return super().default(o)
 
 
+def build_row_frontend(phoneme_type: PhonemeType, alphabet: Alphabet, model: Optional[str],
+                       keep_punctuation: bool, add_diacritics: bool, default_language: str,
+                       language: Optional[str] = None, text_only: bool = False) -> TextFrontend:
+    """:func:`build_frontend` for the language of a row, or for the default language. Module level, so a partial of it pickles.
+
+    With *text_only*, the backend is the grapheme one, which serves every language: the frontend
+    runs its text stages (normalization, casing, diacritics) and the row has its own phonemes.
+    """
+    if text_only:
+        phone_type, phone_alphabet, model = PhonemeType.GRAPHEMES, Alphabet.UNICODE, None
+    else:
+        phone_type, phone_alphabet = phoneme_type, alphabet
+    return build_frontend(phone_type, phone_alphabet, model, keep_punctuation, language or default_language,
+                          add_diacritics)
+
+
 def build_frontend(phoneme_type: PhonemeType, alphabet: Alphabet, model: Optional[str],
                    keep_punctuation: bool, language: str, add_diacritics: bool) -> TextFrontend:
     """Build the text frontend a worker uses, the one a voice builds at inference.
@@ -118,11 +135,37 @@ def build_frontend(phoneme_type: PhonemeType, alphabet: Alphabet, model: Optiona
     return voice_frontend(phonemizer, language, Stages(diacritize=add_diacritics), strict=True)
 
 
+def row_language(utt: Utterance, config: PreprocessorConfig) -> Optional[str]:
+    """The language code of the ``--lang-column`` of *utt*, or None when the row has none or has the default language."""
+    code = utt.extras.get(config.lang_column) if config.lang_column else None
+    return code if code and code != config.language else None
+
+
+def _parse_lang_id_map(ctx: click.Context, param: click.Parameter, text: Optional[str]) -> Dict[str, int]:
+    """The map of ``--lang-id-map``: ``'pt=0,pt-PT=1'`` gives ``{"pt": 0, "pt-PT": 1}``."""
+    if not text:
+        return {}
+    try:
+        pairs = [(code.strip(), int(ident)) for code, ident in
+                 (item.split("=") for item in text.split(","))]
+    except ValueError:
+        pairs = []
+    if not pairs or any(not code or ident < 0 for code, ident in pairs):
+        raise click.BadParameter(f"needs LANGUAGE=ID pairs separated by commas, with ids from 0; got {text!r}",
+                                 param_hint="--lang-id-map")
+    seen = Counter(lang_key(code) for code, _ in pairs)
+    repeated = [code for code, _ in pairs if seen[lang_key(code)] > 1]
+    if repeated:
+        raise click.BadParameter(f"has one language more than once: {', '.join(repeated)}",
+                                 param_hint="--lang-id-map")
+    return dict(pairs)
+
+
 def phonemize_worker(
         config: PreprocessorConfig,
         task_queue: JoinableQueue,
         result_queue: Queue,
-        make_frontend: Callable[[], TextFrontend],
+        make_frontend: Callable[..., TextFrontend],
 ) -> None:
     """
     Worker process for phonemization and audio processing.
@@ -131,7 +174,10 @@ def phonemize_worker(
         config: The configuration object containing runtime parameters.
         task_queue: Queue for receiving batches of Utterance objects.
         result_queue: Queue for sending processed results (Utterance, set of phonemes).
-        make_frontend: Builds this worker's text frontend. The worker builds its
+        make_frontend: Builds this worker's text frontend; called with the language
+            code of a row that has another language than ``config.language``
+            (``--lang-column``), and with no argument for the rest. The worker
+            keeps one frontend for each language, and builds its
             own because a loaded phonemizer may hold native handles that do not
             pickle, and the ``spawn`` and ``forkserver`` start methods pickle
             every argument. ``forkserver`` is the Linux default from Python 3.14.
@@ -139,7 +185,15 @@ def phonemize_worker(
     try:
         # Built on the first row that needs it: a run of precomputed phonemes
         # never reads text, so a backend that rejects the language must not stop it.
-        frontend: Optional[TextFrontend] = None
+        frontends: Dict[Tuple[Optional[str], bool], TextFrontend] = {}
+
+        def frontend_for(language: Optional[str], text_only: bool = False) -> TextFrontend:
+            key = (language, text_only)
+            if key not in frontends:
+                frontends[key] = make_frontend(language, True) if text_only else (
+                    make_frontend(language) if language else make_frontend())
+            return frontends[key]
+
         casing: Callable[[str], str] = get_text_casing(config.text_casing)
         silence_detector = make_silence_detector()
 
@@ -153,24 +207,22 @@ def phonemize_worker(
 
             for utt in utterance_batch:
                 try:
+                    language = row_language(utt, config)
                     if utt.phonemes_precomputed:
                         # Phonemes come verbatim from a dataset column: use them
                         # as-is, never normalized or case-mangled.
                         if not utt.phonemes:
                             raise RuntimeError("empty precomputed phonemes")
                     else:
-                        if frontend is None:
-                            frontend = make_frontend()
                         # Normalize, case, diacritize and phonemize as synthesis does
-                        utt.phonemes = frontend.phonemize_flat(
+                        utt.phonemes = frontend_for(language).phonemize_flat(
                             utt.text, Stages(diacritize=config.add_diacritics, casing=casing))
                         if not utt.phonemes:
                             raise RuntimeError(f"Phonemes not found for '{utt.text}'")
                     if config.phonevits:
-                        if frontend is None:
-                            frontend = make_frontend()
                         # NFC: a combining mark must not take a grapheme id of its own
-                        utt.prepared_text = unicodedata.normalize("NFC", frontend.prepare(
+                        utt.prepared_text = unicodedata.normalize("NFC", frontend_for(
+                            language, utt.phonemes_precomputed).prepare(
                             utt.text, Stages(diacritize=config.add_diacritics, casing=casing,
                                              chunk=Chunk.SENTENCE)))
 
@@ -260,8 +312,9 @@ def next_result(result_queue: Queue, task_queue: JoinableQueue,
               help="Column holding the speaker label (jsonl/parquet/hf). "
                    "Default: first of speaker, speaker_id.")
 @click.option("--phonemes-column", "phonemes_column", default=None,
-              help="Opt-in: column holding precomputed, whitespace-separated "
-                   "phoneme symbols (jsonl/parquet/hf). Rows with a non-empty "
+              help="Opt-in: column holding precomputed phoneme symbols, a "
+                   "whitespace-separated string or a list with one symbol for "
+                   "each element (jsonl/parquet/hf). Rows with a non-empty "
                    "value skip phonemization and are used verbatim; their "
                    "symbols are validated against the final phoneme map.")
 @click.option("--lang-column", "lang_column", default=None,
@@ -422,9 +475,32 @@ def next_result(result_queue: Queue, task_queue: JoinableQueue,
     "--phonevits",
     "phonevits",
     is_flag=True,
-    help="Also write text_ids, phone_ids and word_spans per utterance, and a "
-         "grapheme id range after the phone ids, for a PhoneVITS model. See "
-         "docs/training/preprocess.md.",
+    help="Write the PhoneVITS fields of each utterance: text_ids, phone_ids, segment_index "
+         "and word_spans, and the grapheme ids, the feature names and the segment inventory "
+         "in config.json. See docs/training/preprocess.md.",
+)
+@click.option(
+    "--teacher-config",
+    "teacher_config",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    default=None,
+    help="PhoneVITS: the config.json of the VITS voice that is the consistency teacher. "
+         "Each row gets teacher_ids, the phones in the tokenization of its phoneme_id_map. "
+         "A row with a phoneme_ids column keeps that column instead.",
+)
+@click.option(
+    "--allow-unreadable",
+    "allow_unreadable",
+    is_flag=True,
+    help="PhoneVITS: go on when phonematcher cannot read a phone item. Without it the run fails "
+         "and names each symbol with its count.",
+)
+@click.option(
+    "--allow-teacher-gaps",
+    "allow_teacher_gaps",
+    is_flag=True,
+    help="PhoneVITS: go on when the teacher has no symbol for a phone code point. Without it the "
+         "run fails and names each code point with its count.",
 )
 @click.option(
     "--debug",
@@ -480,8 +556,26 @@ def next_result(result_queue: Queue, task_queue: JoinableQueue,
     "--language-id",
     default=None,
     type=int,
-    help="[--engine yourtts] language id recorded on every utterance "
-         "(multilingual training)",
+    help="Language id recorded on every utterance, for a voice with a language "
+         "input. Default with --lang-id-map: the id of --language.",
+)
+@click.option(
+    "--lang-id-map",
+    "lang_id_map",
+    default=None,
+    callback=_parse_lang_id_map,
+    help="The languages of a voice with a language input and their ids, such as "
+         "'pt=0,pt-PT=1,pt-BR=2'. config.json records them as lang_id_map, with "
+         "num_langs. Give the same map for each language of the voice.",
+)
+@click.option(
+    "--num-langs",
+    "num_langs_flag",
+    type=click.IntRange(min=1),
+    default=None,
+    help="The number of languages of the voice, when it is larger than the highest id of "
+         "the language map plus one: a checkpoint with ids that have no rows. config.json records "
+         "it as num_langs. Default: the highest id of the map plus one.",
 )
 @click.option(
     "--f0-method",
@@ -513,7 +607,7 @@ def next_result(result_queue: Queue, task_queue: JoinableQueue,
          "'vad_ratio' (speech-activity fraction via vadonnx, see "
          "--vad-model), 'speaker_consistency' (min pairwise cosine "
          "similarity between windows via speakeronnx, see --speaker-model), "
-         "'utmos' (SpeechMOS UTMOS naturalness), 'dnsmos_sig'/'dnsmos_bak'/"
+         "'utmos' (speechonnxmetrics UTMOS naturalness), 'dnsmos_sig'/'dnsmos_bak'/"
          "'dnsmos_ovrl' (DNSMOS P.835), 'plcmos' (packet-loss-concealment "
          "quality, catches VoIP/dropped-packet artifacts), 'aecmos' "
          "(echo-cancellation quality, catches speakerphone/echo artifacts; "
@@ -581,6 +675,9 @@ def cli(
     audio_quality: Optional[str],
     skip_audio: bool,
     phonevits: bool,
+    teacher_config: Optional[Path],
+    allow_unreadable: bool,
+    allow_teacher_gaps: bool,
     debug: bool,
     add_diacritics: bool,
     keep_punctuation: bool,
@@ -589,6 +686,8 @@ def cli(
     engine: Optional[str],
     speaker_encoder_path: Optional[str],
     language_id: Optional[int],
+    lang_id_map: Dict[str, int],
+    num_langs_flag: Optional[int],
     f0_method: str,
     quality_filters: Tuple[str, ...],
     vad_model: str,
@@ -686,6 +785,24 @@ def cli(
         _LOGGER.fatal("--single-speaker and --speaker-id cannot both be provided")
         raise click.Abort()
 
+    num_langs = max(lang_id_map.values(), default=-1) + 1
+    if num_langs_flag is not None:
+        if not lang_id_map:
+            raise click.UsageError("--num-langs needs --lang-id-map")
+        if num_langs_flag < num_langs:
+            raise click.UsageError(f"--num-langs {num_langs_flag} is below the highest id of --lang-id-map "
+                                   f"plus one, {num_langs}")
+        num_langs = num_langs_flag
+    if lang_id_map:
+        if language_id is None:
+            language_id = lang_id_for(lang_id_map, language)
+            if language_id is None:
+                raise click.UsageError(f"--lang-id-map has no id for --language {language}: "
+                                       "add the language to the map, or give --language-id")
+        elif not 0 <= language_id < num_langs:
+            raise click.UsageError(f"--language-id {language_id} is not an id of --lang-id-map: "
+                                   f"its ids are 0 to {num_langs - 1}")
+
     if segment_map and importlib.util.find_spec("phonematcher") is None:
         raise click.UsageError("--segment-map needs phonematcher: install phoonnx[train-features]")
     if segment_map and prev_config:
@@ -694,8 +811,10 @@ def cli(
             "config's phoneme map is kept, and its own tokenizer reads the corpus.")
     # the default seed table holds single code points, not segments
     corpus_only_map = corpus_only_map or segment_map
-    if phonevits and (prev_config or resume):
-        raise click.UsageError("--phonevits cannot be combined with --prev-config or --resume: "
+    if teacher_config and not phonevits:
+        raise click.UsageError("--teacher-config needs --phonevits")
+    if phonevits and resume:
+        raise click.UsageError("--phonevits cannot be combined with --resume: "
                                "the grapheme id range and the word spans cover the whole corpus.")
     if resume and corpus_only_map:
         raise click.UsageError(
@@ -860,16 +979,24 @@ def cli(
                             resumed_casing)
         config.text_casing = resumed_casing
 
-    make_frontend = functools.partial(build_frontend, config.phoneme_type, config.alphabet,
-                                      config.phonemizer_model, keep_punctuation, config.language,
-                                      config.add_diacritics)
+    make_frontend = functools.partial(build_row_frontend, config.phoneme_type, config.alphabet,
+                                      config.phonemizer_model, keep_punctuation, config.add_diacritics,
+                                      config.language)
+    if lang_column and lang_id_map:
+        codes = {str(u.extras[lang_column]) for u in utterances if u.extras.get(lang_column)}
+        unknown = sorted(c for c in codes if lang_id_for(lang_id_map, c) is None)
+        if unknown:
+            raise click.UsageError(f"--lang-id-map has no id for the languages {unknown} of the "
+                                   f"column {lang_column!r}")
     # The parent keeps its own phonemizer for the alphabet and the provenance record.
     phonemizer = _voice_phonemizer(config.phoneme_type,
                                    config.alphabet,
                                    config.phonemizer_model,
                                    keep_punctuation=keep_punctuation)
 
-    if phonevits or any(not utt.phonemes_precomputed for utt in utterances):
+    if phonevits and all(utt.phonemes_precomputed for utt in utterances):
+        make_frontend(None, True)
+    elif phonevits or any(not utt.phonemes_precomputed for utt in utterances):
         # A worker that cannot build its frontend (an unsupported language, a
         # missing backend) dies before it reads a task, and the run would wait
         # for its results forever.
@@ -960,6 +1087,9 @@ def cli(
     else:
         prev_num_symbols = MAX_PHONEMES
         final_phoneme_id_map: Dict[str, int] = DEFAULT_SPECIAL_PHONEME_ID_MAP.copy()
+        if phonevits:
+            # the VITS phoneme map is not used by PhoneVITS; it must cover the column
+            all_phonemes = all_phonemes | precomputed_symbols
         all_phonemes = phoneme_map_seed(all_phonemes,
                                         ipa=phonemizer.alphabet == Alphabet.IPA,
                                         include_defaults=not corpus_only_map)
@@ -989,7 +1119,7 @@ def cli(
             current_id += 1
             _LOGGER.debug(f"New phoneme: {pho}")
 
-    unused = untrained_map_symbols(final_phoneme_id_map, corpus_phonemes)
+    unused = [] if phonevits else untrained_map_symbols(final_phoneme_id_map, corpus_phonemes)
     if unused:
         _LOGGER.warning(
             "%d phoneme map symbols never occur in the corpus and their embeddings will "
@@ -1044,6 +1174,9 @@ def cli(
     if segment_map:
         # the tokenizer finds a segment by its longest key first
         config_data["fold_compounds"] = True
+    if lang_id_map:
+        config_data["num_langs"] = num_langs
+        config_data["lang_id_map"] = lang_id_map
 
     # The previous config, read before it is overwritten: a resume needs both
     # its counts and the registry version that produced them.
@@ -1070,8 +1203,20 @@ def cli(
 
     tokenizer = TTSTokenizer.from_phoonnx_config(config_data)
     grapheme_id_map: Dict[str, int] = {}
+    unit_lists: Dict[int, List[Tuple[int, Optional[str]]]] = {}
+    segment_ids: Dict[str, int] = {}
+    teacher_tokenizer = None
+    unreadable: Counter = Counter()
+    teacher_missing: Counter = Counter()
     if phonevits:
-        grapheme_id_map = phonevits_symbols(config_data, processed_utterances)
+        from phoonnx_train.phonevits.units import phone_units
+        unit_lists = {id(utt): phone_units(utt.phonemes or (), joined=not utt.phonemes_precomputed,
+                                           dropped=unreadable)
+                      for utt in processed_utterances}
+        _check_unreadable(unreadable, "phonematcher cannot read", allow_unreadable, "--allow-unreadable")
+        grapheme_id_map, segment_ids = phonevits_symbols(config_data, processed_utterances, unit_lists)
+        if teacher_config:
+            teacher_tokenizer = TTSTokenizer.from_phoonnx_config(json.loads(teacher_config.read_text(encoding="utf-8")))
     mixable_count: int = 0
 
     dataset_tmp = config.output_dir / "dataset.jsonl.tmp"
@@ -1101,8 +1246,14 @@ def cli(
                     continue
                 utt.speaker_id = speaker_ids[utt.speaker]
 
-            # Apply the final phoneme ID map to each utterance
-            if utt.phonemes:
+            fields: Dict[str, Any] = {}
+            if phonevits:
+                fields = phonevits_fields(utt, unit_lists[id(utt)], grapheme_id_map, segment_ids, teacher_tokenizer,
+                                       teacher_missing)
+                # the generic loader reads the length of phoneme_ids
+                utt.phoneme_ids = fields["phone_ids"] if unit_lists[id(utt)] else []
+            elif utt.phonemes:
+                # Apply the final phoneme ID map to each utterance
                 utt.phoneme_ids = tokenizer.tokenize(utt.phonemes)
 
             if not utt.phoneme_ids:
@@ -1125,6 +1276,11 @@ def cli(
                         len(utt.phoneme_ids), spec_frames, utt.audio_path)
                     continue
 
+            if lang_column and lang_id_map and utt.extras.get(lang_column):
+                utt.language_id = lang_id_for(lang_id_map, str(utt.extras[lang_column]))
+            elif language_id is not None:
+                utt.language_id = language_id
+
             if training_engine is not None and utt.audio_path:
                 extra = training_engine.extra_preprocess(
                     Path(utt.audio_path), config.cache_dir,
@@ -1138,7 +1294,7 @@ def cli(
                 utt.audio_path = Path(jsonl_audio_path) / utt.audio_path.absolute().relative_to(audio_base)
             row = utt.asdict()
             if phonevits:
-                row.update(phonevits_fields(utt, tokenizer, grapheme_id_map))
+                row.update(fields)
                 mixable_count += row["word_spans"] is not None
             if jsonl_audio_spec_path:
                 for key in _CACHE_PATH_FIELDS:
@@ -1157,6 +1313,14 @@ def cli(
                 written_from_column += 1
             else:
                 written_phonemized += 1
+
+    if teacher_missing:
+        try:
+            _check_unreadable(teacher_missing, "the teacher has no symbol for", allow_teacher_gaps,
+                              "--allow-teacher-gaps")
+        except click.ClickException:
+            dataset_tmp.unlink()
+            raise
 
     if not valid_utterances_count:
         dataset_tmp.unlink()
@@ -1227,71 +1391,101 @@ def cli(
     if phonevits:
         click.echo(f"PhoneVITS: {len(utterances)} utterances in, {valid_utterances_count} out, "
                    f"{mixable_count} mixable, {valid_utterances_count - mixable_count} not mixable "
-                   "(the word counts of the text and the phonemes differ)")
+                   "(the word counts of the text and the phonemes differ), "
+                   f"{sum(unreadable.values())} unreadable phone items dropped, "
+                   f"{sum(teacher_missing.values())} teacher symbols missing")
 
 
 # -----------------------------------------------------------------------------
 
-def phonevits_symbols(config_data: Dict[str, Any], utterances: List[Utterance]) -> Dict[str, int]:
-    """Add the PhoneVITS grapheme range and symbol kinds to *config_data*; return the grapheme map.
+def phonevits_symbols(config_data: Dict[str, Any], utterances: List[Utterance],
+                      units: Dict[int, List[Tuple[int, Optional[str]]]]) -> Tuple[Dict[str, int], Dict[str, int]]:
+    """Write the PhoneVITS symbols into *config_data*; return the grapheme map and the segment index map.
 
-    The grapheme ids follow the last phone id, so one embedding table holds
-    both kinds. A grapheme and a phone with the same character have different
-    ids, so the graphemes have a map of their own. Whitespace takes the shared
-    word blank id, and text ids use the shared BOS and EOS ids. The special ids
-    (pad, BOS, EOS, word blank) have the kind "phone": they come from the
-    phoneme map, and both kinds of sequence use them. ``phoneme_type`` keeps
-    the phonemizer that labelled the phone ids.
+    The grapheme ids start at 13, after the special ids. The segment inventory
+    (``ctc_segments``) lists the segments of all rows in sorted order, with the
+    feature vector of each. The VITS ``phoneme_id_map`` is dropped: a phone is
+    its feature vector. ``phoneme_type`` keeps the phonemizer that labelled the phones.
+    The equal-vector pairs of the inventory are logged.
     """
-    phone_map: Dict[str, int] = config_data["phoneme_id_map"]
-    first = max(phone_map.values()) + 1
+    from phoonnx_train.phonevits.units import (FIRST_GRAPHEME_ID, SPECIAL_IDS, equal_vector_pairs, feature_names,
+                                               phonematcher_version, segment_vector)
+
     graphemes = sorted({c for utt in utterances for c in utt.prepared_text or "" if not c.isspace()})
-    grapheme_map = {c: first + i for i, c in enumerate(graphemes)}
-    config_data["engine"] = "phonevits"
-    config_data["grapheme_id_map"] = grapheme_map
-    config_data["symbol_kinds"] = {
-        **{str(i): "phone" for i in sorted(phone_map.values())},
-        **{str(i): "grapheme" for i in grapheme_map.values()},
-    }
-    config_data["num_symbols"] = first + len(grapheme_map)
-    return grapheme_map
+    grapheme_map = {c: FIRST_GRAPHEME_ID + i for i, c in enumerate(graphemes)}
+    inventory = sorted({segment for row in units.values() for _, segment in row if segment})
+    names = feature_names()
+    config_data.pop("phoneme_id_map")
+    config_data.update(
+        engine="phonevits", special_ids=SPECIAL_IDS, grapheme_id_map=grapheme_map, feature_names=names,
+        phonematcher_version=phonematcher_version(), ctc_segments=inventory,
+        segment_features=[segment_vector(segment, names) for segment in inventory],
+        num_symbols=FIRST_GRAPHEME_ID + len(grapheme_map))
+    groups = equal_vector_pairs(inventory, names)
+    for group in groups:
+        _LOGGER.warning("The segments %s have one feature vector: only their residual rows keep them apart, "
+                        "and an unseen segment cannot use the contrast", " ".join(group))
+    click.echo(f"PhoneVITS segments with an equal feature vector: {len(groups)} groups"
+               + (": " + "; ".join(" ".join(group) for group in groups) if groups else ": none"))
+    return grapheme_map, {segment: i for i, segment in enumerate(inventory)}
 
 
-def phonevits_fields(utt: Utterance, tokenizer: TTSTokenizer,
-                     grapheme_map: Dict[str, int]) -> Dict[str, Any]:
-    """The ``text_ids``, ``phone_ids`` and ``word_spans`` of one utterance.
+def phonevits_fields(utt: Utterance, units: List[Tuple[int, Optional[str]]], grapheme_map: Dict[str, int],
+                     segment_ids: Dict[str, int], teacher_tokenizer: Optional[TTSTokenizer] = None,
+                     teacher_missing: Optional[Counter] = None) -> Dict[str, Any]:
+    """The ``text_ids``, ``phone_ids``, ``segment_index``, ``word_spans`` and ``teacher_ids`` of one utterance.
 
-    Each word span holds the [start, end) range of the word in ``text_ids``
-    and in ``phone_ids``. Text words split on whitespace, phone words on the
-    word blank symbol. A phone range starts on the first id of the word and
-    ends after its last id, so the blanks that the tokenizer puts between
-    symbols are inside it. ``word_spans`` is None when the word counts differ.
+    ``phone_ids`` and ``segment_index`` have BOS and EOS around the units, and
+    ``segment_index`` is -1 at every position that is not a phone. A word span holds the
+    [start, end) range of the word in ``text_ids`` and in ``phone_ids``. Text words split on
+    whitespace, phone words on the word blank. ``word_spans`` is None when the word counts
+    differ. ``teacher_ids`` is the ``phoneme_ids`` column of the row, or the phones in the
+    tokenization of *teacher_tokenizer* (a code point that it lacks is counted in
+    *teacher_missing*), or absent.
     """
+    from phoonnx_train.phonevits.units import BOS, EOS, WORD, teacher_tokens
+
     text = utt.prepared_text or ""
-    vocabulary = tokenizer.vocabulary
-    bos, eos, blank = vocabulary.bos_id, vocabulary.eos_id, vocabulary.char2idx[DEFAULT_BLANK_WORD_TOKEN]
-    text_ids = [bos] + [blank if c.isspace() else grapheme_map[c] for c in text] + [eos]
+    text_ids = [BOS] + [WORD if c.isspace() else grapheme_map[c] for c in text] + [EOS]
     text_words = [(m.start() + 1, m.end() + 1) for m in re.finditer(r"\S+", text)]
 
-    # word number of each phoneme symbol, from 1; 0 on a word blank
-    word_of, count = [], 0
-    for prev, sym in zip([DEFAULT_BLANK_WORD_TOKEN, *utt.phonemes], utt.phonemes):
-        if sym == DEFAULT_BLANK_WORD_TOKEN:
-            word_of.append(0)
+    phone_ids = [BOS] + [unit_id for unit_id, _ in units] + [EOS]
+    segment_index = [-1] + [segment_ids[segment] if segment else -1 for _, segment in units] + [-1]
+    phone_words: List[Tuple[int, int]] = []
+    for position, (unit_id, _) in enumerate(units, 1):
+        if unit_id == WORD:
+            continue
+        if phone_words and phone_words[-1][1] == position:
+            phone_words[-1] = (phone_words[-1][0], position + 1)
         else:
-            count += prev == DEFAULT_BLANK_WORD_TOKEN
-            word_of.append(count)
-    phone_ids, streams = tokenizer.tokenize_with_streams(utt.phonemes, {"word": word_of})
-    phone_words: Dict[int, List[int]] = {}
-    for index, word in enumerate(streams["word"]):
-        if word:
-            phone_words.setdefault(word, [index, index])[1] = index
+            phone_words.append((position, position + 1))
 
     spans: Optional[List[Dict[str, List[int]]]] = None
-    if len(text_words) == count == len(phone_words):
-        spans = [{"text": [ts, te], "phone": [phone_words[w][0], phone_words[w][1] + 1]}
-                 for w, (ts, te) in enumerate(text_words, 1)]
-    return {"text_ids": text_ids, "phone_ids": phone_ids, "word_spans": spans}
+    if len(text_words) == len(phone_words):
+        spans = [{"text": [ts, te], "phone": [ps, pe]} for (ts, te), (ps, pe) in zip(text_words, phone_words)]
+    fields: Dict[str, Any] = {"text_ids": text_ids, "phone_ids": phone_ids, "segment_index": segment_index,
+                              "word_spans": spans}
+    if utt.extras.get("phoneme_ids"):
+        fields["teacher_ids"] = [int(i) for i in utt.extras["phoneme_ids"]]
+    elif teacher_tokenizer is not None:
+        # a teacher with an unknown id keeps every symbol, so nothing is missing
+        lacking = teacher_missing if teacher_tokenizer.unknown_id is None else None
+        fields["teacher_ids"] = teacher_tokenizer.tokenize(
+            teacher_tokens(utt.phonemes, teacher_tokenizer.vocabulary.char2idx, lacking,
+                           teacher_tokenizer.fold_compounds))
+    return fields
+
+
+def _check_unreadable(counts: Counter, what: str, allowed: bool, flag: str) -> None:
+    """Warn about each symbol in *counts*; fail unless *allowed*."""
+    if not counts:
+        return
+    listing = ", ".join(f"{symbol!r} x{count}" for symbol, count in counts.most_common())
+    if allowed:
+        _LOGGER.warning("%s %d symbols, which are dropped: %s", what, sum(counts.values()), listing)
+        return
+    raise click.ClickException(f"{what} {sum(counts.values())} symbols: {listing}. "
+                               f"Fix the data, or pass {flag} to drop them.")
 
 
 def _row_key(row: Dict[str, Any]) -> str:

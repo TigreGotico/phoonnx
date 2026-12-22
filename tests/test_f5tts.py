@@ -263,7 +263,7 @@ def test_f5tts_voice_index_catalog():
 
 
 # voice id -> the per-voice repo of its files
-_F5_REPOS = {voice_id: f"https://huggingface.co/Phoonnx/f5tts-{name}/resolve/" for voice_id, name in {
+_F5_REPOS = {voice_id: f"https://huggingface.co/OpenVoiceOS-Model-Exports/f5tts-{name}/resolve/" for voice_id, name in {
     "f5tts/v1-base": "multi-base-v1-graphemes",
     "habibi/ar-unified": "ar-habibi_unified-graphemes",
     "habibi/ar-alg": "ar_dz-habibi_alg-graphemes",
@@ -323,6 +323,7 @@ def test_aux_model_urls_resolved_in_engine_params(tmp_path, monkeypatch):
 
     class _Resp:
         status_code = 200
+        headers = {}
         def raise_for_status(self): pass
         def iter_content(self, chunk_size): return [b"onnx-bytes"]
         def __enter__(self): return self
@@ -362,7 +363,7 @@ def test_silma_voice_index_entries():
     for info in (ar, en):
         assert info.engine == "f5tts"
         assert info.phoneme_type == "f5tts_char"
-        assert info.model_url.startswith("https://huggingface.co/Phoonnx/f5tts-multi-silma_ai-v1-graphemes/")
+        assert info.model_url.startswith("https://huggingface.co/OpenVoiceOS-Model-Exports/f5tts-multi-silma_ai-v1-graphemes/")
         assert info.model_url.endswith("model.onnx")
         assert info.aux_model_urls["preprocess_path"].endswith("F5_Preprocess.onnx")
         assert info.aux_model_urls["decode_path"].endswith("F5_Decode.onnx")
@@ -402,7 +403,7 @@ def test_namaa_saudi_voice_index_entry():
     assert info.engine == "f5tts"
     assert info.lang == "ars-SA"
     assert info.phoneme_type == "f5tts_char"
-    assert info.model_url.startswith("https://huggingface.co/Phoonnx/f5tts-ar_sa-namaa_space-v2-graphemes/")
+    assert info.model_url.startswith("https://huggingface.co/OpenVoiceOS-Model-Exports/f5tts-ar_sa-namaa_space-v2-graphemes/")
     assert info.model_url.endswith("model.onnx")
     assert info.aux_model_urls["preprocess_path"].endswith("F5_Preprocess.onnx")
     assert info.aux_model_urls["decode_path"].endswith("F5_Decode.onnx")
@@ -732,10 +733,10 @@ def test_twi_asante_openbible_voice_index_entry():
     entries = _f5_index()
     assert "openbible/tw-asante" in entries
     info = TTSModelInfo(**entries["openbible/tw-asante"])
-    pin = re.match(r"https://huggingface\.co/Phoonnx/f5tts-tw-asante_openbible-graphemes/resolve/([0-9a-f]{40})/",
+    pin = re.match(r"https://huggingface\.co/OpenVoiceOS-Model-Exports/f5tts-tw-asante_openbible-graphemes/resolve/([0-9a-f]{40})/",
                    info.model_url)
     assert pin, info.model_url
-    folder = f"https://huggingface.co/Phoonnx/f5tts-tw-asante_openbible-graphemes/resolve/{pin[1]}/"
+    folder = f"https://huggingface.co/OpenVoiceOS-Model-Exports/f5tts-tw-asante_openbible-graphemes/resolve/{pin[1]}/"
     assert info.engine == "f5tts"
     assert info.phoneme_type == "f5tts_pinyin"
     assert info.model_url == folder + "model.onnx"
@@ -855,5 +856,5 @@ def test_base_entry_reads_hanzi_as_pinyin():
                                     "add_blank_char": False, "blank_at_start": False, "blank_at_end": False,
                                     "use_eos_bos": False}
     voice = TTSVoice(config=info.config, session=None)
-    ids = [voice.phonemes_to_ids(chunk) for chunk in voice.phonemize("我昨天买了一台新电脑")]
+    ids = [voice.tokenizer.tokenize(chunk) for chunk in voice.phonemize("我昨天买了一台新电脑")]
     assert ids == [[0, 1178, 0, 1410, 0, 1108, 0, 711, 0, 634, 0, 1259, 0, 1088, 0, 1208, 0, 289, 0, 783]]

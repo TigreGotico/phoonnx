@@ -23,18 +23,18 @@ dependencies = [
     "quebra-frases>=0.3.8a5",
     "langcodes",
     "linguatag>=0.4.1a1",
-    # >=0.0.2a107: a group of digits joined by spaces reads as one number or stays
-    # as written, and a pt word after a number takes the number's gender
-    "text2spoken>=0.0.2a175",
-    "ovos-number-parser>=0.24.44a1",
-    "ovos-date-parser>=0.6.4a1",
-    # >=0.0.4a185: Shami normalises each script run (#344), an Arabic run as apc (#491); every backend has get_lang (#486). Every
+    # >=0.0.2a276: the Italian readings (unit and time ranges, abbreviations, glued pairs). A group
+    # of digits joined by spaces reads as one number or stays as written, and a pt word
+    # after a number takes the number's gender
+    "text2spoken>=0.0.2a276",
+    # >=0.0.4a222: a phonemizer refuses an alphabet it cannot write with ValueError. A mark glued between
+    # two words ends the word, and the Arabic diacritizer keeps letter restoration on.
+    # Shami normalises each script run (#344), an Arabic run as apc (#491); every backend has get_lang (#486). Every
     # scriptconv extra in this file relies on this floor.
-    "scriptconv[phonemizers]>=0.0.4a185",
+    "scriptconv[phonemizers]>=0.0.4a224",
     # the f5tts_pinyin text function segments with rjieba and reads hanzi with pypinyin
     "rjieba>=0.2.2",
     "pypinyin>=0.50",
-    "unicode_rbnf",
     "click",
     "requests",
     "huggingface_hub",
@@ -56,6 +56,8 @@ Homepage = "https://github.com/TigreGotico/phoonnx"
 [project.optional-dependencies]
 test = [
     "pytest",
+    # CI runs the suite on two workers (pytest_args in build-tests.yml)
+    "pytest-xdist",
     "jsonschema",
     # tests/test_packaging_data.py builds a wheel with --no-isolation, so the
     # build backend must be installed here
@@ -66,7 +68,7 @@ test = [
     # pytorch-cpu index at the end of this file
     "torch>=2.3",
     "torchaudio",
-    "pytorch-lightning>=2.0",
+    "pytorch-lightning>=2.1",
     "ovos-plugin-manager>=2.2.0",
     "pycotovia>=0.4.0a1",
     "ahotts-g2p>=0.1.0",
@@ -74,15 +76,14 @@ test = [
     # and scriptconv-nonfree the mantoq, Halabi and Iqra wrappers. espyak,
     # pycotovia and ahotts-g2p stay listed for their floors. pt-phonemizers gives
     # tugaphone, a backend that owns its diacritize stage, for the card tests.
-    "scriptconv[espeak,gl,eu,ar-phonemizers,pt-phonemizers]>=0.0.4a185",
+    "scriptconv[espeak,gl,eu,ar-phonemizers,pt-phonemizers]>=0.0.4a224",
     # >=0.2.1a1: mantoq reads a very long digit run digit by digit, not as one int
     "scriptconv-nonfree>=0.2.1a1",
-    # >=0.3.1a1: the eSpeak wrapper gives espeak-ng the text on stdin, so a line
-    # over 999 bytes is read whole
-    "scriptconv-copyleft>=0.3.1a1",
+    # >=0.7.0a1: the tiny_vanya phonemizer gives the ids and stress of each clause
+    "scriptconv-copyleft>=0.7.1a1",
     # the model card tests render the text stack that the cards recommend, from
     # these libraries' own language list, call names and default model
-    "text2spoken>=0.0.2a175",
+    "text2spoken>=0.0.2a276",
     "bifonia>=0.7.0a1",
     "text2tashkeel>=0.3.1a3",
     "espyak>=0.0.3a1",
@@ -92,10 +93,11 @@ test = [
     # tests/test_features_json.py runs the feature-table generator, and
     # tests/test_segment_map.py cuts segments with its segment_spans();
     # 3.0 puts a tone on its tone-bearing segment as four features
-    "phonematcher>=3.0.1a1",
+    "phonematcher>=3.3.0a1",
     "o2i-lexicons>=0.1.0a1",
     "arbtok>=0.0.3a2",
-    "euskaphone",
+    # >=1.0.1a1: the first alpha that imports with text2spoken>=0.0.2a297
+    "euskaphone>=1.0.1a1",
     # the Kokoro-family voices phonemize through misaki. misaki declares
     # Python <3.13, and its tests in tests/test_scriptconv_phonemizer_coverage.py
     # skip on 3.13 and later.
@@ -105,6 +107,12 @@ test = [
     # spacy 4 dev build. No en_core_web_sm model fits it, and misaki then exits
     # inside phonemize(). The en, ja, vi, zh and all extras use the same bound.
     "spacy>=3.7,<4.0; python_version<'3.13'",
+    # misaki[en] and misaki[vi] install spacy-curated-transformers 0.3, which
+    # imports curated-transformers 0.1. That calls torch.jit.script at import,
+    # and torch 2.16 removes it (pytorch#203621). spacy imports every pipeline
+    # factory when it loads a model, so en_core_web_sm fails too. No release
+    # of either package fixes it. The en, vi and all extras use the same bound.
+    "torch<2.16; python_version<'3.13'",
     # misaki.zh imports pypinyin.contrib.tone_convert.to_finals, added after 0.44
     "pypinyin>=0.50",
     # cross-check reference for the Larynx/Mimic3 tokenization golden tests
@@ -129,8 +137,9 @@ test = [
 # a pre-split ("+RT") voice streams without it
 streaming = ["onnx"]
 # The eSpeak wrapper is in scriptconv-copyleft (GPL), so an eSpeak voice needs
-# this extra even when the espeak-ng binary is installed.
-espeak = ["scriptconv[espeak]>=0.0.4a185", "scriptconv-copyleft>=0.3.1a1", "espyak>=0.0.3a1"]
+# this extra even when the espeak-ng binary is installed. The tiny_vanya
+# phonemizer of the Tiny Vanya voices is in scriptconv-copyleft too.
+espeak = ["scriptconv[espeak]>=0.0.4a224", "scriptconv-copyleft>=0.7.1a1", "espyak>=0.0.3a1"]
 matcha = [
     "scipy",
 ]
@@ -157,10 +166,11 @@ train = [
     # numpy as a dependency, so the resolver cannot find this by itself
     "numpy>=2; python_version<'3.13'",
     "numpy>=2.1; python_version>='3.13'",
-    # librosa's numba dependency: prerelease resolution can pick a stale
-    # beta that still references numpy<2 APIs (np.row_stack) at import
-    "numba>=0.66; python_version>='3.13'",
-    "pytorch-lightning>=2.0",
+    # librosa's numba dependency: numba 0.63.0b1 declares no numpy cap, so
+    # prerelease resolution picks it when numpy is newer than the cap of the
+    # current numba, and it calls a NumPy 1 API (np.row_stack) at import
+    "numba>=0.66",
+    "pytorch-lightning>=2.1",
     # torch<2.3 is built against NumPy 1 and cannot convert NumPy 2 arrays;
     # diffusers 0.42 needs torch.accelerator, added in torch 2.6
     "torch>=2.6",
@@ -170,11 +180,12 @@ train = [
     "click",
     # phoonnx_train.export_onnx is the last step of training and imports onnx
     # through torch.onnx; without it an environment installed to train cannot
-    # export what it trained.
+    # export what it trained. onnx<1.18: see the onnx comment in the base dependencies.
     "onnx<1.18; python_version<'3.13'",
     "onnx>=1.18; python_version>='3.13'",
-    # the phone features of a PhoneVITS input layer; 3.x keeps the feature names and values
-    "phonematcher>=3.1.6a9,<4",
+    # the phone features of a PhoneVITS input layer; phonematcher 3.x keeps the feature names and values
+    # and adds a feature only at the end. 3.3 has the apical feature.
+    "phonematcher>=3.3.0a1,<4",
 ]
 # StyleTTS2 training (phoonnx_train/styletts2/), on top of [train]
 train-styletts2 = [
@@ -197,7 +208,7 @@ train-eval = [
     "speechmos",
     "torchaudio",
     "soundfile",
-    "speakeronnx>=0.0.5a1",
+    "speakeronnx>=0.0.7a5",
     "vadonnx",
     "onnx-asr",
     "pandas",
@@ -247,30 +258,33 @@ train-pyworld = [
 ]
 # scriptconv[ar-phonemizers] installs arbtok and scriptconv-nonfree, which holds
 # the mantoq, Halabi and Iqra wrappers (CC BY-NC 4.0).
-ar = ["epitran", "scriptconv[ar-phonemizers]>=0.0.4a185", "scriptconv-nonfree>=0.2.1a1", "arbtok>=0.0.3a2", "text2tashkeel>=0.3.1a3", "gruut[ar]>=2.3.0"]
+ar = ["epitran", "scriptconv[ar-phonemizers]>=0.0.4a224", "scriptconv-nonfree>=0.2.1a1", "arbtok>=0.0.3a2", "text2tashkeel>=0.3.1a3", "gruut[ar]>=2.3.0"]
 ca = ["epitran", "gruut[ca]>=2.3.0"]
-gl = ["scriptconv[gl]>=0.0.4a185", "pycotovia>=0.4.0a1", "epitran"]
+gl = ["scriptconv[gl]>=0.0.4a224", "pycotovia>=0.4.0a1", "epitran"]
 cs = ["epitran", "gruut[cs]>=2.3.0"]
-de = ["epitran", "gruut[de]>=2.3.0", "scriptconv[espeak]>=0.0.4a185", "scriptconv-copyleft>=0.3.1a1", "espyak>=0.0.3a1"]
+de = ["epitran", "gruut[de]>=2.3.0", "scriptconv[espeak]>=0.0.4a224", "scriptconv-copyleft>=0.7.1a1", "espyak>=0.0.3a1"]
 # scriptconv-copyleft holds the misaki wrappers. The scriptconv[misaki] extra
 # would also install the Japanese, Korean and Chinese misaki engines.
 # spacy<4.0 in the en, ja, vi and zh extras: see the spacy comment in the test extra.
-en = ["epitran", "gruut[en]>=2.3.0", "scriptconv-copyleft>=0.3.1a1", "misaki[en]", "spacy>=3.7,<4.0"]
-es = ["epitran", "gruut[es]>=2.3.0", "scriptconv[espeak]>=0.0.4a185", "scriptconv-copyleft>=0.3.1a1", "espyak>=0.0.3a1"]
-eu = ["scriptconv[eu]>=0.0.4a185", "ahotts-g2p>=0.1.0", "euskaphone", "epitran"]
-fa = ["epitran", "scriptconv[fa]>=0.0.4a185"]
-fr = ["epitran", "gruut[fr]>=2.3.0", "scriptconv[espeak]>=0.0.4a185", "scriptconv-copyleft>=0.3.1a1", "espyak>=0.0.3a1"]
-he = ["epitran", "phonikud_onnx", "phonikud", "scriptconv[he]>=0.0.4a185"]
-it = ["epitran", "gruut[it]>=2.3.0", "scriptconv[espeak]>=0.0.4a185", "scriptconv-copyleft>=0.3.1a1", "espyak>=0.0.3a1"]
-ja = ["epitran", "gruut[ja]>=2.3.0", "scriptconv[ja-phonemizers]>=0.0.4a185", "misaki", "fugashi", "jaconv", "mojimoji", "spacy>=3.7,<4.0", "pyopenjtalk-plus[onnxruntime]>=0.4.1.post10", "pykakasi", "cutlet", "unidic-lite"]
-ko = ["epitran", "scriptconv[ko]>=0.0.4a185", "g2pk", "misaki[ko]"]
+# torch<2.16 in the en, vi and all extras: see the torch comment in the test extra.
+en = ["epitran", "gruut[en]>=2.3.0", "scriptconv-copyleft>=0.7.1a1", "misaki[en]", "spacy>=3.7,<4.0", "torch<2.16"]
+es = ["epitran", "gruut[es]>=2.3.0", "scriptconv[espeak]>=0.0.4a224", "scriptconv-copyleft>=0.7.1a1", "espyak>=0.0.3a1"]
+eu = ["scriptconv[eu]>=0.0.4a224", "ahotts-g2p>=0.1.0", "euskaphone>=1.0.1a1", "epitran"]
+fa = ["epitran", "scriptconv[fa]>=0.0.4a224"]
+fr = ["epitran", "gruut[fr]>=2.3.0", "scriptconv[espeak]>=0.0.4a224", "scriptconv-copyleft>=0.7.1a1", "espyak>=0.0.3a1"]
+he = ["epitran", "phonikud_onnx", "phonikud", "scriptconv[he]>=0.0.4a224"]
+it = ["epitran", "gruut[it]>=2.3.0", "scriptconv[espeak]>=0.0.4a224", "scriptconv-copyleft>=0.7.1a1", "espyak>=0.0.3a1"]
+# spacy<4.0: see the spacy comment in the test extra.
+ja = ["epitran", "gruut[ja]>=2.3.0", "scriptconv[ja-phonemizers]>=0.0.4a224", "misaki", "fugashi", "jaconv", "mojimoji", "spacy>=3.7,<4.0", "pyopenjtalk-plus[onnxruntime]>=0.4.1.post10", "pykakasi", "cutlet", "unidic-lite"]
+ko = ["epitran", "scriptconv[ko]>=0.0.4a224", "g2pk", "misaki[ko]"]
 mwl = ["scriptconv[mwl]"]
-pt = ["epitran", "scriptconv[o2i]", "tugaphone>=3.6.0a3", "gruut[pt]>=2.3.0", "scriptconv[espeak]>=0.0.4a185", "scriptconv-copyleft>=0.3.1a1", "espyak>=0.0.3a1"]
+pt = ["epitran", "scriptconv[o2i]", "tugaphone>=3.7.0a1", "gruut[pt]>=2.3.0", "scriptconv[espeak]>=0.0.4a224", "scriptconv-copyleft>=0.7.1a1", "espyak>=0.0.3a1"]
 ru = ["epitran", "gruut[ru]>=2.3.0"]
 sv = ["epitran", "gruut[sv]>=2.3.0"]
 sw = ["epitran", "gruut[sw]>=2.3.0"]
-vi = ["epitran", "gruut[vi]>=2.3.0", "scriptconv[vi]>=0.0.4a185", "scriptconv-copyleft>=0.3.1a1", "misaki[vi]", "spacy>=3.7,<4.0", "viphoneme", "underthesea", "eng_to_ipa", "vinorm"]
-zh = ["scriptconv[zh-phonemizers]>=0.0.4a185", "epitran", "gruut[zh]>=2.3.0", "scriptconv-copyleft>=0.3.1a1", "misaki[zh]", "spacy>=3.7,<4.0", "g2pM", "pypinyin", "xpinyin", "pinyin_to_ipa", "jieba", "cn2an"]
+# spacy<4.0, torch<2.16: see the spacy and torch comments in the test extra.
+vi = ["epitran", "gruut[vi]>=2.3.0", "scriptconv[vi]>=0.0.4a224", "scriptconv-copyleft>=0.7.1a1", "misaki[vi]", "spacy>=3.7,<4.0", "torch<2.16", "viphoneme", "underthesea", "eng_to_ipa", "vinorm"]
+zh = ["scriptconv[zh-phonemizers]>=0.0.4a224", "epitran", "gruut[zh]>=2.3.0", "scriptconv-copyleft>=0.7.1a1", "misaki[zh]", "spacy>=3.7,<4.0", "g2pM", "pypinyin", "xpinyin", "pinyin_to_ipa", "jieba", "cn2an"]
 aa = ["epitran"]
 aii = ["epitran"]
 am = ["epitran"]
@@ -310,7 +324,7 @@ lez = ["epitran"]
 lij = ["epitran"]
 lo = ["epitran"]
 lsm = ["epitran"]
-lt = ["epitran", "scriptconv[espeak]>=0.0.4a185", "scriptconv-copyleft>=0.3.1a1", "espyak>=0.0.3a1"]
+lt = ["epitran", "scriptconv[espeak]>=0.0.4a224", "scriptconv-copyleft>=0.7.1a1", "espyak>=0.0.3a1"]
 luy = ["epitran"]
 lv = ["epitran"]
 mi = ["epitran"]
@@ -320,7 +334,7 @@ ms = ["epitran"]
 mt = ["epitran"]
 my = ["epitran"]
 nan = ["epitran"]
-nl = ["gruut[nl]>=2.3.0", "scriptconv[espeak]>=0.0.4a185", "scriptconv-copyleft>=0.3.1a1", "espyak>=0.0.3a1"]
+nl = ["gruut[nl]>=2.3.0", "scriptconv[espeak]>=0.0.4a224", "scriptconv-copyleft>=0.7.1a1", "espyak>=0.0.3a1"]
 ny = ["epitran"]
 om = ["epitran"]
 or = ["epitran"]
@@ -340,7 +354,7 @@ ta = ["epitran"]
 te = ["epitran"]
 tg = ["epitran"]
 # tltk, the Thai backend, needs gensim, which has no wheel for Python 3.14
-th = ["epitran", "scriptconv[th]>=0.0.4a185; python_version < '3.14'"]
+th = ["epitran", "scriptconv[th]>=0.0.4a224; python_version < '3.14'"]
 ti = ["epitran"]
 tk = ["epitran"]
 tpi = ["epitran"]
@@ -377,11 +391,11 @@ all = [
     # missing fails at synthesis. goruut gives pygoruut, stress gives stressonnx,
     # pt gives bifonia, he gives phonikud-onnx, espeak, gl and eu give
     # scriptconv-copyleft, and ar-phonemizers gives scriptconv-nonfree.
-    "scriptconv[phonemizers,pt-phonemizers,ar-phonemizers,en-phonemizers,ja-phonemizers,zh-phonemizers,tashkeel,goruut,stress,pt,he,espeak,gl,eu]>=0.0.4a185",
+    "scriptconv[phonemizers,pt-phonemizers,ar-phonemizers,en-phonemizers,ja-phonemizers,zh-phonemizers,tashkeel,goruut,stress,pt,he,espeak,gl,eu]>=0.0.4a224",
     # tltk, the Thai backend, needs gensim, which has no wheel for Python 3.14
-    "scriptconv[th]>=0.0.4a185; python_version < '3.14'",
+    "scriptconv[th]>=0.0.4a224; python_version < '3.14'",
     "scriptconv-nonfree>=0.2.1a1",
-    "scriptconv-copyleft>=0.3.1a1",
+    "scriptconv-copyleft>=0.7.1a1",
     # the BCP-47 language resolver, which scriptconv[stress] also requires
     "stressonnx>=0.0.3a2",
     "text2tashkeel>=0.3.1a3",
@@ -394,12 +408,13 @@ all = [
     "gruut[sw]>=2.3.0", "gruut[vi]>=2.3.0", "gruut[zh]>=2.3.0",
     "misaki[en]", "fugashi", "jaconv", "mojimoji", "unidic-lite", "pyopenjtalk-plus[onnxruntime]>=0.4.1.post10", "misaki[vi]", "misaki[zh]",
     "ahotts-g2p>=0.1.0",
-    # spacy<4.0: see the spacy comment in the test extra.
+    # spacy<4.0, torch<2.16: see the spacy and torch comments in the test extra.
     "spacy>=3.7,<4.0",
+    "torch<2.16",
     "pycotovia>=0.4.0a1",
     "pykakasi>=2.3.0", "spacy-pkuseg",
     "soundfile", "scipy",
-    "orthography2ipa>=7.112.0a1", "o2i-lexicons>=0.1.0a1", "arbtok>=0.0.3a2", "euskaphone",
+    "orthography2ipa>=7.112.0a1", "o2i-lexicons>=0.1.0a1", "arbtok>=0.0.3a2", "euskaphone>=1.0.1a1",
     "pydub",
     "audioop-lts; python_version >= '3.13'",
     # Indic Parler needs the compiled reader, and the image installs `all`
@@ -407,6 +422,8 @@ all = [
     # Griffin-Lim vocoder fallback (phoonnx/engines/vocoders/griffinlim.py).
     # librosa 1.2 removes griffinlim(random_state=), used by engines/matcha.py.
     "librosa>=0.9.2,<1.2",
+    # numba>=0.66: see the numba comment in the train extra.
+    "numba>=0.66",
     # streaming VITS model splitting (phoonnx/onnx_surgery.py).
     "onnx",
     # optional post-synthesis audio super-resolution (phoonnx/voice.py).
@@ -420,12 +437,16 @@ version = {attr = "phoonnx.version.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["."]
+include = ["phoonnx*", "phoonnx_train*"]
 
 [tool.setuptools.package-data]
 "phoonnx" = ["**/*"]
 # phoonnx_train.norm_audio opens this by path; without it an installed
 # phoonnx cannot preprocess audio at all.
 "phoonnx_train" = ["norm_audio/models/*.onnx"]
+
+[tool.pytest.ini_options]
+addopts = "-rs"
 
 [tool.uv]
 # CPU-only torch wheels for the test/coverage jobs (avoids the CUDA build)

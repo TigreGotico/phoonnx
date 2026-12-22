@@ -135,7 +135,7 @@ def warm_start(
     raw_state, resolved_source = load_source_state_dict(source)
     source_state = normalize_source_keys(raw_state)
     target_state = model.state_dict()
-    tied = getattr(model, "tied_weight_keys", {})
+    tied = model.tied_weight_keys
 
     report = WarmStartReport(source=resolved_source)
     report.total_parameters = sum(int(tensor.numel()) for tensor in target_state.values())
@@ -166,8 +166,7 @@ def warm_start(
         report.unexpected.append(key)
 
     model.load_state_dict(to_load, strict=False)
-    if hasattr(model, "tie_weights"):
-        model.tie_weights()
+    model.tie_weights()
 
     logger.info("warm start %s", report.summary())
     if report.missing:

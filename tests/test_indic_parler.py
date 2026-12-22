@@ -235,9 +235,9 @@ def test_indic_parler_registered():
     assert "indic_parler" in list_engines()
 
 
-def test_registered_at_priority_18():
+def test_registered_at_priority_16():
     from phoonnx.engines import _PRIORITIES
-    assert _PRIORITIES["indic_parler"] == 18
+    assert _PRIORITIES["indic_parler"] == 16
 
 
 def test_detect_by_config():
@@ -620,7 +620,7 @@ def test_available_langs_cover_the_indexed_voices():
 # voice index
 # ---------------------------------------------------------------------------
 
-INDIC_PARLER_REPO = "https://huggingface.co/Phoonnx/parlertts-multi-indic-unicode/"
+INDIC_PARLER_REPO = "https://huggingface.co/OpenVoiceOS-Model-Exports/parlertts-multi-indic-unicode/"
 AUX_GRAPHS = {"text_encoder_path", "decoder_decode_path", "dac_decoder_path", "prompt_tokenizer_path",
               "description_tokenizer_path", "model_config_path"}
 

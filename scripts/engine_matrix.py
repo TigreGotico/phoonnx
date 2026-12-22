@@ -53,6 +53,7 @@ CONVERSION_DIRS = {
     "neutts": "neutts",
     "orpheus": None,  # parity checks of the upstream graphs
     "outetts": "outetts",
+    "pockettts": "pockettts",
     "qwen3tts": "qwen3tts",
     "shami_tts": "shami",
     "styletts2": "styletts2",
@@ -70,8 +71,6 @@ TRAINING_TASKS = {name: "R4.8" for name in (
     "omnivoice", "orpheus", "outetts", "pockettts", "qwen3tts", "sparktts", "tinyvoca", "xvits",
     "shami", "vits_prior_split", "vosk", "vits_streaming")}
 VOICE_TASKS = {
-    "phonevits": "R2.7",
-    "tinyvoca": "R3.4",
     "vits_streaming": "R2.7",
     "xvits": "R2.7",
     "yourtts": "R2.7",

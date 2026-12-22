@@ -9,7 +9,8 @@ from pathlib import Path
 
 from phoonnx.model_manager import TTSModelManager
 
-HUB_STRING = re.compile(r'"(https?://huggingface\.co/[^"]*)"')
+# license_source is a model card page, not a file to download.
+HUB_STRING = re.compile(r'(?<!"license_source": )"(https?://huggingface\.co/[^"]*)"')
 PINNED = re.compile(r"https://huggingface\.co/[^/]+/[^/]+/(?:resolve|raw)/[0-9a-f]{40}/[^?#]+")
 
 

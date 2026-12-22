@@ -70,6 +70,8 @@ python -m phoonnx_train.mosstts.train ... --resume-from runs/moss-pt/last.ckpt
 
 You cannot give both flags.
 
+`--save-every-n-steps N` saves a checkpoint every N steps; without it, a checkpoint is saved at the end of each epoch. The trainer keeps the newest 3 of these step checkpoints, and `--keep-checkpoints N` changes the count (`-1` keeps every checkpoint; `0` is a usage error). The trainer also writes `last.ckpt` after each save. `last.ckpt` is not one of the counted checkpoints, so it is never deleted. A run in a folder that already holds checkpoints overwrites `last.ckpt` and any step file of the same step. It does not write `last-v1.ckpt` or other numbered copies. A resume from an older step file saves the later steps again, so it overwrites the later step files of the earlier run, and the keep limit then deletes the oldest ones. Use a separate output folder for each run to keep every run.
+
 ## 4. Export
 
 ```bash
@@ -97,7 +99,7 @@ This writes the graphs that the runtime engine loads:
 
 ## Which scheme this implements
 
-The MOSS-TTS technical report (arXiv:2603.18090) describes two ways to model the 16 RVQ channels. Nano uses the global-local (RQ-Transformer) scheme, and this trainer implements that scheme.
+MOSS-Audio-Tokenizer-Nano has 16 RVQ codebooks, as the [MOSS-TTS-Nano model card](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Nano-100M) states. The MOSS-TTS technical report (arXiv:2603.18090) does not cover Nano. It describes two ways to model a tokenizer with 32 RVQ layers: a delay pattern and a Local Transformer. Nano uses a global-local (RQ-Transformer) scheme of the second kind, and this trainer implements that scheme.
 
 The global transformer reads one row of `1 + n_vq = 17` token ids per frame. Column 0 is a text or slot token, and columns 1 to 16 are the codebook ids. It adds their embeddings and gives one hidden state per frame.
 

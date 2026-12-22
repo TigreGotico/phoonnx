@@ -120,18 +120,9 @@ def test_phoneme_type_is_scriptconv_phonemizer_enum():
     assert Alphabet is ScAlphabet
 
 
-def test_get_phonemizer_injects_normalizer():
-    import text2spoken
-    from phoonnx.config import PhonemeType, get_phonemizer
-    with pytest.warns(DeprecationWarning, match="get_phonemizer"):
-        p = get_phonemizer(PhonemeType.GRAPHEMES)
-    assert p.normalizer is text2spoken.normalize
-    out = "".join(p.phonemize("2 cats", "en")[0])
-    assert "2" not in out
-
-
 def test_licensed_backends_construct_from_scriptconv_quarantine():
-    from phoonnx.config import PhonemeType, get_phonemizer
+    from phoonnx.config import PhonemeType
+    from scriptconv.phonemizers import get_phonemizer
     from scriptconv_nonfree.phonemizers.ar import MantoqPhonemizer
     m = get_phonemizer(PhonemeType.MANTOQ)
     assert isinstance(m, MantoqPhonemizer)
@@ -203,8 +194,8 @@ def _diacritizing_voice(lang, model):
     voice = TTSVoice.__new__(TTSVoice)
     voice.phonetic_spellings = None
     voice.phonemizer = _RecordingPhonemizer()
-    voice.config = types.SimpleNamespace(text_casing="ignore", phoneme_type=PhonemeType.UNICODE,
-                                         alphabet=Alphabet.IPA, lang_code=lang, phonemizer_lang=None,
+    voice.config = types.SimpleNamespace(phonemizer_identity_by_lang={}, text_casing="ignore", phoneme_type=PhonemeType.UNICODE,
+                                         alphabet=Alphabet.IPA, lang_code=lang, lang_id_map={}, phonemizer_lang=None,
                                          add_diacritics=True, diacritizer_model=model,
                                          sample_rate=22050)
     voice.adapter = MagicMock()
@@ -265,7 +256,7 @@ def _phonemic_voice(model_alphabet):
     voice.phonemizer = GraphemePhonemizer()
     voice.phonetic_spellings = None
     voice.adapter = MagicMock()
-    voice.config = types.SimpleNamespace(text_casing="ignore", lang_code="en", phonemizer_lang=None, alphabet=model_alphabet,
+    voice.config = types.SimpleNamespace(phonemizer_identity_by_lang={}, text_casing="ignore", lang_code="en", lang_id_map={}, phonemizer_lang=None, alphabet=model_alphabet,
                                          phoneme_type=PhonemeType.UNICODE,
                                          add_diacritics=False, diacritizer_model=None)
     voice.config.tokenizer = types.SimpleNamespace(tokenize=lambda p: list(range(len(p))))

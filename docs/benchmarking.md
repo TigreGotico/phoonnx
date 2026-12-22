@@ -70,7 +70,7 @@ To select an ONNX Runtime execution provider, set `PHOONNX_ONNX_PROVIDERS` befor
 
 ## What the stages mean
 
-The script times each step of synthesis on its own. It runs each step over the whole text before the next step starts, through `phonemize` and the deprecated `phonemes_to_ids` and `phoneme_ids_to_audio` methods. `TTSVoice.synthesize()` runs `prepare` and `render`, which take the text one sentence at a time. The stage times show where the time goes, but their sum can differ from the time of one `synthesize()` call. The timed path patches and mocks nothing.
+The script times each step of synthesis on its own. It runs each step over the whole text before the next step starts, through `phonemize`, `tokenizer.tokenize` and `TTSVoice._infer`, the engine step of `render`. `TTSVoice.synthesize()` runs `prepare` and `render`, which take the text one sentence at a time. The stage times show where the time goes, but their sum can differ from the time of one `synthesize()` call. The timed path patches and mocks nothing.
 
 - `config_parse` and `session_create` load the voice: the first parses its JSON config, the second builds the ONNX Runtime session. The script reports them one time, because a deployment loads a voice one time.
 - `cold_warmup_run` is the first synthesis after the session is made. ONNX Runtime optimizes the graph and selects kernels during this run, one time per process. The runs after it are faster for that reason alone.

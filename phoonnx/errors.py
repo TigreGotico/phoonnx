@@ -56,7 +56,6 @@ __all__ = [
     "PhoonnxError",
     "PrecisionUnavailable",
     "UnknownVoice",
-    "UnsupportedConfigError",
     "UnsupportedSentencePieceModel",
     "UnsupportedTokenizer",
     "UnsupportedVoiceLanguage",
@@ -81,10 +80,6 @@ class VoiceLoadError(PhoonnxError):
 class FrontendMismatchError(VoiceLoadError):
     """A frontend does not fit the voice: its alphabet or punctuation differs,
     or it writes a symbol the voice's vocabulary lacks."""
-
-
-class UnsupportedConfigError(VoiceLoadError):
-    """A ``config.json`` is in a format phoonnx does not read."""
 
 
 class PrecisionUnavailable(VoiceLoadError, ValueError):

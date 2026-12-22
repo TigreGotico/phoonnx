@@ -81,12 +81,12 @@ The phonemizer of a voice decides which extra it needs. `phoonnx-voices list-voi
 prints it on the `Phoneme Type` line of each voice:
 
 ```
-$ phoonnx-voices list-voices --verbose | grep -A4 'ID:          OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone'
-  ID:          OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone
+$ phoonnx-voices list-voices --verbose | grep -A4 'ID:          OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone'
+  ID:          OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone
   Language:    pt-PT
   Engine:      phoonnx
   Phoneme Type: Phonemizer.TUGAPHONE
-  Model URL:   https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_tugaphone/resolve/ddaeacc8fdb74ceed69eb9f8c3b9571c8327d6b9/miro_pt-PT.onnx
+  Model URL:   https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/69f92573e486a4dfa2240e25ed07a1b4edaf0ab4/model.onnx
 ```
 
 [Choose a voice](choose_voice.md#2-read-what-the-voice-needs) maps each phoneme type to its extra.
@@ -316,7 +316,7 @@ or with no connection to the Hugging Face Hub, a voice that is not in the local 
 load:
 
 ```
-huggingface_hub.errors.LocalEntryNotFoundError: model.onnx of Phoonnx/vits-en_us-danny-low-espeak at commit aeaf5a3ab43f6d25a6798581793de0b97818e3ab is not in the hub cache, and the hub cannot be reached. Connect once so that phoonnx can download it. After a phoonnx upgrade, the voice index can name a file that no cached snapshot holds.
+huggingface_hub.errors.LocalEntryNotFoundError: model.onnx of OpenVoiceOS-Model-Exports/vits-en_us-danny-low-espeak at commit aeaf5a3ab43f6d25a6798581793de0b97818e3ab is not in the hub cache, and the hub cannot be reached. Connect once so that phoonnx can download it. After a phoonnx upgrade, the voice index can name a file that no cached snapshot holds.
 ```
 
 Fix: run `phoonnx-voices download <voice_id>` while the machine is online. After that, the

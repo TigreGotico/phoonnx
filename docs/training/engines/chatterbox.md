@@ -124,6 +124,7 @@ These constants are class attributes of `ChatterboxAdapter`. No setting changes 
 | | |
 |---|---|
 | Model | [Resemble AI Chatterbox](https://github.com/resemble-ai/chatterbox) |
+| Licence | MIT, as the [`ResembleAI/chatterbox`](https://huggingface.co/ResembleAI/chatterbox) model card states |
 | ONNX | [`onnx-community/chatterbox-ONNX`](https://huggingface.co/onnx-community/chatterbox-ONNX) (4 graphs, external-data weights) |
 | Converter | [VladOS95-cyber/onnx_conversion_scripts](https://github.com/VladOS95-cyber/onnx_conversion_scripts). The language model is built with [onnxruntime-genai's `builder.py`](https://github.com/microsoft/onnxruntime-genai). |
 | Variants | base and multilingual (Llama), turbo (GPT-2 and meanflow) |

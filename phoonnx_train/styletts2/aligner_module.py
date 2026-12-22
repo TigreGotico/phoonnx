@@ -49,7 +49,7 @@ class AlignerModule(pl.LightningModule):
             self.model.load_state_dict(filtered, strict=False)
             LOG.info("warm-started aligner from %s (%d tensors skipped)",
                      config.pretrained_path, missing)
-        if config.compile_model and hasattr(torch, "compile"):
+        if config.compile_model:
             self.model = torch.compile(self.model)
         # the CTC blank is the space symbol — the same "silence" token the
         # dataset frames every utterance with (upstream train.py)

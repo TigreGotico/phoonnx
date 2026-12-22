@@ -24,6 +24,11 @@ TINY = dict(inter_channels=32, hidden_channels=32, filter_channels=64, n_heads=1
             upsample_rates=(8,), upsample_initial_channel=16, upsample_kernel_sizes=(16,))
 
 
+import pytest  # noqa: E402
+
+pytestmark = pytest.mark.usefixtures("release_memory_each_test")
+
+
 def _sha(phoneme_id_map) -> str:
     """The hash that plans/feature-input-tts.md states, written out."""
     text = json.dumps(phoneme_id_map, sort_keys=True, ensure_ascii=False, separators=(",", ":"))

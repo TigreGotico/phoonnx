@@ -15,7 +15,9 @@ if TYPE_CHECKING:  # heavy imports — only needed for type annotations
     import pytorch_lightning as pl
     import torch
 
-from phoonnx.compat import to_piper_config, to_sherpa_tokens
+from phoonnx.compat import PIPER_GRAPH_INPUTS, to_piper_config, to_sherpa_tokens
+from phoonnx.config import lang_id_for
+from phoonnx.errors import ExportNotSupported
 from phoonnx_train.engines.base import BaseTrainingEngine, TrainingEngineConfig
 
 _LOG = logging.getLogger(__name__)
@@ -51,6 +53,12 @@ _QUALITY_PRESETS: Dict[str, Dict[str, Any]] = {
 
 class VitsTrainingEngine(BaseTrainingEngine):
 
+    #: The id inputs of the graph after ``scales``, in order.
+    ID_INPUTS = ("sid", "langid")
+    #: The inputs of the graph before ``scales``. ``input`` and ``input_lengths`` are the
+    #: first two arguments of ``infer``; the others are its keyword arguments.
+    LEAD_INPUTS = ("input", "input_lengths")
+
     # ------------------------------------------------------------------
     # Required
     # ------------------------------------------------------------------
@@ -71,12 +79,20 @@ class VitsTrainingEngine(BaseTrainingEngine):
             for p in dataset_paths
         ]
 
+        extra = dict(config.extra)
+        num_langs = _dataset_config(dataset_files).get("num_langs")
+        if isinstance(num_langs, int) and num_langs > 1:
+            extra.setdefault("n_langs", num_langs)
+        # the language embedding has the size of the conditioning vector
+        if extra.get("n_langs", 0) > 1 and not extra.get("gin_channels"):
+            extra["gin_channels"] = 512
+
         return VitsModel(
             num_symbols=config.num_symbols,
             num_speakers=config.num_speakers,
             sample_rate=config.sample_rate,
             dataset=[str(p) for p in dataset_files],
-            **config.extra,
+            **extra,
             **kwargs,
         )
 
@@ -104,30 +120,36 @@ class VitsTrainingEngine(BaseTrainingEngine):
         model_g = model.model_g
         num_symbols = model_g.n_vocab
         num_speakers = model_g.n_speakers
+        num_langs = model_g.n_langs if model_g.emb_l is not None else 0
+        # the id inputs after ``scales``, in the order of the graph
+        counts = {"sid": num_speakers, "langid": num_langs}
+        id_inputs = [name for name in self.ID_INPUTS if counts[name] > 1]
+        if kwargs.get("piper") and "langid" in id_inputs:
+            raise ExportNotSupported(
+                f"Piper runs a VITS graph with the inputs {', '.join(PIPER_GRAPH_INPUTS + ('sid',))}; "
+                f"this graph takes {', '.join(PIPER_GRAPH_INPUTS + tuple(id_inputs))}")
 
         model_g.eval()
-        # a feature input layer exports as the id table it computes
-        model_g.enc_p.bake_input()
-        self._after_bake(model, model_config, output_dir, checkpoint_path.stem)
+        self._prepare_input(model_g)
         with torch.no_grad():
             model_g.dec.remove_weight_norm()
 
         # Forward wrapper
-        def infer_forward(
-            text: "torch.Tensor",
-            text_lengths: "torch.Tensor",
-            scales: "torch.Tensor",
-            sid: "Optional[torch.Tensor]" = None,
-        ) -> "torch.Tensor":
+        def infer_forward(*args: "torch.Tensor") -> "torch.Tensor":
+            lead = dict(zip(self.LEAD_INPUTS, args))
+            scales = args[len(lead)]
+            given = dict(zip(id_inputs, args[len(lead) + 1:]))
             noise_scale = scales[0]
             length_scale = scales[1]
             noise_scale_w = scales[2]
             audio = model_g.infer(
-                text, text_lengths,
+                lead.pop("input"), lead.pop("input_lengths"),
+                **lead,
                 noise_scale=noise_scale,
                 length_scale=length_scale,
                 noise_scale_w=noise_scale_w,
-                sid=sid,
+                sid=given.get("sid"),
+                lid=given.get("langid"),
             )[0].unsqueeze(1)
             return audio
 
@@ -138,24 +160,20 @@ class VitsTrainingEngine(BaseTrainingEngine):
         # weights mid-trace and abort the export on exactly the machines that
         # trained the model.
         device = next(model_g.parameters()).device
-        sequences = torch.randint(low=0, high=num_symbols, size=(1, 50),
-                                  dtype=torch.long, device=device)
-        sequence_lengths = torch.LongTensor([sequences.size(1)]).to(device)
         scales = torch.FloatTensor([0.667, 1.0, 0.8]).to(device)
-        sid = torch.LongTensor([0]).to(device) if num_speakers > 1 else None
 
-        input_names = ["input", "input_lengths", "scales"]
+        input_names = [*self.LEAD_INPUTS, "scales"]
         output_names = ["output"]
         dynamic_axes = {
             "input": {0: "batch_size", 1: "phonemes"},
             "input_lengths": {0: "batch_size"},
             "output": {0: "batch_size", 1: "channels", 2: "time"},
         }
-        dummy_input = (sequences, sequence_lengths, scales)
-        if sid is not None:
-            input_names.append("sid")
-            dynamic_axes["sid"] = {0: "batch_size"}
-            dummy_input = (*dummy_input, sid)
+        dummy_input = (*self._dummy_lead(model_g, device, dynamic_axes), scales)
+        for name in id_inputs:
+            input_names.append(name)
+            dynamic_axes[name] = {0: "batch_size"}
+            dummy_input = (*dummy_input, torch.LongTensor([0]).to(device))
 
         output_path = output_dir / f"{checkpoint_path.name}.onnx"
         from phoonnx_train.torch_compat import onnx_export_kwargs
@@ -178,7 +196,7 @@ class VitsTrainingEngine(BaseTrainingEngine):
 
             onnx_model = _onnx.load(str(output_path))
             del onnx_model.metadata_props[:]
-            for key, value in {
+            for key, value in self._metadata({
                 "model_type": "vits",
                 "n_speakers": num_speakers,
                 "n_vocab": num_symbols,
@@ -188,8 +206,8 @@ class VitsTrainingEngine(BaseTrainingEngine):
                 "phonemizer_model": phonemizer_model,
                 "phoneme_id_map": json.dumps(phoneme_id_map),
                 "has_espeak": phoneme_type == "espeak",
-                **self._extra_metadata(model_config),
-            }.items():
+                **({"n_langs": num_langs} if num_langs else {}),
+            }, model_config).items():
                 meta = onnx_model.metadata_props.add()
                 meta.key = key
                 meta.value = str(value)
@@ -197,7 +215,10 @@ class VitsTrainingEngine(BaseTrainingEngine):
         except ImportError:
             _LOG.warning("onnx package not installed — skipping metadata")
 
-        write_sidecars(self._export_config(model_config), output_dir, checkpoint_path.stem,
+        export_config = self._export_config(model_config)
+        if num_langs:
+            export_config = {**export_config, "num_langs": num_langs}
+        write_sidecars(export_config, output_dir, checkpoint_path.stem,
                        generate_tokens=kwargs.get("generate_tokens", False),
                        piper=kwargs.get("piper", False))
 
@@ -208,13 +229,21 @@ class VitsTrainingEngine(BaseTrainingEngine):
         from phoonnx_train.vits.lightning import VitsModel
         return VitsModel.load_from_checkpoint(checkpoint_path, dataset=None)
 
-    def _after_bake(self, model: "pl.LightningModule", model_config: Dict[str, Any],
-                    output_dir: Path, stem: str) -> None:
-        """Run after the input layer is baked, before the weight norm is removed and the graph is traced."""
+    def _prepare_input(self, model_g: "torch.nn.Module") -> None:
+        """Make the text-encoder input exportable. A feature input layer exports as the id table it computes."""
+        model_g.enc_p.bake_input()
 
-    def _extra_metadata(self, model_config: Dict[str, Any]) -> Dict[str, Any]:
-        """ONNX metadata that adds to or replaces the VITS keys."""
-        return {}
+    def _dummy_lead(self, model_g: "torch.nn.Module", device: "torch.device",
+                    dynamic_axes: Dict[str, Dict[int, str]]) -> tuple:
+        """Example tensors for the ``LEAD_INPUTS`` of the graph. Adds the axes of inputs beyond the VITS ones."""
+        import torch
+
+        sequences = torch.randint(low=0, high=model_g.n_vocab, size=(1, 50), dtype=torch.long, device=device)
+        return sequences, torch.LongTensor([sequences.size(1)]).to(device)
+
+    def _metadata(self, metadata: Dict[str, Any], model_config: Dict[str, Any]) -> Dict[str, Any]:
+        """The ONNX metadata of the model: *metadata* is the VITS set."""
+        return metadata
 
     def _export_config(self, model_config: Dict[str, Any]) -> Dict[str, Any]:
         """The config written beside the ONNX model."""
@@ -255,16 +284,22 @@ class VitsTrainingEngine(BaseTrainingEngine):
         with torch.no_grad():
             model.model_g.dec.remove_weight_norm()
 
-        inf = (config or {}).get("inference", {})
+        config = config or {}
+        inf = config.get("inference", {})
         default_scales = [
             float(inf.get("noise_scale", 0.667)),
             float(inf.get("length_scale", 1.0)),
             float(inf.get("noise_w", 0.8)),
         ]
+        has_languages = model.model_g.emb_l is not None
+        # the evaluation sentences are in the language of the config
+        default_lid = lang_id_for(config.get("lang_id_map"), config.get("lang_code")) or 0
 
-        def synth(ids: List[int], scales: List[float], sid: Optional[int] = None):
+        def synth(ids: List[int], scales: List[float], sid: Optional[int] = None,
+                  lid: Optional[int] = None):
             # scales=None/[] means the voice config's inference defaults;
             # when set it is [noise_scale, length_scale, noise_w].
+            # lid=None means the language of the voice config.
             scales = scales or default_scales
             text = torch.LongTensor(ids).unsqueeze(0).to(device)
             text_lengths = torch.LongTensor([len(ids)]).to(device)
@@ -272,8 +307,12 @@ class VitsTrainingEngine(BaseTrainingEngine):
             sid_t = (
                 torch.LongTensor([sid]).to(device) if sid is not None else None
             )
+            lid_t = (
+                torch.LongTensor([default_lid if lid is None else lid]).to(device)
+                if has_languages else None
+            )
             with torch.no_grad():
-                audio = model(text, text_lengths, scales_t, sid=sid_t)
+                audio = model(text, text_lengths, scales_t, sid=sid_t, lid=lid_t)
             return (
                 audio.detach().cpu().float().squeeze().numpy().astype(np.float32)
             )
@@ -317,11 +356,7 @@ class VitsTrainingEngine(BaseTrainingEngine):
 
             # Strip speaker-conditional layers so they stay randomly init'd
             for key in list(g_dict.keys()):
-                if (
-                    key.startswith("dec.cond")
-                    or key.startswith("dp.cond")
-                    or ("enc.cond_layer" in key)
-                ):
+                if _is_conditioning(key):
                     g_dict.pop(key, None)
 
             self._tolerant_load(model.model_g, g_dict)
@@ -335,8 +370,7 @@ class VitsTrainingEngine(BaseTrainingEngine):
         # ------------------------------------------------------------------
         # Normal checkpoint loading
         # ------------------------------------------------------------------
-        with trusting_torch_load():
-            ckpt = VitsModel.load_from_checkpoint(checkpoint_path, dataset=None)
+        ckpt = self._checkpoint_model(checkpoint_path)
         if model.model_g.enc_p.input_layer is None and ckpt.model_g.enc_p.input_layer is not None:
             _LOG.info("Baking the checkpoint's feature input layer into an id embedding")
             ckpt.model_g.enc_p.bake_input()
@@ -366,8 +400,54 @@ class VitsTrainingEngine(BaseTrainingEngine):
         for k, v in model_state.items():
             new_state[k] = saved_state_dict.get(k, v)
         model.load_state_dict(new_state)
+        if _adds_language_embedding(model, saved_state_dict):
+            self._keep_output_with_languages(model.model_g, ckpt.model_g)
         _LOG.info("Loaded checkpoint: %s", checkpoint_path)
         return model
+
+    def resumes_training_state(self, model: "pl.LightningModule", checkpoint: Dict[str, Any]) -> bool:
+        """False for a checkpoint without the language embedding of *model*: the
+        embedding and its conditioning layers are parameters that the optimizer
+        state of the checkpoint does not have."""
+        return not _adds_language_embedding(model, checkpoint["state_dict"])
+
+    @staticmethod
+    def _checkpoint_model(checkpoint_path: Path) -> "pl.LightningModule":
+        """The model of a checkpoint. A file that Lightning did not write holds
+        ``hyper_parameters`` and ``state_dict``, as a Lightning checkpoint does."""
+        from phoonnx_train.torch_compat import read_checkpoint, trusting_torch_load
+        from phoonnx_train.vits.lightning import VitsModel
+
+        checkpoint = read_checkpoint(checkpoint_path)
+        if "pytorch-lightning_version" in checkpoint:
+            with trusting_torch_load():
+                return VitsModel.load_from_checkpoint(checkpoint_path, dataset=None)
+        model = VitsModel(**{**checkpoint["hyper_parameters"], "dataset": None})
+        model.load_state_dict(checkpoint["state_dict"])
+        return model
+
+    @staticmethod
+    def _keep_output_with_languages(model_g: "torch.nn.Module", checkpoint_g: "torch.nn.Module") -> None:
+        """Make *model_g*, with a language embedding, give the output of *checkpoint_g*, without one.
+
+        The language vector reaches the model through the conditioning layers. A
+        checkpoint with speakers has trained conditioning layers, so the language
+        vectors start at zero. A checkpoint without speakers gave its conditioning
+        layers no vector, or it has none: the layers start at zero, and the
+        language vectors keep their random values. Never both: then no gradient
+        reaches either. A weight-norm layer is zero through its gain, because a
+        zero direction gives NaN.
+        """
+        import torch
+
+        if checkpoint_g.n_speakers > 1 or checkpoint_g.external_speaker_embedding:
+            zeroed = [model_g.emb_l.weight]
+        else:
+            zeroed = [parameter for name, parameter in model_g.named_parameters()
+                      if _is_conditioning(name) and not name.endswith(("weight_v", "original1"))]
+        with torch.no_grad():
+            for parameter in zeroed:
+                parameter.zero_()
 
     @staticmethod
     def _drop_input_layer(saved_state_dict: Dict[str, Any], model_state: Dict[str, Any],
@@ -398,6 +478,26 @@ class VitsTrainingEngine(BaseTrainingEngine):
         for k, v in model_state.items():
             new_state[k] = state_dict.get(k, v)
         model.load_state_dict(new_state)
+
+
+def _is_conditioning(key: str) -> bool:
+    """Whether a generator state key is of a layer that reads the conditioning vector."""
+    return key.startswith(("dec.cond", "dp.cond")) or "enc.cond_layer" in key
+
+
+def _adds_language_embedding(model: "pl.LightningModule", state_dict: Dict[str, Any]) -> bool:
+    """Whether *model* has a language embedding and *state_dict* has none."""
+    return model.model_g.emb_l is not None and "model_g.emb_l.weight" not in state_dict
+
+
+def _dataset_config(dataset_files: List[Path]) -> Dict[str, Any]:
+    """The ``config.json`` beside the first dataset file that has one."""
+    for path in dataset_files:
+        config_path = path.parent / "config.json"
+        if config_path.is_file():
+            with open(config_path, "r", encoding="utf-8") as f:
+                return json.load(f)
+    return {}
 
 
 # ------------------------------------------------------------------

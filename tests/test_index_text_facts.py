@@ -25,8 +25,8 @@ VOICES = {
     # Phoonnx/phoonnx-vits@c0d756d3 hf_community__HirCoir__piper-sorah-neuronal/config.json:
     # a Piper voice with the standard Piper espeak IPA map
     "hf_community/HirCoir/piper-sorah-neuronal": "piper-sorah-neuronal.json",
-    # Phoonnx/phoonnx_es-CO_dii_espeak@d4747c60 dii_es-CO.json and
-    # Phoonnx/phoonnx_es-CO_miro_espeak@6a8552a6 miro_es-CO.json: trained on espeak es-419,
+    # OpenVoiceOS/phoonnx_es-CO_dii_espeak@d4747c60 dii_es-CO.json and
+    # OpenVoiceOS/phoonnx_es-CO_miro_espeak@6a8552a6 miro_es-CO.json: trained on espeak es-419,
     # which has the seseo of Colombian Spanish; espeak reads es-CO as Castilian es
     "OpenVoiceOS/phoonnx_es-CO_dii_espeak": "phoonnx_es-CO_dii_espeak.json",
     "OpenVoiceOS/phoonnx_es-CO_miro_espeak": "phoonnx_es-CO_miro_espeak.json",

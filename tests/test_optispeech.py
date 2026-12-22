@@ -85,7 +85,7 @@ def test_parse_outputs_wav_and_extras():
         [np.zeros((1, 1, 512), np.float32), np.array([512]), np.array([[3, 4]])], _req())
     assert res.audio.shape == (512,)
     assert "durations" in res.extras and "wav_lengths" in res.extras
-    # also exposed under the uniform key TTSVoice.phoneme_ids_to_audio reads
+    # also exposed under the uniform key TTSVoice._infer reads
     assert "phoneme_id_samples" in res.extras
     np.testing.assert_array_equal(res.extras["phoneme_id_samples"], [3, 4])
 
@@ -114,7 +114,7 @@ def test_config_bridge():
 
 def test_config_bridge_native_roundtrip():
     vc = voice_config_from_optispeech_meta(META)
-    native = vc.to_native_dict()
+    native = vc.to_dict()
     assert native["engine"] == "optispeech"
     vc2 = VoiceConfig.from_dict(dict(native))
     assert vc2.engine == Engine.OPTISPEECH

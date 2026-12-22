@@ -48,7 +48,7 @@ def test_known_cells():
     assert rows["yourtts"]["Training"] == "`yourtts`"
     assert rows["shami"]["Training"] == "R4.8"
     assert rows["magpie"]["Export"] == "`scripts/conversion/magpie`"
-    assert rows["pockettts"]["Export"] == "none"
+    assert rows["pockettts"]["Export"] == "`scripts/conversion/pockettts`"
     assert rows["orpheus"]["Export"] == "none"
     assert rows["zipvoice"]["Export"] == "`export_onnx`"
     assert "`scripts/conversion/inflect`" in rows["vits"]["Export"]

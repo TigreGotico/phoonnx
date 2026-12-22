@@ -776,6 +776,7 @@ class TestLoad(HubTestCase):
         self.hub.stage(f"{HUB}/model.onnx", b"onnxdata")
         self.hub.stage(f"{HUB}/config.json", {"audio": {"sample_rate": 22050},
                                               "engine_params": {"decoder_path": "decoder.onnx"}})
+        self.hub.stage(f"{HUB}/decoder.onnx", b"decoderdata")
         self.hub.stage(f"{HUB}/tokens.txt", "a\nb\n")
         info = self.make_info(config_url=f"{HUB}/config.json", tokens_url=f"{HUB}/tokens.txt")
         with patch("phoonnx.model_manager.TTSVoice") as voice_cls, \
@@ -783,6 +784,36 @@ class TestLoad(HubTestCase):
             info.load()
         decoder = voice_cls.call_args.kwargs["config"].engine_params["decoder_path"]
         self.assertEqual(Path(decoder), info.hub_path(info.config_url).parent / "decoder.onnx")
+
+    def test_a_decoder_graph_the_config_names_is_downloaded_at_the_config_revision(self):
+        rev = "0123456789abcdef0123456789abcdef01234567"
+        pinned = f"https://huggingface.co/an-org/a-repo/resolve/{rev}"
+        self.hub.stage(f"{pinned}/model.onnx", b"onnxdata")
+        self.hub.stage(f"{pinned}/config.json", {"audio": {"sample_rate": 22050}, "phoneme_id_map": {"_": [0]},
+                                                 "engine_params": {"decoder_path": "decoder.onnx"}})
+        self.hub.stage(f"{pinned}/decoder.onnx", b"decoderdata")
+        info = self.make_info(model_url=f"{pinned}/model.onnx", config_url=f"{pinned}/config.json")
+        with patch("phoonnx.model_manager.TTSVoice") as voice_cls, \
+                patch("phoonnx.model_manager.make_session"):
+            info.load()
+        self.assertIn(("an-org/a-repo", "decoder.onnx", rev), self.hub.downloads)
+        decoder = Path(voice_cls.call_args.kwargs["config"].engine_params["decoder_path"])
+        self.assertEqual(decoder, info.hub_path(info.config_url).parent / "decoder.onnx")
+        self.assertEqual(decoder.read_bytes(), b"decoderdata")
+
+    def test_an_entry_decoder_graph_wins_over_the_config_one(self):
+        self.hub.stage(f"{HUB}/model.onnx", b"onnxdata")
+        self.hub.stage(f"{HUB}/config.json", {"audio": {"sample_rate": 22050}, "phoneme_id_map": {"_": [0]},
+                                              "engine_params": {"decoder_path": "decoder.onnx"}})
+        self.hub.stage(f"{HUB}/entry_decoder.bin", b"entry")
+        info = self.make_info(config_url=f"{HUB}/config.json",
+                              aux_model_urls={"decoder_path": f"{HUB}/entry_decoder.bin"})
+        with patch("phoonnx.model_manager.TTSVoice") as voice_cls, \
+                patch("phoonnx.model_manager.make_session"):
+            info.load()
+        self.assertNotIn("decoder.onnx", [name for _, name, _ in self.hub.downloads])
+        decoder = Path(voice_cls.call_args.kwargs["config"].engine_params["decoder_path"])
+        self.assertEqual(decoder.read_bytes(), b"entry")
 
     def test_a_vocabulary_larger_than_the_embedding_is_refused(self):
         from phoonnx.errors import VoiceLoadError
@@ -818,8 +849,8 @@ class TestLoad(HubTestCase):
         self.assertEqual(voice.config.lang_tokens, {"ar-EG": "eg"})
         self.assertTrue(voice.config.add_diacritics)
         from phoonnx.tokenizer import load_chatterbox_tokenizer
-        self.assertEqual(voice.config.tokenizer.encode("a b"),
-                         load_chatterbox_tokenizer(str(bpe)).encode("a b"))
+        self.assertEqual(voice.config.tokenizer.tokenize("a b"),
+                         load_chatterbox_tokenizer(str(bpe)).tokenize("a b"))
 
 
 class TestEngineParams(HubTestCase):
@@ -1826,13 +1857,13 @@ class TestDiskSize(unittest.TestCase):
         self.assertIsNone(_cached_path(url))
 
 
-class TestCopyCachedBeforeTheMove(unittest.TestCase):
-    """A voice fetched from OpenVoiceOS before its repo moved to Phoonnx is fetched through the old id."""
+class TestTheCacheIsReadUnderTheCurrentRepoId(unittest.TestCase):
+    """A copy cached under the id a repo had before it moved is not read."""
 
-    BASE = "https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_unicode/resolve/main"
+    BASE = "https://huggingface.co/OpenVoiceOS/phoonnx_pt-PT_miro_unicode/resolve/main"
     URL = f"{BASE}/miro_pt-PT.onnx"
     OLD = "OpenVoiceOS/phoonnx_pt-PT_miro_unicode"
-    NEW = "Phoonnx/phoonnx_pt-PT_miro_unicode"
+    NEW = "OpenVoiceOS/phoonnx_pt-PT_miro_unicode"
 
     def setUp(self):
         self._cache = tempfile.TemporaryDirectory()
@@ -1858,41 +1889,31 @@ class TestCopyCachedBeforeTheMove(unittest.TestCase):
     def repo_ids(self):
         return [call.kwargs["repo_id"] for call in self.download.call_args_list]
 
-    def test_a_repo_cached_before_the_move_is_fetched_through_the_old_id(self):
+    def test_a_repo_cached_under_an_earlier_id_is_fetched_under_its_current_id(self):
         self.cached(self.OLD)
-        self.assertEqual(_hf_fetch(self.URL), Path(f"/fetched/{self.OLD}/miro_pt-PT.onnx"))
-
-    def test_a_file_another_tool_fetched_under_the_new_id_does_not_move_the_voice(self):
-        self.cached(self.OLD, self.NEW)
-        self.assertEqual(_hf_fetch(self.URL), Path(f"/fetched/{self.OLD}/miro_pt-PT.onnx"))
-
-    def test_nothing_cached_uses_the_new_id(self):
         self.assertEqual(_hf_fetch(self.URL), Path(f"/fetched/{self.NEW}/miro_pt-PT.onnx"))
 
-    def test_a_404_from_the_moved_repo_is_never_hidden_by_an_old_copy(self):
+    def test_nothing_cached_uses_the_current_id(self):
+        self.assertEqual(_hf_fetch(self.URL), Path(f"/fetched/{self.NEW}/miro_pt-PT.onnx"))
+
+    def test_a_404_is_not_hidden_by_a_copy_under_an_earlier_id(self):
         self.cached(self.OLD)
-        self.missing_online = {self.NEW, self.OLD}
+        self.missing_online = {self.NEW}
         with self.assertRaises(RemoteEntryNotFoundError):
             _hf_fetch(self.URL)
 
-    def test_a_repo_that_never_moved_has_no_fallback(self):
-        self.cached("OpenVoiceOS/a-repo")
-        url = "https://huggingface.co/an-org/a-repo/resolve/main/model.onnx"
-        self.assertEqual(_hf_fetch(url), Path("/fetched/an-org/a-repo/model.onnx"))
-
-    def test_the_cache_size_question_sees_the_copy_from_before_the_move(self):
+    def test_the_cache_size_question_asks_for_the_current_id(self):
         from phoonnx.model_manager import _cached_path
         self.cached(self.OLD)
-        self.assertEqual(_cached_path(self.URL), Path(f"/cache/{self.OLD}/miro_pt-PT.onnx"))
+        self.assertEqual(_cached_path(self.URL), Path(f"/cache/{self.NEW}/miro_pt-PT.onnx"))
 
-    def test_every_file_of_a_voice_follows_the_repo_not_the_file(self):
-        """Graph, sidecar, config and weights shards share one folder, whatever each file's snapshot holds."""
+    def test_every_file_of_a_voice_is_fetched_under_the_current_id(self):
         self.cached(self.OLD)
         info = TTSModelInfo(voice_id=self.OLD, lang="pt-PT", model_url=self.URL,
                             config_url=f"{self.BASE}/miro_pt-PT.json",
                             aux_model_urls={"lm_weights_path_1": f"{self.BASE}/model.onnx_data_1"})
         info.download_model()
         info.download_aux_models()
-        self.assertEqual(self.repo_ids(), [self.OLD] * 3)
+        self.assertEqual(self.repo_ids(), [self.NEW] * 3)
         self.assertEqual([call.kwargs["filename"] for call in self.download.call_args_list],
                          ["miro_pt-PT.onnx", "miro_pt-PT.onnx_data", "model.onnx_data_1"])

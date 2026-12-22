@@ -102,7 +102,7 @@ def test_plain_multispeaker_vits_unaffected():
 
 def test_language_embedding_optional_and_additive():
     model = _tiny_model(n_langs=4)
-    assert hasattr(model, "emb_l")
+    assert model.emb_l is not None
 
     speaker_embedding = torch.randn(1, D_VECTOR_DIM)
     g_speaker_only = model._compute_g(speaker_embedding=speaker_embedding)
@@ -505,7 +505,7 @@ def test_create_model_counts_the_languages_of_the_utterances(tmp_path):
 def test_create_model_without_language_ids_has_no_language_embedding(tmp_path):
     model = _model_for_dataset(tmp_path, [None, None])
     assert model.hparams.n_langs == 0
-    assert not hasattr(model.model_g, "emb_l")
+    assert model.model_g.emb_l is None
 
 
 def test_dataset_config_n_langs_wins_over_the_count(tmp_path):
@@ -572,7 +572,7 @@ def test_speaker_consistency_loss_in_generator(tmp_path):
     y_hat = torch.randn(2, 1, 8192, requires_grad=True)
     loss = model._speaker_consistency_loss(y, y_hat)
     assert loss is not None and torch.isfinite(loss)
-    assert -1.0 <= float(loss) <= 1.0  # negative cosine similarity
+    assert -1.0 - 1e-6 <= float(loss) <= 1.0 + 1e-6  # negative cosine similarity, float32 rounding
     loss.backward()
     assert y_hat.grad is not None  # gradients reach the generated audio
 

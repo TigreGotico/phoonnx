@@ -754,15 +754,11 @@ class Tokenizer:
                     ids.extend(self._bpe.to_ids(merged))
         if not add_special_tokens:
             return Encoding(ids, tokens)
-        return self._apply_post(ids, tokens)
+        return _post_process(Encoding(ids, tokens), self._post)
 
     def _split_added(self, text: str) -> List[str]:
         """Cut text into text, token, text, ..., text at the tokens that match the raw text."""
         return self._raw_added.split(text)
-
-    def _apply_post(self, ids: List[int], tokens: List[str]) -> Encoding:
-        """Wrap the sequence in whatever special tokens the post-processor adds."""
-        return _post_process(Encoding(ids, tokens), self._post)
 
 
 def _post_process(encoding: "Encoding", spec: Optional[dict]) -> "Encoding":

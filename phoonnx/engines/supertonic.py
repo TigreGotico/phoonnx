@@ -51,6 +51,7 @@ in the ``Supertone/supertonic-3`` model card.
 import json
 import os
 import re
+import zlib
 from typing import Any, Dict, List, Optional
 
 import numpy as np
@@ -348,7 +349,7 @@ class SuperTonicAdapter(BaseOnnxAdapter):
         the model speaks it, else the voice's own."""
         if self.tokenizer is None:
             raise RuntimeError("SuperTonic voice missing unicode_indexer_path in engine_params")
-        lang = (language_of(getattr(syn_config, "language", None))
+        lang = (language_of(syn_config.language)
                 or (voice.config.lang_code or "en").split("-")[0].lower())
         if lang not in AVAILABLE_LANGS:
             raise ValueError(f"Invalid language for supertonic: {lang}")
@@ -385,10 +386,15 @@ class SuperTonicAdapter(BaseOnnxAdapter):
         text_emb, *_ = self.text_encoder.run(
             None, {"text_ids": text_ids, "style_ttl": self.style_ttl, "text_mask": text_mask})
 
+        # The voice calls this once per chunk with the same params: the chunk's ids join the seed,
+        # so a seed repeats the audio and the chunks of one text do not share their noise.
+        seed = p.get("seed")
+        rng = None if seed is None else np.random.default_rng(
+            [int(seed), zlib.crc32(ids.tobytes())])
         xt, latent_mask = sample_noisy_latent(
             float(np.asarray(duration).reshape(-1)[0]), self.sample_rate,
             self.base_chunk_size, self.chunk_compress_factor, self.latent_dim,
-            pad_to=latent_floor)
+            rng=rng, pad_to=latent_floor)
         frames = int(latent_mask.sum())
         padded = latent_mask.shape[-1] != frames
 

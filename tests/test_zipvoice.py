@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
@@ -47,6 +49,7 @@ def test_synthesize_hook_default_is_single_pass():
 
     class _S:
         def run(self, names, feed): return [feed["x"] * 2]
+        def get_outputs(self): return [SimpleNamespace(name="audio")]
 
     res = _A().synthesize(_req(), _S())
     assert res.audio[0] == 6.0

@@ -9,6 +9,7 @@ import gc
 import os
 import sys
 import tempfile
+import threading
 import types
 import unittest
 from unittest.mock import MagicMock, patch
@@ -340,8 +341,9 @@ class TestMaybeConvert(unittest.TestCase):
         self.assertEqual(seen["ref"], "/tgt.wav")
         self.assertLess(np.max(np.abs(seen["audio"] - audio)), 2.0 / 32768.0)
 
-    def test_very_short_chunk_passes_through_unconverted(self):
+    def test_very_short_chunk_is_not_converted(self):
         cloner = MagicMock()
+        cloner.sample_rate = 16000
         audio = np.zeros(1000, dtype=np.float32)  # 62 ms at 16 kHz
         out, sr = TTSVoice._maybe_convert(audio, _vc(cloner, "/ref.wav"), 16000)
         self.assertIs(out, audio)
@@ -378,8 +380,8 @@ class TestSynthesisPipelineWiring(unittest.TestCase):
         v = TTSVoice.__new__(TTSVoice)
         v.config = MagicMock(sample_rate=22050, alphabet=Alphabet.IPA)
         v.phonetic_spellings = None
-        v._sr_engine = None
-        v._sr_loaded = False
+        v._sr_engines = {}
+        v._sr_lock = threading.Lock()
         v._vc = None
         return v
 

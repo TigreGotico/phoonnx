@@ -1,7 +1,7 @@
 """Tests for on-demand runtime alignment output (load-time graph surgery).
 
 A voice model exported *without* ``--add-phoneme-alignment`` has no duration
-output on its ONNX session. ``TTSVoice.phoneme_ids_to_audio(include_alignments
+output on its ONNX session. ``TTSVoice._infer(include_alignments
 =True)`` retrofits one on demand: locate the duration (``Ceil``-op) tensor with
 ``phoonnx.onnx_surgery``, write a ``<model>.alignment.onnx`` sibling with it
 promoted to a graph output, rebuild the session, and retry -- at most once per
@@ -25,7 +25,7 @@ import onnxruntime as ort
 from onnx import TensorProto, helper, numpy_helper
 from unittest.mock import MagicMock
 
-from phoonnx.config import VoiceConfig
+from phoonnx.config import SynthesisConfig, VoiceConfig
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.voice import TTSVoice, _UNSET
 
@@ -110,7 +110,7 @@ class TestRuntimeAlignmentSurgery(unittest.TestCase):
     def test_include_alignments_triggers_surgery_and_populates_alignments(self):
         voice = _make_voice(self.model_path)
         ids = [0, 1, 2, 3, 4]
-        audio, samples = voice.phoneme_ids_to_audio(ids, include_alignments=True)
+        audio, samples = voice._infer(ids, SynthesisConfig(), True)
 
         self.assertTrue(os.path.isfile(self._alignment_path()))
         self.assertIsNotNone(samples)
@@ -125,22 +125,22 @@ class TestRuntimeAlignmentSurgery(unittest.TestCase):
             "phoonnx.onnx_surgery.add_phoneme_alignment_output",
             wraps=__import__("phoonnx.onnx_surgery", fromlist=["add_phoneme_alignment_output"]).add_phoneme_alignment_output,
         ) as mock_surgery:
-            voice.phoneme_ids_to_audio(ids, include_alignments=True)
-            voice.phoneme_ids_to_audio(ids, include_alignments=True)
+            voice._infer(ids, SynthesisConfig(), True)
+            voice._infer(ids, SynthesisConfig(), True)
             self.assertEqual(mock_surgery.call_count, 1)
 
     def test_second_voice_reuses_cached_alignment_file_on_disk(self):
         """A *fresh* voice instance pointed at the same model path reuses the
         already-written ``.alignment.onnx`` sibling without redoing surgery."""
         voice1 = _make_voice(self.model_path)
-        voice1.phoneme_ids_to_audio([0, 1], include_alignments=True)
+        voice1._infer([0, 1], SynthesisConfig(), True)
         self.assertTrue(os.path.isfile(self._alignment_path()))
 
         voice2 = _make_voice(self.model_path)
         with patch(
             "phoonnx.onnx_surgery.add_phoneme_alignment_output"
         ) as mock_surgery:
-            audio, samples = voice2.phoneme_ids_to_audio([0, 1, 2], include_alignments=True)
+            audio, samples = voice2._infer([0, 1, 2], SynthesisConfig(), True)
             mock_surgery.assert_not_called()
         self.assertIsNotNone(samples)
 
@@ -153,8 +153,8 @@ class TestRuntimeAlignmentSurgery(unittest.TestCase):
             "phoonnx.onnx_surgery.find_duration_tensor",
             wraps=__import__("phoonnx.onnx_surgery", fromlist=["find_duration_tensor"]).find_duration_tensor,
         ) as mock_locate:
-            audio1, samples1 = voice.phoneme_ids_to_audio([0, 1], include_alignments=True)
-            audio2, samples2 = voice.phoneme_ids_to_audio([0, 1], include_alignments=True)
+            audio1, samples1 = voice._infer([0, 1], SynthesisConfig(), True)
+            audio2, samples2 = voice._infer([0, 1], SynthesisConfig(), True)
 
         self.assertIsNone(samples1)
         self.assertIsNone(samples2)
@@ -168,7 +168,7 @@ class TestRuntimeAlignmentSurgery(unittest.TestCase):
     def test_include_alignments_false_never_triggers_surgery(self):
         voice = _make_voice(self.model_path)
         with patch.object(voice, "_ensure_alignment_session") as mock_ensure:
-            audio = voice.phoneme_ids_to_audio([0, 1, 2], include_alignments=False)
+            audio = voice._infer([0, 1, 2], SynthesisConfig())[0]
             mock_ensure.assert_not_called()
         self.assertGreater(len(audio), 0)
         self.assertFalse(os.path.isfile(self._alignment_path()))
@@ -177,10 +177,10 @@ class TestRuntimeAlignmentSurgery(unittest.TestCase):
         ids = [0, 1, 2, 3]
 
         voice_before = _make_voice(self.model_path)
-        audio_before = voice_before.phoneme_ids_to_audio(ids, include_alignments=False)
+        audio_before = voice_before._infer(ids, SynthesisConfig())[0]
 
         voice_after = _make_voice(self.model_path)
-        audio_after, samples = voice_after.phoneme_ids_to_audio(ids, include_alignments=True)
+        audio_after, samples = voice_after._infer(ids, SynthesisConfig(), True)
         self.assertIsNotNone(samples)
 
         np.testing.assert_array_equal(audio_before, audio_after)
@@ -188,11 +188,11 @@ class TestRuntimeAlignmentSurgery(unittest.TestCase):
     def test_ensure_alignment_session_cached_on_instance(self):
         voice = _make_voice(self.model_path)
         self.assertIs(voice._alignment_session, _UNSET)
-        voice.phoneme_ids_to_audio([0, 1], include_alignments=True)
+        voice._infer([0, 1], SynthesisConfig(), True)
         self.assertIsNotNone(voice._alignment_session)
         cached = voice._alignment_session
         # A further request reuses the exact same cached session object.
-        voice.phoneme_ids_to_audio([0, 1], include_alignments=True)
+        voice._infer([0, 1], SynthesisConfig(), True)
         self.assertIs(voice._alignment_session, cached)
 
 
@@ -219,7 +219,7 @@ class TestAlignmentModelPath(unittest.TestCase):
             dest = voice._alignment_model_path()
             self.assertEqual(str(dest), os.path.join(cache_dir, "model.alignment.onnx"))
 
-            audio, samples = voice.phoneme_ids_to_audio([0, 1], include_alignments=True)
+            audio, samples = voice._infer([0, 1], SynthesisConfig(), True)
             self.assertIsNotNone(samples)
             self.assertTrue(os.path.isfile(os.path.join(cache_dir, "model.alignment.onnx")))
             self.assertFalse(os.path.isfile(os.path.join(self.tmpdir, "model.alignment.onnx")))

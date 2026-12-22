@@ -75,7 +75,7 @@ import onnxruntime
 
 from phoonnx.engines._sampling import ranked, softmax
 from phoonnx.audio_fx import normalize_loudness
-from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
+from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
 from phoonnx.providers import make_session
 from phoonnx.util import LOG
 
@@ -117,8 +117,6 @@ CHUNK_MIN_WORDS = 10
 CHUNK_MAX_WORDS = 30
 
 _SENTENCE_END = re.compile(r"([.!?。！？︕︖]+\s*)")
-_C1_RE = re.compile(r"^<\|c1_(\d+)\|>$")
-_C2_RE = re.compile(r"^<\|c2_(\d+)\|>$")
 
 
 # ----------------------------------------------------------------------------------
@@ -535,7 +533,7 @@ class OuteTTSAdapter(BaseOnnxAdapter):
         if not codes or not codes[0]:
             return np.zeros(0, np.float32)
         arr = np.asarray(codes, np.int64).reshape(1, 2, -1)
-        name = self.codec.get_inputs()[0].name
+        name = next(iter(graph_inputs(self.codec)))
         pieces = []
         for start in range(0, arr.shape[-1], self.DECODE_CHUNK):
             chunk = arr[..., start:start + self.DECODE_CHUNK]

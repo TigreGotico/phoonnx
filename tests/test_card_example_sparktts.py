@@ -10,7 +10,7 @@ import card_examples  # noqa: E402
 
 from phoonnx.engines.sparktts import SparkTTSAdapter, _SPECIAL_TOKENS  # noqa: E402
 
-REPO = "Phoonnx/sparktts-multi-0.5b-unicode"
+REPO = "OpenVoiceOS-Model-Exports/sparktts-multi-0.5b-unicode"
 ENTRY = {"voice_id": "sparktts/female/en", "engine": "sparktts", "lang": "en-US"}
 FILES = {key: {"repo": REPO, "file": name} for key, name in (
     ("model", "model.onnx"), ("vocoder_path", "bicodec_vocoder.onnx"), ("bpe_tokenizer_path", "tokenizer.json"),

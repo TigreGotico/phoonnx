@@ -30,7 +30,7 @@ def _load_voice(model_info):
 def _phoonnx_ids(voice, text):
     ids = []
     for chunk in voice.phonemize(text):
-        ids.extend(voice.phonemes_to_ids(chunk))
+        ids.extend(voice.tokenizer.tokenize(chunk))
     return ids
 
 
@@ -84,7 +84,7 @@ def test_tokenization_piper():
 #     documented [BOS, PAD, id, PAD, ..., id, PAD, EOS] espeak id scheme. ---
 
 def test_tokenization_piper_native_id_scheme():
-    from phoonnx.tokenizer import TTSTokenizer
+    from phoonnx import compat
     # piper's phoneme_id_map format: {symbol: [id, ...]}. The special-token ids
     # (pad "_"=0, bos "^"=1, eos "$"=2, space " "=3) and the phoneme ids below
     # are piper's documented espeak values (the same ids piper_phonemize would
@@ -94,7 +94,7 @@ def test_tokenization_piper_native_id_scheme():
         "h": [20], "ə": [59], "l": [24], "ˈ": [120], "o": [27], "ʊ": [100],
         "w": [35], "ɜ": [62], "ː": [122], "d": [17],
     }}
-    tok = TTSTokenizer.from_piper_config(cfg)
+    tok = compat.from_piper_config(cfg)
     # piper_phonemize.phoneme_ids_espeak(list("həlˈoʊ")) -> this exact sequence
     assert tok.tokenize("həlˈoʊ") == [1, 0, 20, 0, 59, 0, 24, 0, 120, 0, 27, 0, 100, 0, 2]
     assert tok.tokenize("həlˈoʊ wˈɜːld") == [
@@ -142,7 +142,7 @@ def _phoonnx_phonemes_decoded(voice, text):
     skip = {tok.blank_id, getattr(tok, "blank_word_id", None)}
     ids = []
     for chunk in voice.phonemize(text):
-        ids.extend(voice.phonemes_to_ids(chunk))
+        ids.extend(voice.tokenizer.tokenize(chunk))
     return [inv[i] for i in ids if i not in skip and inv.get(i, " ").strip()]
 
 

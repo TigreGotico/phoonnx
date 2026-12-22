@@ -15,8 +15,8 @@ loop is two-level: global step -> local frame -> feed the frame back as the next
 input row.
 
 Weights are mirrored in the OVOS HuggingFace org, under
-``Phoonnx/phoonnx-moss`` (``tts-nano-100m-onnx/`` and
-``audio-tokenizer-nano-onnx/`` subfolders), crediting upstream OpenMOSS
+``OpenVoiceOS-Model-Exports/mosstts-multi-openmoss_team-nano_100m-unicode`` and
+``OpenVoiceOS-Model-Exports/mosstts-audio_tokenizer-nano``, crediting upstream OpenMOSS
 (Apache-2.0).
 
 Official ONNX exports are used as published (no re-export):

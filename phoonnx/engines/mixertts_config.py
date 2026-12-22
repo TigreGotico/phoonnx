@@ -35,7 +35,7 @@ def voice_config_from_mixer(
     Defaults match the LJSpeech Mixer models (espeak IPA). The tts_arabic models
     pass ``phoneme_type=mantoq``, ``alphabet=buckwalter``, the ``_+_`` separator
     and their 44-symbol table; ``engine`` selects Mixer-TTS vs FastPitch (same
-    FastSpeech2 contract).
+    FastSpeech-style contract).
     """
     char2idx = {s: i for i, s in enumerate(symbols)}
     pad = symbols[0] if symbols else _MIXER_PAD

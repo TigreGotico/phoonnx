@@ -13,9 +13,9 @@ model and stays in the adapter. Two encoders cover the engines of the package:
 from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Iterator, List, Mapping, Optional, Protocol, Sequence, Tuple
 
-from scriptconv.frontend import Stages, TextFrontend
+from scriptconv.frontend import Chunk, Stages, TextFrontend
 
-from phoonnx.config import SynthesisConfig, _LegacyId
+from phoonnx.config import SynthesisConfig
 
 #: The request fields that hold one value per phoneme id, as a phonemizer's side streams fill them.
 SIDE_STREAMS = ("language_ids", "stress")
@@ -45,6 +45,10 @@ class Utterance:
     """Values the adapter's ``read_text`` learned about this utterance. They join the
     request params of the engine call."""
 
+    language_id: Optional[int] = None
+    """The language id that :meth:`TTSVoice.prepare` chose for the text. A call that names a
+    language overrides it. None for a caller-built utterance and for phonemic input."""
+
 
 class Encoder(Protocol):
     def encode(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
@@ -57,8 +61,7 @@ class Encoder(Protocol):
 def stages_of(config: SynthesisConfig) -> Stages:
     """The text stages of *config*. A language code in ``config.language`` sets the
     stage language when *config* leaves it unset."""
-    if config.stages.lang is None and isinstance(config.language, str) \
-            and not isinstance(config.language, _LegacyId):
+    if config.stages.lang is None and isinstance(config.language, str):
         return replace(config.stages, lang=config.language)
     return config.stages
 
@@ -71,7 +74,9 @@ class SymbolEncoder:
     tokenizer: Any
 
     def encode(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
-        for segment in self.frontend.segments(text, stages_of(config)):
+        stages = stages_of(config)
+        join = stages.chunk in (None, Chunk.SENTENCE)
+        for segment in self.frontend.segments(text, stages, join_sentences=join):
             if not segment.phonemes:
                 continue
             streams = {name: list(values) for name, values in segment.streams.items()

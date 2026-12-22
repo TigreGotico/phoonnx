@@ -35,8 +35,9 @@ $ phoonnx-voices list-voices --lang pt-PT
 
 Found ... voices for language 'pt-PT':
 * OpenVoiceOS/phoonnx_pt-PT_miro_unicode (pt-PT)
-* OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone (pt-PT)
 * OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone (pt-PT)
+* TigreGotico/IberianVITS_dii_o2i (pt-PT)
+* TigreGotico/phoonnx_pt-multilect_dii_tugaphone (pt-PT)
 * OpenVoiceOS/pipertts_pt-PT_miro (pt-PT)
 * OpenVoiceOS/pipertts_pt-PT_dii (pt-PT)
 * piper/pt_PT-tugão-medium (pt-PT)
@@ -72,13 +73,13 @@ Voices at the same distance keep the order of the bundled index files. The OpenV
 Add `--verbose` to see the engine and the phonemizer of each voice:
 
 ```
-$ phoonnx-voices list-voices --verbose | grep -A6 'ID:          OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone'
-  ID:          OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone
+$ phoonnx-voices list-voices --verbose | grep -A6 'ID:          OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone'
+  ID:          OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone
   Language:    pt-PT
   Engine:      phoonnx
   Phoneme Type: Phonemizer.TUGAPHONE
-  Model URL:   https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_tugaphone/resolve/ddaeacc8fdb74ceed69eb9f8c3b9571c8327d6b9/miro_pt-PT.onnx
-  Config URL:  https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_tugaphone/resolve/ddaeacc8fdb74ceed69eb9f8c3b9571c8327d6b9/phoonnx.json
+  Model URL:   https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/69f92573e486a4dfa2240e25ed07a1b4edaf0ab4/model.onnx
+  Config URL:  https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/69f92573e486a4dfa2240e25ed07a1b4edaf0ab4/config.json
 ----------------------------------------
 ```
 
@@ -102,6 +103,8 @@ The `Phoneme Type` line tells you which extra to install. The table lists each p
 | `ORTHOGRAPHY2IPA` | `o2i` |
 | `PHONIKUD` | `he` |
 | `SHAMI` | none |
+| `PAWP` | `espeak` |
+| `TINY_VANYA` | `espeak` |
 
 To count the voices of one type, filter the verbose list. For example, `phoonnx-voices list-voices --verbose | grep -c 'Phonemizer.ESPEAK$'` counts the eSpeak voices.
 
@@ -135,6 +138,7 @@ The engine of a voice sets the size of its download. The table gives the downloa
 | `mosstts` | `mosstts/nano/zh` | 762 MB |
 | `f5tts` | `f5tts/v1-base` | 1453 MB |
 | `qwen3tts` | `qwen3tts/vivian/zh` | 4417 MB |
+| `libratts` | `libratts/nina/en` | 1754 MB |
 | `matcha` | `proxectonos/icia-matcha-phonemes` | 131 MB |
 | `neutts` | `neutts/akiti/twi/abena` | 1307 MB |
 | `orpheus` | `orpheus/canopylabs/en/tara` | 13339 MB |
@@ -146,6 +150,8 @@ The engine of a voice sets the size of its download. The table gives the downloa
 | `vosk` | `vosk/tamara` | 171 MB |
 | `shami` | `Tushe/shami-tts` | 113 MB |
 | `rapido` | `edwixx/pt-BR-rapido` | 267 MB |
+| `pawp` | `pawp-tts-300k/en` | 1 MB |
+| `tinyvoca` | `tiny-vanya/M1/ru` | 154 MB |
 
 `scripts/download_sizes.py` writes these sizes to `docs/data/download_sizes.json` from the pinned files of each voice, and `tests/test_docs_verify.py` compares the table with that file.
 

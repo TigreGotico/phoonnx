@@ -7,7 +7,6 @@ import pytest
 
 from phoonnx import compat
 from phoonnx.config import Alphabet, Engine, PhonemeType, VoiceConfig
-from phoonnx.tokenizer import TTSTokenizer, Vocabulary
 from tests.config_fixtures import (CANONICAL, COQUI, PIPER, TRANSFORMERS, VOSK, assert_same_voice,
                                    piper_ids)
 
@@ -21,8 +20,9 @@ TOKENS_TXT = "_ 0\n^ 1\n$ 2\na 3\nb 4\n"
 
 
 def legacy(config, **companions):
-    """The voice the 1.x loader builds from the original files, and the warning it gives."""
-    with pytest.warns(DeprecationWarning, match="phoonnx.compat.convert_config"):
+    """The voice that loads from the original third-party files, with no deprecation warning."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
         return VoiceConfig.from_dict(copy.deepcopy(config), **companions)
 
 
@@ -138,27 +138,3 @@ def test_converted_native_config_round_trips_byte_equal(tmp_path):
 
 def test_native_config_loads_without_a_warning(tmp_path):
     native_read_back(compat.convert_config(PIPER), tmp_path)
-
-
-@pytest.mark.parametrize("old, new", [
-    (lambda: TTSTokenizer.from_piper_config(PIPER), lambda: compat.from_piper_config(PIPER)),
-    (lambda: TTSTokenizer.from_vosk_config(VOSK), lambda: compat.from_vosk_config(VOSK)),
-    (lambda: TTSTokenizer.from_coqui_config(COQUI), lambda: compat.from_coqui_config(COQUI)),
-    (lambda: TTSTokenizer.from_tokens_txt(TOKENS_TXT), lambda: compat.from_tokens_txt(TOKENS_TXT)),
-    (lambda: TTSTokenizer.from_mimic3_config(MIMIC3, "0 _\n1 a\n"),
-     lambda: compat.from_mimic3_config(MIMIC3, "0 _\n1 a\n")),
-    (lambda: Vocabulary.from_piper_config(PIPER), lambda: compat.vocabulary_from_piper_config(PIPER)),
-    (lambda: Vocabulary.from_coqui_config(COQUI), lambda: compat.vocabulary_from_coqui_config(COQUI)),
-    (lambda: Vocabulary.from_tokens_txt(TOKENS_TXT), lambda: compat.vocabulary_from_tokens_txt(TOKENS_TXT)),
-    (lambda: Vocabulary.from_mimic3_config(MIMIC3, "0 _\n"), lambda: compat.vocabulary_from_mimic3_config(MIMIC3, "0 _\n")),
-])
-def test_moved_constructors_keep_a_shim(old, new):
-    with pytest.warns(DeprecationWarning, match=r"phoonnx 2\.0\.0.*phoonnx\.compat\."):
-        shimmed = old()
-    assert shimmed == new()
-
-
-def test_config_loaders_module_keeps_a_shim():
-    from phoonnx import config_loaders
-    with pytest.warns(DeprecationWarning, match="phoonnx.compat.LOADERS"):
-        assert config_loaders.LOADERS is compat.LOADERS

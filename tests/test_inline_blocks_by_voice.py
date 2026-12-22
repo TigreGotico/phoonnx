@@ -34,8 +34,9 @@ def _voice(alphabet, adapter):
     voice.model_path = "/voices/test-voice.onnx"
     voice.adapter = adapter
     voice.config = types.SimpleNamespace(
+        phonemizer_identity_by_lang={},
         text_casing="ignore",
-        phoneme_type=PhonemeType.UNICODE, alphabet=alphabet, lang_code="en", phonemizer_lang=None, lang_tokens={},
+        phoneme_type=PhonemeType.UNICODE, alphabet=alphabet, lang_code="en", lang_id_map={}, phonemizer_lang=None, lang_tokens={},
         add_diacritics=False, diacritizer_model=None, sample_rate=22050,
         tokenizer=types.SimpleNamespace(tokenize=lambda symbols: [1] * len(symbols)))
     return voice

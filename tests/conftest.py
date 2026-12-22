@@ -8,6 +8,9 @@ multi-hundred-MB model files; these are transient network conditions, not
 test bugs, so we retry a bounded number of times before letting the error
 propagate.
 """
+import ctypes
+import gc
+import sys
 import threading
 import time
 
@@ -65,6 +68,30 @@ def _join_provenance_threads():
         if thread.name.startswith("phoonnx-provenance-"):
             thread.join(timeout=60)
 
+
+
+def release_memory():
+    gc.collect()
+    if sys.platform == "linux":
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _release_memory_after_module():
+    """Return a module's freed torch and onnxruntime memory before the next module starts.
+
+    CI runners have about 16 GB and the suite otherwise holds every module's peak.
+    """
+    yield
+    release_memory()
+
+
+@pytest.fixture
+def release_memory_each_test():
+    """For a file whose tests each build a model: torch memory is outside the Python
+    allocation counters, so the cyclic collector does not run between tests."""
+    yield
+    gc.collect()
 
 
 def pytest_configure(config):

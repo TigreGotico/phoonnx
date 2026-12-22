@@ -9,8 +9,8 @@ CI — it documents what was actually run, when, and on what.
 * `wer.json` — the ONNX-side intelligibility/speed gate (`bench_wer.py`, no
   `--torch-floor`): 8 English + 8 Mandarin sentences synthesised through
   `TTSVoice`/`LlasaAdapter` on the **published mirror**
-  (`https://huggingface.co/Phoonnx/llasa-multi-1b-unicode`), transcribed by
-  `nemo-parakeet-tdt-0.6b-v3` (English) and `OpenVoiceOS/omnilingual-asr-ctc-1b-onnx`
+  (`https://huggingface.co/OpenVoiceOS-Model-Exports/llasa-multi-1b-unicode`), transcribed by
+  `nemo-parakeet-tdt-0.6b-v3` (English) and `OpenVoiceOS-Model-Exports/omnilingual-asr-ctc-1b-onnx`
   (Mandarin).
 
 ## Torch-parity numbers: not re-run here
@@ -38,10 +38,10 @@ instead of relying on a human reading a printed diff.
 | Date | 2026-08-04 |
 | Machine | ser9 (192.168.1.111) |
 | phoonnx commit | `feat/llasa` @ the commit that added this README |
-| Model mirror | `Phoonnx/llasa-multi-1b-unicode` (fp32 `model.onnx` + `xcodec2_decoder.onnx`) |
+| Model mirror | `OpenVoiceOS-Model-Exports/llasa-multi-1b-unicode` (fp32 `model.onnx` + `xcodec2_decoder.onnx`) |
 | Voices used | `en_female_a` (English), `zh_male_a` (Mandarin) |
 | ASR (en) | `nemo-parakeet-tdt-0.6b-v3` via `onnx_asr` |
-| ASR (zh) | `OpenVoiceOS/omnilingual-asr-ctc-1b-onnx` via `onnx_asr` (`omnilingual-ctc`,
+| ASR (zh) | `OpenVoiceOS-Model-Exports/omnilingual-asr-ctc-1b-onnx` via `onnx_asr` (`omnilingual-ctc`,
   needs the TigreGotico `onnx-asr` fork's `integration` branch — upstream PyPI
   `onnx-asr` does not have this recognizer) |
 | Command | `python bench_wer.py --bundle <mirror dir> --output wer.json` (no

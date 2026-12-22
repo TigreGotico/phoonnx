@@ -18,7 +18,6 @@ from scriptconv.phonemizers.mul import (
     CharsiuPhonemizer,
     ByT5Phonemizer,
 )
-import scriptconv.phonemizers.mul as scriptconv_mul
 from scriptconv_copyleft.phonemizers.mul import EspeakError, EspeakPhonemizer, MisakiPhonemizer
 
 
@@ -151,66 +150,6 @@ class TestGruutGetLangAndDispatch(unittest.TestCase):
         self.assertEqual(GruutPhonemizer.get_lang("en"), "en")
         with self.assertRaises(ValueError):
             GruutPhonemizer.get_lang("xx-bogus")
-
-    def _make_sentence(self, text, word_phonemes):
-        sentence = MagicMock()
-        sentence.text = text
-        sentence.__iter__.return_value = iter([
-            MagicMock(phonemes=ph) for ph in word_phonemes
-        ])
-        sentence.__bool__.return_value = True
-        return sentence
-
-    def _phonemize(self, text, sentences):
-        """Run GruutPhonemizer on a fake gruut TextProcessor that yields
-        ``sentences``, with an empty per-language processor cache so a real
-        processor cached by an earlier test is never reused."""
-        processor = MagicMock(return_value=(MagicMock(), MagicMock()))
-        processor.sentences.return_value = sentences
-        processor.get_settings.return_value.lookup_phonemes = None
-        fake_gruut = MagicMock()
-        fake_gruut.TextProcessor.return_value = processor
-        with patch.dict(sys.modules, {"gruut": fake_gruut}), \
-                patch.object(scriptconv_mul, "_GRUUT", type(scriptconv_mul._GRUUT)()):
-            return GruutPhonemizer().phonemize_string(text, "en")
-
-    # Real gruut ends a sentence that has end punctuation with a "‖" word, and
-    # the end mark replaces that word.
-    def test_question_mark_replaces_the_pause_word(self):
-        sentence = self._make_sentence("hi?", [["h", "aɪ"], ["‖"]])
-        self.assertEqual(self._phonemize("hi?", [sentence]), "haɪ ?")
-
-    def test_exclamation_replaces_the_pause_word(self):
-        sentence = self._make_sentence("wow!", [["w", "aʊ"], ["‖"]])
-        self.assertEqual(self._phonemize("wow!", [sentence]), "waʊ !")
-
-    def test_period_replaces_the_pause_word(self):
-        sentence = self._make_sentence("done.", [["d", "ʌ", "n"], ["‖"]])
-        self.assertEqual(self._phonemize("done.", [sentence]), "dʌn .")
-
-    def test_a_trailing_pause_word_becomes_a_period(self):
-        sentence = self._make_sentence("done", [["d", "ʌ", "n"], ["‖"]])
-        self.assertEqual(self._phonemize("done", [sentence]), "dʌn .")
-
-    def test_a_sentence_with_no_punctuation_gets_no_mark(self):
-        sentence = self._make_sentence("done", [["d", "ʌ", "n"]])
-        self.assertEqual(self._phonemize("done", [sentence]), "dʌn")
-
-    def test_each_sentence_keeps_its_own_mark(self):
-        sentences = [self._make_sentence("hi?", [["h", "aɪ"], ["‖"]]),
-                     self._make_sentence("wow!", [["w", "aʊ"], ["‖"]])]
-        self.assertEqual(self._phonemize("hi? wow!", sentences), "haɪ ? waʊ !")
-
-    def test_empty_word_phonemes_raises_runtime_error_hinting_missing_lang_pack(self):
-        """Gruut sentence with no phonemized words signals a missing
-        language pack; this must raise a clear RuntimeError, not silently
-        drop the sentence or crash with an IndexError."""
-        sentence = self._make_sentence("hello", [[]])
-        with self.assertRaises(RuntimeError):
-            self._phonemize("hello", [sentence])
-
-    def test_empty_input_text_yields_empty_output(self):
-        self.assertEqual(self._phonemize("", []), "")
 
 
 class TestGoruutGetLang(unittest.TestCase):

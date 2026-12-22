@@ -68,7 +68,7 @@ def test_ignore_keeps_the_frontend_revision_of_a_frontend_without_casing():
 
 
 def test_the_casing_survives_the_native_config_round_trip():
-    native = _voice(text_casing="lower").config.to_native_dict()
+    native = _voice(text_casing="lower").config.to_dict()
     assert native["text_casing"] == "lower"
     assert VoiceConfig.from_dict(native).text_casing == "lower"
 

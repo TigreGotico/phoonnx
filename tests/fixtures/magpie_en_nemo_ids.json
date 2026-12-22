@@ -1,5 +1,5 @@
 {
- "checkpoint": "Phoonnx/magpietts-multi-357m-unicode@a0e169ad4a160578974af51181a126d52dab6ab6",
+ "checkpoint": "OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode@a0e169ad4a160578974af51181a126d52dab6ab6",
  "tokenizer_name": "english_phoneme",
  "tokenizer_class": "IPATokenizer",
  "nemo_toolkit": "3.0.0",

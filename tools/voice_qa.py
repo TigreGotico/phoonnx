@@ -4,13 +4,16 @@
 For each language the plugin picks its default voice from ``lang`` alone. The voice
 speaks the fixed sentences through three load paths: manual (``TTSVoice.load`` on the
 downloaded files), index (``TTSModelInfo.load``) and plugin (``PhoonnxTTSPlugin.get_tts``).
+For a voice whose index entry has auxiliary files, the manual path adds the engine
+parameters of that entry to the ones in the config, and the entry wins for a key in both.
 The onnx-asr model that the ovos-stt-plugin-onnx-asr registry names for the language
 transcribes each WAV. The same model transcribes two reference clips of real speech
-first; that WER is the ASR floor. A floor above 0.25 makes every path
+first; that WER is the ASR floor. A language with ``docs/data/asr_floor_<lang>.json``
+takes its floor from the corpus WER of the set that file names. A floor above 0.25 makes every path
 ASR-UNVERIFIED, with no WER, because then the WER of the voice tells nothing.
 
 WER: text2spoken reads the digits of the reference, then both sides are lower-cased,
-stripped of punctuation and combining marks (``voice_sweep.normalise``).
+stripped of punctuation (``voice_sweep.normalise``; the nonspacing marks of the Arabic script go for every language, other marks stay).
 
     tools/voice_qa.py [--lang pt-PT ...] [--out docs/data/voice_qa.json]
 
@@ -54,12 +57,11 @@ SENTENCES = {
     "mwr": [],
 }
 #: FLEURS test config per language, or an LJSpeech-style dataset (metadata.csv of path|text).
-REFERENCE = {"pt-PT": "pt_br", "pt-BR": "pt_br", "es-CO": "es_419", "fr-FR": "fr_fr",
+REFERENCE = {"pt-BR": "pt_br", "es-CO": "es_419", "fr-FR": "fr_fr",
              "it-IT": "it_it", "de-DE": "de_de", "nl-NL": "nl_nl", "da-DK": "da_dk",
              "hi-IN": "hi_in", "bn-IN": "bn_in", "kab": "boffire/kabyle-ljspeech-22khz"}
-NOTES = {"kab": "sentences not checked by a native speaker"}
-ISSUES = {"bn-IN": "https://github.com/TigreGotico/phoonnx/issues/1182",
-          "da-DK": "https://github.com/TigreGotico/phoonnx/issues/1186"}
+NOTES = {"kab": "sentences not checked by a native speaker",
+         "mwr": "no sentence set and no ASR model: nothing was spoken; the voice language is mtr (Mewari)"}
 PATHS = ("manual", "index", "plugin")
 
 
@@ -148,7 +150,9 @@ def run_path(name: str, info, lang: str, sentences: list, asr: Asr, floor, scrat
                     model_path=info.download_model(),
                     config_path=info.hub_path(info.config_url),
                     vocab_path=info.hub_path(info.vocab_url),
-                    tokenizer_config_path=info.hub_path(info.tokenizer_config_url))
+                    tokenizer_config_path=info.hub_path(info.tokenizer_config_url),
+                    # merged over the engine_params of the config
+                    engine_params=info.engine_params() if info.aux_model_urls else None)
             for i, text in enumerate(sentences):
                 wav = scratch / f"{lang}-{name}-{i}.wav"
                 with wave.open(str(wav), "wb") as out:
@@ -165,6 +169,20 @@ def run_path(name: str, info, lang: str, sentences: list, asr: Asr, floor, scrat
             for wav, text in zip(wavs, sentences)]
     mean = round(sum(wers) / len(wers), 3)
     return {"wer": wers, "mean": mean, "class": classify(wers, lang, floor), "audio_sha256": sha}
+
+
+def measured_floor(lang: str, model: str, data: Path = ROOT / "docs/data"):
+    """(floor, set name) from ``asr_floor_<lang>.json``, or None without that file.
+
+    Raises ValueError when the file measured another ASR model.
+    """
+    measured = data / f"asr_floor_{lang}.json"
+    if not measured.exists():
+        return None
+    fact = json.loads(measured.read_text(encoding="utf-8"))
+    if fact["model"] != model:
+        raise ValueError(f"{measured.name} measured {fact['model']}, but the ASR model is {model}")
+    return round(fact["corpus_wer"], 3), f"{fact['dataset']}@{fact['revision'][:7]}, {fact['selection']}"
 
 
 def qa(lang: str, scratch: Path) -> dict:
@@ -184,14 +202,15 @@ def qa(lang: str, scratch: Path) -> dict:
     asr = Asr(lang, scratch)
     record["asr_model"] = asr.model
     floor = None
-    if asr.model and lang in REFERENCE:
+    measured = measured_floor(lang, asr.model) if asr.model else None
+    if measured:
+        floor, record["asr_floor_set"] = measured
+    elif asr.model and lang in REFERENCE:
         clips = reference_clips(lang)
         floor = round(sum(score(asr, lang, *clip) for clip in clips) / len(clips), 3)
     record["asr_floor"] = floor
     for name in PATHS:
         result = run_path(name, info, lang, SENTENCES[lang], asr, floor, scratch)
-        if result["class"] == "FAIL" and lang in ISSUES:
-            result["issue"] = ISSUES[lang]
         record[name] = result
         print(f"  {name}: {result}", flush=True)
     return record

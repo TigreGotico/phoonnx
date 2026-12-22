@@ -4,7 +4,7 @@
 covers: every VoiceConfig and SynthesisConfig field, the native config.json schema, phonemizer provenance, the Engine enum, execution providers and precision
 source: phoonnx/config.py:VoiceConfig, phoonnx/config.py:SynthesisConfig, phoonnx/config.py:Engine, phoonnx/compat.py:LOADERS, phoonnx/providers.py, phoonnx/model_manager.py:PRECISIONS
 generated: no
-verify: .venv/bin/python -W ignore -c "import re,sys,dataclasses as d; from phoonnx.config import VoiceConfig,SynthesisConfig,Engine,AudioPost,SpeakerReference,_1X_NAMES; from scriptconv.frontend import Stages; from phoonnx.compat import LOADERS; p=open('docs/configuration.md').read(); q=chr(96); n=chr(10); rows=lambda h: [[re.findall(q+'([^'+q+']*)'+q,c) for c in re.split('(?<!'+chr(92)*2+')[|]',l)[1:4]] for l in p.split(n+h,1)[1].split(n+'#',1)[0].splitlines() if l.startswith('| '+q)]; vc=VoiceConfig.from_dict({'phoonnx_version':'1.0','phoneme_type':'graphemes','alphabet':'unicode','phoneme_id_map':{'_':[0],'^':[1],'$':[2],' ':[3]}}); sc=SynthesisConfig(); T=[('### VoiceConfig fields',vc,VoiceConfig),('### SynthesisConfig fields',sc,SynthesisConfig),('### stages fields',Stages(),Stages),('### reference fields',SpeakerReference(),SpeakerReference),('### audio fields',AudioPost(),AudioPost)]; same=lambda t,v: t.strip(chr(34))==str(v) or t==getattr(v,'name',None); bad=[]; [bad.append(h) for h,o,C in T if sorted(r[0][0] for r in rows(h))!=sorted(f.name for f in d.fields(C))]; [bad.append(h+' '+r[0][0]) for h,o,C in T for r in rows(h) if r[2] and not same(r[2][0],getattr(o,r[0][0]))]; bad+=[] if {r[0][0]:r[1][0] for r in rows('### 1.x names')}==_1X_NAMES else ['1.x names']; eng=[r[0][0] for r in rows('## Engine Enum') if r[0][0]!='Engine']; bad+=[] if sorted(eng)==sorted(e.value for e in Engine) else ['engine table']; ld=[l.__name__ for l in LOADERS]; bad+=[x for x in re.findall(q+'([A-Za-z0-9]+Loader)'+q,p) if x not in ld]; print(bad); sys.exit(1 if bad else 0)"
+verify: .venv/bin/python -W ignore -c "import re,sys,dataclasses as d; from phoonnx.config import VoiceConfig,SynthesisConfig,Engine,AudioPost,SpeakerReference; from scriptconv.frontend import Stages; from phoonnx.compat import LOADERS; p=open('docs/configuration.md').read(); q=chr(96); n=chr(10); rows=lambda h: [[re.findall(q+'([^'+q+']*)'+q,c) for c in re.split('(?<!'+chr(92)*2+')[|]',l)[1:4]] for l in p.split(n+h,1)[1].split(n+'#',1)[0].splitlines() if l.startswith('| '+q)]; vc=VoiceConfig.from_dict({'phoonnx_version':'1.0','phoneme_type':'graphemes','alphabet':'unicode','phoneme_id_map':{'_':[0],'^':[1],'$':[2],' ':[3]}}); sc=SynthesisConfig(); T=[('### VoiceConfig fields',vc,VoiceConfig),('### SynthesisConfig fields',sc,SynthesisConfig),('### stages fields',Stages(),Stages),('### reference fields',SpeakerReference(),SpeakerReference),('### audio fields',AudioPost(),AudioPost)]; same=lambda t,v: t.strip(chr(34))==str(v) or t==getattr(v,'name',None); bad=[]; [bad.append(h) for h,o,C in T if sorted(r[0][0] for r in rows(h))!=sorted(f.name for f in d.fields(C))]; [bad.append(h+' '+r[0][0]) for h,o,C in T for r in rows(h) if r[2] and not same(r[2][0],getattr(o,r[0][0]))]; eng=[r[0][0] for r in rows('## Engine Enum') if r[0][0]!='Engine']; bad+=[] if sorted(eng)==sorted(e.value for e in Engine) else ['engine table']; ld=[l.__name__ for l in LOADERS]; bad+=[x for x in re.findall(q+'([A-Za-z0-9]+Loader)'+q,p) if x not in ld]; print(bad); sys.exit(1 if bad else 0)"
 see: usage.md, phonemizers.md, precision.md
 -->
 
@@ -44,6 +44,7 @@ The default is the value that `VoiceConfig.from_dict` gives when a native config
 | `text_casing` | `str` | `"ignore"` | The casing training applied to the text: `lower`, `upper`, `casefold` or `ignore`. Synthesis applies the same casing after normalisation. A backend that normalises its own text, such as tugaphone, euskaphone, dizione or tltk, receives no casing, and scriptconv logs a warning. A config without the key keeps the text as written |
 | `grapheme_id_map` | `dict` | `{}` | The id of each grapheme of a `phonevits` voice. The ids follow the ids of `phoneme_id_map`. See [PhoneVITS](training/phonevits.md#synthesis) |
 | `phonemizer_identity` | `dict` \| `None` | `None` | The phonemizer that made the training phonemes. See [Phonemizer provenance](#phonemizer-provenance) |
+| `phonemizer_identity_by_lang` | `dict` | `{}` | The phonemizer of each language of a multi-language voice. See [Phonemizer for each language](#phonemizer-for-each-language) |
 | `speaker_id_map` | `dict` | `{}` | Maps speaker names to integer IDs |
 | `default_speaker_id` | `int` \| `None` | `None` | The speaker of a multi-speaker voice when the call names none. `None` is speaker 0 |
 | `lang_id_map` | `dict` | `{}` | Maps language codes to integer IDs (multi-lang voices) |
@@ -73,7 +74,7 @@ config = VoiceConfig.from_dict(my_config_dict)
 
 `VoiceConfig.from_dict()` gives the config to the loaders of `phoonnx.compat.LOADERS`, in this order, and uses the first loader that accepts it:
 
-1. `ChatterboxLoader` and the raw-text loaders accept a config whose `engine` is `chatterbox`, `llasa`, `neutts`, `orpheus`, `mosstts`, `supertonic`, `pockettts`, `sparktts`, `indic_parler`, `omnivoice`, `magpie`, `arktts`, `qwen3tts` or `outetts`. These engines read text with their own tokenizer, and use no phonemizer. Chatterbox needs a BPE `tokenizer.json`.
+1. `ChatterboxLoader` and the raw-text loaders accept a config whose `engine` is `chatterbox`, `llasa`, `neutts`, `orpheus`, `mosstts`, `supertonic`, `pockettts`, `sparktts`, `indic_parler`, `omnivoice`, `magpie`, `arktts`, `qwen3tts`, `libratts` or `outetts`. These engines read text with their own tokenizer, and use no phonemizer. Chatterbox needs a BPE `tokenizer.json`.
 2. `PhoonnxLoader` accepts a config with `phoonnx_version`.
 3. `VoskLoader` accepts a config with `engine: "vosk"`, or a `phoneme_id_map` with the vosk symbols `a0` and `sch` and no `phoneme_type`.
 4. `PiperLoader` accepts a config with `piper_version`. It also accepts a config whose `phoneme_type` is a Piper phonemizer, such as `espeak` or `text`, and whose `phoneme_id_map` values are all lists.
@@ -81,9 +82,11 @@ config = VoiceConfig.from_dict(my_config_dict)
 6. `CoquiLoader` accepts a config with a `characters` section and a known `characters_class`.
 7. `TransformersLoader` accepts the `vocab` argument of `from_dict()`. The voice manager gives it from `vocab.json`.
 8. `TokensTxtLoader` accepts the `tokens_txt` argument, for sherpa-onnx models that have only a tokens file.
-9. `CanonicalLoader` accepts every other config. It uses the `phoneme_id_map`, `engine`, `phoneme_type` and `alphabet` of the config as written.
+9. `CanonicalLoader` accepts a config that has a `phoneme_id_map`, an `engine` or a `phoneme_type`, or a load call that names an engine or a phoneme type. It uses the `phoneme_id_map`, `engine`, `phoneme_type` and `alphabet` of the config as written.
 
-A config that names its `engine` is not given to the loader of another engine. A config without `phoonnx_version` loads with a `DeprecationWarning`. `phoonnx.compat.convert_config` writes the native config one time.
+When no loader accepts a config, `from_dict()` raises `ValueError`, and the message names up to 10 keys of the config.
+
+A config that names its `engine` is not given to the loader of another engine. A config without `phoonnx_version` loads through the reader of its format. `phoonnx.compat.convert_config` writes the native config one time.
 
 ## SynthesisConfig
 
@@ -111,7 +114,7 @@ syn_config = SynthesisConfig(
 |-------|------|---------|-------------|
 | `stages` | `Stages` | empty | The text stages of the call, from `scriptconv.frontend`. The stages table below lists its fields |
 | `speaker` | `int` \| `str` \| `None` | `None` | Speaker of a multi-speaker voice: an id, or a name in the voice's `speaker_id_map`. A name that the map lacks goes to an engine with names of its own (Magpie, Orpheus). Any other engine gets a `ValueError` that lists the names of the voice. `None` uses the speaker of the voice, or speaker 0 |
-| `language` | `int` \| `str` \| `None` | `None` | Language of a multi-language voice: an id, or a code in the voice's `lang_id_map`. A code that the map of a multilingual voice lacks gives a `ValueError` that lists the codes of the voice. A code also sets `stages.lang`. `None` uses the language of the voice, or language 0 |
+| `language` | `int` \| `str` \| `None` | `None` | Language of a multi-language voice: an id, or a code in the voice's `lang_id_map`. A code that the map of a multilingual voice lacks gives a `ValueError` that lists the codes of the voice. A code also sets `stages.lang`. `None` on a voice with a `lang_id_map` gives the plain text that `prepare` reads the id of the voice's `lang_code` (by its full code, or else by its primary subtag), also when `stages.lang` or an SSML `lang` names a language that the map lacks. Phonemic input (`input_alphabet` other than graphemes) gets no id, so the engine feeds id 0, the IPA mode of such a model. The same holds for an utterance that the caller builds and for a voice whose map lacks its own language or that has no map. A `language` in the config of `render` overrides the id that `prepare` chose |
 | `length_scale` | `float` \| `None` | `None` | Speed control: < 1 faster, > 1 slower. `None` uses the value of the voice |
 | `noise_scale` | `float` \| `None` | `None` | Generator noise: affects naturalness. `None` uses the value of the voice |
 | `noise_w_scale` | `float` \| `None` | `None` | Phoneme duration noise. `None` uses the value of the voice |
@@ -167,31 +170,6 @@ A scale comes from the first of these that sets it: the call's `SynthesisConfig`
 ### Plain data
 
 `SynthesisConfig.to_dict()` gives the config as plain data, and `SynthesisConfig.from_dict()` reads it back. The JSON Schema `phoonnx/synthesis_config.schema.json`, in the wheel, describes that data. A reference in plain data is a path or URL. A reference that holds samples, or a `stages.casing` callable, makes `to_dict()` raise `ValueError`. The constructor also accepts the groups as dicts, so `SynthesisConfig(**dataclasses.asdict(config))` builds the same config.
-
-### 1.x names
-
-The flat names of phoonnx 1.x still work as keywords, attributes, `dataclasses.replace()` keywords and `SynthesisConfig.from_dict` keys. Positional arguments in the 1.x field order work too. Each use raises a `DeprecationWarning` that names the new field and points at the caller's line. A string in `speaker_id` or `lang_id` goes to the engine as it is, as in 1.x: no voice map and no text stage reads it. Most engines read it with `int()`, so `speaker_id="40"` is the id 40, and Magpie reads it as a voice name. In the new `speaker` and `language` fields a string is a name or a code first, so `speaker="40"` is the speaker named `40`. `to_dict()` writes a 1.x string under its 1.x key, so the config keeps that meaning after `from_dict()`. The names and the positional form stop working in phoonnx 2.0.0.
-
-| Flat name | Field |
-|-----------|-------|
-| `alphabet` | `input_alphabet` |
-| `enable_phonetic_spellings` | `phonetic_spellings` |
-| `speaker_id` | `speaker` |
-| `lang_id` | `language` |
-| `extra_params` | `extra` |
-| `speaker_reference` | `reference.audio` |
-| `speaker_reference_text` | `reference.text` |
-| `speaker_reference_lang` | `reference.lang` |
-| `add_diacritics` | `stages.diacritize` |
-| `diacritizer_model` | `stages.diacritizer_model` |
-| `chunk` | `stages.chunk` |
-| `normalize_audio` | `audio.normalize` |
-| `target_loudness` | `audio.target_loudness` |
-| `volume` | `audio.volume` |
-| `super_resolution` | `audio.super_resolution` |
-| `super_resolution_model` | `audio.super_resolution_model` |
-| `vc_reference` | `audio.voice_conversion.audio` |
-| `vc_engine` | `audio.voice_conversion_engine` |
 
 ## config.json Format
 
@@ -276,6 +254,38 @@ them. Mimic 3 adds `auto_append_text` (usually `.`) to the end of the text when
 the text does not end with it. With `minor_break_ms` set, Mimic 3 also sends
 each clause to the model in a separate call. phoonnx sends one call for each
 sentence.
+
+## Phonemizer for each language
+
+A multi-language voice can read each of its languages with another phonemizer.
+The key `phonemizer_identity_by_lang` maps a code of `lang_id_map` to the
+phonemizer of that language. An entry names `backend`, a `phoneme_type`, and
+`lang`, the language that the backend reads:
+
+```json
+{
+  "phoneme_type": "tugaphone",
+  "lang_id_map": {"und": 0, "pt-PT": 1, "gl": 3, "es-CO": 5},
+  "phonemizer_identity_by_lang": {
+    "pt-PT": {"backend": "tugaphone", "lang": "pt-PT"},
+    "gl": {"backend": "orthography2ipa", "lang": "gl-ES"},
+    "es-CO": {"backend": "orthography2ipa", "lang": "es-419"}
+  }
+}
+```
+
+`TTSVoice.prepare` finds the id of the language of the call (`language`, or else
+the `lang_code` of the voice) and uses the entry of that code. The text
+normalisation reads the code of the key, and the backend reads `lang`. phoonnx
+builds one phonemizer for each entry, on the first call that needs it. The other
+keys of an entry, such as `version` and `revision`, are provenance data that phoonnx does not read.
+
+- A language with no entry keeps `phoneme_type`.
+- Language id 0 (`und`) takes IPA input and uses no phonemizer.
+- A code that `lang_id_map` lacks gives a `ValueError`, as for any
+  multi-language voice.
+- A dropped symbol, such as U+0361, gives one warning for each voice, for all
+  languages.
 
 ## Phonemizer provenance
 
@@ -367,7 +377,7 @@ The adapter registry itself is described in [Engines](engines.md).
 | `optispeech` | FastSpeech2-style + GAN vocoder | [OptiSpeech](training/engines/optispeech.md) |
 | `glowtts` | Flow-based mel + vocoder | [GlowTTS](training/engines/glowtts.md) |
 | `mixertts` | MLP-Mixer mel + vocoder | [MixerTTS](training/engines/mixertts.md) |
-| `fastpitch` | FastSpeech2-style mel + vocoder | [FastPitch](training/engines/fastpitch.md) |
+| `fastpitch` | FastSpeech-style mel + vocoder | [FastPitch](training/engines/fastpitch.md) |
 | `styletts2` | StyleTTS2 / Kokoro end-to-end | [Training](training/training.md) |
 | `yourtts` | Multilingual VITS + d-vector cloning | [Cloning](cloning.md) |
 | `zipvoice` | Flow-matching in-context cloning | [ZipVoice](training/engines/zipvoice.md) |
@@ -381,6 +391,7 @@ The adapter registry itself is described in [Engines](engines.md).
 | `pockettts` | Flow-matching codec LM with explicit stream state, raw-text (no phonemizer) | [Pocket TTS](pockettts.md) |
 | `sparktts` | Autoregressive codec-LM (Qwen2 + BiCodec), en/zh | [Spark-TTS](training/engines/sparktts.md) |
 | `qwen3tts` | Two-stage codec LM (talker + code predictor), 10 languages | [Qwen3-TTS](training/engines/qwen3tts.md) |
+| `libratts` | Distilled Qwen3-TTS talker on the upstream ONNX graphs, 8 voices, 16 languages | [Libra-TTS](training/engines/libratts.md) |
 | `outetts` | Autoregressive codec-LM (Qwen3 or Llama-3.2 + DAC.speech), raw-text, 23 languages | [OuteTTS](training/engines/outetts.md) |
 | `arktts` | Two-stage codec LM (slow AR + fast AR), Basque or 11 languages, 44.1 kHz | [ArkTTS](training/engines/arktts.md) |
 | `llasa` | Autoregressive XCodec2 LM (LLaMA-3.2), preset cloning, en/zh @16 kHz | [Cloning](cloning.md) |
@@ -391,6 +402,7 @@ The adapter registry itself is described in [Engines](engines.md).
 | `magpie` | Encoder-decoder codec LM (NVIDIA Magpie-TTS), 8 codebooks | [Engines](engines.md) |
 | `rapido` | Flow-matching DiT over VoxCPM2 AudioVAE latents @48 kHz | [Rápido](training/engines/rapido.md) |
 | `xvits` | Piper/VITS with flow-matching prosody and word emphasis, 5 graphs | [x-vits](training/engines/xvits.md) |
+| `pawp` | PAWP-TTS encoder and iSTFT frame decoder, English and Nepali, 24 kHz | [Engines](engines.md#pawp-tts) |
 
 ## Execution Providers
 
@@ -423,8 +435,6 @@ Without both, phoonnx selects the best provider of the installed runtime, in thi
 `CPUExecutionProvider`
 
 phoonnx skips a requested provider that the installed runtime does not have, and logs a warning. It always adds `CPUExecutionProvider` at the end, so synthesis works on each machine.
-
-`use_cuda=True` is a deprecated alias for `providers=["CUDAExecutionProvider"]`.
 
 ### Runtime packages
 
@@ -512,7 +522,7 @@ Its message names the voice and the value that loads it.
    `DmlExecutionProvider` and `CoreMLExecutionProvider`.
 
 In every other case `auto` loads the full files. A voice that has only int8
-files loads them under `auto`; no voice in the bundled index has only int8
+files loads them under `auto`. No voice in the bundled index has only int8
 files.
 
 ### Precision in the voice index
@@ -542,10 +552,6 @@ optional `variants` field, which holds only the URL fields that differ.
 ```
 
 An entry that has only int8 files carries `"precision": "int8"` and no variant.
-
-The voice id `edwixx/pt-BR-rapido-int8` is deprecated. It loads the int8 files
-of `edwixx/pt-BR-rapido` and logs a warning that names the release that removes
-it. Use `edwixx/pt-BR-rapido` with `precision="int8"`.
 
 ---
 

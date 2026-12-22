@@ -33,10 +33,11 @@ def _make_voice():
     voice.phonetic_spellings = None
     voice.phonemizer = _RecordingPhonemizer()
     voice.config = types.SimpleNamespace(
+        phonemizer_identity_by_lang={},
         text_casing="ignore",
         phoneme_type=PhonemeType.UNICODE,
         alphabet=Alphabet.IPA,
-        lang_code="ru-RU", phonemizer_lang=None,
+        lang_code="ru-RU", lang_id_map={}, phonemizer_lang=None,
         add_diacritics=True,
         diacritizer_model=None,
         sample_rate=22050,

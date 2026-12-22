@@ -74,6 +74,7 @@ Each engine has its own page, with what it is, the extra it needs, how to get or
 - [Chatterbox](training/engines/chatterbox.md): clone a voice with Chatterbox and control its expressiveness.
 - [Spark-TTS](training/engines/sparktts.md): the Spark-TTS preset speakers and cloning.
 - [Qwen3-TTS](training/engines/qwen3tts.md): the Qwen3-TTS timbres and languages.
+- [Libra-TTS](training/engines/libratts.md): the Libra-TTS voices, languages and frontend.
 - [ArkTTS](training/engines/arktts.md): the ArkTTS checkpoints and voices.
 - [F5-TTS](training/engines/f5tts.md): load an F5-TTS voice and clone from a clip and its transcription.
 - [MOSS-TTS-Nano](training/engines/mosstts.md): fine-tune and export MOSS-TTS-Nano.
@@ -90,6 +91,7 @@ Each engine has its own page, with what it is, the extra it needs, how to get or
 - [Engine architecture](engines.md): the inference adapter and training engine registries, and how to add a back end.
 - [Vocoders](vocoders.md): the vocoder registry for engines that produce mel spectrograms.
 - [Python API](api.md): the names that phoonnx exports, as a walk-through and as a list.
+- [References](references.md): the papers and datasets behind the methods, and the licences of some model weights.
 
 Two files outside `docs/` hold data:
 

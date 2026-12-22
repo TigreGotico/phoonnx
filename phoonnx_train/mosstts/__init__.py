@@ -4,8 +4,9 @@ MOSS-TTS-Nano is a ~100M-parameter **global-local (RQ-Transformer) codec LM**: a
 12-layer GPT-2-style backbone with RoPE consumes rows of ``1 + n_vq`` tokens and emits
 one *global* hidden state per frame; a 1-layer *local* transformer then walks the
 ``n_vq + 1`` channels of that frame autoregressively (text-continuation channel first,
-then the 16 RVQ codebooks) to produce the frame's tokens. See arXiv:2603.18090 for the
-architecture; this package implements it in-repo rather than depending on the upstream
+then the 16 RVQ codebooks) to produce the frame's tokens. arXiv:2603.18090 describes this
+kind of scheme ("Local Transformer") for the 32-layer MOSS-TTS models and does not cover
+Nano. This package implements it in-repo rather than depending on the upstream
 package, so phoonnx never needs ``trust_remote_code`` or the upstream repo at runtime.
 
 Modules

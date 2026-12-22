@@ -141,7 +141,9 @@ class ChatterboxAdapter(BaseOnnxAdapter):
                                "conditional_decoder paths in engine_params")
         ref = request.params.get("reference_audio")
         if ref is None:
-            raise RuntimeError("Chatterbox needs a reference clip (params['reference_audio'])")
+            raise RuntimeError("Chatterbox needs a reference clip: pass "
+                               "SynthesisConfig(reference=SpeakerReference(audio=...)), "
+                               "or speaker_reference to the OVOS plugin")
         if not self.past_names:
             self._read_kv_shape(session)
 

@@ -4,7 +4,7 @@
 covers: how to load an F5-TTS, Habibi or SILMA voice, clone with a reference clip and its transcription, and set the dialect
 source: phoonnx/engines/f5tts.py, phoonnx/voice_index/f5tts.json, phoonnx/opm.py
 generated: no
-verify: .venv/bin/python -c "import re,sys,json; import phoonnx.engines.f5tts as F; p=open('docs/training/engines/f5tts.md').read().replace(chr(96),''); d={k:float(v) for k,v in re.findall(r'^\| ([a-z_]+) \| (-?[\d.]+) \| [A-Z]',p,re.M)}; v=dict(re.findall(r'^\| ([a-z0-9]+/[\w-]+) \| (Phoonnx/[\w-]+) \|',p,re.M)); idx={k:re.search(r'co/([^/]+/[^/]+)',x['model_url']).group(1) for k,x in json.load(open('phoonnx/voice_index/f5tts.json')).items()}; m=dict(re.findall(r'\b([A-Z]{3}) ([⓪①-⑫])',p)); sys.exit(0 if d=={k:float(x) for k,x in F.F5TTSAdapter().default_params().items()} and v==idx and m==F.HABIBI_DIALECT_MAP else 1)"
+verify: .venv/bin/python -c "import re,sys,json; import phoonnx.engines.f5tts as F; p=open('docs/training/engines/f5tts.md').read().replace(chr(96),''); d={k:float(v) for k,v in re.findall(r'^\| ([a-z_]+) \| (-?[\d.]+) \| [A-Z]',p,re.M)}; v=dict(re.findall(r'^\| ([a-z0-9]+/[\w-]+) \| (OpenVoiceOS-Model-Exports/[\w-]+) \|',p,re.M)); idx={k:re.search(r'co/([^/]+/[^/]+)',x['model_url']).group(1) for k,x in json.load(open('phoonnx/voice_index/f5tts.json')).items()}; m=dict(re.findall(r'\b([A-Z]{3}) ([⓪①-⑫])',p)); sys.exit(0 if d=={k:float(x) for k,x in F.F5TTSAdapter().default_params().items()} and v==idx and m==F.HABIBI_DIALECT_MAP else 1)"
 see: ../../cloning.md, zipvoice.md, ../../ovos_plugin.md
 -->
 
@@ -51,7 +51,7 @@ To load a downloaded voice folder yourself, name the auxiliary graphs in `engine
 from huggingface_hub import snapshot_download
 from phoonnx.voice import TTSVoice
 
-voice_dir = snapshot_download("Phoonnx/f5tts-multi-base-v1-graphemes")
+voice_dir = snapshot_download("OpenVoiceOS-Model-Exports/f5tts-multi-base-v1-graphemes")
 voice = TTSVoice.load(
     f"{voice_dir}/model.onnx",
     config_path=f"{voice_dir}/config.json",
@@ -175,26 +175,26 @@ If neither `decode_path` nor `vocoder_path` is set, synthesis raises `RuntimeErr
 
 ### Indexed voices
 
-The voices are in `phoonnx/voice_index/f5tts.json`, and each has its own Hub repository in the [F5-TTS collection](https://huggingface.co/collections/Phoonnx/f5-tts-6af8ea7f407234f6f1f08b30).
+The voices are in `phoonnx/voice_index/f5tts.json`, and each has its own Hub repository in the [F5-TTS collection](https://huggingface.co/collections/OpenVoiceOS-Model-Exports/f5-tts-6b1e3f3c3465d27c94acf616).
 
 | voice id | Hub repo | Model | Language | Licence |
 |---|---|---|---|---|
-| `f5tts/v1-base` | `Phoonnx/f5tts-multi-base-v1-graphemes` | F5-TTS v1 base | multilingual | cc-by-nc-4.0 |
-| `habibi/ar-unified` | `Phoonnx/f5tts-ar-habibi_unified-graphemes` | Habibi-TTS Unified, all dialects | Arabic | cc-by-nc-sa-4.0 |
-| `habibi/ar-msa` | `Phoonnx/f5tts-ar-habibi_msa-graphemes` | Habibi-TTS MSA | Modern Standard Arabic | apache-2.0 |
-| `habibi/ar-egy` | `Phoonnx/f5tts-ar_eg-habibi_egy-graphemes` | Habibi-TTS EGY | Egyptian Arabic | apache-2.0 |
-| `habibi/ar-sau` | `Phoonnx/f5tts-ar_sa-habibi_sau-graphemes` | Habibi-TTS SAU | Saudi Arabic | cc-by-nc-sa-4.0 |
-| `habibi/ar-uae` | `Phoonnx/f5tts-ar_ae-habibi_uae-graphemes` | Habibi-TTS UAE | Emirati Arabic | cc-by-nc-sa-4.0 |
-| `habibi/ar-alg` | `Phoonnx/f5tts-ar_dz-habibi_alg-graphemes` | Habibi-TTS ALG | Algerian Arabic | apache-2.0 |
-| `habibi/ar-irq` | `Phoonnx/f5tts-ar_iq-habibi_irq-graphemes` | Habibi-TTS IRQ | Iraqi Arabic | apache-2.0 |
-| `habibi/ar-mar` | `Phoonnx/f5tts-ar_ma-habibi_mar-graphemes` | Habibi-TTS MAR | Moroccan Arabic | apache-2.0 |
-| `namaa/ar-sa-v2` | `Phoonnx/f5tts-ar_sa-namaa_space-v2-graphemes` | NAMAA Saudi TTS V2, a Habibi fine-tune | Saudi Arabic | cc-by-nc-sa-4.0 |
-| `silma/v1` | `Phoonnx/f5tts-multi-silma_ai-v1-graphemes` | SILMA TTS v1 | Arabic | apache-2.0 |
-| `silma/v1-en` | `Phoonnx/f5tts-multi-silma_ai-v1-graphemes` | SILMA TTS v1, English entry | English | apache-2.0 |
-| `openbible/tw-asante` | `Phoonnx/f5tts-tw-asante_openbible-graphemes` | F5-TTS OpenBible Twi (Asante) | Twi (Asante) | cc-by-sa-4.0 |
-| `openbible/ckb` | `Phoonnx/f5tts-ckb-openbible-graphemes` | F5-TTS OpenBible Central Kurdish | Central Kurdish | cc-by-sa-4.0 |
-| `f5tts/sema-afro` | `Phoonnx/f5tts-multi-sema_afro-unicode` | Sema TTS Afro (`travis-moore/sema-tts-afro`) | English and 22 African languages | apache-2.0 |
-| `f5tts/spring` | `Phoonnx/f5tts-multi-spring-unicode` | SPRING F5 (`SPRINGLab/SPRING_F5`) | English and 23 Indian languages | apache-2.0 |
+| `f5tts/v1-base` | `OpenVoiceOS-Model-Exports/f5tts-multi-base-v1-graphemes` | F5-TTS v1 base | multilingual | cc-by-nc-4.0 |
+| `habibi/ar-unified` | `OpenVoiceOS-Model-Exports/f5tts-ar-habibi_unified-graphemes` | Habibi-TTS Unified, all dialects | Arabic | cc-by-nc-sa-4.0 |
+| `habibi/ar-msa` | `OpenVoiceOS-Model-Exports/f5tts-ar-habibi_msa-graphemes` | Habibi-TTS MSA | Modern Standard Arabic | apache-2.0 |
+| `habibi/ar-egy` | `OpenVoiceOS-Model-Exports/f5tts-ar_eg-habibi_egy-graphemes` | Habibi-TTS EGY | Egyptian Arabic | apache-2.0 |
+| `habibi/ar-sau` | `OpenVoiceOS-Model-Exports/f5tts-ar_sa-habibi_sau-graphemes` | Habibi-TTS SAU | Saudi Arabic | cc-by-nc-sa-4.0 |
+| `habibi/ar-uae` | `OpenVoiceOS-Model-Exports/f5tts-ar_ae-habibi_uae-graphemes` | Habibi-TTS UAE | Emirati Arabic | cc-by-nc-sa-4.0 |
+| `habibi/ar-alg` | `OpenVoiceOS-Model-Exports/f5tts-ar_dz-habibi_alg-graphemes` | Habibi-TTS ALG | Algerian Arabic | apache-2.0 |
+| `habibi/ar-irq` | `OpenVoiceOS-Model-Exports/f5tts-ar_iq-habibi_irq-graphemes` | Habibi-TTS IRQ | Iraqi Arabic | apache-2.0 |
+| `habibi/ar-mar` | `OpenVoiceOS-Model-Exports/f5tts-ar_ma-habibi_mar-graphemes` | Habibi-TTS MAR | Moroccan Arabic | apache-2.0 |
+| `namaa/ar-sa-v2` | `OpenVoiceOS-Model-Exports/f5tts-ar_sa-namaa_space-v2-graphemes` | NAMAA Saudi TTS V2, a Habibi fine-tune | Saudi Arabic | cc-by-nc-sa-4.0 |
+| `silma/v1` | `OpenVoiceOS-Model-Exports/f5tts-multi-silma_ai-v1-graphemes` | SILMA TTS v1 | Arabic | apache-2.0 |
+| `silma/v1-en` | `OpenVoiceOS-Model-Exports/f5tts-multi-silma_ai-v1-graphemes` | SILMA TTS v1, English entry | English | apache-2.0 |
+| `openbible/tw-asante` | `OpenVoiceOS-Model-Exports/f5tts-tw-asante_openbible-graphemes` | F5-TTS OpenBible Twi (Asante) | Twi (Asante) | cc-by-sa-4.0 |
+| `openbible/ckb` | `OpenVoiceOS-Model-Exports/f5tts-ckb-openbible-graphemes` | F5-TTS OpenBible Central Kurdish | Central Kurdish | cc-by-sa-4.0 |
+| `f5tts/sema-afro` | `OpenVoiceOS-Model-Exports/f5tts-multi-sema_afro-unicode` | Sema TTS Afro (`travis-moore/sema-tts-afro`) | English and 22 African languages | apache-2.0 |
+| `f5tts/spring` | `OpenVoiceOS-Model-Exports/f5tts-multi-spring-unicode` | SPRING F5 (`SPRINGLab/SPRING_F5`) | English and 23 Indian languages | apache-2.0 |
 
 The Habibi-TTS licence is per model (see its [model card](https://huggingface.co/SWivid/Habibi-TTS)). Unified, SAU and UAE are non-commercial because of the SADA and Mixat datasets, and NAMAA inherits that licence from its Habibi base.
 
@@ -205,7 +205,7 @@ The Habibi-TTS licence is per model (see its [model card](https://huggingface.co
 | Repo | <https://github.com/SWivid/F5-TTS> |
 | Paper | [arXiv:2410.06885](https://arxiv.org/abs/2410.06885) |
 | ONNX export | <https://github.com/DakeQQ/F5-TTS-ONNX> |
-| ONNX voices | [F5-TTS collection](https://huggingface.co/collections/Phoonnx/f5-tts-6af8ea7f407234f6f1f08b30) |
+| ONNX voices | [F5-TTS collection](https://huggingface.co/collections/OpenVoiceOS-Model-Exports/f5-tts-6b1e3f3c3465d27c94acf616) |
 
 ---
 

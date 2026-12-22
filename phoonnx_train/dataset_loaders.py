@@ -27,6 +27,7 @@ import io
 import json
 import logging
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from hashlib import sha256
 from pathlib import Path
@@ -291,7 +292,15 @@ def _row_utterance(row: Dict[str, Any], cols: Dict[str, Optional[str]],
     precomputed = False
     if cols["phonemes"]:
         raw_ph = row.get(cols["phonemes"])
-        if raw_ph is not None and str(raw_ph).strip():
+        if isinstance(raw_ph, (list, tuple)) or type(raw_ph).__name__ == "ndarray":
+            # one token per element, a " " element is a word boundary. A precomposed
+            # symbol (ã) becomes its base and marks, as the VITS tokenizer reads it;
+            # PhoneVITS reads whole segments and keeps the items as they are.
+            phonemes = ([unicodedata.normalize("NFC", str(token)) for token in raw_ph] if config.phonevits
+                        else [part for token in raw_ph for part in _decomposed(str(token))])
+            precomputed = any(token.strip() for token in phonemes)
+            phonemes = phonemes if precomputed else None
+        elif raw_ph is not None and str(raw_ph).strip():
             phonemes = str(raw_ph).split()
             precomputed = True
 
@@ -314,6 +323,12 @@ def _row_utterance(row: Dict[str, Any], cols: Dict[str, Optional[str]],
         audio_bytes=audio_bytes,
         extras=extras,
     )
+
+
+def _decomposed(symbol: str) -> List[str]:
+    """*symbol* as one token, or as one token for each character of its NFD form when it is precomposed."""
+    nfd = unicodedata.normalize("NFD", symbol)
+    return [symbol] if nfd == symbol else list(nfd)
 
 
 def _resolve_columns(keys: Iterable[str], config: PreprocessorConfig) -> Dict[str, Optional[str]]:

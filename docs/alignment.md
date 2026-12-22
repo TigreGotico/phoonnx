@@ -39,7 +39,7 @@ for chunk in voice.synthesize("Azul fellawen.", config, include_alignments=True)
         print("  (no alignment available)")
 ```
 
-With the files of the Kabyle voice `Phoonnx/phoonnx_kab-DZ_miro_o2i` and the `streaming`
+With the files of the Kabyle voice `OpenVoiceOS/phoonnx_kab-DZ_miro_o2i` and the `streaming`
 extra (which installs `onnx`), the output is:
 
 ```text
@@ -119,6 +119,8 @@ from phoonnx.voice import Utterance
 
 chunk = voice.render(Utterance(text="", symbols=None, ids=tuple(phoneme_ids)), alignments=True)
 ```
+
+An utterance that you build has no language id, so a multi-language voice feeds id 0 unless `config.language` names a language.
 
 `render()` always gives an `AudioChunk`. When the model gives durations,
 `chunk.phoneme_alignments` holds the samples of each phoneme, as with `synthesize()`.

@@ -5,7 +5,7 @@ null in all three, and ``espeak.voice`` is ``lfn``. So the language a caller
 asks for comes from the index or from nowhere, and ``lang`` here is the only
 record of which voice speaks Twi, Chichewa or Makhuwa.
 
-The model files come from one repository per voice under ``Phoonnx``.
+The model files come from one repository per voice under ``OpenVoiceOS-Model-Exports``.
 Upstream publishes two of the three as a zip on a GitHub release only, which
 phoonnx cannot read, and the third from an account that carries no licence
 file. Those repositories are the one stable url for all three.
@@ -68,6 +68,6 @@ class TestKasanomaIndex(unittest.TestCase):
         for voice_id, (_, repo) in EXPECTED.items():
             with self.subTest(voice_id):
                 entry = entries[voice_id]
-                base = rf"https://huggingface\.co/Phoonnx/{re.escape(repo)}/resolve/[0-9a-f]{{40}}/"
+                base = rf"https://huggingface\.co/OpenVoiceOS-Model-Exports/{re.escape(repo)}/resolve/[0-9a-f]{{40}}/"
                 self.assertRegex(entry["model_url"], f"^{base}model\\.onnx$")
                 self.assertRegex(entry["config_url"], f"^{base}phoonnx\\.json$")

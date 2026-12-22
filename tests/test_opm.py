@@ -8,6 +8,7 @@ mocked so the tests stay fast and hermetic.
 import os
 import tempfile
 import unittest
+import wave
 from unittest.mock import MagicMock, patch
 
 from linguatag import default_region
@@ -236,6 +237,39 @@ class TestGetTts(unittest.TestCase):
         with patch.object(opm, "wave"):
             out = plugin.get_tts("hello world", "/tmp/out.wav")
         self.assertEqual(out, ("/tmp/out.wav", None))
+
+    def test_empty_audio_is_cached_as_tenth_of_a_second_of_silence(self):
+        def write_no_samples(text, wav_out, config):
+            wav_out.setnchannels(1)
+            wav_out.setsampwidth(2)
+            wav_out.setframerate(22050)
+
+        v = _FakeVoiceInfo("OpenVoiceOS/v")
+        plugin, _ = _make_plugin(voices=[v])
+        v.tts_voice.synthesize_wav.side_effect = write_no_samples
+        for text in ("", "   ", "...", "?!"):
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as tmp:
+                out = os.path.join(tmp, "out.wav")
+                self.assertEqual(plugin.get_tts(text, out), (out, None))
+                self.assertEqual(os.listdir(tmp), ["out.wav"])
+                with wave.open(out, "rb") as cached:
+                    self.assertEqual(cached.getnframes(), 2205)
+                    self.assertEqual(cached.readframes(2205), bytes(2 * 2205))
+
+    def test_a_one_sample_file_is_cached(self):
+        def write_one_sample(text, wav_out, config):
+            wav_out.setnchannels(1)
+            wav_out.setsampwidth(2)
+            wav_out.setframerate(22050)
+            wav_out.writeframes(b"\x00\x00")
+
+        v = _FakeVoiceInfo("OpenVoiceOS/v")
+        plugin, _ = _make_plugin(voices=[v])
+        v.tts_voice.synthesize_wav.side_effect = write_one_sample
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "out.wav")
+            self.assertEqual(plugin.get_tts("hi", out), (out, None))
+            self.assertEqual(os.listdir(tmp), ["out.wav"])
 
     def test_get_tts_leaves_unset_scales_to_the_loaded_voice(self):
         # The index entry's scales can differ from the loaded voice's (x-vits takes
@@ -764,6 +798,50 @@ class TestPiperVoiceNames(unittest.TestCase):
         self.assertEqual(plugin.voice_cache.pinned_voices, ["piper/en_US-lessac-medium"])
         self.assertEqual(plugin.voice_cache.resident_bytes(), 300 * self.MB,
                          "the byte budget counts the voice once")
+
+    def test_a_zero_request_value_enters_the_cache_identity(self):
+        plugin, _ = self._counted_plugin(lang="en-US")
+
+        def tts_id(**request):
+            return plugin._get_ctxt(
+                dict(voice="piper/en_US-lessac-medium", lang="en-US", **request)).tts_id
+
+        base = tts_id()
+        self.assertEqual(base, "ovos-tts-plugin-phoonnx/piper/en_US-lessac-medium/en-US")
+        self.assertNotEqual(tts_id(speaker_id=0), base)
+        self.assertNotEqual(tts_id(noise_scale=0.0), base)
+        self.assertNotEqual(tts_id(noise_w_scale=0), base)
+        for unset in ({"speaker_reference": ""}, {"ref_text": ""}, {"speaker": ""},
+                      {"speaker_id": False}, {"speaker_reference": []}):
+            self.assertEqual(tts_id(**unset), base, unset)
+        self.assertNotEqual(tts_id(speaker_id=0), tts_id(speaker_id=1))
+        self.assertEqual(tts_id(speaker_id=1),
+                         "ovos-tts-plugin-phoonnx/piper/en_US-lessac-medium#0304d7b3fddd/en-US")
+
+    def test_voice_none_means_the_default_voice(self):
+        """voice None or "" is a request with no voice key: same identity, same
+        voice passed to get_tts, same voice loaded."""
+        by_lang = {"en-US": "piper/en_US-lessac-medium", "fr-FR": "piper/fr_FR-mls-medium"}
+        for configured in ("piper/en_US-lessac-medium", None):
+            for lang in ({"lang": "en-US"}, {"lang": "fr-FR"}, {}):
+                outcomes = {}
+                for voice in ("absent", None, ""):
+                    plugin, voices = self._counted_plugin(**({"voice": configured} if configured else {}))
+                    plugin.get_default_voice = lambda l: voices[by_lang[l]]
+                    request = dict(lang) if voice == "absent" else dict(voice=voice, **lang)
+                    ctxt = plugin._get_ctxt(request)
+                    with patch.object(opm, "wave"), tempfile.TemporaryDirectory() as tmp:
+                        plugin.get_tts("hello", os.path.join(tmp, "out.wav"), **ctxt.synth_kwargs)
+                    outcomes[voice] = (ctxt.tts_id, ctxt.synth_kwargs["voice"],
+                                       list(plugin.voice_cache.voices))
+                case = (configured, lang)
+                self.assertEqual(outcomes[None], outcomes["absent"], case)
+                self.assertEqual(outcomes[""], outcomes["absent"], case)
+                self.assertEqual(outcomes["absent"][1], configured or "default", case)
+        plugin, voices = self._counted_plugin(voice="piper/en_US-lessac-medium")
+        named = plugin._get_ctxt(dict(voice="piper/en_GB-alan-medium", lang="en-US"))
+        self.assertEqual(named.tts_id, "ovos-tts-plugin-phoonnx/piper/en_GB-alan-medium/en-US")
+        self.assertEqual(named.synth_kwargs["voice"], "piper/en_GB-alan-medium")
 
     def test_two_spellings_of_one_pin_are_one_pin(self):
         plugin, voices = self._counted_plugin(

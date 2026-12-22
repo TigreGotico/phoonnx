@@ -12,7 +12,8 @@ def write_wav(chunks: Iterable["AudioChunk"], wav_file: wave.Wave_write, *,
 
     The first chunk sets the format of the file: its sample rate, sample width
     and channel count. Voice conversion and super-resolution can change the
-    rate, so the voice's own rate is not always correct.
+    rate, so the voice's own rate is not always correct. A later chunk at
+    another rate raises ``ValueError``.
 
     :param chunks: The chunks to write, in order, such as the output of
         ``TTSVoice.synthesize`` or ``TTSVoice.synthesize_ssml``.
@@ -27,10 +28,16 @@ def write_wav(chunks: Iterable["AudioChunk"], wav_file: wave.Wave_write, *,
         wav_file.setsampwidth(2)
         wav_file.setnchannels(1)
     first = True
+    rate = None
     for chunk in chunks:
         if first and set_wav_format:
             wav_file.setframerate(chunk.sample_rate)
             wav_file.setsampwidth(chunk.sample_width)
             wav_file.setnchannels(chunk.sample_channels)
+        if set_wav_format:
+            rate = rate or chunk.sample_rate
+            if chunk.sample_rate != rate:
+                raise ValueError(f"a chunk has sample rate {chunk.sample_rate} Hz, "
+                                 f"but the WAV file is at {rate} Hz")
         first = False
         wav_file.writeframes(chunk.audio_int16_bytes)

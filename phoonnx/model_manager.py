@@ -10,7 +10,6 @@ import posixpath
 import re
 import tempfile
 import threading
-import warnings
 from dataclasses import asdict, dataclass, field, fields, replace
 from enum import Enum
 from pathlib import Path
@@ -25,12 +24,12 @@ from huggingface_hub.errors import (EntryNotFoundError, LocalEntryNotFoundError,
 from json_database import JsonStorageXDG, JsonStorage, load_commented_json
 from linguatag import lang_distance
 
-from phoonnx.config import (PhonemeType, _removal_version, VoiceConfig, Engine,
+from phoonnx.config import (PhonemeType, VoiceConfig, Engine,
                             Alphabet, check_lang_supported)
 from phoonnx.util import is_arabic, match_lang, normalize_lang, LOG
 from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads, uses_gpu
 from phoonnx.engines import get_adapter
-from phoonnx.voice import TTSVoice, check_num_symbols, streaming_graphs
+from phoonnx.voice import TTSVoice, check_num_symbols, splits_to_stream, streaming_graphs
 from phoonnx._onnx_external import external_data_locations
 from phoonnx.errors import PrecisionUnavailable, UnknownVoice
 
@@ -143,14 +142,8 @@ def _expected_size(response) -> Optional[int]:
     counts the bytes on the wire, while the stream below yields the decoded
     body, so comparing the two condemns a download that arrived intact.
     """
-    try:
-        headers = response.headers
-    except AttributeError:
-        return None
-    try:
-        encoding = (headers.get("Content-Encoding") or "").strip().lower()
-    except AttributeError:
-        encoding = ""
+    headers = response.headers
+    encoding = (headers.get("Content-Encoding") or "").strip().lower()
     if encoding and encoding != "identity":
         return None
     raw = headers.get("Content-Length")
@@ -266,41 +259,16 @@ _HF_URL = re.compile(
 _NO_SUCH_FILE = (EntryNotFoundError, OfflineModeIsEnabled, LocalEntryNotFoundError)
 
 
-# The Phoonnx repos lived in OpenVoiceOS under the same names, so a voice fetched before the
-# move sits in the cache under the old repo id. While the cache holds the repo under that id,
-# every file of the repo is fetched through it: offline it loads from that cache, online the
-# Hub redirect serves the current Phoonnx file into the same folder, as before the move. The
-# choice is per repo, never per file, so a graph and its weights files share one folder, a
-# commit to the moved repo does not make the cached files look missing, and a file another
-# tool fetched under the new id does not cut the voice off from its cache. Drop this once
-# a stable release has shipped the Phoonnx URLs for a full release cycle.
-_MOVED_FROM = {"Phoonnx": "OpenVoiceOS"}
-# Repos that also changed name: current id -> the ids it had before, newest first.
-_RENAMED_FROM: Dict[str, List[str]] = json.loads(
-    (Path(__file__).parent / "moved_repos.json").read_text(encoding="utf-8"))
-# Each model of a Phoonnx mirror repo (Phoonnx/phoonnx-<family>) has a repo of its own, with the
-# model's folder at the repo root. The table maps such a repo to its mirror, the folder, the mirror
-# commit the index pinned (rev), and the files that keep their mirror path (kept: shared files from
-# outside the folder). "also" lists other mirror folders that served the same files, each with its
-# commit and its own repo path -> mirror path map. The mirrors are to be deleted, so a voice is
-# fetched through a mirror only while the cache holds every file the voice names there; a voice
-# the cache does not hold comes from its own repo.
+# Each model of a deleted Phoonnx mirror repo (Phoonnx/phoonnx-<family>) has a repo of its own, with
+# the model's folder at the repo root. The table maps such a repo to its old mirror, the folder, the
+# mirror commit the index pinned (rev), and the files that keep their mirror path (kept: shared files
+# from outside the folder). "from" is the id under which an old cache holds the mirror: the route
+# reads only models--<from>--... in the local cache and never the network. "also" lists other mirror
+# folders that served the same files, each with its commit and its own repo path -> mirror path map.
+# A voice is read through a cached mirror only while the cache holds every file the voice names
+# there; a voice the cache does not hold comes from its own repo.
 _SPLIT_FROM: Dict[str, Dict[str, Any]] = json.loads(
     (Path(__file__).parent / "split_repos.json").read_text(encoding="utf-8"))
-
-
-def _earlier_ids(repo_id: str) -> List[str]:
-    """Every id the repo had before, newest first."""
-    if repo_id in _RENAMED_FROM:
-        return _RENAMED_FROM[repo_id]
-    org, name = repo_id.split("/", 1)
-    return [f"{_MOVED_FROM[org]}/{name}"] if org in _MOVED_FROM else []
-
-
-def _repo_cached_before_move(repo_id: str) -> Optional[str]:
-    """The newest old repo id that the cache holds the repo under. Reads no network."""
-    return next((old for old in _earlier_ids(repo_id)
-                 if (Path(HF_HUB_CACHE) / f"models--{old.replace('/', '--')}").is_dir()), None)
 
 
 _Route = Tuple[str, str, str, Dict[str, str]]
@@ -318,19 +286,19 @@ def _mirror_route(repo_id: str, filenames: Set[str]) -> Optional[_Route]:
     ways = [(split["rev"], split["folder"], main)] + [
         (other["rev"], posixpath.dirname(next(iter(other["paths"].values()))), other["paths"])
         for other in split.get("also", ())]
-    for mirror in [split["from"], *_earlier_ids(split["from"])]:
-        snapshot_dir = Path(HF_HUB_CACHE) / f"models--{mirror.replace('/', '--')}" / "snapshots"
-        snapshots = list(snapshot_dir.glob("*"))
-        for rev, folder, paths in ways:
-            if not filenames <= paths.keys():
-                continue
-            wanted = [paths[name] for name in filenames]
-            # The download reads the snapshot at ``rev`` first, so a partial one there is the
-            # only one that counts, as in ``_voice_snapshot``.
-            pinned = snapshot_dir / rev
-            candidates = [pinned] if any((pinned / path).exists() for path in wanted) else snapshots
-            if any(_holds(snapshot, wanted) for snapshot in candidates):
-                return mirror, rev, folder, paths
+    mirror = split["from"]
+    snapshot_dir = Path(HF_HUB_CACHE) / f"models--{mirror.replace('/', '--')}" / "snapshots"
+    snapshots = list(snapshot_dir.glob("*"))
+    for rev, folder, paths in ways:
+        if not filenames <= paths.keys():
+            continue
+        wanted = [paths[name] for name in filenames]
+        # The download reads the snapshot at ``rev`` first, so a partial one there is the
+        # only one that counts, as in ``_voice_snapshot``.
+        pinned = snapshot_dir / rev
+        candidates = [pinned] if any((pinned / path).exists() for path in wanted) else snapshots
+        if any(_holds(snapshot, wanted) for snapshot in candidates):
+            return mirror, rev, folder, paths
     return None
 
 
@@ -369,8 +337,7 @@ def _fetch_source(repo_id: str, revision: str, filename: str) -> Tuple[str, str,
 
     A split repo goes through the mirror route that holds the voice's files (or this file,
     outside a voice load); a file the route does not name, such as the external data of its
-    graph, follows the folder rule of the route. Any other repo goes through the newest earlier
-    id the cache holds, else its own.
+    graph, follows the folder rule of the route. Any other repo goes through its own id.
     """
     if repo_id in _SPLIT_FROM:
         routes = _VOICE_ROUTES.get()
@@ -387,8 +354,7 @@ def _fetch_source(repo_id: str, revision: str, filename: str) -> Tuple[str, str,
         if folder == split["folder"] and filename in split.get("kept", ()):
             return mirror, rev, filename
         return mirror, rev, f"{folder}/{filename}"
-    old = _repo_cached_before_move(repo_id)
-    return (old or repo_id), revision, filename
+    return repo_id, revision, filename
 
 
 # The snapshot an offline load reads in place of a pinned commit the cache does not hold. The
@@ -567,6 +533,14 @@ def _hf_fetch(url: str, timeout: int = 120) -> Optional[Path]:
         # offline, or the hub did not answer, and the cache lacks this commit
         fallback = _offline_snapshot(repo_id, revision, path)
         if fallback is None:
+            pinned_folder = (Path(HF_HUB_CACHE) / f"models--{repo_id.replace('/', '--')}"
+                             / "snapshots" / revision / posixpath.dirname(path))
+            if pinned_folder.is_dir() and any(entry.is_file() for entry in pinned_folder.iterdir()):
+                raise LocalEntryNotFoundError(
+                    f"{path} of {repo_id} at commit {revision} is not in the hub cache, and the hub "
+                    f"cannot be reached. The cached snapshot of that commit is incomplete, as after "
+                    f"an interrupted download, so phoonnx does not mix it with another commit. "
+                    f"A download while online repairs it.") from error
             # after an upgrade the index can name a file, such as phoonnx.json, that no
             # cached snapshot holds; the hub client's own message does not say so
             raise LocalEntryNotFoundError(
@@ -718,36 +692,8 @@ def choose_precision(info: "TTSModelInfo", precision: str,
     return "full"
 
 
-#: Voice ids folded into another voice as one of its precisions:
-#: old id -> (voice id, precision).
-_PRECISION_ALIASES = {
-    "edwixx/pt-BR-rapido-int8": ("edwixx/pt-BR-rapido", "int8"),
-}
-# Aliases already named in the log. A plugin looks a voice up for every
-# sentence, and one log line per process is enough.
-_LOGGED_ALIASES: set = set()
 # Index keys this release does not know, already named in the log.
 _LOGGED_UNKNOWN_KEYS: set = set()
-
-
-def _alias_info(voice_id: str, lookup: Callable[[str], Optional["TTSModelInfo"]]
-                ) -> Optional["TTSModelInfo"]:
-    """The entry an old precision id names, with a deprecation warning.
-
-    The entry keeps the old id, so a caller that looks the voice up again by
-    the id it got back finds the same files.
-    """
-    target, precision = _PRECISION_ALIASES[voice_id]
-    info = lookup(target)
-    if info is None:
-        return None
-    message = (f"voice id {voice_id!r} is deprecated and will be removed in phoonnx "
-               f"{_removal_version()}; use {target!r} with precision {precision!r}")
-    warnings.warn(message, DeprecationWarning, stacklevel=3)
-    if voice_id not in _LOGGED_ALIASES:
-        _LOGGED_ALIASES.add(voice_id)
-        LOG.warning(message)
-    return replace(info.with_precision(precision), voice_id=voice_id)
 
 
 @dataclass
@@ -833,6 +779,11 @@ class TTSModelInfo:
     # ``auto`` precision may pick it. See :meth:`with_precision`.
     variants: Optional[Dict[str, Dict[str, Any]]] = None
 
+    # The licence of the voice: an SPDX id from index_schema.LICENSES, or "other".
+    license: Optional[str] = None
+    # The http(s) URL of the model card or licence file that states the licence.
+    license_source: Optional[str] = None
+
     def to_dict(self) -> Dict[str, Any]:
         """Every field as in the bundled voice-index JSON files, enums as their values."""
         d = asdict(self)
@@ -856,6 +807,8 @@ class TTSModelInfo:
             }
             if self.config_url:
                 config = self.download_config()
+                if not config.get("engine") and self.engine:
+                    options["engine"] = self.engine
                 # some published piper voices (es_MX-ald-medium) store the enum repr
                 if config.get("phoneme_type", "") == "PhonemeType.ESPEAK":
                     config["phoneme_type"] = "espeak"
@@ -872,7 +825,7 @@ class TTSModelInfo:
                     config["phonemizer_model"] = self.phonemizer_model = str(dict_path)
             if self.engine == Engine.CHATTERBOX or config.get("engine") == "chatterbox":
                 # Chatterbox carries its own subword BPE (tokenizer.json); no vocab/tokens.
-                tok_json = self.download_bpe_tokenizer()
+                tok_json = self.hub_path(self.tokenizer_config_url)
                 options["bpe_tokenizer_json"] = str(tok_json) if tok_json else None
                 options["lang_tokens"] = self.lang_tokens
             elif self.vocab_override:
@@ -885,6 +838,11 @@ class TTSModelInfo:
                 options["tokens_txt"] = str(self.hub_path(self.tokens_url))
             self._config = VoiceConfig.from_dict(config, **options)
             if self.config_url:
+                loaded_engine = config.get("engine")
+                if (loaded_engine and self.engine and loaded_engine != self.engine.value
+                        and not (splits_to_stream(loaded_engine) and splits_to_stream(self.engine.value))):
+                    LOG.warning(f"{self.voice_id}: the voice index lists engine {self.engine.value}, "
+                                f"config.json gives {loaded_engine}; config.json wins")
                 for name in ("phoneme_type", "alphabet", "phonemizer_model"):
                     listed, loaded = getattr(self, name), getattr(self._config, name)
                     if listed and listed != loaded:
@@ -1042,10 +1000,6 @@ class TTSModelInfo:
             return None
         return self._fetch_onnx(self.vocoder_url)
 
-    def download_style(self) -> Optional[Path]:
-        """Give the style embedding's path, if this voice has one."""
-        return self.hub_path(self.style_url)
-
     def download_speaker_encoder(self) -> Optional[Path]:
         """Give the speaker encoder's path, if this voice has one."""
         if not self.speaker_encoder_url:
@@ -1062,16 +1016,12 @@ class TTSModelInfo:
                         else _resolve(url))
         return out
 
-    def download_bpe_tokenizer(self) -> Optional[Path]:
-        """Give the BPE tokenizer's path in the hub cache."""
-        return self.hub_path(self.tokenizer_config_url)
-
     def engine_params(self) -> Dict[str, Any]:
         """The engine_options of this voice, plus the local paths of its auxiliary files."""
         params: Dict[str, Any] = dict(self.engine_options or {})
         for key, aux_path in self.download_aux_models().items():
             params[key] = str(aux_path)
-        style_path = self.download_style()
+        style_path = self.hub_path(self.style_url)
         if style_path:
             params["style_path"] = str(style_path)
         enc_path = self.download_speaker_encoder()
@@ -1112,7 +1062,7 @@ class TTSModelInfo:
 
         config = self.download_config()
         if self.engine == Engine.CHATTERBOX or config.get("engine") == "chatterbox":
-            self.download_bpe_tokenizer()
+            self.hub_path(self.tokenizer_config_url)
         elif self.vocab_override:
             pass  # vocab ships inside the index entry
         elif self.vocab_url:
@@ -1155,6 +1105,23 @@ class TTSModelInfo:
         """
         return _file_bytes(*self.artifact_urls())
 
+    def _fetch_config_graphs(self, config_dict: Dict[str, Any],
+                             entry_params: Dict[str, Any]) -> Dict[str, Any]:
+        """Download each file that the config names by a relative ``*_path`` in its engine_params.
+
+        The file comes from the folder of ``config_url``, at its revision. A path that the
+        index entry supplies wins, so it is not fetched.
+        """
+        params = config_dict.get("engine_params") or {}
+        relative = {key: value for key, value in params.items()
+                    if key.endswith("_path") and key not in entry_params
+                    and isinstance(value, str) and value and not os.path.isabs(value)}
+        if not relative:
+            return config_dict
+        folder = self.config_url.split("?")[0].rsplit("/", 1)[0]
+        fetched = {key: str(_resolve(f"{folder}/{value}")) for key, value in relative.items()}
+        return {**config_dict, "engine_params": {**params, **fetched}}
+
     @_in_voice_scope
     def load(self, providers: Optional[Sequence[ProviderSpec]] = None,
              precision: Optional[str] = None, threads: Optional[int] = None) -> TTSVoice:
@@ -1184,6 +1151,7 @@ class TTSModelInfo:
         config_dict = self.download_config()
         config_dir = str(self.hub_path(self.config_url).parent) if config_dict else ""
         entry_params = self.engine_params()
+        config_dict = self._fetch_config_graphs(config_dict, entry_params)
         model_path, config_params, streams = streaming_graphs(model_path, config_dict, config_dir, entry_params)
         resolved_providers = resolve_providers(providers)
         resolved_threads = resolve_threads(threads)
@@ -1271,10 +1239,10 @@ class TTSModelManager:
         "coqui_community.json", "vits2.json", "styletts2.json", "f5tts.json",
         "coqui_vits.json", "BSC.json", "shami.json", "chatterbox.json",
         "supertonic.json", "neutts.json", "pockettts.json", "sparktts.json",
-        "qwen3tts.json",
+        "qwen3tts.json", "libratts.json",
         "outetts.json", "arktts.json", "omnivoice.json", "indic_parler.json",
         "parlertts.json", "llasa.json", "orpheus.json", "mosstts.json", "vosk.json",
-        "ghananlp.json", "rapido.json",
+        "ghananlp.json", "rapido.json", "pawp.json", "tinyvoca.json",
     )
 
     @classmethod
@@ -1306,8 +1274,6 @@ class TTSModelManager:
         # Every rebuild therefore happens in a local dict and is published by a
         # single assignment, under this lock so two rebuilds cannot interleave.
         self._registry_lock = threading.RLock()
-        # bundled entries an alias read, so a lookup per sentence reads the index once
-        self._alias_fallbacks: Dict[str, Optional[TTSModelInfo]] = {}
         # get_lang_voices answers as (registry, {lang: voices}), replaced whole
         self._lang_voices_memo: Tuple[Optional[dict], dict] = (None, {})
         if cache_path:
@@ -1351,13 +1317,8 @@ class TTSModelManager:
 
         The lookup readers should use: it sees the registry either as it was
         before a concurrent rebuild or as it is after, never mid-rebuild.
-
-        An old id that now names one precision of another voice gives that
-        voice at that precision, with a deprecation warning.
         """
         with self._registry_lock:
-            if voice_id in _PRECISION_ALIASES:
-                return _alias_info(voice_id, self._alias_target)
             return self.voices.get(voice_id)
 
     def load(self):
@@ -1424,9 +1385,6 @@ class TTSModelManager:
         """
         voices: Dict[str, TTSModelInfo] = {}
         for voice_id, voice_dict in self.cache.items():
-            if voice_id in _PRECISION_ALIASES:
-                # Left in a cache saved before the id became an alias.
-                continue
             try:
                 voices[voice_id] = TTSModelInfo(**_known_fields(voice_dict))
             except Exception as e:
@@ -1451,20 +1409,6 @@ class TTSModelManager:
                 return TTSModelInfo(**_known_fields(data[voice_id]))
         return None
 
-    def _alias_target(self, voice_id: str) -> Optional[TTSModelInfo]:
-        """The registry entry an alias points at, for :func:`_alias_info`.
-
-        A cache written before the alias existed holds the target without its
-        variants. The alias then reads the bundled entry, so it still finds its
-        files, and the registry keeps the entry it holds.
-        """
-        info = self.voices.get(voice_id)
-        if info is not None and not info.variants and info.precision is None:
-            if voice_id not in self._alias_fallbacks:
-                self._alias_fallbacks[voice_id] = self._bundled_voice(voice_id)
-            info = self._alias_fallbacks[voice_id] or info
-        return info
-
     def download_voice_by_id(self, voice_id: str, precision: Optional[str] = None) -> bool:
         """Download every file a voice needs to load offline (:meth:`TTSModelInfo.download_all`).
 
@@ -1473,10 +1417,7 @@ class TTSModelManager:
         """
         voice_info = self.get_voice(voice_id)
         if not voice_info:
-            if voice_id in _PRECISION_ALIASES:
-                voice_info = _alias_info(voice_id, self._bundled_voice)
-            else:
-                voice_info = self._bundled_voice(voice_id)
+            voice_info = self._bundled_voice(voice_id)
 
         if not voice_info:
             LOG.error(f"Cannot find voice information for ID: {voice_id}")

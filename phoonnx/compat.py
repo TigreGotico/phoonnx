@@ -6,8 +6,8 @@ text keys of :meth:`phoonnx.config.VoiceConfig.to_dict`. A voice can arrive in a
 of a dozen other shapes: a piper or mimic3 or Coqui checkpoint, a bare transformers
 vocabulary, a sherpa ``tokens.txt``, or one of the codec-LM engines that ship no
 phoneme vocabulary at all. :func:`convert_config` turns each of them into a native
-config once. :func:`~phoonnx.config.VoiceConfig.from_dict` still loads a third-party config
-through these loaders, with a ``DeprecationWarning``.
+config once. :func:`~phoonnx.config.VoiceConfig.from_dict` loads a third-party config
+through these loaders.
 
 Each shape is handled by a loader that knows how to recognise it
 (:meth:`ConfigLoader.detect`) and how to turn it into the handful of fields that
@@ -185,8 +185,7 @@ def vocabulary_from_coqui_config(cfg: Dict[str, Any]) -> 'Vocabulary':
     elif clazz == "TTS.tts.utils.text.characters.Graphemes":
         vocab = list(characters)
         if unique:
-            # NOTE: deduplication in coqui does not preserve order
-            # MUST be used together with is_sorted
+            # As in coqui: set() loses the order, so only a sorted vocab gives stable ids.
             vocab = list(set(vocab))
         if sort:
             vocab = sorted(vocab)
@@ -424,18 +423,6 @@ class ConfigLoader:
         raise NotImplementedError
 
 
-def _adapter_owned_tokenizer() -> TTSTokenizer:
-    """An empty tokenizer, for engines whose adapter owns the text -> id path."""
-    return TTSTokenizer(
-        Vocabulary(char2idx={}, pad=DEFAULT_PAD_TOKEN),
-        add_blank_char=False,
-        add_blank_word=False,
-        use_eos_bos=False,
-        blank_at_end=False,
-        blank_at_start=False,
-    )
-
-
 class RawTextLoader(ConfigLoader):
     """Codec-LM engines that consume raw text.
 
@@ -463,7 +450,10 @@ class RawTextLoader(ConfigLoader):
     def load(cls, request: LoadRequest) -> LoadedFields:
         request.config.setdefault("audio", {}).setdefault("sample_rate", cls.SAMPLE_RATE)
         return LoadedFields(
-            tokenizer=_adapter_owned_tokenizer(),
+            # An empty tokenizer: the adapter owns the text -> id path.
+            tokenizer=TTSTokenizer(Vocabulary(char2idx={}, pad=DEFAULT_PAD_TOKEN),
+                                   add_blank_char=False, add_blank_word=False, use_eos_bos=False,
+                                   blank_at_end=False, blank_at_start=False),
             engine=cls.ENGINE,
             lang_code=request.lang_code,
             phoneme_type=request.phoneme_type or PhonemeType.UNICODE,
@@ -516,7 +506,10 @@ class PhoonnxLoader(ConfigLoader):
     @classmethod
     def load(cls, request: LoadRequest) -> LoadedFields:
         config = request.config
-        inference = config.get("inference", {})
+        for field in ("phoneme_type", "blank_between", "alphabet"):
+            if field in config and config[field] is None:
+                raise ValueError(f"config field {field} is null")
+        inference = config.get("inference") or {}
         # before any config write: an unknown alphabet raises, and the caller's
         # dict must come back untouched when it does
         alphabet = request.alphabet or Alphabet(config.get("alphabet", "ipa"))
@@ -929,7 +922,9 @@ class CanonicalLoader(ConfigLoader):
 
     @classmethod
     def detect(cls, request: LoadRequest) -> bool:
-        return True
+        config = request.config
+        return bool("phoneme_id_map" in config or config.get("engine")
+                    or request.engine or request.phoneme_type)
 
     @classmethod
     def load(cls, request: LoadRequest) -> LoadedFields:
@@ -960,6 +955,55 @@ class CanonicalLoader(ConfigLoader):
         )
 
 
+class PawpLoader(RawTextLoader):
+    """PAWP-TTS: the adapter reads IPA tokens from the ``pawp`` phonemizer and holds the model's vocabulary."""
+
+    ENGINE = Engine.PAWP
+    ALPHABET = Alphabet.IPA
+
+
+class TinyVanyaLoader(ConfigLoader):
+    """The ``onnx/*.json`` metadata of region23/tiny-vanya.
+
+    A token id is its index in ``symbols``; ``<bos>`` and ``<eos>`` wrap each
+    utterance and ``<sp>`` separates words. The ``tiny_vanya`` phonemizer gives
+    these ids and the stress stream itself. A speaker id is its index in ``voices``.
+    """
+
+    @classmethod
+    def detect(cls, request: LoadRequest) -> bool:
+        config = request.config
+        return (str(config.get("frontend", "")).startswith("espeak-ru-dizione")
+                and "symbols" in config and "voices" in config)
+
+    @classmethod
+    def load(cls, request: LoadRequest) -> LoadedFields:
+        config = request.config
+        symbols, voices = config["symbols"], config["voices"]
+        config.update({
+            "audio": {"sample_rate": config["sample_rate"]},
+            "hop_length": config["hop"],
+            "num_symbols": len(symbols),
+            "num_speakers": len(voices),
+            "speaker_id_map": {voice: i for i, voice in enumerate(voices)},
+            "keep_punctuation": True,
+            "phoneme_id_map": {symbol: i for i, symbol in enumerate(symbols)},
+            "pad": "<pad>", "blank": "<pad>", "bos": "<bos>", "eos": "<eos>",
+            "add_blank_char": False, "add_blank_word": False, "use_eos_bos": False,
+            "blank_at_start": False, "blank_at_end": False, "fold_compounds": False,
+            "word_sep_token": "<sp>",
+        })
+        return LoadedFields(
+            tokenizer=TTSTokenizer.from_phoonnx_config(config),
+            engine=Engine.TINYVOCA,
+            lang_code="ru-RU",
+            phoneme_type=PhonemeType.TINY_VANYA,
+            alphabet=Alphabet.IPA,
+            keep_punctuation=True,
+            pinned=frozenset({"engine", "phoneme_type", "alphabet"}),
+        )
+
+
 def _raw_text_loader(engine: Engine, sample_rate: int) -> Type[RawTextLoader]:
     """A :class:`RawTextLoader` for an engine that differs only in sample rate."""
     return type(f"{engine.name.title()}Loader", (RawTextLoader,),
@@ -981,7 +1025,10 @@ LOADERS: List[Type[ConfigLoader]] = [
     _raw_text_loader(Engine.MAGPIE, 22050),
     _raw_text_loader(Engine.ARKTTS, 44100),
     _raw_text_loader(Engine.QWEN3TTS, 24000),
+    _raw_text_loader(Engine.LIBRATTS, 24000),
     _raw_text_loader(Engine.OUTETTS, 24000),
+    PawpLoader,
+    TinyVanyaLoader,
     PhoonnxLoader,
     VoskLoader,
     PiperLoader,
@@ -998,7 +1045,24 @@ def load_voice_fields(request: LoadRequest) -> LoadedFields:
     for loader in LOADERS:
         if loader.detect(request):
             return resolve_overrides(loader.load(request), request)
-    raise RuntimeError("no config loader matched")  # pragma: no cover
+    keys = sorted(request.config)
+    raise ValueError("Unknown voice config format: no loader accepts a config "
+                     f"with the keys {keys[:10]}{' ...' if len(keys) > 10 else ''} "
+                     "and no phoneme_id_map, engine or phoneme_type")
+
+
+DEFAULT_SAMPLE_RATE = 16000
+
+
+def _required_section(config: Dict[str, Any], name: str) -> Dict[str, Any]:
+    section = config.get(name, {})
+    if section is None:
+        raise ValueError(f"config field {name} is null")
+    return section
+
+
+def _default_if_null(value, default):
+    return default if value is None else value
 
 
 def build_voice_config(config: Dict[str, Any],
@@ -1036,13 +1100,20 @@ def build_voice_config(config: Dict[str, Any],
     ))
     LOG.debug(f"phonemizer: {loaded.phoneme_type}")
 
-    inference = config.get("inference", {})
+    inference = config.get("inference") or {}
+    audio = _required_section(config, "audio")
+    sample_rate = audio.get("sample_rate", DEFAULT_SAMPLE_RATE)
+    if sample_rate is None:
+        raise ValueError("config field audio.sample_rate is null")
+    num_speakers = config.get("num_speakers", 1)
+    if num_speakers is None:
+        raise ValueError("config field num_speakers is null")
     return VoiceConfig(
         tokenizer=loaded.tokenizer,
-        num_langs=config.get("num_langs", 1),
-        num_symbols=config.get("num_symbols", 256),
-        num_speakers=config.get("num_speakers", 1),
-        sample_rate=config.get("audio", {}).get("sample_rate", 16000),
+        num_langs=_default_if_null(config.get("num_langs"), 1),
+        num_symbols=_default_if_null(config.get("num_symbols"), 256),
+        num_speakers=num_speakers,
+        sample_rate=sample_rate,
         noise_scale=inference.get("noise_scale"),
         length_scale=inference.get("length_scale"),
         noise_w_scale=inference.get("noise_w"),
@@ -1058,6 +1129,7 @@ def build_voice_config(config: Dict[str, Any],
         text_casing=config.get("text_casing", "ignore"),
         grapheme_id_map=config.get("grapheme_id_map") or {},
         phonemizer_identity=config.get("phonemizer_identity"),
+        phonemizer_identity_by_lang=config.get("phonemizer_identity_by_lang") or {},
         phoneme_type=loaded.phoneme_type,
         speaker_id_map=config.get("speaker_id_map") or {},
         default_speaker_id=config.get("default_speaker_id"),
@@ -1091,23 +1163,13 @@ def convert_config(path_or_dict: Union[str, Path, Dict[str, Any]], *,
                    **overrides: Any) -> Dict[str, Any]:
     """Turn a voice config of any format into a native phoonnx ``config.json`` dict.
 
-    The result is what :meth:`phoonnx.config.VoiceConfig.to_dict` writes. It loads through
-    :meth:`~phoonnx.config.VoiceConfig.from_dict` with no companion file and no override, and
-    gives the same token ids as the original config does with them. A Chatterbox config
-    still needs ``bpe_tokenizer_json`` at load. A native config comes back in normal form.
-
-    Parameters:
-        path_or_dict: The config, as a dict or the path of a JSON file.
-        vocab: The ``vocab.json`` of a transformers export, as a dict or a path.
-        tokens: Path of a ``tokens.txt``, or a ``.json`` token map, which mimic3
-            voices and sherpa-onnx style models need.
-        tokenizer_config: The ``tokenizer_config.json`` of a transformers export.
-        overrides: ``lang_code``, ``phoneme_type``, ``alphabet``, ``engine``,
-            ``engine_params``, ``bpe_tokenizer_json`` and ``lang_tokens``, with the
-            meaning they have in :meth:`phoonnx.config.VoiceConfig.from_dict`.
-
-    Raises:
-        ValueError: If the format needs a companion file that was not given.
+    The result loads through :meth:`~phoonnx.config.VoiceConfig.from_dict` with no companion
+    file and gives the same token ids. A Chatterbox config still needs ``bpe_tokenizer_json``
+    at load, and a native config comes back in normal form. ``vocab`` and
+    ``tokenizer_config`` are the files of a transformers export; ``tokens`` is a
+    ``tokens.txt`` or ``.json`` token map (mimic3, sherpa-onnx). ``overrides`` are the other
+    keyword arguments of ``from_dict``. Raises ``ValueError`` when the format needs a
+    companion file that was not given.
     """
     return build_voice_config(
         _read_json(path_or_dict),

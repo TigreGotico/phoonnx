@@ -61,16 +61,12 @@ def _base_language(tag: str) -> str:
     return tag.split("-")[0].split("_")[0].lower()
 
 
-def _any_locale_text_preprocessing(text: str) -> str:
-    """NeMo's ``any_locale_text_preprocessing``: NFC, and U+2019 read as an apostrophe."""
-    return unicodedata.normalize("NFC", text).replace("\u2019", "'")
-
-
 #: Text preprocessing a character sub-tokenizer applies before it reads the characters,
 #: by the name the exporter records.
 TEXT_PREPROCESSING: Dict[str, Callable[[str], str]] = {
     "none": lambda text: text,
-    "any_locale": _any_locale_text_preprocessing,
+    # NeMo's any_locale_text_preprocessing: NFC, and U+2019 read as an apostrophe.
+    "any_locale": lambda text: unicodedata.normalize("NFC", text).replace("\u2019", "'"),
 }
 
 # Special tokens live at the end of each codebook, after the codec tokens.

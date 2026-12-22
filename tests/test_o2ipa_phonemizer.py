@@ -5,7 +5,8 @@ extras), so it is imported unconditionally -- no importorskip.
 """
 import pytest
 
-from phoonnx.config import PhonemeType, Alphabet, get_phonemizer
+from phoonnx.config import PhonemeType, Alphabet
+from scriptconv.phonemizers import get_phonemizer
 from scriptconv.phonemizers.o2ipa import Orthography2IPAPhonemizer
 
 
@@ -52,4 +53,4 @@ def test_instance_caches_engines():
     p.phonemize_string("Kaixo", "eu")
     p.phonemize_string("mundua", "eu")
     resolved = Orthography2IPAPhonemizer.get_lang("eu")
-    assert resolved in p._cache
+    assert list(p._cache) == [(resolved, None)]

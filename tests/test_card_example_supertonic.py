@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from card_examples import UnsupportedExample, index_files, standalone_example  # noqa: E402
 import phoonnx.engines.supertonic as supertonic_engine  # noqa: E402
 from phoonnx.engines.base import AdapterSynthesisRequest  # noqa: E402
+from phoonnx.config import SynthesisConfig  # noqa: E402
 
 SUPERTONIC_HUB = "https://huggingface.co/Phoonnx/supertonic-x/resolve/main/"
 SUPERTONIC_ENTRY = {"voice_id": "supertonic/F1/en", "engine": "supertonic", "lang": "en",
@@ -70,7 +71,7 @@ def test_supertonic_example_matches_the_adapter(tmp_path, monkeypatch):
         "style_path": str(tmp_path / "F1.json")}))
     adapter.duration_predictor = adapter.text_encoder = adapter.vocoder = FakeSupertonicGraph()
     voice = types.SimpleNamespace(config=types.SimpleNamespace(lang_code="en"))
-    [ids] = adapter.encode_text(SUPERTONIC_TEXT, voice, None)
+    [ids] = adapter.encode_text(SUPERTONIC_TEXT, voice, SynthesisConfig())
     assert names["ids"] == list(ids)
     monkeypatch.setattr(supertonic_engine.np.random, "default_rng",
                         lambda seed=None, rng=np.random.default_rng: rng(0))

@@ -30,7 +30,7 @@ def _make_mock_voice(sample_rate=16000, add_diacritics=False):
     voice.config.lang_code = "en-US"
     voice.phonetic_spellings = None
     voice.phonemize.return_value = [["h", "i"], ["b", "y", "e"]]
-    voice.phonemes_to_ids.side_effect = lambda phonemes: list(range(len(phonemes)))
+    voice.tokenizer.tokenize.side_effect = lambda phonemes: list(range(len(phonemes)))
 
     def _synthesize(text, syn_config=None):
         for _ in range(2):
@@ -41,10 +41,7 @@ def _make_mock_voice(sample_rate=16000, add_diacritics=False):
 
     voice.synthesize.side_effect = _synthesize
 
-    def _phoneme_ids_to_audio(phoneme_ids, syn_config=None):
-        return np.zeros(sample_rate // 4, dtype=np.float32)
-
-    voice.phoneme_ids_to_audio.side_effect = _phoneme_ids_to_audio
+    voice._infer.return_value = (np.zeros(sample_rate // 4, dtype=np.float32), None)
     return voice
 
 

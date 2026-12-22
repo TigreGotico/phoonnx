@@ -20,9 +20,7 @@ class BlankBetween(str, Enum):
 
 
 PHONEME_ID_LIST = List[int]
-PHONEME_ID_MAP = Dict[str, int]
 PHONEME_LIST = List[str]
-PHONEME_WORD_LIST = List[PHONEME_LIST]
 
 DEFAULT_IPA_PHONEME_ID_MAP: Dict[str, PHONEME_ID_LIST] = {
     "_": [0],
@@ -220,17 +218,6 @@ PUNCTUATION_MAP: Mapping[str, str] = {";": ",", ":": ",", "?": ".", "!": "."}
 """Default punctuation simplification into short (,) and long (.) pauses"""
 
 
-def _moved_to_compat(old: str, new: str):
-    """A static method that calls ``phoonnx.compat.<new>`` and warns that the name moved."""
-    def forward(*args, **kwargs):
-        from phoonnx import compat
-        from phoonnx.config import _warn_moved
-        _warn_moved(old, f"phoonnx.compat.{new}")
-        return getattr(compat, new)(*args, **kwargs)
-    forward.__doc__ = f"Deprecated. Use :func:`phoonnx.compat.{new}`."
-    return staticmethod(forward)
-
-
 @dataclass
 class Vocabulary:
     """
@@ -275,9 +262,6 @@ class Vocabulary:
         return Vocabulary(char2idx=char2idx, pad=pad, eos=eos, bos=bos, blank=blank,
                           blank_word=cfg.get("blank_word"))
 
-    from_piper_config = _moved_to_compat("Vocabulary.from_piper_config", "vocabulary_from_piper_config")
-    from_mimic3_config = _moved_to_compat("Vocabulary.from_mimic3_config", "vocabulary_from_mimic3_config")
-
     @staticmethod
     def from_supertonic_indexer(indexer: List[int]) -> 'Vocabulary':
         """
@@ -303,9 +287,6 @@ class Vocabulary:
             if token_id is not None and token_id >= 0
         }
         return Vocabulary(char2idx=char2idx)
-
-    from_tokens_txt = _moved_to_compat("Vocabulary.from_tokens_txt", "vocabulary_from_tokens_txt")
-    from_coqui_config = _moved_to_compat("Vocabulary.from_coqui_config", "vocabulary_from_coqui_config")
 
     @property
     def idx2char(self) -> Dict[int, str]:
@@ -509,6 +490,10 @@ class TTSTokenizer:
                     lowered = char.lower()
                     if lowered != char and lowered in self.vocabulary.char2idx:
                         idx = self.vocabulary.char2idx[lowered]
+                    elif lowered != char:
+                        decomposed = unicodedata.normalize("NFD", lowered)
+                        if len(decomposed) > 1 and all(c in self.vocabulary.char2idx for c in decomposed):
+                            idx = [self.vocabulary.char2idx[c] for c in decomposed]
 
                 if idx is None:
                     self._warn_unknown(char)
@@ -711,21 +696,12 @@ class TTSTokenizer:
                             blank_after=None if blank_after is None else frozenset(blank_after),
                             unknown_id=unknown_id)
 
-    from_piper_config = _moved_to_compat("TTSTokenizer.from_piper_config", "from_piper_config")
-    from_vosk_config = _moved_to_compat("TTSTokenizer.from_vosk_config", "from_vosk_config")
-    from_mimic3_config = _moved_to_compat("TTSTokenizer.from_mimic3_config", "from_mimic3_config")
-    from_tokens_txt = _moved_to_compat("TTSTokenizer.from_tokens_txt", "from_tokens_txt")
-    from_coqui_config = _moved_to_compat("TTSTokenizer.from_coqui_config", "from_coqui_config")
-
 
 def load_tokenizers_package(tokenizer_json: str):
     """Read a HuggingFace ``tokenizer.json`` with the ``tokenizers`` package.
 
-    The result encodes and decodes on tokenizers 0.x and 1.x. From 1.0.0rc4
-    a ``Tokenizer`` only holds the configuration, and only the
-    ``CompiledTokenizer`` that ``compile()`` builds can encode. Earlier 1.0
-    release candidates encode with the ``Tokenizer`` and have no
-    ``compile()``, so the test is for the method, not for the version.
+    From tokenizers 1.0.0rc4 only the ``CompiledTokenizer`` that ``compile()`` builds can
+    encode; earlier releases have no ``compile()`` and encode with the ``Tokenizer``.
     """
     from tokenizers import Tokenizer
     tokenizer = Tokenizer.from_file(str(tokenizer_json))
@@ -773,7 +749,8 @@ class BPETokenizer:
     def __init__(self, tokenizer_json: str):
         self._tok = load_hf_tokenizer(tokenizer_json)
 
-    # vocab-lookup token roles do not apply to subword tokenization
+    # A subword model has no symbol vocabulary and none of its token roles.
+    vocabulary = None
     pad_id = None
     blank_id = None
     blank_word_id = None
@@ -785,9 +762,6 @@ class BPETokenizer:
         if isinstance(text, (list, tuple)):
             text = "".join(text)
         return list(self._tok.encode(text).ids)
-
-    def encode(self, text: Union[str, List[str]]) -> List[int]:
-        return self.tokenize(text)
 
     def decode(self, ids: List[int], skip_special_tokens: bool = True) -> str:
         """Subword ids back to text — the inverse of :meth:`tokenize`.

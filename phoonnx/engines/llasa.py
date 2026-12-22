@@ -69,7 +69,7 @@ import onnxruntime
 from quebra_frases import span_indexed_sentence_tokenize
 
 from phoonnx.engines._sampling import NUCLEUS_HEAD, ranked, softmax
-from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
+from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
 from phoonnx.providers import make_session
 from phoonnx.util import LOG
 
@@ -326,7 +326,7 @@ class LlasaAdapter(BaseOnnxAdapter):
         if not codes:
             return np.zeros(0, np.float32)
         arr = np.asarray(codes, np.int64).reshape(1, 1, -1)
-        name = self.codec.get_inputs()[0].name
+        name = next(iter(graph_inputs(self.codec)))
         audio = self.codec.run(None, {name: arr})[0]
         return np.asarray(audio, np.float32).reshape(-1)
 

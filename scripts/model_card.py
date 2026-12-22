@@ -21,7 +21,7 @@ an upper bound that holds if a released package was used.
 
 Usage::
 
-    python scripts/model_card.py Phoonnx/phoonnx_pt-PT_miro_unicode --out cards/
+    python scripts/model_card.py OpenVoiceOS/phoonnx_pt-PT_miro_unicode --out cards/
     python scripts/model_card.py --all-inhouse --out cards/
 """
 import json
@@ -553,10 +553,13 @@ def _single_config(repo_id: str, files: List[str]) -> str:
     return configs[0]
 
 
+INHOUSE_ORGS = ("OpenVoiceOS", "TigreGotico")
+
+
 @click.command()
 @click.argument("repos", nargs=-1)
 @click.option("--all-inhouse", is_flag=True,
-              help="Render every Phoonnx phoonnx_* and pipertts_* repo.")
+              help="Render every phoonnx_* and pipertts_* repo of the in-house orgs.")
 @click.option("--out", "out_dir", type=click.Path(path_type=Path), required=True,
               help="Directory that receives <repo name>/README.md.")
 def main(repos: Tuple[str, ...], all_inhouse: bool, out_dir: Path) -> None:
@@ -565,7 +568,7 @@ def main(repos: Tuple[str, ...], all_inhouse: bool, out_dir: Path) -> None:
     api = HfApi()
     repo_ids = list(repos)
     if all_inhouse:
-        repo_ids += sorted(m.id for m in api.list_models(author="Phoonnx")
+        repo_ids += sorted(m.id for org in INHOUSE_ORGS for m in api.list_models(author=org)
                            if m.id.split("/")[1].startswith(("phoonnx_", "pipertts_")))
     provenance = load_provenance()
     index = load_voice_index()

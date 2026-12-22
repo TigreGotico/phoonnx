@@ -21,14 +21,13 @@ from unittest.mock import MagicMock, patch
 import scriptconv.diacritics as scd
 from scriptconv.frontend import Stages
 from scriptconv.phonemizers.base import GraphemePhonemizer, UnicodeCodepointPhonemizer
-from scriptconv.phonemizers.mul import EspeakPhonemizer
+from scriptconv_copyleft.phonemizers.mul import EspeakPhonemizer
 from scriptconv.phonemizers.shami import ShamiPhonemizer
 
-from phoonnx.config import (Alphabet, PhonemeType, SynthesisConfig, VoiceConfig,
-                            get_conversion, get_phonemizer)
+from phoonnx.config import Alphabet, PhonemeType, SynthesisConfig, VoiceConfig
 from phoonnx.engines import get_adapter
-from phoonnx.util import normalize
-from phoonnx.version import VERSION_MAJOR
+from text2spoken import normalize
+from phoonnx.encoders import stages_of
 from phoonnx.voice import TTSVoice
 
 ARABIC_DIGITS = "عندي 3 قطط."
@@ -169,7 +168,7 @@ class TestTextTokenEngines(unittest.TestCase):
     def test_a_caller_switches_the_hook_off(self):
         voice = _voice("en", PhonemeType.GRAPHEMES, Alphabet.GRAPHEMES)
         text = "I have 5 cats"
-        stages = voice._stages(SynthesisConfig())
+        stages = stages_of(voice._with_voice_defaults(SynthesisConfig()))
         self.assertEqual(_encoded_text(voice, text), normalize(text, "en"))
         self.assertEqual(voice.frontend.prepare(text, Stages(normalize=False)), text)
         self.assertEqual(voice.frontend.phonemize(text, Stages(normalize=False)),
@@ -227,7 +226,7 @@ class TestNormaliser(unittest.TestCase):
     def test_espeak_keeps_contractions_and_expands_digits(self):
         voice = _voice("en-US", PhonemeType.ESPEAK, Alphabet.IPA)
         text = "I don't have 5 cats"
-        expected = EspeakPhonemizer().phonemize(normalize(text, "en-US", expand_contractions=False), "en-US")
+        expected = EspeakPhonemizer().phonemize(normalize(text, "en-US"), "en-US")
         self.assertEqual(_synthesis_phonemes(voice, text), expected)
 
     def test_the_normaliser_reads_the_whole_text_before_the_sentence_split(self):
@@ -267,6 +266,22 @@ class _OwnsNormalisation(UnicodeCodepointPhonemizer):
 
     def phonemize_string(self, text, lang):
         return super().phonemize_string(text.replace("5", "cinco"), lang)
+
+
+class TestLazySegments(unittest.TestCase):
+    """The text path reads sentences as the caller asks for them, so the first audio waits for no more."""
+
+    def test_the_backend_reads_only_the_first_sentence_before_the_first_utterance(self):
+        voice = _voice("en")
+        read = []
+        phonemize_string = voice.phonemizer.phonemize_string
+        voice.phonemizer.phonemize_string = lambda text, lang: read.append(text) or phonemize_string(text, lang)
+        utterances = voice.prepare("One. Two. Three. Four. Five.", SynthesisConfig())
+        first = next(iter(utterances))
+        self.assertEqual("".join(first.symbols), "One")
+        self.assertEqual(read, ["One"])
+        list(utterances)
+        self.assertEqual(read, ["One", "Two", "Three", "Four", "Five"])
 
 
 class TestOwnedNormalisation(unittest.TestCase):
@@ -331,24 +346,7 @@ class TestPhonemizerChanges(unittest.TestCase):
         self.assertEqual(_synthesis_phonemes(voice, "ab, cd."), [list("ab, cd.")])
 
 
-class TestDeprecatedShims(unittest.TestCase):
-    removal = f"{VERSION_MAJOR + 1}.0.0"
-
-    def test_get_phonemizer_warns_and_still_normalises(self):
-        with self.assertWarns(DeprecationWarning) as caught:
-            phonemizer = get_phonemizer(PhonemeType.UNICODE)
-        self.assertIn(f"removed in phoonnx {self.removal}", str(caught.warning))
-        self.assertEqual(phonemizer.phonemize("2 ab", "en"), [list(normalize("2 ab", "en"))])
-
-    def test_get_conversion_warns_and_still_converts(self):
-        voice = _voice("en")
-        with self.assertWarns(DeprecationWarning) as caught:
-            graph, prepare = get_conversion(voice.phonemizer, voice.config, SynthesisConfig(),
-                                            Alphabet.UNICODE)
-        self.assertIn(f"removed in phoonnx {self.removal}", str(caught.warning))
-        self.assertEqual(list(graph.convert("ab", "text", "unicode")), [(["a", "b"], {})])
-        self.assertEqual(prepare("ab"), "ab")
-
+class TestNoDeprecatedNames(unittest.TestCase):
     def test_a_voice_uses_no_deprecated_name(self):
         with warnings.catch_warnings():
             warnings.simplefilter("error", DeprecationWarning)

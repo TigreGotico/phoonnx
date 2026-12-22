@@ -31,6 +31,14 @@ class TestBundledIndexFiles(unittest.TestCase):
             problems += validate_index_file(path)
         self.assertEqual(problems, [], "\n".join(problems))
 
+    def test_private_repo_voice_is_not_in_the_index(self):
+        """The repo of this voice, TigreGotico/phoonnx_pt-PT_miro_tugaphone, is private, so its
+        download fails for every user. Add the entry back only when the repo is public."""
+        private_id = "OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone"
+        for path in TTSModelManager.voice_index_files():
+            index = json.loads(path.read_text(encoding="utf-8"))
+            self.assertFalse(private_id in index, f"{private_id} is in {path.name}")
+
     def test_every_bundled_entry_loads_into_the_dataclass(self):
         for path in TTSModelManager.voice_index_files():
             with open(path, encoding="utf-8") as f:
@@ -38,6 +46,35 @@ class TestBundledIndexFiles(unittest.TestCase):
             for voice_id, entry in index.items():
                 with self.subTest(index=path.name, voice=voice_id):
                     TTSModelInfo(**entry)
+
+
+def _bcp47_case(tag):
+    """Language lower case, script title case, region upper case; a private-use tail as written."""
+    head, sep, private = tag.partition("-x-")
+    parts = head.split("-")
+    cased = [parts[0].lower()]
+    for part in parts[1:]:
+        if len(part) == 4 and part.isalpha():
+            part = part.title()
+        elif len(part) == 2 and part.isalpha():
+            part = part.upper()
+        cased.append(part)
+    return "-".join(cased) + sep + private
+
+
+class TestIndexLanguageTags(unittest.TestCase):
+
+    def test_every_language_tag_is_cased_as_bcp47(self):
+        wrong = []
+        for path in TTSModelManager.voice_index_files():
+            with open(path, encoding="utf-8") as f:
+                index = json.load(f)
+            for voice_id, entry in index.items():
+                for field in ("lang", "phonemizer_lang"):
+                    tag = entry.get(field)
+                    if tag and tag != _bcp47_case(tag):
+                        wrong.append(f"{path.name} {voice_id} {field}={tag!r}")
+        self.assertEqual(wrong, [], "\n".join(wrong))
 
 
 class TestValidateEntry(unittest.TestCase):
@@ -102,6 +139,56 @@ class TestValidateEntry(unittest.TestCase):
         problems = validate_entry("org/voice", self._entry(voice_id="org/other"))
         self.assertEqual(len(problems), 1)
         self.assertIn("does not match the key", problems[0])
+
+
+class TestLicenceFields(unittest.TestCase):
+
+    SPDX = ["MIT", "Apache-2.0", "GPL-3.0-only", "GPL-3.0-or-later", "LGPL-3.0-only",
+            "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "CC-BY-NC-4.0", "CC-BY-SA-4.0",
+            "CC-BY-NC-SA-4.0", "CC-BY-NC-ND-4.0", "CC-BY-3.0", "GPL-2.0-only", "Unlicense"]
+    CARD = "https://huggingface.co/org/repo/blob/0123456789abcdef0123456789abcdef01234567/README.md"
+
+    def _problems(self, **fields):
+        entry = {"voice_id": "org/voice", "lang": "pt-PT",
+                 "model_url": "https://example.invalid/model.onnx", **fields}
+        return validate_entry("org/voice", entry)
+
+    def test_a_license_is_an_spdx_id_or_other(self):
+        for license in self.SPDX:
+            with self.subTest(license=license):
+                self.assertEqual(self._problems(license=license, license_source=self.CARD), [])
+        self.assertEqual(self._problems(license="other", license_source=self.CARD), [])
+        self.assertEqual(self._problems(license="MIT"), [])
+        self.assertEqual(len(self._problems(license="mit license")), 1)
+        self.assertEqual(len(self._problems(license="mit")), 1)
+        self.assertEqual(len(self._problems(license="OpenRAIL", license_source=self.CARD)), 1)
+
+    def test_other_needs_a_source(self):
+        self.assertEqual(self._problems(license="other"),
+                         ["org/voice: license 'other' needs a license_source"])
+
+    def test_license_source_is_an_http_url(self):
+        self.assertEqual(self._problems(license="MIT", license_source="http://example.invalid/LICENSE"), [])
+        self.assertEqual(self._problems(license="MIT", license_source="README.md"),
+                         ["org/voice: license_source is 'README.md', expected an http(s) URL"])
+        for bad in ("http://", "https://e.com/ a", "ftp://x/y", "https://[::1", "http://[x]/"):
+            with self.subTest(source=bad):
+                self.assertEqual(len(self._problems(license="MIT", license_source=bad)), 1)
+
+    def test_a_source_needs_a_license(self):
+        self.assertEqual(self._problems(license_source=self.CARD),
+                         ["org/voice: license_source needs a license"])
+
+    def test_null_licence_fields_load_and_round_trip(self):
+        self.assertEqual(self._problems(license=None, license_source=None), [])
+        for path in TTSModelManager.voice_index_files()[:3]:
+            with open(path, encoding="utf-8") as f:
+                voice_id, entry = next(iter(json.load(f).items()))
+            with self.subTest(voice=voice_id):
+                d = TTSModelInfo(**entry).to_dict()
+                self.assertEqual((d["license"], d["license_source"]),
+                                 (entry.get("license"), entry.get("license_source")))
+                self.assertEqual(TTSModelInfo(**d).to_dict(), d)
 
 
 class TestFutureFieldTypes(unittest.TestCase):
@@ -193,6 +280,55 @@ class TestValidateIndexFile(unittest.TestCase):
         problems = validate_index_file(path)
         self.assertEqual(len(problems), 1)
         self.assertIn("unknown field 'phonemizer_langg'", problems[0])
+
+
+class TestDiiTugaphoneEntry(unittest.TestCase):
+
+    def test_files_are_pinned_to_one_revision(self):
+        base = ("https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/"
+                "69f92573e486a4dfa2240e25ed07a1b4edaf0ab4/")
+        manager = TTSModelManager()
+        manager.merge_default_voices()
+        voice = manager.voices["OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone"]
+        self.assertEqual((voice.model_url, voice.config_url), (base + "model.onnx", base + "config.json"))
+
+
+class TestIberianDiiEntry(unittest.TestCase):
+    REVISION = "98bbadce63963d7ae61686024eba6d94a279d911"
+    VOICE_ID = "TigreGotico/IberianVITS_dii_o2i"
+
+    def test_files_are_pinned_to_one_revision(self):
+        base = f"https://huggingface.co/{self.VOICE_ID}/resolve/{self.REVISION}/"
+        manager = TTSModelManager()
+        manager.merge_default_voices()
+        voice = manager.voices[self.VOICE_ID]
+        self.assertEqual((voice.model_url, voice.config_url), (base + "model.onnx", base + "config.json"))
+        self.assertEqual((voice.lang, voice.engine, voice.license), ("pt-PT", "phoonnx", "CC-BY-NC-ND-4.0"))
+        self.assertEqual(voice.license_source, f"https://huggingface.co/{self.VOICE_ID}")
+
+    def test_plugin_resolves_the_voice_for_galician(self):
+        from phoonnx.opm import PhoonnxTTSPlugin
+        with patch.object(TTSModelInfo, "download_model") as download:
+            plugin = PhoonnxTTSPlugin(config={"lang": "gl", "voice": self.VOICE_ID})
+        self.assertEqual(plugin.voice_info.voice_id, self.VOICE_ID)
+        self.assertEqual(plugin.voice_info.model_url.split("/resolve/")[1],
+                         f"{self.REVISION}/model.onnx")
+        download.assert_not_called()
+
+
+class TestMultilectDiiEntry(unittest.TestCase):
+    REVISION = "2ac95f32c54459a9f83c13956226fd2a2939fc2c"
+    VOICE_ID = "TigreGotico/phoonnx_pt-multilect_dii_tugaphone"
+
+    def test_files_are_pinned_to_one_revision(self):
+        base = f"https://huggingface.co/{self.VOICE_ID}/resolve/{self.REVISION}/"
+        manager = TTSModelManager()
+        manager.merge_default_voices()
+        voice = manager.voices[self.VOICE_ID]
+        self.assertEqual((voice.model_url, voice.config_url), (base + "model.onnx", base + "config.json"))
+        self.assertEqual((voice.lang, voice.engine, voice.phoneme_type, voice.license),
+                         ("pt-PT", "phoonnx", "tugaphone", "CC-BY-NC-ND-4.0"))
+        self.assertEqual(voice.license_source, f"https://huggingface.co/{self.VOICE_ID}")
 
 
 if __name__ == "__main__":

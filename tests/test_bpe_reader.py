@@ -353,10 +353,15 @@ class TestMergeLoopIsNotQuadratic(unittest.TestCase):
         self.skipTest("no realistic ByteLevel fixture")
 
     def _time(self, tokenizer, length):
-        text = (self.CHINESE * (length // len(self.CHINESE) + 1))[:length]
-        start = time.perf_counter()
-        tokenizer.encode(text)
-        return time.perf_counter() - start
+        """Fastest of 5 runs. Each run rotates the text so the piece cache never answers."""
+        timings = []
+        for shift in range(5):
+            source = self.CHINESE[shift:] + self.CHINESE[:shift]
+            text = (source * (length // len(source) + 1))[:length]
+            start = time.perf_counter()
+            tokenizer.encode(text)
+            timings.append(time.perf_counter() - start)
+        return min(timings)  # a stalled runner slows a run, never speeds it
 
     def test_cost_grows_about_linearly_with_pre_token_length(self):
         tokenizer = Tokenizer.from_file(self._bytelevel_fixture())
@@ -364,8 +369,8 @@ class TestMergeLoopIsNotQuadratic(unittest.TestCase):
         short = self._time(tokenizer, 1000)
         long = self._time(tokenizer, 8000)
         # 8x the text. Linear would be ~8x the time; quadratic would be ~64x.
-        # The bound is loose because a shared CI runner is a noisy clock, and
-        # still nowhere near what the rescan did (measured 0.43 s -> 27 s here).
+        # Each time is the minimum of 5 runs, so a stall of the runner does not
+        # count. The rescan took 0.43 s -> 27 s here, far above the bound.
         self.assertLess(long, max(short * 20, 0.5),
                         f"1000 chars took {short:.4f}s, 8000 took {long:.4f}s")
 

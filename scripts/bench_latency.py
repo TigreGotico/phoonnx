@@ -4,8 +4,9 @@
 Mirrors the exact call sequence of ``phoonnx.voice.TTSVoice.synthesize`` and
 times each stage with ``time.perf_counter``, plus the wall-clock time to the
 first yielded ``AudioChunk`` (time-to-first-audio, TTFA) and the total
-synthesis time. No internals are patched: every stage below calls the same
-public methods ``synthesize()`` itself calls, in the same order.
+synthesis time. No internals are patched. The engine stage calls
+``TTSVoice._infer``, the engine step of ``render``, so that the engine time and
+the post-processing time are measured apart.
 """
 import json
 import statistics
@@ -102,7 +103,7 @@ def load_voice_timed(model_path: str, config_path: Optional[str]) -> Dict[str, A
 
     (voice_config, config_dict), t_config_parse = timed(_parse_config)
 
-    resolved_providers = resolve_providers(None, use_cuda=False)
+    resolved_providers = resolve_providers()
 
     session, t_session_create = timed(lambda: make_session(model_path, providers=resolved_providers))
 
@@ -126,8 +127,7 @@ def warmup_session(voice: TTSVoice, text: str = "hi") -> float:
 
 
 def bench_stages(voice: TTSVoice, text: str, syn_config: SynthesisConfig) -> Dict[str, Any]:
-    """Time each stage of the synthesize() pipeline honestly, by calling the
-    same public methods in the same order voice.synthesize() does."""
+    """Time each stage of the synthesize() pipeline on its own, over the whole text."""
     stages: Dict[str, float] = {}
 
     working_text = text
@@ -154,7 +154,7 @@ def bench_stages(voice: TTSVoice, text: str, syn_config: SynthesisConfig) -> Dic
     sentence_phonemes, stages["phonemize"] = timed(lambda: voice.phonemize(working_text))
 
     all_ids, stages["tokenize"] = timed(
-        lambda: [voice.phonemes_to_ids(p) for p in sentence_phonemes if p]
+        lambda: [voice.tokenizer.tokenize(p) for p in sentence_phonemes if p]
     )
 
     run_times: List[float] = []
@@ -163,7 +163,7 @@ def bench_stages(voice: TTSVoice, text: str, syn_config: SynthesisConfig) -> Dic
     for phoneme_ids in all_ids:
         if not phoneme_ids:
             continue
-        audio, run_elapsed = timed(lambda: voice.phoneme_ids_to_audio(phoneme_ids, syn_config))
+        (audio, _), run_elapsed = timed(lambda: voice._infer(phoneme_ids, syn_config))
         run_times.append(run_elapsed)
 
         def _postprocess():

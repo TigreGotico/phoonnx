@@ -82,6 +82,9 @@ _QUALITY_PRESETS: Dict[str, Dict[str, Any]] = {
 class YourttsTrainingEngine(BaseTrainingEngine):
     """VITS + external d-vector conditioning (zero-shot voice cloning)."""
 
+    _speaker_encoder = None
+    _speaker_encoder_path: Optional[str] = None
+
     # ------------------------------------------------------------------
     # Required
     # ------------------------------------------------------------------
@@ -322,16 +325,13 @@ class YourttsTrainingEngine(BaseTrainingEngine):
         return extra
 
     def _get_speaker_encoder(self, speaker_encoder_path: str):
-        """Lazily build (and cache on the instance) the speaker encoder."""
-        cached = getattr(self, "_speaker_encoder", None)
-        if cached is not None and getattr(self, "_speaker_encoder_path", None) == speaker_encoder_path:
-            return cached
-        from phoonnx.engines.speaker_encoders import build_speaker_encoder
+        """The speaker encoder of *speaker_encoder_path*, built once per path."""
+        if self._speaker_encoder_path != speaker_encoder_path:
+            from phoonnx.engines.speaker_encoders import build_speaker_encoder
 
-        encoder = build_speaker_encoder(speaker_encoder_path, "coqui_resnet")
-        self._speaker_encoder = encoder
-        self._speaker_encoder_path = speaker_encoder_path
-        return encoder
+            self._speaker_encoder = build_speaker_encoder(speaker_encoder_path, "coqui_resnet")
+            self._speaker_encoder_path = speaker_encoder_path
+        return self._speaker_encoder
 
 
 # ------------------------------------------------------------------

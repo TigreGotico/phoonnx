@@ -165,7 +165,7 @@ def test_unset_scales_stay_out_of_the_inference_block():
 # Phonemizers the schema lists before a scriptconv alpha publishes them. Remove a name
 # once the scriptconv floor in pyproject.toml includes it, and give it a row in
 # docs/phonemizers.md.
-SCRIPTCONV_PENDING: set = {"pawp"}
+SCRIPTCONV_PENDING: set = set()
 ALPHABET_PENDING: set = set()
 
 
@@ -223,12 +223,6 @@ def test_frontend_is_built_from_the_native_keys():
         "en-US", PhonemeType.ESPEAK, Alphabet.IPA, "model.onnx")
     assert frontend.keep_punctuation is True
     assert (frontend.stages.diacritize, frontend.stages.diacritizer_model) == (True, "rawi")
-
-
-def test_to_native_dict_keeps_a_shim():
-    voice = load(PIPER)
-    with pytest.warns(DeprecationWarning, match=r"VoiceConfig\.to_native_dict.*VoiceConfig\.to_dict"):
-        assert voice.to_native_dict() == voice.to_dict()
 
 
 @pytest.mark.parametrize("config, companions", [

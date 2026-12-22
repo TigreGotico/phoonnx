@@ -5,7 +5,7 @@ NVIDIA NeMo's Mixer-TTS (Apache-2.0,
 nemo/collections/tts/models/mixer_tts.py @ 7256db1; paper: Tatanov et al.,
 2021, https://arxiv.org/abs/2110.03584) with the speaker/emotion/energy
 conditioning and optional LSGAN mel-patch refinement added by
-nipponjo/tts-arabic-pytorch (MIT).
+nipponjo/tts-arabic-pytorch (no licence is recorded for that repository).
 
 Training reuses the shared phoonnx preprocessing pipeline (same as the
 FastPitch engine): phoneme ids + linear-spectrogram caches come from

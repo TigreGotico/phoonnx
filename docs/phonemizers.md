@@ -77,6 +77,9 @@ Each value below is a member of `PhonemeType`. A backend for one language needs 
 | `hebrew_ipa` | IPA with stress, from text that carries niqqud | Hebrew |
 | `openjtalk_prosody` | Open JTalk IPA with accent rise, fall and phrase marks | Japanese |
 | `tltk` | TLTK IPA with a tone digit after each syllable | Thai |
+| `pawp` | PAWP-TTS frontend for English and Nepali, vendored in scriptconv-copyleft | English, Nepali |
+| `tinyvoca_ru` | tiny-voca-ru G2P (yilbegan/tiny-voca-ru), vendored in scriptconv | Russian |
+| `tiny_vanya` | Tiny Vanya frontend: eSpeak NG Russian with corrected stress | Russian, English |
 
 ## Alphabet Reference
 
@@ -156,8 +159,6 @@ The `phonemizer_model` key of a voice selects a variant, for the backends that h
 | `cotovia` | `stress` | The stress-marked notation of the HiTZ Galician model |
 | `arbtok` | `iʿrab` | The register with full case endings |
 | `byt5`, `charsiu`, `deepphonemizer` | a model id or path | The neural G2P model |
-
-`phoonnx.config.get_phonemizer` and `phoonnx.config.get_conversion` are deprecated. They warn, and the warning names the release that removes them.
 
 `frontend.backend` gives the backend of a `TextFrontend`. `phonemize_string(text, lang)` gives the phonemes of one chunk as a string:
 

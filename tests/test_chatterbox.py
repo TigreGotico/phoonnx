@@ -95,6 +95,24 @@ def test_chatterbox_requires_reference():
         ad.synthesize(_req(), None)                                    # no reference_audio
 
 
+def test_a_reference_voice_without_a_reference_names_the_need():
+    # TTSVoice.synthesize and the OVOS plugin both build the request in
+    # TTSVoice._request; with no SpeakerReference it carries no reference_audio.
+    from phoonnx.config import SynthesisConfig
+    from phoonnx.voice import TTSVoice
+
+    voice = TTSVoice.__new__(TTSVoice)
+    voice.adapter = ChatterboxAdapter()
+    voice.adapter.embed_tokens = voice.adapter.speech_encoder = voice.adapter.cond_decoder = object()
+    voice.config = SimpleNamespace(noise_scale=None, length_scale=None, noise_w_scale=None,
+                                   engine_params={}, num_speakers=1, num_langs=1,
+                                   speaker_id_map={}, lang_id_map={})
+    request = voice._request([1, 2, 3], SynthesisConfig())
+    assert "reference_audio" not in request.params
+    with pytest.raises(RuntimeError, match=r"needs a reference clip: pass SynthesisConfig\(reference=SpeakerReference"):
+        voice.adapter.synthesize(request, None)
+
+
 
 class _Session:
     def __init__(self, run, inputs=()):
@@ -271,4 +289,4 @@ def test_lahgtna_voice_index_entries():
         for field in ("model_url", "speech_encoder_url", "embed_tokens_url",
                       "conditional_decoder_url", "tokenizer_config_url"):
             assert entry[field].startswith(
-                "https://huggingface.co/Phoonnx/chatterbox-ar-lahgtna-v1-unicode/")
+                "https://huggingface.co/OpenVoiceOS-Model-Exports/chatterbox-ar-lahgtna-v1-unicode/")

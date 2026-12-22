@@ -110,7 +110,7 @@ The adapter splits text longer than 200 characters at sentence boundaries. It sy
 ## Weights and licensing
 
 The graphs live at
-[`Phoonnx/sparktts-multi-0.5b-unicode`](https://huggingface.co/Phoonnx/sparktts-multi-0.5b-unicode).
+[`OpenVoiceOS-Model-Exports/sparktts-multi-0.5b-unicode`](https://huggingface.co/OpenVoiceOS-Model-Exports/sparktts-multi-0.5b-unicode).
 The language model comes from `Fhrozen/Spark-TTS-0.5B-ONNX`, in float32. The BiCodec and wav2vec2 graphs come from `SparkAudio/Spark-TTS-0.5B`.
 
 SparkAudio releases the Spark-TTS 0.5B weights under CC-BY-NC-SA-4.0, so you may not use them commercially. The upstream code is Apache-2.0.

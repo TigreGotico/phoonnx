@@ -26,9 +26,9 @@ Three checkpoints share this architecture, and one adapter runs all of them:
 
 | Checkpoint | Mirror | Index languages |
 | --- | --- | --- |
-| [`Audio8/Audio8-TTS-Preview-0.6b`](https://huggingface.co/Audio8/Audio8-TTS-Preview-0.6b) | `Phoonnx/arktts-multi-audio8_preview-0.6b-unicode` | Cantonese, Chinese, Dutch, English, French, German, Italian, Japanese, Korean, Polish, Spanish |
-| [`itzune/zortzi-tts`](https://huggingface.co/itzune/zortzi-tts) | `Phoonnx/arktts-eu_es-zortzi-unicode` | Basque |
-| [`Edge0/Audio8-TTS-Realistic-Air`](https://huggingface.co/Edge0/Audio8-TTS-Realistic-Air) | `Phoonnx/arktts-multi-realistic-unicode` | English |
+| [`Audio8/Audio8-TTS-Preview-0.6b`](https://huggingface.co/Audio8/Audio8-TTS-Preview-0.6b) | `OpenVoiceOS-Model-Exports/arktts-multi-audio8_preview-0.6b-unicode` | Cantonese, Chinese, Dutch, English, French, German, Italian, Japanese, Korean, Polish, Spanish |
+| [`itzune/zortzi-tts`](https://huggingface.co/itzune/zortzi-tts) | `OpenVoiceOS-Model-Exports/arktts-eu_es-zortzi-unicode` | Basque |
+| [`Edge0/Audio8-TTS-Realistic-Air`](https://huggingface.co/Edge0/Audio8-TTS-Realistic-Air) | `OpenVoiceOS-Model-Exports/arktts-multi-realistic-unicode` | English |
 
 All three are Apache-2.0. Zortzi is a Basque fine-tune of Audio8 and speaks only Basque. Realistic-Air is a fine-tune of Audio8.
 
@@ -66,7 +66,7 @@ To add a voice, encode a clip offline with `scripts/conversion/arktts/mint_voice
 
 ## Sampling
 
-ArkTTS must sample. Both model cards state that greedy decoding runs into repetition loops that never reach the end-of-speech token. Sampling is on by default. The `do_sample` parameter can turn it off, but do not do that. The defaults are the values that the model cards give:
+ArkTTS must sample. The Zortzi model card states that greedy decoding runs into repetition loops that never reach the end-of-speech token. Sampling is on by default. The `do_sample` parameter can turn it off, but do not do that. The defaults are the values that the model cards give:
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
@@ -101,7 +101,7 @@ The adapter splits text longer than 200 characters at sentence boundaries and sy
 
 These limits come from the upstream models:
 
-* The models do not always speak numbers correctly. The model cards report that digits come out in a mix of languages, even when written as words. phoonnx expands numbers, dates and units to words with text2spoken before tokenization, so listen to the result when the text has numbers.
+* The models do not always speak numbers correctly. The Zortzi model card reports that digits come out in a mix of languages, even when written as words. phoonnx expands numbers, dates and units to words with text2spoken before tokenization, so listen to the result when the text has numbers.
 * The text normalization does not expand an acronym, so write it as it is spoken. The upstream example writes "TTS" as "te te ese".
 * Zortzi speaks only Basque.
 * Cloning is offline. phoonnx ships the codec decoder but not the encoder, so a reference clip becomes a voice through `mint_voice.py`, not at synthesis time.
@@ -112,4 +112,4 @@ The three checkpoints are Apache-2.0. The `maider` and `antton` clips come from 
 
 ---
 
-[← Qwen3-TTS](qwen3tts.md) · [Home](../../index.md) · [F5-TTS →](f5tts.md)
+[← Libra-TTS](libratts.md) · [Home](../../index.md) · [F5-TTS →](f5tts.md)

@@ -130,7 +130,7 @@ Make a subclass of `BaseVocoder`, write its `mel_to_audio` method, and register 
 | `raw` | `RawWaveformVocoder` | waveform (1) | 50 | any vocoder with one waveform output |
 | `griffinlim` | `GriffinLimVocoder` | no model | 99 | parametric, never auto-detected, needs `librosa` |
 
-The neural vocoders of the bundled index live in their own Hugging Face repositories, such as `Phoonnx/hifigan-tr_tr-common` and `Phoonnx/vocos-multi-alvocat-22khz`. The Coqui HiFi-GAN exports use the generator code in `scripts/conversion/coqui_fastpitch_export/hifigan_generator.py`, which needs no `coqui-tts` package. A vocoder works only with an acoustic model whose mel settings and normalization match it.
+The neural vocoders of the bundled index live in their own Hugging Face repositories, such as `OpenVoiceOS-Model-Exports/hifigan-tr_tr-common` and `OpenVoiceOS-Model-Exports/vocos-multi-alvocat-22khz`. The Coqui HiFi-GAN exports use the generator code in `scripts/conversion/coqui_fastpitch_export/hifigan_generator.py`, which needs no `coqui-tts` package. A vocoder works only with an acoustic model whose mel settings and normalization match it.
 
 ---
 

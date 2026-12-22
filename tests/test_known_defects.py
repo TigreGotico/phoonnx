@@ -501,34 +501,6 @@ def test_an_unknown_speaker_name_names_the_speakers_of_the_voice():
     assert "alice" in str(caught.value) and "bob" in str(caught.value), caught.value
 
 
-def test_a_json_round_trip_keeps_the_speaker_of_a_1x_speaker_id():
-    from phoonnx.config import SynthesisConfig
-
-    voice = _voice("vits", num_speakers=50, speaker_id_map={"40": 3})
-    with pytest.warns(DeprecationWarning):
-        config = SynthesisConfig(speaker_id="40")
-    reloaded = SynthesisConfig.from_dict(json.loads(json.dumps(config.to_dict())))
-    with patch.object(voice.adapter, "synthesize", wraps=voice.adapter.synthesize) as engine:
-        list(voice.synthesize("abc", config))
-        list(voice.synthesize("abc", reloaded))
-    original, round_tripped = (call.args[0].speaker_id for call in engine.call_args_list)
-    assert round_tripped == original, (original, round_tripped)
-
-
-def test_a_json_round_trip_keeps_the_language_of_a_1x_lang_id():
-    from phoonnx.config import SynthesisConfig
-
-    voice = _voice("vits", lang_id_map={"gl": 0, "1": 2, "pt": 1})
-    with pytest.warns(DeprecationWarning):
-        config = SynthesisConfig(lang_id="1")
-    reloaded = SynthesisConfig.from_dict(json.loads(json.dumps(config.to_dict())))
-    with patch.object(voice.adapter, "synthesize", wraps=voice.adapter.synthesize) as engine:
-        list(voice.synthesize("abc", config))
-        list(voice.synthesize("abc", reloaded))
-    original, round_tripped = (call.args[0].language_id for call in engine.call_args_list)
-    assert round_tripped == original, (original, round_tripped)
-
-
 # --- Matcha and ZipVoice vocoder_type ----------------------------------------
 
 def test_matcha_builds_the_vocoder_of_a_vocoder_type():
@@ -679,7 +651,8 @@ def test_styletts2_synthesis_pads_the_ids_as_training_does(tmp_path):
     # a voice exported with the TextCleaner table gives the adapter these ids, with no pad
     ids = np.array([TextCleaner()(text)], np.int64)
     request = AdapterSynthesisRequest(phoneme_ids=ids, phoneme_lengths=np.array([ids.shape[1]]))
-    session = SimpleNamespace(get_inputs=lambda: [SimpleNamespace(name="tokens")])
+    session = MagicMock()
+    session.get_inputs.return_value = [SimpleNamespace(name="tokens")]
     feed = StyleTTS2Adapter().build_feed_dict(request, session)
     assert feed["tokens"][0].tolist() == training_ids.tolist(), (feed["tokens"], training_ids)
 

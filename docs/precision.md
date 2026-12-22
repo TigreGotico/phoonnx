@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: which voices have int8 files, how the precision setting picks full or int8 files, and the errors a wrong value gives
-source: phoonnx/model_manager.py:PRECISIONS, phoonnx/model_manager.py:resolve_precision, phoonnx/model_manager.py:choose_precision, phoonnx/model_manager.py:TTSModelInfo.with_precision, phoonnx/model_manager.py:TTSModelInfo.disk_size, phoonnx/errors.py:PrecisionUnavailable, phoonnx/cli.py:download_voice, phoonnx/opm.py:PhoonnxTTSPlugin._precision, phoonnx/voice_index/*.json
+source: phoonnx/model_manager.py:PRECISIONS, phoonnx/model_manager.py:resolve_precision, phoonnx/model_manager.py:choose_precision, phoonnx/model_manager.py:TTSModelInfo.with_precision, phoonnx/model_manager.py:TTSModelInfo.disk_size, phoonnx/errors.py:PrecisionUnavailable, phoonnx/cli.py:download_voice, phoonnx/opm.py:PhoonnxTTSPlugin.__init__, phoonnx/voice_index/*.json
 generated: no
 verify: XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/python -m doctest -o ELLIPSIS -o NORMALIZE_WHITESPACE docs/precision.md
 see: choose_voice.md, voice_manager.md, ovos_plugin.md, configuration.md
@@ -92,7 +92,7 @@ $ phoonnx-voices download pockettts/it/alba --precision int8
 Attempting to download files for: pockettts/it/alba (it)
 -> Downloading ONNX model and side files (this may take a while)...
 
-Download complete. Files saved to: ~/.cache/huggingface/hub/models--Phoonnx--pockettts-it-kyutai-unicode/snapshots/8a5d2d456f99075eb69b84f4f5dc009ed683fa9f
+Download complete. Files saved to: ~/.cache/huggingface/hub/models--OpenVoiceOS-Model-Exports--pockettts-it-kyutai-unicode/snapshots/8a5d2d456f99075eb69b84f4f5dc009ed683fa9f
 ```
 
 Then load the voice with the same precision and speak:
@@ -180,10 +180,6 @@ ValueError: precision must be one of int8, full, auto, not 'fp16'
 ```
 
 The OVOS plugin checks its `precision` key at start, so a wrong value stops the plugin before it loads a voice. A voice with no files for a correct value raises `PrecisionUnavailable` at its first synthesis.
-
-## The deprecated int8 voice id
-
-The id `edwixx/pt-BR-rapido-int8` loads the int8 files of `edwixx/pt-BR-rapido`. It logs a deprecation warning that names the release that removes it. Use `edwixx/pt-BR-rapido` with `precision="int8"`.
 
 ---
 

@@ -15,6 +15,7 @@ from typing import Any, Dict, Optional
 import numpy as np
 import onnxruntime
 
+from phoonnx.engines.base import graph_inputs
 from phoonnx.engines.vocoders.base import BaseVocoder
 
 
@@ -32,7 +33,7 @@ class RawWaveformVocoder(BaseVocoder):
         feed = {self.input_name: mel}
         # Some exports (e.g. tts_arabic's baked Vocos) take an extra scalar
         # 'denoise' input alongside the mel — feed it (default 0).
-        for inp in self.session.get_inputs()[1:]:
+        for inp in list(graph_inputs(self.session).values())[1:]:
             feed[inp.name] = np.array([1.0 if denoise else 0.0], dtype=np.float32)
         outputs = self.session.run(None, feed)
         return np.asarray(outputs[0], dtype=np.float32).squeeze()

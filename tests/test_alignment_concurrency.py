@@ -90,7 +90,7 @@ class TestConcurrentAlignmentSurgery(unittest.TestCase):
         self.addCleanup(patcher.stop)
 
     def _race(self, threads=4):
-        start = threading.Barrier(threads)
+        start = threading.Barrier(threads, timeout=30)
         results = [None] * threads
         errors = []
 
@@ -102,11 +102,13 @@ class TestConcurrentAlignmentSurgery(unittest.TestCase):
             except BaseException as e:  # pragma: no cover - reported below
                 errors.append(e)
 
-        workers = [threading.Thread(target=run, args=(i,)) for i in range(threads)]
+        workers = [threading.Thread(target=run, args=(i,), daemon=True)
+                   for i in range(threads)]
         for w in workers:
             w.start()
         for w in workers:
             w.join(timeout=60)
+        self.assertFalse(any(w.is_alive() for w in workers))
         self.assertEqual(errors, [], "the surgery must not raise at all")
         return results
 

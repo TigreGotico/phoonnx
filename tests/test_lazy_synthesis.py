@@ -101,10 +101,11 @@ def _make_lazy_voice(events, alphabet=Alphabet.IPA):
     voice.phonemizer = _RecordingPhonemizer(events)
 
     config = types.SimpleNamespace(
+        phonemizer_identity_by_lang={},
         text_casing="ignore",
         phoneme_type=PhonemeType.UNICODE,
         alphabet=alphabet,
-        lang_code="en", phonemizer_lang=None,
+        lang_code="en", lang_id_map={}, phonemizer_lang=None,
         add_diacritics=False,
         diacritizer_model=None,
         sample_rate=22050,

@@ -24,7 +24,7 @@ import numpy as np
 import soundfile as sf
 import torch
 
-from phoonnx.config import Alphabet, PhonemeType, get_phonemizer, voice_frontend
+from phoonnx.config import Alphabet, PhonemeType, _voice_phonemizer, voice_frontend
 from phoonnx_train import preprocess
 from phoonnx_train.dataset_loaders import PreprocessorConfig, Utterance
 import scriptconv.frontend as scriptconv_frontend
@@ -493,8 +493,8 @@ class TestPhonemizerProvenance(unittest.TestCase):
                 "version": importlib.metadata.version("scriptconv"),
                 "lang": "en", "frontend": None,
                 # preprocess keeps punctuation by default, and the revision covers that setting.
-                "revision": get_phonemizer(PhonemeType.GRAPHEMES, Alphabet.UNICODE, None,
-                                           keep_punctuation=True).identity("en").revision})
+                "revision": _voice_phonemizer(PhonemeType.GRAPHEMES, Alphabet.UNICODE, None,
+                                                 keep_punctuation=True).identity("en").revision})
 
     def test_column_run_claims_no_producer(self):
         with TemporaryDirectory() as tmp:
@@ -759,8 +759,8 @@ class TestPhonemizerProvenance(unittest.TestCase):
             "backend": "graphemes", "distribution": "scriptconv",
             "version": importlib.metadata.version("scriptconv"),
             "lang": "en", "frontend": None,
-            "revision": get_phonemizer(PhonemeType.GRAPHEMES, Alphabet.IPA, None,
-                                       keep_punctuation=True).identity("en").revision})
+            "revision": _voice_phonemizer(PhonemeType.GRAPHEMES, Alphabet.IPA, None,
+                                          keep_punctuation=True).identity("en").revision})
         self.assertEqual((resumed["phonemes_phonemized"], resumed["phonemes_from_column"]), (1, 1))
 
     def test_a_column_only_resume_onto_a_config_without_an_engine_names_none(self):
@@ -821,6 +821,104 @@ class TestEngineExtraPreprocessWiring(unittest.TestCase):
             self.assertEqual(len(calls), 1)
             lines = [json.loads(x) for x in (out / "dataset.jsonl").read_text().splitlines() if x]
             self.assertEqual(lines[0]["language_id"], 7)
+
+
+class TestLanguageId(unittest.TestCase):
+    """``--language-id`` and ``--lang-id-map`` need no ``--engine``."""
+
+    LANG_ID_MAP = "pt=0,pt-PT=1,pt-BR=2"
+
+    def _run(self, tmp, *args):
+        wav = tmp / "clip.wav"
+        wav.write_bytes(_wav_bytes())
+        src = tmp / "a.jsonl"
+        _jsonl(src, [{"text": "hi", "audio": str(wav), "phon": "h i"},
+                     {"text": "ih", "audio": str(wav), "phon": "i h"}])
+        out = tmp / "out"
+        result = _invoke(["-i", str(src), "-o", str(out), "--phonemes-column", "phon", *args])
+        if result.exit_code:
+            return result, None, None
+        rows = [json.loads(x) for x in (out / "dataset.jsonl").read_text().splitlines() if x]
+        return result, [row["language_id"] for row in rows], json.loads((out / "config.json").read_text())
+
+    def test_map_gives_each_row_the_id_of_the_language_and_the_config_its_keys(self):
+        with TemporaryDirectory() as tmp:
+            result, ids, config = self._run(Path(tmp), "-l", "pt-BR", "--lang-id-map", self.LANG_ID_MAP)
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(ids, [2, 2])
+        self.assertEqual(config["num_langs"], 3)
+        self.assertEqual(config["lang_id_map"], {"pt": 0, "pt-PT": 1, "pt-BR": 2})
+        self.assertEqual(config["lang_code"], "pt-BR")
+
+    def test_language_id_wins_over_the_id_of_the_language(self):
+        with TemporaryDirectory() as tmp:
+            result, ids, config = self._run(Path(tmp), "-l", "pt-AO", "--lang-id-map", self.LANG_ID_MAP,
+                                            "--language-id", "1")
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(ids, [1, 1])
+        self.assertEqual(config["num_langs"], 3)
+
+    def test_two_codes_can_share_an_id(self):
+        with TemporaryDirectory() as tmp:
+            result, ids, config = self._run(Path(tmp), "-l", "pt", "--lang-id-map", "pt=0, pt-PT=0, pt-BR=1")
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(ids, [0, 0])
+        self.assertEqual((config["num_langs"], config["lang_id_map"]), (2, {"pt": 0, "pt-PT": 0, "pt-BR": 1}))
+
+    def test_language_id_alone_is_on_every_row_and_adds_no_config_key(self):
+        with TemporaryDirectory() as tmp:
+            result, ids, config = self._run(Path(tmp), "-l", "pt-BR", "--language-id", "4")
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(ids, [4, 4])
+        self.assertNotIn("num_langs", config)
+        self.assertNotIn("lang_id_map", config)
+
+    def test_no_language_flag_writes_no_id_and_no_config_key(self):
+        with TemporaryDirectory() as tmp:
+            result, ids, config = self._run(Path(tmp), "-l", "pt-BR")
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(ids, [None, None])
+        self.assertNotIn("num_langs", config)
+        self.assertNotIn("lang_id_map", config)
+
+    def test_map_finds_the_language_as_the_runtime_finds_it(self):
+        # without its case, with "_" as "-", and then by its primary subtag
+        for language, language_id in (("pt_PT", 1), ("pt-pt", 1), ("PT_br", 2), ("pt-AO", 0), ("PT", 0)):
+            with self.subTest(language=language), TemporaryDirectory() as tmp:
+                result, ids, config = self._run(Path(tmp), "-l", language, "--lang-id-map", self.LANG_ID_MAP)
+                self.assertEqual(result.exit_code, 0, result.output)
+                self.assertEqual(ids, [language_id, language_id])
+                self.assertEqual(config["lang_code"], language)
+
+    def test_map_without_the_language_is_a_usage_error(self):
+        for language, lang_id_map in (("gl", self.LANG_ID_MAP), ("pt", "pt-PT=0,pt-BR=1")):
+            with self.subTest(language=language), TemporaryDirectory() as tmp:
+                result, _, _ = self._run(Path(tmp), "-l", language, "--lang-id-map", lang_id_map)
+                self.assertEqual(result.exit_code, 2, result.output)
+                self.assertIn(f"--lang-id-map has no id for --language {language}", result.output)
+
+    def test_language_id_outside_the_map_is_a_usage_error(self):
+        with TemporaryDirectory() as tmp:
+            result, _, _ = self._run(Path(tmp), "-l", "pt", "--lang-id-map", self.LANG_ID_MAP, "--language-id", "3")
+        self.assertEqual(result.exit_code, 2, result.output)
+        self.assertIn("--language-id 3 is not an id of --lang-id-map: its ids are 0 to 2", result.output)
+
+    def test_malformed_map_is_a_usage_error(self):
+        for text in ("pt", "pt=one", "pt=0=1", "=0", "pt=-1", ","):
+            with self.subTest(text=text), TemporaryDirectory() as tmp:
+                result, _, _ = self._run(Path(tmp), "-l", "pt", "--lang-id-map", text)
+                self.assertEqual(result.exit_code, 2, result.output)
+                self.assertIn("needs LANGUAGE=ID pairs separated by commas", result.output)
+
+    def test_map_with_one_language_twice_is_a_usage_error(self):
+        # the runtime finds a language without its case, and with "_" as "-"
+        for text, named in (("pt=0,pt=1", "pt, pt"), ("pt=0,PT=1", "pt, PT"), ("pt=0,pt=0", "pt, pt"),
+                            ("pt=0,pt-PT=1,pt_PT=2", "pt-PT, pt_PT"), ("pt=0,pt-PT=1,PT_pt=1", "pt-PT, PT_pt")):
+            with self.subTest(text=text), TemporaryDirectory() as tmp:
+                result, _, _ = self._run(Path(tmp), "-l", "pt", "--lang-id-map", text)
+                self.assertEqual(result.exit_code, 2, result.output)
+                self.assertIn(f"Invalid value for --lang-id-map: has one language more than once: {named}",
+                              result.output)
 
 
 class TestSpectrogramTooShortSkip(unittest.TestCase):

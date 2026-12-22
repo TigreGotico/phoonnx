@@ -21,10 +21,10 @@ source. It fetches nothing from the network. The package holds 39 sources:
 >>> from phoonnx.model_manager import TTSModelManager
 >>> sorted((path.stem for path in TTSModelManager.voice_index_files()), key=str.lower)
 ['arktts', 'BSC', 'chatterbox', 'coqui_community', 'coqui_vits', 'f5tts', 'fastpitch',
- 'ghananlp', 'glowtts', 'indic_parler', 'inflect', 'llasa', 'magpie', 'mimic3', 'mixertts',
+ 'ghananlp', 'glowtts', 'indic_parler', 'inflect', 'libratts', 'llasa', 'magpie', 'mimic3', 'mixertts',
  'MMS', 'mosstts', 'neurlang', 'neutts', 'omnivoice', 'optispeech', 'orpheus', 'outetts',
- 'OVOS', 'parlertts', 'phonikud', 'piper', 'piper_community', 'pockettts', 'proxectonos',
- 'qwen3tts', 'rapido', 'shami', 'sparktts', 'styletts2', 'supertonic',
+ 'OVOS', 'parlertts', 'pawp', 'phonikud', 'piper', 'piper_community', 'pockettts', 'proxectonos',
+ 'qwen3tts', 'rapido', 'shami', 'sparktts', 'styletts2', 'supertonic', 'tinyvoca',
  'transformers_community', 'vits2', 'vosk']
 
 ```
@@ -78,7 +78,7 @@ download anything:
 ```python
 >>> by_source = manager.get_available_voice_ids_by_source()
 >>> len(by_source), "OpenVoiceOS/phoonnx_an_dii_unicode" in by_source["ovos"]
-(39, True)
+(42, True)
 
 ```
 
@@ -153,6 +153,9 @@ downloaded, is stored once.
 The model file, its config, the tokenizer files and any vocoder, style, speaker encoder or
 other graph of a voice go into the same hub snapshot folder.
 
+A voice in a private Hugging Face repository needs the environment variable `HF_TOKEN`.
+The hub client reads it.
+
 A voice whose URL is not a Hugging Face file URL, such as a self-hosted voice, gets a
 private copy under the hub cache. Other programs do not share that copy.
 
@@ -174,7 +177,7 @@ files of an index voice:
 ```python
 from phoonnx.model_manager import TTSModelInfo
 
-base = "https://huggingface.co/Phoonnx/phoonnx_pt-PT_miro_unicode/resolve/aec14a0428e6b67a47eb54b2baa4a604d42c0063"
+base = "https://huggingface.co/OpenVoiceOS/phoonnx_pt-PT_miro_unicode/resolve/aec14a0428e6b67a47eb54b2baa4a604d42c0063"
 info = TTSModelInfo(
     voice_id="my-copy-of-miro",
     lang="pt-PT",
@@ -212,13 +215,13 @@ happens when the cache holds another commit of the voice.
 
 ### Fields
 
-`TTSModelInfo` has 31 fields:
+`TTSModelInfo` has 33 fields:
 
 ```python
 >>> from dataclasses import fields
 >>> from phoonnx.model_manager import TTSModelInfo
 >>> len(fields(TTSModelInfo))
-31
+33
 
 ```
 
@@ -250,6 +253,38 @@ families. See [Engine architecture](engines.md), [Voice cloning](cloning.md) and
 | `vocab_override` | `dict` \| `None` | Custom token-to-ID mapping |
 | `precision` | `str` \| `None` | `int8` for an entry that has only int8 files, unset for full files |
 | `variants` | `dict` \| `None` | `{"int8": {...}}`: the URL fields of the int8 files that differ, and `"auto": true` when `auto` may pick them |
+| `license` | `str` \| `None` | The licence of the voice. See [Licence fields](#licence-fields). |
+| `license_source` | `str` \| `None` | The http(s) URL of the model card or licence file that states the licence |
+
+### Licence fields
+
+An entry can state the licence of the voice in two optional fields. One licence applies to the full entry: the model, the vocoder and the training data.
+
+- `license` is one of these SPDX licence ids: `MIT`, `Apache-2.0`, `GPL-3.0-only`, `GPL-3.0-or-later`, `LGPL-3.0-only`, `BSD-3-Clause`, `CC0-1.0`, `CC-BY-4.0`, `CC-BY-NC-4.0`, `CC-BY-SA-4.0`, `CC-BY-NC-SA-4.0`, `CC-BY-NC-ND-4.0`, `CC-BY-3.0`, `GPL-2.0-only` or `Unlicense`.
+- Use the value `other` for a licence that is not in this list. Then `license_source` must name the licence text. For example, a voice under an OpenRAIL licence uses `other`, because OpenRAIL is a family of licences with no SPDX id.
+- `license_source` is the http(s) URL of the model card or the licence file. It must have a host and no whitespace.
+- A `license_source` with no `license` is not valid, because a source says nothing without a licence.
+
+The index schema (`phoonnx.index_schema`) rejects each value that breaks these rules. An entry with no licence fields is valid.
+
+#### Licence report
+
+The file `docs/data/index_licenses_report.json` holds one proposed licence for each index entry. The proposal comes from the `license` tag of the model card of the entry's Hub repo. The report does not change the index.
+
+- `license` is the allowed value for the Hub tag. A tag that has no SPDX id in the list gives `other`.
+- `raw_tag` is the Hub tag as the model card states it.
+- `license_source` is the model card URL.
+- An entry gets no proposal when its repo has no tag, when the Hub refuses the request, or when the request fails twice. Then `reason` holds `no tag`, the HTTP status or the network error.
+
+To make the report again, run this command from the repo root:
+
+```bash
+python tools/index_licenses.py
+```
+
+The script sends one anonymous request for each Hub repo and reads no model file. It waits when the Hub rate limit stops it.
+
+`python tools/index_licenses.py --remap` computes each `license` in the report again from its `raw_tag`, with no Hub request. `python tools/index_licenses.py --apply` writes `license` and `license_source` from the report into each index entry that has a proposal. The value is the tag of the Hub model card, as the uploader states it. It is not a legal review.
 
 ---
 

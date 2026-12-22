@@ -11,7 +11,7 @@ An OnnxAdapter encapsulates these differences behind a single interface
 so that TTSVoice.render works identically for any engine.
 """
 import re
-import warnings
+import weakref
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
 from types import SimpleNamespace
@@ -23,6 +23,22 @@ from quebra_frases import span_indexed_sentence_tokenize
 from scriptconv.frontend import Stages, TextFrontend
 
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, TextEncoder
+
+_GRAPH_INPUTS: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
+
+
+def graph_inputs(session: onnxruntime.InferenceSession) -> Dict[str, "onnxruntime.NodeArg"]:
+    """The inputs of the graph of *session* by name, in graph order.
+
+    The mapping is built once for each list that ``session.get_inputs()`` gives. onnxruntime
+    gives the same list until ``set_providers`` replaces the C session, and a ``NodeArg`` of
+    the replaced session keeps that session alive.
+    """
+    declared = session.get_inputs()
+    cached = _GRAPH_INPUTS.get(session)
+    if cached is None or cached[0] is not declared:
+        cached = _GRAPH_INPUTS[session] = (declared, {inp.name: inp for inp in declared})
+    return cached[1]
 
 
 def pack_sentences(paragraph: str, max_len: int) -> List[str]:
@@ -45,12 +61,6 @@ def pack_sentences(paragraph: str, max_len: int) -> List[str]:
         chunks.append(paragraph[start:end].strip())
     return chunks
 
-
-def _warn_removed_hook(name: str, replacement: str) -> None:
-    from phoonnx.config import _removal_version
-    warnings.warn(f"BaseOnnxAdapter.{name} is deprecated and will be removed in phoonnx "
-                  f"{_removal_version()}. Use {replacement}.",
-                  DeprecationWarning, stacklevel=3)
 
 INLINE_BLOCK = re.compile(r"\[\[(.*?)\]\]")
 """An inline phoneme block: the shortest ``[[...]]`` on one line, as scriptconv's frontend reads it."""
@@ -221,8 +231,8 @@ class BaseOnnxAdapter(ABC):
         """
         Return the engine's default scale / control parameters.
 
-        Keys must match what the adapter reads from
-        ``request.params``.  Examples::
+        Keys must match what the adapter reads from ``request.params``. The values must
+        not change after :meth:`configure`: a voice reads them once. Examples::
 
             VITS:        {"noise_scale": 0.667, "length_scale": 1.0, "noise_w_scale": 0.8}
             OptiSpeech:  {"d_factor": 1.0, "p_factor": 1.0, "e_factor": 1.0}
@@ -246,7 +256,7 @@ class BaseOnnxAdapter(ABC):
         return {}
 
     def pitch_shift_params(self, semitones: float, params: Mapping[str, Any],
-                           session: Any = None, speaker: Optional[int] = None) -> Dict[str, float]:
+                           session: Any, speaker: Optional[int] = None) -> Dict[str, float]:
         """The engine's own pitch keys for a shift of *semitones*, or nothing.
 
         *params* are the engine's settings as the voice resolves them (the engine's defaults,
@@ -262,21 +272,13 @@ class BaseOnnxAdapter(ABC):
         return {}
 
     def pitch_range_params(self, pitch_range: float, params: Mapping[str, Any],
-                           session: Any = None, speaker: Optional[int] = None) -> Dict[str, float]:
+                           session: Any, speaker: Optional[int] = None) -> Dict[str, float]:
         """The engine's own keys for a pitch range of *pitch_range* times the voice's, or nothing.
 
         ``<prosody range>`` reaches only an engine that returns keys here; on any other it
         has no effect. *params*, *session* and *speaker* are as for :meth:`pitch_shift_params`.
         """
         return {}
-
-    @staticmethod
-    def _graph_inputs(session: Any) -> Optional[set]:
-        """The names of the inputs of *session*, or ``None`` when there is no session to ask."""
-        try:
-            return {inp.name for inp in session.get_inputs()}
-        except Exception:
-            return None
 
     @property
     def takes_symbols(self) -> bool:
@@ -354,7 +356,7 @@ class BaseOnnxAdapter(ABC):
         for piece in self._cut(request):
             feed = self.build_feed_dict(piece, session)
             outputs = session.run(None, feed)
-            results.append(self.parse_outputs(outputs, piece, output_names=self._safe_output_names(session)))
+            results.append(self.parse_outputs(outputs, piece, output_names=self._output_names(session)))
         if len(results) == 1:
             return results[0]
         return AdapterSynthesisResult(audio=np.concatenate([r.audio for r in results]))
@@ -379,11 +381,6 @@ class BaseOnnxAdapter(ABC):
         """Return ``True`` if this adapter handles the given model."""
         return False
 
-    def parse_config(self, config: Dict[str, Any]) -> Dict[str, Any]:
-        """Deprecated: nothing calls it. Engine settings come from ``default_params``."""
-        _warn_removed_hook("parse_config", "default_params")
-        return {}
-
     def parse_onnx_meta(
         self, session: onnxruntime.InferenceSession,
     ) -> Dict[str, Any]:
@@ -391,11 +388,6 @@ class BaseOnnxAdapter(ABC):
         Extract engine-specific parameters from ONNX model metadata.
         """
         return {}
-
-    def param_labels(self) -> Dict[str, str]:
-        """Deprecated: nothing calls it. The labels are the ``default_params`` keys."""
-        _warn_removed_hook("param_labels", "default_params")
-        return {k: k for k in self.default_params()}
 
     def configure(self, voice_config: Any) -> None:
         """
@@ -459,48 +451,24 @@ class BaseOnnxAdapter(ABC):
         return pieces
 
     @staticmethod
-    def _expected_inputs(session: onnxruntime.InferenceSession) -> set:
-        return {inp.name for inp in session.get_inputs()}
-
-    @staticmethod
     def _input_rank(
         session: onnxruntime.InferenceSession, name: str,
     ) -> Optional[int]:
-        """Return the declared rank (len of shape) of input ``name``, or ``None``
-        if the model has no such input. Used to match a fed tensor's rank to what
-        the model expects (e.g. ``scales`` declared as ``[3]`` vs ``[batch, 3]``).
-        """
-        for inp in session.get_inputs():
-            if inp.name == name:
-                shape = getattr(inp, "shape", None)
-                if shape is None:
-                    return None
-                return len(shape)
-        return None
+        """The declared rank of input *name*, or ``None`` if the graph has no such input."""
+        inp = graph_inputs(session).get(name)
+        return len(inp.shape) if inp is not None else None
 
     @staticmethod
     def _filter_inputs(
         args: Dict[str, np.ndarray],
         session: onnxruntime.InferenceSession,
     ) -> Dict[str, np.ndarray]:
-        expected = {inp.name for inp in session.get_inputs()}
+        expected = graph_inputs(session)
         return {k: v for k, v in args.items() if k in expected}
 
     @staticmethod
-    def _safe_output_names(
-        session: onnxruntime.InferenceSession,
-    ) -> Optional[List[str]]:
-        """Best-effort ``session.get_outputs()`` names, positionally aligned
-        with ``session.run(None, ...)``'s return list.
-
-        Never raises: a mocked/minimal session (as used in unit tests) simply
-        yields ``None``, and callers must treat that as "duration detection by
-        name is unavailable" rather than crashing normal synthesis.
-        """
-        try:
-            return [getattr(o, "name", None) for o in session.get_outputs()]
-        except Exception:
-            return None
+    def _output_names(session: onnxruntime.InferenceSession) -> List[str]:
+        return [o.name for o in session.get_outputs()]
 
     def _find_duration_output(
         self,

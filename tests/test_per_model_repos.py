@@ -16,20 +16,21 @@ from tests.test_offline_pinned_cache import _Cache
 
 PACKAGE = Path(model_manager.__file__).parent
 SPLIT = json.loads((PACKAGE / "split_repos.json").read_text(encoding="utf-8"))
-MMS = "Phoonnx/vits-abi-mms-graphemes"
-OUTETTS = "Phoonnx/outetts-multi-outeai-0.6b-unicode"
+MMS = "OpenVoiceOS-Model-Exports/vits-abi-mms-graphemes"
+OUTETTS = "OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode"
 MIRROR_MMS = SPLIT[MMS]["from"]
 FOLDER = SPLIT[MMS]["folder"]
 PINNED = "a" * 40
-RAPIDO = "Phoonnx/rapido-pt_br-edwixx-graphemes"
+RAPIDO = "OpenVoiceOS-Model-Exports/rapido-pt_br-edwixx-graphemes"
 RAPIDO_INT8 = ("model_int8.onnx", "config.json", "text_encoder.onnx", "aligner.onnx", "decoder.onnx")
-VOCOS = "Phoonnx/vocos-multi-alvocat-22khz"
+VOCOS = "OpenVoiceOS-Model-Exports/vocos-multi-alvocat-22khz"
 
 
 def index_urls():
     urls = set()
     for index_file in (PACKAGE / "voice_index").glob("*.json"):
-        urls.update(re.findall(r'"(https://huggingface\.co/[^"]+)"', index_file.read_text(encoding="utf-8")))
+        # license_source is a model card page, not a file to download.
+        urls.update(re.findall(r'(?<!"license_source": )"(https://huggingface\.co/[^"]+)"', index_file.read_text(encoding="utf-8")))
     return urls
 
 
@@ -48,18 +49,24 @@ class TestCacheFromTheMirror(_Cache):
         self.assertEqual(path.read_bytes(), b"graph")
         self.assertIn(f"models--{MIRROR_MMS.replace('/', '--')}", str(path))
 
+    def test_a_cache_under_the_phoonnx_family_id_still_routes(self):
+        self.assertEqual(MIRROR_MMS, "Phoonnx/phoonnx-mms")
+        self.snapshot(PINNED, {f"{FOLDER}/model.onnx": b"graph"}, mtime=1000, repo="Phoonnx/phoonnx-mms")
+        path = _hf_fetch(index_url(MMS, "model.onnx"))
+        self.assertEqual(path.read_bytes(), b"graph")
+        self.assertIn("models--Phoonnx--phoonnx-mms", str(path))
+
     def test_the_mirror_commit_in_the_table_is_the_one_asked_for(self):
         self.snapshot(SPLIT[MMS]["rev"], {f"{FOLDER}/model.onnx": b"pinned"}, mtime=1000, repo=MIRROR_MMS)
         self.snapshot(PINNED, {f"{FOLDER}/model.onnx": b"newer"}, mtime=2000, repo=MIRROR_MMS)
         self.assertEqual(_hf_fetch(index_url(MMS, "model.onnx")).read_bytes(), b"pinned")
         self.assertEqual(self.warnings(), [])
 
-    def test_a_voice_cached_from_the_openvoiceos_mirror_loads_offline(self):
+    def test_a_mirror_cached_under_its_openvoiceos_id_is_not_read(self):
         old_mirror = "OpenVoiceOS/" + MIRROR_MMS.split("/", 1)[1]
         self.snapshot(PINNED, {f"{FOLDER}/model.onnx": b"graph"}, mtime=1000, repo=old_mirror)
-        path = _hf_fetch(index_url(MMS, "model.onnx"))
-        self.assertEqual(path.read_bytes(), b"graph")
-        self.assertIn(f"models--{old_mirror.replace('/', '--')}", str(path))
+        with self.assertRaises(LocalEntryNotFoundError):
+            _hf_fetch(index_url(MMS, "model.onnx"))
 
     def test_a_file_from_outside_the_folder_keeps_its_mirror_path(self):
         shared = "speakers/en-female-1-neutral.json"
@@ -165,7 +172,7 @@ class TestAfterTheMirrorIsDeleted(_Cache):
         patch.object(model_manager.hub_constants, "HF_HUB_OFFLINE", False).start()
 
     def test_a_voice_the_cache_never_held_comes_from_its_own_repo(self):
-        self.snapshot(PINNED, {f"{SPLIT['Phoonnx/vits-ace-mms-graphemes']['folder']}/model.onnx": b"x"},
+        self.snapshot(PINNED, {f"{SPLIT['OpenVoiceOS-Model-Exports/vits-ace-mms-graphemes']['folder']}/model.onnx": b"x"},
                       mtime=1000, repo=MIRROR_MMS)
         with patch.object(model_manager, "hf_hub_download", side_effect=_gone) as download:
             _hf_fetch(index_url(MMS, "model.onnx"))

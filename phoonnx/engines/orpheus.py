@@ -80,10 +80,9 @@ import numpy as np
 import onnxruntime
 from quebra_frases import span_indexed_sentence_tokenize
 
-from phoonnx.config import _LegacyId
 from phoonnx.engines._sampling import apply_repetition_penalty
 from phoonnx.engines._sampling import NUCLEUS_HEAD, ranked, softmax
-from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
+from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
 from phoonnx.providers import make_session, resolve_threads
 from phoonnx.util import LOG
 
@@ -233,7 +232,7 @@ class OrpheusAdapter(BaseOnnxAdapter):
         if syn_config is not None:
             name = syn_config.extra.get("voice")
         speaker = None if syn_config is None else syn_config.speaker
-        if not name and isinstance(speaker, str) and not isinstance(speaker, _LegacyId):
+        if not name and isinstance(speaker, str):
             name = speaker
         elif not name and speaker is not None:
             for candidate, index in voice.config.speaker_id_map.items():
@@ -354,7 +353,7 @@ class OrpheusAdapter(BaseOnnxAdapter):
         if not streams[0]:
             return np.zeros(0, np.float32)
         snac = snac or self.snac
-        names = [i.name for i in snac.get_inputs()]
+        names = list(graph_inputs(snac))
         feed = {n: np.asarray(s, np.int64).reshape(1, -1) for n, s in zip(names, streams)}
         audio = snac.run(None, feed)[0]
         return np.asarray(audio, np.float32).reshape(-1)

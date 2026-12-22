@@ -344,9 +344,9 @@ class VoiceCache:
             #
             # The try covers the measuring and the caching too. An exception
             # raised here is not caught by the except above it — that is what
-            # `else` means — so anything that failed while storing the voice
-            # used to leave the gate installed with nothing to ever set it,
-            # and every later caller for that voice id waited on it forever.
+            # `else` means — and a failure while storing the voice must not
+            # leave the gate installed with nothing to set it, or every later
+            # caller for that voice id waits on it forever.
             try:
                 # Measured outside the lock, after the load: it only stats
                 # files, but it stats one per artifact and there is no reason
@@ -551,11 +551,6 @@ class VoiceCache:
         self._voice_keys.pop(victim, None)
         LOG.debug(f"evicted least recently used voice: {victim}")
 
-    def _lru_victim(self) -> Optional[str]:
-        """The least recently used voice that may be evicted, if any."""
-        return next((v for v in self.voices if v not in self.pinned_voices),
-                    None)
-
     def _byte_victim(self) -> Optional[str]:
         """The least recently used voice whose eviction frees memory.
 
@@ -588,7 +583,7 @@ class VoiceCache:
         """
         if self.max_loaded_voices is not None:
             while len(self.voices) >= self.max_loaded_voices:
-                victim = self._lru_victim()
+                victim = next((v for v in self.voices if v not in self.pinned_voices), None)
                 if victim is None:
                     # Everything resident is pinned: serve the request anyway
                     # rather than evict a voice an operator asked us to keep.

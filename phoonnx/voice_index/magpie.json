@@ -1,8 +1,8 @@
 {
     "magpie/Aria/ar": {
         "voice_id": "magpie/Aria/ar",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -12,16 +12,16 @@
         "engine": "magpie",
         "lang": "ar",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 0,
@@ -29,12 +29,14 @@
             "exact_decode": true,
             "lang": "ar"
         },
-        "display_name": "Magpie Aria"
+        "display_name": "Magpie Aria",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Aria/en-US": {
         "voice_id": "magpie/Aria/en-US",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -44,16 +46,16 @@
         "engine": "magpie",
         "lang": "en-US",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 0,
@@ -61,12 +63,14 @@
             "exact_decode": true,
             "lang": "en-US"
         },
-        "display_name": "Magpie Aria"
+        "display_name": "Magpie Aria",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Aria/fr": {
         "voice_id": "magpie/Aria/fr",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -76,16 +80,16 @@
         "engine": "magpie",
         "lang": "fr",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 0,
@@ -93,12 +97,14 @@
             "exact_decode": true,
             "lang": "fr"
         },
-        "display_name": "Magpie Aria"
+        "display_name": "Magpie Aria",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Aria/it": {
         "voice_id": "magpie/Aria/it",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -108,16 +114,16 @@
         "engine": "magpie",
         "lang": "it",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 0,
@@ -125,12 +131,14 @@
             "exact_decode": true,
             "lang": "it"
         },
-        "display_name": "Magpie Aria"
+        "display_name": "Magpie Aria",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Aria/ko": {
         "voice_id": "magpie/Aria/ko",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -140,16 +148,16 @@
         "engine": "magpie",
         "lang": "ko",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 0,
@@ -157,12 +165,14 @@
             "exact_decode": true,
             "lang": "ko"
         },
-        "display_name": "Magpie Aria"
+        "display_name": "Magpie Aria",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Aria/vi": {
         "voice_id": "magpie/Aria/vi",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -172,16 +182,16 @@
         "engine": "magpie",
         "lang": "vi",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 0,
@@ -189,12 +199,14 @@
             "exact_decode": true,
             "lang": "vi"
         },
-        "display_name": "Magpie Aria"
+        "display_name": "Magpie Aria",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Jason/ar": {
         "voice_id": "magpie/Jason/ar",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -204,16 +216,16 @@
         "engine": "magpie",
         "lang": "ar",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 1,
@@ -221,12 +233,14 @@
             "exact_decode": true,
             "lang": "ar"
         },
-        "display_name": "Magpie Jason"
+        "display_name": "Magpie Jason",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Jason/en-US": {
         "voice_id": "magpie/Jason/en-US",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -236,16 +250,16 @@
         "engine": "magpie",
         "lang": "en-US",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 1,
@@ -253,12 +267,14 @@
             "exact_decode": true,
             "lang": "en-US"
         },
-        "display_name": "Magpie Jason"
+        "display_name": "Magpie Jason",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Jason/fr": {
         "voice_id": "magpie/Jason/fr",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -268,16 +284,16 @@
         "engine": "magpie",
         "lang": "fr",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 1,
@@ -285,12 +301,14 @@
             "exact_decode": true,
             "lang": "fr"
         },
-        "display_name": "Magpie Jason"
+        "display_name": "Magpie Jason",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Jason/it": {
         "voice_id": "magpie/Jason/it",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -300,16 +318,16 @@
         "engine": "magpie",
         "lang": "it",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 1,
@@ -317,12 +335,14 @@
             "exact_decode": true,
             "lang": "it"
         },
-        "display_name": "Magpie Jason"
+        "display_name": "Magpie Jason",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Jason/ko": {
         "voice_id": "magpie/Jason/ko",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -332,16 +352,16 @@
         "engine": "magpie",
         "lang": "ko",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 1,
@@ -349,12 +369,14 @@
             "exact_decode": true,
             "lang": "ko"
         },
-        "display_name": "Magpie Jason"
+        "display_name": "Magpie Jason",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Jason/vi": {
         "voice_id": "magpie/Jason/vi",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -364,16 +386,16 @@
         "engine": "magpie",
         "lang": "vi",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 1,
@@ -381,12 +403,14 @@
             "exact_decode": true,
             "lang": "vi"
         },
-        "display_name": "Magpie Jason"
+        "display_name": "Magpie Jason",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/John/ar": {
         "voice_id": "magpie/John/ar",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -396,16 +420,16 @@
         "engine": "magpie",
         "lang": "ar",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 2,
@@ -413,12 +437,14 @@
             "exact_decode": true,
             "lang": "ar"
         },
-        "display_name": "Magpie John"
+        "display_name": "Magpie John",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/John/en-US": {
         "voice_id": "magpie/John/en-US",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -428,16 +454,16 @@
         "engine": "magpie",
         "lang": "en-US",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 2,
@@ -445,12 +471,14 @@
             "exact_decode": true,
             "lang": "en-US"
         },
-        "display_name": "Magpie John"
+        "display_name": "Magpie John",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/John/fr": {
         "voice_id": "magpie/John/fr",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -460,16 +488,16 @@
         "engine": "magpie",
         "lang": "fr",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 2,
@@ -477,12 +505,14 @@
             "exact_decode": true,
             "lang": "fr"
         },
-        "display_name": "Magpie John"
+        "display_name": "Magpie John",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/John/it": {
         "voice_id": "magpie/John/it",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -492,16 +522,16 @@
         "engine": "magpie",
         "lang": "it",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 2,
@@ -509,12 +539,14 @@
             "exact_decode": true,
             "lang": "it"
         },
-        "display_name": "Magpie John"
+        "display_name": "Magpie John",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/John/ko": {
         "voice_id": "magpie/John/ko",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -524,16 +556,16 @@
         "engine": "magpie",
         "lang": "ko",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 2,
@@ -541,12 +573,14 @@
             "exact_decode": true,
             "lang": "ko"
         },
-        "display_name": "Magpie John"
+        "display_name": "Magpie John",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/John/vi": {
         "voice_id": "magpie/John/vi",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -556,16 +590,16 @@
         "engine": "magpie",
         "lang": "vi",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 2,
@@ -573,12 +607,14 @@
             "exact_decode": true,
             "lang": "vi"
         },
-        "display_name": "Magpie John"
+        "display_name": "Magpie John",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Leo/ar": {
         "voice_id": "magpie/Leo/ar",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -588,16 +624,16 @@
         "engine": "magpie",
         "lang": "ar",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 3,
@@ -605,12 +641,14 @@
             "exact_decode": true,
             "lang": "ar"
         },
-        "display_name": "Magpie Leo"
+        "display_name": "Magpie Leo",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Leo/en-US": {
         "voice_id": "magpie/Leo/en-US",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -620,16 +658,16 @@
         "engine": "magpie",
         "lang": "en-US",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 3,
@@ -637,12 +675,14 @@
             "exact_decode": true,
             "lang": "en-US"
         },
-        "display_name": "Magpie Leo"
+        "display_name": "Magpie Leo",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Leo/fr": {
         "voice_id": "magpie/Leo/fr",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -652,16 +692,16 @@
         "engine": "magpie",
         "lang": "fr",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 3,
@@ -669,12 +709,14 @@
             "exact_decode": true,
             "lang": "fr"
         },
-        "display_name": "Magpie Leo"
+        "display_name": "Magpie Leo",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Leo/it": {
         "voice_id": "magpie/Leo/it",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -684,16 +726,16 @@
         "engine": "magpie",
         "lang": "it",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 3,
@@ -701,12 +743,14 @@
             "exact_decode": true,
             "lang": "it"
         },
-        "display_name": "Magpie Leo"
+        "display_name": "Magpie Leo",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Leo/ko": {
         "voice_id": "magpie/Leo/ko",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -716,16 +760,16 @@
         "engine": "magpie",
         "lang": "ko",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 3,
@@ -733,12 +777,14 @@
             "exact_decode": true,
             "lang": "ko"
         },
-        "display_name": "Magpie Leo"
+        "display_name": "Magpie Leo",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Leo/vi": {
         "voice_id": "magpie/Leo/vi",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -748,16 +794,16 @@
         "engine": "magpie",
         "lang": "vi",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 3,
@@ -765,12 +811,14 @@
             "exact_decode": true,
             "lang": "vi"
         },
-        "display_name": "Magpie Leo"
+        "display_name": "Magpie Leo",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Sofia/ar": {
         "voice_id": "magpie/Sofia/ar",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -780,16 +828,16 @@
         "engine": "magpie",
         "lang": "ar",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 4,
@@ -797,12 +845,14 @@
             "exact_decode": true,
             "lang": "ar"
         },
-        "display_name": "Magpie Sofia"
+        "display_name": "Magpie Sofia",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Sofia/en-US": {
         "voice_id": "magpie/Sofia/en-US",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -812,16 +862,16 @@
         "engine": "magpie",
         "lang": "en-US",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 4,
@@ -829,12 +879,14 @@
             "exact_decode": true,
             "lang": "en-US"
         },
-        "display_name": "Magpie Sofia"
+        "display_name": "Magpie Sofia",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Sofia/fr": {
         "voice_id": "magpie/Sofia/fr",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -844,16 +896,16 @@
         "engine": "magpie",
         "lang": "fr",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 4,
@@ -861,12 +913,14 @@
             "exact_decode": true,
             "lang": "fr"
         },
-        "display_name": "Magpie Sofia"
+        "display_name": "Magpie Sofia",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Sofia/it": {
         "voice_id": "magpie/Sofia/it",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -876,16 +930,16 @@
         "engine": "magpie",
         "lang": "it",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 4,
@@ -893,12 +947,14 @@
             "exact_decode": true,
             "lang": "it"
         },
-        "display_name": "Magpie Sofia"
+        "display_name": "Magpie Sofia",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Sofia/ko": {
         "voice_id": "magpie/Sofia/ko",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -908,16 +964,16 @@
         "engine": "magpie",
         "lang": "ko",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 4,
@@ -925,12 +981,14 @@
             "exact_decode": true,
             "lang": "ko"
         },
-        "display_name": "Magpie Sofia"
+        "display_name": "Magpie Sofia",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     },
     "magpie/Sofia/vi": {
         "voice_id": "magpie/Sofia/vi",
-        "model_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
-        "config_url": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/decoder_step.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -940,16 +998,16 @@
         "engine": "magpie",
         "lang": "vi",
         "aux_model_urls": {
-            "text_encoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
-            "cross_kv_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
-            "local_step_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
-            "audio_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
-            "lt_embed_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
-            "codec_decoder_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
-            "tokenizer_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
-            "context_embeddings_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
-            "magpie_config_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
-            "speakers_path": "https://huggingface.co/Phoonnx/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
+            "text_encoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/text_encoder.onnx",
+            "cross_kv_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/cross_kv.onnx",
+            "local_step_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/local_step.onnx",
+            "audio_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/audio_embed.onnx",
+            "lt_embed_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/lt_embed.onnx",
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/codec_decoder.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/tokenizer.json",
+            "context_embeddings_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/context_embeddings.npy",
+            "magpie_config_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/magpie_config.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode/resolve/2693ec43f11cf83409b0a91323a276f9eabbb152/assets/speakers.json"
         },
         "engine_options": {
             "speaker_id": 4,
@@ -957,6 +1015,8 @@
             "exact_decode": true,
             "lang": "vi"
         },
-        "display_name": "Magpie Sofia"
+        "display_name": "Magpie Sofia",
+        "license": "other",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode"
     }
 }

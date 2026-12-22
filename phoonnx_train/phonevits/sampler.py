@@ -50,38 +50,47 @@ class ModalitySampler:
                              "and modality_probs gives text and ipa 0")
         return int(torch.multinomial(probs, 1, generator=self.generator))
 
-    def sample(self, text_ids: LongTensor, phone_ids: LongTensor,
-               word_spans: Optional[List[Dict[str, List[int]]]]) -> Tuple[int, LongTensor]:
+    def sample(self, text_ids: LongTensor, phone_ids: LongTensor, phone_segments: LongTensor,
+               word_spans: Optional[List[Dict[str, List[int]]]]) -> Tuple[int, LongTensor, LongTensor]:
+        """The mode, the input ids and the inventory index of the segment at each id (-1 for a grapheme)."""
         mode = self.mode(bool(word_spans))
+        text_segments = torch.full_like(text_ids, -1)
         if mode == TEXT:
-            return mode, text_ids
+            return mode, text_ids, text_segments
         if mode == IPA:
-            return mode, phone_ids
+            return mode, phone_ids, phone_segments
         low, high = self.mix_word_ratio
         ratio = low + (high - low) * float(torch.rand(1, generator=self.generator))
         count = max(1, round(ratio * len(word_spans)))
         replaced = set(torch.randperm(len(word_spans), generator=self.generator)[:count].tolist())
-        parts, at = [], 0
+        parts, segments, at = [], [], 0
         for index, span in enumerate(word_spans):
             start, end = span["text"]
             parts.append(text_ids[at:start])
+            segments.append(text_segments[at:start])
             if index in replaced:
                 parts.append(phone_ids[span["phone"][0]:span["phone"][1]])
+                segments.append(phone_segments[span["phone"][0]:span["phone"][1]])
             else:
                 parts.append(text_ids[start:end])
+                segments.append(text_segments[start:end])
             at = end
         parts.append(text_ids[at:])
-        return mode, torch.cat(parts)
+        segments.append(text_segments[at:])
+        return mode, torch.cat(parts), torch.cat(segments)
 
 
 @dataclass
 class PhoneVitsBatch(Batch):
     """A batch whose ``phoneme_ids`` hold the sampled encoder input.
 
-    ``phone_ids`` keep the full phone sequence: the CTC target and the input
-    of the IPA path of the consistency loss. ``modes`` hold the mode of each row.
+    ``phone_ids`` and ``phone_segments`` keep the full phone sequence: the CTC
+    target and the input of the IPA path of the consistency loss. ``modes`` hold
+    the mode of each row, and ``input_segments`` the inventory index of the
+    segment at each position of ``phoneme_ids``.
     """
     modes: Optional[LongTensor] = None
+    input_segments: Optional[LongTensor] = None
 
 
 class PhoneVitsCollate(UtteranceCollate):
@@ -96,13 +105,16 @@ class PhoneVitsCollate(UtteranceCollate):
         if batch.text_ids is None:
             raise ValueError("the batch has no PhoneVITS fields (text_ids, phone_ids, word_spans): "
                              "preprocess the dataset with --phonevits")
-        modes, inputs = [], []
+        modes, inputs, input_segments = [], [], []
         for row, spans in enumerate(batch.word_spans):
-            mode, seq = self.sampler.sample(batch.text_ids[row, :batch.text_lengths[row]],
-                                            batch.phone_ids[row, :batch.phone_lengths[row]], spans)
+            mode, seq, segments = self.sampler.sample(
+                batch.text_ids[row, :batch.text_lengths[row]], batch.phone_ids[row, :batch.phone_lengths[row]],
+                batch.phone_segments[row, :batch.phone_lengths[row]], spans)
             modes.append(mode)
             inputs.append(seq)
+            input_segments.append(segments)
         phoneme_ids, phoneme_lengths = _pad(inputs)
+        input_segments, _ = _pad(input_segments, value=-1)
         values = {f.name: getattr(batch, f.name) for f in fields(Batch)}
         values.update(phoneme_ids=phoneme_ids, phoneme_lengths=phoneme_lengths)
-        return PhoneVitsBatch(**values, modes=LongTensor(modes))
+        return PhoneVitsBatch(**values, modes=LongTensor(modes), input_segments=input_segments)

@@ -128,7 +128,7 @@ def test_config_bridge():
 
 def test_config_bridge_native_roundtrip():
     vc = voice_config_from_mixer(["$", "a", "ɑ", "ˈ"])
-    native = vc.to_native_dict()
+    native = vc.to_dict()
     assert native["engine"] == "mixertts"
     assert VoiceConfig.from_dict(dict(native)).engine == Engine.MIXERTTS
 

@@ -74,6 +74,7 @@ AVAILABLE_LANGS = ["en", "fr", "de", "it", "pt", "es"]
 DEFAULT_TEMPERATURE = 0.7
 DEFAULT_LSD_STEPS = 1
 DEFAULT_EOS_THRESHOLD = -4.0
+DEFAULT_FLOW_GAIN = 1.0
 
 # Generation length guard, from the reference implementation: the model emits about
 # three text tokens per second of speech, plus a two-second allowance.
@@ -146,7 +147,9 @@ class PocketTTSAdapter(BaseOnnxAdapter):
             "sample_rate", "frame_rate", "latent_dim", "conditioning_dim",
             "max_token_per_chunk", "model_recommended_frames_after_eos",
             "insert_bos_before_voice", "pad_with_spaces_for_short_inputs",
-            "remove_semicolons", "mimi_state_manifest", "flow_state_manifest"}),
+            "remove_semicolons", "mimi_state_manifest", "flow_state_manifest",
+            "min_frames_before_eos", "flow_type", "noise_clamp",
+            "temperature", "lsd_steps", "eos_threshold", "flow_gain"}),
         # The encoder session is built on first use from the voice config's
         # path, so every request gets the same one.
         "encode_reference": frozenset({"mimi_encoder"}),
@@ -155,7 +158,8 @@ class PocketTTSAdapter(BaseOnnxAdapter):
     def __init__(self, temperature: float = DEFAULT_TEMPERATURE,
                  lsd_steps: int = DEFAULT_LSD_STEPS,
                  eos_threshold: float = DEFAULT_EOS_THRESHOLD,
-                 seed: Optional[int] = None):
+                 seed: Optional[int] = None,
+                 flow_gain: float = DEFAULT_FLOW_GAIN):
         self.text_conditioner: Optional[onnxruntime.InferenceSession] = None
         self.flow_lm_flow: Optional[onnxruntime.InferenceSession] = None
         self.mimi_decoder: Optional[onnxruntime.InferenceSession] = None
@@ -181,11 +185,15 @@ class PocketTTSAdapter(BaseOnnxAdapter):
         self.model_recommended_frames_after_eos: Optional[int] = None
         self.flow_state_manifest: List[Dict[str, Any]] = []
         self.mimi_state_manifest: List[Dict[str, Any]] = []
+        self.flow_type = "lsd"
+        self.min_frames_before_eos = 0
+        self.noise_clamp: Optional[float] = None
 
         self.temperature = float(temperature)
         self.lsd_steps = int(lsd_steps)
         self.eos_threshold = float(eos_threshold)
         self.seed = seed
+        self.flow_gain = float(flow_gain)
 
     # ------------------------------------------------------------------
     # Parameters
@@ -194,7 +202,8 @@ class PocketTTSAdapter(BaseOnnxAdapter):
     def default_params(self) -> Dict[str, float]:
         return {"temperature": self.temperature,
                 "lsd_steps": float(self.lsd_steps),
-                "eos_threshold": self.eos_threshold}
+                "eos_threshold": self.eos_threshold,
+                "flow_gain": self.flow_gain}
 
     # ------------------------------------------------------------------
     # Setup
@@ -244,6 +253,8 @@ class PocketTTSAdapter(BaseOnnxAdapter):
             self.eos_threshold = float(ep["eos_threshold"])
         if "seed" in ep:
             self.seed = ep["seed"]
+        if "flow_gain" in ep:
+            self.flow_gain = float(ep["flow_gain"])
 
     def _apply_metadata(self, metadata: Dict[str, Any]) -> None:
         """Read the bundle geometry that the graphs were exported with."""
@@ -258,6 +269,18 @@ class PocketTTSAdapter(BaseOnnxAdapter):
             metadata.get("pad_with_spaces_for_short_inputs", False))
         self.model_recommended_frames_after_eos = metadata.get(
             "model_recommended_frames_after_eos")
+        self.flow_type = metadata.get("flow_type", "lsd")
+        self.min_frames_before_eos = int(metadata.get("min_frames_before_eos", 0))
+        self.noise_clamp = metadata.get("noise_clamp")
+        # Sampling defaults the bundle was exported with; engine_params override them.
+        if "temperature" in metadata:
+            self.temperature = float(metadata["temperature"])
+        if "sampler_decode_steps" in metadata:
+            self.lsd_steps = int(metadata["sampler_decode_steps"])
+        if "eos_threshold" in metadata:
+            self.eos_threshold = float(metadata["eos_threshold"])
+        if "flow_gain" in metadata:
+            self.flow_gain = float(metadata["flow_gain"])
         self.flow_state_manifest = metadata["flow_lm_state_manifest"]
         self.mimi_state_manifest = metadata["mimi_state_manifest"]
 
@@ -476,10 +499,27 @@ class PocketTTSAdapter(BaseOnnxAdapter):
         seconds = token_count / TOKENS_PER_SECOND_ESTIMATE + GEN_SECONDS_PADDING
         return int(math.ceil(seconds * self.frame_rate))
 
+    @staticmethod
+    def sample_noise(rng: np.random.Generator, temperature: float,
+                     noise_clamp: Optional[float], shape: Tuple[int, ...]) -> np.ndarray:
+        """Gaussian noise with variance ``temperature``. With ``noise_clamp``, values
+        outside ``[-noise_clamp, noise_clamp]`` are drawn again, which gives the
+        truncated normal distribution that pocket-tts samples."""
+        if temperature <= 0:
+            return np.zeros(shape, dtype=np.float32)
+        std = math.sqrt(temperature)
+        x = rng.normal(0.0, std, shape)
+        if noise_clamp is not None:
+            outside = np.abs(x) > noise_clamp
+            while outside.any():
+                x[outside] = rng.normal(0.0, std, int(outside.sum()))
+                outside = np.abs(x) > noise_clamp
+        return x.astype(np.float32)
+
     def iter_latents(self, token_ids: np.ndarray, voice_state: Dict[str, np.ndarray],
                      session: onnxruntime.InferenceSession, temperature: float,
                      lsd_steps: int, eos_threshold: float,
-                     rng: np.random.Generator) -> Iterator[np.ndarray]:
+                     rng: np.random.Generator, flow_gain: float = 1.0) -> Iterator[np.ndarray]:
         """Run the autoregressive loop for one chunk and yield each latent frame when it exists.
 
         Each step asks ``flow_lm_main`` for a conditioning vector and an end-of-speech
@@ -515,16 +555,15 @@ class PocketTTSAdapter(BaseOnnxAdapter):
             conditioning, eos_logit = outputs[0], outputs[1]
             self._update_state(state, outputs, self.flow_state_manifest, output_offset=2)
 
-            if eos_step is None and float(np.squeeze(eos_logit)) > eos_threshold:
+            if (eos_step is None and step >= self.min_frames_before_eos
+                    and float(np.squeeze(eos_logit)) > eos_threshold):
                 eos_step = step
             if eos_step is not None and step >= eos_step + frames_after_eos:
                 break
 
-            if temperature > 0:
-                x = rng.normal(0.0, math.sqrt(temperature),
-                               (1, self.latent_dim)).astype(np.float32)
-            else:
-                x = np.zeros((1, self.latent_dim), dtype=np.float32)
+            if flow_gain != 1.0:
+                conditioning = conditioning * np.float32(flow_gain)
+            x = self.sample_noise(rng, temperature, self.noise_clamp, (1, self.latent_dim))
             for s_arr, t_arr in st_buffers:
                 x = x + self.flow_lm_flow.run(
                     None, {"c": conditioning, "s": s_arr, "t": t_arr, "x": x})[0] * dt
@@ -550,8 +589,13 @@ class PocketTTSAdapter(BaseOnnxAdapter):
         temperature = float(p.get("temperature", self.temperature))
         lsd_steps = int(p.get("lsd_steps", self.lsd_steps))
         eos_threshold = float(p.get("eos_threshold", self.eos_threshold))
+        flow_gain = float(p.get("flow_gain", self.flow_gain))
         if lsd_steps < 1:
             raise ValueError("pockettts lsd_steps must be >= 1")
+        if self.flow_type != "lsd" and lsd_steps != 1:
+            raise ValueError(f"pockettts {self.flow_type} flow heads take exactly one step")
+        if not math.isfinite(flow_gain) or flow_gain <= 0:
+            raise ValueError("pockettts flow_gain must be finite and positive")
         if temperature < 0:
             raise ValueError("pockettts temperature must be >= 0")
 
@@ -569,7 +613,7 @@ class PocketTTSAdapter(BaseOnnxAdapter):
 
         token_ids = np.asarray(request.phoneme_ids, np.int64).reshape(1, -1)
         latents = self.iter_latents(token_ids, voice_state, session, temperature,
-                                    lsd_steps, eos_threshold, rng)
+                                    lsd_steps, eos_threshold, rng, flow_gain)
         state = self.init_state(self.mimi_state_manifest)
         frames = list(islice(latents, DECODE_CHUNK_FRAMES))
         if not frames:

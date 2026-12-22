@@ -24,6 +24,7 @@ from phoonnx.engines.base import (
     AdapterSynthesisRequest,
     AdapterSynthesisResult,
     BaseOnnxAdapter,
+    graph_inputs,
 )
 from phoonnx.providers import make_session
 
@@ -62,8 +63,8 @@ class VitsAdapter(BaseOnnxAdapter):
         # exports) declare it batched as ``float32[batch, 3]``.  Match whatever
         # rank the model declares so onnxruntime does not reject the feed.
         scales = np.array([noise_scale, length_scale, noise_w_scale], dtype=np.float32)
-        scales_rank = self._input_rank(session, "scales")
-        if scales_rank is not None and scales_rank >= 2:
+        inputs = graph_inputs(session)
+        if "scales" in inputs and len(inputs["scales"].shape) >= 2:
             scales = scales.reshape(1, -1)
 
         # Provide every known alias — we filter to actual model inputs below
@@ -89,7 +90,7 @@ class VitsAdapter(BaseOnnxAdapter):
         args["langid"] = np.array([request.language_id or 0], dtype=np.int64)
         args["sid"] = np.array([request.speaker_id or 0], dtype=np.int64)
 
-        return self._filter_inputs(args, session)
+        return {k: v for k, v in args.items() if k in inputs}
 
     def parse_outputs(
         self,

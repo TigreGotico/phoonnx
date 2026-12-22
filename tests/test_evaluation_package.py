@@ -15,13 +15,22 @@ import unittest
 import warnings
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import numpy as np
 
+from phoonnx_train.engines.base import BaseTrainingEngine
 from phoonnx_train.evaluation.scorer import EvalRow
 from phoonnx_train.evaluation.selection import SelectionPolicy
 from phoonnx_train.evaluation.tracker import MetricsTracker, SUPERSET_HEADER
+
+
+class _OnesEngine(BaseTrainingEngine):
+    create_model = export_onnx = quality_presets = None
+
+    def eval_synthesize(self, *args, **kwargs):
+        return lambda ids, scales, sid: np.ones(2205, dtype=np.float32)
 
 
 def _row(epoch, utmos, spk_sim=None, step=10):
@@ -100,6 +109,15 @@ class TestSelectionPolicy(unittest.TestCase):
             self.assertTrue((out / "samples" / "epoch2" / "utt00.wav").exists())
             # no leftover temp files
             self.assertFalse(list(out.glob("*.tmp")))
+
+    def test_commit_best_without_the_checkpoint_commits_nothing(self):
+        with TemporaryDirectory() as d:
+            out = Path(d) / "eval"
+            row = _row(2, utmos=4.0, spk_sim=0.8)
+            row.checkpoint = str(Path(d) / "epoch=2.ckpt")
+            self.assertFalse(SelectionPolicy().commit_best(row, out))
+            self.assertFalse((out / "best.json").exists())
+            self.assertFalse((out / "best.ckpt").exists())
 
     def test_read_best_roundtrips(self):
         with TemporaryDirectory() as d:
@@ -249,6 +267,29 @@ class TestEvalScoreboardCallback(unittest.TestCase):
         trainer.should_stop = False
         return trainer
 
+    def _unset_dir_callback(self, out):
+        from phoonnx_train.evaluation.callbacks import EvalScoreboardCallback
+
+        return EvalScoreboardCallback(MagicMock(), MetricsTracker(out), SelectionPolicy(metric="utmos_mean"), out)
+
+    def test_checkpoint_dir_comes_from_a_model_checkpoint(self):
+        from pytorch_lightning.callbacks import ModelCheckpoint
+
+        with TemporaryDirectory() as d:
+            trainer = SimpleNamespace(checkpoint_callback=ModelCheckpoint(dirpath=d),
+                                      log_dir="logs", default_root_dir="root")
+            # ModelCheckpoint keeps the real path of its directory
+            self.assertEqual(self._unset_dir_callback(Path(d))._resolve_checkpoint_dir(trainer),
+                             Path(d).resolve())
+
+    def test_another_checkpoint_class_falls_back_to_the_log_dir(self):
+        from pytorch_lightning.callbacks import Checkpoint, OnExceptionCheckpoint
+
+        with TemporaryDirectory() as d:
+            for other in (Checkpoint(), OnExceptionCheckpoint(d)):  # the second has a dirpath, with no epoch files
+                trainer = SimpleNamespace(checkpoint_callback=other, log_dir=None, default_root_dir="root")
+                self.assertEqual(self._unset_dir_callback(Path(d))._resolve_checkpoint_dir(trainer), Path("root"))
+
     def test_scorer_failure_does_not_crash_training(self):
         with TemporaryDirectory() as d:
             out = Path(d)
@@ -268,13 +309,16 @@ class TestEvalScoreboardCallback(unittest.TestCase):
         with TemporaryDirectory() as d:
             out = Path(d)
             scorer = MagicMock()
-            scorer.score.return_value = _row(0, utmos=3.5)
+            row = _row(0, utmos=3.5)
+            row.checkpoint = str(out / "ckpts" / "epoch=0-step=1.ckpt")
+            scorer.score.return_value = row
             with patch("phoonnx_train.evaluation.callbacks.size_stable",
                        return_value=True):
                 cb, tracker = self._callback(out, scorer)
                 cb.on_train_epoch_end(self._trainer(), MagicMock())
             self.assertEqual(tracker.done_epochs(), {0})
             self.assertTrue((out / "best.json").exists())
+            self.assertEqual((out / "best.ckpt").read_bytes(), b"w")
             # per-epoch per-utterance file kept for the scored epoch
             perutt = out / "perutt" / "epoch0.csv"
             self.assertTrue(perutt.exists())
@@ -326,6 +370,7 @@ class TestScorerDeterminism(unittest.TestCase):
         s.ph = None
         s.tokenizer = None
         s.lang = ""
+        s._uses_engine_tokenizer = False
         return s, scorer_mod
 
     def test_same_checkpoint_twice_identical(self):
@@ -345,6 +390,22 @@ class TestScorerDeterminism(unittest.TestCase):
             for i in range(3):
                 self.assertEqual((w1 / f"utt{i:02d}.wav").read_bytes(),
                                  (w2 / f"utt{i:02d}.wav").read_bytes())
+
+
+class TestSpeakerSimilaritySampleRate(unittest.TestCase):
+    def test_embedder_gets_the_clip_sample_rate(self):
+        from phoonnx_train.evaluation.scorer import speaker_similarity
+        calls = []
+
+        class FakeEmbedder:
+            def embed(self, source, **kwargs):
+                calls.append(kwargs)
+                return np.array([1.0, 0.0], dtype=np.float32)
+
+        wav = np.zeros(22050, dtype=np.float32)
+        sim = speaker_similarity(FakeEmbedder(), np.array([1.0, 0.0], dtype=np.float32), wav, 22050)
+        self.assertEqual(calls, [{"sample_rate": 22050}])
+        self.assertAlmostEqual(sim, 1.0, places=5)
 
 
 class TestBuildEncoder(unittest.TestCase):
@@ -393,9 +454,7 @@ class TestEvalLoopCLI(unittest.TestCase):
             sents.write_text("hello world\n", encoding="utf-8")
             out = d / "eval"
 
-            fake_engine = MagicMock()
-            fake_engine.eval_synthesize.return_value = (
-                lambda ids, scales, sid: np.ones(2205, dtype=np.float32))
+            fake_engine = _OnesEngine()
 
             with patch("phoonnx_train.eval_loop.get_engine",
                        return_value=fake_engine), \
@@ -445,9 +504,7 @@ class TestEvalLoopCLI(unittest.TestCase):
             sents.write_text("hello\n", encoding="utf-8")
             out = d / "eval"
 
-            fake_engine = MagicMock()
-            fake_engine.eval_synthesize.return_value = (
-                lambda ids, scales, sid: np.ones(2205, dtype=np.float32))
+            fake_engine = _OnesEngine()
 
             # epoch 0 best (utmos 4), later epochs worse -> no improvement
             def utmos(wav, sr, text):

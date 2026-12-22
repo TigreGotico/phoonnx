@@ -387,7 +387,7 @@ def write_config(out, repo, voice):
         #   inference.py:76        tokens.insert(0, textcleaner([" "])[0])  <- id 1
         # The word separator (id 1) is a trained speech symbol, so a leading id 1
         # makes the model speak an extra syllable: on 52 Galician sentences,
-        # scored with OpenVoiceOS/Nos_ASR-wav2vec2-xls-r-300m-gl-onnx, id 1 costs
+        # scored with OpenVoiceOS-Model-Exports/Nos_ASR-wav2vec2-xls-r-300m-gl-onnx, id 1 costs
         # Brais 0.196 WER against 0.122 for id 0 and Celtia 0.180 against 0.159.
         # Training also appends the pad; a trailing pad measured no better
         # (Brais 0.125, Celtia 0.176), so keep the start-only padding the adapter

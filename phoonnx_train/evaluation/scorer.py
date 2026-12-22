@@ -135,9 +135,7 @@ def load_speaker_reference(ref_dir: Optional[Path], num_ref_wavs: int):
 
 
 def speaker_similarity(emb, ref, wav: np.ndarray, sr: int) -> float:
-    # speakeronnx SpeakerEmbedder.embed accepts a waveform array (as used by
-    # quality_filter.speaker_consistency_score).
-    v = np.asarray(emb.embed(wav), dtype=np.float32)
+    v = np.asarray(emb.embed(wav, sample_rate=sr), dtype=np.float32)
     v /= np.linalg.norm(v) + 1e-9
     return float(np.dot(v, ref))
 
@@ -256,9 +254,7 @@ class CheckpointScorer:
         # ``eval_text_to_ids`` so scoring feeds the model the exact ids it was
         # trained on; otherwise the model would score garbage.
         from phoonnx_train.engines.base import BaseTrainingEngine
-        base_hook = BaseTrainingEngine.eval_text_to_ids
-        engine_hook = getattr(type(engine), "eval_text_to_ids", base_hook)
-        self._uses_engine_tokenizer = engine_hook is not base_hook
+        self._uses_engine_tokenizer = type(engine).eval_text_to_ids is not BaseTrainingEngine.eval_text_to_ids
         if self._uses_engine_tokenizer:
             _LOGGER.info(
                 "scorer using %s.eval_text_to_ids for evaluation tokenization",
@@ -270,7 +266,7 @@ class CheckpointScorer:
     def _text_to_ids(self, text: str) -> List[int]:
         """Model-input ids for ``text``: the engine's training tokenization when
         it provides one, else the generic phoonnx phonemizer/tokenizer pipeline."""
-        if getattr(self, "_uses_engine_tokenizer", False):
+        if self._uses_engine_tokenizer:
             return self.engine.eval_text_to_ids(text, self.config)
         _, ids = text_to_ids(text, self.ph, self.tokenizer, self.lang)
         return ids

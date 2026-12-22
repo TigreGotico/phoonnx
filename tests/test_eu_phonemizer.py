@@ -9,7 +9,8 @@ The engine variant is chosen by ``phonemizer_model`` (passed to the factory as
 """
 import pytest
 
-from phoonnx.config import PhonemeType, get_phonemizer
+from phoonnx.config import PhonemeType
+from scriptconv.phonemizers import get_phonemizer
 
 
 # --- StyleTTS2-eu symbol set (single-char-collapsed IPA) -------------------

@@ -60,7 +60,8 @@ class TestInFlightLoads(unittest.TestCase):
 
         threads = [threading.Thread(target=ask, daemon=True) for _ in range(8)]
         [t.start() for t in threads]
-        [t.join() for t in threads]
+        [t.join(timeout=30) for t in threads]
+        self.assertFalse(any(t.is_alive() for t in threads))
 
         self.assertEqual(counts["loads"], 1,
                          "eight callers must share one load, not start eight")

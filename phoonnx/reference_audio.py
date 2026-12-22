@@ -36,9 +36,8 @@ def is_public_address(host: str) -> bool:
         return False
     for info in infos:
         address = ipaddress.ip_address(info[4][0])
-        if (address.is_private or address.is_loopback or address.is_reserved
-                or address.is_link_local or address.is_multicast
-                or address.is_unspecified):
+        if (not address.is_global or address.is_multicast
+                or address.is_reserved):
             return False
     return True
 
@@ -191,6 +190,6 @@ def load_reference_audio(ref: Any) -> Tuple[np.ndarray, int]:
         audio, sr = sf.read(str(ref), dtype="float32")
     except ImportError:
         audio, sr = _read_pcm_wav(ref)
-    if getattr(audio, "ndim", 1) > 1:
+    if audio.ndim > 1:
         audio = audio.mean(axis=1)
     return np.asarray(audio, dtype=np.float32).reshape(-1), int(sr)

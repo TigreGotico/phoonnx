@@ -125,9 +125,9 @@ def test_magpie_has_a_unique_detect_priority():
     # and that a config naming another engine is never overridden (see detect_engine's
     # "a voice that names its engine is authoritative" rule, tested elsewhere).
     from phoonnx.engines import _PRIORITIES
-    assert _PRIORITIES["magpie"] == 19
+    assert _PRIORITIES["magpie"] == 17
     others = {n: p for n, p in _PRIORITIES.items() if n != "magpie"}
-    assert list(others.values()).count(19) == 0
+    assert list(others.values()).count(17) == 0
 
 
 def test_detect_by_engine_name():
@@ -220,7 +220,7 @@ def test_supported_language_sets_do_not_overlap():
 # ids NeMo itself gives them: ``model.tokenizer.encode(text, name) + [model.eos_id]``.
 FIXTURES = __import__("pathlib").Path(__file__).parent / "fixtures"
 GEORGIAN = FIXTURES / "magpie_ka_tokenizer.json"   # NMikka/Magpie-TTS-Geo-357m
-BASE = FIXTURES / "magpie_base_tokenizer.json"   # Phoonnx/magpietts-multi-357m-unicode
+BASE = FIXTURES / "magpie_base_tokenizer.json"   # OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode
 THIRTEEN = FIXTURES / "magpie_13lang_tokenizer.json"   # infiniatechnologies/magpie-tts-13lang-357m
 
 

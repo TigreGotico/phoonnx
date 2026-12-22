@@ -89,9 +89,9 @@ reaches the adapter through `style_url` in the voice index, which downloads to
 
 To measure a speaker, run a per-language ASR model on the synthesized audio. The
 conformer-CTC exports
-[`OpenVoiceOS/nvidia-ca-conformer-ctc-large-onnx`](https://huggingface.co/OpenVoiceOS/nvidia-ca-conformer-ctc-large-onnx)
+[`OpenVoiceOS-Model-Exports/nvidia-ca-conformer-ctc-large-onnx`](https://huggingface.co/OpenVoiceOS-Model-Exports/nvidia-ca-conformer-ctc-large-onnx)
 and
-[`OpenVoiceOS/nvidia-es-conformer-ctc-large-onnx`](https://huggingface.co/OpenVoiceOS/nvidia-es-conformer-ctc-large-onnx)
+[`OpenVoiceOS-Model-Exports/nvidia-es-conformer-ctc-large-onnx`](https://huggingface.co/OpenVoiceOS-Model-Exports/nvidia-es-conformer-ctc-large-onnx)
 run through `onnx-asr`. A CTC model knows one language and has no decoder prompt, so it
 cannot translate. It can only hear words wrong.
 

@@ -12,7 +12,7 @@ This page shows how to load a FastPitch voice, convert a Coqui FastPitch model t
 
 ## What it is
 
-[FastPitch](https://arxiv.org/abs/2006.06873) (NVIDIA) is a non-autoregressive acoustic model in the FastSpeech2 family. It makes an 80-channel mel spectrogram from symbol IDs, with control of pace and pitch. Its ONNX inputs and output are the same as those of [Mixer-TTS](mixertts.md), so `FastPitchAdapter` subclasses `MixerTTSAdapter` and uses its feed and parse code. The config `engine` field tells the two apart. FastPitch is a two-stage engine: a separate vocoder makes the waveform from the mel (see [Vocoders](../../vocoders.md)).
+[FastPitch](https://arxiv.org/abs/2006.06873) (NVIDIA) is a non-autoregressive acoustic model in the FastSpeech family. It makes an 80-channel mel spectrogram from symbol IDs, with control of pace and pitch. Its ONNX inputs and output are the same as those of [Mixer-TTS](mixertts.md), so `FastPitchAdapter` subclasses `MixerTTSAdapter` and uses its feed and parse code. The config `engine` field tells the two apart. FastPitch is a two-stage engine: a separate vocoder makes the waveform from the mel (see [Vocoders](../../vocoders.md)).
 
 Pick FastPitch to run Coqui or tts_arabic FastPitch voices with ONNX Runtime only, or to train a voice with explicit pitch control. The Mixer-TTS vocoders also work with it.
 
@@ -22,7 +22,7 @@ Inference needs only the phonemizer of the voice: gruut for the English voices (
 
 ## Load an indexed voice
 
-The FastPitch voices are in `phoonnx/voice_index/fastpitch.json`. Each voice has its own Hub repository under `Phoonnx/`, and its index entry names its vocoder. `nipponjo/tts-arabic-fastpitch` is the multi-speaker Arabic FastPitch from [nipponjo/tts_arabic](https://github.com/nipponjo/tts_arabic), with `mantoq` Buckwalter tokens and the matched tts_arabic HiFi-GAN.
+The FastPitch voices are in `phoonnx/voice_index/fastpitch.json`. Each voice has its own Hub repository under `OpenVoiceOS-Model-Exports/`, and its index entry names its vocoder. `nipponjo/tts-arabic-fastpitch` is the multi-speaker Arabic FastPitch from [nipponjo/tts_arabic](https://github.com/nipponjo/tts_arabic), with `mantoq` Buckwalter tokens and the matched tts_arabic HiFi-GAN.
 
 ```python
 from phoonnx.model_manager import TTSModelManager

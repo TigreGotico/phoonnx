@@ -21,7 +21,8 @@ from typing import Any, Dict, List, Optional, Type
 
 import onnxruntime
 
-from phoonnx.engines.vocoders.base import BaseVocoder, load_onnx_session
+from phoonnx.engines.vocoders.base import BaseVocoder
+from phoonnx.providers import make_session
 
 LOG = logging.getLogger(__name__)
 
@@ -83,8 +84,8 @@ def build_vocoder(
 
     # Auto-detection needs the session to inspect the output layout.
     if session is None and model_path:
-        session = load_onnx_session(model_path, providers=config.get("providers"),
-                                    threads=config.get("threads"))
+        session = make_session(model_path, providers=config.get("providers"),
+                               threads=config.get("threads"))
 
     for name in _DETECT_ORDER:
         try:
