@@ -358,11 +358,17 @@ def splits_to_stream(engine) -> bool:
     return name in list_engines() and type(get_adapter(name)) in (VitsAdapter, VitsStreamingAdapter)
 
 
+def config_files(engine_params: dict) -> Dict[str, str]:
+    """The ``*_path`` values of a config's ``engine_params`` that are relative to the config folder."""
+    return {key: value for key, value in engine_params.items()
+            if key.endswith("_path") and isinstance(value, str) and value and not os.path.isabs(value)}
+
+
 def streaming_graphs(model_path, config_dict: dict, config_dir: str,
                      engine_params: Optional[dict] = None) -> Tuple[Any, dict, bool]:
     """Give the graph to open, the config ``engine_params`` of a voice, and whether it streams.
 
-    A config names its decoder graph relative to its own folder. A voice whose
+    A config names its files (each ``*_path``) relative to its own folder. A voice whose
     config sets ``"streaming": true`` and names no decoder graph gets one: its
     single VITS graph is split into an encoder and a decoder, cached next to
     it, so it can stream with no re-export. A graph that does not split loads
@@ -371,8 +377,7 @@ def streaming_graphs(model_path, config_dict: dict, config_dir: str,
     the encoder graph through the ``vits_streaming`` adapter.
     """
     params = config_dict.get("engine_params") or {}
-    if params.get("decoder_path") and not os.path.isabs(params["decoder_path"]):
-        params = {**params, "decoder_path": os.path.join(config_dir, params["decoder_path"])}
+    params = {**params, **{key: os.path.join(config_dir, name) for key, name in config_files(params).items()}}
     has_decoder = bool(params.get("decoder_path") or (engine_params or {}).get("decoder_path"))
     if config_dict.get("streaming") and not has_decoder:
         try:
@@ -450,6 +455,9 @@ class TTSVoice:
                                                            compare=False)
     # The encoder of each language that phonemizer_identity_by_lang names, by language code.
     _lang_encoders: Dict[str, Encoder] = field(default_factory=dict, init=False, repr=False, compare=False)
+    # The provenance check of each language other than the voice's own, started at its first read.
+    _lang_checks: Dict[str, threading.Thread] = field(default_factory=dict, init=False, repr=False,
+                                                      compare=False)
     _lang_lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False, compare=False)
 
     def __post_init__(self):
@@ -520,22 +528,27 @@ class TTSVoice:
         thread.start()
         return thread
 
-    def _provenance_block(self) -> Tuple[Any, Optional[str]]:
-        """The recorded identity of the running language, and that language when the map holds it."""
-        name = self.config.lang_code
+    def _provenance_block(self, name: Optional[str] = None) -> Tuple[Any, Optional[str]]:
+        """The recorded identity of language *name* (default: the voice's language), and
+        that language when the map holds it."""
+        name = name or self.config.lang_code
         if self._has_lang_entry(name):
             return self.config.phonemizer_identity_by_lang[name], name
         return self.config.phonemizer_identity, None
 
-    def _has_provenance_block(self) -> bool:
-        recorded = self._provenance_block()[0]
+    def _has_provenance_block(self, name: Optional[str] = None) -> bool:
+        recorded = self._provenance_block(name)[0]
         return not (recorded is None or recorded == {} or self.config.alphabet == Alphabet.GRAPHEMES)
 
-    def _check_provenance(self, voice_name: str, frontend: Optional[TextFrontend] = None) -> None:
+    def _check_provenance(self, voice_name: str, frontend: Optional[TextFrontend] = None,
+                          lang: Optional[str] = None) -> None:
         """Warn when the running phonemizer differs from the one the voice was trained with.
 
         A load runs it in a background thread (:meth:`_start_provenance_check`)
-        and never waits for it, so the warning comes when the thread ends. The config's
+        and never waits for it, so the warning comes when the thread ends. The
+        first read of another language of the map runs it for that language
+        (*lang*). A language of the map is compared with its entry and the
+        frontend of that entry. The config's
         ``phonemizer_identity`` names the phonemizer of training. A field that
         differs from the running identity, by
         :meth:`PhonemizerIdentity.differs_from`, gives one warning. A block that
@@ -548,9 +561,9 @@ class TTSVoice:
         it is compared with the backend's identity. A block with a ``frontend``
         is compared with :meth:`TextFrontend.identity`.
         """
-        if not self._has_provenance_block():
+        if not self._has_provenance_block(lang):
             return
-        recorded, name = self._provenance_block()
+        recorded, name = self._provenance_block(lang)
         try:
             known = {field.name for field in dataclasses.fields(PhonemizerIdentity)}
             trained = PhonemizerIdentity(**{key: value for key, value in recorded.items() if key in known})
@@ -572,7 +585,8 @@ class TTSVoice:
             f"{name}: trained {getattr(trained, name)!r}, running {getattr(running, name)!r}"
             for name in trained.differs_from(running))
         if differing:
-            LOG.warning(f"Voice {voice_name} was trained with another phonemizer: {differing}. "
+            of_lang = "" if name is None else f" for {name}"
+            LOG.warning(f"Voice {voice_name} was trained with another phonemizer{of_lang}: {differing}. "
                         "The voice loads, but its pronunciation can differ from training.")
 
     def warmup(self) -> None:
@@ -645,6 +659,9 @@ class TTSVoice:
                 ``lang_code``. Overrides the configuration's own.
             phoneme_type_str (str, optional): Phoneme type identifier to override the configuration (for example, "arpabet" or "ipa").
             alphabet_str (str, optional): Alphabet override to pass into the VoiceConfig during load.
+            engine_params (dict, optional): Engine settings that win over the ``engine_params`` of the config.
+                A path given here is used as written; a relative ``*_path`` in the config is relative
+                to the config folder.
             providers (Sequence, optional): Ordered ONNX Runtime execution providers, e.g.
                 ``["ROCMExecutionProvider", "CPUExecutionProvider"]``. When omitted, the
                 ``PHOONNX_ONNX_PROVIDERS`` environment variable is used, falling back to
@@ -964,6 +981,14 @@ class TTSVoice:
                 frontend = voice_frontend(phonemizer, name, Stages(casing=casing), phonemizer_lang=entry["lang"])
                 encoder = self.adapter.make_encoder(self.config, frontend, self.tokenizer)
                 self._lang_encoders[name] = encoder
+                if name != self.config.lang_code and name not in self._lang_checks:
+                    # The load checks the voice's own language; another language is checked at its first read.
+                    thread = threading.Thread(target=self._check_provenance,
+                                              args=(self._voice_name, None, name),
+                                              name=f"phoonnx-provenance-{self._voice_name}-{name}",
+                                              daemon=True)
+                    self._lang_checks[name] = thread
+                    thread.start()
             return encoder
 
     def _read(self, text: str, config: SynthesisConfig, encoder: Encoder) -> Iterator[Utterance]:
