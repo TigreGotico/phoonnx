@@ -96,7 +96,7 @@ def test_convert_config_reads_files_for_the_companions(tmp_path):
 def test_tokens_txt_ids(tmp_path):
     tokens = tmp_path / "tokens.txt"
     tokens.write_text(TOKENS_TXT, encoding="utf-8")
-    config = {"pad": "_"}
+    config = {"pad": "_", "audio": {"sample_rate": 22050}}
     old = legacy(config, tokens_txt=str(tokens))
     new = native_read_back(compat.convert_config(config, tokens=tokens), tmp_path)
     assert_same_voice(old, new, [["a", "b"]])
@@ -130,7 +130,7 @@ def test_converted_native_config_round_trips_byte_equal(tmp_path):
     tokens = tmp_path / "tokens.txt"
     tokens.write_text(TOKENS_TXT, encoding="utf-8")
     for config, companions in [(PIPER, dict(lang_code="en-us")), ({}, TRANSFORMERS),
-                               ({"pad": "_"}, dict(tokens=tokens))]:
+                               ({"pad": "_", "audio": {"sample_rate": 22050}}, dict(tokens=tokens))]:
         native = compat.convert_config(config, **companions)
         again = native_read_back(native, tmp_path).to_dict()
         assert json.dumps(again, ensure_ascii=False) == json.dumps(native, ensure_ascii=False)

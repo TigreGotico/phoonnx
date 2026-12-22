@@ -12,7 +12,7 @@ class TestPiperLangCodeMayBeAbsent(unittest.TestCase):
 
     def _piper_cfg(self, **extra):
         cfg = {"piper_version": "1.0.0", "phoneme_type": "espeak",
-               "phoneme_id_map": {"a": [0], "b": [1]}}
+               "phoneme_id_map": {"a": [0], "b": [1]}, "audio": {"sample_rate": 22050}}
         cfg.update(extra)
         return cfg
 
@@ -139,7 +139,8 @@ class TestAlphabetAlwaysResolved(unittest.TestCase):
 
     def test_explicit_alphabet_is_not_overridden(self):
         vc = VoiceConfig.from_dict({"lang_code": "en", "alphabet": "ipa",
-                                    "phoneme_type": "espeak", "phoneme_id_map": {"a": 1}})
+                                    "phoneme_type": "espeak", "phoneme_id_map": {"a": 1},
+                                    "audio": {"sample_rate": 22050}})
         self.assertEqual(vc.alphabet, Alphabet.IPA)
 
 

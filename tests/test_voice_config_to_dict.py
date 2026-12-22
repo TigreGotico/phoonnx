@@ -68,7 +68,7 @@ def test_transformers_ids(tmp_path):
 def test_tokens_file_voice_has_no_bos_and_keeps_its_ids(tmp_path):
     tokens = tmp_path / "tokens.txt"
     tokens.write_text("_ 0\n^ 1\n$ 2\na 3\nb 4\n", encoding="utf-8")
-    old = load({"pad": "_"}, tokens_txt=str(tokens))
+    old = load({"pad": "_", "audio": {"sample_rate": 22050}}, tokens_txt=str(tokens))
     new = read_back(old, tmp_path)
     # the file names no BOS or EOS token, so the voice adds none, although the vocabulary holds "^" and "$"
     assert old.tokenizer.tokenize(["a", "b"]) == [0, 3, 0, 4, 0]
@@ -237,7 +237,7 @@ def test_native_config_is_a_fixed_point_of_from_dict_and_to_dict(config, compani
 def test_tokens_file_native_config_is_a_fixed_point(tmp_path):
     tokens = tmp_path / "tokens.txt"
     tokens.write_text("_ 0\n^ 1\n$ 2\na 3\nb 4\n", encoding="utf-8")
-    first = load({"pad": "_"}, tokens_txt=str(tokens)).to_dict()
+    first = load({"pad": "_", "audio": {"sample_rate": 22050}}, tokens_txt=str(tokens)).to_dict()
     assert first["bos"] == "^" and first["use_eos_bos"] is False
     second = VoiceConfig.from_dict(copy.deepcopy(first)).to_dict()
     assert json.dumps(second, ensure_ascii=False) == json.dumps(first, ensure_ascii=False)

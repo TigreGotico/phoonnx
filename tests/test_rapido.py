@@ -175,7 +175,8 @@ def test_configure_reads_vocabulary_and_engine_params():
         "add_blank_char": False, "use_eos_bos": True, "blank_at_start": False, "blank_at_end": False,
         "word_sep_token": " ",
         "engine_params": {"latent_mean": [0.0, 1.0], "latent_std": [1.0, 2.0], "steps": 6,
-                          "guidance": 2.5, "seed": 9}})
+                          "guidance": 2.5, "seed": 9},
+        "audio": {"sample_rate": 22050}})
     adapter = RapidoAdapter()
     adapter.configure(config)
     assert adapter.boundary_ids == {1, 4, 5, 6}

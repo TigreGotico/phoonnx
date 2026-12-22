@@ -836,8 +836,10 @@ class TransformersLoader(ConfigLoader):
     """Models exported from transformers, identified by a companion ``vocab``.
 
     A ``tokenizer_config`` names the language the vocabulary was built for,
-    which pins ``lang_code``.
+    which pins ``lang_code``. The sample rate is the config's ``sampling_rate``.
     """
+
+    SAMPLE_RATE = 16000  # the default of transformers.VitsConfig.sampling_rate
 
     @classmethod
     def detect(cls, request: LoadRequest) -> bool:
@@ -846,6 +848,7 @@ class TransformersLoader(ConfigLoader):
     @classmethod
     def load(cls, request: LoadRequest) -> LoadedFields:
         config, tok_cfg = request.config, request.tokenizer_config
+        config.setdefault("audio", {}).setdefault("sample_rate", config.get("sampling_rate", cls.SAMPLE_RATE))
         add_blank = True
         lang_code = request.lang_code
         pinned = set()
@@ -929,7 +932,7 @@ class CanonicalLoader(ConfigLoader):
     @classmethod
     def load(cls, request: LoadRequest) -> LoadedFields:
         config = request.config
-        inference = config.get("inference", {})
+        inference = config.get("inference") or {}
         # the catch-all loader sees every format, so "language" is not
         # always a piper-style {"code": ...} stanza
         language = config.get("language")
@@ -1051,16 +1054,6 @@ def load_voice_fields(request: LoadRequest) -> LoadedFields:
                      "and no phoneme_id_map, engine or phoneme_type")
 
 
-DEFAULT_SAMPLE_RATE = 16000
-
-
-def _required_section(config: Dict[str, Any], name: str) -> Dict[str, Any]:
-    section = config.get(name, {})
-    if section is None:
-        raise ValueError(f"config field {name} is null")
-    return section
-
-
 def _default_if_null(value, default):
     return default if value is None else value
 
@@ -1082,10 +1075,14 @@ def build_voice_config(config: Dict[str, Any],
     Loaders may normalise *config* in place. The overrides win over the config's
     own values, except where the format pins them; ``engine_params`` win over the
     config's ``engine_params``. Raises ``ValueError`` when the format needs a
-    companion file that was not given.
+    companion file that was not given, or when neither the config nor its format
+    gives a sample rate.
     """
     from phoonnx.config import DEFAULT_HOP_LENGTH, VoiceConfig
 
+    # before the loaders, which write a sample rate into this section
+    if config.get("audio", {}) is None:
+        raise ValueError("config field audio is null")
     loaded = load_voice_fields(LoadRequest(
         config=config,
         vocab=vocab,
@@ -1101,8 +1098,10 @@ def build_voice_config(config: Dict[str, Any],
     LOG.debug(f"phonemizer: {loaded.phoneme_type}")
 
     inference = config.get("inference") or {}
-    audio = _required_section(config, "audio")
-    sample_rate = audio.get("sample_rate", DEFAULT_SAMPLE_RATE)
+    audio = config.get("audio", {})
+    if "sample_rate" not in audio:
+        raise ValueError("config has no audio.sample_rate")
+    sample_rate = audio["sample_rate"]
     if sample_rate is None:
         raise ValueError("config field audio.sample_rate is null")
     num_speakers = config.get("num_speakers", 1)

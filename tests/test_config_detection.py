@@ -154,7 +154,8 @@ class TestFromDictMimic3PhonemeTypeBranches(unittest.TestCase):
             f.write("0 _\n1 a\n2 b\n")
 
     def _mimic3_cfg(self, phonemizer):
-        return {"phonemizer": phonemizer, "phonemes": {}, "text_language": "en"}
+        return {"phonemizer": phonemizer, "phonemes": {}, "text_language": "en",
+                "audio": {"sample_rate": 22050}}
 
     def test_symbols_phonemizer_yields_graphemes_and_unicode_alphabet(self):
         vc = VoiceConfig.from_dict(self._mimic3_cfg("symbols"), tokens_txt=self.tokens)
@@ -176,7 +177,8 @@ class TestFromDictMimic3PhonemeTypeBranches(unittest.TestCase):
 class TestFromDictCoqui(unittest.TestCase):
     def test_coqui_defaults_graphemes_and_unicode(self):
         cfg = {"characters": {"characters_class": "TTS.tts.utils.text.characters.Graphemes",
-                              "characters": "ab", "punctuations": ""}}
+                              "characters": "ab", "punctuations": ""},
+               "audio": {"sample_rate": 22050}}
         vc = VoiceConfig.from_dict(cfg)
         self.assertEqual(vc.engine, Engine.COQUI)
         self.assertEqual(vc.phoneme_type, PhonemeType.GRAPHEMES)
@@ -185,6 +187,7 @@ class TestFromDictCoqui(unittest.TestCase):
     def test_coqui_lang_code_pulled_from_datasets_when_absent(self):
         cfg = {"characters": {"characters_class": "TTS.tts.utils.text.characters.Graphemes",
                               "characters": "ab", "punctuations": ""},
+               "audio": {"sample_rate": 22050},
                "datasets": [{"language": "pt-pt"}]}
         vc = VoiceConfig.from_dict(cfg)
         self.assertEqual(vc.lang_code, "pt-PT")
@@ -192,6 +195,7 @@ class TestFromDictCoqui(unittest.TestCase):
     def test_coqui_explicit_lang_code_wins_over_datasets(self):
         cfg = {"characters": {"characters_class": "TTS.tts.utils.text.characters.Graphemes",
                               "characters": "ab", "punctuations": ""},
+               "audio": {"sample_rate": 22050},
                "datasets": [{"language": "pt-pt"}]}
         vc = VoiceConfig.from_dict(cfg, lang_code="en")
         self.assertEqual(vc.lang_code, "en")
@@ -201,7 +205,7 @@ class TestFromDictPiperBranches(unittest.TestCase):
     def _piper_cfg(self, phoneme_type="espeak", **extra):
         cfg = {"piper_version": "1.0.0", "phoneme_type": phoneme_type,
                "phoneme_id_map": {"a": [0], "b": [1]},
-               "espeak": {"voice": "en-us"}}
+               "espeak": {"voice": "en-us"}, "audio": {"sample_rate": 22050}}
         cfg.update(extra)
         return cfg
 
@@ -255,8 +259,8 @@ class TestFromDictSherpaTokensTxtBranch(unittest.TestCase):
             f.write("_ 0\na 1\nb 2\n")
             path = f.name
         try:
-            vc = VoiceConfig.from_dict({}, tokens_txt=path, phoneme_type="graphemes",
-                                        alphabet="unicode", lang_code="en")
+            vc = VoiceConfig.from_dict({"audio": {"sample_rate": 22050}}, tokens_txt=path,
+                                        phoneme_type="graphemes", alphabet="unicode", lang_code="en")
             self.assertTrue(vc.tokenizer.use_eos_bos)
             self.assertTrue(vc.tokenizer.add_blank_char)
         finally:
@@ -266,7 +270,7 @@ class TestFromDictSherpaTokensTxtBranch(unittest.TestCase):
 class TestDiacritizerModelRoundTrip(unittest.TestCase):
     def test_native_config_round_trips_custom_diacritizer_model(self):
         cfg = {"phoonnx_version": "1.0", "phoneme_id_map": {"_": 0, "^": 1, "$": 2, "a": 3},
-               "inference": {"diacritizer_model": "custom-diacritizer"}}
+               "inference": {"diacritizer_model": "custom-diacritizer"}, "audio": {"sample_rate": 22050}}
         vc = VoiceConfig.from_dict(cfg)
         self.assertEqual(vc.diacritizer_model, "custom-diacritizer")
         native = vc.to_dict()
@@ -277,12 +281,14 @@ class TestDiacritizerModelRoundTrip(unittest.TestCase):
     def test_diacritizer_model_defaults_to_none_when_absent(self):
         # None -> scriptconv applies each backend's own default (Arabic
         # text2tashkeel rawi-ensemble, Hebrew auto-provisioned phonikud).
-        cfg = {"phoonnx_version": "1.0", "phoneme_id_map": {"_": 0, "^": 1, "$": 2, "a": 3}}
+        cfg = {"phoonnx_version": "1.0", "phoneme_id_map": {"_": 0, "^": 1, "$": 2, "a": 3},
+               "audio": {"sample_rate": 22050}}
         vc = VoiceConfig.from_dict(cfg)
         self.assertIsNone(vc.diacritizer_model)
 
     def test_non_phoonnx_config_also_carries_diacritizer_model_through_inference(self):
-        cfg = {"inference": {"diacritizer_model": "other-model"}, "phoneme_id_map": {"_": [0]}}
+        cfg = {"inference": {"diacritizer_model": "other-model"}, "phoneme_id_map": {"_": [0]},
+               "audio": {"sample_rate": 22050}}
         vc = VoiceConfig.from_dict(cfg)
         self.assertEqual(vc.diacritizer_model, "other-model")
 

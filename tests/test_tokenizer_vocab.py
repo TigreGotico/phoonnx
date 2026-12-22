@@ -669,7 +669,7 @@ class TestNativeConfigMimic3Rules(unittest.TestCase):
         from phoonnx.config import VoiceConfig
         cfg = {"phoonnx_version": "1.0", "phoneme_type": "gruut", "alphabet": "ipa",
                "lang_code": "en-us", "phoneme_id_map": {**self.ID_MAP, "‖": [3, 3], "x": []},
-               **self.MIMIC3}
+               "audio": {"sample_rate": 22050}, **self.MIMIC3}
         native = VoiceConfig.from_dict(json.loads(json.dumps(cfg))).to_dict()
         self.assertEqual(native["blank_word"], "#")
         self.assertEqual(native["phoneme_id_map"]["‖"], [3, 3])
