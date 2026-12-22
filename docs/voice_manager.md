@@ -83,7 +83,8 @@ request:
 ```
 
 The OVOS plugin then tells the voice the language of the call, and the voice picks the language id
-and the phonemizer of that language.
+and the phonemizer of that language. A call that names no language gives a voice with `langs` the
+plugin language. A voice without `langs` keeps its own language.
 
 ### List without the catalog
 

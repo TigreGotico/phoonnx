@@ -41,6 +41,7 @@ class _FakeVoiceInfo:
         self.load_threads = "unset"
         self.precision = None
         self.variants = None
+        self.langs = None
 
     def load(self, providers=None, precision=None, threads=None):
         self.load_providers = providers
@@ -339,12 +340,23 @@ class TestGetTts(unittest.TestCase):
         # A multi-language voice (IberianVITS) found under the plugin language mwl must
         # speak mwl, not the language of its config, when the call names no language.
         v = _FakeVoiceInfo("OpenVoiceOS/multi", lang="pt-PT")
-        v.tts_voice.takes_language.side_effect = lambda code: code in ("pt-PT", "mwl")
+        v.langs = ["pt-PT", "mwl"]
+        v.tts_voice.takes_language.side_effect = lambda code: code in v.langs
         plugin, _ = _make_plugin(config={"lang": "mwl"}, voices=[v])
         with patch.object(opm, "wave"):
             for lang, expected in ((None, "mwl"), ("pt-PT", "pt-PT"), ("mwl", "mwl")):
                 plugin.get_tts("olá", "/tmp/out.wav", voice=v.voice_id, lang=lang)
                 self.assertEqual(self._synth_config_from_call(v.tts_voice).language, expected)
+
+    def test_get_tts_without_a_language_keeps_the_language_of_a_voice_without_langs(self):
+        # SuperTonic takes any of its languages, so the plugin language must not
+        # replace the language of the voice the call names.
+        v = _FakeVoiceInfo("supertonic/F1/da", lang="da")
+        v.tts_voice.takes_language.return_value = True
+        plugin, _ = _make_plugin(config={"lang": "en-US"}, voices=[v])
+        with patch.object(opm, "wave"):
+            plugin.get_tts("Jeg bor i et lille hus.", "/tmp/out.wav", voice=v.voice_id)
+        self.assertIsNone(self._synth_config_from_call(v.tts_voice).language)
 
     def test_get_tts_in_another_language_takes_that_language_default(self):
         default = _FakeVoiceInfo("OpenVoiceOS/default", lang="pt-PT")
