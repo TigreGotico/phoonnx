@@ -86,7 +86,6 @@ def test_wheel_carries_the_notices_of_the_copied_training_code(wheel_contents, l
     assert [name for name in wheel_contents if ".dist-info/" in name and name.endswith("/NOTICE")]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="TigreGotico/phoonnx#1496")
 @pytest.mark.parametrize("line", [
     "Copyright (c) 2020 Jaehyeon Kim",  # Glow-TTS
     "Copyright (c) 2020 Jungil Kong",  # HiFi-GAN
