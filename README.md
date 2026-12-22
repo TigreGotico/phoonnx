@@ -72,7 +72,7 @@ The [documentation index](docs/index.md) lists every page in reading order.
 
 ## License
 
-phoonnx is licensed under Apache-2.0. Copyright TigreGotico Lda. The training code contains parts of Piper, VITS and other projects: see [NOTICE](NOTICE). Some model weights have their own license, for example the OpenRAIL license of SuperTonic: see [SuperTonic](docs/training/engines/supertonic.md). The [Phonemizers](docs/phonemizers.md) page credits the language components.
+phoonnx is licensed under Apache-2.0. Copyright TigreGotico Lda. The training code also contains code of Piper, VITS and other projects. That code keeps its own license, for example MIT or MPL-2.0: see [NOTICE](NOTICE). Some model weights have their own license, for example the OpenRAIL license of SuperTonic: see [SuperTonic](docs/training/engines/supertonic.md). The [Phonemizers](docs/phonemizers.md) page credits the language components.
 
 ---
 

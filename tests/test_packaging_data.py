@@ -76,6 +76,11 @@ def test_wheel_has_only_the_two_packages(wheel_contents):
 @pytest.mark.parametrize("line", [
     "Copyright (c) 2022 Michael Hansen",  # Piper
     "Copyright (c) 2021 Jaehyeon Kim",  # VITS
+    "Copyright (c) 2020 Jaehyeon Kim",  # Glow-TTS
+    "Copyright (c) 2020 Jungil Kong",  # HiFi-GAN
+    "Copyright (c) 2018, NVIDIA Corporation",  # WaveGlow
+    "Copyright (c) 2020-present NAVER Corp.",  # voxceleb_trainer
+    "licence is at https://mozilla.org/MPL/2.0/",  # Coqui TTS
     "Copyright (c) 2019 Conor Durkan, Artur Bekasov, Iain Murray, George Papamakarios",  # Neural Spline Flows
     "Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.",  # SciPy
     "Copyright (c) 2020-present Silero Team",  # Silero VAD
