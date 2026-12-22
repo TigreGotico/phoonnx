@@ -1,5 +1,14 @@
 # Changelog
 
+## [14.0.5a1](https://github.com/TigreGotico/phoonnx/tree/14.0.5a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.4a1...14.0.5a1)
+
+**Merged pull requests:**
+
+- fix: remove the marks of Arabic Extended-B and Extended-C in the WER normalisation [\#1470](https://github.com/TigreGotico/phoonnx/pull/1470) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: the voice sweep records the ASR commit, precision and package versions, and fails too-long sentences [\#1459](https://github.com/TigreGotico/phoonnx/pull/1459) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [14.0.4a1](https://github.com/TigreGotico/phoonnx/tree/14.0.4a1) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.3a1...14.0.4a1)
