@@ -382,13 +382,21 @@ def test_orthography2ipa_reads_a_tied_affricate(tmp_path, tied):
     assert (values["continuant"], values["delayed_release"]) == (-1, 1)
 
 
-@pytest.mark.parametrize("tied", ["k\u035cp", "a͡i"])
+@pytest.mark.parametrize("tied", ["k\u035cp", "a͡i", "k͡ɬ", "k͡ɕ", "ʃ͡ɕ"])
 def test_orthography2ipa_refuses_a_tied_non_affricate(tmp_path, tied):
     result, table = run(tmp_path, {**TINY_MAP, tied: [4]}, "orthography2ipa")
     assert result.exit_code != 0
     assert table is None
     assert ("orthography2ipa reads a tie bar in an affricate only; a double "
             "articulation reads with --source phonematcher") in result.output.replace("\n", " ")
+
+
+def test_an_unread_mark_on_an_affricate_gives_its_own_reason(tmp_path):
+    result, table = run(tmp_path, {**TINY_MAP, "t͡ʃʰ": [4]}, "orthography2ipa")
+    assert result.exit_code != 0
+    assert table is None
+    assert "t͡ʃʰ" in result.output
+    assert "in an affricate only" not in result.output.replace("\n", " ")
 
 
 def test_phonematcher_reads_a_double_articulation(tmp_path):
