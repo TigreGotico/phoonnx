@@ -175,6 +175,17 @@ def test_ipa_input_joins_a_mark_to_its_base(voice):
     assert _units(voice, "ˈka\u0303", input_alphabet=Alphabet.IPA) == [([1, 5, 4, 4, 2], [_, _, "k", "ã", _])]
 
 
+@pytest.mark.parametrize("text, ids", [
+    ("ka.to", [1, 4, 4, 4, 4, 2]),
+    ("ka.ˈto", [1, 4, 4, 5, 4, 4, 2]),
+    # at the edge of a word it is a full stop
+    ("ka.to.", [1, 4, 4, 4, 4, 8, 2]),
+    ("ka .to", [1, 4, 4, 3, 8, 4, 4, 2]),
+])
+def test_a_dot_between_two_phones_of_ipa_input_is_a_syllable_boundary(voice, text, ids):
+    assert _units(voice, text, input_alphabet=Alphabet.IPA)[0][0] == ids
+
+
 def test_the_units_equal_those_of_the_preprocess(voice):
     pytest.importorskip("torch")
     from phoonnx.phone_units import phone_units
@@ -220,6 +231,13 @@ def test_the_feed_has_the_vector_and_the_inventory_index_of_each_phone(voice):
 def test_the_feed_has_the_language_id(voice, language, langid):
     config = SynthesisConfig(language=language)
     utterance, = voice.prepare("cab", config)
+    assert _feed(voice, utterance, language=language)["langid"].tolist() == [langid]
+
+
+@pytest.mark.parametrize("language, langid", [(None, 1), ("es-ES", 2), ("und", 0)])
+def test_ipa_input_has_the_language_id_of_the_voice_when_the_call_names_none(voice, language, langid):
+    config = SynthesisConfig(language=language, input_alphabet=Alphabet.IPA)
+    utterance, = voice.prepare("kato", config)
     assert _feed(voice, utterance, language=language)["langid"].tolist() == [langid]
 
 

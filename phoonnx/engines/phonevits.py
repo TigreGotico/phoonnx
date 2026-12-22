@@ -13,13 +13,13 @@ all the text.
 """
 import logging
 import unicodedata
-from dataclasses import dataclass
-from typing import Any, Dict, Iterator, List, Mapping, Sequence
+from dataclasses import dataclass, replace
+from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence
 
 import numpy as np
 from scriptconv.frontend import Chunk, TextFrontend
 
-from phoonnx.config import SynthesisConfig
+from phoonnx.config import SynthesisConfig, lang_id_for
 from phoonnx.encoders import Utterance, stages_of
 from phoonnx.engines.base import INLINE_BLOCK, AdapterSynthesisRequest
 from phoonnx.engines.vits import VitsAdapter
@@ -65,7 +65,12 @@ class PhoneVitsEncoder:
                 yield self.utterance(units, segment.text, segment.phonemes)
 
     def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Utterance:
-        return self.utterance(phone_units(symbols, joined=True), None, symbols)
+        # in IPA a "." inside a word is a syllable boundary; elsewhere it is a full stop
+        separators = {" ", *PUNCTUATION}
+        padded = [" ", *symbols, " "]
+        spoken = [symbol for before, symbol, after in zip(padded, symbols, padded[2:])
+                  if symbol != "." or before in separators or after in separators]
+        return self.utterance(phone_units(spoken, joined=True), None, symbols)
 
     def text_units(self, text: str) -> List[Unit]:
         """One unit per character of *text*, and the phones of each ``[[...]]`` block."""
@@ -102,6 +107,7 @@ class PhoneVitsAdapter(VitsAdapter):
     def __init__(self) -> None:
         self.feature_names: List[str] = []
         self.segment_ids: Dict[str, int] = {}
+        self.language_id: Optional[int] = None
 
     def configure(self, voice_config: Any) -> None:
         """Read the feature names and the inventory, and refuse a voice this phoonnx or phonematcher cannot feed."""
@@ -112,6 +118,7 @@ class PhoneVitsAdapter(VitsAdapter):
             raise VoiceLoadError(f"special_ids is {fields['special_ids']}; phoonnx reads {SPECIAL_IDS}")
         self.feature_names = fields["feature_names"]
         self.segment_ids = {segment: index for index, segment in enumerate(fields["ctc_segments"])}
+        self.language_id = lang_id_for(voice_config.lang_id_map, voice_config.lang_code)
         try:
             known = feature_names()
         except ImportError as e:
@@ -137,6 +144,9 @@ class PhoneVitsAdapter(VitsAdapter):
             if segment is not None:
                 features[0, position] = segment_vector(segment, self.feature_names)
                 segment_index[0, position] = self.segment_ids.get(segment, -1)
+        if request.language_id is None:
+            # training gives phones the language id of their row, so phones have no id 0 of their own
+            request = replace(request, language_id=self.language_id)
         return {**super().build_feed_dict(request, session), "features": features, "segment_index": segment_index}
 
     @staticmethod
