@@ -73,75 +73,30 @@ own ``vocab.json`` and is covered by
 ``tests/test_export_matoub_config.py``; the ONNX export needs torch and the
 327 MB weights file.
 
-**Two licences, one set of weights.** The author published the same
-``model.safetensors`` under Apache-2.0 and later under the AƔBALU Community
-Model License 1.0, which bars commercial use. Each release is a voice of its
-own, with its own id, and each output directory states its own licence in
-``config.json`` and in the model card. ``apache`` is the default. ``community``
-must be asked for by name, and its output directory also gets the full licence
-text, because section 4 of that licence requires it.
+**The pinned revision.** The model is Apache-2.0 at ``MODEL_REVISION``. A later
+revision puts the same weights under a licence that bars commercial use.
 
 Usage:
-    python export_matoub.py <model_dir_or_repo_id> <out_dir> [apache|community]
+    python export_matoub.py <model_dir_or_repo_id> <out_dir>
 """
-import hashlib
 import json
-import shutil
 import sys
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 
 MODEL_ID = "agbalu/Matoub-82M"
-# Both releases carry these weights.
-WEIGHTS_SHA256 = "9c794adca72e8997d6213ddc15688c3a93c7eef76798ee49fee0c74028615c13"
-
-
-@dataclass(frozen=True)
-class Release:
-    """One licence that the author published the weights under."""
-
-    revision: str
-    voice_id: str
-    license: str                  # a value of phoonnx.index_schema.LICENSES
-    card_license: str             # the ``license`` tag of the model card
-    license_name: str
-    license_path: str             # the file of the model repo that states it
-    license_file: Optional[str]   # the licence text to ship with a copy
-
-    @property
-    def license_source(self) -> str:
-        return f"https://huggingface.co/{MODEL_ID}/blob/{self.revision}/{self.license_path}"
-
-
-RELEASES = {
-    # The sha256 of tokenization_matoub.py at this revision matches the value
-    # the model's own export.stats.json records for it.
-    "apache": Release(
-        revision="3d00056f3663d4d1d364e9b12c21230685a0ba9a",
-        voice_id="TigreGotico/phoonnx_kab_male_matoub",
-        license="Apache-2.0",
-        card_license="apache-2.0",
-        license_name="Apache-2.0",
-        license_path="README.md",
-        license_file=None),
-    "community": Release(
-        revision="acb300c6de8b14410c749fafa8caca4ed9c36724",
-        voice_id="TigreGotico/phoonnx_kab_male_matoub_noncommercial",
-        license="other",
-        card_license="other",
-        license_name="AƔBALU Community Model License 1.0",
-        license_path="LICENSE-MODEL",
-        license_file="LICENSE-MODEL"),
-}
-DEFAULT_RELEASE = "apache"
+# The Apache-2.0 revision this recipe was written against. The sha256 of
+# tokenization_matoub.py at this revision matches the value the model's own
+# export.stats.json records for it.
+MODEL_REVISION = "3d00056f3663d4d1d364e9b12c21230685a0ba9a"
+LICENSE = "Apache-2.0"
+LICENSE_SOURCE = f"https://huggingface.co/{MODEL_ID}/blob/{MODEL_REVISION}/README.md"
 
 SAMPLE_RATE = 24000        # config.json: sampling_rate
 STYLE_WIDTH = 256          # config.json: style_dim 128, and forward wants 2x
 PAD_SYMBOL = "$"
 
 
-def build_config(vocab: dict, release: Release = RELEASES[DEFAULT_RELEASE]) -> dict:
+def build_config(vocab: dict) -> dict:
     """The phoonnx config for this voice, from the model's own ``vocab.json``.
 
     *vocab* is the symbol -> id map the model ships. It is used as-is: the ids
@@ -186,9 +141,9 @@ def build_config(vocab: dict, release: Release = RELEASES[DEFAULT_RELEASE]) -> d
             "style_path": "style.bin",
         },
         "source_model": MODEL_ID,
-        "source_revision": release.revision,
-        "license": release.license,
-        "license_source": release.license_source,
+        "source_revision": MODEL_REVISION,
+        "license": LICENSE,
+        "license_source": LICENSE_SOURCE,
     }
 
 
@@ -311,67 +266,20 @@ def _use_eager_albert_without_mask(model) -> None:
     bert.forward = _forward_without_mask
 
 
-def build_card(release: Release) -> str:
-    """The model card of the output directory: source, licence and changes."""
-    front = ["---", f"license: {release.card_license}"]
-    if release.license == "other":
-        front += ["license_name: agbalu-community-model-1.0",
-                  f"license_link: {release.license_source}"]
-    front += ["library_name: phoonnx", "pipeline_tag: text-to-speech",
-              "language:", "- kab", f"base_model: {MODEL_ID}",
-              "tags:", "- phoonnx", "- styletts2", "---"]
-    licence = (f"The weights are under the [{release.license_name}]"
-               f"({release.license_source}), as {MODEL_ID} states at revision "
-               f"`{release.revision}`.")
-    if release.license_file:
-        licence += (
-            f" The full text is in [{release.license_file}]({release.license_file}). "
-            "**Non-commercial use only.** Commercial use needs a separate "
-            "written agreement with AƔBALU. Copyright 2026 Abderahmane Ainouche "
-            "(AƔBALU).")
-    return "\n".join(front) + f"""
+def check_license(source: Path) -> None:
+    """Refuse a model directory whose card does not state Apache-2.0.
 
-# {release.voice_id.split("/")[1]}
-
-A Kabyle StyleTTS2 voice by AƔBALU, from [{MODEL_ID}](https://huggingface.co/{MODEL_ID}/tree/{release.revision}), converted to ONNX for [phoonnx](https://github.com/TigreGotico/phoonnx).
-
-## Changes from the source model
-
-- The PyTorch weights are converted to one ONNX graph, `model.onnx`. No weight was trained or changed.
-- The style vector is in `style.bin` and is an input of the graph.
-- `config.json` is the phoonnx configuration.
-
-## Licence
-
-{licence}
-
-The base model is [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0).
-"""
-
-
-def check_release(source: Path, release: Release) -> None:
-    """Refuse a model directory that is not *release*.
-
-    Both releases hold the same weights, so only the card and the licence file
-    tell them apart. A directory of the wrong one would give a voice that
-    states a licence its source does not.
+    The weights are the same under each licence, so only the card tells them
+    apart.
     """
-    card = (source / "README.md").read_text(encoding="utf-8")
-    if f"\nlicense: {release.card_license}\n" not in card.split("\n---", 1)[0] + "\n":
+    front_matter = (source / "README.md").read_text(encoding="utf-8").split("\n---", 1)[0]
+    if "license: apache-2.0" not in front_matter.splitlines():
         raise ValueError(
-            f"{source}/README.md does not state 'license: {release.card_license}', "
-            f"which revision {release.revision} of {MODEL_ID} does")
-    if release.license_file and not (source / release.license_file).is_file():
-        raise FileNotFoundError(f"{source / release.license_file} does not exist")
-    with open(source / "model.safetensors", "rb") as weights:
-        digest = hashlib.file_digest(weights, "sha256").hexdigest()
-    if digest != WEIGHTS_SHA256:
-        raise ValueError(f"{source}/model.safetensors has sha256 {digest}, "
-                         f"expected {WEIGHTS_SHA256}")
+            f"{source}/README.md does not state 'license: apache-2.0'; use "
+            f"revision {MODEL_REVISION} of {MODEL_ID}")
 
 
-def resolve_model_dir(model_dir: str,
-                      release: Release = RELEASES[DEFAULT_RELEASE]) -> Path:
+def resolve_model_dir(model_dir: str) -> Path:
     """A local directory, or a repo id fetched into the shared cache.
 
     ``from_pretrained`` accepts either, so the usage line offers both. Only a
@@ -385,7 +293,7 @@ def resolve_model_dir(model_dir: str,
         return path
     from huggingface_hub import snapshot_download
 
-    return Path(snapshot_download(model_dir, revision=release.revision))
+    return Path(snapshot_download(model_dir, revision=MODEL_REVISION))
 
 
 def load_vocab(model_dir: str) -> dict:
@@ -398,9 +306,8 @@ def load_vocab(model_dir: str) -> dict:
     return json.loads(vocab_path.read_text(encoding="utf-8"))
 
 
-def export(model_dir: str, out_dir: Path,
-           release: Release = RELEASES[DEFAULT_RELEASE]) -> None:
-    """Write model.onnx, style.bin, config.json and the model card. Needs torch."""
+def export(model_dir: str, out_dir: Path) -> None:
+    """Write model.onnx, style.bin and config.json. Needs torch."""
     import numpy as np
     import torch
     from transformers import AutoModelForTextToWaveform
@@ -411,9 +318,9 @@ def export(model_dir: str, out_dir: Path,
     # disk: the caller was left with a partial output directory and a
     # traceback. Everything that can fail on the argument now fails first, so
     # a bad argument costs nothing.
-    source = resolve_model_dir(model_dir, release)
-    config = build_config(load_vocab(str(source)), release)
-    check_release(source, release)
+    source = resolve_model_dir(model_dir)
+    config = build_config(load_vocab(str(source)))
+    check_license(source)
 
     model = AutoModelForTextToWaveform.from_pretrained(
         str(source), trust_remote_code=True).eval()
@@ -498,19 +405,14 @@ def export(model_dir: str, out_dir: Path,
     (out_dir / "config.json").write_text(
         json.dumps(config, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8")
-    (out_dir / "README.md").write_text(build_card(release), encoding="utf-8")
-    if release.license_file:
-        shutil.copyfile(source / release.license_file, out_dir / release.license_file)
 
 
-def voice_index_entry(release: Release) -> dict:
-    """The voice-index row of *release*, for when its mirror is published.
-
-    It is not in ``phoonnx/voice_index/styletts2.json``, because an entry whose
-    URLs do not resolve is a voice the index offers and cannot load.
-    """
-    return {
-        "voice_id": release.voice_id,
+# The voice-index row to add once the mirror is published. It is written here
+# rather than committed to phoonnx/voice_index/styletts2.json, because an entry
+# whose URLs do not resolve yet is a voice the index offers and cannot load.
+VOICE_INDEX_ENTRY = {
+    "TigreGotico/phoonnx_kab_male_matoub": {
+        "voice_id": "TigreGotico/phoonnx_kab_male_matoub",
         "model_url": "<mirror>/model.onnx",
         "config_url": "<mirror>/config.json",
         "style_url": "<mirror>/style.bin",
@@ -522,19 +424,19 @@ def voice_index_entry(release: Release) -> dict:
         "alphabet": "ipa",
         "engine": "styletts2",
         "lang": "kab",
-        "license": release.license,
-        "license_source": release.license_source,
+        "license": LICENSE,
+        "license_source": LICENSE_SOURCE,
     }
+}
 
 
 def main() -> int:
-    release = sys.argv[3] if len(sys.argv) == 4 else DEFAULT_RELEASE
-    if len(sys.argv) not in (3, 4) or release not in RELEASES:
+    if len(sys.argv) != 3:
         print(__doc__)
         return 2
     out = Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    export(sys.argv[1], out, RELEASES[release])
+    export(sys.argv[1], out)
     return 0
 
 
