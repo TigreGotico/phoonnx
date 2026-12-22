@@ -102,8 +102,9 @@ MACRO = {
     "uzn": "uz", "khk": "mn", "npi": "ne", "ory": "or", "azj": "az", "als": "sq", "nob": "nb",
     "plt": "mg", "gaz": "om", "ydd": "yi", "tl": "fil", "fil": "fil", "no": "nb",
 }
-#: The Arabic, Arabic Supplement-A and Extended-A blocks: ASR models do not write their marks.
-ARABIC_SCRIPT = re.compile("[\u0600-\u06ff\u08a0-\u08ff]")
+#: The blocks Arabic, Arabic Extended-B, Arabic Extended-A and Arabic Extended-C. The token
+#: table of the Persian ASR model holds none of their nonspacing marks.
+ARABIC_SCRIPT = re.compile("[\u0600-\u06ff\u0870-\u08ff\U00010ec0-\U00010eff]")
 BLOCK = re.compile(r"\[\[.*?\]\]")
 ARABIC_LETTERS = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ة": "ه", "ـ": None})
 SILENCE_RMS = 1e-3

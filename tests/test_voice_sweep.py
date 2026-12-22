@@ -424,7 +424,6 @@ def test_normalise_removes_urdu_marks():
     pytest.param("\U00010efd", marks=pytest.mark.skipif(
         unicodedata.category("\U00010efd") != "Mn", reason="U+10EFD needs the Unicode 15 data of Python 3.12")),
 ])
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1469")
 def test_normalise_removes_marks_of_arabic_extended_b_and_c(mark):
     # U+0628 U+0627 U+0628 with the mark on the first letter.
     assert vs.normalise("\u0628" + mark + "\u0627\u0628", "fa") == "\u0628\u0627\u0628"
