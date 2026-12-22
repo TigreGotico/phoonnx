@@ -221,11 +221,15 @@ from importlib.resources import files
 
 schema = json.loads(files("phoonnx").joinpath("config.schema.json").read_text())
 print(schema["required"])
+print(schema["else"]["required"])
 ```
 
 ```text
-['phoonnx_version', 'engine', 'phoneme_type', 'alphabet', 'lang_code', 'audio', 'num_symbols', 'phoneme_id_map']
+['phoonnx_version', 'engine', 'phoneme_type', 'alphabet', 'lang_code', 'audio', 'num_symbols']
+['phoneme_id_map']
 ```
+
+The second line applies to each engine except `phonevits`. A [PhoneVITS](training/phonevits.md#synthesis) config has its own symbol keys, and the `then` part of the schema lists them.
 
 ### The encoder
 
