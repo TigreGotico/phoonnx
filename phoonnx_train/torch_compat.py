@@ -9,8 +9,9 @@ import torch
 @contextmanager
 def trusting_torch_load():
     """torch>=2.6 defaults torch.load(weights_only=True), which rejects
-    pickled Lightning checkpoints. Loading your own checkpoint is trusted —
-    force weights_only=False for the duration of the context."""
+    pickled Lightning checkpoints. This forces weights_only=False for the
+    duration of the context, so a file can run code: use it only for a
+    checkpoint that the user chose to trust."""
     orig = torch.load
 
     def _load(*a: Any, **k: Any):

@@ -10,6 +10,8 @@ see: ../usage.md, ../alignment.md, ../vocoders.md
 
 This page shows how to convert a trained checkpoint to an ONNX voice, check it, and export it for Piper or sherpa-onnx. Read it when you have a `.ckpt` file from [training](training.md).
 
+> **Warning:** A checkpoint is a pickle file, and a pickle file can contain code. For most engines, the export runs that code with your user rights. Export only a checkpoint that you trained, or one from a publisher that you trust. The Hugging Face Hub hosts files of any user, so a download is not safe by default.
+
 ## Example
 
 Export a VITS checkpoint with its tokens file and a Piper config:
@@ -63,8 +65,6 @@ python -m phoonnx_train.export_onnx CHECKPOINT --config CONFIG [options]
 ```
 
 `CHECKPOINT` is the only positional argument. `-o/--output-dir` sets the output folder.
-
-A checkpoint is a pickle file, and the export runs the code in it. Export only a checkpoint from a source that you trust.
 
 | Option | Default | Description |
 |---|---|---|
