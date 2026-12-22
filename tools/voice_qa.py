@@ -15,12 +15,17 @@ ASR-UNVERIFIED, with no WER, because then the WER of the voice tells nothing.
 WER: text2spoken reads the digits of the reference, then both sides are lower-cased,
 stripped of punctuation (``voice_sweep.normalise``; the nonspacing marks of the Arabic script go for every language, other marks stay).
 
-    tools/voice_qa.py [--lang pt-PT ...] [--out docs/data/voice_qa.json]
+A run is seeded (``--seed``, default 0) and each record holds the ``seed``, so two runs with
+the same package versions, voice files and seed on one machine give the same audio and WER.
+Each path keeps the ``transcript`` of its sentences.
+
+    tools/voice_qa.py [--lang pt-PT ...] [--seed 0] [--out docs/data/voice_qa.json]
 
 Each run replaces the records of the languages it ran and keeps the others.
 CI does not run this script: it downloads voices and ASR models.
 """
 import argparse
+import dataclasses
 import hashlib
 import io
 import json
@@ -67,6 +72,28 @@ PATHS = ("manual", "index", "plugin")
 
 def threshold(lang: str) -> float:
     return LOW_RESOURCE_PASS_WER if lang in LOW_RESOURCE else PASS_WER
+
+
+def seed_synthesis(seed: int) -> None:
+    """Give every voice of this process the noise of `seed`, on every load path.
+
+    onnxruntime reads its seed when a session is built, so call this before a voice loads.
+    The engines that draw noise in numpy read `seed` from the extra parameters of the call.
+    The plugin builds its own SynthesisConfig and has no seed option, so the seed joins the
+    call in ``TTSVoice.synthesize``, which all three paths reach.
+    """
+    import onnxruntime
+    from phoonnx.config import SynthesisConfig
+    from phoonnx.voice import TTSVoice
+    onnxruntime.set_seed(seed)
+    synthesize = TTSVoice.synthesize
+
+    def seeded(self, text, syn_config=None, *args, **kwargs):
+        syn_config = syn_config or SynthesisConfig()
+        syn_config = dataclasses.replace(syn_config, extra={"seed": seed, **syn_config.extra})
+        return synthesize(self, text, syn_config, *args, **kwargs)
+
+    TTSVoice.synthesize = seeded
 
 
 def reference_clips(lang: str, n: int = 2) -> list:
@@ -119,8 +146,10 @@ class Asr:
         return self.stt.execute(AudioData(pcm, 16000, 2), language=self.lang)
 
 
-def score(asr: Asr, lang: str, audio, rate: int, text: str) -> float:
-    return round(wer(normalise(text, lang), normalise(asr.transcribe(audio, rate), lang)), 3)
+def score(asr: Asr, lang: str, audio, rate: int, text: str) -> tuple:
+    """(WER, transcript) of one clip."""
+    heard = asr.transcribe(audio, rate)
+    return round(wer(normalise(text, lang), normalise(heard, lang)), 3), heard
 
 
 
@@ -165,10 +194,12 @@ def run_path(name: str, info, lang: str, sentences: list, asr: Asr, floor, scrat
     sha = [hashlib.sha256(wav.read_bytes()).hexdigest()[:16] for wav in wavs]
     if floor is None or floor > MAX_FLOOR:
         return {"class": "ASR-UNVERIFIED", "audio_sha256": sha}
-    wers = [score(asr, lang, *sf.read(str(wav), dtype="float32"), text)
-            for wav, text in zip(wavs, sentences)]
+    scored = [score(asr, lang, *sf.read(str(wav), dtype="float32"), text)
+              for wav, text in zip(wavs, sentences)]
+    wers = [value for value, _ in scored]
     mean = round(sum(wers) / len(wers), 3)
-    return {"wer": wers, "mean": mean, "class": classify(wers, lang, floor), "audio_sha256": sha}
+    return {"wer": wers, "mean": mean, "class": classify(wers, lang, floor), "audio_sha256": sha,
+            "transcript": [heard for _, heard in scored]}
 
 
 def measured_floor(lang: str, model: str, data: Path = ROOT / "docs/data"):
@@ -185,10 +216,10 @@ def measured_floor(lang: str, model: str, data: Path = ROOT / "docs/data"):
     return round(fact["corpus_wer"], 3), f"{fact['dataset']}@{fact['revision'][:7]}, {fact['selection']}"
 
 
-def qa(lang: str, scratch: Path) -> dict:
+def qa(lang: str, scratch: Path, seed: int) -> dict:
     from phoonnx.opm import PhoonnxTTSPlugin
     record = {"lang": lang, "sentences": SENTENCES[lang], "note": NOTES.get(lang),
-              "phoonnx": version("phoonnx"), "text2spoken": version("text2spoken")}
+              "phoonnx": version("phoonnx"), "text2spoken": version("text2spoken"), "seed": seed}
     try:
         info = PhoonnxTTSPlugin({"lang": lang}).get_default_voice(lang)
     except ValueError:
@@ -207,7 +238,7 @@ def qa(lang: str, scratch: Path) -> dict:
         floor, record["asr_floor_set"] = measured
     elif asr.model and lang in REFERENCE:
         clips = reference_clips(lang)
-        floor = round(sum(score(asr, lang, *clip) for clip in clips) / len(clips), 3)
+        floor = round(sum(score(asr, lang, *clip)[0] for clip in clips) / len(clips), 3)
     record["asr_floor"] = floor
     for name in PATHS:
         result = run_path(name, info, lang, SENTENCES[lang], asr, floor, scratch)
@@ -219,15 +250,17 @@ def qa(lang: str, scratch: Path) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--lang", nargs="+", choices=LANGS, default=LANGS)
+    parser.add_argument("--seed", type=int, default=0, help="seed of the noise that the voices draw")
     parser.add_argument("--out", default=str(ROOT / "docs/data/voice_qa.json"))
     args = parser.parse_args()
     out = Path(args.out)
     records = {r["lang"]: r for r in json.loads(out.read_text(encoding="utf-8"))} if out.exists() else {}
     print(f"languages in: {len(args.lang)}", flush=True)
     done = 0
+    seed_synthesis(args.seed)
     with tempfile.TemporaryDirectory() as scratch:
         for lang in args.lang:
-            records[lang] = qa(lang, Path(scratch))
+            records[lang] = qa(lang, Path(scratch), args.seed)
             done += 1
     ordered = [records[lang] for lang in LANGS if lang in records]
     out.write_text(json.dumps(ordered, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

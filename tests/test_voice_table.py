@@ -155,7 +155,6 @@ def run_qa(monkeypatch, tmp_path):
     return run
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1412")
 @pytest.mark.parametrize("path", build_voice_table.PATHS)
 def test_two_runs_give_the_same_audio(run_qa, path):
     first, _ = run_qa()
@@ -163,8 +162,21 @@ def test_two_runs_give_the_same_audio(run_qa, path):
     assert first[path]["audio_sha256"] == second[path]["audio_sha256"]
 
 
-@pytest.mark.xfail(strict=True, raises=KeyError, reason="phoonnx#1412")
 def test_the_record_holds_the_transcript_of_each_sentence(run_qa):
     record, _ = run_qa()
     for path in build_voice_table.PATHS:
         assert record[path]["transcript"] == ["comprei três livros"] * 2
+
+
+def test_another_seed_gives_other_audio(run_qa):
+    zero, _ = run_qa("--seed", "0")
+    two, _ = run_qa("--seed", "2")
+    for path in build_voice_table.PATHS:
+        assert zero[path]["audio_sha256"] != two[path]["audio_sha256"]
+
+
+@pytest.mark.parametrize("options, seed", [((), 0), (("--seed", "7"), 7)])
+def test_onnxruntime_is_seeded_before_a_voice_loads_and_the_record_names_the_seed(run_qa, options, seed):
+    record, events = run_qa(*options)
+    assert record["seed"] == seed
+    assert events == [("set_seed", seed), "load", "load", "load", "load"]
