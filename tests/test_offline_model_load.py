@@ -23,6 +23,7 @@ class _FakeResponse:
     def __init__(self, status_code=200, content=b""):
         self.status_code = status_code
         self._content = content
+        self.headers = {}
 
     def __enter__(self):
         return self

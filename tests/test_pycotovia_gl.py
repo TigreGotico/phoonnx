@@ -18,7 +18,7 @@ SAMPLE_GL = "Este é un sistema de conversión de texto a voz en lingua galega."
 # ---------------------------------------------------------------------------
 
 def test_cotovia_alphabet_returns_string():
-    from scriptconv.phonemizers.gl import CotoviaPhonemizer
+    from scriptconv_copyleft.phonemizers.gl import CotoviaPhonemizer
     from phoonnx.config import Alphabet
     p = CotoviaPhonemizer(alphabet=Alphabet.COTOVIA)
     result = p.phonemize_string(SAMPLE_GL, "gl")
@@ -27,7 +27,7 @@ def test_cotovia_alphabet_returns_string():
 
 
 def test_cotovia_alphabet_no_ipa_in_output():
-    from scriptconv.phonemizers.gl import CotoviaPhonemizer
+    from scriptconv_copyleft.phonemizers.gl import CotoviaPhonemizer
     from phoonnx.config import Alphabet
     p = CotoviaPhonemizer(alphabet=Alphabet.COTOVIA)
     result = p.phonemize_string("ola mundo", "gl")
@@ -37,7 +37,7 @@ def test_cotovia_alphabet_no_ipa_in_output():
 
 def test_cotovia_alphabet_stability():
     """Stability fixture: exact Cotovia-notation output must not regress."""
-    from scriptconv.phonemizers.gl import CotoviaPhonemizer
+    from scriptconv_copyleft.phonemizers.gl import CotoviaPhonemizer
     from phoonnx.config import Alphabet
     p = CotoviaPhonemizer(alphabet=Alphabet.COTOVIA)
     result = p.phonemize_string("Este é un sistema", "gl")
@@ -51,7 +51,7 @@ def test_cotovia_alphabet_stability():
 # ---------------------------------------------------------------------------
 
 def test_ipa_alphabet_returns_string():
-    from scriptconv.phonemizers.gl import CotoviaPhonemizer
+    from scriptconv_copyleft.phonemizers.gl import CotoviaPhonemizer
     from phoonnx.config import Alphabet
     p = CotoviaPhonemizer(alphabet=Alphabet.IPA)
     result = p.phonemize_string(SAMPLE_GL, "gl")
@@ -60,7 +60,7 @@ def test_ipa_alphabet_returns_string():
 
 
 def test_ipa_alphabet_contains_ipa_chars():
-    from scriptconv.phonemizers.gl import CotoviaPhonemizer
+    from scriptconv_copyleft.phonemizers.gl import CotoviaPhonemizer
     from phoonnx.config import Alphabet
     p = CotoviaPhonemizer(alphabet=Alphabet.IPA)
     result = p.phonemize_string("lingua galega", "gl")
@@ -70,7 +70,7 @@ def test_ipa_alphabet_contains_ipa_chars():
 
 def test_ipa_stability_ola_mundo():
     """Stability fixture for a minimal known sentence."""
-    from scriptconv.phonemizers.gl import CotoviaPhonemizer
+    from scriptconv_copyleft.phonemizers.gl import CotoviaPhonemizer
     from phoonnx.config import Alphabet
     p = CotoviaPhonemizer(alphabet=Alphabet.IPA)
     result = p.phonemize_string("ola mundo", "gl")
@@ -82,19 +82,19 @@ def test_ipa_stability_ola_mundo():
 # ---------------------------------------------------------------------------
 
 def test_get_lang_accepts_gl():
-    from scriptconv.phonemizers.gl import CotoviaPhonemizer
+    from scriptconv_copyleft.phonemizers.gl import CotoviaPhonemizer
     lang = CotoviaPhonemizer.get_lang("gl")
     assert lang == "gl-ES"
 
 
 def test_get_lang_accepts_gl_es():
-    from scriptconv.phonemizers.gl import CotoviaPhonemizer
+    from scriptconv_copyleft.phonemizers.gl import CotoviaPhonemizer
     lang = CotoviaPhonemizer.get_lang("gl-ES")
     assert lang == "gl-ES"
 
 
 def test_get_lang_rejects_en():
-    from scriptconv.phonemizers.gl import CotoviaPhonemizer
+    from scriptconv_copyleft.phonemizers.gl import CotoviaPhonemizer
     with pytest.raises(ValueError):
         CotoviaPhonemizer.get_lang("en")
 
@@ -104,8 +104,9 @@ def test_get_lang_rejects_en():
 # ---------------------------------------------------------------------------
 
 def test_factory_dispatch_cotovia():
-    from phoonnx.config import PhonemeType, Alphabet, get_phonemizer
-    from scriptconv.phonemizers.gl import CotoviaPhonemizer
+    from phoonnx.config import PhonemeType, Alphabet
+    from scriptconv.phonemizers import get_phonemizer
+    from scriptconv_copyleft.phonemizers.gl import CotoviaPhonemizer
     p = get_phonemizer(PhonemeType.COTOVIA, alphabet=Alphabet.IPA)
     assert isinstance(p, CotoviaPhonemizer)
     assert p.alphabet == Alphabet.IPA
@@ -117,7 +118,7 @@ def test_factory_dispatch_cotovia():
 
 def test_ipa_and_cotovia_same_words():
     """IPA and COTOVIA outputs for the same text should both be non-empty."""
-    from scriptconv.phonemizers.gl import CotoviaPhonemizer
+    from scriptconv_copyleft.phonemizers.gl import CotoviaPhonemizer
     from phoonnx.config import Alphabet
     p_ipa = CotoviaPhonemizer(alphabet=Alphabet.IPA)
     p_cot = CotoviaPhonemizer(alphabet=Alphabet.COTOVIA)
@@ -133,7 +134,7 @@ def test_ipa_and_cotovia_same_words():
 def test_cotovia_stress_model_marks_stressed_vowel():
     # the "stress" phonemizer_model emits the stressed vowel with a trailing '^'
     # (HiTZ gl VITS front-end); the default stays stressless.
-    from scriptconv.phonemizers.gl import CotoviaPhonemizer
+    from scriptconv_copyleft.phonemizers.gl import CotoviaPhonemizer
     from phoonnx.config import Alphabet
     stress = CotoviaPhonemizer(alphabet=Alphabet.COTOVIA, model="stress")
     plain = CotoviaPhonemizer(alphabet=Alphabet.COTOVIA)
@@ -143,7 +144,8 @@ def test_cotovia_stress_model_marks_stressed_vowel():
 
 
 def test_cotovia_stress_model_via_factory():
-    from phoonnx.config import get_phonemizer, PhonemeType, Alphabet
+    from phoonnx.config import PhonemeType, Alphabet
+    from scriptconv.phonemizers import get_phonemizer
     p = get_phonemizer(PhonemeType.COTOVIA, alphabet=Alphabet.COTOVIA, model="stress")
     assert "^" in p.phonemize_string("galego", "gl")
 
@@ -151,7 +153,8 @@ def test_cotovia_stress_model_via_factory():
 def test_cotovia_stress_folds_into_id_map_tokens():
     # stress-folded 'V^' and multi-char cotovia phonemes (rr, tS) tokenize as
     # single tokens against the HiTZ gl phoneme_id_map.
-    from phoonnx.config import VoiceConfig, get_phonemizer, PhonemeType, Alphabet
+    from phoonnx.config import VoiceConfig, PhonemeType, Alphabet
+    from scriptconv.phonemizers import get_phonemizer
     cfg = {
         "engine": "coqui", "phoneme_type": "cotovia", "alphabet": "cotovia",
         "lang_code": "gl-ES", "num_symbols": 137, "audio": {"sample_rate": 22050},

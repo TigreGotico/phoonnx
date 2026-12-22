@@ -20,9 +20,10 @@ from unittest.mock import MagicMock
 
 import numpy as np
 
-from phoonnx.config import VoiceConfig, DEFAULT_HOP_LENGTH, PhonemeType, Alphabet
+from phoonnx.config import SynthesisConfig, VoiceConfig, DEFAULT_HOP_LENGTH, PhonemeType, Alphabet
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.voice import AudioChunk, PhonemeAlignment, TTSVoice
+from scriptconv.phonemizers.base import BasePhonemizer
 
 from tests.conftest import retry_download
 
@@ -37,22 +38,17 @@ class _Input:
         self.name = name
 
 
-class _FakePhonemizer:
-    """A minimal phonemizer honouring the parts of the BasePhonemizer contract the
-    conversion route uses: ``phonemize`` plus the per-sentence ``phonemize_lazy``
-    generator (a MagicMock would return non-iterable sentinels instead).
-    """
+class _FakePhonemizer(BasePhonemizer):
+    """A phonemizer that gives fixed sentences for any text."""
     def __init__(self, result):
+        super().__init__()
         self._result = result
 
-    def phonemize(self, text, lang=None):
-        return self._result
+    def phonemize_string(self, text, lang):
+        return "".join(p for sentence in self._result for p in sentence)
 
     def phonemize_lazy(self, text, lang=None):
         yield from self._result
-
-    def add_diacritics(self, text, lang, model=None):
-        return text
 
 
 def _fake_audio(n=200):
@@ -94,8 +90,8 @@ def _make_tokenizer(char2idx=None):
 def _make_voice(session_outputs, phonemize_result=None, token_ids=None, char2idx=None):
     """Build a TTSVoice with a mocked ONNX session.
 
-    ``voice.phonemize`` and ``voice.phonemes_to_ids`` are mocked at the
-    instance level to bypass all text-processing paths.
+    The phonemizer and ``config.tokenizer.tokenize`` are mocked to bypass all
+    text-processing paths.
 
     session_outputs: list of numpy arrays the fake session.run() returns.
     token_ids: the full sequence including bos/blank/eos that the tokenizer
@@ -112,7 +108,9 @@ def _make_voice(session_outputs, phonemize_result=None, token_ids=None, char2idx
     session.run.return_value = session_outputs
 
     cfg = MagicMock(spec=VoiceConfig)
+    cfg.phonemizer_identity_by_lang = {}
     cfg.lang_code = "en-US"
+    cfg.lang_id_map = {}
     cfg.sample_rate = 22050
     cfg.num_speakers = 1
     cfg.phoneme_type = PhonemeType.UNICODE
@@ -129,6 +127,7 @@ def _make_voice(session_outputs, phonemize_result=None, token_ids=None, char2idx
     cfg.diacritizer_model = None
     cfg.engine_params = {}
     cfg.tokenizer = _make_tokenizer(char2idx)
+    cfg.tokenizer.tokenize.return_value = token_ids
 
     voice = TTSVoice.__new__(TTSVoice)
     voice.session = session
@@ -136,7 +135,6 @@ def _make_voice(session_outputs, phonemize_result=None, token_ids=None, char2idx
     voice.phonemizer = _FakePhonemizer(phonemize_result)
     voice.phonetic_spellings = None
     voice.adapter = VitsAdapter()
-    voice.phonemes_to_ids = MagicMock(return_value=token_ids)
     return voice
 
 
@@ -226,18 +224,18 @@ class TestHopLength(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# phoneme_ids_to_audio — return-value shape
+# TTSVoice._infer — return-value shape
 # ---------------------------------------------------------------------------
 
 class TestPhonemeIdsToAudio(unittest.TestCase):
     def test_without_alignments_returns_ndarray(self):
         voice = _make_voice([_fake_audio()[np.newaxis, np.newaxis, :]])
-        result = voice.phoneme_ids_to_audio([3, 4, 5], include_alignments=False)
+        result = voice._infer([3, 4, 5], SynthesisConfig())[0]
         self.assertIsInstance(result, np.ndarray)
 
     def test_with_alignments_single_output_returns_tuple_none(self):
         voice = _make_voice([_fake_audio()[np.newaxis, np.newaxis, :]])
-        audio, samples = voice.phoneme_ids_to_audio([1, 0, 3, 0, 2], include_alignments=True)
+        audio, samples = voice._infer([1, 0, 3, 0, 2], SynthesisConfig(), True)
         self.assertIsInstance(audio, np.ndarray)
         self.assertIsNone(samples)
 
@@ -246,7 +244,7 @@ class TestPhonemeIdsToAudio(unittest.TestCase):
         audio_arr = _fake_audio()[np.newaxis, np.newaxis, :]
         dur_arr = np.ones((1, len(ids)), dtype=np.float32)
         voice = _make_voice([audio_arr, dur_arr])
-        audio, samples = voice.phoneme_ids_to_audio(ids, include_alignments=True)
+        audio, samples = voice._infer(ids, SynthesisConfig(), True)
         self.assertIsInstance(samples, np.ndarray)
         self.assertEqual(samples.dtype, np.int64)
         self.assertEqual(len(samples), len(ids))
@@ -257,7 +255,7 @@ class TestPhonemeIdsToAudio(unittest.TestCase):
         raw = np.array([[2.0, 1.0, 3.0, 1.0, 4.0, 1.0, 2.0]], dtype=np.float32)
         voice = _make_voice([_fake_audio()[np.newaxis, np.newaxis, :], raw])
         voice.config.hop_length = 100
-        _, samples = voice.phoneme_ids_to_audio(ids, include_alignments=True)
+        _, samples = voice._infer(ids, SynthesisConfig(), True)
         expected = np.array([200, 100, 300, 100, 400, 100, 200], dtype=np.int64)
         np.testing.assert_array_equal(samples, expected)
 
@@ -392,21 +390,19 @@ class TestAlignmentReconstruction(unittest.TestCase):
 # include_alignments=False is a strict no-op on the audio
 # ---------------------------------------------------------------------------
 
-class _OrderPhonemizer:
-    """A lazy phonemizer that records the index of each sentence as it is
-    actually produced, so a test can assert nothing downstream forced later
-    sentences to be phonemized early."""
-    def __init__(self, sentences, log):
-        self._sentences = sentences
+class _OrderPhonemizer(BasePhonemizer):
+    """A phonemizer that records each sentence it reads, so a test can assert
+    nothing downstream forced later sentences to be phonemized early."""
+    def __init__(self, log):
+        super().__init__()
         self._log = log
 
-    def phonemize_lazy(self, text, lang=None):
-        for i, sentence in enumerate(self._sentences):
-            self._log.append(i)
-            yield sentence
+    def phonemize_string(self, text, lang):
+        return "h"
 
-    def add_diacritics(self, text, lang, model=None):
-        return text
+    def phonemize_lazy(self, text, lang=None):
+        self._log.append(text)
+        yield ["h"]
 
 
 class TestAlignmentNoOp(unittest.TestCase):
@@ -440,13 +436,13 @@ class TestAlignmentNoOp(unittest.TestCase):
         log = []
         voice = _make_voice([_fake_audio()[np.newaxis, np.newaxis, :]],
                             phonemize_result=None, token_ids=[1, 0, 3, 0, 2])
-        voice.phonemizer = _OrderPhonemizer([["h"], ["e"]], log)
+        voice.phonemizer = _OrderPhonemizer(log)
 
         gen = voice.synthesize("s1. s2", include_alignments=True)
         next(gen)
-        self.assertEqual(log, [0], "second sentence phonemized before first yield")
+        self.assertEqual(log, ["s1."], "second sentence phonemized before first yield")
         next(gen)
-        self.assertEqual(log, [0, 1])
+        self.assertEqual(log, ["s1.", "s2"])
 
 
 # ---------------------------------------------------------------------------
@@ -454,7 +450,7 @@ class TestAlignmentNoOp(unittest.TestCase):
 # ---------------------------------------------------------------------------
 
 class TestTwoStageEngineAlignment(unittest.TestCase):
-    """TTSVoice.phoneme_ids_to_audio scales a two-stage engine's mel-frame
+    """TTSVoice._infer scales a two-stage engine's mel-frame
     durations to samples the same way it does VITS's frame-domain durations:
     uniformly, via VoiceConfig.hop_length, regardless of which adapter
     produced them (see phoonnx/engines/mixertts.py / matcha.py / glowtts.py).
@@ -480,11 +476,13 @@ class TestTwoStageEngineAlignment(unittest.TestCase):
         session.get_outputs.return_value = [out_mel, out_durs]
 
         cfg = MagicMock(spec=VoiceConfig)
+        cfg.phonemizer_identity_by_lang = {}
         cfg.hop_length = hop_length
         cfg.noise_scale = None
         cfg.length_scale = None
         cfg.noise_w_scale = None
         cfg.engine_params = {}
+        cfg.num_speakers = 1
 
         voice = TTSVoice.__new__(TTSVoice)
         voice.session = session
@@ -496,7 +494,7 @@ class TestTwoStageEngineAlignment(unittest.TestCase):
         """hop=256, 3 phonemes with mel-frame durations [2, 1, 4] ->
         per-phoneme sample spans [0, 512), [512, 768), [768, 1792)."""
         voice = self._make_two_stage_voice(mel_frames=[2, 1, 4], durations=[2, 1, 4], hop_length=256)
-        audio, samples = voice.phoneme_ids_to_audio([10, 11, 12], include_alignments=True)
+        audio, samples = voice._infer([10, 11, 12], SynthesisConfig(), True)
         np.testing.assert_array_equal(samples, [512, 256, 1024])
         # spans derived from cumulative sums
         starts = np.concatenate([[0], np.cumsum(samples)[:-1]])
@@ -519,18 +517,20 @@ class TestTwoStageEngineAlignment(unittest.TestCase):
         session.get_outputs.return_value = [_Input("mel_spec")]
 
         cfg = MagicMock(spec=VoiceConfig)
+        cfg.phonemizer_identity_by_lang = {}
         cfg.hop_length = 256
         cfg.noise_scale = None
         cfg.length_scale = None
         cfg.noise_w_scale = None
         cfg.engine_params = {}
+        cfg.num_speakers = 1
 
         voice = TTSVoice.__new__(TTSVoice)
         voice.session = session
         voice.config = cfg
         voice.adapter = MixerTTSAdapter(vocoder=_FakeVocoder())
 
-        audio, samples = voice.phoneme_ids_to_audio([10, 11], include_alignments=True)
+        audio, samples = voice._infer([10, 11], SynthesisConfig(), True)
         self.assertIsNone(samples)
 
 
@@ -546,7 +546,7 @@ class TestSingleTokenZeroDimDuration(unittest.TestCase):
     degrading to "alignments unavailable" like a length mismatch does.
     """
 
-    def test_phoneme_ids_to_audio_0d_duration_does_not_crash(self):
+    def test_infer_0d_duration_does_not_crash(self):
         # Single phoneme id -> the adapter's duration output squeezes to a
         # numpy scalar (0-d array), exactly like VitsAdapter/GlowTTSAdapter/
         # MixerTTSAdapter/MatchaAdapter/YourTTSAdapter do for a 1-token input.
@@ -559,18 +559,20 @@ class TestSingleTokenZeroDimDuration(unittest.TestCase):
         session.run.return_value = [audio[np.newaxis, np.newaxis, :], dur_0d]
 
         cfg = MagicMock(spec=VoiceConfig)
+        cfg.phonemizer_identity_by_lang = {}
         cfg.hop_length = 1
         cfg.noise_scale = 0.667
         cfg.length_scale = 1.0
         cfg.noise_w_scale = 0.8
         cfg.engine_params = {}
+        cfg.num_speakers = 1
 
         voice = TTSVoice.__new__(TTSVoice)
         voice.session = session
         voice.config = cfg
         voice.adapter = VitsAdapter()
 
-        audio_out, samples = voice.phoneme_ids_to_audio([3], include_alignments=True)
+        audio_out, samples = voice._infer([3], SynthesisConfig(), True)
         self.assertIsInstance(samples, np.ndarray)
         self.assertEqual(samples.ndim, 1)
         self.assertEqual(len(samples), 1)
@@ -600,12 +602,8 @@ class TestSingleTokenZeroDimDuration(unittest.TestCase):
 # ---------------------------------------------------------------------------
 
 class TestTokenizerWithoutVocabulary(unittest.TestCase):
-    """BPETokenizer/ChatterboxMTLTokenizer expose pad_id/blank_id/
-    blank_word_id but no ``.vocabulary`` attribute. Before the fix,
-    ``synthesize(include_alignments=True)`` did ``_tok.vocabulary`` and
-    raised ``AttributeError: '...Tokenizer' object has no attribute
-    'vocabulary'``. It must instead degrade to no alignments.
-    """
+    """A BPE tokenizer has no symbol vocabulary (``vocabulary`` is ``None``), so
+    ``synthesize(include_alignments=True)`` gives audio with no alignments."""
 
     def _make_bpe_voice(self):
         ids = [1, 0, 3, 0, 4, 0, 2]
@@ -616,17 +614,19 @@ class TestTokenizerWithoutVocabulary(unittest.TestCase):
             phonemize_result=[["h", "e"]],
             token_ids=ids,
         )
-        # Simulate a BPE-style tokenizer: no ``vocabulary`` attribute at all.
-        tok = MagicMock(spec=["pad_id", "blank_id", "blank_word_id"])
+        tok = MagicMock(spec=["vocabulary", "pad_id", "blank_id", "blank_word_id", "tokenize"])
+        tok.vocabulary = None
         tok.pad_id = 0
         tok.blank_id = 0
         tok.blank_word_id = 0
+        tok.tokenize.return_value = ids
         voice.config.tokenizer = tok
         return voice
 
-    def test_no_vocabulary_attribute_raises_without_fix(self):
-        tok = MagicMock(spec=["pad_id", "blank_id", "blank_word_id"])
-        self.assertFalse(hasattr(tok, "vocabulary"))
+    def test_the_bpe_tokenizers_have_no_vocabulary(self):
+        from phoonnx.tokenizer import BPETokenizer, ChatterboxMTLTokenizer
+        self.assertIsNone(BPETokenizer.vocabulary)
+        self.assertIsNone(ChatterboxMTLTokenizer.vocabulary)
 
     def test_synthesize_degrades_instead_of_raising(self):
         voice = self._make_bpe_voice()

@@ -1,4 +1,5 @@
 import json
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -9,10 +10,16 @@ from phoonnx.engines.magpie import (
     BYTE_LANGUAGES,
     BYTE_TOKENIZER_PREFIX,
     CHAR_LANGUAGES,
+    IPA_PHONEMIZERS,
+    MAX_CHUNK_CHARS,
     MagpieAdapter,
     MagpieTokenizer,
     chunk_text,
 )
+
+#: The languages of the indexed voices: the byte and character ones, and the language of
+#: each IPA sub-tokenizer that scriptconv reads.
+INDEX_LANGUAGES = BYTE_LANGUAGES | CHAR_LANGUAGES | {lang for _, lang in IPA_PHONEMIZERS.values()}
 
 # A miniature stand-in for the real checkpoint: 2 codebooks over 2 stacked frames,
 # a codebook of 10 real tokens plus the 8 special ones, and 2 decoder layers.
@@ -47,6 +54,10 @@ CONFIG = {
 STACKED = CONFIG["num_audio_codebooks"] * CONFIG["frame_stacking_factor"]
 VOCAB = CONFIG["num_all_tokens_per_codebook"]
 EOS_ID = CONFIG["codebook_size"] + AUDIO_EOS
+
+
+# a voice with no language and no pinned preset
+_NO_VOICE = SimpleNamespace(config=SimpleNamespace(lang_code=None, engine_params={}))
 
 
 def _tokenizer_asset(tmp_path):
@@ -114,9 +125,9 @@ def test_magpie_has_a_unique_detect_priority():
     # and that a config naming another engine is never overridden (see detect_engine's
     # "a voice that names its engine is authoritative" rule, tested elsewhere).
     from phoonnx.engines import _PRIORITIES
-    assert _PRIORITIES["magpie"] == 19
+    assert _PRIORITIES["magpie"] == 17
     others = {n: p for n, p in _PRIORITIES.items() if n != "magpie"}
-    assert list(others.values()).count(19) == 0
+    assert list(others.values()).count(17) == 0
 
 
 def test_detect_by_engine_name():
@@ -204,6 +215,182 @@ def test_supported_language_sets_do_not_overlap():
     assert not BYTE_LANGUAGES & CHAR_LANGUAGES
 
 
+# ---- exports that record each sub-tokenizer's kind -------------------
+# Assets dumped by scripts/conversion/magpie/dump_assets.py from two fine-tunes, and the
+# ids NeMo itself gives them: ``model.tokenizer.encode(text, name) + [model.eos_id]``.
+FIXTURES = __import__("pathlib").Path(__file__).parent / "fixtures"
+GEORGIAN = FIXTURES / "magpie_ka_tokenizer.json"   # NMikka/Magpie-TTS-Geo-357m
+BASE = FIXTURES / "magpie_base_tokenizer.json"   # OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode
+THIRTEEN = FIXTURES / "magpie_13lang_tokenizer.json"   # infiniatechnologies/magpie-tts-13lang-357m
+
+
+def _nemo_rows(name):
+    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))["rows"]
+
+
+@pytest.mark.parametrize("row", _nemo_rows("magpie_ka_nemo_ids.json"), ids=lambda r: r["text"][:12])
+def test_a_byt5_sub_tokenizer_gives_nemo_ids(row):
+    """The Georgian fine-tune reads Georgian through the ByT5 ``text_ce_tokenizer``."""
+    assert MagpieTokenizer(str(GEORGIAN)).encode(row["text"], "ka", "text_ce_tokenizer") == row["ids"]
+
+
+@pytest.mark.parametrize("row", _nemo_rows("magpie_13lang_sw_nemo_ids.json"), ids=lambda r: r["text"][:12])
+def test_a_byt5_sub_tokenizer_added_by_a_fine_tune_gives_nemo_ids(row):
+    """The 13-language fine-tune adds Swahili as a new ByT5 ``swahili_chartokenizer``."""
+    assert MagpieTokenizer(str(THIRTEEN)).encode(row["text"], "sw", "swahili_chartokenizer") == row["ids"]
+
+
+@pytest.mark.parametrize("row", _nemo_rows("magpie_13lang_ar_nemo_ids.json"), ids=lambda r: repr(r["text"][:12]))
+def test_an_arabic_chars_sub_tokenizer_gives_nemo_ids(row):
+    """Space pad, space collapse, NFC and the apostrophe rule, as ArabicCharsTokenizer."""
+    assert MagpieTokenizer(str(THIRTEEN)).encode(row["text"], "ar", "arabic_SA_chartokenizer") == row["ids"]
+
+
+@pytest.mark.parametrize("row", _nemo_rows("magpie_en_nemo_ids.json"), ids=lambda r: repr(r["text"][:12]))
+def test_the_english_ipa_sub_tokenizer_gives_nemo_ids(row):
+    """NeMo 3.0.0 ``IPATokenizer`` over ``IpaG2p`` at phoneme probability 1.0, read through
+    scriptconv's NeMo IPA phonemizer: heteronyms, unknown words, suffixes, digits, spaces."""
+    assert MagpieTokenizer(str(BASE)).encode(row["text"], "en", "english_phoneme") == row["ids"]
+
+
+def test_an_ipa_sub_tokenizer_without_a_scriptconv_phonemizer_is_refused():
+    with pytest.raises(NotImplementedError, match="german_phoneme"):
+        MagpieTokenizer(str(BASE)).encode("hallo", "de", "german_phoneme")
+
+
+def test_the_byt5_kind_closes_the_text_with_its_own_end_token():
+    tokenizer = MagpieTokenizer(str(GEORGIAN))
+    offset = tokenizer.offsets["text_ce_tokenizer"]
+    assert tokenizer.encode("a", "ka", "text_ce_tokenizer") == [
+        offset + BYTE_TOKENIZER_PREFIX + ord("a"), offset + 1, tokenizer.eos_id]
+
+
+def test_the_voice_names_a_sub_tokenizer_its_checkpoint_has_no_language_for():
+    class VC:
+        engine_params = {"tokenizer_path": str(GEORGIAN), "tokenizer_name": "text_ce_tokenizer",
+                         "lang": "ka"}
+        lang_code = "ka"
+
+    row = _nemo_rows("magpie_ka_nemo_ids.json")[1]
+    adapter = MagpieAdapter()
+    adapter.configure(VC())
+    assert adapter.encode_text(row["text"], _NO_VOICE, None) == [row["ids"]]
+
+
+
+def test_an_alnum_chars_kind_drops_symbols_that_are_neither_letters_nor_punctuation(tmp_path):
+    """BaseCharsTokenizer keeps a table symbol only if it is alphanumeric, an apostrophe
+    or in its punctuation list; ArabicCharsTokenizer keeps every table symbol."""
+    tokens = [" ", "a", "b", "~", ",", "<pad>", "<oov>"]
+    kinds = {"chars": {"kind": "chars", "accept": "alnum", "punct": [","],
+                       "pad_with_space": False, "preprocessing": "none"}}
+    payload = {"vocab_size": len(tokens), "tokens": tokens, "eos_id": len(tokens),
+               "tokenizer_offsets": {"chars": 0}, "num_tokens_per_tokenizer": {"chars": len(tokens)},
+               "tokenizer_pad_ids": {"chars": 5}, "tokenizer_kinds": kinds}
+    path = tmp_path / "tokenizer.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    assert MagpieTokenizer(str(path)).encode(" a~ ,b ", "xx", "chars") == [1, 0, 4, 2, len(tokens)]
+    kinds["chars"]["accept"] = "any"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    assert MagpieTokenizer(str(path)).encode(" a~ ,b ", "xx", "chars") == [1, 3, 0, 4, 2, len(tokens)]
+
+
+#: The published checkpoint's language map, in its order: ar-AE comes before ar-SA and ar-MSA.
+PUBLISHED_LANGUAGES = {"en": ["english_phoneme"], "fr": ["french_chartokenizer"],
+                       "ar-AE": ["arabic_AE_chartokenizer"], "ar-SA": ["arabic_SA_chartokenizer"],
+                       "ar-MSA": ["arabic_MSA_chartokenizer"]}
+
+
+def _voice_on_an_asset_without_kinds(tmp_path, lang, tokenizer_name=None, keep_kinds=False):
+    """A voice on an asset like the published one: the 13-language token table with no
+    ``tokenizer_kinds`` (unless ``keep_kinds``), and the published checkpoint's language map."""
+    asset = json.loads(THIRTEEN.read_text(encoding="utf-8"))
+    if not keep_kinds:
+        del asset["tokenizer_kinds"]
+    (tmp_path / "tokenizer.json").write_text(json.dumps(asset), encoding="utf-8")
+    config = {"language_to_tokenizer": PUBLISHED_LANGUAGES}
+    (tmp_path / "magpie_config.json").write_text(json.dumps(config), encoding="utf-8")
+
+    class VC:
+        engine_params = {"tokenizer_path": str(tmp_path / "tokenizer.json"),
+                         "magpie_config_path": str(tmp_path / "magpie_config.json"), "lang": lang}
+        lang_code = lang
+
+    if tokenizer_name:
+        VC.engine_params["tokenizer_name"] = tokenizer_name
+    adapter = MagpieAdapter()
+    adapter.configure(VC())
+    return adapter
+
+
+@pytest.mark.parametrize("lang, tokenizer_name, own", [
+    ("fr", "english_phoneme", "french_chartokenizer"),   # bytes at the English IPA offset
+    ("ar", "french_chartokenizer", "arabic_AE_chartokenizer"),   # every character dropped
+])
+def test_an_asset_without_kinds_refuses_a_tokenizer_name_its_language_does_not_use(
+        tmp_path, lang, tokenizer_name, own):
+    with pytest.raises(ValueError, match=f"{tokenizer_name!r} for language {lang!r}.*{own!r}"):
+        _voice_on_an_asset_without_kinds(tmp_path, lang, tokenizer_name)
+
+
+def test_an_asset_without_kinds_accepts_the_tokenizer_name_of_its_language(tmp_path):
+    named = _voice_on_an_asset_without_kinds(tmp_path, "fr", "french_chartokenizer")
+    unnamed = _voice_on_an_asset_without_kinds(tmp_path, "fr")
+    offset = named.tokenizer.offsets["french_chartokenizer"]
+    assert named.encode_text("Ça", _NO_VOICE, None) == unnamed.encode_text("Ça", _NO_VOICE, None) == [
+        [offset + BYTE_TOKENIZER_PREFIX + b for b in "Ça".encode("utf-8")] + [named.tokenizer.eos_id]]
+
+
+@pytest.mark.parametrize("lang, own", [
+    ("ar-SA", "arabic_SA_chartokenizer"),
+    ("ar-MSA", "arabic_MSA_chartokenizer"),
+    ("ar", "arabic_AE_chartokenizer"),   # a bare base language takes the first entry
+    ("AR_sa", "arabic_SA_chartokenizer"),
+])
+def test_an_exact_language_tag_picks_its_own_sub_tokenizer(tmp_path, lang, own):
+    assert _voice_on_an_asset_without_kinds(tmp_path, lang).tokenizer_name_for(lang) == own
+
+
+@pytest.mark.parametrize("lang, tokenizer_name", [
+    ("ar-SA", "arabic_SA_chartokenizer"),
+    ("ar-MSA", "arabic_MSA_chartokenizer"),
+    ("ar", "arabic_SA_chartokenizer"),
+])
+def test_an_asset_without_kinds_accepts_a_sub_tokenizer_of_the_same_base_language(
+        tmp_path, lang, tokenizer_name):
+    # NeMo's ids for this text through arabic_SA_chartokenizer, without the two pad spaces
+    # that an asset without kinds does not add. The three Arabic tables are identical, so
+    # another one gives the same ids at its own offset.
+    row = _nemo_rows("magpie_13lang_ar_nemo_ids.json")[0]
+    assert row["text"] == "مرحبا، كيف حالك اليوم؟"
+    adapter = _voice_on_an_asset_without_kinds(tmp_path, lang, tokenizer_name)
+    offsets = adapter.tokenizer.offsets
+    shift = offsets[tokenizer_name] - offsets["arabic_SA_chartokenizer"]
+    assert adapter.encode_text(row["text"], _NO_VOICE, None) == [
+        [i + shift for i in row["ids"][1:-2]] + [adapter.tokenizer.eos_id]]
+
+
+def test_the_tokenizer_name_is_checked_again_for_the_language_of_the_call(tmp_path):
+    """A voice config without ``lang`` takes the language of the voice at each call."""
+    adapter = _voice_on_an_asset_without_kinds(tmp_path, "fr", "french_chartokenizer")
+    del adapter._params["lang"]
+
+    arabic = SimpleNamespace(config=SimpleNamespace(lang_code="ar"))
+    with pytest.raises(ValueError, match="'french_chartokenizer' for language 'ar'"):
+        adapter.encode_text("مرحبا", arabic, None)
+
+
+@pytest.mark.parametrize("tokenizer_name, error", [
+    ("French_Chartokenizer", ValueError),   # names are case-sensitive
+    ("nope", ValueError),
+    ("german_phoneme", NotImplementedError),   # a G2P sub-tokenizer scriptconv lacks
+])
+def test_an_asset_with_kinds_refuses_a_sub_tokenizer_it_cannot_encode_at_load(
+        tmp_path, tokenizer_name, error):
+    with pytest.raises(error, match=repr(tokenizer_name)):
+        _voice_on_an_asset_without_kinds(tmp_path, "fr", tokenizer_name, keep_kinds=True)
+
+
 def test_tokenizer_name_lookup_handles_region_tags(tmp_path):
     adapter = _adapter(tmp_path)
     assert adapter.tokenizer_name_for("fr") == "french_chartokenizer"
@@ -216,17 +403,15 @@ def test_tokenizer_name_lookup_handles_region_tags(tmp_path):
 def test_encode_text_returns_one_id_list_per_chunk(tmp_path):
     adapter = _adapter(tmp_path)
 
-    class _Voice:
-        lang = "fr"
-
-    chunks = adapter.encode_text("Bonjour. Ca va?", _Voice(), None)
+    french = SimpleNamespace(config=SimpleNamespace(lang_code="fr"))
+    chunks = adapter.encode_text("Bonjour. Ca va?", french, None)
     assert len(chunks) == 2
     assert all(ids[-1] == adapter.tokenizer.eos_id for ids in chunks)
 
 
 def test_encode_text_without_a_tokenizer_is_an_error():
     with pytest.raises(RuntimeError, match="tokenizer_path"):
-        _adapter().encode_text("hi", None, None)
+        _adapter().encode_text("hi", _NO_VOICE, None)
 
 
 # ----------------------------------------------------------------------
@@ -243,6 +428,53 @@ def test_chunk_text_breaks_an_oversized_sentence_on_whitespace():
     assert len(chunks) > 1
     assert all(len(c) <= 40 for c in chunks)
     assert " ".join(chunks).split() == sentence.split()
+
+
+def test_chunk_text_keeps_a_phoneme_span_whole():
+    assert chunk_text("Say |h ə . ˈ l o ʊ| now. Then go.", spans=True) == [
+        "Say |h ə . ˈ l o ʊ| now.", "Then go."]
+
+
+def test_chunk_text_does_not_cut_a_phoneme_span_at_the_length_limit():
+    span = "|" + " ".join(["ə"] * 30) + "|"
+    chunks = chunk_text(" ".join(["word"] * 5) + " " + span + " end", max_len=40, spans=True)
+    assert sum(chunk.count(span) for chunk in chunks) == 1
+
+
+def test_chunk_text_measures_the_length_on_the_text_with_its_spans():
+    text = " ".join(f"|a{i}|" for i in range(300))
+    chunks = chunk_text(text, max_len=40, spans=True)
+    assert all(len(chunk) <= 40 for chunk in chunks)
+    assert " ".join(chunks) == text
+
+
+def test_a_span_longer_than_the_limit_is_a_chunk_of_its_own():
+    span = "|" + " ".join(["ə"] * 30) + "|"
+    assert chunk_text(f"one two {span} three four", max_len=20, spans=True) == ["one two", span, "three four"]
+
+
+def test_an_unclosed_pipe_keeps_the_sentence_ends():
+    assert chunk_text("Use a | b here. Then go. Stop.", spans=True) == ["Use a | b here.", "Then go.", "Stop."]
+
+
+def test_pipes_do_not_change_the_chunks_of_a_language_without_spans():
+    assert chunk_text("Il a dit | non. Elle a répondu | oui. Fin.") == [
+        "Il a dit | non.", "Elle a répondu | oui.", "Fin."]
+    text = " ".join(["mot"] * 200) + " | " + " ".join(["mot"] * 200) + " | fin"
+    assert all(len(chunk) <= MAX_CHUNK_CHARS for chunk in chunk_text(text))
+
+
+def test_an_english_voice_reads_a_span_with_a_full_stop_as_phonemes():
+    class VC:
+        engine_params = {"tokenizer_path": str(BASE), "tokenizer_name": "english_phoneme", "lang": "en-US"}
+        lang_code = "en-US"
+
+    adapter = MagpieAdapter()
+    adapter.configure(VC())
+    (ids,) = adapter.encode_text("Say |h ə . ˈ l o ʊ| now.", _NO_VOICE, None)
+    symbols = adapter.tokenizer.symbol_map("english_phoneme")
+    span = [symbols[c] for c in "hə.ˈloʊ"]
+    assert any(ids[i:i + len(span)] == span for i in range(len(ids)))
 
 
 def test_chunk_text_of_blank_input_is_empty():
@@ -750,7 +982,7 @@ def test_voice_index_entries_are_consistent():
     for voice_id, entry in index.items():
         assert entry["voice_id"] == voice_id
         assert entry["engine"] == "magpie"
-        assert entry["lang"] in (BYTE_LANGUAGES | CHAR_LANGUAGES)
+        assert entry["lang"] in INDEX_LANGUAGES
         aux = entry["aux_model_urls"]
         for key in ("text_encoder_path", "cross_kv_path", "local_step_path",
                     "audio_embed_path", "lt_embed_path", "codec_decoder_path",
@@ -767,7 +999,7 @@ def test_voice_index_covers_every_speaker_and_language():
     speakers = {e["engine_options"]["speaker"] for e in index.values()}
     langs = {e["lang"] for e in index.values()}
     assert speakers == {"Aria", "Jason", "John", "Leo", "Sofia"}
-    assert langs == BYTE_LANGUAGES | CHAR_LANGUAGES
+    assert langs == INDEX_LANGUAGES
     assert len(index) == len(speakers) * len(langs)
 
 

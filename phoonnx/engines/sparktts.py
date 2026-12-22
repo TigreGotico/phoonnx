@@ -13,7 +13,7 @@ tokens, and then writes the semantic stream. This is the same autoregressive fam
 :class:`phoonnx.engines.chatterbox.ChatterboxAdapter`, so it also drives the overridable
 ``BaseOnnxAdapter.synthesize`` rather than the single-graph ``build_feed_dict`` path.
 
-Five ONNX graphs (HF: ``OpenVoiceOS/phoonnx-spark-tts``)::
+Five ONNX graphs (HF: ``OpenVoiceOS-Model-Exports/sparktts-multi-0.5b-unicode``)::
 
     model.onnx                      Qwen2 LM, KV-cached AR step (= the voice's ``session``)
     bicodec_vocoder.onnx            semantic + global tokens -> waveform @ 16 kHz
@@ -28,9 +28,9 @@ Voices come in two forms:
 
 * **preset** — the 32 global tokens ship with the voice as an asset, so the speaker is
   fixed and no reference clip is needed;
-* **zero-shot clone** — ``SynthesisConfig.speaker_reference`` gives a reference clip, and
+* **zero-shot clone** — ``SynthesisConfig.reference`` gives a reference clip, and
   the three cloning graphs turn it into global tokens. Add
-  ``speaker_reference_text`` (the transcription of that clip) for the in-context variant,
+  ``reference.text`` (the transcription of that clip) for the in-context variant,
   which also feeds the clip's semantic tokens to the model and clones more closely.
 
 The short-time Fourier transform in front of the speaker encoder stays outside the ONNX
@@ -49,9 +49,11 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import onnxruntime
-from quebra_frases import sentence_tokenize
 
-from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
+from phoonnx.engines._sampling import ranked
+from phoonnx.engines.base import (
+    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, pack_sentences,
+)
 from phoonnx.providers import make_session
 from phoonnx.tokenizer import BPETokenizer
 from phoonnx.util import LOG
@@ -172,7 +174,7 @@ def sample_token(logits: np.ndarray, temperature: float, top_k: int,
     x = x - x.max()
     probs = np.exp(x)
     probs /= probs.sum()
-    order = np.argsort(probs)[::-1]
+    order = ranked(probs, top_k, top_p)
     cutoff = int(np.searchsorted(np.cumsum(probs[order]), top_p)) + 1
     keep = order[:max(1, cutoff)]
     p = probs[keep] / probs[keep].sum()
@@ -183,27 +185,19 @@ def chunk_text(text: str, max_len: int = MAX_CHUNK_CHARS) -> List[str]:
     """Pack whole sentences into chunks of at most ``max_len`` characters.
 
     One chunk is one autoregressive pass. Sentence boundaries come from
-    ``quebra_frases.sentence_tokenize``, the splitter the rest of phoonnx uses.
+    ``quebra_frases``, the splitter the rest of phoonnx uses.
     """
     chunks: List[str] = []
     for paragraph in (p.strip() for p in re.split(r"\n\s*\n+", text.strip())):
         if not paragraph:
             continue
-        current = ""
-        for sentence in sentence_tokenize(paragraph):
-            if len(current) + len(sentence) + 1 <= max_len:
-                current += (" " if current else "") + sentence
-            else:
-                if current:
-                    chunks.append(current.strip())
-                current = sentence
-        if current:
-            chunks.append(current.strip())
+        chunks.extend(pack_sentences(paragraph, max_len))
     return chunks or ([text.strip()] if text.strip() else [])
 
 
 class SparkTTSAdapter(BaseOnnxAdapter):
     """Adapter for Spark-TTS (Qwen2 codec-LM + BiCodec, preset or cloned speakers)."""
+    PACE_CONTROL = False  # a codec language model: the model decides when the speech ends
 
     MEMOIZED_WRITES = {
         # KV-cache geometry, read off the model's own input shapes.
@@ -218,8 +212,7 @@ class SparkTTSAdapter(BaseOnnxAdapter):
         # A one-entry cache keyed on the request's own clip: a request whose
         # clip differs recomputes rather than reading the previous caller's
         # tokens, and one that repeats it skips the encoders.
-        "_resolve_speaker": frozenset({"_reference_cache",
-                                       "_reference_cache_key"}),
+        "_resolve_speaker": frozenset({"_reference_cache"}),
     }
 
     def __init__(self):
@@ -231,18 +224,15 @@ class SparkTTSAdapter(BaseOnnxAdapter):
         self.preset_global_tokens: Optional[np.ndarray] = None
         self.special: Dict[str, int] = {}
         self._params: Dict[str, Any] = {}
-        self._reference_cache_key: Optional[tuple] = None
-        self._reference_cache: Tuple[np.ndarray, Optional[np.ndarray]] = (None, None)
+        # (key, tokens) in one attribute: a reader never sees one request's key
+        # next to another request's tokens.
+        self._reference_cache: Optional[Tuple[tuple, Tuple[np.ndarray, Optional[np.ndarray]]]] = None
         self.past_names: List[str] = []
         self.num_kv_heads = 0
         self.head_dim = 0
 
     def default_params(self) -> Dict[str, float]:
         return {"temperature": 0.8, "top_k": 50.0, "top_p": 0.95}
-
-    def param_labels(self) -> Dict[str, str]:
-        return {"temperature": "Sampling temperature", "top_k": "Top-k",
-                "top_p": "Nucleus (top-p)"}
 
     # ------------------------------------------------------------------
     # Setup
@@ -255,11 +245,11 @@ class SparkTTSAdapter(BaseOnnxAdapter):
         preset voice never touches them, and the wav2vec2 front end alone costs about a
         gigabyte of memory to hold open.
         """
-        ep = getattr(voice_config, "engine_params", None) or {}
+        ep = voice_config.engine_params
         self._params = dict(ep)
 
         if self.vocoder is None and ep.get("vocoder_path"):
-            self.vocoder = make_session(ep["vocoder_path"], providers=ep.get("providers"))
+            self.vocoder = make_session(ep["vocoder_path"], providers=ep.get("providers"), threads=ep.get("threads"))
         if self.tokenizer is None and ep.get("bpe_tokenizer_path"):
             self.tokenizer = BPETokenizer(ep["bpe_tokenizer_path"])
             self.special = {t: self.tokenizer._tok.token_to_id(t) for t in _SPECIAL_TOKENS}
@@ -327,7 +317,8 @@ class SparkTTSAdapter(BaseOnnxAdapter):
             path = self._params.get(key)
             if not path:
                 raise RuntimeError(f"Spark-TTS voice cannot clone: no {key} in engine_params")
-            session = make_session(path, providers=self._params.get("providers"))
+            session = make_session(path, providers=self._params.get("providers"),
+                                   threads=self._params.get("threads"))
             setattr(self, attribute, session)
         return session
 
@@ -372,14 +363,16 @@ class SparkTTSAdapter(BaseOnnxAdapter):
         if ref is not None:
             audio = np.asarray(ref[0], np.float32).reshape(-1)
             key = (hash(audio.tobytes()), int(ref[1]), bool(prompt_text_ids))
-            if self._reference_cache_key != key:
-                self._reference_cache = self.tokenize_reference(
-                    audio, int(ref[1]), with_semantic=bool(prompt_text_ids))
-                self._reference_cache_key = key
-            return self._reference_cache
+            cached = self._reference_cache
+            if cached is not None and cached[0] == key:
+                return cached[1]
+            tokens = self.tokenize_reference(
+                audio, int(ref[1]), with_semantic=bool(prompt_text_ids))
+            self._reference_cache = (key, tokens)
+            return tokens
         if self.preset_global_tokens is None:
             raise RuntimeError("Spark-TTS voice has neither a speaker_tokens_path preset "
-                               "nor a speaker_reference clip to clone from")
+                               "nor a reference clip to clone from")
         return self.preset_global_tokens, None
 
     # ------------------------------------------------------------------

@@ -71,16 +71,11 @@ def test_config_detects_arktts_from_the_engine_string_alone():
 
 
 def test_default_params_follow_the_model_cards():
-    # Both cards pin 0.8 / 0.95 and warn that greedy decoding never terminates.
+    # The cards pin 0.8 / 0.95. The Zortzi card warns that greedy decoding never terminates.
     defaults = ArkTTSAdapter().default_params()
     assert defaults["temperature"] == pytest.approx(0.8)
     assert defaults["top_p"] == pytest.approx(0.95)
     assert defaults["max_new_tokens"] == MAX_NEW_TOKENS
-
-
-def test_param_labels_cover_every_default():
-    adapter = ArkTTSAdapter()
-    assert set(adapter.param_labels()) == set(adapter.default_params())
 
 
 def test_frame_geometry_matches_the_codec():
@@ -734,7 +729,7 @@ class _VoiceConfig:
 
 
 def test_configure_loads_the_voice_asset(tmp_path, monkeypatch):
-    monkeypatch.setattr("phoonnx.engines.arktts.make_session", lambda path, providers=None: path)
+    monkeypatch.setattr("phoonnx.engines.arktts.make_session", lambda path, providers=None, threads=None: path)
     monkeypatch.setattr("phoonnx.engines.arktts.BPETokenizer", lambda path: path)
     adapter = ArkTTSAdapter()
     adapter.configure(_VoiceConfig(fast_ar_path="fast", codec_decoder_path="codec",
@@ -752,7 +747,7 @@ def test_configure_is_language_agnostic(tmp_path, monkeypatch, lang_code):
     ArkTTS has no language token — the language comes from the text and the reference
     clip — so nothing in the adapter may branch on the voice's language.
     """
-    monkeypatch.setattr("phoonnx.engines.arktts.make_session", lambda path, providers=None: path)
+    monkeypatch.setattr("phoonnx.engines.arktts.make_session", lambda path, providers=None, threads=None: path)
     monkeypatch.setattr("phoonnx.engines.arktts.BPETokenizer", lambda path: path)
     adapter = ArkTTSAdapter()
     adapter.configure(_VoiceConfig(fast_ar_path="fast", codec_decoder_path="codec",

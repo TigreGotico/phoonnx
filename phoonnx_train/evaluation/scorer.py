@@ -11,6 +11,7 @@ optionally adds
 speaker similarity against a reference-speaker centroid, and returns a structured
 :class:`EvalRow`.
 """
+import copy
 import logging
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -134,9 +135,7 @@ def load_speaker_reference(ref_dir: Optional[Path], num_ref_wavs: int):
 
 
 def speaker_similarity(emb, ref, wav: np.ndarray, sr: int) -> float:
-    # speakeronnx SpeakerEmbedder.embed accepts a waveform array (as used by
-    # quality_filter.speaker_consistency_score).
-    v = np.asarray(emb.embed(wav), dtype=np.float32)
+    v = np.asarray(emb.embed(wav, sample_rate=sr), dtype=np.float32)
     v /= np.linalg.norm(v) + 1e-9
     return float(np.dot(v, ref))
 
@@ -145,16 +144,23 @@ def speaker_similarity(emb, ref, wav: np.ndarray, sr: int) -> float:
 # Text encoding (matches preprocess/train exactly)
 # ---------------------------------------------------------------------------
 def build_encoder(config: Dict, noise_scale=None, length_scale=None, noise_w=None):
-    """Return ``(phonemizer, tokenizer, lang, sample_rate, scales)`` matching
+    """Return ``(frontend, tokenizer, lang, sample_rate, scales)`` matching
     preprocess/train exactly."""
-    from phoonnx.config import Alphabet, PhonemeType, get_phonemizer
+    from phoonnx.config import Alphabet, PhonemeType, VoiceConfig, _voice_phonemizer, voice_frontend
     from phoonnx.tokenizer import TTSTokenizer
+    from scriptconv.frontend import Stages
 
     phoneme_type = PhonemeType(config["phoneme_type"])
     alphabet = Alphabet(config.get("alphabet") or "ipa")
-    ph = get_phonemizer(phoneme_type, alphabet, config.get("phonemizer_model"))
+    ph = _voice_phonemizer(phoneme_type, alphabet, config.get("phonemizer_model"),
+                           keep_punctuation=bool(config.get("keep_punctuation", False)))
     tokenizer = TTSTokenizer.from_phoonnx_config(config)
     lang = config.get("lang_code", "")
+    # Read the text settings the way synthesis reads them.
+    voice_config = VoiceConfig.from_dict(copy.deepcopy(config))
+    stages = Stages(diacritize=bool(voice_config.add_diacritics),
+                    diacritizer_model=voice_config.diacritizer_model)
+    frontend = voice_frontend(ph, lang, stages)
     sample_rate = int(config.get("audio", {}).get("sample_rate", 22050))
     inf = config.get("inference", {})
     scales = [
@@ -162,16 +168,15 @@ def build_encoder(config: Dict, noise_scale=None, length_scale=None, noise_w=Non
         length_scale if length_scale is not None else float(inf.get("length_scale", 1.0)),
         noise_w if noise_w is not None else float(inf.get("noise_w", 0.8)),
     ]
-    return ph, tokenizer, lang, sample_rate, scales
+    return frontend, tokenizer, lang, sample_rate, scales
 
 
-def text_to_ids(text: str, ph, tokenizer, lang):
-    """Replicate preprocess.py: normalize -> phonemize_to_list (drop '\\n')
+def text_to_ids(text: str, frontend, tokenizer, lang):
+    """Replicate preprocess.py: ``frontend.phonemize_flat``
     -> tokenizer.tokenize (intersperse pad + BOS/EOS)."""
-    from phoonnx.util import normalize
+    from scriptconv.frontend import Stages
 
-    utt = normalize(text, lang)
-    phonemes = [p for p in ph.phonemize_to_list(utt, lang) if p != "\n"]
+    phonemes = frontend.phonemize_flat(text, Stages(lang=lang))
     return phonemes, tokenizer.tokenize(phonemes)
 
 
@@ -249,9 +254,7 @@ class CheckpointScorer:
         # ``eval_text_to_ids`` so scoring feeds the model the exact ids it was
         # trained on; otherwise the model would score garbage.
         from phoonnx_train.engines.base import BaseTrainingEngine
-        base_hook = BaseTrainingEngine.eval_text_to_ids
-        engine_hook = getattr(type(engine), "eval_text_to_ids", base_hook)
-        self._uses_engine_tokenizer = engine_hook is not base_hook
+        self._uses_engine_tokenizer = type(engine).eval_text_to_ids is not BaseTrainingEngine.eval_text_to_ids
         if self._uses_engine_tokenizer:
             _LOGGER.info(
                 "scorer using %s.eval_text_to_ids for evaluation tokenization",
@@ -263,7 +266,7 @@ class CheckpointScorer:
     def _text_to_ids(self, text: str) -> List[int]:
         """Model-input ids for ``text``: the engine's training tokenization when
         it provides one, else the generic phoonnx phonemizer/tokenizer pipeline."""
-        if getattr(self, "_uses_engine_tokenizer", False):
+        if self._uses_engine_tokenizer:
             return self.engine.eval_text_to_ids(text, self.config)
         _, ids = text_to_ids(text, self.ph, self.tokenizer, self.lang)
         return ids

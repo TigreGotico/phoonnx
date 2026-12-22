@@ -1,15 +1,18 @@
-import json
-from dataclasses import dataclass, field
+import copy
+import os
+from dataclasses import asdict, dataclass, field, fields
 from enum import Enum
-from typing import Any, Mapping, Optional, Union, Dict
-from phoonnx.util import LOG, normalize_lang
+from typing import Any, Callable, Mapping, Optional, Union, Dict
+
+import text2spoken
+
+from phoonnx.util import LOG, is_arabic, normalize_lang
+from phoonnx.version import VERSION_STR
+from phoonnx.errors import UnsupportedVoiceLanguage
 from phoonnx.tokenizer import (TTSTokenizer, Vocabulary, BlankBetween,
                                  DEFAULT_BLANK_WORD_TOKEN, DEFAULT_BLANK_TOKEN,
                                  DEFAULT_PAD_TOKEN, DEFAULT_BOS_TOKEN, DEFAULT_EOS_TOKEN)
 
-DEFAULT_NOISE_SCALE = 0.667
-DEFAULT_LENGTH_SCALE = 1.0
-DEFAULT_NOISE_W_SCALE = 0.8
 DEFAULT_HOP_LENGTH = 256
 
 
@@ -17,6 +20,10 @@ class Engine(str, Enum):
     """voices trained with these frameworks are explicitly supported.
     This mainly affects the format of .json file and possibly tokenization"""
     PHOONNX = "phoonnx"
+    VITS = "vits"  # single-graph VITS, the adapter the format names below fall back to
+    VITS_STREAMING = "vits_streaming"  # VITS split at the flow/HiFiGAN boundary
+    VITS_PRIOR_SPLIT = "vits_prior_split"  # VITS split at the prior boundary
+    PHONEVITS = "phonevits"  # VITS on mixed grapheme and phone ids; training only, no adapter
     PIPER = "piper"
     MIMIC3 = "mimic3"
     COQUI = "coqui"
@@ -25,7 +32,7 @@ class Engine(str, Enum):
     OPTISPEECH = "optispeech"  # FastSpeech2-style acoustic + GAN vocoder
     GLOWTTS = "glowtts"  # flow-based mel model + separate vocoder (Larynx)
     MIXERTTS = "mixertts"  # MLP-Mixer/FastPitch-style mel model + separate vocoder
-    FASTPITCH = "fastpitch"  # FastSpeech2-style mel model + separate vocoder
+    FASTPITCH = "fastpitch"  # FastSpeech-style mel model + separate vocoder
     STYLETTS2 = "styletts2"  # StyleTTS2 / Kokoro end-to-end (tokens + style -> wav)
     YOURTTS = "yourtts"  # multilingual VITS conditioned on a speaker d-vector (cloning)
     ZIPVOICE = "zipvoice"  # flow-matching, in-context cloning (iterative ODE loop)
@@ -37,6 +44,7 @@ class Engine(str, Enum):
     POCKETTTS = "pockettts"  # Kyutai Pocket TTS: 5-graph flow-matching codec LM, raw-text (no phonemizer)
     SPARKTTS = "sparktts"  # Spark-TTS: Qwen2 codec-LM + BiCodec, preset or zero-shot speakers
     QWEN3TTS = "qwen3tts"  # Qwen3-TTS: talker + code predictor, 16 code groups, 12.5 Hz codec
+    LIBRATTS = "libratts"  # Libra-TTS: distilled Qwen3-TTS talker, upstream ONNX graphs, 16 languages
     OUTETTS = "outetts"  # OuteTTS 1.0: Llama/Qwen codec-LM + DAC.speech decoder, 23 languages
     ARKTTS = "arktts"  # ArkTTS (Audio8 / Zortzi): DualAR codec-LM, 10 codebooks, 44.1 kHz codec
     OMNIVOICE = "omnivoice"  # OmniVoice (k2-fsa): masked-diffusion codec LM, 600+ languages
@@ -46,6 +54,10 @@ class Engine(str, Enum):
     MAGPIE = "magpie"  # NVIDIA Magpie-TTS: encoder-decoder codec LM, 8 codebooks, 12 languages
     MOSSTTS = "mosstts"  # MOSS-TTS-Nano: autoregressive RVQ-16 codec-LM, zero-shot cloning @48kHz
     VOSK = "vosk"  # alphacep vosk-tts: VITS + dictionary/rule Russian g2p
+    RAPIDO = "rapido"  # Rápido: flow-matching DiT over VoxCPM2 AudioVAE latents @48kHz
+    TINYVOCA = "tinyvoca"  # tiny-voca: dizione tokens + stress, source-filter waveform head
+    XVITS = "xvits"  # x-vits: Piper/VITS with flow-matching prosody and word emphasis (5 graphs)
+    PAWP = "pawp"  # PAWP-TTS: folded encoder + iSTFT frame decoder, English and Nepali
 
     @classmethod
     def _missing_(cls, value: object) -> Optional["Engine"]:
@@ -75,6 +87,20 @@ ENGINE_ALIASES = {"kokoro": Engine.STYLETTS2.value}
 # (not redefinition) keeps enum identity: values stored in voice configs and
 # pickles resolve to the same class everywhere.
 from scriptconv.phonemizers.enums import Alphabet, Phonemizer as PhonemeType
+from scriptconv.frontend import FrontendConfig, Stages, TextFrontend, spoken_normalizer
+
+TEXT_CASINGS: Dict[str, Callable[[str], str]] = {
+    "ignore": lambda s: s,
+    "lower": str.lower,
+    "upper": str.upper,
+    "casefold": str.casefold,
+}
+
+
+def get_text_casing(casing: str) -> Callable[[str], str]:
+    """The casing function named by ``casing`` (a key of ``TEXT_CASINGS``); any other name leaves the text as is."""
+    return TEXT_CASINGS.get(casing, TEXT_CASINGS["ignore"])
+
 
 @dataclass
 class VoiceConfig:
@@ -141,8 +167,16 @@ class VoiceConfig:
     phonemizer_model: Optional[str]
     """for phonemizers that allow changing base model """
 
+    phonemizer_lang: Optional[str] = None
+    """The language the phonemizer reads when it differs from ``lang_code``, the text
+    language: the eSpeak voice ``en`` of an en-US Piper voice. Normalisation keeps
+    ``lang_code``."""
+
     speaker_id_map: Mapping[str, int] = field(default_factory=dict)
     """Speaker -> id"""
+
+    default_speaker_id: Optional[int] = None
+    """The speaker of a multi-speaker voice when the call names none. ``None`` is speaker 0."""
 
     lang_id_map: Mapping[str, int] = field(default_factory=dict)
     """lang-code -> id"""
@@ -150,10 +184,11 @@ class VoiceConfig:
     # Info about what framework was used to train the model
     engine: Engine = Engine.PHOONNX
 
-    # Inference settings
-    length_scale: float = DEFAULT_LENGTH_SCALE
-    noise_scale: float = DEFAULT_NOISE_SCALE
-    noise_w_scale: float = DEFAULT_NOISE_W_SCALE
+    # Inference scales from the config's ``inference`` block; None lets the engine's
+    # ``default_params()`` decide.
+    length_scale: Optional[float] = None
+    noise_scale: Optional[float] = None
+    noise_w_scale: Optional[float] = None
     add_diacritics: bool = None # arabic and hebrew
     # diacritizer model for languages that need one; scriptconv routes it to the
     # right backend: Arabic text2tashkeel model name (e.g. "rawi-ensemble"),
@@ -186,11 +221,41 @@ class VoiceConfig:
     # the base tokens with a literal token string). Empty -> derive the token from lang_code.
     lang_tokens: Dict[str, str] = field(default_factory=dict)
 
+    phonemizer_identity: Optional[Dict[str, Any]] = None
+    """The phonemizer that made the training phonemes, as preprocessing records it.
+
+    The keys are those of :class:`scriptconv.phonemizers.base.PhonemizerIdentity`.
+    :class:`phoonnx.voice.TTSVoice` compares it with the running phonemizer at
+    load and warns on a difference. ``None`` for a voice that records none.
+    """
+
+    phonemizer_identity_by_lang: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    """The phonemizer of each language of a multi-language voice, keyed by the codes of
+    ``lang_id_map``. An entry names ``backend`` (a ``phoneme_type``) and ``lang``, the
+    language that backend reads. A language with no entry keeps ``phoneme_type``."""
+
+    keep_punctuation: bool = False
+    """Whether the model was trained with clause punctuation (``, . ? ! : ;``).
+
+    Synthesis keeps punctuation only when this is true, so a model is fed the
+    symbols it learned and nothing else. Piper voices are trained with it.
+    phoonnx datasets record it in ``config.json`` from preprocessing; a phoonnx
+    config without the key was trained without it.
+    """
+
+    text_casing: str = "ignore"
+    """The casing training applied to the text before phonemization: ``lower``,
+    ``upper``, ``casefold`` or ``ignore``. Synthesis applies the same casing,
+    after normalisation, so the model reads the text as it learned it.
+    phoonnx datasets record it in ``config.json`` from preprocessing; a config
+    without the key applies none.
+    """
+
     def __post_init__(self):
         """
         Finalize dataclass defaults after initialization.
         
-        If `add_diacritics` is None, sets it to False; if `lang_code` is present and starts with "ar", sets `add_diacritics` to True. Ensures `lang_code` is set to "und" when not provided.
+        If `add_diacritics` is None, sets it to True when `lang_code` names Arabic or an individual Arabic language in Arabic script, and to False otherwise. Ensures `lang_code` is set to "und" when not provided.
         """
         # cast strings to enum for consistency
         if not isinstance(self.engine, Engine) and isinstance(self.engine, str):
@@ -218,329 +283,314 @@ class VoiceConfig:
 
         if self.add_diacritics is None:
             self.add_diacritics = False
-            if self.lang_code and self.lang_code.startswith("ar"):
+            if self.lang_code and is_arabic(self.lang_code):
                 self.add_diacritics = True
 
-        self.lang_code = normalize_lang(self.lang_code or "und")
+        self.lang_code = normalize_lang(self.lang_code or "und", default_region=False)
+
+        for key, entry in self.phonemizer_identity_by_lang.items():
+            try:
+                PhonemeType(entry["backend"])
+            except (KeyError, ValueError):
+                raise ValueError(f"phonemizer_identity_by_lang[{key!r}] has no valid backend: "
+                                 f"{entry.get('backend')!r}") from None
+            if key not in self.lang_id_map:
+                LOG.warning("phonemizer_identity_by_lang key %r is not in lang_id_map", key)
 
     @staticmethod
     def is_mimic3(config: dict[str, Any]) -> bool:
         """Whether *config* is a mimic3 voice."""
-        from phoonnx.config_loaders import LoadRequest, Mimic3Loader
+        from phoonnx.compat import LoadRequest, Mimic3Loader
         return Mimic3Loader.detect(LoadRequest(config=config))
 
     @staticmethod
     def is_piper(config: dict[str, Any]) -> bool:
         """Whether *config* is a piper voice."""
-        from phoonnx.config_loaders import LoadRequest, PiperLoader
+        from phoonnx.compat import LoadRequest, PiperLoader
         return PiperLoader.detect(LoadRequest(config=config))
 
     @staticmethod
     def is_vosk(config: dict[str, Any]) -> bool:
         """Whether *config* is an alphacep vosk-tts voice."""
-        from phoonnx.config_loaders import LoadRequest, VoskLoader
+        from phoonnx.compat import LoadRequest, VoskLoader
         return VoskLoader.detect(LoadRequest(config=config))
 
     @staticmethod
     def is_coqui_vits(config: dict[str, Any]) -> bool:
         """Whether *config* is a Coqui VITS grapheme voice."""
-        from phoonnx.config_loaders import CoquiLoader, LoadRequest
+        from phoonnx.compat import CoquiLoader, LoadRequest
         return CoquiLoader.detect(LoadRequest(config=config))
 
     @staticmethod
     def is_phoonnx(config: dict[str, Any]) -> bool:
         """Whether *config* is a native phoonnx voice."""
-        from phoonnx.config_loaders import LoadRequest, PhoonnxLoader
+        from phoonnx.compat import LoadRequest, PhoonnxLoader
         return PhoonnxLoader.detect(LoadRequest(config=config))
 
+    @property
+    def frontend(self) -> FrontendConfig:
+        """What the text frontend is built from. The voice adds the normaliser, a callable."""
+        return FrontendConfig(lang=self.lang_code, phonemizer=self.phoneme_type, alphabet=self.alphabet,
+                              model=self.phonemizer_model, phonemizer_lang=self.phonemizer_lang,
+                              stages=Stages(diacritize=self.add_diacritics,
+                                            diacritizer_model=self.diacritizer_model),
+                              keep_punctuation=self.keep_punctuation)
+
     @staticmethod
-    def from_dict(config: dict[str, Any],  # phoonnx/piper/coqui/mimic3
-                  vocab: Optional[Dict[str, Any]] = None,  # transformers
-                  tokenizer_config: Optional[Dict[str, Any]] = None,  # transformers
-                  tokens_txt: Optional[str] = None,  # sherpa/mimic3
-                  lang_code: Optional[str] = None,
-                  phoneme_type: Optional[Union[str, PhonemeType]] = None,
-                  alphabet: Optional[Union[str, Alphabet]] = None,
-                  engine: Optional[Union[str, Engine]] = None,
-                   engine_params: Optional[Dict[str, Any]] = None,
-                   bpe_tokenizer_json: Optional[str] = None,
-                   lang_tokens: Optional[Dict[str, str]] = None) -> "VoiceConfig":
-        """
-        Build a VoiceConfig from a model configuration dictionary and its optional
-        companion files.
+    def from_dict(config: dict[str, Any], **options: Any) -> "VoiceConfig":
+        """Build a VoiceConfig from a config dict and its companion files.
 
-        The config's format is recognised by the loader registry in
-        :mod:`phoonnx.config_loaders`, which yields the fields that differ per
-        format (tokenizer, engine, phoneme type, alphabet, language, diacritics);
-        :func:`~phoonnx.config_loaders.resolve_overrides` then folds in the
-        caller's overrides, and everything format-independent — audio, inference
-        scales, speaker and language maps, special tokens — is read straight off
-        the config here.
-
-        Parameters:
-            config: Parsed model configuration dictionary. Loaders may normalise
-                it in place (special tokens, a defaulted sample rate).
-            vocab: Token vocabulary of a transformers export.
-            tokenizer_config: ``tokenizer_config.json`` of a transformers export.
-            tokens_txt: Path to an external tokens file (``.txt`` or ``.json``),
-                required by mimic3 voices and by sherpa-onnx style models.
-            bpe_tokenizer_json: Path to a ``tokenizer.json``, required by Chatterbox.
-            lang_code, phoneme_type, alphabet, engine: Overrides that win over the
-                config's own values, except where the format pins them.
-            engine_params: Locally-resolved adapter parameters; these win over the
-                config's own ``engine_params``.
-            lang_tokens: Overrides the config's BCP47 -> language-token map.
+        A config with a ``phoonnx_version`` key is native. Any other config is a third-party
+        format, such as Piper, Coqui or sherpa-onnx, and loads through its reader in
+        :mod:`phoonnx.compat`. ``options`` are the keyword parameters of
+        :func:`phoonnx.compat.build_voice_config`.
 
         Raises:
-            ValueError: If the detected format needs a companion file that was
-                not provided.
+            ValueError: If the format needs a companion file that was not given.
         """
-        from phoonnx.config_loaders import LoadRequest, load_voice_fields
+        from phoonnx.compat import build_voice_config
 
-        loaded = load_voice_fields(LoadRequest(
-            config=config,
-            vocab=vocab,
-            tokenizer_config=tokenizer_config,
-            tokens_txt=tokens_txt,
-            bpe_tokenizer_json=bpe_tokenizer_json,
-            lang_code=lang_code or config.get("lang_code"),
-            phoneme_type=phoneme_type or config.get("phoneme_type"),
-            alphabet=alphabet or config.get("alphabet"),
-            engine=engine,
-        ))
-        LOG.debug(f"phonemizer: {loaded.phoneme_type}")
+        return build_voice_config(config, **options)
 
-        inference = config.get("inference", {})
-        return VoiceConfig(
-            tokenizer=loaded.tokenizer,
-            num_langs=config.get("num_langs", 1),
-            num_symbols=config.get("num_symbols", 256),
-            num_speakers=config.get("num_speakers", 1),
-            sample_rate=config.get("audio", {}).get("sample_rate", 16000),
-            noise_scale=inference.get("noise_scale", DEFAULT_NOISE_SCALE),
-            length_scale=inference.get("length_scale", DEFAULT_LENGTH_SCALE),
-            noise_w_scale=inference.get("noise_w", DEFAULT_NOISE_W_SCALE),
-            add_diacritics=loaded.add_diacritics,
-            diacritizer_model=loaded.diacritizer_model,
-            hop_length=config.get("hop_length", DEFAULT_HOP_LENGTH),
-            lang_code=loaded.lang_code,
-            alphabet=loaded.alphabet,
-            engine=loaded.engine,
-            phonemizer_model=config.get("phonemizer_model"),
-            phoneme_type=loaded.phoneme_type,
-            speaker_id_map=config.get("speaker_id_map", {}),
-            blank_between=BlankBetween(loaded.blank_between),
-            blank_at_start=config.get("blank_at_start", True),
-            blank_at_end=config.get("blank_at_end", True),
-            pad_token=config.get("pad"),
-            blank_token=config.get("blank"),
-            bos_token=config.get("bos"),
-            eos_token=config.get("eos"),
-            word_sep_token=config.get("word_sep_token") or config.get("blank_word", " "),
-            # config's own engine_params (e.g. a baked YourTTS d-vector) merged with
-            # any locally-resolved paths the manager passes in (the latter win).
-            engine_params={**(config.get("engine_params") or {}), **(engine_params or {})},
-            lang_tokens=lang_tokens or config.get("lang_tokens") or {},
-            lang_id_map=config.get("lang_id_map", {}),
-        )
+    def to_dict(self) -> Dict[str, Any]:
+        """The native ``config.json`` dict, which :meth:`from_dict` reads back with no warning.
 
-    def to_native_dict(self) -> Dict[str, Any]:
+        A raw-text tokenizer (Chatterbox) has no symbol table, so its vocabulary is empty;
+        the voice still needs ``bpe_tokenizer_json`` at load. A missing pad is written as null,
+        which reads back as no pad. Another special token that the vocabulary lacks is written
+        as the phoonnx default, which is what a read gives, and the flags that need that token
+        are written off, so the ids stay the same.
         """
-        Serialize this config to a **native phoonnx** ``config.json`` dict.
-
-        The result loads back through the ``is_phoonnx`` path in
-        :meth:`from_dict` (it carries ``phoonnx_version``), folding the
-        tokenizer vocabulary into ``phoneme_id_map`` and recording the
-        tokenizer flags + special tokens explicitly, so any model round-trips
-        without relying on the foreign-config detection heuristics.
-        """
-        try:
-            from phoonnx.version import VERSION as _v
-            version = ".".join(str(p) for p in _v) if isinstance(_v, (tuple, list)) else str(_v)
-        except Exception:
-            version = "1.0"
-
         tok = self.tokenizer
-        voc = tok.vocabulary
-        return {
-            "phoonnx_version": version,
-            "engine": self.engine.value if self.engine else "phoonnx",
+        if isinstance(tok, TTSTokenizer):
+            voc = tok.vocabulary
+            flags = {"add_blank_char": tok.add_blank_char and voc.blank_id is not None,
+                     "add_blank_word": tok.add_blank_word,
+                     "use_eos_bos": tok.use_eos_bos and voc.bos_id is not None and voc.eos_id is not None,
+                     "blank_at_start": tok.blank_at_start and voc.blank_id is not None,
+                     "blank_at_end": tok.blank_at_end,
+                     "fold_compounds": tok.fold_compounds}
+            if tok.blank_after is not None:
+                flags["blank_after"] = sorted(tok.blank_after)
+        else:
+            voc = Vocabulary(char2idx={})
+            flags = dict.fromkeys(("add_blank_char", "add_blank_word", "use_eos_bos", "blank_at_start",
+                                   "blank_at_end"), False)
+            flags["fold_compounds"] = True
+        # an unset scale stays out of the file, so a reader uses the engine default
+        scales = {"noise_scale": self.noise_scale, "length_scale": self.length_scale, "noise_w": self.noise_w_scale}
+        native = {
+            "phoonnx_version": VERSION_STR,
+            "engine": self.engine.value,
             "phoneme_type": self.phoneme_type.value,
-            "alphabet": self.alphabet.value if self.alphabet else "unicode",
+            "alphabet": self.alphabet.value,
             "lang_code": self.lang_code,
+            **({"phonemizer_lang": self.phonemizer_lang} if self.phonemizer_lang else {}),
             "audio": {"sample_rate": self.sample_rate},
             "hop_length": self.hop_length,
             "num_symbols": self.num_symbols,
             "num_speakers": self.num_speakers,
             "num_langs": self.num_langs,
-            "speaker_id_map": dict(self.speaker_id_map or {}),
-            "lang_id_map": dict(self.lang_id_map or {}),
-            "lang_tokens": dict(self.lang_tokens or {}),
+            "speaker_id_map": dict(self.speaker_id_map),
+            "default_speaker_id": self.default_speaker_id,
+            "lang_id_map": dict(self.lang_id_map),
+            "lang_tokens": dict(self.lang_tokens),
             "phonemizer_model": self.phonemizer_model,
+            "keep_punctuation": self.keep_punctuation,
+            "text_casing": self.text_casing,
             "inference": {
-                "noise_scale": self.noise_scale,
-                "length_scale": self.length_scale,
-                "noise_w": self.noise_w_scale,
+                **{key: value for key, value in scales.items() if value is not None},
                 "add_diacritics": self.add_diacritics,
                 "diacritizer_model": self.diacritizer_model,
             },
             "phoneme_id_map": dict(voc.char2idx),
-            "pad": voc.pad, "blank": voc.blank, "bos": voc.bos, "eos": voc.eos,
-            "add_blank_char": tok.add_blank_char,
-            "add_blank_word": tok.add_blank_word,
-            "use_eos_bos": tok.use_eos_bos,
-            "blank_at_start": tok.blank_at_start,
-            "blank_at_end": tok.blank_at_end,
-            "fold_compounds": tok.fold_compounds,
+            "pad": voc.pad, "blank": voc.blank or DEFAULT_BLANK_TOKEN,
+            "bos": voc.bos or DEFAULT_BOS_TOKEN, "eos": voc.eos or DEFAULT_EOS_TOKEN,
+            "blank_word": voc.blank_word,
+            **flags,
             "word_sep_token": self.word_sep_token,
-            "blank_between": self.blank_between.value if self.blank_between else "tokens_and_words",
-            "engine_params": dict(self.engine_params or {}),
+            "blank_between": self.blank_between.value,
+            "engine_params": {k: v for k, v in self.engine_params.items() if k not in ("providers", "threads")},
         }
+        if self.phonemizer_identity is not None:
+            native["phonemizer_identity"] = dict(self.phonemizer_identity)
+        if self.phonemizer_identity_by_lang:
+            native["phonemizer_identity_by_lang"] = {k: dict(v) for k, v in self.phonemizer_identity_by_lang.items()}
+        return native
 
 
-@dataclass
-class SynthesisConfig:
-    """Configuration for synthesis."""
+@dataclass(frozen=True)
+class SpeakerReference:
+    """A recording of the speaker to imitate."""
 
-    alphabet: Optional['Alphabet'] = None
-    """Alphabet of the *caller's* input text.
+    audio: Any = None
+    """A path or URL of a wav file, or an ``(audio, sample_rate)`` tuple. ``None`` means no reference."""
 
-    ``None`` means the text is plain graphemes (the default for virtually
-    every use-case).  Set this when passing pre-converted text, for example
-    IPA strings or Hangul, so that scriptconv's conversion graph can skip the
-    phonemization step and apply the correct script-conversion
-    instead.
+    text: Optional[str] = None
+    """The transcription of :attr:`audio`. In-context cloning engines (ZipVoice) need it;
+    d-vector engines (YourTTS, StyleTTS2) ignore it."""
 
-    Relationship to other alphabet fields:
+    lang: Optional[str] = None
+    """The language of :attr:`text`. ``None`` takes the voice's language."""
 
-    +----------------------------+------------------------------+-------------------------------+
-    | concept                    | answers                      | example                       |
-    +============================+==============================+===============================+
-    | ``VoiceConfig.alphabet``   | WHAT the model eats          | ``Alphabet.IPA``              |
-    +----------------------------+------------------------------+-------------------------------+
-    | ``VoiceConfig.phoneme_type`` | HOW to get there (convert  | ``PhonemeType.ESPEAK``        |
-    |                            | backend + tokenisation)      |                               |
-    +----------------------------+------------------------------+-------------------------------+
-    | ``SynthesisConfig.alphabet`` | WHAT the user's text is    | ``Alphabet.GRAPHEMES`` / None |
-    +----------------------------+------------------------------+-------------------------------+
-    """
 
-    speaker_id: Optional[int] = None
-    """Index of speaker to use (multi-speaker voices only)."""
+@dataclass(frozen=True)
+class AudioPost:
+    """What happens to the engine's audio before it is returned."""
 
-    lang_id: Optional[int] = None
-    """Index of lang to use (multi-lang voices only)."""
+    normalize: bool = True
+    """Scale each sentence to the full sample range."""
 
-    speaker_reference: Optional[Any] = None
-    """Reference audio for zero-shot voice cloning (cloning engines). A path to a wav
-    file, or an ``(audio, sample_rate)`` tuple. The cloning adapter turns it into the
-    conditioning signal (a d-vector, or — for in-context engines like ZipVoice — the
-    prompt mel)."""
-
-    speaker_reference_text: Optional[str] = None
-    """Transcription of ``speaker_reference``, required by **in-context** cloning
-    engines (ZipVoice): the voice tokenizes it into the prompt tokens that prefix
-    generation. Ignored by d-vector engines (YourTTS, StyleTTS2)."""
-
-    speaker_reference_lang: Optional[str] = None
-    """Language of ``speaker_reference_text`` (e.g. ``pt`` for a Portuguese clip),
-    used to phonemize the reference in *its* language — which may differ from the
-    target text's. Defaults to the voice's ``lang_code``. Enables cross-lingual
-    cloning (a Portuguese reference speaking English). In-context engines only."""
-
-    exaggeration: Optional[float] = None
-    """Expressiveness / emotional intensity (0.0–1.0, default 0.5) for engines that
-    support it (Chatterbox). Higher = more exaggerated prosody. Ignored otherwise."""
-
-    temperature: Optional[float] = None
-    """Sampling temperature for autoregressive engines (Chatterbox, default 0.8).
-    Higher = more varied/expressive; ``0`` = deterministic greedy decoding."""
-
-    top_p: Optional[float] = None
-    """Nucleus (top-p) sampling cutoff for autoregressive engines (default 0.95)."""
-
-    length_scale: Optional[float] = None
-    """Phoneme length scale (< 1 is faster, > 1 is slower)."""
-
-    noise_scale: Optional[float] = None
-    """Amount of generator noise to add."""
-
-    noise_w_scale: Optional[float] = None
-    """Amount of phoneme width noise to add."""
-
-    normalize_audio: bool = True
-    """Enable/disable scaling audio samples to fit full range."""
+    target_loudness: Optional[float] = None
+    """The integrated loudness, in LUFS, of each sentence (for example ``-16.0``), with the
+    peaks limited to -1 dBFS. ``None`` keeps :attr:`normalize`. It needs ``scipy``; without
+    it a warning is logged once and :attr:`normalize` applies."""
 
     volume: float = 1.0
-    """Multiplier for audio samples (< 1 is quieter, > 1 is louder)."""
+    """A multiplier for the samples (< 1 is quieter, > 1 is louder)."""
 
-    enable_phonetic_spellings: bool = True
-
-    """for arabic and hebrew models. ``None`` (the default) defers to the voice
-    config's own ``add_diacritics`` so a model that ships undiacritized (e.g.
-    grapheme F5-TTS voices) is not force-diacritized by the caller."""
-    add_diacritics: Optional[bool] = None
-
-    # diacritizer model name (for languages that need one — e.g. Arabic uses text2tashkeel
-    # models like "rawi-ensemble"). ``None`` (the default) defers to the voice config's
-    # own ``diacritizer_model`` choice; an explicit value here overrides it.
-    diacritizer_model: Optional[str] = None
-
-    # post-synthesis audio super-resolution via ``audiosronnx`` (pure-ONNX). Off by
-    # default; when ``True`` each synthesized chunk is upscaled to 48 kHz before being
-    # yielded and the chunk's ``sample_rate`` reports the upscaled rate. ``audiosronnx``
-    # is imported lazily and only when enabled; it ships in the ``[audiosr]`` extra.
     super_resolution: bool = False
+    """Upscale each chunk to 48 kHz with ``audiosronnx`` (the ``audiosr`` extra)."""
 
-    # super-resolution model name (an ``audiosronnx`` engine, e.g. ``"novasr"`` or
-    # ``"lavasr"``). ``None`` (the default) selects ``"novasr"``. Ignored unless
-    # ``super_resolution`` is True.
     super_resolution_model: Optional[str] = None
+    """The ``audiosronnx`` engine. ``None`` selects ``"novasr"``."""
 
-    # post-synthesis universal voice conversion via ``voiceclonnx`` (pure-ONNX).
-    # ``None`` (the default) is a strict no-op: ``voiceclonnx`` is never imported and
-    # the audio is bit-for-bit the engine's own output. When set, every synthesized
-    # chunk is converted to the target speaker *after* generation, so any voice —
-    # including single-speaker models with no cloning support of their own — can speak
-    # with an arbitrary target timbre.
-    #
-    # Value: a path or URL to a short (5–30 s) target-speaker clip, or an
-    # ``(audio, sample_rate)`` tuple — the same shapes ``speaker_reference`` accepts.
-    #
-    # ``vc_reference`` vs ``speaker_reference``: ``speaker_reference`` is engine-native
-    # cloning at generation time, so the model is conditioned on the reference and
-    # prosody follows it as well as timbre, but only cloning-capable engines support
-    # it. ``vc_reference`` is post-hoc conversion on the waveform: it works with every
-    # engine, but prosody stays the source voice's and only the timbre moves. Prefer
-    # ``speaker_reference`` when the voice supports it.
-    vc_reference: Optional[Any] = None
+    voice_conversion: Optional[SpeakerReference] = None
+    """Convert each chunk to the speaker of this reference with ``voiceclonnx``. It works with
+    every engine, but only the timbre changes. :attr:`SynthesisConfig.reference` clones in
+    the engine, so the prosody follows the reference too. ``None`` imports nothing."""
 
-    # voiceclonnx engine alias used for ``vc_reference`` (e.g. ``"openvoice"``,
-    # ``"knnvc"``, ``"focalcodec"``). ``None`` (the default) selects ``"openvoice"``.
-    # Ignored unless ``vc_reference`` is set.
-    vc_engine: Optional[str] = None
+    voice_conversion_engine: Optional[str] = None
+    """The ``voiceclonnx`` engine. ``None`` selects ``"openvoice"``."""
 
-    # Engine-specific per-call params (d_factor, p_factor, e_factor, …)
-    extra_params: Dict[str, Any] = field(default_factory=dict)
+    stretch_pace: bool = False
+    """Stretch the audio of an engine that cannot change its pace (a codec language model
+    such as Orpheus, or a graph with its speed baked in) to the pace the call asks for: the
+    call's ``length_scale``, an SSML ``<prosody rate>`` or ``<emphasis>``, against the voice's
+    own length scale. A WSOLA time stretch keeps the pitch and stays within 0.5x and 2x. It
+    does nothing for an engine that changes its pace itself. :meth:`TTSVoice.stream` then
+    yields each sentence as one chunk."""
 
 
-class UnsupportedVoiceLanguage(ValueError):
-    """Raised at voice load when no phonemizer backend serves the voice's language.
+def _as_group(group: type, value: Any) -> Any:
+    """*value*, or the *group* that *value* describes when it is a mapping."""
+    return group(**value) if isinstance(value, Mapping) else value
 
-    Surfacing this eagerly (instead of letting scriptconv's ``ValueError:
-    unsupported language code`` bubble up mid-synthesis, after the user has
-    already picked the voice and sent text) turns an opaque runtime crash
-    into an actionable, typed failure at load time.
-    """
 
-    def __init__(self, voice: str, lang_code: str, phoneme_type: "PhonemeType"):
-        self.voice = voice
-        self.lang_code = lang_code
-        self.phoneme_type = phoneme_type
-        super().__init__(
-            f"voice {voice!r}: no phonemizer backend supports lang "
-            f"{lang_code!r} for phoneme_type {phoneme_type.value!r}"
-        )
+@dataclass(frozen=True, kw_only=True)
+class SynthesisConfig:
+    """What one synthesis call asks for. A ``None`` takes the voice's own value."""
+
+    stages: Stages = Stages()
+    """The text stages: ``diacritize``, ``diacritizer_model``, ``normalize``, ``chunk`` and ``lang``."""
+
+    speaker: Optional[Union[int, str]] = None
+    """The speaker of a multi-speaker voice: an id, or a name in the voice's
+    ``speaker_id_map``. A name that the map lacks goes to an engine with names of its
+    own (Magpie, Orpheus); any other engine gets a ``ValueError`` that lists the names
+    of the voice. ``None`` takes the voice's own speaker, or speaker 0."""
+
+    language: Optional[Union[int, str]] = None
+    """The language of a multi-language voice: an id, or a code in the voice's
+    ``lang_id_map``. A code that the map of a multilingual voice lacks gives a
+    ``ValueError`` that lists the codes of the voice. A code also sets ``stages.lang``
+    when that is ``None``."""
+
+    length_scale: Optional[float] = None
+    """The phoneme length scale (< 1 is faster, > 1 is slower)."""
+
+    noise_scale: Optional[float] = None
+    """The generator noise."""
+
+    noise_w_scale: Optional[float] = None
+    """The phoneme width noise."""
+
+    temperature: Optional[float] = None
+    """The sampling temperature of autoregressive engines; ``0`` is greedy decoding."""
+
+    top_p: Optional[float] = None
+    """The nucleus sampling cutoff of autoregressive engines."""
+
+    exaggeration: Optional[float] = None
+    """The expressiveness (0.0 to 1.0) of engines that support it (Chatterbox)."""
+
+    reference: Optional[SpeakerReference] = None
+    """The speaker that a cloning engine imitates."""
+
+    extra: Mapping[str, Any] = field(default_factory=dict)
+    """Engine-specific settings of one call, such as ``d_factor`` or ``voice``."""
+
+    audio: AudioPost = AudioPost()
+    """What happens to the audio after the engine call."""
+
+    phonetic_spellings: bool = True
+    """Apply the voice's phonetic spellings to the text."""
+
+    input_alphabet: Optional[Alphabet] = None
+    """The alphabet of the caller's text. ``None`` means graphemes. Set it for text
+    that is already phonemic, such as IPA, so that it is converted and not phonemized."""
+
+    def __post_init__(self):
+        object.__setattr__(self, "stages", _as_group(Stages, self.stages))
+        object.__setattr__(self, "reference", _as_group(SpeakerReference, self.reference))
+        if isinstance(self.audio, Mapping):
+            audio = dict(self.audio)
+            audio["voice_conversion"] = _as_group(SpeakerReference, audio.get("voice_conversion"))
+            object.__setattr__(self, "audio", AudioPost(**audio))
+        if self.input_alphabet is not None:
+            object.__setattr__(self, "input_alphabet", Alphabet(self.input_alphabet))
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> "SynthesisConfig":
+        """The config that *data*, the output of :meth:`to_dict`, describes."""
+        return cls(**data)
+
+    def to_dict(self) -> Dict[str, Any]:
+        """The config as plain data, which :meth:`from_dict` reads back and
+        ``phoonnx/synthesis_config.schema.json`` describes.
+
+        Raises:
+            ValueError: If ``stages.casing`` is set, or a reference holds samples
+                and not a path or URL.
+        """
+        def reference(ref: Optional[SpeakerReference]) -> Optional[Dict[str, Any]]:
+            if ref is None:
+                return None
+            if not isinstance(ref.audio, (str, os.PathLike, type(None))):
+                raise ValueError("a SpeakerReference with samples has no plain-data form: use a path or URL")
+            return {"audio": None if ref.audio is None else os.fspath(ref.audio), "text": ref.text, "lang": ref.lang}
+
+        data = {f.name: getattr(self, f.name) for f in fields(self)}
+        stages = asdict(self.stages)
+        if stages.pop("casing") is not None:
+            raise ValueError("Stages.casing is a callable and has no plain-data form")
+        if self.stages.chunk is not None:
+            stages["chunk"] = self.stages.chunk.value
+        data["stages"] = stages
+        data["audio"] = {**asdict(self.audio), "voice_conversion": reference(self.audio.voice_conversion)}
+        data["reference"] = reference(self.reference)
+        data["extra"] = dict(self.extra)
+        if self.input_alphabet is not None:
+            data["input_alphabet"] = self.input_alphabet.value
+        return data
+
+
+def lang_key(code: str) -> str:
+    """The form in which two language codes of a ``lang_id_map`` are compared."""
+    return code.replace("_", "-").lower()
+
+
+def lang_id_for(lang_id_map: Optional[Mapping[str, int]], tag: Optional[str]) -> Optional[int]:
+    """The id of *tag* in *lang_id_map*: that of its code, or else that of its
+    primary subtag. None when the map has neither."""
+    if not tag or not lang_id_map:
+        return None
+    wanted = lang_key(tag)
+    for key in (wanted, wanted.split("-")[0]):
+        for name, ident in lang_id_map.items():
+            if lang_key(name) == key:
+                return int(ident)
+    return None
 
 
 def check_lang_supported(voice: str, lang_code: Optional[str],
@@ -556,10 +606,9 @@ def check_lang_supported(voice: str, lang_code: Optional[str],
     others (euskaphone, arbtok) import their optional backing package to
     check. A missing optional package therefore surfaces as ``ImportError``
     here, not ``ValueError`` -- that is not an unsupported-language verdict,
-    so it is treated the same as "no get_lang": skip, don't reject. Backends
-    without ``get_lang`` (grapheme/unicode passthroughs) accept any language
-    and are silently skipped, as are unresolvable phoneme types
-    (``get_phonemizer`` raises its own error for those).
+    so it is skipped, not rejected. A grapheme or unicode passthrough returns
+    the tag unchanged, so it accepts any language. Unresolvable phoneme types
+    are skipped (``get_phonemizer`` raises its own error for those).
 
     Raises:
         UnsupportedVoiceLanguage: If the resolved backend cannot serve
@@ -572,132 +621,80 @@ def check_lang_supported(voice: str, lang_code: Optional[str],
         phonemizer_cls = get_phonemizer_class(phoneme_type)
     except (KeyError, ImportError, ValueError):
         return
-    get_lang = getattr(phonemizer_cls, "get_lang", None)
-    if get_lang is None:
-        return
     try:
-        get_lang(lang_code)
+        resolved = phonemizer_cls.get_lang(lang_code)
     except ImportError:
         return
     except ValueError as e:
         raise UnsupportedVoiceLanguage(voice, lang_code, phoneme_type) from e
+    # "und" names no language: a passthrough keeps it, but a fuzzy matcher maps it to some language
+    if lang_code.split("-")[0].lower() == "und" and resolved != lang_code:
+        raise UnsupportedVoiceLanguage(voice, lang_code, phoneme_type)
 
 
-def get_phonemizer(phoneme_type: PhonemeType,
-                   alphabet: Alphabet = Alphabet.IPA,
-                   model: Optional[str] = None) -> 'Phonemizer':
-    """
-    Create a phonemizer instance for the specified phonemeization strategy.
+def _voice_phonemizer(phoneme_type: PhonemeType,
+                      alphabet: Alphabet = Alphabet.IPA,
+                      model: Optional[str] = None,
+                      keep_punctuation: bool = False) -> 'Phonemizer':
+    """The phonemizer of a voice, with :func:`text2spoken.normalize` as its ``normalizer``.
 
-    Delegates to scriptconv's registry, injecting phoonnx's text normalizer
-    (number/date expansion) so behavior matches the historical in-tree
-    phonemizers exactly.  All backends, including the license-quarantined
-    mantoq/KoG2P (vendored in scriptconv under their own licenses), come from
-    scriptconv, which also auto-provisions the Hebrew phonikud model.
+    The backend comes from scriptconv's registry, which also holds the
+    license-quarantined mantoq and KoG2P and provisions the Hebrew phonikud
+    model. :class:`phoonnx.voice.TTSVoice`
+    moves the ``normalizer`` into its :class:`scriptconv.frontend.TextFrontend`,
+    so it runs before diacritization. ``keep_punctuation`` keeps clause
+    punctuation in the phonemes; it must match how the model was trained (see
+    :attr:`VoiceConfig.keep_punctuation`).
 
     Raises:
         ValueError: If the provided `phoneme_type` is not supported.
     """
-    from phoonnx.util import normalize as _normalize
     phoneme_type = PhonemeType(phoneme_type)
 
     from scriptconv.phonemizers import get_phonemizer as _sc_get
+    # dizione and tiny_vanya give the voice its own tokens, with the ids and stress of each segment
+    options = {"tokens": True} if phoneme_type in (PhonemeType.DIZIONE, PhonemeType.TINY_VANYA) else {}
     try:
-        phonemizer = _sc_get(phoneme_type, alphabet=alphabet, model=model)
+        phonemizer = _sc_get(phoneme_type, alphabet=alphabet, model=model, **options)
     except KeyError:
         raise ValueError(f"unsupported phoneme_type: {phoneme_type}")
 
-    phonemizer.normalizer = _normalize
+    if "normalize" not in phonemizer.owned_stages:  # dizione normalises raw text itself
+        phonemizer.normalizer = text2spoken.normalize
+    phonemizer.keep_punctuation = keep_punctuation
     return phonemizer
 
 
-def get_conversion(phonemizer, voice_config: "VoiceConfig",
-                   syn_config: "SynthesisConfig", tgt_alphabet: Alphabet):
-    """Build a voice's ``text -> tgt_alphabet`` conversion for one synthesis call.
+def without_normalizer(phonemizer: 'Phonemizer') -> 'Phonemizer':
+    """*phonemizer*, or a shallow copy of it with no ``normalizer``."""
+    if phonemizer.normalizer is None:
+        return phonemizer
+    backend = copy.copy(phonemizer)
+    backend.normalizer = None
+    return backend
 
-    Returns ``(graph, prepare_text)``:
 
-    * ``graph`` — a scriptconv ``ConversionGraph`` whose phoneme edge is the
-      voice's own (lazy) phonemizer. When the voice vocalizes, scriptconv's
-      ``text -> text-diacritized`` edge is added and the direct edge omitted, so
-      routing is forced through the vocalizer by *topology* rather than a runtime
-      flag. Language and model are closed over, so callers route with
-      ``graph.convert(text, "text", tgt_alphabet.value)`` and carry no conversion
-      context of their own.
-    * ``prepare_text`` — the same vocalization as a plain ``str -> str``
-      transform, for paths that feed raw text to something other than the phoneme
-      route (text-token models, inline ``[[phoneme]]`` overrides). Identity when
-      the voice does not vocalize.
+def voice_frontend(phonemizer: 'Phonemizer', lang: str, stages: Stages = Stages(),
+                   strict: bool = False, phonemizer_lang: Optional[str] = None) -> TextFrontend:
+    """The text frontend of a voice that reads *phonemizer*, in language *lang*.
 
-    Undervocalized scripts (Arabic, Hebrew) need their vowel marks restored
-    before G2P or the pronunciation is ambiguous; that restoration is scriptconv's
-    and lives entirely behind these two values.
+    *phonemizer_lang* is the language the backend reads when it differs from *lang*.
+
+    The phonemizer's ``normalizer`` becomes the frontend's normalisation hook
+    and the frontend reads a copy of the phonemizer without it. The frontend
+    skips the hook for a backend that names ``normalize`` in its
+    ``owned_stages``, because that backend normalises the text itself. Such a
+    phonemizer has no ``normalizer``, so its frontend gets
+    :func:`scriptconv.frontend.spoken_normalizer`, which reads only a ``<say-as>``.
+    Inference (:attr:`phoonnx.voice.TTSVoice.frontend`) and dataset building
+    (``phoonnx_train.preprocess``) both build their frontend here, so a text
+    gives the same phonemes in both. With *strict*, a failed stage raises
+    instead of letting the text continue without it.
     """
-    from scriptconv.graph import ConversionGraph, Edge
-    from scriptconv.diacritics import DIACRITIZED, diacritize
-
-    # explicit per-call setting wins, else the voice's own
-    enabled = syn_config.add_diacritics
-    if enabled is None:
-        enabled = voice_config.add_diacritics
-    model = syn_config.diacritizer_model or voice_config.diacritizer_model
-    lang, alpha = voice_config.lang_code, tgt_alphabet.value
-
-    # phonemize_lazy is a BasePhonemizer method, so every phonemizer has it: a
-    # per-sentence generator, keeping sentence N+1 off the critical path of N.
-    def phonemize(text, **_):
-        return phonemizer.phonemize_lazy(text, lang)
-
-    graph = ConversionGraph()
-    if not enabled:
-        graph.register(Edge("text", alpha, phonemize))
-        return graph, (lambda text: text)
-
-    def _vocalize(text, **_):
-        try:
-            return diacritize(text, lang, diacritizer_model=model)
-        except Exception as e:
-            LOG.warning(f"diacritization failed for lang={lang}: {e} — synthesizing unstressed text")
-            return text
-
-    graph.register(Edge("text", DIACRITIZED, _vocalize))
-    graph.register(Edge(DIACRITIZED, alpha, phonemize))
-    return graph, _vocalize
-
-
-
-
-if __name__ == "__main__":  # pragma: no cover
-    config_files = [
-        "/home/miro/PycharmProjects/phoonnx_tts/sabela_cotovia_vits.json",
-        "/home/miro/PycharmProjects/phoonnx_tts/celtia_vits.json",
-        "/home/miro/PycharmProjects/phoonnx_tts/mimic3_gruut.json",
-        "/home/miro/PycharmProjects/phoonnx_tts/mimic3_espeak.json",
-        "/home/miro/PycharmProjects/phoonnx_tts/mimic3_epitran.json",
-        "/home/miro/PycharmProjects/phoonnx_tts/mimic3_symbols.json",
-        "/home/miro/PycharmProjects/phoonnx_tts/piper_espeak.json",
-        "/home/miro/PycharmProjects/phoonnx_tts/vits-coqui-pt-cv/config.json",
-        "/home/miro/PycharmProjects/phoonnx_tts/phonikud/model.config.json"
-    ]
-    phoneme_txts = [
-        None,
-        None,
-        "/home/miro/PycharmProjects/phoonnx_tts/mimic3_ap/phonemes.txt",
-        "/home/miro/PycharmProjects/phoonnx_tts/mimic3_ap/phonemes.txt",
-        "/home/miro/PycharmProjects/phoonnx_tts/mimic3_ap/phonemes.txt",
-        "/home/miro/PycharmProjects/phoonnx_tts/mimic3_ap/phonemes.txt",
-        None,
-        None,
-        None
-    ]
-    print("Testing model config file parsing\n###############")
-    for idx, cfile in enumerate(config_files):
-        print(f"\nConfig file: {cfile}")
-        with open(cfile) as f:
-            config = json.load(f)
-        print("Mimic3:", VoiceConfig.is_mimic3(config))
-        print("Piper:", VoiceConfig.is_piper(config))
-        print("Coqui:", VoiceConfig.is_coqui_vits(config))
-        print("Phoonx:", VoiceConfig.is_phoonnx(config))
-        cfg = VoiceConfig.from_dict(config, phoneme_txts[idx])
-        print(cfg)
+    normalizer = phonemizer.normalizer
+    if normalizer is None and "normalize" in phonemizer.owned_stages:
+        normalizer = spoken_normalizer()
+    return TextFrontend(
+        FrontendConfig(lang=lang, normalizer=normalizer, keep_punctuation=phonemizer.keep_punctuation,
+                       stages=stages, strict=strict, phonemizer_lang=phonemizer_lang),
+        backend=without_normalizer(phonemizer))

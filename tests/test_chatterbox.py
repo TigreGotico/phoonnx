@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
@@ -75,6 +77,7 @@ def test_chatterbox_encode_text_is_bpe():
 
     class _Voice:
         tokenizer = _Bpe()
+        config = SimpleNamespace(lang_code=None, lang_tokens={})
 
     out = ChatterboxAdapter().encode_text("hi!", _Voice(), None)
     assert out == [[ord("h"), ord("i"), ord("!")]]
@@ -92,6 +95,58 @@ def test_chatterbox_requires_reference():
         ad.synthesize(_req(), None)                                    # no reference_audio
 
 
+def test_a_reference_voice_without_a_reference_names_the_need():
+    # TTSVoice.synthesize and the OVOS plugin both build the request in
+    # TTSVoice._request; with no SpeakerReference it carries no reference_audio.
+    from phoonnx.config import SynthesisConfig
+    from phoonnx.voice import TTSVoice
+
+    voice = TTSVoice.__new__(TTSVoice)
+    voice.adapter = ChatterboxAdapter()
+    voice.adapter.embed_tokens = voice.adapter.speech_encoder = voice.adapter.cond_decoder = object()
+    voice.config = SimpleNamespace(noise_scale=None, length_scale=None, noise_w_scale=None,
+                                   engine_params={}, num_speakers=1, num_langs=1,
+                                   speaker_id_map={}, lang_id_map={})
+    request = voice._request([1, 2, 3], SynthesisConfig())
+    assert "reference_audio" not in request.params
+    with pytest.raises(RuntimeError, match=r"needs a reference clip: pass SynthesisConfig\(reference=SpeakerReference"):
+        voice.adapter.synthesize(request, None)
+
+
+
+class _Session:
+    def __init__(self, run, inputs=()):
+        self._run, self._inputs = run, [type("Input", (), {"name": n})() for n in inputs]
+
+    def run(self, _names, feed):
+        return self._run(feed)
+
+    def get_inputs(self):
+        return self._inputs
+
+
+def test_a_sampled_id_outside_the_speech_codebook_never_reaches_the_decoder():
+    from phoonnx.engines.chatterbox import START_SPEECH_TOKEN, STOP_SPEECH_TOKEN
+    emitted = iter([7995, 100, START_SPEECH_TOKEN, START_SPEECH_TOKEN - 1, STOP_SPEECH_TOKEN])
+    decoded = []
+
+    def lm(feed):
+        logits = np.zeros((1, 1, 8194), np.float32)
+        logits[0, 0, next(emitted)] = 10.0
+        return [logits]
+
+    def decoder(feed):
+        decoded.append(feed["speech_tokens"])
+        return [np.zeros(10, np.float32)]
+
+    ad = ChatterboxAdapter()
+    ad.speech_encoder = _Session(lambda feed: [np.zeros((1, 1, 4), np.float32), np.array([[7, 8]], np.int64),
+                                               np.zeros((1, 4), np.float32), np.zeros((1, 2, 4), np.float32)])
+    ad.embed_tokens = _Session(lambda feed: [np.zeros((1, feed["input_ids"].shape[1], 4), np.float32)])
+    ad.cond_decoder = _Session(decoder)
+    ad.synthesize(_req(reference_audio=(np.zeros(2400, np.float32), 24000), temperature=0.0), _Session(lm))
+    assert decoded[0].tolist() == [[7, 8, 100, START_SPEECH_TOKEN - 1, 4299, 4299, 4299]]
+
 def test_repetition_penalty():
     scores = np.array([[1.0, 2.0, -1.0, 4.0]])
     prev = np.array([[1, 2]])                       # tokens 1 (+) and 2 (-) already emitted
@@ -99,6 +154,45 @@ def test_repetition_penalty():
     assert out[0, 1] == pytest.approx(1.0)          # 2.0 / 2  (positive -> divide)
     assert out[0, 2] == pytest.approx(-2.0)         # -1.0 * 2 (negative -> multiply)
     assert out[0, 0] == pytest.approx(1.0)          # untouched
+
+
+class _Graph:
+    def __init__(self, run):
+        self.run = run
+
+
+def _sampling_adapter(steps):
+    """A Chatterbox adapter on stand-in graphs. The LM gives four tokens equal logits and the
+    stop token none, so it samples *steps* tokens, and the decoder returns the tokens as audio."""
+    from phoonnx.engines.chatterbox import STOP_SPEECH_TOKEN
+    adapter = ChatterboxAdapter()
+    adapter.MAX_NEW_TOKENS = steps
+    adapter.past_names, adapter.num_kv_heads, adapter.head_dim = ["past_key_values.0.key"], 1, 1
+    adapter.embed_inputs = {"input_ids"}
+    adapter.speech_encoder = _Graph(lambda _, feed: [np.zeros((1, 1, 2), np.float32), np.zeros((1, 1), np.int64),
+                                                     np.zeros((1, 2), np.float32), np.zeros((1, 1, 2), np.float32)])
+    adapter.embed_tokens = _Graph(lambda _, feed: [np.zeros((1, feed["input_ids"].shape[1], 2), np.float32)])
+    adapter.cond_decoder = _Graph(lambda _, feed: [feed["speech_tokens"].astype(np.float32)])
+    logits = np.full(STOP_SPEECH_TOKEN + 1, -1e9, np.float32)
+    logits[[10, 11, 12, 13]] = 0.0
+
+    def lm(_, feed):
+        seq = feed["attention_mask"].shape[1]
+        return [np.tile(logits, (1, feed["inputs_embeds"].shape[1], 1)), np.zeros((1, 1, seq, 1), np.float32)]
+
+    return adapter, _Graph(lm)
+
+
+def test_seed_repeats_the_sampled_speech_tokens():
+    reference = (np.zeros(2400, np.float32), 24000)
+    audio = {}
+    for run, seed in (("first", 7), ("again", 7), ("other", 8)):
+        adapter, lm = _sampling_adapter(40)
+        audio[run] = adapter.synthesize(_req(reference_audio=reference, seed=seed), lm).audio
+    tokens = audio["first"][1:-3]                # after the prompt token, before the silence
+    assert len(tokens) > 30 and set(tokens.tolist()) <= {10, 11, 12, 13}
+    np.testing.assert_array_equal(audio["first"], audio["again"])
+    assert not np.array_equal(audio["first"], audio["other"])
 
 
 def test_bpe_tokenizer_joins_units():
@@ -170,8 +264,9 @@ def test_mtl_tokenizer_lang_tokens_override():
 
 def test_lahgtna_voice_index_entries():
     # the 10 Arabic-dialect lahgtna voices must build valid TTSModelInfo objects:
-    # unified model (one URL set), dialect-accurate lang codes, and NO lang_tokens —
-    # the MTL tokenizer derives the [ar] token from the lang code by itself
+    # unified model (one URL set), the dialect's ISO 639-3 tag, and the language token
+    # that upstream reads the dialect under (ARABIC_DIALECTS_MAPPING in
+    # Oddadmix/lahgtna-chatterbox src/chatterbox/mtl_tts.py)
     import json
     from pathlib import Path
     import phoonnx
@@ -179,18 +274,19 @@ def test_lahgtna_voice_index_entries():
 
     index = json.loads((Path(phoonnx.__file__).parent / "voice_index" /
                         "chatterbox.json").read_text())
-    dialects = {"eg": "ar-EG", "sa": "ar-SA", "mo": "ar-MA", "iq": "ar-IQ",
-                "lb": "ar-LB", "sd": "ar-SD", "ly": "ar-LY", "sy": "ar-SY",
-                "tn": "ar-TN", "ps": "ar-PS"}
-    for dia, lang in dialects.items():
+    dialects = {"eg": ("arz-EG", "ms"), "sa": ("afb-SA", "sv"), "mo": ("ary-MA", "pl"),
+                "iq": ("acm-IQ", "no"), "lb": ("apc-LB", "nl"), "sd": ("apd-SD", "pt"),
+                "ly": ("ayl-LY", "sw"), "sy": ("apc-SY", "ko"), "tn": ("aeb-TN", "da"),
+                "ps": ("apc-PS", "he")}
+    for dia, (lang, token) in dialects.items():
         vid = f"chatterbox/lahgtna/{dia}"
         assert vid in index, vid
         entry = index[vid]
-        assert "lang_tokens" not in entry
+        assert entry["lang_tokens"] == {lang: token}
         info = TTSModelInfo(**entry)
         assert info.engine == "chatterbox"
         assert info.lang == lang
         for field in ("model_url", "speech_encoder_url", "embed_tokens_url",
                       "conditional_decoder_url", "tokenizer_config_url"):
             assert entry[field].startswith(
-                "https://huggingface.co/OpenVoiceOS/phoonnx-chatterbox-lahgtna/")
+                "https://huggingface.co/OpenVoiceOS-Model-Exports/chatterbox-ar-lahgtna-v1-unicode/")

@@ -1,7 +1,7 @@
 # Orpheus conversion & verification tooling
 
 There is no `export_orpheus_onnx.py` in this directory: the ONNX graphs mirrored at
-[`OpenVoiceOS/phoonnx-orpheus`](https://huggingface.co/OpenVoiceOS/phoonnx-orpheus) are
+[`OpenVoiceOS-Model-Exports/orpheus-en-3b-unicode`](https://huggingface.co/OpenVoiceOS-Model-Exports/orpheus-en-3b-unicode) are
 re-hosted from [`onnx-community/orpheus-3b-0.1-ft-ONNX`](https://huggingface.co/onnx-community/orpheus-3b-0.1-ft-ONNX)
 (LM) and [`onnx-community/snac_24khz-ONNX`](https://huggingface.co/onnx-community/snac_24khz-ONNX)
 (SNAC decoder), unmodified — nothing here re-exports them. What this directory holds is
@@ -53,14 +53,14 @@ torch SNAC checkpoint and the ONNX decoder — not run for this PR; see `evidenc
 
 Synthesizes the fixed probe set (3 voices x 2 sentences + one `<laugh>` smoke test)
 through the live adapter, times the LM loop for RTF, and transcribes with
-[`OpenVoiceOS/qwen3-asr-0.6b-onnx`](https://huggingface.co/OpenVoiceOS/qwen3-asr-0.6b-onnx)
+[`OpenVoiceOS-Model-Exports/qwen3-asr-0.6b-onnx`](https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3-asr-0.6b-onnx)
 (never an unlabeled whisper, per house policy). Needs the ~13 GB mirrored graphs and the
 ASR model — not run for this PR; `evidence/wer.json` is the original run's output,
 fetched from the mirror rather than regenerated (see `evidence/README.md`).
 
 ## `evidence/`
 
-- `wer.json` — fetched from `OpenVoiceOS/phoonnx-orpheus/samples/wer.json`, the original
+- `wer.json` — fetched from `OpenVoiceOS-Model-Exports/orpheus-en-3b-unicode/samples/wer.json`, the original
   run's WER/RTF numbers quoted in the PR body and mirror README.
 - `probe_prompt_output.txt` — this PR's actual, freshly reproduced `probe_prompt.py` run
   against the mirrored `tokenizer.json`.
@@ -71,4 +71,4 @@ Source model: [`canopylabs/orpheus-3b-0.1-ft`](https://huggingface.co/canopylabs
 (gated; verification used the ungated [`unsloth/orpheus-3b-0.1-ft`](https://huggingface.co/unsloth/orpheus-3b-0.1-ft)
 mirror instead), Apache-2.0, Canopy Labs.
 SNAC: [`hubertsiuzdak/snac_24khz`](https://huggingface.co/hubertsiuzdak/snac_24khz), Apache-2.0.
-Mirror: [`OpenVoiceOS/phoonnx-orpheus`](https://huggingface.co/OpenVoiceOS/phoonnx-orpheus).
+Mirror: [`OpenVoiceOS-Model-Exports/orpheus-en-3b-unicode`](https://huggingface.co/OpenVoiceOS-Model-Exports/orpheus-en-3b-unicode).

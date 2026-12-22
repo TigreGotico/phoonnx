@@ -5,6 +5,8 @@ exercised here against fake sessions that record their feeds — the two-level
 (global step -> local frame) protocol, the KV-cache threading and the safety cap are all
 observable without the 700 MB of real weights.
 """
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -48,7 +50,7 @@ class _FakeSession:
         return self._ins
 
     def run(self, _none, feed):
-        self.feeds.append(feed)
+        self.feeds.append({k: np.array(v, copy=True) for k, v in feed.items()})
         named = self._fn(feed, len(self.feeds) - 1)
         return [named[o.name] for o in self._outs]
 
@@ -111,7 +113,7 @@ def _wire(adapter, *, frames_before_stop=3, decoded_seconds=1.0):
 class _FakeSp:
     """SentencePiece stand-in: one token per character."""
 
-    def encode(self, text, out_type=int):
+    def Encode(self, text):
         return [ord(c) for c in text]
 
 
@@ -144,7 +146,6 @@ def test_default_params_match_the_baked_in_graph_constants():
     for k, v in FIXED_SAMPLING.items():
         assert p[k] == v
     assert p["sample_mode"] == "fixed"
-    assert set(MossTTSNanoAdapter().param_labels()) >= set(FIXED_SAMPLING)
 
 
 # ------------------------------------------------------------------ prompt rows
@@ -196,6 +197,58 @@ def test_chunking_hard_splits_an_oversized_sentence():
     ad.sp = _FakeSp()
     chunks = ad._chunk("a" * 200, 25)
     assert len(chunks) == 8 and all(len(c) == 25 for c in chunks)
+
+
+ZH = "我有三本书。你有几本？太好了！"
+ZH_SENTENCES = ["我有三本书。", "你有几本？", "太好了！"]
+
+
+@pytest.fixture(scope="module")
+def spm_adapter():
+    """An adapter with a small BPE SentencePiece model: add_dummy_prefix and nmt_nfkc, as the real one."""
+    from phoonnx._sentencepiece import SentencePieceProcessor
+    ad = MossTTSNanoAdapter()
+    ad.sp = SentencePieceProcessor(str(Path(__file__).parent / "fixtures" / "sp_bpe_nfkc.model"))
+    return ad
+
+
+def _space_id(ad):
+    return ad.sp.PieceToId("\u2581")
+
+
+def test_chunking_chinese_has_no_space_token_between_sentences(spm_adapter):
+    chunks = spm_adapter._chunk(ZH, 1000)
+    assert chunks == [spm_adapter._encode(ZH)]
+    pieces = [spm_adapter.sp.IdToPiece(i) for i in chunks[0]]
+    assert not any(p == "\u2581" for p in pieces[1:])
+    assert pieces[0].startswith("\u2581")
+
+
+def test_chunking_chinese_splits_only_at_sentence_ends(spm_adapter, monkeypatch):
+    # sentence ends at \u3002 \uff1f \uff01, found without quebra_frases
+    spans, start = [], 0
+    for i, ch in enumerate(ZH):
+        if ch in "\u3002\uff1f\uff01":
+            spans.append((start, i + 1, ZH[start:i + 1]))
+            start = i + 1
+    monkeypatch.setattr("phoonnx.engines.mosstts.span_indexed_sentence_tokenize",
+                        lambda _text: spans)
+    enc = spm_adapter._encode
+    budget = len(enc(ZH[:spans[1][1]]))
+    assert len(enc(ZH)) > budget
+    chunks = spm_adapter._chunk(ZH, budget)
+    assert chunks == [enc(ZH[:spans[1][1]]), enc(ZH[spans[2][0]:])]
+    assert all(len(c) <= budget for c in chunks)
+
+
+def test_chunking_latin_matches_per_sentence_encoding(spm_adapter):
+    text = "Hello there. How are you? Fine thanks and you?"
+    enc = spm_adapter._encode
+    sentences = ["Hello there.", "How are you?", "Fine thanks and you?"]
+    assert spm_adapter._chunk(text, 1000) == [sum((enc(s) for s in sentences), [])]
+    budget = len(enc(sentences[0])) + len(enc(sentences[1]))
+    assert spm_adapter._chunk(text, budget) == [
+        enc(sentences[0]) + enc(sentences[1]), enc(sentences[2])]
 
 
 def test_chunking_empty_text():
@@ -472,3 +525,32 @@ def test_voice_index_is_merged_by_the_manager():
     from phoonnx.model_manager import TTSModelManager
     assert "mosstts.json" in TTSModelManager._VOICE_INDEX_ORDER
     assert any(p.name == "mosstts.json" for p in TTSModelManager.voice_index_files())
+
+
+def test_generate_frames_feeds_the_mask_of_every_token_emitted_so_far():
+    """Seeded frames, out-of-range ids included: each frame gets exactly the in-range
+    tokens its channel emitted before it."""
+    ad = MossTTSNanoAdapter()
+    prefill = _wire(ad, frames_before_stop=6)
+    tokens = np.random.default_rng(5).integers(-2, CODEBOOK_SIZE + 2, size=(6, N_VQ),
+                                               dtype=np.int32)
+    tokens[1, :3] = [-1, CODEBOOK_SIZE, CODEBOOK_SIZE + 1]
+    tokens[3, 3:] = tokens[2, 3:]
+    keep_going = ad.local_fixed_frame._fn
+
+    def frame_fn(feed, i):
+        out = keep_going(feed, i)
+        if i < len(tokens):
+            out["frame_token_ids"] = tokens[i].reshape(1, N_VQ)
+        return out
+
+    ad.local_fixed_frame._fn = frame_fn
+    rows = ad.build_prompt_rows([[0] * N_VQ], [1])
+    frames = ad.generate_frames(prefill, rows, ad.default_params(), np.random.default_rng(0))
+    assert frames == tokens.tolist()
+    assert len(ad.local_fixed_frame.feeds) == len(tokens) + 1
+    for i, feed in enumerate(ad.local_fixed_frame.feeds):
+        expected = np.stack([np.isin(np.arange(CODEBOOK_SIZE), tokens[:i, ch])
+                             for ch in range(N_VQ)]).astype(np.int32)
+        assert feed["repetition_seen_mask"].dtype == np.int32
+        assert np.array_equal(feed["repetition_seen_mask"][0], expected)

@@ -82,6 +82,9 @@ _QUALITY_PRESETS: Dict[str, Dict[str, Any]] = {
 class YourttsTrainingEngine(BaseTrainingEngine):
     """VITS + external d-vector conditioning (zero-shot voice cloning)."""
 
+    _speaker_encoder = None
+    _speaker_encoder_path: Optional[str] = None
+
     # ------------------------------------------------------------------
     # Required
     # ------------------------------------------------------------------
@@ -101,6 +104,10 @@ class YourttsTrainingEngine(BaseTrainingEngine):
         # pre-processed dataset, not the quality preset; the shared train CLI
         # only threads num_symbols/num_speakers/sample_rate, so read them from
         # the dataset's config.json when the caller did not pass them in extra.
+        # Preprocessing records a language id per utterance and no count, so
+        # the count falls back to the ids of the utterances.
+        dataset_files = [Path(p) / "dataset.jsonl" if Path(p).is_dir() else Path(p)
+                         for p in dataset_paths]
         dataset_cfg: Dict[str, Any] = {}
         for p in dataset_paths:
             cfg_path = Path(p) / "config.json" if Path(p).is_dir() else Path(p).parent / "config.json"
@@ -109,7 +116,9 @@ class YourttsTrainingEngine(BaseTrainingEngine):
                     dataset_cfg = json.load(f)
                 break
 
-        n_langs = int(extra.pop("n_langs", dataset_cfg.get("n_langs", 0)))
+        n_langs = extra.pop("n_langs", dataset_cfg.get("n_langs"))
+        if n_langs is None:
+            n_langs = _count_languages(dataset_files)
         speaker_embedding_dim = int(
             extra.pop(
                 "speaker_embedding_dim",
@@ -122,13 +131,10 @@ class YourttsTrainingEngine(BaseTrainingEngine):
             # YourTTS conditions on a d-vector, not a per-speaker id table.
             num_speakers=1,
             sample_rate=config.sample_rate,
-            dataset=[
-                str(Path(p) / "dataset.jsonl" if Path(p).is_dir() else Path(p))
-                for p in dataset_paths
-            ],
+            dataset=[str(path) for path in dataset_files],
             external_speaker_embedding=True,
             speaker_embedding_dim=speaker_embedding_dim,
-            n_langs=n_langs,
+            n_langs=int(n_langs),
             **extra,
             **kwargs,
         )
@@ -319,52 +325,34 @@ class YourttsTrainingEngine(BaseTrainingEngine):
         return extra
 
     def _get_speaker_encoder(self, speaker_encoder_path: str):
-        """Lazily build (and cache on the instance) the speaker encoder."""
-        cached = getattr(self, "_speaker_encoder", None)
-        if cached is not None and getattr(self, "_speaker_encoder_path", None) == speaker_encoder_path:
-            return cached
-        from phoonnx.engines.speaker_encoders import build_speaker_encoder
+        """The speaker encoder of *speaker_encoder_path*, built once per path."""
+        if self._speaker_encoder_path != speaker_encoder_path:
+            from phoonnx.engines.speaker_encoders import build_speaker_encoder
 
-        encoder = build_speaker_encoder(speaker_encoder_path, "coqui_resnet")
-        self._speaker_encoder = encoder
-        self._speaker_encoder_path = speaker_encoder_path
-        return encoder
-
-    def extra_cli_options(self) -> List[Any]:
-        """CLI options for driving YourTTS preprocessing/training."""
-        import click
-
-        return [
-            click.option(
-                "--speaker-encoder-path",
-                "speaker_encoder_path",
-                default=None,
-                help="Path to the Coqui ResNet ONNX speaker encoder used to "
-                     "compute training d-vectors (must match the encoder "
-                     "bundled with the resulting voice at inference time).",
-            ),
-            click.option(
-                "--language-id",
-                "language_id",
-                type=int,
-                default=None,
-                help="Numeric language id for this dataset run, used by the "
-                     "additive language embedding in multilingual training.",
-            ),
-            click.option(
-                "--n-langs",
-                "n_langs",
-                type=int,
-                default=0,
-                help="Total number of languages for the additive language "
-                     "embedding (0 disables it).",
-            ),
-        ]
+            self._speaker_encoder = build_speaker_encoder(speaker_encoder_path, "coqui_resnet")
+            self._speaker_encoder_path = speaker_encoder_path
+        return self._speaker_encoder
 
 
 # ------------------------------------------------------------------
 # Helpers
 # ------------------------------------------------------------------
+
+def _count_languages(dataset_files: List[Path]) -> int:
+    """One more than the highest ``language_id`` of the utterances, so every id
+    has a row in the language embedding; 0 when no utterance has an id."""
+    highest = -1
+    for path in dataset_files:
+        if not path.is_file():
+            continue
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    language_id = json.loads(line).get("language_id")
+                    if language_id is not None:
+                        highest = max(highest, int(language_id))
+    return highest + 1
+
 
 def _renormalize(vec):
     """Every individual d-vector is L2-normalized; their mean is not
@@ -418,17 +406,20 @@ def _yourtts_voice_json(
     default_d_vector: Optional[List[float]],
 ) -> Dict[str, Any]:
     """Build a phoonnx voice config for a YourTTS export."""
+    lang_code = model_config.get("lang_code") or ""
     cfg = {
         "engine": "yourtts",
         "audio": model_config.get("audio", {}),
         "inference": model_config.get("inference", {}),
         "num_symbols": model_config.get("num_symbols"),
         "phoneme_id_map": model_config.get("phoneme_id_map", {}),
-        "language": model_config.get("language", {}),
+        "language": model_config.get("language") or {"code": lang_code},
         "espeak": model_config.get("espeak", {}),
         "phoneme_type": model_config.get("phoneme_type", ""),
         "phonemizer_model": model_config.get("phonemizer_model", ""),
         "alphabet": model_config.get("alphabet", ""),
+        "keep_punctuation": bool(model_config.get("keep_punctuation", False)),
+        "text_casing": model_config.get("text_casing"),
         "engine_params": {
             "langid": model_config.get("language_id", 0),
             "speaker_encoder_type": "coqui_resnet",

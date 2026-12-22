@@ -1,9 +1,11 @@
 import json
 import os
+import random
 import tempfile
 import unittest
 from unittest import mock
 
+from phoonnx import compat
 from phoonnx.tokenizer import (
     BlankBetween,
     BPETokenizer,
@@ -71,21 +73,28 @@ class TestTinyVocabBooleanPermutations(unittest.TestCase):
 
 class TestVocabularyFromPiperConfig(unittest.TestCase):
     def test_missing_phoneme_id_map_yields_empty_vocab_with_defaults(self):
-        voc = Vocabulary.from_piper_config({})
+        voc = compat.vocabulary_from_piper_config({})
         self.assertEqual(voc.char2idx, {})
         self.assertEqual(voc.pad, "_")
         self.assertEqual(voc.bos, "^")
         self.assertEqual(voc.eos, "$")
         self.assertEqual(voc.blank, "_")
 
-    def test_extracts_first_element_of_id_lists(self):
+    def test_keeps_every_id_of_a_list(self):
+        # piper.phoneme_ids.phonemes_to_ids extends the ids with the whole list
         cfg = {"phoneme_id_map": {"a": [4, 99], "b": [5]}}
-        voc = Vocabulary.from_piper_config(cfg)
-        self.assertEqual(voc.char2idx, {"a": 4, "b": 5})
+        voc = compat.vocabulary_from_piper_config(cfg)
+        self.assertEqual(voc.char2idx, {"a": [4, 99], "b": 5})
+
+    def test_a_decomposed_symbol_reads_every_id_of_its_parts(self):
+        from phoonnx.compat import vocabulary_from_piper_config
+        cfg = {"phoneme_id_map": {"c": [16, 99], "\u0327": [140], "ç": [40]}}
+        voc = vocabulary_from_piper_config(cfg, decompose=True)
+        self.assertEqual(voc.char2idx["ç"], [16, 99, 140])
 
     def test_explicit_special_tokens_override_defaults(self):
         cfg = {"phoneme_id_map": {}, "pad": "<P>", "bos": "<B>", "eos": "<E>", "blank": "<K>"}
-        voc = Vocabulary.from_piper_config(cfg)
+        voc = compat.vocabulary_from_piper_config(cfg)
         self.assertEqual((voc.pad, voc.bos, voc.eos, voc.blank), ("<P>", "<B>", "<E>", "<K>"))
 
 
@@ -95,27 +104,27 @@ class TestVocabularyFromMimic3Config(unittest.TestCase):
         # tokens.txt shape; char2idx is keyed by token, so both survive, but
         # idx2char collapses to whichever entry iterates last.
         tokens_txt = "0 a\n0 b\n1 c\n"
-        voc = Vocabulary.from_tokens_txt(tokens_txt, id_first=True)
+        voc = compat.vocabulary_from_tokens_txt(tokens_txt, id_first=True)
         self.assertEqual(voc.char2idx, {"a": 0, "b": 0, "c": 1})
         self.assertIn(voc.idx2char[0], {"a", "b"})
 
     def test_out_of_range_id_is_accepted_without_validation(self):
         # from_tokens_txt performs no bounds checking on the parsed id.
         tokens_txt = "0 a\n9999 b\n-5 c\n"
-        voc = Vocabulary.from_tokens_txt(tokens_txt, id_first=True)
+        voc = compat.vocabulary_from_tokens_txt(tokens_txt, id_first=True)
         self.assertEqual(voc.char2idx["b"], 9999)
         self.assertEqual(voc.char2idx["c"], -5)
 
     def test_malformed_lines_are_skipped_not_raised(self):
         tokens_txt = "0 a\n\nnotanumber token\nsingletoken\n1 b\n"
-        voc = Vocabulary.from_tokens_txt(tokens_txt, id_first=True)
+        voc = compat.vocabulary_from_tokens_txt(tokens_txt, id_first=True)
         self.assertEqual(voc.char2idx, {"a": 0, "b": 1})
 
     def test_special_tokens_pulled_from_phonemes_section(self):
         tokens_txt = "0 _\n1 ^\n2 $\n3 a\n"
         cfg = {"phonemes": {"pad": "_", "bos": "^", "eos": "$",
                              "blank": "_", "blank_word": " "}}
-        voc = Vocabulary.from_mimic3_config(cfg, tokens_txt)
+        voc = compat.vocabulary_from_mimic3_config(cfg, tokens_txt)
         self.assertEqual(voc.pad, "_")
         self.assertEqual(voc.bos, "^")
         self.assertEqual(voc.eos, "$")
@@ -127,7 +136,7 @@ class TestVocabularyFromMimic3Config(unittest.TestCase):
         # "phoneme_separator" / "word_separator" key names instead.
         tokens_txt = "0 _\n1 a\n"
         cfg = {"phonemes": {"phoneme_separator": "_", "word_separator": "#"}}
-        voc = Vocabulary.from_mimic3_config(cfg, tokens_txt)
+        voc = compat.vocabulary_from_mimic3_config(cfg, tokens_txt)
         self.assertEqual(voc.pad, "_")
         self.assertEqual(voc.blank_word, "#")
 
@@ -136,7 +145,7 @@ class TestVocabularyFromCoquiConfig(unittest.TestCase):
     def test_unsupported_characters_class_raises(self):
         cfg = {"characters": {"characters_class": "some.other.Class"}}
         with self.assertRaises(ValueError):
-            Vocabulary.from_coqui_config(cfg)
+            compat.vocabulary_from_coqui_config(cfg)
 
     def test_vits_characters_layout_exact_ids(self):
         cfg = {"characters": {
@@ -144,7 +153,7 @@ class TestVocabularyFromCoquiConfig(unittest.TestCase):
             "pad": "_", "punctuations": "!,",
             "characters": "ab", "blank": "<BLNK>",
         }}
-        voc = Vocabulary.from_coqui_config(cfg)
+        voc = compat.vocabulary_from_coqui_config(cfg)
         # vocab = punctuations + characters, pad inserted at 0, blank appended
         self.assertEqual(voc.char2idx, {"_": 0, "!": 1, ",": 2, "a": 3, "b": 4, "<BLNK>": 5})
 
@@ -153,7 +162,7 @@ class TestVocabularyFromCoquiConfig(unittest.TestCase):
             "characters_class": "TTS.tts.models.vits.VitsCharacters",
             "punctuations": "", "characters": "a",
         }, "add_blank": True}
-        voc = Vocabulary.from_coqui_config(cfg)
+        voc = compat.vocabulary_from_coqui_config(cfg)
         self.assertEqual(voc.blank, "<BLNK>")
         self.assertIn("<BLNK>", voc.char2idx)
 
@@ -163,7 +172,7 @@ class TestVocabularyFromCoquiConfig(unittest.TestCase):
             "pad": "_", "bos": "^", "eos": "$", "blank": "@",
             "characters": "ba", "punctuations": "!",
         }}
-        voc = Vocabulary.from_coqui_config(cfg)
+        voc = compat.vocabulary_from_coqui_config(cfg)
         # order: pad, eos, bos, blank, *characters(unsorted, as given), *punctuations
         self.assertEqual(list(voc.char2idx.keys()), ["_", "$", "^", "@", "b", "a", "!"])
 
@@ -173,7 +182,7 @@ class TestVocabularyFromCoquiConfig(unittest.TestCase):
             "characters": "baab", "punctuations": "",
             "is_unique": True, "is_sorted": True,
         }}
-        voc = Vocabulary.from_coqui_config(cfg)
+        voc = compat.vocabulary_from_coqui_config(cfg)
         self.assertEqual(list(voc.char2idx.keys()), ["a", "b"])
 
 
@@ -246,6 +255,14 @@ class TestChatterboxTokenizerLoading(unittest.TestCase):
         out_derived = tok.tokenize("hello", language="pt")
         self.assertEqual(out_literal, out_derived)
 
+    def test_mtl_tokenizer_reused_token_keeps_the_text_language_transform(self):
+        # lahgtna reads Syrian Arabic under [ko]: the Korean transform must not run on it
+        from unittest.mock import patch
+        tok = load_chatterbox_tokenizer(self.mtl_path)
+        with patch.dict("phoonnx.lang_preprocess.SCRIPT_TRANSFORMS", {"ko": lambda text: "zzz"}):
+            out = tok.tokenize("hello", language="apc-SY", lang_tokens={"apc-SY": "ko"})
+        self.assertEqual(out, list(tok._tok.encode("[ko]hello").ids))
+
 
 class TestPhonemeMapSeedAndUntrainedSymbols(unittest.TestCase):
     def test_seed_includes_default_ipa_table_when_requested(self):
@@ -276,7 +293,7 @@ class TestPhonemeMapSeedAndUntrainedSymbols(unittest.TestCase):
 class TestTTSTokenizerFactoriesFromConfig(unittest.TestCase):
     def test_from_piper_config_defaults(self):
         cfg = {"phoneme_id_map": {"a": [4], "b": [5]}, "pad": "_", "bos": "^", "eos": "$", "blank": "_"}
-        tok = TTSTokenizer.from_piper_config(cfg)
+        tok = compat.from_piper_config(cfg)
         self.assertTrue(tok.add_blank_char)
         self.assertFalse(tok.add_blank_word)
         self.assertTrue(tok.use_eos_bos)
@@ -286,7 +303,7 @@ class TestTTSTokenizerFactoriesFromConfig(unittest.TestCase):
     def test_from_mimic3_config_tokens_blank(self):
         cfg = {"phonemes": {"blank_between": "tokens", "blank_at_end": False,
                              "blank_at_start": False, "auto_bos_eos": False}}
-        tok = TTSTokenizer.from_mimic3_config(cfg, "0 _\n1 a\n")
+        tok = compat.from_mimic3_config(cfg, "0 _\n1 a\n")
         self.assertTrue(tok.add_blank_char)  # blank_between != WORDS
         self.assertFalse(tok.add_blank_word)  # blank_between == TOKENS
         self.assertFalse(tok.blank_at_end)
@@ -295,12 +312,12 @@ class TestTTSTokenizerFactoriesFromConfig(unittest.TestCase):
 
     def test_from_mimic3_config_words_blank(self):
         cfg = {"phonemes": {"blank_between": "words"}}
-        tok = TTSTokenizer.from_mimic3_config(cfg, "0 _\n1 a\n")
+        tok = compat.from_mimic3_config(cfg, "0 _\n1 a\n")
         self.assertFalse(tok.add_blank_char)  # blank_between == WORDS
         self.assertTrue(tok.add_blank_word)
 
     def test_from_tokens_txt_factory_defaults(self):
-        tok = TTSTokenizer.from_tokens_txt("0 _\n1 a\n2 b\n")
+        tok = compat.from_tokens_txt("0 _\n1 a\n2 b\n")
         self.assertTrue(tok.add_blank_char)
         self.assertFalse(tok.add_blank_word)
         self.assertTrue(tok.blank_at_start)
@@ -311,7 +328,7 @@ class TestTTSTokenizerFactoriesFromConfig(unittest.TestCase):
         cfg = {"characters": {"characters_class": "TTS.tts.utils.text.characters.Graphemes",
                               "characters": "ab", "punctuations": ""},
                "add_blank": True, "enable_eos_bos_chars": True}
-        tok = TTSTokenizer.from_coqui_config(cfg)
+        tok = compat.from_coqui_config(cfg)
         self.assertTrue(tok.add_blank_char)
         self.assertTrue(tok.blank_at_start)
         self.assertTrue(tok.blank_at_end)
@@ -321,7 +338,7 @@ class TestTTSTokenizerFactoriesFromConfig(unittest.TestCase):
     def test_from_coqui_config_add_blank_false_defaults(self):
         cfg = {"characters": {"characters_class": "TTS.tts.utils.text.characters.Graphemes",
                               "characters": "ab", "punctuations": ""}}
-        tok = TTSTokenizer.from_coqui_config(cfg)
+        tok = compat.from_coqui_config(cfg)
         self.assertFalse(tok.add_blank_char)
         self.assertFalse(tok.blank_at_start)
         self.assertFalse(tok.blank_at_end)
@@ -349,6 +366,73 @@ class TestCompoundPhonemeEncoding(unittest.TestCase):
         tok = TTSTokenizer(voc, add_blank_char=False, add_blank_word=False,
                             use_eos_bos=False, blank_at_start=False, blank_at_end=False)
         self.assertEqual(tok.encode("azb"), [0])
+
+    # Compounds that overlap and prefix each other, in three lengths.
+    OVERLAPPING = {"a": 0, "b": 1, "c": 2, "ab": 3, "abc": 4, "bc": 5, "ca": 6,
+                   "aab": 7, "cc": 8, "abca": 9}
+
+    @staticmethod
+    def _longest_first(char2idx, text):
+        """The fold spelled out: at each position the longest key that the
+        next symbols join into, else the symbol itself; unknown symbols drop."""
+        compounds = sorted((k for k in char2idx if len(k) > 1), key=len, reverse=True)
+        ids, covered = [], set()
+        for i, symbol in enumerate(text):
+            if i in covered:
+                continue
+            idx = char2idx.get(symbol)
+            for compound in compounds:
+                if "".join(text[i:i + len(compound)]) == compound:
+                    idx = char2idx[compound]
+                    covered.update(range(i, i + len(compound)))
+                    break
+            if idx is not None:
+                ids.append(idx)
+        return ids
+
+    def _overlapping_tokenizer(self):
+        voc = Vocabulary(char2idx=dict(self.OVERLAPPING), blank=None)
+        return TTSTokenizer(voc, add_blank_char=False, add_blank_word=False,
+                            use_eos_bos=False, blank_at_start=False, blank_at_end=False)
+
+    def test_the_longest_overlapping_compound_wins(self):
+        tok = self._overlapping_tokenizer()
+        rng = random.Random(20261118)
+        texts = ["", "abca", "aabc", "abcabc", "cca", "bcab", "dabcd"]
+        texts += ["".join(rng.choice("abcd") for _ in range(rng.randint(0, 30)))
+                  for _ in range(500)]
+        for text in texts:
+            self.assertEqual(tok.encode(text), self._longest_first(self.OVERLAPPING, text),
+                             f"fold disagrees on {text!r}")
+
+    def test_list_input_joins_symbols_before_matching(self):
+        """A symbol list can hold multi-character and empty symbols; the
+        compound is matched on what they join into."""
+        tok = self._overlapping_tokenizer()
+        rng = random.Random(7)
+        symbols = ["a", "b", "c", "ab", "bc", "", "d"]
+        for _ in range(500):
+            text = [rng.choice(symbols) for _ in range(rng.randint(0, 20))]
+            self.assertEqual(tok.encode(text), self._longest_first(self.OVERLAPPING, text),
+                             f"fold disagrees on {text!r}")
+
+    def test_the_compounds_are_grouped_once_per_tokenizer(self):
+        """Sorting the vocabulary on every call costs each sentence a sort."""
+        tok = self._overlapping_tokenizer()
+        self.assertEqual(tok.encode("abcab"), [9, 1])
+        compounds = tok._compounds
+        self.assertEqual(compounds, [(4, {"abca"}), (3, {"abc", "aab"}),
+                                     (2, {"ab", "bc", "ca", "cc"})])
+        self.assertEqual(tok.encode("abcab"), [9, 1])
+        self.assertIs(tok._compounds, compounds)
+
+    def test_fold_compounds_off_never_folds(self):
+        voc = Vocabulary(char2idx=dict(self.OVERLAPPING), blank=None)
+        tok = TTSTokenizer(voc, add_blank_char=False, add_blank_word=False,
+                           use_eos_bos=False, blank_at_start=False, blank_at_end=False,
+                           fold_compounds=False)
+        self.assertEqual(tok.encode("abca"), [0, 1, 2, 0])
+        self.assertEqual(tok.encode(["ab", "c"]), [3, 2])
 
 
 class TestUppercaseFallback(unittest.TestCase):
@@ -385,6 +469,29 @@ class TestUppercaseFallback(unittest.TestCase):
         # the decomposition branch runs first and must keep working.
         tok = self._tok({"A": 0, "\u0303": 1})
         self.assertEqual(tok.encode("\u00c3"), [0, 1])
+
+    def test_precomposed_capital_falls_back_to_the_lowercase_decomposition(self):
+        # "Ã" -> "ã" is not in the vocabulary either; "ã" decomposes to "a" + tilde.
+        tok = self._tok({"a": 0, "\u0303": 1, "b": 2, "o": 3})
+        self.assertEqual(tok.encode("B\u00c3O"), [2, 0, 1, 3])
+        self.assertEqual(tok.not_found_characters, set())
+
+    def test_lowercase_decomposition_ids_carry_the_source_index(self):
+        tok = self._tok({"a": 0, "\u0303": 1, "b": 2, "o": 3})
+        ids, streams = tok.tokenize_with_streams("B\u00c3O", {"s": [10, 11, 12]})
+        self.assertEqual(ids, [2, 0, 1, 3])
+        self.assertEqual(streams["s"], [10, 11, 11, 12])
+
+    def test_controls_resolve_as_before(self):
+        self.assertEqual(self._tok({"a": 0, "\u0303": 1, "\u00e3": 2}).encode("\u00e3"), [2])
+        self.assertEqual(self._tok({"a": 0, "\u0303": 1, "\u00e3": 2}).encode("\u00c3"), [2])
+        self.assertEqual(self._tok({"a": 0, "\u0303": 1}).encode("\u00e3"), [0, 1])
+        tok = self._tok({"o": 0})
+        self.assertEqual(tok.encode("\u00d3"), [])
+        self.assertEqual(tok.not_found_characters, {"\u00d3"})
+        tok = self._tok({"a": 0})
+        self.assertEqual(tok.encode("\u0257"), [])
+        self.assertEqual(tok.not_found_characters, {"\u0257"})
 
 
 class TestPrecomposedCharacterDecomposition(unittest.TestCase):
@@ -463,18 +570,19 @@ class TestVocabularyAndTokenizerFromPhoonnxConfig(unittest.TestCase):
         # eu-antton-medium / eu-maider-medium (piper_community/itzune) carry
         # "phoonnx_version" but a Piper-style list-valued phoneme_id_map, e.g.
         # "a": [14]; those ids must be unwrapped to plain ints like from_piper_config.
+        # A list of several ids is one symbol that gives each id in turn.
         import numpy as np
 
-        cfg = {"phoneme_id_map": {"a": [14], "b": [5, 99]}}
+        cfg = {"phoneme_id_map": {"a": [14], "b": [5, 99]}, "add_blank_char": False,
+               "use_eos_bos": False, "blank_at_start": False, "blank_at_end": False}
         voc = Vocabulary.from_phoonnx_config(cfg)
-        self.assertEqual(voc.char2idx, {"a": 14, "b": 5})
-        self.assertTrue(all(isinstance(v, int) for v in voc.char2idx.values()))
+        self.assertEqual(voc.char2idx, {"a": 14, "b": [5, 99]})
 
         # unfixed: list values give a list-of-lists here, and np.expand_dims
         # turns that into rank-3 input that ONNX Runtime rejects (expects rank 2).
-        ids = np.array([voc.char2idx["a"], voc.char2idx["b"]], dtype=np.int64)
-        batched = np.expand_dims(ids, 0)
-        self.assertEqual(batched.ndim, 2)
+        ids = np.array(TTSTokenizer.from_phoonnx_config(cfg).tokenize("ab"), dtype=np.int64)
+        self.assertEqual(ids.tolist(), [14, 5, 99])
+        self.assertEqual(np.expand_dims(ids, 0).ndim, 2)
 
     def test_vocabulary_from_phoonnx_config_int_valued_ids_unchanged(self):
         cfg = {"phoneme_id_map": {"a": 0, "b": 1}}
@@ -491,6 +599,84 @@ class TestVocabularyAndTokenizerFromPhoonnxConfig(unittest.TestCase):
         self.assertFalse(tok.blank_at_start)
         self.assertFalse(tok.use_eos_bos)
         self.assertTrue(tok.add_blank_word)
+
+
+class TestNativeConfigMimic3Rules(unittest.TestCase):
+    """A native config carries the Mimic 3 word blank and phoneme_map.txt
+    entries in its existing keys. Each expected list is the output of
+    phonemes2ids 1.2.2 (the Mimic 3 tokenizer) for the same words, with
+    pad/bos/eos "_ ^ $", blank "_", blank_word "#" and
+    blank_between "tokens_and_words"."""
+
+    ID_MAP = {"_": [0], "^": [1], "$": [2], "·": [3], "#": [4], "a": [5], "b": [6], "c": [7]}
+    MIMIC3 = {"add_blank_word": True, "blank_word": "#"}
+
+    def tokenizer(self, **extra):
+        cfg = {"phoneme_id_map": dict(self.ID_MAP), **self.MIMIC3, **extra}
+        return TTSTokenizer.from_phoonnx_config(cfg)
+
+    def test_blank_word_goes_between_words_and_at_the_end(self):
+        # phonemes2ids([["a", "b"], ["c"]])
+        self.assertEqual(self.tokenizer().tokenize("ab c"),
+                         [1, 0, 5, 0, 6, 0, 4, 0, 7, 0, 4, 0, 2])
+
+    def test_a_list_value_gives_each_id(self):
+        # phonemes2ids([["a", "b"], ["c", "‖"]], phoneme_map={"‖": ["·", "·"]})
+        tok = self.tokenizer(phoneme_id_map={**self.ID_MAP, "‖": [3, 3]})
+        self.assertEqual(tok.tokenize("ab c‖"),
+                         [1, 0, 5, 0, 6, 0, 4, 0, 7, 0, 3, 0, 3, 0, 4, 0, 2])
+
+    def test_an_empty_list_gives_no_id_and_no_warning(self):
+        # phonemes2ids([["a", "x"], ["b"]], phoneme_map={"x": []})
+        tok = self.tokenizer(phoneme_id_map={**self.ID_MAP, "x": []})
+        self.assertEqual(tok.tokenize("ax b"), [1, 0, 5, 0, 4, 0, 6, 0, 4, 0, 2])
+        self.assertEqual(tok.not_found_characters, set())
+
+    def test_a_word_with_no_id_gets_no_word_blank(self):
+        # phonemes2ids([["a"], ["?"], ["b"]]): "?" has no id, so its word is empty
+        self.assertEqual(self.tokenizer().tokenize("a ? b"), [1, 0, 5, 0, 4, 0, 6, 0, 4, 0, 2])
+
+    def test_a_trailing_space_gives_no_second_word_blank(self):
+        # phonemes2ids([["a"], ["b"]]); scriptconv writes "; " at a sentence end
+        self.assertEqual(self.tokenizer().tokenize("a b "), [1, 0, 5, 0, 4, 0, 6, 0, 4, 0, 2])
+
+    def test_a_break_entry_after_a_space_or_at_the_start_gives_one_word_blank(self):
+        # phonemes2ids([["a"], ["|"], ["b"], ["‖"]]) and ([["|"], ["a"], ["‖"]]),
+        # phoneme_map={"|": ["·"], "‖": ["·", "·"]}: a gruut break is its own word
+        tok = self.tokenizer(phoneme_id_map={**self.ID_MAP, ",": [4, 3], ".": [4, 3, 3]})
+        a_b = [1, 0, 5, 0, 4, 0, 3, 0, 4, 0, 6, 0, 4, 0, 3, 0, 3, 0, 4, 0, 2]
+        self.assertEqual(tok.tokenize("a, b."), a_b)
+        self.assertEqual(tok.tokenize("a , b."), a_b)
+        self.assertEqual(tok.tokenize(", a."), [1, 0, 3, 0, 4, 0, 5, 0, 4, 0, 3, 0, 3, 0, 4, 0, 2])
+
+    def test_a_list_value_without_a_leading_word_blank_keeps_every_id(self):
+        # phonemes2ids([["a"], ["‖"]]) and ([["‖", "a"]]), phoneme_map={"‖": ["·", "·"]}
+        tok = self.tokenizer(phoneme_id_map={**self.ID_MAP, "‖": [3, 3]})
+        self.assertEqual(tok.tokenize("a ‖"), [1, 0, 5, 0, 4, 0, 3, 0, 3, 0, 4, 0, 2])
+        self.assertEqual(tok.tokenize("‖a"), [1, 0, 3, 0, 3, 0, 5, 0, 4, 0, 2])
+
+    def test_without_blank_word_a_space_still_gives_no_id(self):
+        # a config that names no blank_word keeps its ids: the space is dropped
+        tok = TTSTokenizer.from_phoonnx_config({"phoneme_id_map": dict(self.ID_MAP),
+                                                "add_blank_word": True})
+        self.assertEqual(tok.tokenize("ab c"), [1, 0, 5, 0, 6, 0, 7, 0, 2])
+
+    def test_idx2char_skips_list_values(self):
+        voc = Vocabulary.from_phoonnx_config({"phoneme_id_map": {"a": [5], "‖": [3, 3], "x": []}})
+        self.assertEqual(voc.idx2char, {5: "a"})
+
+    def test_native_dict_round_trip_keeps_blank_word_and_lists(self):
+        from phoonnx.config import VoiceConfig
+        cfg = {"phoonnx_version": "1.0", "phoneme_type": "gruut", "alphabet": "ipa",
+               "lang_code": "en-us", "phoneme_id_map": {**self.ID_MAP, "‖": [3, 3], "x": []},
+               **self.MIMIC3}
+        native = VoiceConfig.from_dict(json.loads(json.dumps(cfg))).to_dict()
+        self.assertEqual(native["blank_word"], "#")
+        self.assertEqual(native["phoneme_id_map"]["‖"], [3, 3])
+        self.assertEqual(native["phoneme_id_map"]["x"], [])
+        again = VoiceConfig.from_dict(json.loads(json.dumps(native)))
+        self.assertEqual(again.tokenizer.tokenize("ab c‖"),
+                         [1, 0, 5, 0, 6, 0, 4, 0, 7, 0, 3, 0, 3, 0, 4, 0, 2])
 
 
 class TestVocabularyProperties(unittest.TestCase):
@@ -519,8 +705,8 @@ class TestVocabularyProperties(unittest.TestCase):
         self.assertIsNone(voc.blank_word_id)
 
 
-class TestBPETokenizerDelegates(unittest.TestCase):
-    def test_encode_delegates_to_tokenize(self):
+class TestBPETokenizerHasNoBlankIds(unittest.TestCase):
+    def test_a_bpe_tokenizer_has_no_pad_or_blank_id(self):
         from tokenizers import Tokenizer
         from tokenizers.models import BPE
         from tokenizers.trainers import BpeTrainer
@@ -531,7 +717,6 @@ class TestBPETokenizerDelegates(unittest.TestCase):
         raw.save(path)
 
         tok = BPETokenizer(path)
-        self.assertEqual(tok.encode("hello"), tok.tokenize("hello"))
         self.assertIsNone(tok.pad_id)
         self.assertIsNone(tok.blank_id)
         self.assertIsNone(tok.blank_word_id)

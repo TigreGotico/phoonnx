@@ -270,16 +270,6 @@ class MixerTTSModel(nn.Module):
     # def _setup_tokenizer(self, cfg):
         # text_tokenizer_kwargs = {}
         # if "g2p" in cfg.text_tokenizer:
-        #     # for backward compatibility
-        #     if (
-        #         self._is_model_being_restored()
-        #         and (cfg.text_tokenizer.g2p.get('_target_', None) is not None)
-        #         and cfg.text_tokenizer.g2p["_target_"].startswith("nemo_text_processing.g2p")
-        #     ):
-        #         cfg.text_tokenizer.g2p["_target_"] = g2p_backward_compatible_support(
-        #             cfg.text_tokenizer.g2p["_target_"]
-        #         )
-
         #     g2p_kwargs = {}
 
         #     if "phoneme_dict" in cfg.text_tokenizer.g2p:
@@ -575,6 +565,9 @@ class MixerTTSModel(nn.Module):
         # Duration predictor
         log_durs_predicted = self.duration_predictor(enc_out, enc_mask)
         durs_predicted = torch.clamp(log_durs_predicted.exp() - 1, 0)
+        # Each real token keeps one frame at least at any pace: the decoder
+        # convolution cannot read a 0-frame mel.
+        durs_predicted = torch.maximum(durs_predicted, pace * enc_mask.squeeze(2))
 
 
         # Avg pitch, pitch predictor

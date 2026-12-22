@@ -4,113 +4,76 @@
 
 # phoonnx
 
-Multilingual **phonemization** and **Text-to-Speech** using ONNX models. `phoonnx` loads
-and runs TTS voices from several ecosystems (native phoonnx, Piper, Mimic3, Coqui, MMS,
-Transformers) through one `onnxruntime`-based interface, and ships a training pipeline for
-building your own voices.
+<!-- agent-hint
+covers: what phoonnx is, how to install it and speak a first sentence, the extras, and where each part of the docs lives
+source: pyproject.toml, phoonnx/model_manager.py:TTSModelManager, phoonnx/voice.py:TTSVoice.synthesize_wav, phoonnx/engines/__init__.py:list_engines, phoonnx/voice_index/OVOS.json, docker-compose.yml, LICENSE
+generated: no
+verify: .venv/bin/python -I -c "import re, sys, json, glob, tomllib; import phoonnx.engines as e; t = open('README.md').read().split(chr(10) + '-' + '->', 1)[1]; ids = set(); [ids.update(json.load(open(f))) for f in glob.glob('phoonnx/voice_index/*.json')]; extras = tomllib.load(open('pyproject.toml', 'rb'))['project']['optional-dependencies']; used = set(re.findall(r'phoonnx-voices download (\S+)', t) + re.findall(r'voices\[\"([^\"]+)\"\]', t) + re.findall(r'\"voice\": \"([^\"]+)\"', t)); named = set(re.findall(r'phoonnx\[([a-z0-9-]+)\]', t)); bad = sorted(used - ids) + sorted(named - set(extras)) + ([] if f'{len(e.list_engines())} synthesis engines' in t else ['engine count']) + ([] if open('docker-compose.yml').read().split('image: ')[1].split()[0] in t else ['image']); print(bad); sys.exit(bool(bad))"
+see: docs/index.md, docs/quickstart.md, docs/installation.md, AGENTS.md
+-->
 
-It reaches **1000+ languages and voices** across the bundled voice indexes. See the full
-list in [VOICES.md](./VOICES.md).
+phoonnx turns text into speech with ONNX voices. It loads voices from many ecosystems, such as
+native phoonnx, Piper, Mimic 3, Coqui, MMS and Transformers, through one ONNX Runtime
+interface, and it includes a toolkit to train your own voices.
 
-## 30-second quickstart
+## Install
 
 ```bash
-pip install phoonnx
+pip install --pre phoonnx
 ```
 
-Download a voice and synthesize a WAV from the command line:
+phoonnx publishes alpha releases, so you must use the `--pre` flag. Without it, pip installs
+the last stable release, which does not have the engine registry or most of the features on
+these pages.
+
+## Quickstart
+
+Fill the local voice catalog, then download one voice:
 
 ```bash
-# populate the local voice catalog, then fetch one voice
 phoonnx-voices update-cache
-phoonnx-voices download OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone
+phoonnx-voices download OpenVoiceOS/phoonnx_pt-PT_miro_unicode
 ```
 
-The same thing from Python:
+Speak a sentence with it from Python:
 
 ```python
 import wave
-from phoonnx.voice import TTSVoice
+from phoonnx.model_manager import TTSModelManager
 
-voice = TTSVoice.load("model.onnx", "model.json")
+manager = TTSModelManager()
+manager.load()
+manager.merge_default_voices()
+
+voice = manager.voices["OpenVoiceOS/phoonnx_pt-PT_miro_unicode"].load()
 with wave.open("hello.wav", "wb") as wav_file:
-    voice.synthesize_wav("Hello world!", wav_file)
+    voice.synthesize_wav("Olá, isto é um teste.", wav_file)
 ```
 
-New here? Start with the [Quickstart](docs/quickstart.md) — it downloads a voice and
-speaks a sentence end-to-end.
+The script writes `hello.wav`. This voice reads text with no phonemizer, so the base install
+is sufficient. The [Quickstart](docs/quickstart.md) gives the same steps with the output of
+each command.
 
-## Train your own voice in an afternoon
+## What it does
 
-Record (or obtain) a single-speaker dataset, preprocess it, train a VITS model on one GPU,
-export to ONNX, and load it back — all with the bundled `phoonnx_train` toolkit. Follow the
-golden path in [docs/training/quickstart.md](docs/training/quickstart.md).
-
-## Features
-
-| Capability | Where |
+| Task | Page |
 |---|---|
-| Run ONNX voices on CPU or GPU (CUDA/ROCm/DirectML/CoreML/OpenVINO) | [Usage](docs/usage.md) · [Configuration](docs/configuration.md) |
-| ~40 phonemizer backends across many languages | [Phonemizers](docs/phonemizers.md) |
-| Load Piper / Mimic3 / Coqui / Transformers / MMS voices | [Architecture](docs/architecture.md) |
-| 14 synthesis engines behind one adapter registry | [Engines](docs/engines.md) |
-| Zero-shot voice cloning (YourTTS, StyleTTS2, ZipVoice, F5-TTS, Chatterbox) | [Cloning](docs/cloning.md) |
-| Low-latency streaming for VITS voices | [Streaming](docs/streaming.md) |
-| Optional 48 kHz audio super-resolution over synthesized audio | [OVOS plugin](docs/ovos_plugin.md#audio-super-resolution) |
-| Download and cache voices from HuggingFace and other sources | [Voice manager](docs/voice_manager.md) |
-| Train and fine-tune new voices | [Training](docs/training/quickstart.md) |
-| Drop-in OpenVoiceOS TTS plugin | [OVOS plugin](docs/ovos_plugin.md) |
+| Install the extra that a voice needs, and set up a GPU runtime | [Installation](docs/installation.md) |
+| Find a voice for a language and download it | [Choose a voice](docs/choose_voice.md), [Voice manager](docs/voice_manager.md) |
+| Synthesize to a file or a stream, on CPU or GPU | [Usage](docs/usage.md), [Streaming](docs/streaming.md) |
+| Run 33 synthesis engines behind one adapter registry | [Engines](docs/engines.md) |
+| Clone a speaker from a reference clip | [Cloning](docs/cloning.md) |
+| Speak with no network | [Use phoonnx offline](docs/offline.md) |
+| Train and export your own voice | [Training quickstart](docs/training/quickstart.md) |
+| Use phoonnx as the OpenVoiceOS text-to-speech plugin | [OVOS plugin](docs/ovos_plugin.md) |
+| Run the `ghcr.io/tigregotico/phoonnx:dev` image as an HTTP server | [Docker TTS server](docs/docker.md), [Deployment](docs/deployment.md) |
 
-## Documentation
+The [documentation index](docs/index.md) lists every page in reading order.
 
-The docs are organized around three reader paths — see the [documentation index](docs/README.md):
+## License
 
-- **Use a voice** — [Installation](docs/installation.md) → [Quickstart](docs/quickstart.md) → [Usage](docs/usage.md)
-- **Train a voice** — [Training quickstart](docs/training/quickstart.md) → [Datasets](docs/training/datasets.md) → [Export](docs/training/export.md)
-- **Understand the internals** — [Architecture](docs/architecture.md) → [Phonemizers](docs/phonemizers.md) → [Engines](docs/engines.md)
+phoonnx is licensed under Apache-2.0. Copyright TigreGotico Lda. Some model weights have their own license, for example the OpenRAIL license of SuperTonic: see [SuperTonic](docs/training/engines/supertonic.md). The [Phonemizers](docs/phonemizers.md) page credits the language components.
 
-## OpenVoiceOS plugin
+---
 
-`phoonnx` ships the `ovos-tts-plugin-phoonnx` TTS plugin. Configure it in `mycroft.conf`:
-
-```json
-"tts": {
-  "module": "ovos-tts-plugin-phoonnx",
-  "ovos-tts-plugin-phoonnx": {
-    "voice": "OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone"
-  }
-}
-```
-
-Full options in [docs/ovos_plugin.md](docs/ovos_plugin.md).
-
-## Docker / TTS server
-
-```bash
-docker compose up
-```
-
-See [docs/docker.md](docs/docker.md). For running it as a public or long-lived
-service, see [docs/deployment.md](docs/deployment.md).
-
-## Related projects
-
-`phoonnx` is part of the [OpenVoiceOS](https://github.com/OpenVoiceOS) ecosystem:
-
-- [ovos-core](https://github.com/OpenVoiceOS/ovos-core) — the voice assistant that loads this plugin
-- [ovos-plugin-manager](https://github.com/OpenVoiceOS/ovos-plugin-manager) — the plugin framework `ovos-tts-plugin-phoonnx` registers against
-- [ovos-tts-server](https://github.com/OpenVoiceOS/ovos-tts-server) — a standalone HTTP server for any OVOS TTS plugin, including this one
-
-## License and credits
-
-`phoonnx` is licensed under Apache-2.0. Copyright Casimiro Ferreira.
-
-It builds on the work of others, including [jaywalnut310/vits](https://github.com/jaywalnut310/vits)
-(the VITS backbone), and interoperates with the Piper, Mimic3, Coqui, MMS and Transformers
-voice formats. Language-specific components are credited on the [Phonemizers](docs/phonemizers.md)
-page.
-
-The SuperTonic inference code (`phoonnx/engines/supertonic.py`) is adapted from Supertone
-Inc.'s MIT-licensed reference implementation. **SuperTonic model weights
-(`Supertone/supertonic-3`) are licensed OpenRAIL-M, not Apache-2.0** — review the model's
-license before commercial use.
+[Home](docs/index.md)

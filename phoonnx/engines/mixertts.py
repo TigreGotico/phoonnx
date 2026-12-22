@@ -18,7 +18,7 @@ ONNX inputs:
 ONNX output:
   ``mel_spec`` ``[B, 80, T_mel]``
 """
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 import numpy as np
 import onnxruntime
@@ -27,6 +27,7 @@ from phoonnx.engines.base import (
     AdapterSynthesisRequest,
     AdapterSynthesisResult,
     BaseOnnxAdapter,
+    graph_inputs,
 )
 from phoonnx.engines.vocoders import build_vocoder
 from phoonnx.engines.vocoders.base import BaseVocoder
@@ -41,7 +42,7 @@ class MixerTTSAdapter(BaseOnnxAdapter):
     # so a future re-export exposing it lights up alignment automatically;
     # with today's typical exports this resolves to None (see
     # docs/alignment.md).
-    DURATION_OUTPUT_NAMES = ["durations", "dur", "log_durations"]
+    DURATION_OUTPUT_NAMES = ["durations", "dur"]
 
     def __init__(self, vocoder: Optional[BaseVocoder] = None):
         self.vocoder = vocoder
@@ -51,8 +52,12 @@ class MixerTTSAdapter(BaseOnnxAdapter):
     # Configuration
     # ------------------------------------------------------------------
 
+    #: The voice's speakers, from its config; a pitch range is for a single-speaker voice.
+    _num_speakers: int = 1
+
     def configure(self, voice_config: Any) -> None:
-        self.configure_from_params(getattr(voice_config, "engine_params", None) or {})
+        self._num_speakers = voice_config.num_speakers or 1
+        self.configure_from_params(voice_config.engine_params)
 
     def configure_from_params(self, engine_params: Dict[str, Any]) -> None:
         self._engine_params = engine_params or {}
@@ -61,7 +66,10 @@ class MixerTTSAdapter(BaseOnnxAdapter):
             self.vocoder = build_vocoder(
                 model_path=self._engine_params.get("vocoder_path"),
                 vocoder_type=self._engine_params.get("vocoder_type"),
-                config=self._engine_params.get("vocoder_config") or {},
+                # the vocoder runs on the providers and threads of the voice
+                config={"providers": self._engine_params.get("providers"),
+                        "threads": self._engine_params.get("threads"),
+                        **(self._engine_params.get("vocoder_config") or {})},
             )
 
     def _require_vocoder(self) -> BaseVocoder:
@@ -86,7 +94,7 @@ class MixerTTSAdapter(BaseOnnxAdapter):
         p = request.params
         args: Dict[str, np.ndarray] = {
             "token_ids": request.phoneme_ids.astype(np.int64),
-            "pace": np.array([float(p.get("pace", p.get("length_scale", 1.0)))], dtype=np.float32),
+            "pace": np.array([float(p.get("pace", 1.0))], dtype=np.float32),
             "speaker": np.array([int(request.speaker_id or 0)], dtype=np.int32),
             "emotion": np.array([int(p.get("emotion", 0))], dtype=np.int32),
             "pitch_mul": np.array([float(p.get("pitch_mul", 1.0))], dtype=np.float32),
@@ -116,7 +124,7 @@ class MixerTTSAdapter(BaseOnnxAdapter):
             outputs = self._run_padded(session, feed, err)
         try:
             return self.parse_outputs(
-                outputs, request, output_names=self._safe_output_names(session)
+                outputs, request, output_names=self._output_names(session)
             )
         except TypeError:
             return self.parse_outputs(outputs, request)
@@ -154,7 +162,7 @@ class MixerTTSAdapter(BaseOnnxAdapter):
 
         extras: Dict[str, Any] = {}
         # Mel-frame durations, when the export exposes them. Converted to
-        # audio samples uniformly by TTSVoice.phoneme_ids_to_audio via
+        # audio samples uniformly by TTSVoice.render via
         # VoiceConfig.hop_length (mel frame rate == vocoder hop_length for
         # the standard HiFi-GAN/Vocos vocoders this adapter pairs with).
         durations = self._find_duration_output(outputs, output_names)
@@ -165,6 +173,77 @@ class MixerTTSAdapter(BaseOnnxAdapter):
 
     def default_params(self) -> Dict[str, float]:
         return {"pace": 1.0, "pitch_mul": 1.0, "pitch_add": 0.0, "emotion": 0}
+
+    def length_scale_params(self, length_scale: float) -> Dict[str, float]:
+        return {"pace": 1.0 / length_scale}
+
+    # The predicted pitch is z-scored Hz, ``(f0 - pitch_mean) / pitch_std``, and the graph
+    # turns it into ``pitch * pitch_mul + pitch_add`` before it is embedded.
+
+    def pitch_range_params(self, pitch_range: float, params: Mapping[str, Any],
+                           session: Any, speaker: Optional[int] = None) -> Dict[str, float]:
+        """A range of *pitch_range* times the voice's: ``pitch_mul`` scales the movement of the
+        z-scored pitch around its mean, and ``pitch_add`` (where the voice puts that mean) is
+        kept. It needs no statistics. A multi-speaker voice gets no range: on the voices
+        measured (nipponjo's Arabic ones) it moved each speaker's mean pitch by up to 0.6 st
+        and widened the movement 1.0 to 1.7 times, depending on the speaker."""
+        if not {"pitch_mul", "pitch_add"} <= graph_inputs(session).keys():
+            return {}
+        if self._num_speakers > 1:
+            return {}
+        return {"pitch_mul": float(params.get("pitch_mul", 1.0)) * pitch_range}
+
+    def pitch_shift_params(self, semitones: float, params: Mapping[str, Any],
+                           session: Any, speaker: Optional[int] = None) -> Dict[str, float]:
+        """A shift of *semitones*: every frequency times ``k = 2 ** (semitones / 12)``.
+
+        In the z-scored domain that is ``z * k + mean * (k - 1) / std``, so it needs the pitch
+        mean and standard deviation in Hz that the model was trained with: ``pitch_mean`` and
+        ``pitch_std`` in the voice's ``engine_params``, else in the graph's metadata (phoonnx's
+        Mixer-TTS export writes them; its FastPitch export does not). Without them, nothing:
+        the shift is made on the finished audio. A voice whose speakers are z-scored apart
+        states a list of each, indexed by speaker id; a call to a speaker the lists lack is
+        shifted on the audio. Unvoiced tokens, which training marks with a z-score of 0, are
+        moved as the mean is.
+        """
+        if not {"pitch_mul", "pitch_add"} <= graph_inputs(session).keys():
+            return {}
+        stats = self._pitch_stats(params, session, speaker)
+        if stats is None:
+            return {}
+        mean, std = stats
+        k = 2.0 ** (semitones / 12.0)
+        return {"pitch_mul": float(params.get("pitch_mul", 1.0)) * k,
+                "pitch_add": float(params.get("pitch_add", 0.0)) * k + mean * (k - 1.0) / std}
+
+    @staticmethod
+    def _pitch_stats(params: Mapping[str, Any], session: Any,
+                     speaker: Optional[int] = None) -> Optional[Tuple[float, float]]:
+        """The pitch mean and standard deviation in Hz of the call's speaker, when the voice
+        states them: one number each, or a list of each indexed by speaker id."""
+        found = {key: params.get(key) for key in ("pitch_mean", "pitch_std")}
+        if None in found.values():
+            try:
+                meta = session.get_modelmeta().custom_metadata_map
+            except Exception:
+                meta = {}
+            found = {key: found[key] if found[key] is not None else meta.get(key) for key in found}
+        picked = {}
+        for key, value in found.items():
+            if isinstance(value, (list, tuple)):
+                index = 0 if speaker is None else speaker
+                if not isinstance(index, int) or not 0 <= index < len(value):
+                    return None
+                value = value[index]
+            picked[key] = value
+        try:
+            mean, std = float(picked["pitch_mean"]), float(picked["pitch_std"])
+        except (TypeError, ValueError):
+            return None
+        # The export writes 0 and 1 when training kept no statistics: those are not a speaker's.
+        if not (mean > 0 and std > 0) or (mean, std) == (0.0, 1.0):
+            return None
+        return mean, std
 
     # ------------------------------------------------------------------
     # Optional
@@ -186,6 +265,3 @@ class MixerTTSAdapter(BaseOnnxAdapter):
             if "mel_spec" in outs and "token_ids" in inputs:
                 return True
         return False
-
-    def param_labels(self) -> Dict[str, str]:
-        return {"pace": "Pace", "pitch_mul": "Pitch ×", "pitch_add": "Pitch +"}

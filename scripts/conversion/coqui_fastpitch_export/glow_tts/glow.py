@@ -9,7 +9,7 @@ from generic.normalization import LayerNorm
 
 class ResidualConv1dLayerNormBlock(nn.Module):
     """Conv1d with Layer Normalization and residual connection as in GlowTTS paper.
-    https://arxiv.org/pdf/1811.00002.pdf
+    https://arxiv.org/pdf/2005.11129.pdf
 
     ::
 
@@ -68,7 +68,7 @@ class ResidualConv1dLayerNormBlock(nn.Module):
 
 class InvConvNear(nn.Module):
     """Invertible Convolution with input splitting as in GlowTTS paper.
-    https://arxiv.org/pdf/1811.00002.pdf
+    https://arxiv.org/pdf/2005.11129.pdf
 
     Args:
         channels (int): input and output channels.
@@ -139,7 +139,7 @@ class InvConvNear(nn.Module):
 
 class CouplingBlock(nn.Module):
     """Glow Affine Coupling block as in GlowTTS paper.
-    https://arxiv.org/pdf/1811.00002.pdf
+    https://arxiv.org/pdf/2005.11129.pdf
 
     ::
 

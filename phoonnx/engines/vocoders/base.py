@@ -15,18 +15,13 @@ A ``BaseVocoder`` hides those differences behind ``mel_to_audio`` so the
 acoustic-model adapter never has to know which vocoder it is driving.
 """
 from abc import ABC, abstractmethod
-from typing import Any, Dict, Optional, Sequence
+from typing import Any, Dict, Optional
 
 import numpy as np
 import onnxruntime
 
-from phoonnx.providers import ProviderSpec, make_session
-
-
-def load_onnx_session(model_path: str,
-                      providers: Optional[Sequence[ProviderSpec]] = None) -> onnxruntime.InferenceSession:
-    """Load an ONNX vocoder on the given (or auto-detected) execution providers."""
-    return make_session(model_path, providers=providers)
+from phoonnx.engines.base import graph_inputs
+from phoonnx.providers import make_session
 
 
 class BaseVocoder(ABC):
@@ -94,14 +89,15 @@ class BaseVocoder(ABC):
                     f"{type(self).__name__} requires a vocoder 'model_path' "
                     f"(set engine_params.vocoder_path)"
                 )
-            self._session = load_onnx_session(self.model_path,
-                                              providers=self.config.get("providers"))
+            self._session = make_session(self.model_path,
+                                         providers=self.config.get("providers"),
+                                         threads=self.config.get("threads"))
         return self._session
 
     @property
     def input_name(self) -> str:
         """ONNX input name expected by the vocoder (usually ``mels``)."""
-        return self.session.get_inputs()[0].name
+        return next(iter(graph_inputs(self.session)))
 
     # ------------------------------------------------------------------
     # Required

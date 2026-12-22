@@ -57,7 +57,7 @@ reference transcript plus the XCodec2 codes of its recording, appended after
 in-context. That is upstream's own cloning recipe with the encode step done ahead
 of time.
 
-Cloning is therefore **pre-encoded**, like NeuTTS: ``speaker_reference`` (a fresh
+Cloning is therefore **pre-encoded**, like NeuTTS: ``SynthesisConfig.reference`` (a fresh
 clip) is not supported, because tokenising one needs XCodec2's encoder together
 with the w2v-BERT filterbank front end, neither of which this bundle ships.
 """
@@ -66,9 +66,10 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 import onnxruntime
-from quebra_frases import sentence_tokenize
+from quebra_frases import span_indexed_sentence_tokenize
 
-from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
+from phoonnx.engines._sampling import NUCLEUS_HEAD, ranked, softmax
+from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
 from phoonnx.providers import make_session
 from phoonnx.util import LOG
 
@@ -102,13 +103,6 @@ SPEECH_TOKEN_ZERO = "<|s_0|>"
 MAX_REFERENCE_CODES = 500
 
 
-def _softmax(x: np.ndarray) -> np.ndarray:
-    z = np.asarray(x, np.float64)
-    z = z - z.max()
-    e = np.exp(z)
-    return e / e.sum()
-
-
 def _sample(scores: np.ndarray, temperature: float, top_p: float,
             rng: np.random.Generator) -> int:
     """Temperature, then nucleus — HuggingFace's warper order (argmax if temp<=0).
@@ -121,9 +115,9 @@ def _sample(scores: np.ndarray, temperature: float, top_p: float,
     s = np.asarray(scores, np.float64)
     if temperature <= 0:
         return int(np.argmax(s))
-    probs = _softmax(s / float(temperature))
+    probs = softmax(s / float(temperature))
     if 0 < top_p < 1:
-        order = np.argsort(probs)[::-1]
+        order = ranked(probs, NUCLEUS_HEAD, top_p)
         cumulative = np.cumsum(probs[order])
         keep = np.ones(order.shape[0], bool)
         # keep every token up to and including the one that crosses top_p
@@ -149,6 +143,7 @@ class LlasaAdapter(BaseOnnxAdapter):
     empty — see the regression test in ``tests/test_llasa.py`` that forces this
     path by monkeypatching ``token_ids_to_codes``.
     """
+    PACE_CONTROL = False  # a codec language model: the model decides when the speech ends
 
     MEMOIZED_WRITES = {
         # KV-cache geometry, read off the model's own input shapes.
@@ -185,20 +180,11 @@ class LlasaAdapter(BaseOnnxAdapter):
             "max_chunk_chars": float(self.MAX_CHUNK_CHARS),
         }
 
-    def param_labels(self) -> Dict[str, str]:
-        return {
-            "temperature": "sampling temperature",
-            "top_p": "top-p (nucleus)",
-            "max_new_tokens": "max codec tokens (50/s)",
-            "max_chunk_chars": "target characters per model call",
-            "voice": "voice preset name",
-        }
-
     def configure(self, voice_config: Any) -> None:
         """Load the XCodec2 decoder, the checkpoint's BPE and the presets."""
-        ep = getattr(voice_config, "engine_params", None) or {}
+        ep = voice_config.engine_params
         if self.codec is None and ep.get("codec_decoder_path"):
-            self.codec = make_session(ep["codec_decoder_path"], providers=ep.get("providers"))
+            self.codec = make_session(ep["codec_decoder_path"], providers=ep.get("providers"), threads=ep.get("threads"))
         if self.tokenizer is None and ep.get("tokenizer_path"):
             from phoonnx.tokenizer import load_hf_tokenizer
             self.tokenizer = load_hf_tokenizer(ep["tokenizer_path"])
@@ -226,10 +212,9 @@ class LlasaAdapter(BaseOnnxAdapter):
         phoonnx voice is pinned to, else ``voices.json``'s ``default_voice``."""
         name = None
         if syn_config is not None:
-            name = (syn_config.extra_params or {}).get("voice")
-        cfg = getattr(voice, "config", None)
+            name = syn_config.extra.get("voice")
         if not name:
-            name = (getattr(cfg, "engine_params", None) or {}).get("voice")
+            name = voice.config.engine_params.get("voice")
         if not name:
             name = self.default_preset
         if not name:
@@ -254,10 +239,14 @@ class LlasaAdapter(BaseOnnxAdapter):
             return [text]
         chunks: List[str] = []
         current = ""
-        for sentence in sentence_tokenize(text) or [text]:
-            sentence = sentence.strip()
+        previous_end = None
+        for start, end, _ in span_indexed_sentence_tokenize(text) or [(0, len(text), text)]:
+            sentence = text[start:end].strip()
             if not sentence:
                 continue
+            # no space between sentences where the text has none (Chinese, Japanese)
+            joint = "" if start == previous_end else " "
+            previous_end = end
             pieces = [sentence]
             if len(sentence) > max_chars:
                 pieces, word_chunk = [], ""
@@ -269,11 +258,14 @@ class LlasaAdapter(BaseOnnxAdapter):
                         word_chunk = f"{word_chunk} {word}".strip()
                 if word_chunk:
                     pieces.append(word_chunk)
-            for piece in pieces:
-                if current and len(current) + 1 + len(piece) > max_chars:
+            for index, piece in enumerate(pieces):
+                separator = joint if index == 0 else " "
+                if current and len(current) + len(separator) + len(piece) > max_chars:
                     chunks.append(current)
                     current = ""
-                current = f"{current} {piece}".strip()
+                if current:
+                    current += separator
+                current += piece
         if current:
             chunks.append(current)
         return chunks
@@ -305,7 +297,7 @@ class LlasaAdapter(BaseOnnxAdapter):
             raise RuntimeError("Llasa voice missing tokenizer_path in engine_params")
         budget = int(self.MAX_CHUNK_CHARS)
         if syn_config is not None:
-            budget = int((syn_config.extra_params or {}).get("max_chunk_chars", budget))
+            budget = int(syn_config.extra.get("max_chunk_chars", budget))
         preset = self.resolve_preset(voice, syn_config)
         ref_text, ref_ids = "", []
         if preset is not None:
@@ -334,7 +326,7 @@ class LlasaAdapter(BaseOnnxAdapter):
         if not codes:
             return np.zeros(0, np.float32)
         arr = np.asarray(codes, np.int64).reshape(1, 1, -1)
-        name = self.codec.get_inputs()[0].name
+        name = next(iter(graph_inputs(self.codec)))
         audio = self.codec.run(None, {name: arr})[0]
         return np.asarray(audio, np.float32).reshape(-1)
 
@@ -417,7 +409,7 @@ class LlasaAdapter(BaseOnnxAdapter):
             raise RuntimeError(
                 "Llasa clones from pre-encoded voice presets, not from a reference clip: "
                 "tokenising one needs XCodec2's encoder and its w2v-BERT front end, which "
-                "this bundle does not ship. Select a preset with extra_params={'voice': ...}")
+                "this bundle does not ship. Select a preset with extra={'voice': ...}")
 
         p = {**self.default_params(), **request.params}
         seed = p.get("seed")

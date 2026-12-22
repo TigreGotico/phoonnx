@@ -116,18 +116,6 @@ def test_default_params():
     assert MixerTTSAdapter().default_params() == {"pace": 1.0, "pitch_mul": 1.0, "pitch_add": 0.0, "emotion": 0}
 
 
-def test_length_scale_falls_back_to_pace():
-    # SynthesisConfig.length_scale is the canonical speed knob; honour it when
-    # the adapter's native "pace" key is not explicitly set.
-    feed = MixerTTSAdapter().build_feed_dict(_req(length_scale=1.3), MIXER_SESSION)
-    assert feed["pace"][0] == pytest.approx(1.3)
-
-
-def test_pace_takes_precedence_over_length_scale():
-    feed = MixerTTSAdapter().build_feed_dict(_req(pace=0.7, length_scale=1.3), MIXER_SESSION)
-    assert feed["pace"][0] == pytest.approx(0.7)
-
-
 def test_config_bridge():
     # mirror of models/symbols.py order: [pad] + punctuation + letters + ipa
     symbols = ["$", ";", ":", "a", "b", "ɑ", "ɛ", "ˈ"]
@@ -140,7 +128,7 @@ def test_config_bridge():
 
 def test_config_bridge_native_roundtrip():
     vc = voice_config_from_mixer(["$", "a", "ɑ", "ˈ"])
-    native = vc.to_native_dict()
+    native = vc.to_dict()
     assert native["engine"] == "mixertts"
     assert VoiceConfig.from_dict(dict(native)).engine == Engine.MIXERTTS
 
@@ -181,9 +169,9 @@ def test_tokenization_arabic_mantoq_pinned_buckwalter_ids():
     # tts_arabic is not published on PyPI (git-only, no installable wheel),
     # so this pins the vendored mantoq g2p's own buckwalter token sequence
     # as a regression golden instead of cross-validating against it live.
-    # Any change to scriptconv's vendored mantoq's output for this sentence
+    # Any change to scriptconv-nonfree's vendored mantoq's output for this sentence
     # must be a deliberate, reviewed change to this fixture.
-    from scriptconv.phonemizers.ar import MantoqPhonemizer
+    from scriptconv_nonfree.phonemizers.ar import MantoqPhonemizer
     text = "السَّلامُ عَلَيكُم"
     mantoq = MantoqPhonemizer()
     phonemes = [p for chunk in [mantoq.phonemize(text, "ar")] for w in chunk for p in w]

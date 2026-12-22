@@ -4,8 +4,9 @@
 Mirrors the exact call sequence of ``phoonnx.voice.TTSVoice.synthesize`` and
 times each stage with ``time.perf_counter``, plus the wall-clock time to the
 first yielded ``AudioChunk`` (time-to-first-audio, TTFA) and the total
-synthesis time. No internals are patched: every stage below calls the same
-public methods ``synthesize()`` itself calls, in the same order.
+synthesis time. No internals are patched. The engine stage calls
+``TTSVoice._infer``, the engine step of ``render``, so that the engine time and
+the post-processing time are measured apart.
 """
 import json
 import statistics
@@ -19,6 +20,7 @@ import onnxruntime
 
 from phoonnx.config import SynthesisConfig
 from phoonnx.voice import AudioChunk, TTSVoice
+from scriptconv.diacritics import diacritize
 
 DEFAULT_TEXT_1SENT = "The quick brown fox jumps over the lazy dog."
 DEFAULT_TEXT_5SENT = (
@@ -68,10 +70,9 @@ def resolve_model(model: str, config: Optional[str]) -> tuple:
     if info is None:
         raise click.ClickException(f"Downloaded '{model}' but could not reload its metadata")
     local_model_path = info.download_model()
-    local_config_path = local_model_path.parent / "model.json"
-    if not local_config_path.is_file():
-        info.download_config()
-    return str(local_model_path), str(local_config_path)
+    # None for a voice whose index entry names no config
+    local_config_path = info.hub_path(info.config_url)
+    return str(local_model_path), str(local_config_path) if local_config_path else None
 
 
 def load_voice_timed(model_path: str, config_path: Optional[str]) -> Dict[str, Any]:
@@ -86,6 +87,9 @@ def load_voice_timed(model_path: str, config_path: Optional[str]) -> Dict[str, A
 
     if config_path is None:
         config_path = f"{model_path}.json"
+    if not Path(config_path).is_file():
+        click.echo(f"No config at {config_path}; the benchmark uses a unicode fallback config, "
+                   "not the config the voice runs with.", err=True)
 
     def _parse_config():
         import os
@@ -99,7 +103,7 @@ def load_voice_timed(model_path: str, config_path: Optional[str]) -> Dict[str, A
 
     (voice_config, config_dict), t_config_parse = timed(_parse_config)
 
-    resolved_providers = resolve_providers(None, use_cuda=False)
+    resolved_providers = resolve_providers()
 
     session, t_session_create = timed(lambda: make_session(model_path, providers=resolved_providers))
 
@@ -123,26 +127,25 @@ def warmup_session(voice: TTSVoice, text: str = "hi") -> float:
 
 
 def bench_stages(voice: TTSVoice, text: str, syn_config: SynthesisConfig) -> Dict[str, Any]:
-    """Time each stage of the synthesize() pipeline honestly, by calling the
-    same public methods in the same order voice.synthesize() does."""
+    """Time each stage of the synthesize() pipeline on its own, over the whole text."""
     stages: Dict[str, float] = {}
 
     working_text = text
-    if voice.phonetic_spellings and syn_config.enable_phonetic_spellings:
+    if voice.phonetic_spellings and syn_config.phonetic_spellings:
         working_text, stages["text_normalize"] = timed(
             lambda: voice.phonetic_spellings.apply(working_text)
         )
     else:
         stages["text_normalize"] = 0.0
 
-    do_diacritics = syn_config.add_diacritics
+    do_diacritics = syn_config.stages.diacritize
     if do_diacritics is None:
         do_diacritics = voice.config.add_diacritics
     if do_diacritics:
-        diacritizer_model = syn_config.diacritizer_model or voice.config.diacritizer_model
+        diacritizer_model = syn_config.stages.diacritizer_model or voice.config.diacritizer_model
         working_text, stages["diacritics"] = timed(
-            lambda: voice.phonemizer.add_diacritics(
-                working_text, voice.config.lang_code, model=diacritizer_model
+            lambda: diacritize(
+                working_text, voice.config.lang_code, diacritizer_model=diacritizer_model
             )
         )
     else:
@@ -151,7 +154,7 @@ def bench_stages(voice: TTSVoice, text: str, syn_config: SynthesisConfig) -> Dic
     sentence_phonemes, stages["phonemize"] = timed(lambda: voice.phonemize(working_text))
 
     all_ids, stages["tokenize"] = timed(
-        lambda: [voice.phonemes_to_ids(p) for p in sentence_phonemes if p]
+        lambda: [voice.tokenizer.tokenize(p) for p in sentence_phonemes if p]
     )
 
     run_times: List[float] = []
@@ -160,16 +163,16 @@ def bench_stages(voice: TTSVoice, text: str, syn_config: SynthesisConfig) -> Dic
     for phoneme_ids in all_ids:
         if not phoneme_ids:
             continue
-        audio, run_elapsed = timed(lambda: voice.phoneme_ids_to_audio(phoneme_ids, syn_config))
+        (audio, _), run_elapsed = timed(lambda: voice._infer(phoneme_ids, syn_config))
         run_times.append(run_elapsed)
 
         def _postprocess():
             a = audio
-            if syn_config.normalize_audio:
+            if syn_config.audio.normalize:
                 max_val = np.max(np.abs(a))
                 a = np.zeros_like(a) if max_val < 1e-8 else a / max_val
-            if syn_config.volume != 1.0:
-                a = a * syn_config.volume
+            if syn_config.audio.volume != 1.0:
+                a = a * syn_config.audio.volume
             a = np.clip(a, -1.0, 1.0).astype(np.float32)
             return AudioChunk(sample_rate=voice.config.sample_rate, sample_width=2, sample_channels=1,
                                audio_float_array=a)

@@ -23,9 +23,17 @@ GPU providers come from the ONNX Runtime build, not from phoonnx: the default
 ``onnxruntime`` wheel is CPU-only (plus a few platform providers), ``ROCm``
 needs ``onnxruntime-rocm``, ``DirectML`` needs ``onnxruntime-directml``, and
 CUDA needs ``onnxruntime-gpu``.
+
+The number of threads a session runs one operator with comes from a
+``threads`` argument, then the ``PHOONNX_ORT_THREADS`` environment variable.
+Unset, ONNX Runtime uses one thread per core. A voice passes its thread count
+to every auxiliary graph, as it does its providers.
 """
 import hashlib
 import os
+import platform
+import shutil
+import tempfile
 import threading
 import weakref
 from pathlib import Path
@@ -33,6 +41,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import onnxruntime
 
+from phoonnx._onnx_external import external_data_locations
 from phoonnx.util import LOG
 
 #: A provider is either a name or a ``(name, options)`` pair.
@@ -52,10 +61,15 @@ CACHE_DIR_ENV_VAR = "PHOONNX_ORT_CACHE_DIR"
 
 #: Environment variable that turns session sharing off. Set it to ``0``/
 #: ``false``/``no`` to make every :func:`make_session` call build its own
-#: session, as it used to. Sharing is the default because a catalog entry is
+#: session. Sharing is the default because a catalog entry is
 #: not a model: 646 of the bundled omnivoice voices name the same 3 GB graph
 #: and differ only in the engine options applied at synthesis time.
 SHARE_SESSIONS_ENV_VAR = "PHOONNX_SHARE_ONNX_SESSIONS"
+
+#: Environment variable holding the number of threads a session runs one graph
+#: operator with (``intra_op_num_threads``). Unset or ``0``, ONNX Runtime uses
+#: one thread per core.
+THREADS_ENV_VAR = "PHOONNX_ORT_THREADS"
 
 #: Auto-detection preference order, best first. Only providers the installed
 #: runtime reports as available are kept.
@@ -68,6 +82,16 @@ PREFERRED_PROVIDERS: List[str] = [
     "OpenVINOExecutionProvider",  # Intel
     CPU_PROVIDER,
 ]
+
+#: Providers that run a graph on a GPU. On these, the ``auto`` precision keeps
+#: the full files, because dynamic int8 graphs are built for CPU kernels.
+GPU_PROVIDERS = frozenset({
+    "CUDAExecutionProvider",
+    "ROCMExecutionProvider",
+    "MIGraphXExecutionProvider",
+    "DmlExecutionProvider",
+    "CoreMLExecutionProvider",
+})
 
 #: Default session options per provider, applied when a provider is requested
 #: by name only.
@@ -111,7 +135,6 @@ def _autodetect() -> List[ProviderSpec]:
 
 def resolve_providers(
         providers: Optional[Sequence[ProviderSpec]] = None,
-        use_cuda: bool = False,
 ) -> List[ProviderSpec]:
     """
     Resolve the execution providers to run a session with.
@@ -120,18 +143,11 @@ def resolve_providers(
         providers: Ordered provider list; names or ``(name, options)`` pairs.
             When omitted, ``PHOONNX_ONNX_PROVIDERS`` is consulted and otherwise
             the best available provider is auto-detected.
-        use_cuda: Deprecated alias for ``providers=["CUDAExecutionProvider"]``.
-            Ignored when ``providers`` is given.
 
     Returns:
         A provider list, filtered to what the runtime offers and always ending
         in ``CPUExecutionProvider``.
     """
-    if providers is None and use_cuda:
-        LOG.warning("'use_cuda' is deprecated, pass "
-                    "providers=['CUDAExecutionProvider'] instead")
-        providers = ["CUDAExecutionProvider"]
-
     if providers is None:
         providers = _from_env()
 
@@ -157,6 +173,68 @@ def resolve_providers(
     return resolved
 
 
+def resolve_threads(threads: Optional[Union[int, str]] = None) -> Optional[int]:
+    """
+    Resolve the intra-op thread count of a session.
+
+    Parameters:
+        threads: Threads per graph operator, as a number or its digit string.
+            ``0`` asks for ONNX Runtime's default. When omitted,
+            ``PHOONNX_ORT_THREADS`` is consulted.
+
+    Returns:
+        The thread count, ``0`` for ONNX Runtime's default of one thread per
+        core, or ``None`` when neither the argument nor the environment sets it.
+
+    Raises:
+        ValueError: *threads* is not a whole number of zero or more. A
+            ``PHOONNX_ORT_THREADS`` value that is not one logs a warning and
+            gives ``None``.
+    """
+    if threads is None:
+        raw = os.environ.get(THREADS_ENV_VAR, "").strip()
+        if not raw:
+            return None
+        try:
+            return resolve_threads(raw)
+        except ValueError:
+            LOG.warning(f"{THREADS_ENV_VAR}={raw!r} is not a whole number of zero or more; "
+                        "ONNX Runtime uses one thread per core")
+            return None
+    if isinstance(threads, bool) or not str(threads).strip().isdigit():
+        raise ValueError(f"threads must be a whole number of zero or more, got {threads!r}")
+    return int(threads)
+
+
+def uses_gpu(providers: Sequence[ProviderSpec]) -> bool:
+    """Whether a resolved provider list holds a GPU provider."""
+    return any(_name(p) in GPU_PROVIDERS for p in providers)
+
+
+#: Where Linux lists the CPU feature flags.
+_CPUINFO = "/proc/cpuinfo"
+
+
+def _cpu_identity() -> str:
+    """Machine type and CPU feature flags, for the optimized-graph cache key.
+
+    onnxruntime may fuse operators for the instruction sets of the CPU that
+    optimized the graph, so a copy built on one machine must not be served to
+    another. Linux gives the flags in ``/proc/cpuinfo``; elsewhere the
+    processor name from ``platform`` stands in for them.
+    """
+    flags = ""
+    try:
+        with open(_CPUINFO, encoding="utf-8", errors="replace") as handle:
+            for line in handle:
+                if line.startswith(("flags", "Features")):
+                    flags = line.split(":", 1)[1].strip()
+                    break
+    except OSError:
+        pass
+    return f"{platform.machine()}|{flags or platform.processor()}"
+
+
 def _cache_key_path(
         model_path: Any,
         resolved_providers: Sequence[ProviderSpec],
@@ -164,15 +242,21 @@ def _cache_key_path(
 ) -> Path:
     """Deterministic cache-file path for a (model, provider list) pair.
 
-    The key is cheap to compute (path + size + mtime, no file hashing) but
-    changes whenever the model file, the onnxruntime build, or the provider
-    list changes, so a stale cache is never served silently.
+    The key is cheap to compute (path, size and mtime of the graph and of each
+    external-weights sidecar, no file hashing) but changes whenever one of
+    those files, the onnxruntime build, the provider list or the CPU changes,
+    so a stale cache is never served silently.
     """
     stat = os.stat(model_path)
     provider_key = ",".join(repr(p) for p in resolved_providers)
+    sidecars = []
+    for sidecar in _external_data_paths(str(model_path), os.path.realpath(str(model_path))):
+        sidecar_stat = os.stat(sidecar)
+        sidecars.append(
+            f"{os.path.basename(sidecar)}:{sidecar_stat.st_size}:{sidecar_stat.st_mtime_ns}")
     raw = (
         f"{os.path.abspath(str(model_path))}|{stat.st_size}|{stat.st_mtime_ns}|"
-        f"{onnxruntime.__version__}|{provider_key}"
+        f"{','.join(sidecars)}|{onnxruntime.__version__}|{provider_key}|{_cpu_identity()}"
     )
     digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
     return Path(cache_dir) / f"{digest}.ort_optimized.onnx"
@@ -228,43 +312,50 @@ def _sharing_enabled() -> bool:
     return value.strip().lower() not in ("0", "false", "no", "off")
 
 
-def _external_data_path(*model_paths: str) -> Optional[str]:
-    """Path of a model's external-weights sidecar, if it names one on disk.
+def _external_data_paths(*model_paths: str) -> List[str]:
+    """Paths of the external-weights sidecars of a graph, sorted, or ``[]``.
 
-    onnxruntime resolves the sidecar it finds inside the graph against the
-    graph's own directory, and phoonnx fetches models with that sidecar named
-    ``<model>_data`` (see ``model_manager._sidecar_url``) or, for graphs
-    exported with onnxruntime's own convention, ``<model>.data``. Either one,
-    if present, holds the weights the graph itself does not carry.
-
-    Takes several candidate locations for the graph, tried in order: the hub
-    cache lays a voice out as ``snapshots/<rev>/model.onnx``, a symlink whose
-    sidecar sits alongside *it*, resolving to ``blobs/<sha>`` with nothing
-    beside the blob at all. Probing only the resolved real path — as this
-    used to — never finds that sidecar, so external-data weights fetched
-    through the hub never entered the session key at all.
+    Sidecars are ``<model>_data``, ``<model>.data``, the gapless series
+    ``<model>_data_1``, ``_2``, ... and the files the graph names in its
+    ``external_data`` entries. The paths are candidate locations of one graph,
+    tried in order: a hub snapshot symlink has its sidecars beside it, the blob
+    it resolves to has none. The first location with any sidecar wins, as in
+    onnxruntime.
     """
+    try:
+        named = external_data_locations(model_paths[0]) if model_paths else []
+    except (OSError, ValueError):
+        named = []
     for model_path in model_paths:
-        for candidate in (f"{model_path}_data", f"{model_path}.data"):
-            if os.path.isfile(candidate):
-                return candidate
-    return None
+        folder = os.path.dirname(model_path)
+        found = [candidate
+                 for candidate in (f"{model_path}_data", f"{model_path}.data",
+                                   *(os.path.join(folder, name) for name in named))
+                 if os.path.isfile(candidate)]
+        number = 1
+        while os.path.isfile(f"{model_path}_data_{number}"):
+            found.append(f"{model_path}_data_{number}")
+            number += 1
+        if found:
+            return sorted(set(found))
+    return []
 
 
 def session_key(model_path: Any,
                 resolved: Sequence[ProviderSpec],
-                cache_dir: Optional[Union[str, Path]]) -> tuple:
+                cache_dir: Optional[Union[str, Path]],
+                threads: Optional[int] = None) -> tuple:
     """Identity of a session: two calls with the same key are interchangeable.
 
-    The model file is identified by its resolved real path plus its size and
-    modification time, so a voice that reaches the same cached artifact
+    The model file is identified by its resolved real path plus its size,
+    modification time and inode, so a voice that reaches the same cached artifact
     through a different symlink or a non-normalized path shares one session,
     while a file that was replaced on disk gets a new one rather than a stale
     session over weights that are no longer there. A graph with external
-    weights keeps the actual weights in a sidecar file the graph itself does
-    not change size or mtime when replaced, so that sidecar's (size, mtime)
-    is folded into the key too — otherwise a stable stub graph pointing at
-    swapped-out weights would keep serving the old session forever.
+    weights keeps those weights in sidecar files that the graph's own stat does
+    not track, so each sidecar's name, size, mtime and inode are folded in too:
+    a stable stub graph pointing at swapped-out weights would otherwise keep
+    serving the old session.
     """
     try:
         resolved_path = os.path.realpath(str(model_path))
@@ -272,17 +363,17 @@ def session_key(model_path: Any,
         resolved_path = str(model_path)
     try:
         stat = os.stat(resolved_path)
-        version = (stat.st_size, stat.st_mtime_ns)
+        version = (stat.st_size, stat.st_mtime_ns, stat.st_ino)
     except OSError:
         version = ()
-    sidecar = _external_data_path(str(model_path), resolved_path)
-    if sidecar is not None:
+    for sidecar in _external_data_paths(str(model_path), resolved_path):
         try:
             sidecar_stat = os.stat(sidecar)
-            version = version + (sidecar_stat.st_size, sidecar_stat.st_mtime_ns)
         except OSError:
-            pass
-    return (resolved_path, version, repr(list(resolved)), str(cache_dir or ""))
+            continue
+        version = version + (os.path.basename(sidecar), sidecar_stat.st_size,
+                             sidecar_stat.st_mtime_ns, sidecar_stat.st_ino)
+    return (resolved_path, version, repr(list(resolved)), str(cache_dir or ""), threads)
 
 
 def shared_sessions() -> Dict[tuple, onnxruntime.InferenceSession]:
@@ -295,8 +386,8 @@ def make_session(
         model_path: Any,
         providers: Optional[Sequence[ProviderSpec]] = None,
         sess_options: Optional[onnxruntime.SessionOptions] = None,
-        use_cuda: bool = False,
         cache_dir: Optional[Union[str, Path]] = None,
+        threads: Optional[int] = None,
 ) -> onnxruntime.InferenceSession:
     """
     Return an ``InferenceSession`` on the resolved execution providers,
@@ -308,9 +399,9 @@ def make_session(
     differs between them (the engine options, the language, the tokenizer)
     lives in the voice, not in the session. Sharing only ever happens between
     calls that would have produced identical sessions — same file, same
-    providers, same optimized-graph cache, and default session options. Pass
-    an explicit ``sess_options`` (or set ``PHOONNX_SHARE_ONNX_SESSIONS=0``) to
-    get a private session.
+    providers, same optimized-graph cache, same thread count, and default
+    session options. Pass an explicit ``sess_options`` (or set
+    ``PHOONNX_SHARE_ONNX_SESSIONS=0``) to get a private session.
 
     Parameters:
         cache_dir: Directory to cache the ORT-optimized graph in. When given
@@ -321,14 +412,18 @@ def make_session(
             skipping the optimization pass. A stale or corrupt cache file
             is deleted and the session falls back to a normal load. Default
             (no env var, no argument): unchanged behaviour.
+        threads: Threads per graph operator (``intra_op_num_threads``), as
+            :func:`resolve_threads` reads it. An explicit ``sess_options``
+            keeps its own thread settings.
     """
-    resolved = resolve_providers(providers, use_cuda=use_cuda)
+    resolved = resolve_providers(providers)
+    threads = resolve_threads(threads)
     cache_dir = cache_dir if cache_dir is not None else os.environ.get(CACHE_DIR_ENV_VAR)
 
     if sess_options is not None or not _sharing_enabled():
-        return _build_session(model_path, resolved, sess_options, cache_dir)
+        return _build_session(model_path, resolved, sess_options or _thread_options(threads), cache_dir)
 
-    key = session_key(model_path, resolved, cache_dir)
+    key = session_key(model_path, resolved, cache_dir, threads or None)
     with _SHARED_LOCK:
         session = _SHARED_SESSIONS.get(key)
         if session is not None:
@@ -344,7 +439,7 @@ def make_session(
             session = _SHARED_SESSIONS.get(key)
         if session is not None:
             return session
-        session = _build_session(model_path, resolved, sess_options, cache_dir)
+        session = _build_session(model_path, resolved, _thread_options(threads), cache_dir)
         with _SHARED_LOCK:
             _SHARED_SESSIONS[key] = session
             # The lock has done its job once the session it guarded is
@@ -356,6 +451,15 @@ def make_session(
             if _BUILD_LOCKS.get(key) is build_lock:
                 del _BUILD_LOCKS[key]
         return session
+
+
+def _thread_options(threads: Optional[int]) -> Optional[onnxruntime.SessionOptions]:
+    """Session options that run each operator on *threads* threads, or ``None`` for the defaults."""
+    if not threads:
+        return None
+    options = onnxruntime.SessionOptions()
+    options.intra_op_num_threads = threads
+    return options
 
 
 def _build_session(
@@ -379,7 +483,7 @@ def _build_session(
 
     if cache_path.is_file():
         try:
-            cached_options = onnxruntime.SessionOptions()
+            cached_options = sess_options or onnxruntime.SessionOptions()
             cached_options.graph_optimization_level = (
                 onnxruntime.GraphOptimizationLevel.ORT_DISABLE_ALL
             )
@@ -398,10 +502,28 @@ def _build_session(
             except OSError:
                 pass
 
-    build_options = sess_options or onnxruntime.SessionOptions()
-    build_options.optimized_model_filepath = str(cache_path)
-    session = onnxruntime.InferenceSession(
-        str(model_path), sess_options=build_options, providers=resolved,
-    )
+    # onnxruntime writes the copy and its weights file into a private folder,
+    # and each is renamed into place once complete, the graph last: a reader
+    # sees the graph only when its weights are already there. The weights go
+    # to a file beside the copy, so the copy does not name the original's
+    # sidecars by a path relative to a folder they are not in.
+    staging = tempfile.mkdtemp(prefix=".staging-", dir=cache_dir)
+    try:
+        staged_graph = os.path.join(staging, cache_path.name)
+        staged_weights = f"{staged_graph}.data"
+        build_options = sess_options or onnxruntime.SessionOptions()
+        build_options.optimized_model_filepath = staged_graph
+        build_options.add_session_config_entry(
+            "session.optimized_model_external_initializers_file_name",
+            os.path.basename(staged_weights))
+        session = onnxruntime.InferenceSession(
+            str(model_path), sess_options=build_options, providers=resolved,
+        )
+        if os.path.isfile(staged_weights):
+            os.replace(staged_weights, f"{cache_path}.data")
+        if os.path.isfile(staged_graph):
+            os.replace(staged_graph, cache_path)
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
     _warn_on_provider_fallback(resolved, session)
     return session

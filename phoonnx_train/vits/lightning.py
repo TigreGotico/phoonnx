@@ -1,6 +1,6 @@
 import logging
 from pathlib import Path
-from typing import List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 import pytorch_lightning as pl
 import torch
@@ -69,6 +69,12 @@ class VitsModel(pl.LightningModule):
         external_speaker_embedding: bool = False,
         speaker_embedding_dim: int = 512,
         n_langs: int = 0,
+        # text-encoder input: "ids", or a features.json table read by
+        # phoonnx_train.vits.input_features with "residual" or "composition"
+        input_layer: str = "ids",
+        input_features: Optional[Dict[str, Any]] = None,
+        # a language embedding in the text encoder, added to every input token
+        encoder_lang: bool = False,
         # training
         dataset: Optional[List[Union[str, Path]]] = None,
         learning_rate: float = 2e-4,
@@ -95,6 +101,8 @@ class VitsModel(pl.LightningModule):
         # GAN training with two optimizers requires manual optimization
         # under pytorch-lightning >= 2.0
         self.automatic_optimization = False
+        # The H/ASP encoder loads on the first speaker-consistency loss.
+        self._speaker_encoder = None
 
         if (self.hparams.num_speakers > 1 or self.hparams.external_speaker_embedding) and (
             self.hparams.gin_channels <= 0
@@ -126,6 +134,9 @@ class VitsModel(pl.LightningModule):
             external_speaker_embedding=self.hparams.external_speaker_embedding,
             speaker_embedding_dim=self.hparams.speaker_embedding_dim,
             n_langs=self.hparams.n_langs,
+            input_layer=self.hparams.input_layer,
+            input_features=self.hparams.input_features,
+            encoder_lang=self.hparams.encoder_lang,
         )
         self.model_d = MultiPeriodDiscriminator(
             use_spectral_norm=self.hparams.use_spectral_norm
@@ -152,12 +163,7 @@ class VitsModel(pl.LightningModule):
         ``<name>.*`` key must gain that prefix; otherwise it is left as-is."""
         for name in self._COMPILE_WRAPPED_SUBMODULES:
             prefix = name + "."
-            submodule = getattr(self, name, None)
-            if (
-                key.startswith(prefix)
-                and submodule is not None
-                and hasattr(submodule, "_orig_mod")
-            ):
+            if key.startswith(prefix) and hasattr(getattr(self, name), "_orig_mod"):
                 return prefix + "_orig_mod." + key[len(prefix):]
         return key
 
@@ -183,6 +189,14 @@ class VitsModel(pl.LightningModule):
             }
 
     def on_load_checkpoint(self, checkpoint: dict) -> None:
+        # The feature table is not a weight, so a resume would read a changed one without a word.
+        saved = checkpoint.get("hyper_parameters", {})
+        if (saved.get("input_layer", "ids"), saved.get("input_features")) != (
+                self.hparams.input_layer, self.hparams.input_features):
+            raise ValueError(
+                "the checkpoint was trained with another text-encoder input layer or feature table; "
+                "resume with the same --input-layer and --input-features, or warm-start from it with "
+                "--discard-encoder, which keeps every weight but the text-encoder input")
         # Restore the random state first, so the shuffle sequence continues from
         # where the run left off. A checkpoint written before this was recorded
         # carries no rng_state and resumes as it always did.
@@ -241,6 +255,15 @@ class VitsModel(pl.LightningModule):
         full_dataset = PhoonnxDataset(
             self.hparams.dataset, max_phoneme_ids=max_phoneme_ids
         )
+        n_langs = self.hparams.n_langs
+        if n_langs > 1:
+            unknown = sum(utt.language_id is None or not 0 <= utt.language_id < n_langs
+                          for utt in full_dataset.utterances)
+            if unknown:
+                raise ValueError(
+                    f"The model has {n_langs} languages, and {unknown} of {len(full_dataset)} "
+                    f"utterances have no language_id from 0 to {n_langs - 1}. "
+                    "Preprocess each language with --lang-id-map.")
         valid_set_size = int(len(full_dataset) * validation_split)
         train_set_size = len(full_dataset) - valid_set_size - num_test_examples
 
@@ -344,9 +367,8 @@ class VitsModel(pl.LightningModule):
         opt_d.step()
 
     def on_train_epoch_end(self):
-        # With manual optimization Lightning no longer steps the
-        # schedulers; step both ExponentialLR schedulers once per epoch,
-        # matching the old automatic-optimization behaviour.
+        # With manual optimization Lightning does not step the schedulers,
+        # so step both ExponentialLR schedulers here, once per epoch.
         for scheduler in self.lr_schedulers():
             scheduler.step()
 
@@ -360,6 +382,11 @@ class VitsModel(pl.LightningModule):
             batch.spectrogram_lengths,
             batch.speaker_ids if batch.speaker_ids is not None else None,
         )
+        outputs = self.model_g(
+            x, x_lengths, spec, spec_lengths, sid=speaker_ids,
+            speaker_embedding=batch.d_vectors, lid=batch.language_ids,
+            **self._encoder_inputs(batch),
+        )
         (
             y_hat,
             l_length,
@@ -368,10 +395,7 @@ class VitsModel(pl.LightningModule):
             _x_mask,
             z_mask,
             (_z, z_p, m_p, logs_p, _m_q, logs_q),
-        ) = self.model_g(
-            x, x_lengths, spec, spec_lengths, sid=speaker_ids,
-            speaker_embedding=batch.d_vectors, lid=batch.language_ids,
-        )
+        ) = outputs
         self._y_hat = y_hat
 
         mel = spec_to_mel_torch(
@@ -417,6 +441,9 @@ class VitsModel(pl.LightningModule):
             loss_fm = feature_loss(fmap_r, fmap_g)
             loss_gen, _losses_gen = generator_loss(y_d_hat_g)
             loss_gen_all = loss_gen + loss_fm + loss_mel + loss_dur + loss_kl
+            loss_extra = self._extra_generator_loss(batch, outputs)
+            if loss_extra is not None:
+                loss_gen_all = loss_gen_all + loss_extra
 
             loss_scl = self._speaker_consistency_loss(y, y_hat)
             if loss_scl is not None:
@@ -427,13 +454,21 @@ class VitsModel(pl.LightningModule):
 
             return loss_gen_all
 
+    def _encoder_inputs(self, batch: Batch) -> Dict[str, torch.Tensor]:
+        """Keyword arguments of ``model_g`` that the text-encoder input of the batch needs besides its ids."""
+        return {}
+
+    def _extra_generator_loss(self, batch: Batch, outputs: tuple) -> Optional[torch.Tensor]:
+        """A weighted loss that a subclass adds to the generator loss; *outputs* is the ``model_g`` result."""
+        return None
+
     def _speaker_consistency_loss(self, y: torch.Tensor,
                                   y_hat: torch.Tensor) -> Optional[torch.Tensor]:
         """Cosine-similarity speaker-consistency loss between the frozen
         H/ASP embeddings of the real and generated audio segments."""
         if not self.hparams.speaker_encoder_checkpoint:
             return None
-        if getattr(self, "_speaker_encoder", None) is None:
+        if self._speaker_encoder is None:
             from phoonnx_train.vits.speaker_encoder import \
                 load_hasp_speaker_encoder
             self._speaker_encoder = load_hasp_speaker_encoder(

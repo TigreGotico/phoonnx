@@ -85,7 +85,7 @@ def test_parse_outputs_wav_and_extras():
         [np.zeros((1, 1, 512), np.float32), np.array([512]), np.array([[3, 4]])], _req())
     assert res.audio.shape == (512,)
     assert "durations" in res.extras and "wav_lengths" in res.extras
-    # also exposed under the uniform key TTSVoice.phoneme_ids_to_audio reads
+    # also exposed under the uniform key TTSVoice._infer reads
     assert "phoneme_id_samples" in res.extras
     np.testing.assert_array_equal(res.extras["phoneme_id_samples"], [3, 4])
 
@@ -102,19 +102,6 @@ def test_default_params():
     assert OptiSpeechAdapter().default_params() == {"d_factor": 1.0, "p_factor": 1.0, "e_factor": 1.0}
 
 
-def test_length_scale_falls_back_to_d_factor():
-    # SynthesisConfig.length_scale is the canonical speed knob; honour it when
-    # the adapter's native "d_factor" key is not explicitly set.
-    feed = OptiSpeechAdapter().build_feed_dict(_req(length_scale=1.3), OPTISPEECH_SESSION)
-    assert feed["scales"] == pytest.approx([1.3, 1.0, 1.0])
-
-
-def test_d_factor_takes_precedence_over_length_scale():
-    feed = OptiSpeechAdapter().build_feed_dict(
-        _req(d_factor=0.7, length_scale=1.3), OPTISPEECH_SESSION)
-    assert feed["scales"] == pytest.approx([0.7, 1.0, 1.0])
-
-
 def test_config_bridge():
     vc = voice_config_from_optispeech_meta(META)
     assert vc.engine == Engine.OPTISPEECH
@@ -127,7 +114,7 @@ def test_config_bridge():
 
 def test_config_bridge_native_roundtrip():
     vc = voice_config_from_optispeech_meta(META)
-    native = vc.to_native_dict()
+    native = vc.to_dict()
     assert native["engine"] == "optispeech"
     vc2 = VoiceConfig.from_dict(dict(native))
     assert vc2.engine == Engine.OPTISPEECH
@@ -144,7 +131,7 @@ def test_ipa_tokenizer_routes_through_phoonnx_espeak():
     from phoonnx_train.optispeech.text import symbols
     from phoonnx_train.optispeech.text.normalization import (
         collapse_whitespace, intersperse)
-    from scriptconv.phonemizers.mul import EspeakPhonemizer
+    from scriptconv_copyleft.phonemizers.mul import EspeakPhonemizer
 
     text = "hello world"
     tok = IPATokenizer(add_blank=False, add_bos_eos=False, normalize_text=True)

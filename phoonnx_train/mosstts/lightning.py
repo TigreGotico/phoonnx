@@ -12,8 +12,8 @@ Objective (mirrors upstream ``finetuning/sft.py::compute_supervised_loss``):
    shorthand: 1 for the text head, 32 split evenly across the ``n_vq`` audio heads
    (2.0 each at ``n_vq=16``).
 
-This is the global-local (RQ-Transformer) objective of arXiv:2603.18090, *not* the
-delay-pattern one: there is no per-codebook time shift and no ``λ`` schedule over
+This is the global-local (RQ-Transformer) kind of objective that arXiv:2603.18090 calls
+"Local Transformer", *not* the delay-pattern one: there is no per-codebook time shift and no ``λ`` schedule over
 codebook index — every audio head carries the same weight.
 
 Optimizer and schedule defaults are upstream's: AdamW ``lr=1e-5``, ``betas=(0.9, 0.95)``,
@@ -242,11 +242,9 @@ class MossTTSNanoModule(pl.LightningModule):
         configured = self.hparams.get("max_train_steps")
         if configured:
             return int(configured)
-        trainer = getattr(self, "trainer", None)
-        if trainer is not None:
-            estimated = getattr(trainer, "estimated_stepping_batches", None)
-            if estimated is not None and math.isfinite(float(estimated)):
-                return max(int(estimated), 1)
+        estimated = self.trainer.estimated_stepping_batches
+        if math.isfinite(float(estimated)):
+            return max(int(estimated), 1)
         return 1
 
     def configure_optimizers(self):

@@ -30,6 +30,8 @@ LOG = logging.getLogger(__name__)
 _REGISTRY: Dict[str, Type[BaseOnnxAdapter]] = {}
 _DETECT_ORDER: List[str] = []
 _PRIORITIES: Dict[str, int] = {}
+# Engines that a config can name but that have no adapter: never fall back to VITS.
+_TRAINING_ONLY = {"phonevits"}
 
 
 def register_engine(
@@ -90,11 +92,14 @@ def detect_engine(
     # path, a language-id input), so a lower-priority adapter can otherwise claim
     # a voice that explicitly asked for another engine.
     named = (config or {}).get("engine")
-    named = getattr(named, "value", named)
-    if isinstance(named, str) and named.strip().lower() in _REGISTRY:
-        name = named.strip().lower()
-        LOG.debug("Using the engine named by the voice config: %s", name)
-        return _REGISTRY[name]()
+    # str.strip gives a plain str for an Engine member too.
+    named = named.strip().lower() if isinstance(named, str) else None
+    if named in _REGISTRY:
+        LOG.debug("Using the engine named by the voice config: %s", named)
+        return _REGISTRY[named]()
+    if named in _TRAINING_ONLY:
+        raise ValueError(f"The {named!r} engine has no inference adapter: "
+                         "phoonnx cannot synthesise this voice")
 
     for name in _DETECT_ORDER:
         cls = _REGISTRY[name]
@@ -144,6 +149,7 @@ def _register_builtins() -> None:
     from phoonnx.engines.pockettts import PocketTTSAdapter
     from phoonnx.engines.sparktts import SparkTTSAdapter
     from phoonnx.engines.qwen3tts import Qwen3TTSAdapter
+    from phoonnx.engines.libratts import LibraTTSAdapter
     from phoonnx.engines.outetts import OuteTTSAdapter
     from phoonnx.engines.arktts import ArkTTSAdapter
     from phoonnx.engines.omnivoice import OmniVoiceAdapter
@@ -152,6 +158,10 @@ def _register_builtins() -> None:
     from phoonnx.engines.orpheus import OrpheusAdapter
     from phoonnx.engines.magpie import MagpieAdapter
     from phoonnx.engines.mosstts import MossTTSNanoAdapter
+    from phoonnx.engines.rapido import RapidoAdapter
+    from phoonnx.engines.tinyvoca import TinyVocaAdapter
+    from phoonnx.engines.xvits import XVitsAdapter
+    from phoonnx.engines.pawp import PawpAdapter
 
     # OptiSpeech shares VITS-like x/x_lengths/scales inputs with Matcha, but has
     # a distinctive metadata + wav/durations output signature — check it first.
@@ -186,21 +196,32 @@ def _register_builtins() -> None:
     # Indic Parler is the only encoder-decoder engine: its prefill graph is the
     # only one that takes codec_input_ids + prompt_input_ids + encoder_hidden_states
     # together, so it is probed early and can never steal another engine's model.
-    register_engine("indic_parler", IndicParlerAdapter, detect_priority=18)
+    register_engine("indic_parler", IndicParlerAdapter, detect_priority=16)
     register_engine("neutts", NeuTTSAdapter, detect_priority=27)
     register_engine("pockettts", PocketTTSAdapter, detect_priority=26)
     register_engine("sparktts", SparkTTSAdapter, detect_priority=25)
-    register_engine("qwen3tts", Qwen3TTSAdapter, detect_priority=24)
-    register_engine("outetts", OuteTTSAdapter, detect_priority=23)
-    register_engine("arktts", ArkTTSAdapter, detect_priority=22)
-    register_engine("omnivoice", OmniVoiceAdapter, detect_priority=21)
+    register_engine("qwen3tts", Qwen3TTSAdapter, detect_priority=23)
+    # authoritative-only: detect() requires engine="libratts"
+    register_engine("libratts", LibraTTSAdapter, detect_priority=24)
+    register_engine("outetts", OuteTTSAdapter, detect_priority=22)
+    register_engine("arktts", ArkTTSAdapter, detect_priority=21)
+    register_engine("omnivoice", OmniVoiceAdapter, detect_priority=20)
     register_engine("llasa", LlasaAdapter, detect_priority=15)
     register_engine("orpheus", OrpheusAdapter, detect_priority=14)
-    register_engine("magpie", MagpieAdapter, detect_priority=19)
+    register_engine("magpie", MagpieAdapter, detect_priority=17)
+    # tiny-voca is the only graph that takes a stress input beside its tokens.
+    register_engine("tinyvoca", TinyVocaAdapter, detect_priority=18)
     # MOSS-TTS-Nano is authoritative-only: detect() requires an explicit
     # engine="mosstts" in the voice config, so its priority among the
     # heuristic-probed engines above is irrelevant.
-    register_engine("mosstts", MossTTSNanoAdapter, detect_priority=20)
+    register_engine("mosstts", MossTTSNanoAdapter, detect_priority=19)
+    # Rápido is authoritative-only too: detect() requires engine="rapido".
+    register_engine("rapido", RapidoAdapter, detect_priority=37)
+    # x-vits is the only voice whose primary graph is an encoder taking ids + lengths and
+    # giving x + x_mask; its other four graphs load from engine_params.
+    register_engine("xvits", XVitsAdapter, detect_priority=38)
+    # PAWP-TTS is the only encoder with the inputs lang_ids, stress_ids and boundary_flags.
+    register_engine("pawp", PawpAdapter, detect_priority=39)
 
 
 _register_builtins()

@@ -72,14 +72,18 @@ around **30x slower than real time** — Orpheus is a GPU engine. Canopy Labs an
 ``"not supported ... will be released very soon"``), so there is no smaller Orpheus to
 fall back to. The voices are indexed for completeness; do not pick one as a CPU default.
 """
+import secrets
+import threading
 from typing import Any, Dict, List, Optional
 
 import numpy as np
 import onnxruntime
-from quebra_frases import sentence_tokenize
+from quebra_frases import span_indexed_sentence_tokenize
 
-from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
-from phoonnx.providers import make_session
+from phoonnx.engines._sampling import apply_repetition_penalty
+from phoonnx.engines._sampling import NUCLEUS_HEAD, ranked, softmax
+from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
+from phoonnx.providers import make_session, resolve_threads
 from phoonnx.util import LOG
 
 SAMPLE_RATE = 24000
@@ -102,32 +106,11 @@ AUDIO_TOKEN_BASE = 128266
 CODEBOOK_SIZE = 4096
 AUDIO_TOKEN_LAST = AUDIO_TOKEN_BASE + TOKENS_PER_FRAME * CODEBOOK_SIZE - 1   # 156937
 
-
-def _softmax(x: np.ndarray) -> np.ndarray:
-    z = np.asarray(x, np.float64)
-    z = z - z.max()
-    e = np.exp(z)
-    return e / e.sum()
-
-
-def _apply_repetition_penalty(scores: np.ndarray, seen: np.ndarray, penalty: float) -> np.ndarray:
-    """Divide the score of tokens in ``seen`` by ``penalty`` (multiply when negative).
-
-    ``seen`` spans the **prompt as well as the generated run**, and is not windowed. That
-    is vLLM's ``repetition_penalty``, which is the sampler upstream serves this checkpoint
-    with — unlike llama.cpp's windowed penalty (see
-    :data:`phoonnx.engines.neutts.REPETITION_WINDOW`) and unlike penalising only what has
-    been generated. Orpheus needs a strong penalty (upstream default 1.3) or it stalls on
-    runs of silence tokens.
-    """
-    if penalty == 1.0 or seen.size == 0:
-        return scores
-    out = scores.copy()
-    idx = np.unique(seen[(seen >= 0) & (seen < out.shape[0])])
-    if idx.size:
-        s = out[idx]
-        out[idx] = np.where(s < 0, s * penalty, s / penalty)
-    return out
+#: onnxruntime's seed is process-wide; it must not change between set_seed, the
+#: session build that reads it and the run that draws the noise
+_SEED_LOCK = threading.Lock()
+#: onnxruntime.set_seed takes an int64
+_ORT_SEED_RANGE = 2 ** 63
 
 
 def _sample(scores: np.ndarray, temperature: float, top_p: float,
@@ -143,9 +126,9 @@ def _sample(scores: np.ndarray, temperature: float, top_p: float,
     s = np.asarray(scores, np.float32)
     if temperature <= 0:
         return int(np.argmax(s))
-    probs = _softmax(s / float(temperature))
+    probs = softmax(s / float(temperature))
     if 0 < top_p < 1:
-        order = np.argsort(probs)[::-1]
+        order = ranked(probs, NUCLEUS_HEAD, top_p)
         cumulative = np.cumsum(probs[order])
         # keep every token up to and including the one that crosses top_p
         keep = order[:max(1, int(np.searchsorted(cumulative, top_p)) + 1)]
@@ -157,6 +140,9 @@ def _sample(scores: np.ndarray, temperature: float, top_p: float,
 
 class OrpheusAdapter(BaseOnnxAdapter):
     """Adapter for the Orpheus family (Llama codec-LM + SNAC 24 kHz decoder)."""
+    PACE_CONTROL = False  # a codec language model: the model decides when the speech ends
+
+    SPEAKER_NAMES = True
 
     MEMOIZED_WRITES = {
         # KV-cache geometry, read off the model's own input shapes.
@@ -172,6 +158,9 @@ class OrpheusAdapter(BaseOnnxAdapter):
 
     def __init__(self):
         self.snac: Optional[onnxruntime.InferenceSession] = None
+        self.snac_path: Optional[str] = None
+        self.snac_providers: Optional[List[Any]] = None
+        self.snac_threads: Optional[int] = None
         self.tokenizer = None
         self.voices: List[str] = []
         self.default_voice: Optional[str] = None
@@ -198,22 +187,17 @@ class OrpheusAdapter(BaseOnnxAdapter):
             "max_chunk_chars": float(self.MAX_CHUNK_CHARS),
         }
 
-    def param_labels(self) -> Dict[str, str]:
-        return {
-            "temperature": "sampling temperature",
-            "top_p": "top-p (nucleus)",
-            "repetition_penalty": "repetition penalty",
-            "max_new_tokens": "max audio tokens (~82/s)",
-            "max_chunk_chars": "target characters per model call",
-            "voice": "voice name written into the prompt",
-        }
-
     def configure(self, voice_config: Any) -> None:
         """Load the SNAC decoder, the checkpoint's BPE and the voice list from
         ``engine_params``."""
-        ep = getattr(voice_config, "engine_params", None) or {}
+        ep = voice_config.engine_params
         if self.snac is None and ep.get("snac_decoder_path"):
-            self.snac = make_session(ep["snac_decoder_path"], providers=ep.get("providers"))
+            self.snac_path = ep["snac_decoder_path"]
+            self.snac_providers = ep.get("providers")
+            self.snac_threads = ep.get("threads")
+            # a session built while a seeded call holds the seed would repeat its noise
+            with _SEED_LOCK:
+                self.snac = make_session(self.snac_path, providers=self.snac_providers, threads=self.snac_threads)
         if self.tokenizer is None and ep.get("tokenizer_path"):
             from phoonnx.tokenizer import load_hf_tokenizer
             self.tokenizer = load_hf_tokenizer(ep["tokenizer_path"])
@@ -240,22 +224,23 @@ class OrpheusAdapter(BaseOnnxAdapter):
         """Pick the voice name: an explicit per-call ``voice``, else the speaker this
         phoonnx voice is pinned to, else the checkpoint's default.
 
-        A multi-speaker Orpheus voice carries its names in ``speaker_id_map``, so a plain
-        ``speaker_id`` selects one too — the name, not the index, is what reaches the
-        model.
+        A multi-speaker Orpheus voice carries its names in ``speaker_id_map``, so
+        ``speaker`` selects one too, as a name or an id. The name, not the index,
+        reaches the model.
         """
         name = None
         if syn_config is not None:
-            name = (syn_config.extra_params or {}).get("voice")
-        cfg = getattr(voice, "config", None)
-        if not name and syn_config is not None and syn_config.speaker_id is not None:
-            id_map = getattr(cfg, "speaker_id_map", None) or {}
-            for speaker, index in id_map.items():
-                if int(index) == int(syn_config.speaker_id):
-                    name = speaker
+            name = syn_config.extra.get("voice")
+        speaker = None if syn_config is None else syn_config.speaker
+        if not name and isinstance(speaker, str):
+            name = speaker
+        elif not name and speaker is not None:
+            for candidate, index in voice.config.speaker_id_map.items():
+                if int(index) == int(speaker):
+                    name = candidate
                     break
         if not name:
-            name = (getattr(cfg, "engine_params", None) or {}).get("voice")
+            name = voice.config.engine_params.get("voice")
         if not name:
             name = self.default_voice
         if name and self.voices and name not in self.voices:
@@ -277,10 +262,14 @@ class OrpheusAdapter(BaseOnnxAdapter):
             return [text]
         chunks: List[str] = []
         current = ""
-        for sentence in sentence_tokenize(text) or [text]:
-            sentence = sentence.strip()
+        previous_end = None
+        for start, end, _ in span_indexed_sentence_tokenize(text) or [(0, len(text), text)]:
+            sentence = text[start:end].strip()
             if not sentence:
                 continue
+            # no space between sentences where the text has none (Chinese, Japanese)
+            joint = "" if start == previous_end else " "
+            previous_end = end
             pieces = [sentence]
             if len(sentence) > max_chars:
                 pieces, word_chunk = [], ""
@@ -292,11 +281,14 @@ class OrpheusAdapter(BaseOnnxAdapter):
                         word_chunk = f"{word_chunk} {word}".strip()
                 if word_chunk:
                     pieces.append(word_chunk)
-            for piece in pieces:
-                if current and len(current) + 1 + len(piece) > max_chars:
+            for index, piece in enumerate(pieces):
+                separator = joint if index == 0 else " "
+                if current and len(current) + len(separator) + len(piece) > max_chars:
                     chunks.append(current)
                     current = ""
-                current = f"{current} {piece}".strip()
+                if current:
+                    current += separator
+                current += piece
         if current:
             chunks.append(current)
         return chunks
@@ -321,7 +313,7 @@ class OrpheusAdapter(BaseOnnxAdapter):
             raise RuntimeError("Orpheus voice missing tokenizer_path in engine_params")
         budget = int(self.MAX_CHUNK_CHARS)
         if syn_config is not None:
-            budget = int((syn_config.extra_params or {}).get("max_chunk_chars", budget))
+            budget = int(syn_config.extra.get("max_chunk_chars", budget))
         name = self.resolve_voice(voice, syn_config)
         return [self.build_prompt_ids(chunk, name)
                 for chunk in self.chunk_text(text, max(1, budget))]
@@ -355,14 +347,43 @@ class OrpheusAdapter(BaseOnnxAdapter):
             s2.extend((c[2], c[3], c[5], c[6]))
         return [s0, s1, s2]
 
-    def decode_codes(self, streams: List[List[int]]) -> np.ndarray:
+    def decode_codes(self, streams: List[List[int]],
+                     snac: Optional[onnxruntime.InferenceSession] = None) -> np.ndarray:
         """Three SNAC code streams -> mono float32 waveform at 24 kHz."""
         if not streams[0]:
             return np.zeros(0, np.float32)
-        names = [i.name for i in self.snac.get_inputs()]
+        snac = snac or self.snac
+        names = list(graph_inputs(snac))
         feed = {n: np.asarray(s, np.int64).reshape(1, -1) for n, s in zip(names, streams)}
-        audio = self.snac.run(None, feed)[0]
+        audio = snac.run(None, feed)[0]
         return np.asarray(audio, np.float32).reshape(-1)
+
+    def decode_codes_seeded(self, streams: List[List[int]], seed: int) -> np.ndarray:
+        """Decode on a private SNAC session whose noise starts from ``seed``.
+
+        SNAC's noise blocks are ``RandomNormalLike`` nodes with no seed attribute.
+        onnxruntime seeds each one from its process-wide seed when it builds the
+        session, then advances it on every run. A seed therefore fixes only the first
+        run of a session built right after ``onnxruntime.set_seed``, so a seeded call
+        decodes on a new session and leaves the shared one alone. The process-wide
+        seed is drawn from entropy again before the lock is released, so a session
+        built later does not repeat this call's noise. Seeds that differ by a
+        multiple of 2**63 give the same SNAC noise. Each seeded call pays for one
+        session build, about 0.3 s on CPU.
+
+        On CUDA the noise nodes draw from one process-wide generator, so an unseeded
+        decode that runs during a seeded one can still change the seeded audio. Only
+        a decode on CPU, or with no concurrent decode, reproduces exactly.
+        """
+        with _SEED_LOCK:
+            onnxruntime.set_seed(seed % _ORT_SEED_RANGE)
+            try:
+                options = onnxruntime.SessionOptions()
+                options.intra_op_num_threads = resolve_threads(self.snac_threads) or 0
+                snac = make_session(self.snac_path, providers=self.snac_providers, sess_options=options)
+                return self.decode_codes(streams, snac)
+            finally:
+                onnxruntime.set_seed(secrets.randbits(63))
 
     # ------------------------------------------------------------------
     # autoregressive loop
@@ -390,7 +411,7 @@ class OrpheusAdapter(BaseOnnxAdapter):
         history = list(prompt_ids)
         for step in range(max_new):
             scores = np.asarray(logits, np.float32)[0, -1]
-            scores = _apply_repetition_penalty(scores, np.asarray(history, np.int64), penalty)
+            scores = apply_repetition_penalty(scores, np.asarray(history, np.int64), penalty)
             token = _sample(scores, temperature, top_p, rng)
             # upstream passes ``stop_token_ids=[49158]``, which is the *text* token
             # "Ġrez" and can never be emitted mid-audio — a no-op left in their serving
@@ -427,20 +448,28 @@ class OrpheusAdapter(BaseOnnxAdapter):
             raise RuntimeError("Orpheus voice missing tokenizer_path in engine_params")
         if request.params.get("reference_audio") is not None:
             raise RuntimeError(
-                "Orpheus clones in context from a transcribed reference, not from a bare "
-                "clip: pass speaker_reference_text alongside the audio, or select a named "
-                "voice with extra_params={'voice': ...}")
+                "Orpheus voices do not clone: a speaker reference is not supported. "
+                "Select a preset voice with extra={'voice': ...}")
 
         p = {**self.default_params(), **request.params}
         seed = p.get("seed")
-        rng = np.random.default_rng(None if seed is None else int(seed))
+        if seed is not None:
+            seed = int(seed)
+            if seed < 0:
+                raise ValueError(f"an Orpheus seed must be a non-negative integer, got {seed}")
+            if self.snac_path is None:
+                raise RuntimeError("a seeded Orpheus call rebuilds the SNAC decoder and "
+                                   "needs snac_decoder_path in engine_params")
+        rng = np.random.default_rng(seed)
         prompt_ids = [int(i) for i in np.asarray(request.phoneme_ids).reshape(-1)]
         token_ids = self.generate(session, prompt_ids, p, rng)
         streams = self.token_ids_to_codes(token_ids)
         if not streams[0]:
             raise RuntimeError("Orpheus generated no complete SNAC frame — lower the "
                                "temperature or pick another voice")
-        return AdapterSynthesisResult(audio=self.decode_codes(streams),
+        audio = (self.decode_codes(streams) if seed is None
+                 else self.decode_codes_seeded(streams, seed))
+        return AdapterSynthesisResult(audio=audio,
                                       extras={"frames": len(streams[0]),
                                               "tokens": len(token_ids)})
 

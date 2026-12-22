@@ -1,9 +1,12 @@
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
 from phoonnx.engines.base import (AdapterSynthesisRequest, AdapterSynthesisResult,
                                    BaseOnnxAdapter)
-from phoonnx.engines.zipvoice import ZipVoiceAdapter, _resample
+from phoonnx.audio_fx import resample_rate
+from phoonnx.engines.zipvoice import ZipVoiceAdapter
 
 
 def _req(**params):
@@ -41,11 +44,12 @@ def test_synthesize_hook_default_is_single_pass():
     """The base synthesize() hook = build_feed_dict -> run -> parse_outputs."""
     class _A(BaseOnnxAdapter):
         def build_feed_dict(self, request, session): return {"x": np.array([3.0])}
-        def parse_outputs(self, outputs, request): return AdapterSynthesisResult(audio=outputs[0])
+        def parse_outputs(self, outputs, request, output_names=None): return AdapterSynthesisResult(audio=outputs[0])
         def default_params(self): return {}
 
     class _S:
         def run(self, names, feed): return [feed["x"] * 2]
+        def get_outputs(self): return [SimpleNamespace(name="audio")]
 
     res = _A().synthesize(_req(), _S())
     assert res.audio[0] == 6.0
@@ -53,8 +57,8 @@ def test_synthesize_hook_default_is_single_pass():
 
 def test_resample():
     a = np.zeros(1000, np.float32)
-    assert _resample(a, 24000, 24000) is a                          # no-op
-    assert abs(len(_resample(a, 22050, 24000)) - 1000 * 24000 / 22050) <= 2
+    assert resample_rate(a, 24000, 24000) is a                          # no-op
+    assert abs(len(resample_rate(a, 22050, 24000)) - 1000 * 24000 / 22050) <= 2
 
 
 def testload_reference_audio(tmp_path):

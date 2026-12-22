@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Tuple
 
 from phoonnx_train.engines.base import BaseTrainingEngine, TrainingEngineConfig
+from phoonnx_train.engines.vits import write_sidecars
 
 if TYPE_CHECKING:  # heavy import — only needed for type annotations
     import pytorch_lightning as pl
@@ -160,13 +161,11 @@ class ZipVoiceTrainingEngine(BaseTrainingEngine):
         prompt_features_len = torch.tensor(10, dtype=torch.int64)
         speed = torch.tensor(1.0, dtype=torch.float32)
         text_path = output_dir / "text_encoder.onnx"
-        # check_trace=False: the graph is shape-dynamic (token-duration
-        # expand); the exported ONNX is validated by running it instead
-        traced = torch.jit.trace(
-            text_model, (tokens, prompt_tokens, prompt_features_len, speed),
-            check_trace=False)
+        # the exporter traces the module itself; the graph is shape-dynamic
+        # (token-duration expand), so the exported ONNX is validated by
+        # running it, not by a trace check
         torch.onnx.export(
-            traced, (tokens, prompt_tokens, prompt_features_len, speed),
+            text_model, (tokens, prompt_tokens, prompt_features_len, speed),
             str(text_path), verbose=False, opset_version=_ONNX_OPSET,
             input_names=["tokens", "prompt_tokens", "prompt_features_len",
                          "speed"],
@@ -189,10 +188,8 @@ class ZipVoiceTrainingEngine(BaseTrainingEngine):
         speech = torch.randn(1, seq_len, feat_dim)
         guidance = torch.tensor(1.0, dtype=torch.float32)
         fm_path = output_dir / "fm_decoder.onnx"
-        traced = torch.jit.trace(fm_model, (t, x, cond, speech, guidance),
-                                 check_trace=False)
         torch.onnx.export(
-            traced, (t, x, cond, speech, guidance), str(fm_path),
+            fm_model, (t, x, cond, speech, guidance), str(fm_path),
             verbose=False, opset_version=_ONNX_OPSET,
             input_names=["t", "x", "text_condition", "speech_condition",
                          "guidance_scale"],
@@ -212,12 +209,14 @@ class ZipVoiceTrainingEngine(BaseTrainingEngine):
         if Path(config_path).is_file():
             with open(config_path, "r", encoding="utf-8") as fh:
                 dataset_config = json.load(fh)
-            (output_dir / "config.json").write_text(json.dumps({
+            write_sidecars({
+                **dataset_config,
                 "engine": "zipvoice",
+                "audio": {**dataset_config.get("audio", {}), "sample_rate": 24000},
                 "sample_rate": 24000,
                 "num_mels": 100,
                 "phoneme_id_map": dataset_config.get("phoneme_id_map", {}),
-            }, ensure_ascii=False))
+            }, output_dir, "config")
         return fm_path
 
     def quality_presets(self) -> Dict[str, Dict[str, Any]]:

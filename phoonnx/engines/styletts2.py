@@ -1,8 +1,8 @@
 """
 StyleTTS2-family inference adapter.
 
-Covers StyleTTS2 (https://arxiv.org/abs/2306.07691) and its distilled derivative
-Kokoro. Both consolidate to the same single-graph ONNX contract:
+Covers StyleTTS2 (https://arxiv.org/abs/2306.07691) and Kokoro. Kokoro-82M is a
+decoder-only model on StyleTTS 2 and iSTFTNet. Both consolidate to the same single-graph ONNX contract:
 
     tokens (int64) [+ attention_mask] [+ style (1, 256)] + speed -> waveform
 
@@ -19,7 +19,7 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 import onnxruntime
 
-from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
+from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
 
 _PAD_ID = 0  # "$" in the StyleTTS2 vocab
 
@@ -61,6 +61,9 @@ class StyleTTS2Adapter(BaseOnnxAdapter):
     def default_params(self) -> Dict[str, float]:
         return {"speed": 1.0}
 
+    def length_scale_params(self, length_scale: float) -> Dict[str, float]:
+        return {"speed": 1.0 / length_scale}
+
     def configure(self, voice_config: Any) -> None:
         """Load the per-voice style pack and (for cloning) the speaker encoder from
         ``voice_config.engine_params``.
@@ -72,7 +75,7 @@ class StyleTTS2Adapter(BaseOnnxAdapter):
         tokenizer = voice_config.tokenizer
         if tokenizer is not None and tokenizer.pad_id is not None:
             self._pad_id = int(tokenizer.pad_id)
-        ep = getattr(voice_config, "engine_params", None) or {}
+        ep = voice_config.engine_params
         style_path = ep.get("style_path")
         if self.style_pack is None and style_path:
             self.style_pack = np.fromfile(style_path, dtype=np.float32).reshape(-1, 256)
@@ -110,8 +113,7 @@ class StyleTTS2Adapter(BaseOnnxAdapter):
         else:
             _trailing = 1 if (self.style_pack is not None and self.style_pack.shape[0] > 1) else 0
         ids = np.pad(ids, ((0, 0), (1, _trailing)), constant_values=self._pad_id)
-        speed = np.float32(request.params.get(
-            "speed", request.params.get("length_scale", self.default_params()["speed"])))
+        speed = np.float32(request.params.get("speed", self.default_params()["speed"]))
         args: Dict[str, np.ndarray] = {
             "input_ids": ids, "tokens": ids,                       # name aliases
             "attention_mask": np.ones_like(ids, dtype=np.int32),
@@ -134,13 +136,13 @@ class StyleTTS2Adapter(BaseOnnxAdapter):
             if style.shape[1] >= 256:       # cloning StyleTTS2: split into ref_p + ref_s
                 args["ref"] = style[:, :128]
                 args["s"] = style[:, 128:256]
-        elif any(i.name in ("style", "style_vec", "s_prev") for i in session.get_inputs()):
+        elif any(name in ("style", "style_vec", "s_prev") for name in graph_inputs(session)):
             # The graph conditions on a style vector; without one onnxruntime only
             # reports a missing required input, which says nothing about what the
             # voice is actually missing.
             raise ValueError(
                 "this StyleTTS2/Kokoro voice needs a conditioning style: pass a "
-                "speaker_reference to synthesize(), or give the voice a "
+                "reference to synthesize(), or give the voice a "
                 "engine_params['style_path']"
             )
         return self._filter_inputs(args, session)
@@ -165,6 +167,3 @@ class StyleTTS2Adapter(BaseOnnxAdapter):
         session: Optional[onnxruntime.InferenceSession] = None,
     ) -> bool:
         return bool(config and config.get("engine") in ("styletts2", "kokoro"))
-
-    def param_labels(self) -> Dict[str, str]:
-        return {"speed": "Speed"}

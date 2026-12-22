@@ -24,12 +24,14 @@ from phoonnx.engines.base import (
     AdapterSynthesisRequest,
     AdapterSynthesisResult,
     BaseOnnxAdapter,
+    graph_inputs,
 )
 from phoonnx.providers import make_session
 
 
 class VitsAdapter(BaseOnnxAdapter):
     """Adapter for VITS-family ONNX models (piper, mimic3, coqui, phoonnx)."""
+    VITS_GRAPH = True
 
     # phoonnx's own exports name the alignment output "phoneme_id_samples";
     # other candidate names are speculative, for future/foreign exports that
@@ -61,8 +63,8 @@ class VitsAdapter(BaseOnnxAdapter):
         # exports) declare it batched as ``float32[batch, 3]``.  Match whatever
         # rank the model declares so onnxruntime does not reject the feed.
         scales = np.array([noise_scale, length_scale, noise_w_scale], dtype=np.float32)
-        scales_rank = self._input_rank(session, "scales")
-        if scales_rank is not None and scales_rank >= 2:
+        inputs = graph_inputs(session)
+        if "scales" in inputs and len(inputs["scales"].shape) >= 2:
             scales = scales.reshape(1, -1)
 
         # Provide every known alias — we filter to actual model inputs below
@@ -83,13 +85,12 @@ class VitsAdapter(BaseOnnxAdapter):
             "length_scale": np.array([length_scale], dtype=np.float32),
         }
 
-        # Optional speaker / language ids
-        if request.language_id is not None:
-            args["langid"] = np.array([request.language_id], dtype=np.int64)
-        if request.speaker_id is not None:
-            args["sid"] = np.array([request.speaker_id], dtype=np.int64)
+        # Speaker and language 0 when the request names none; graphs that do
+        # not declare the input drop it below.
+        args["langid"] = np.array([request.language_id or 0], dtype=np.int64)
+        args["sid"] = np.array([request.speaker_id or 0], dtype=np.int64)
 
-        return self._filter_inputs(args, session)
+        return {k: v for k, v in args.items() if k in inputs}
 
     def parse_outputs(
         self,
@@ -162,24 +163,6 @@ class VitsAdapter(BaseOnnxAdapter):
 
         return False
 
-    def parse_config(self, config: Dict[str, Any]) -> Dict[str, Any]:
-        """Extract VITS inference parameters from a JSON config dict."""
-        inference = config.get("inference", {})
-        defaults = self.default_params()
-        return {
-            "noise_scale": inference.get("noise_scale", defaults["noise_scale"]),
-            "length_scale": inference.get("length_scale", defaults["length_scale"]),
-            "noise_w_scale": inference.get("noise_w", defaults["noise_w_scale"]),
-        }
-
-    def param_labels(self) -> Dict[str, str]:
-        """Human-readable labels for VITS synthesis parameters."""
-        return {
-            "noise_scale": "Noise",
-            "length_scale": "Speed",
-            "noise_w_scale": "Noise W",
-        }
-
 
 class VitsPriorSplitAdapter(VitsAdapter):
     """VITS split at the **prior** boundary (before the flow), rather than at
@@ -218,19 +201,14 @@ class VitsPriorSplitAdapter(VitsAdapter):
         self.decode: Optional[onnxruntime.InferenceSession] = None
 
     def configure(self, voice_config: Any) -> None:
-        ep = getattr(voice_config, "engine_params", None) or {}
+        ep = voice_config.engine_params
         if self.decode is None and ep.get("decode_path"):
-            self.decode = make_session(ep["decode_path"], providers=ep.get("providers"))
+            self.decode = make_session(ep["decode_path"], providers=ep.get("providers"), threads=ep.get("threads"))
 
     def default_params(self) -> Dict[str, float]:
         defaults = dict(super().default_params())
         defaults["seed"] = 0.0
         return defaults
-
-    def param_labels(self) -> Dict[str, str]:
-        labels = dict(super().param_labels())
-        labels["seed"] = "Seed"
-        return labels
 
     def synthesize(
         self,

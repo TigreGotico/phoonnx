@@ -19,11 +19,12 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 import onnxruntime
 
-from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
+from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
 
 
 class YourTTSAdapter(BaseOnnxAdapter):
     """Adapter for YourTTS (multilingual VITS + d-vector conditioning)."""
+    VITS_GRAPH = True
 
     # Same VITS-family duration-predictor contract as VitsAdapter — a second
     # output tensor with per-phoneme frame counts, when the export has one.
@@ -41,7 +42,7 @@ class YourTTSAdapter(BaseOnnxAdapter):
     def configure(self, voice_config: Any) -> None:
         """Load the bundled d-vector, language id, and (for cloning) the speaker
         encoder from ``engine_params``."""
-        ep = getattr(voice_config, "engine_params", None) or {}
+        ep = voice_config.engine_params
         if self.d_vector is None and ep.get("d_vector") is not None:
             self.d_vector = np.asarray(ep["d_vector"], np.float32).reshape(1, -1)
         if "langid" in ep:
@@ -86,13 +87,13 @@ class YourTTSAdapter(BaseOnnxAdapter):
         }
         if dv is not None:
             args["d_vector"] = dv.astype(np.float32)
-        elif any(i.name == "d_vector" for i in session.get_inputs()):
+        elif "d_vector" in graph_inputs(session):
             # d_vector is YourTTS's only speaker conditioning; silently dropping it
             # left onnxruntime to report a missing required input, which says
             # nothing about what the voice is actually missing.
             raise ValueError(
                 "this YourTTS voice needs a speaker d-vector: pass a "
-                "speaker_reference to synthesize(), or give the voice a "
+                "reference to synthesize(), or give the voice a "
                 "engine_params['d_vector'] or engine_params['speaker_encoder_path']"
             )
         return self._filter_inputs(args, session)

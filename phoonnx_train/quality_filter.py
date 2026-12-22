@@ -330,11 +330,7 @@ def _dnsmos_all(audio: object, sr: int) -> Dict[str, float]:
 
 
 def _load_speechmos_run(submodule: str) -> Callable:
-    """Bound `run` of the pip `speechmos.<submodule>` (plcmos/aecmos).
-
-    UTMOS no longer comes from torch.hub, so the cached SpeechMOS repo that
-    bundled a shadowing `speechmos` package is never imported and the real
-    pip package can be imported plainly."""
+    """Bound `run` of the pip `speechmos.<submodule>` (plcmos/aecmos)."""
     import importlib
     return importlib.import_module(f"speechmos.{submodule}").run
 
@@ -522,7 +518,7 @@ def speaker_consistency_score(audio: object, sr: int, text: str, duration: float
         start = i * window_len
         end = start + window_len if i < num_windows - 1 else len(audio)
         window = np.asarray(audio[start:end])
-        embeddings.append(embedder.embed(window))
+        embeddings.append(embedder.embed(window, sample_rate=sr))
     similarities = [
         _cosine_similarity(embeddings[i], embeddings[j])
         for i in range(len(embeddings))

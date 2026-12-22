@@ -9,6 +9,7 @@ guard the vocab/index against regressions.
 import ast
 import inspect
 import json
+import re
 import textwrap
 from pathlib import Path
 
@@ -135,7 +136,9 @@ def test_kittentts_vocab_ids_line_up_with_embedding_table_size():
     spec.loader.exec_module(mod)
     for tier in mod.TIERS:
         cfg = mod.build_config(tier)
-        assert cfg["num_symbols"] == len(cfg["phoneme_id_map"])
+        # the token embedding of every Kitten graph has 178 rows; the map has 175 keys
+        assert cfg["num_symbols"] == 178
+        assert max(cfg["phoneme_id_map"].values()) < cfg["num_symbols"]
         assert cfg["engine"] == "styletts2"
         assert cfg["phoneme_type"] == "espeak"
         assert cfg["alphabet"] == "ipa"
@@ -170,10 +173,8 @@ def test_kittentts_voice_index_well_formed():
         assert entry["phoneme_type"] == "espeak"
         assert entry["alphabet"] == "ipa"
         assert entry["lang"] == "en-US"
-        assert entry["model_url"].startswith(
-            "https://huggingface.co/OpenVoiceOS/phoonnx-kitten-tts/resolve/main/")
-        assert entry["config_url"].startswith(
-            "https://huggingface.co/OpenVoiceOS/phoonnx-kitten-tts/resolve/main/")
+        assert re.match(r"https://huggingface\.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-[^/]+/resolve/[0-9a-f]{40}/", entry["model_url"])
+        assert re.match(r"https://huggingface\.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-[^/]+/resolve/[0-9a-f]{40}/", entry["config_url"])
         assert entry["style_url"] and entry["style_url"].endswith(".bin")
         tier = vid.split("/", 1)[1].rsplit("-expr-voice", 1)[0]
         for t in tiers:

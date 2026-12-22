@@ -1,132 +1,102 @@
 # Alphabet conversion model
 
-phoonnx uses a single, unified mechanism to transform every piece of text into
-the token sequence a model expects: **alphabet conversion**.
+<!-- agent-hint
+covers: how VoiceConfig.alphabet, VoiceConfig.phoneme_type and SynthesisConfig.input_alphabet select the conversion of input text, the scriptconv conversion graph, and the respelling of r-coloured vowels
+source: phoonnx/voice.py:TTSVoice._iter_phonemes, phoonnx/voice.py:_respell_rhotics, phoonnx/config.py:SynthesisConfig, scriptconv.graph:DEFAULT_GRAPH, pyproject.toml:cjk
+generated: no
+verify: .venv/bin/python -m doctest -o ELLIPSIS -o NORMALIZE_WHITESPACE docs/alphabet_model.md && .venv/bin/python -c "import re,sys,tomllib; p=open('docs/alphabet_model.md').read(); cjk=tomllib.load(open('pyproject.toml','rb'))['project']['optional-dependencies']['cjk']; doc=re.search(chr(10)+'# installs: (.*)',p).group(1).split(', '); print(doc,cjk); sys.exit(0 if doc==cjk else 1)"
+see: phonemizers.md, architecture.md, configuration.md
+-->
 
-## The two alphabets
+This page explains how phoonnx turns the text of a call into the symbols that a model reads. It is for voice authors and developers who give phonemes, not plain text, to a voice.
 
-Every voice has two alphabet fields:
+## The three alphabet fields
 
-| concept | field | answers | example |
-|---|---|---|---|
-| model input | `VoiceConfig.alphabet` | WHAT the model eats | `Alphabet.IPA` |
-| conversion backend + tokenisation | `VoiceConfig.phoneme_type` | HOW to get there | `PhonemeType.ESPEAK` |
-| caller's text | `SynthesisConfig.alphabet` | WHAT the user's text is | `None` (= graphemes) |
+Three fields decide the conversion:
 
-`SynthesisConfig.alphabet` defaults to `None`, which is treated as
-`Alphabet.GRAPHEMES` — ordinary transcription text.  Set it only when passing
-pre-converted content (e.g. an IPA string or Hangul text).
+| Field | Tells | Example |
+|---|---|---|
+| `VoiceConfig.alphabet` | The symbols that the model reads | `Alphabet.IPA` |
+| `VoiceConfig.phoneme_type` | The phonemizer that makes those symbols from text, and the tokenizer rules that go with it | `PhonemeType.ESPEAK` |
+| `SynthesisConfig.input_alphabet` | The symbols of the text that the caller gives | `None`, which is plain text |
 
-## Conversion is scriptconv's job
+`SynthesisConfig.input_alphabet` is `None` by default, and phoonnx reads `None` as `Alphabet.GRAPHEMES`, plain text. Set it only when you give text that is already phonemic, such as an IPA or ARPABET string.
 
-phoonnx does not implement alphabet/phoneme conversion — that is
-[`scriptconv`](https://github.com/TigreGotico/scriptconv)'s conversion graph.
-`scriptconv.graph.DEFAULT_GRAPH` carries the notation (IPA↔ARPA↔X-SAMPA↔…) and
-script (Hangul, kana, cangjie) edges; `scriptconv.phonemizers.register` adds the
-`text → ipa` phonemization edge (per-language default, `override=` to force a
-specific engine); `scriptconv.diacritics.register` adds diacritization.
+## How a call reaches the model alphabet
 
-```python
-from scriptconv.graph import DEFAULT_GRAPH
-from scriptconv import phonemizers
-from scriptconv.phonemizers.enums import Phonemizer
+`TTSVoice.prepare` and `synthesize` select one of two paths from `SynthesisConfig.input_alphabet`:
 
-g = DEFAULT_GRAPH.extend(phonemizers.register)
+- Plain text goes through `TTSVoice.frontend`, the scriptconv `TextFrontend` of the voice. The frontend normalizes the text, splits it into sentences and runs the phonemizer of `phoneme_type`. A phonemizer that gives side streams, such as the language ids of Shami, gives them here.
+- Phonemic text goes through the scriptconv conversion graph, from `SynthesisConfig.input_alphabet` to `VoiceConfig.alphabet`. When the two are equal, the text stays as it is. When the graph has no path, phoonnx keeps the text as written and logs a debug message. phoonnx then splits the text into sentences. ARPABET splits on spaces, and each other alphabet splits into characters.
 
-# graphemes → IPA (phonemization via espeak)
-ipa = g.convert("hello world", "text", "ipa",
-                lang="en", override=Phonemizer.ESPEAK)
-
-# already-phonemic transcode (IPA → ARPABET) — no phonemizer needed
-arpa = DEFAULT_GRAPH.convert("h ə l oʊ", "ipa", "arpa")
-```
-
-`TTSVoice` builds this route internally: grapheme input goes through the
-voice's phonemizer, already-phonemic input is transcoded via
-`DEFAULT_GRAPH.convert`.
-
-### Return type
-
-- **Graphemes → phoneme alphabet edges** return a `PhonemizedChunks`
-  (`list[list[str]]`) — the same shape that `TTSVoice.phonemize()` has always
-  returned, so the tokenisation contract with existing engines is unbroken.
-- **All other edges** return a plain `str`.
-
-## Conversion graph and chain support
-
-The registry `ALPHABET_CONVERTERS` maps `(src_alphabet, tgt_alphabet)` pairs to
-callable edges.  When there is no direct edge, `convert` does a **BFS** over the
-graph and composes a chain of edges automatically.
-
-```
-GRAPHEMES ──espeak──► IPA
-GRAPHEMES ──────────► HANGUL
-GRAPHEMES ──pykakasi─► HIRA
-HANGUL ──────────────► HIRA   (Jamo decomposition)
-IPA ◄──scriptconv──► ARPA / X-SAMPA / RFE / COTOVIA   (phoneme-notation edges)
-HIRA ◄──scriptconv──► KANA
-```
-
-### Phoneme-notation edges (scriptconv)
-
-The `IPA ↔ ARPA / X-SAMPA / RFE / Cotovía` and `Hiragana ↔ Katakana` edges are
-pure symbol transcodes — no language, no phonemization — and are delegated to
-[scriptconv](https://github.com/TigreGotico/scriptconv), the single source of
-truth for those tables. Because every notation converts to and from IPA, the BFS
-chains them automatically, e.g. `X-SAMPA → IPA → ARPA`.
-
-Example multi-hop: `HANGUL → HIRA` uses `HANGUL → HIRA` directly, but if only
-`GRAPHEMES → HANGUL` and `HANGUL → HIRA` were registered the BFS would compose
-them automatically.
-
-When no path is found, `convert` returns the input unchanged and logs a debug
-message — it never raises.
-
-## Phonemization = the graphemes→phoneme converter family
-
-Phonemization is not a special case; it is the family of conversion edges with
-`src = Alphabet.GRAPHEMES` and `tgt` = a phoneme alphabet (IPA, ARPA, …).
-
-The `phoneme_type` parameter passed to `convert` selects which backend to use
-within that family.  This mirrors exactly what `VoiceConfig.phoneme_type` has
-always done: it chooses the backend (espeak, gruut, misaki, …) **and** the
-tokenisation recipe that goes with it.
+This example gives ARPABET to an IPA voice. The graph converts `B ER D` to `bɝd`:
 
 ```python
-# These two calls are equivalent:
-voice.phonemize("hello")                       # old path
-convert("hello", "en", Alphabet.GRAPHEMES,
-        voice.config.alphabet,
-        phoneme_type=voice.config.phoneme_type) # new unified path
+>>> from phoonnx.config import Alphabet, SynthesisConfig, VoiceConfig
+>>> from phoonnx.voice import TTSVoice
+>>> symbols = {"_": [0], "^": [1], "$": [2], " ": [3], "b": [4], "d": [5], "ɜ": [6], "ɹ": [7], "ː": [8]}
+>>> def arpabet_to_voice(phoneme_type):
+...     config = VoiceConfig.from_dict({"phoonnx_version": "1.0", "lang_code": "en-US",
+...                                     "phoneme_type": phoneme_type, "alphabet": "ipa",
+...                                     "phoneme_id_map": symbols})
+...     voice = TTSVoice(session=None, config=config)
+...     return [u.symbols for u in voice.prepare("B ER D", SynthesisConfig(input_alphabet=Alphabet.ARPA))]
+>>> arpabet_to_voice("gruut")
+[('b', 'ɜ', 'ɹ', 'd')]
+>>> arpabet_to_voice("espeak")
+[('b', 'ɜ', 'ː', 'd')]
+
 ```
 
-## CJK extras
+The vocabulary of this voice has no `ɝ`. ARPABET text on an IPA voice can name an r-coloured vowel that the vocabulary does not have. The voice then uses the first spelling in this list that its vocabulary has: `ɝ` as `ɜɹ`, `ɚ` or `əɹ`, and `ɚ` as `əɹ`. For a voice with `phoneme_type: espeak`, `ɝ` becomes `ɜː` first, because espeak-ng writes the stressed r-coloured vowel that way. A voice that has the symbol keeps it. When no spelling fits, the tokenizer drops the symbol and logs a warning. phoonnx respells only ARPABET input on an IPA voice.
 
-Script conversion edges for Japanese and Chinese require optional dependencies:
+## The scriptconv conversion graph
+
+phoonnx does not convert between alphabets itself. The conversion graph of [scriptconv](https://github.com/TigreGotico/scriptconv) does it. `scriptconv.graph.DEFAULT_GRAPH` is a `ConversionGraph`. Its nodes are notations and scripts, such as `ipa`, `arpa`, `hira` and `hanzi`. Its edges are the transforms from one node to another. `scriptconv.phonemizers.register` adds the phonemizer edges from `text` to `ipa`:
+
+```python
+>>> from scriptconv.graph import DEFAULT_GRAPH
+>>> from scriptconv import phonemizers
+>>> from scriptconv.phonemizers.enums import Phonemizer
+>>> graph = DEFAULT_GRAPH.extend(phonemizers.register)
+>>> graph.convert("hello world", "text", "ipa", lang="en", override=Phonemizer.ESPEAK)
+'həlˈəʊ wˈɜːld'
+>>> DEFAULT_GRAPH.convert("h ə l oʊ", "ipa", "arpa")
+'HH AX L OW'
+
+```
+
+The `override` argument selects the phonemizer of the `text` to `ipa` edge. Without it, the default phonemizer of the language runs. A voice selects its phonemizer with `VoiceConfig.phoneme_type` in the same way. The espeak example needs the `espeak` extra. When the `espeak-ng` program is not on `PATH`, scriptconv uses espyak, a Python port of espeak-ng from the same extra, and the output is the same.
+
+`convert(text, src, dst, **context)` finds the path of edges with the lowest cost and runs each edge in turn. An edge that loses information costs more, so the graph prefers lossless paths. `route(src, dst)` gives the path and does not run it. Each notation converts to and from IPA, so the graph joins two notations through IPA:
+
+```python
+>>> [(edge.src, edge.dst) for edge in DEFAULT_GRAPH.route("x-sampa", "arpa")]
+[('x-sampa', 'ipa'), ('ipa', 'arpa')]
+>>> DEFAULT_GRAPH.convert("h ə l oʊ", "ipa", "hanzi")
+Traceback (most recent call last):
+...
+ValueError: no conversion path 'ipa' -> 'hanzi'; reachable from 'ipa': arpa, cotovia, kirshenbaum, lexique, rfe, x-sampa
+
+```
+
+When there is no path, `convert` and `route` raise `ValueError`, and the message names the nodes that the source reaches. `convert` gives a `str` for each edge, the phonemizer edges included. `TTSVoice.phonemize` gives one list of symbols for each sentence, which is the shape that the tokenizer reads.
+
+These are the edges of the extended graph:
+
+```python
+>>> sorted({(edge.src, edge.dst) for edge in graph.edges})
+[('arabic', 'buckwalter'), ('arpa', 'ipa'), ('buckwalter', 'arabic'), ('cotovia', 'ipa'), ('halabi', 'ipa'), ('hangul', 'jamo'), ('hanzi', 'bopomofo'), ('hanzi', 'cangjie'), ('hanzi', 'pinyin'), ('hira', 'kana'), ('ipa', 'arpa'), ('ipa', 'cotovia'), ('ipa', 'kirshenbaum'), ('ipa', 'lexique'), ('ipa', 'rfe'), ('ipa', 'x-sampa'), ('japanese', 'hira'), ('japanese', 'kana'), ('kana', 'hira'), ('kirshenbaum', 'ipa'), ('lexique', 'ipa'), ('misaki', 'ipa'), ('rfe', 'ipa'), ('text', 'ipa'), ('text-diacritized', 'ipa'), ('x-sampa', 'ipa')]
+
+```
+
+An edge that needs an optional dictionary raises `ImportError` with an install hint when the dictionary is not installed. The Japanese and Chinese script edges need the `cjk` extra, which the `all` extra also installs:
 
 ```
 pip install phoonnx[cjk]
-# installs: pykakasi==2.3.0, spacy-pkuseg
+# installs: pykakasi>=2.3.0, spacy-pkuseg
 ```
 
-These are also included in `phoonnx[all]`.
+---
 
-## Synthesis dispatch
-
-`TTSVoice.synthesize` chooses how to reach the model's alphabet
-(`VoiceConfig.alphabet`) from the caller's input (`SynthesisConfig.alphabet`,
-default graphemes):
-
-- **`src == tgt`** — grapheme/text-token models tokenise via the adapter;
-  already-phonemic input in the model's own alphabet passes straight through
-  (no re-phonemization).
-- **grapheme input** — phonemized by the model's own phonemizer. Language-aware
-  phonemizers (e.g. Shami) provide per-phoneme language IDs, which are carried
-  through here; grapheme→phoneme is phonemization, so it does **not** go through
-  the conversion graph.
-- **already-phonemic input in a different alphabet** — transcoded to the model's
-  alphabet through the conversion graph (the scriptconv notation edges).
-
-The rule of thumb is the same one that separates the two layers: anything that
-needs the language is phonemization and stays in phoonnx; the `lang`-free
-phoneme↔phoneme hops are scriptconv edges.
+[← Phonemizers](phonemizers.md) · [Home](index.md) · [OVOS plugin →](ovos_plugin.md)

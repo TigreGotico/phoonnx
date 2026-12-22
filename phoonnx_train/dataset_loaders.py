@@ -27,6 +27,7 @@ import io
 import json
 import logging
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from hashlib import sha256
 from pathlib import Path
@@ -67,42 +68,31 @@ class Utterance:
     # True when phonemes came from a dataset column and must not be
     # re-phonemized, normalized, or case-mangled
     phonemes_precomputed: bool = False
+    # Frames in the cached spectrogram, filled in by the worker that wrote it
+    spec_frames: Optional[int] = None
+    # The text after the frontend stages, without the phonemizer (--phonevits)
+    prepared_text: Optional[str] = None
     # unmapped source columns, carried through into dataset.jsonl
     extras: Dict[str, Any] = field(default_factory=dict)
 
     def asdict(self) -> Dict[str, Any]:
         """Custom asdict to handle Path objects for JSON serialization.
 
-        The embedded audio bytes and the internal precomputed-phonemes flag are
-        dropped: bytes are not JSON serializable and only exist to feed audio
-        processing, and the flag is a processing detail, not training data.
+        The embedded audio bytes, the internal precomputed-phonemes flag and the
+        spectrogram frame count are dropped: bytes are not JSON serializable and
+        only exist to feed audio processing, the flag is a processing detail,
+        not training data, and the cached spectrogram already carries the count.
+        The prepared text goes into ``text_ids``, not into a field of its own.
         """
         data = dataclasses.asdict(self)
         data.pop("audio_bytes", None)
         data.pop("phonemes_precomputed", None)
+        data.pop("spec_frames", None)
+        data.pop("prepared_text", None)
         for key, value in data.items():
             if isinstance(value, Path):
                 data[key] = str(value)
         return data
-
-
-def get_text_casing(casing: str) -> Callable[[str], str]:
-    """
-    Returns a function to apply text casing based on a string name.
-
-    Args:
-        casing: The name of the casing function ('lower', 'upper', 'casefold', or 'ignore').
-
-    Returns:
-        A callable function (str) -> str.
-    """
-    if casing == "lower":
-        return str.lower
-    if casing == "upper":
-        return str.upper
-    if casing == "casefold":
-        return str.casefold
-    return lambda s: s
 
 
 @dataclass
@@ -132,6 +122,9 @@ class PreprocessorConfig:
     speaker_column: Optional[str] = None
     phonemes_column: Optional[str] = None
     lang_column: Optional[str] = None
+    segment_map: bool = False
+    # also keep the normalised text of each row (Utterance.prepared_text)
+    phonevits: bool = False
 
 
 # -----------------------------------------------------------------------------
@@ -299,7 +292,15 @@ def _row_utterance(row: Dict[str, Any], cols: Dict[str, Optional[str]],
     precomputed = False
     if cols["phonemes"]:
         raw_ph = row.get(cols["phonemes"])
-        if raw_ph is not None and str(raw_ph).strip():
+        if isinstance(raw_ph, (list, tuple)) or type(raw_ph).__name__ == "ndarray":
+            # one token per element, a " " element is a word boundary. A precomposed
+            # symbol (ã) becomes its base and marks, as the VITS tokenizer reads it;
+            # PhoneVITS reads whole segments and keeps the items as they are.
+            phonemes = ([unicodedata.normalize("NFC", str(token)) for token in raw_ph] if config.phonevits
+                        else [part for token in raw_ph for part in _decomposed(str(token))])
+            precomputed = any(token.strip() for token in phonemes)
+            phonemes = phonemes if precomputed else None
+        elif raw_ph is not None and str(raw_ph).strip():
             phonemes = str(raw_ph).split()
             precomputed = True
 
@@ -322,6 +323,12 @@ def _row_utterance(row: Dict[str, Any], cols: Dict[str, Optional[str]],
         audio_bytes=audio_bytes,
         extras=extras,
     )
+
+
+def _decomposed(symbol: str) -> List[str]:
+    """*symbol* as one token, or as one token for each character of its NFD form when it is precomposed."""
+    nfd = unicodedata.normalize("NFD", symbol)
+    return [symbol] if nfd == symbol else list(nfd)
 
 
 def _resolve_columns(keys: Iterable[str], config: PreprocessorConfig) -> Dict[str, Optional[str]]:

@@ -5,7 +5,7 @@ GlowTTS (unlike VITS's stochastic duration predictor) uses a small,
 deterministic conv-stack duration predictor trained with an MSE loss against
 log-durations derived from Monotonic Alignment Search (see
 :mod:`phoonnx_train.glowtts.monotonic_align`). Architecture reconstructed
-from the GlowTTS paper (Kim et al. 2020, §3.2) — it mirrors the
+from the GlowTTS paper (Kim et al. 2020, §3.3; loss in §3.1, Eq. 6) — it mirrors the
 ``DurationPredictor`` used by VITS (``phoonnx_train/vits/models.py``), which
 itself descends from the same GlowTTS design; the two are re-derived here
 independently (not imported) so this package stays self-contained.

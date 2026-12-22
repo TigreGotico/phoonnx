@@ -50,7 +50,6 @@ class BaseTrainingEngine(ABC):
 
     - ``extra_preprocess``  — additional feature extraction beyond
                               the shared phonemization + audio norm
-    - ``extra_cli_options`` — click options specific to this engine
     - ``load_checkpoint``   — custom checkpoint loading logic
     """
 
@@ -131,12 +130,15 @@ class BaseTrainingEngine(ABC):
         """
         return {}
 
-    def extra_cli_options(self) -> List[Any]:
+    def resumes_training_state(self, model: "pl.LightningModule", checkpoint: Dict[str, Any]) -> bool:
         """
-        Return additional ``click.option`` decorators that should be
-        added to the training CLI for this engine.  Default is empty.
+        Whether the Lightning *checkpoint* holds a training state of *model*.
+
+        ``False`` makes ``--resume-from-checkpoint`` a weights-only start
+        through :meth:`load_checkpoint`: an optimizer state does not fit a
+        model with other parameters.
         """
-        return []
+        return True
 
     def load_checkpoint(
         self,

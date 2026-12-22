@@ -39,19 +39,7 @@ from ovos_utils.log import LOG
 
 from phoonnx.model_manager import TTSModelInfo
 from phoonnx.voice import TTSVoice
-
-
-class VoiceExceedsMemoryBudget(RuntimeError):
-    """A voice's on-disk size alone is larger than ``max_loaded_bytes``.
-
-    Loading it is not a degraded path, it is a guaranteed OOM kill: a 15.4 GB
-    voice against a 5 GB budget in an 8 GiB cgroup killed the process, and the
-    container restarted straight back into the same load, over and over. The
-    size is known before the load is attempted whenever the voice was already
-    on disk from an earlier attempt (its own weights survive the restart even
-    though the process does not), which is exactly the case that used to
-    loop. Refusing here turns that loop into one failed request.
-    """
+from phoonnx.errors import VoiceExceedsMemoryBudget
 
 
 @dataclass
@@ -333,7 +321,7 @@ class VoiceCache:
             # concurrent 2.2 GB loads each evicted the one before and the
             # cache looked healthy, after the OOM killer had already taken
             # the process.
-            reserved, measured, key = self._reserve(voice_id, info)
+            reserved, _, key = self._reserve(voice_id, info)
             # Loaded outside the lock: a cold load takes seconds to minutes,
             # and holding the lock would stall every other request meanwhile.
             voice = self._load(info)
@@ -356,16 +344,17 @@ class VoiceCache:
             #
             # The try covers the measuring and the caching too. An exception
             # raised here is not caught by the except above it — that is what
-            # `else` means — so anything that failed while storing the voice
-            # used to leave the gate installed with nothing to ever set it,
-            # and every later caller for that voice id waited on it forever.
+            # `else` means — and a failure while storing the voice must not
+            # leave the gate installed with nothing to set it, or every later
+            # caller for that voice id waits on it forever.
             try:
-                # Measured outside the lock: it only stats files, but it stats
-                # one per artifact and there is no reason to hold up every
-                # other request for it. A voice that could be measured before
-                # the load is not measured twice; one that could not (its
-                # files were not downloaded yet) now can be.
-                size = measured if measured else self._measure(voice_id, info)
+                # Measured outside the lock, after the load: it only stats
+                # files, but it stats one per artifact and there is no reason
+                # to hold up every other request for it. A measurement taken
+                # before the load is not enough: a voice whose cache held only
+                # some of its files measured those, and the load fetched the
+                # rest. A fully downloaded voice measures the same both times.
+                size = self._measure(voice_id, info)
 
                 with self._lock:
                     self._release(reserved)
@@ -373,7 +362,10 @@ class VoiceCache:
                     # same call, and releasing twice would shrink the budget
                     # by a voice that was never holding it.
                     reserved = 0
-                    self._key_bytes.setdefault(key, size)
+                    # The larger of a charge already on the key and this
+                    # measurement: a key first charged for some of its files
+                    # is charged for all of them once they are on disk.
+                    self._key_bytes[key] = max(self._key_bytes.get(key, 0), size)
                     if voice_id not in self.voices:
                         # Evicted before this voice is tracked: _evict_for
                         # skips a key that is already resident, and this
@@ -559,11 +551,6 @@ class VoiceCache:
         self._voice_keys.pop(victim, None)
         LOG.debug(f"evicted least recently used voice: {victim}")
 
-    def _lru_victim(self) -> Optional[str]:
-        """The least recently used voice that may be evicted, if any."""
-        return next((v for v in self.voices if v not in self.pinned_voices),
-                    None)
-
     def _byte_victim(self) -> Optional[str]:
         """The least recently used voice whose eviction frees memory.
 
@@ -596,7 +583,7 @@ class VoiceCache:
         """
         if self.max_loaded_voices is not None:
             while len(self.voices) >= self.max_loaded_voices:
-                victim = self._lru_victim()
+                victim = next((v for v in self.voices if v not in self.pinned_voices), None)
                 if victim is None:
                     # Everything resident is pinned: serve the request anyway
                     # rather than evict a voice an operator asked us to keep.

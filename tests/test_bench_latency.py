@@ -18,6 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import bench_latency  # noqa: E402
 from phoonnx.config import SynthesisConfig  # noqa: E402
 from phoonnx.voice import AudioChunk  # noqa: E402
+from scriptconv.phonemizers.base import GraphemePhonemizer  # noqa: E402
+from scriptconv.frontend import Stages
 
 
 def _make_mock_voice(sample_rate=16000, add_diacritics=False):
@@ -28,7 +30,7 @@ def _make_mock_voice(sample_rate=16000, add_diacritics=False):
     voice.config.lang_code = "en-US"
     voice.phonetic_spellings = None
     voice.phonemize.return_value = [["h", "i"], ["b", "y", "e"]]
-    voice.phonemes_to_ids.side_effect = lambda phonemes: list(range(len(phonemes)))
+    voice.tokenizer.tokenize.side_effect = lambda phonemes: list(range(len(phonemes)))
 
     def _synthesize(text, syn_config=None):
         for _ in range(2):
@@ -39,10 +41,7 @@ def _make_mock_voice(sample_rate=16000, add_diacritics=False):
 
     voice.synthesize.side_effect = _synthesize
 
-    def _phoneme_ids_to_audio(phoneme_ids, syn_config=None, language_ids=None):
-        return np.zeros(sample_rate // 4, dtype=np.float32)
-
-    voice.phoneme_ids_to_audio.side_effect = _phoneme_ids_to_audio
+    voice._infer.return_value = (np.zeros(sample_rate // 4, dtype=np.float32), None)
     return voice
 
 
@@ -102,7 +101,21 @@ class TestBenchStagesWithMockedVoice:
         voice = _make_mock_voice(add_diacritics=False)
         stages = bench_latency.bench_stages(voice, "hello", SynthesisConfig())
         assert stages["diacritics"] == 0.0
-        voice.phonemizer.add_diacritics.assert_not_called()
+
+    def test_bench_stages_diacritizes_through_scriptconv(self, monkeypatch):
+        calls = []
+
+        def fake(text, lang, diacritizer_model=None):
+            calls.append((text, lang, diacritizer_model))
+            return text + "!"
+
+        monkeypatch.setattr(bench_latency, "diacritize", fake)
+        voice = _make_mock_voice(add_diacritics=True)
+        voice.config.lang_code = "ar"
+        voice.phonemizer = GraphemePhonemizer()
+        bench_latency.bench_stages(voice, "hello", SynthesisConfig(stages=Stages(diacritizer_model="m")))
+        assert calls == [("hello", "ar", "m")]
+        voice.phonemize.assert_called_once_with("hello!")
 
 
 class TestBenchTTFAWithMockedVoice:

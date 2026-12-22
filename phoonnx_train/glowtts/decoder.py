@@ -1,7 +1,7 @@
 """
 GlowTTS invertible flow decoder.
 
-Reconstructed from the GlowTTS paper (Kim et al. 2020, §3.1, "Decoder"): a
+Reconstructed from the GlowTTS paper (Kim et al. 2020, §3.3, "Decoder"): a
 stack of flow blocks, each block = squeeze -> [ActNorm -> InvertibleConv1x1
 -> AffineCoupling] x n_blocks -> unsqueeze. This is the same flow family
 Glow (Kingma & Dhariwal 2018) and WaveGlow use. The affine-coupling

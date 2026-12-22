@@ -5,6 +5,7 @@ owns — and what is tested here — is recognising a vosk voice and turning its
 phoneme tokens into the exact id stream the model was trained on.
 """
 from phoonnx.config import VoiceConfig, Engine, Alphabet, PhonemeType
+from phoonnx import compat
 from phoonnx.tokenizer import TTSTokenizer
 
 # A minimal vosk phoneme inventory (piper-shaped: id is a 1-element list).
@@ -104,7 +105,7 @@ def test_multi_char_phonemes_still_resolve():
 
 def test_fold_compounds_flag_changes_behaviour():
     # guard: with folding on (default), adjacent s+h WOULD merge to 'sh'
-    folding = TTSTokenizer.from_piper_config(_vosk_config())
+    folding = compat.from_piper_config(_vosk_config())
     assert folding.fold_compounds is True
     char2idx = {p: i for i, p in enumerate(_VOSK_PHONES)}
     assert char2idx["sh"] in folding.tokenize(["s", "h"])
@@ -114,7 +115,7 @@ def test_fold_compounds_round_trips_through_phoonnx_config():
     # a vosk voice exported to a native phoonnx config must not silently
     # regain compound folding when reloaded
     cfg = VoiceConfig.from_dict(_vosk_config())
-    native = cfg.to_native_dict()
+    native = cfg.to_dict()
     assert native["fold_compounds"] is False
     assert TTSTokenizer.from_phoonnx_config(native).fold_compounds is False
 

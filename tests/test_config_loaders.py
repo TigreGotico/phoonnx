@@ -4,7 +4,7 @@ import tempfile
 import unittest
 
 from phoonnx.config import Alphabet, Engine, PhonemeType, VoiceConfig
-from phoonnx.config_loaders import (LOADERS, CanonicalLoader, ChatterboxLoader, CoquiLoader,
+from phoonnx.compat import (LOADERS, CanonicalLoader, ChatterboxLoader, CoquiLoader,
                                     LoadedFields, LoadRequest, Mimic3Loader, PhoonnxLoader,
                                     PiperLoader, RawTextLoader, TokensTxtLoader,
                                     TransformersLoader, VoskLoader, resolve_overrides)
@@ -71,7 +71,10 @@ class TestRegistryOrder(unittest.TestCase):
 
     def test_canonical_loader_is_the_final_fallback(self):
         self.assertIs(LOADERS[-1], CanonicalLoader)
-        self.assertTrue(CanonicalLoader.detect(LoadRequest(config={})))
+        self.assertTrue(CanonicalLoader.detect(LoadRequest(config={"phoneme_id_map": {}})))
+        self.assertTrue(CanonicalLoader.detect(LoadRequest(config={"engine": "vits"})))
+        self.assertTrue(CanonicalLoader.detect(LoadRequest(config={}, phoneme_type="unicode")))
+        self.assertFalse(CanonicalLoader.detect(LoadRequest(config={})))
 
     def test_every_engine_is_registered_once(self):
         engines = [c.ENGINE for c in LOADERS if issubclass(c, RawTextLoader)]
@@ -124,7 +127,12 @@ class TestPinnedFormats(unittest.TestCase):
         # language here would phonemize into a vocabulary the model never saw
         cfg = {"phonemizer": "gruut", "phonemes": {}, "text_language": "de"}
         voice = VoiceConfig.from_dict(cfg, tokens_txt=_tokens_txt(), lang_code="pt")
-        self.assertEqual(voice.lang_code, normalize_lang("de"))
+        self.assertEqual(voice.lang_code, normalize_lang("de", default_region=False))
+
+    def test_mimic3_reads_its_tokens_file(self):
+        cfg = {"phonemizer": "gruut", "phonemes": {}, "text_language": "de"}
+        voice = VoiceConfig.from_dict(cfg, tokens_txt=_tokens_txt())
+        self.assertEqual(voice.tokenizer.vocabulary.char2idx, {c: i for i, c in enumerate("abcdef_ ")})
 
     def test_mimic3_symbols_models_pin_their_grapheme_alphabet(self):
         cfg = {"phonemizer": "symbols", "phonemes": {}, "text_language": "de"}
@@ -137,13 +145,13 @@ class TestPinnedFormats(unittest.TestCase):
         voice = VoiceConfig.from_dict({}, vocab={"a": 1, "_": 0},
                                       tokenizer_config={"language": "ro"},
                                       lang_code="pt")
-        self.assertEqual(voice.lang_code, normalize_lang("ro"))
+        self.assertEqual(voice.lang_code, normalize_lang("ro", default_region=False))
 
     def test_a_caller_language_survives_a_tokenizer_config_without_one(self):
         voice = VoiceConfig.from_dict({}, vocab={"a": 1, "_": 0},
                                       tokenizer_config={"add_blank": True},
                                       lang_code="pt")
-        self.assertEqual(voice.lang_code, normalize_lang("pt"))
+        self.assertEqual(voice.lang_code, normalize_lang("pt", default_region=False))
 
     def test_a_config_naming_a_codec_engine_pins_it(self):
         voice = VoiceConfig.from_dict({"engine": "llasa"}, engine=Engine.PIPER)
@@ -173,7 +181,9 @@ RAW_TEXT_ENGINES = [
     (Engine.MAGPIE, 22050, Alphabet.GRAPHEMES),
     (Engine.ARKTTS, 44100, Alphabet.GRAPHEMES),
     (Engine.QWEN3TTS, 24000, Alphabet.GRAPHEMES),
+    (Engine.LIBRATTS, 24000, Alphabet.GRAPHEMES),
     (Engine.OUTETTS, 24000, Alphabet.GRAPHEMES),
+    (Engine.PAWP, 24000, Alphabet.IPA),
 ]
 
 
@@ -236,11 +246,11 @@ class TestVoskLoader(unittest.TestCase):
         self.assertEqual(voice.engine, Engine.VOSK)
         self.assertEqual(voice.phoneme_type, PhonemeType.VOSK)
         self.assertEqual(voice.alphabet, Alphabet.VOSK)
-        self.assertEqual(voice.lang_code, normalize_lang("ru"))
+        self.assertEqual(voice.lang_code, normalize_lang("ru", default_region=False))
 
     def test_a_caller_lang_code_overrides_the_russian_default(self):
         voice = VoiceConfig.from_dict(_vosk_cfg(), lang_code="ru-RU")
-        self.assertEqual(voice.lang_code, normalize_lang("ru-RU"))
+        self.assertEqual(voice.lang_code, normalize_lang("ru-RU", default_region=False))
 
     def test_tokenizer_does_not_fold_compound_phonemes(self):
         # the phonemizer already emits complete tokens; folding would merge
@@ -251,3 +261,22 @@ class TestVoskLoader(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCanonicalLoaderLanguage(unittest.TestCase):
+    @staticmethod
+    def _config(language):
+        return {"engine": "vits", "phoneme_id_map": {"_": [0], "a": [1]},
+                "alphabet": "ipa", "language": language}
+
+    def test_a_language_stanza_supplies_the_code(self):
+        loaded = CanonicalLoader.load(LoadRequest(config=self._config({"code": "kab"})))
+        self.assertEqual(loaded.lang_code, "kab")
+
+    def test_the_caller_lang_code_wins_over_the_stanza(self):
+        loaded = CanonicalLoader.load(LoadRequest(config=self._config({"code": "kab"}), lang_code="pt"))
+        self.assertEqual(loaded.lang_code, "pt")
+
+    def test_a_language_that_is_not_a_stanza_supplies_no_code(self):
+        loaded = CanonicalLoader.load(LoadRequest(config=self._config("kab")))
+        self.assertIsNone(loaded.lang_code)

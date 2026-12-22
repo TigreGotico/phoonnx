@@ -18,7 +18,7 @@ drives the overridable ``BaseOnnxAdapter.synthesize`` rather than the single-gra
 ``build_feed_dict`` path, like its siblings :mod:`phoonnx.engines.qwen3tts` and
 :mod:`phoonnx.engines.sparktts`.
 
-Three ONNX graphs (HF: ``OpenVoiceOS/phoonnx-zortzi-tts``, ``OpenVoiceOS/phoonnx-audio8-tts``)::
+Three ONNX graphs (HF: ``OpenVoiceOS-Model-Exports/arktts-eu_es-zortzi-unicode``, ``OpenVoiceOS-Model-Exports/arktts-multi-audio8_preview-0.6b-unicode``)::
 
     slow_ar.onnx        24-layer KV-cached backbone step (= the voice's ``session``)
     fast_ar.onnx        4-layer depth transformer over the ten codebooks
@@ -52,8 +52,8 @@ and temperature divides last. Upstream calls this the "legacy" order; applying t
 first, as HuggingFace does, changes which tokens survive the nucleus cut. On top of that
 sits repetition-aware sampling — see :func:`sample_semantic`.
 
-Greedy decoding is not offered. Both model cards state it runs into repetition loops that
-never reach EOS, so ``do_sample`` defaults to true and the parity harness in
+Greedy decoding is not offered. The Zortzi model card states it runs into repetition
+loops that never reach EOS, so ``do_sample`` defaults to true and the parity harness in
 ``scripts/conversion/arktts/`` is the only place greedy is used.
 """
 import json
@@ -62,9 +62,10 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import onnxruntime
-from quebra_frases import sentence_tokenize
 
-from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
+from phoonnx.engines.base import (
+    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs, pack_sentences,
+)
 from phoonnx.providers import make_session
 from phoonnx.tokenizer import BPETokenizer
 from phoonnx.util import LOG
@@ -119,16 +120,7 @@ def chunk_text(text: str, max_len: int = MAX_CHUNK_CHARS) -> List[str]:
     for paragraph in (p.strip() for p in re.split(r"\n\s*\n+", text.strip())):
         if not paragraph:
             continue
-        current = ""
-        for sentence in sentence_tokenize(paragraph):
-            if len(current) + len(sentence) + 1 <= max_len:
-                current += (" " if current else "") + sentence
-            else:
-                if current:
-                    chunks.append(current.strip())
-                current = sentence
-        if current:
-            chunks.append(current.strip())
+        chunks.extend(pack_sentences(paragraph, max_len))
     return chunks or ([text.strip()] if text.strip() else [])
 
 
@@ -176,7 +168,7 @@ def sample_semantic(logits: np.ndarray, window: List[int], rng: np.random.Genera
     The regular draw uses the caller's settings. If it lands on a semantic token that is
     already in the last :data:`RAS_WINDOW_SIZE` tokens, upstream discards it and takes a
     second draw made under tighter settings (``top_p`` 0.9 at temperature 1.0) instead.
-    That is what stops the model looping on one frame, and it is why the model cards say
+    That is what stops the model looping on one frame, and it is why the Zortzi model card says
     greedy decoding never terminates: with ``do_sample`` off both draws are the same
     argmax, so the fallback cannot break the loop.
 
@@ -197,6 +189,7 @@ def sample_semantic(logits: np.ndarray, window: List[int], rng: np.random.Genera
 
 class ArkTTSAdapter(BaseOnnxAdapter):
     """Adapter for ArkTTS (slow AR + fast AR + 44.1 kHz codec decoder)."""
+    PACE_CONTROL = False  # a codec language model: the model decides when the speech ends
 
     MEMOIZED_WRITES = {
         # The reference system block never changes for a loaded voice.
@@ -213,14 +206,11 @@ class ArkTTSAdapter(BaseOnnxAdapter):
         self._prefix_ids: List[int] = []
 
     def default_params(self) -> Dict[str, float]:
-        # Both model cards pin these and warn against greedy decoding; the checkpoints'
-        # generation_config.json is looser (0.7 / 0.9) and the cards override it.
+        # The model cards pin these (the Zortzi card also warns against greedy decoding).
+        # The checkpoints' generation_config.json is looser (0.7 / 0.9), and the cards
+        # override it.
         return {"temperature": 0.8, "top_k": 50.0, "top_p": 0.95,
                 "max_new_tokens": float(MAX_NEW_TOKENS)}
-
-    def param_labels(self) -> Dict[str, str]:
-        return {"temperature": "Sampling temperature", "top_k": "Top-k",
-                "top_p": "Nucleus (top-p)", "max_new_tokens": "Frame budget per chunk"}
 
     # ------------------------------------------------------------------
     # Setup
@@ -228,13 +218,13 @@ class ArkTTSAdapter(BaseOnnxAdapter):
 
     def configure(self, voice_config: Any) -> None:
         """Open the two side graphs, the model's subword BPE, and the voice's codes."""
-        ep = getattr(voice_config, "engine_params", None) or {}
+        ep = voice_config.engine_params
         self._params = dict(ep)
         providers = ep.get("providers")
 
         for attribute, key in (("fast_ar", "fast_ar_path"), ("decoder", "codec_decoder_path")):
             if getattr(self, attribute) is None and ep.get(key):
-                setattr(self, attribute, make_session(ep[key], providers=providers))
+                setattr(self, attribute, make_session(ep[key], providers=providers, threads=ep.get("threads")))
 
         if self.tokenizer is None and ep.get("bpe_tokenizer_path"):
             self.tokenizer = BPETokenizer(ep["bpe_tokenizer_path"])
@@ -338,8 +328,8 @@ class ArkTTSAdapter(BaseOnnxAdapter):
     @staticmethod
     def cache_dtype(session: onnxruntime.InferenceSession) -> np.dtype:
         """Half or single precision, whichever this graph was exported in."""
-        types = {i.name: i.type for i in session.get_inputs()}
-        return np.float16 if types.get("cache_key_0") == "tensor(float16)" else np.float32
+        cache_key = graph_inputs(session).get("cache_key_0")
+        return np.float16 if cache_key is not None and cache_key.type == "tensor(float16)" else np.float32
 
     def empty_cache(self, session, layers: int, width: int, heads: int,
                     head_dim: int) -> Dict[str, np.ndarray]:
@@ -374,7 +364,7 @@ class ArkTTSAdapter(BaseOnnxAdapter):
         ``_generate_codebooks`` does before its loop starts.
         """
         names = [o.name for o in self.fast_ar.get_outputs()]
-        dtype = np.float16 if self.fast_ar.get_inputs()[0].type == "tensor(float16)" else np.float32
+        dtype = np.float16 if next(iter(graph_inputs(self.fast_ar).values())).type == "tensor(float16)" else np.float32
         cache = self.empty_cache(self.fast_ar, FAST_LAYERS, NUM_CODEBOOKS,
                                  FAST_KV_HEADS, FAST_HEAD_DIM)
 

@@ -24,9 +24,18 @@ def trusting_torch_load():
         torch.load = orig
 
 
+def read_checkpoint(path: Any) -> Dict[str, Any]:
+    """The checkpoint of a local file, on the CPU. Its tensors stay on disk
+    until they are read, when the file allows it."""
+    with trusting_torch_load():
+        try:
+            return torch.load(path, map_location="cpu", mmap=True)
+        except RuntimeError:  # mmap needs the zip format, the torch.save default since 1.6
+            return torch.load(path, map_location="cpu")
+
+
 def compiler_disable(fn):
-    """torch<2.4 has no torch.compiler.disable. Wrap a function so it is
-    excluded from graph capture on new torch, and a no-op on old torch.
+    """Exclude *fn* from torch.compile graph capture.
 
     Applied ONLY when torch.compile is actually enabled for a run — see
     ``disable_compile_on_transforms``. It must never be applied at import
@@ -34,10 +43,7 @@ def compiler_disable(fn):
     (used by ONNX export) rejects with "Detected that you are using FX to
     torch.jit.trace a dynamo-optimized function". Export paths must always
     see the raw functions."""
-    disable = getattr(getattr(torch, "compiler", None), "disable", None)
-    if disable is not None:
-        return disable(fn)
-    return fn
+    return torch.compiler.disable(fn)
 
 
 def disable_compile_on_transforms() -> None:
@@ -59,10 +65,9 @@ def disable_compile_on_transforms() -> None:
     # modules.py binds ``piecewise_rational_quadratic_transform`` by value at
     # import (``from .transforms import ...``); re-bind its copy too so the
     # call site actually used by the flow forward is disabled under compile.
-    if hasattr(modules, "piecewise_rational_quadratic_transform"):
-        modules.piecewise_rational_quadratic_transform = compiler_disable(
-            modules.piecewise_rational_quadratic_transform
-        )
+    modules.piecewise_rational_quadratic_transform = compiler_disable(
+        modules.piecewise_rational_quadratic_transform
+    )
 
 
 def onnx_export_kwargs() -> Dict[str, Any]:

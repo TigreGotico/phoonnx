@@ -393,28 +393,27 @@ class TestVitsTrainingEngineRegistrationAndWiring(unittest.TestCase):
         self.assertEqual(model.hparams.dataset, [str(jsonl)])
 
     def test_load_checkpoint_discards_mismatched_encoder(self):
-        from unittest.mock import patch
-        from phoonnx_train.vits.lightning import VitsModel
-
         model = _build_model(num_symbols=16)
         ckpt_model = _build_model(num_symbols=999)  # different vocab size
 
-        with patch.object(VitsModel, "load_from_checkpoint", return_value=ckpt_model):
-            result = self.engine.load_checkpoint(model, Path("fake.ckpt"))
+        with TemporaryDirectory() as tmp:
+            ckpt_path = Path(tmp) / "source.ckpt"
+            self._save_checkpoint_with_path_hparam(ckpt_model, ckpt_path)
+            result = self.engine.load_checkpoint(model, ckpt_path)
         self.assertIs(result, model)  # loaded in place, mismatched encoder skipped
 
     def test_load_checkpoint_discard_encoder_flag_drops_matching_encoder_too(self):
-        from unittest.mock import patch
-        from phoonnx_train.vits.lightning import VitsModel
-
         model = _build_model(num_symbols=16)
         ckpt_model = _build_model(num_symbols=16)  # same vocab size this time
         before = model.model_g.enc_p.emb.weight.clone()
 
-        with patch.object(VitsModel, "load_from_checkpoint", return_value=ckpt_model):
-            self.engine.load_checkpoint(model, Path("fake.ckpt"), discard_encoder=True)
+        with TemporaryDirectory() as tmp:
+            ckpt_path = Path(tmp) / "source.ckpt"
+            self._save_checkpoint_with_path_hparam(ckpt_model, ckpt_path)
+            self.engine.load_checkpoint(model, ckpt_path, discard_encoder=True)
         # encoder embedding kept at its own (pre-load) value, not ckpt's
         self.assertTrue(torch.equal(model.model_g.enc_p.emb.weight, before))
+        self.assertFalse(torch.equal(ckpt_model.model_g.enc_p.emb.weight, before))
 
     def test_single_speaker_checkpoint_conversion_requires_multi_speaker_target(self):
         model = _build_model(num_symbols=16, num_speakers=1)  # single-speaker
@@ -441,6 +440,43 @@ class TestVitsTrainingEngineRegistrationAndWiring(unittest.TestCase):
         # single-speaker source, so kept at their randomly-initialized value)
         self.assertEqual(model.hparams.gin_channels, 512)
 
+    def _save_checkpoint_with_path_hparam(self, source, ckpt_path: Path) -> None:
+        # Piper checkpoints store the dataset as a pathlib.Path in their
+        # hyper-parameters, which torch>=2.6 weights_only loading rejects.
+        torch.save(
+            {
+                "state_dict": source.state_dict(),
+                "hyper_parameters": {**source.hparams, "dataset": [Path("dataset.jsonl")]},
+                "pytorch-lightning_version": "0.0.0",
+                "global_step": 0,
+                "epoch": 0,
+            },
+            ckpt_path,
+        )
+
+    def test_load_checkpoint_reads_a_checkpoint_with_path_hyperparameters(self):
+        model = _build_model(num_symbols=16)
+        source = _build_model(num_symbols=16)
+        with TemporaryDirectory() as tmp:
+            ckpt_path = Path(tmp) / "piper.ckpt"
+            self._save_checkpoint_with_path_hparam(source, ckpt_path)
+            self.engine.load_checkpoint(model, ckpt_path, discard_encoder=True)
+        for key, value in source.model_g.dec.state_dict().items():
+            self.assertTrue(torch.equal(model.model_g.dec.state_dict()[key], value), key)
+
+    def test_single_speaker_conversion_reads_a_checkpoint_with_path_hyperparameters(self):
+        model = _build_model(num_symbols=16, num_speakers=3)
+        source = _build_model(num_symbols=16, num_speakers=1)
+        with TemporaryDirectory() as tmp:
+            ckpt_path = Path(tmp) / "piper.ckpt"
+            self._save_checkpoint_with_path_hparam(source, ckpt_path)
+            self.engine.load_checkpoint(
+                model, ckpt_path, resume_from_single_speaker_checkpoint=True,
+            )
+        self.assertTrue(torch.equal(
+            model.model_g.enc_p.emb.weight, source.model_g.enc_p.emb.weight,
+        ))
+
     def test_tolerant_load_keeps_current_values_for_missing_keys(self):
         from phoonnx_train.engines.vits import VitsTrainingEngine
 
@@ -451,23 +487,24 @@ class TestVitsTrainingEngineRegistrationAndWiring(unittest.TestCase):
 
 
 class TestVitsSidecarExporters(unittest.TestCase):
-    def test_write_tokens_txt_orders_by_id(self):
+    def test_write_tokens_txt_writes_symbol_and_id_ordered_by_id(self):
         from phoonnx_train.engines.vits import _write_tokens_txt
 
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "tokens.txt"
-            _write_tokens_txt({"a": 0, "b": 2, "c": 1}, path)
+            _write_tokens_txt({"a": 0, "b": 2, "c": 1, " ": 3}, path)
             lines = path.read_text(encoding="utf-8").splitlines()
-        self.assertEqual(lines, ["a", "c", "b"])
+        self.assertEqual(lines, ["a 0", "c 1", "b 2", "  3"])
 
-    def test_write_tokens_txt_handles_list_ids_and_unknown_gaps(self):
+    def test_write_tokens_txt_leaves_out_what_sherpa_onnx_cannot_read(self):
         from phoonnx_train.engines.vits import _write_tokens_txt
 
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "tokens.txt"
-            _write_tokens_txt({"a": [0, 2]}, path)  # id 1 is an unfilled gap
+            # two ids for one symbol, two code points, and a tab: sherpa-onnx stops at each
+            _write_tokens_txt({"a": [0, 2], "aɪ": 5, "\t": 6, "b": [1]}, path)
             lines = path.read_text(encoding="utf-8").splitlines()
-        self.assertEqual(lines, ["a", "<UNK_1>", "a"])
+        self.assertEqual(lines, ["b 1"])
 
     def test_write_tokens_txt_empty_map_writes_empty_file(self):
         from phoonnx_train.engines.vits import _write_tokens_txt
@@ -488,6 +525,65 @@ class TestVitsSidecarExporters(unittest.TestCase):
         self.assertEqual(data["num_symbols"], 100)
         self.assertNotIn("num_speakers", data)
         self.assertEqual(data["phoneme_type"], "espeak")
+
+    def test_write_piper_json_prefers_an_already_nested_language_stanza(self):
+        from phoonnx_train.engines.vits import _write_piper_json
+
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "voice.json"
+            _write_piper_json({"num_symbols": 100, "lang_code": "kab",
+                               "language": {"code": "eu"},
+                               "phoneme_type": "orthography2ipa"}, path)
+            data = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(data["language"], {"code": "eu"})
+
+    # The training config exactly as phoonnx_train/preprocess.py writes it.
+    _PREPROCESS_CONFIG = {
+        "dataset": "kab-test", "audio": {"sample_rate": 22050, "quality": "medium"},
+        "lang_code": "kab",
+        "inference": {"noise_scale": 0.667, "length_scale": 1, "noise_w": 0.8,
+                      "add_diacritics": False},
+        "alphabet": "ipa", "phoneme_type": "orthography2ipa", "phonemizer_model": "",
+        "phoneme_id_map": {"_": 0, "^": 1, "$": 2, " ": 3, "a": 4, "z": 5, "u": 6, "l": 7},
+        "num_symbols": 8, "num_speakers": 1, "speaker_id_map": {},
+        "phoonnx_version": "0.0.0",
+    }
+
+    def _load(self, data):
+        from phoonnx.config import VoiceConfig
+        return VoiceConfig.from_dict(json.loads(json.dumps(data)))
+
+    def test_vits_export_loads_with_the_training_language(self):
+        # An orthography2ipa piper export is not piper-detectable, so the
+        # canonical loader reads it and must honour its "language" stanza.
+        from phoonnx_train.engines.vits import _write_piper_json
+
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "voice.json"
+            _write_piper_json(dict(self._PREPROCESS_CONFIG), path)
+            data = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(self._load(data).lang_code, "kab")
+
+    def test_yourtts_export_loads_with_the_training_language(self):
+        from phoonnx_train.engines.yourtts import _yourtts_voice_json
+
+        data = _yourtts_voice_json(dict(self._PREPROCESS_CONFIG), None)
+        self.assertEqual(self._load(data).lang_code, "kab")
+
+    def test_export_with_no_language_fails_at_load(self):
+        from phoonnx.config import UnsupportedVoiceLanguage, check_lang_supported
+        from phoonnx_train.engines.vits import _write_piper_json
+
+        cfg = dict(self._PREPROCESS_CONFIG)
+        del cfg["lang_code"]
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "voice.json"
+            _write_piper_json(cfg, path)
+            data = json.loads(path.read_text(encoding="utf-8"))
+        voice = self._load(data)
+        self.assertEqual(voice.lang_code, "und")
+        with self.assertRaises(UnsupportedVoiceLanguage):
+            check_lang_supported("no-language-voice", voice.lang_code, voice.phoneme_type)
 
 
 if __name__ == "__main__":

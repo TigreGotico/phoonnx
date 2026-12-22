@@ -9,6 +9,8 @@ the adapter code is responsible for is the slice/hop/concatenate bookkeeping and
 the interface adaptation (named ``z``/``y_mask`` for pre-split "+RT" voices vs. a
 single arbitrarily-named latent tensor for auto-split models).
 """
+import os
+
 import numpy as np
 import pytest
 
@@ -18,7 +20,7 @@ from phoonnx.engines.vits_streaming import VitsStreamingAdapter, _DEFAULT_STREAM
 
 
 class _IO:
-    def __init__(self, name, shape=None):
+    def __init__(self, name, shape=("N",)):
         self.name = name
         self.shape = shape
 
@@ -219,3 +221,125 @@ def test_synthesize_without_decoder_raises():
     a = VitsStreamingAdapter()
     with pytest.raises(RuntimeError):
         a.synthesize(_request(), FakeEncoder(T=300))
+
+
+def test_stream_yields_each_window_and_joins_to_synthesize():
+    hop, T = 256, 500
+    a, enc = _adapter(hop, T)
+    parts = list(a.synthesize_stream(_request(), enc))
+    assert len(parts) > 1
+    whole = a.synthesize(_request(), enc).audio
+    assert np.array_equal(np.concatenate([p.audio for p in parts]), whole)
+
+
+def test_stream_yields_the_first_window_before_the_last_is_decoded():
+    hop, T = 256, 500
+    a, enc = _adapter(hop, T)
+    stream = a.synthesize_stream(_request(), enc)
+    next(stream)
+    calls_at_first_part = a.decoder.calls
+    list(stream)
+    assert calls_at_first_part == 1
+    assert a.decoder.calls > calls_at_first_part
+
+
+def test_stream_short_sentence_is_one_part():
+    a, enc = _adapter(256, _DEFAULT_STREAMING["fallback_frames"])
+    parts = list(a.synthesize_stream(_request(), enc))
+    assert len(parts) == 1
+    assert a.decoder.calls == 1
+
+
+def test_decoder_runs_on_the_voice_providers(monkeypatch):
+    seen = {}
+
+    class Session:
+        def __init__(self, path, sess_options=None, providers=None):
+            seen.update(path=path, providers=providers, threads=sess_options.intra_op_num_threads)
+
+        def get_providers(self):
+            return seen["providers"]
+
+    monkeypatch.setattr("onnxruntime.InferenceSession", Session)
+    monkeypatch.setattr("phoonnx.providers.available_providers",
+                        lambda: ["CUDAExecutionProvider", "CPUExecutionProvider"])
+    monkeypatch.delenv("PHOONNX_ORT_CACHE_DIR", raising=False)
+    adapter = VitsStreamingAdapter()
+    adapter.configure_from_params({"decoder_path": "d.onnx", "intra_op_num_threads": 3,
+                                   "providers": ["CPUExecutionProvider"]})
+    assert seen == {"path": "d.onnx", "providers": ["CPUExecutionProvider"], "threads": 3}
+
+
+@pytest.mark.parametrize("params, env, expected", [
+    ({"threads": 2}, None, 2),  # the thread count of the voice
+    ({}, "5", 5),  # PHOONNX_ORT_THREADS
+    ({"threads": 2, "intra_op_num_threads": 3}, "5", 3),  # the decoder key wins
+    ({"threads": 2, "intra_op_num_threads": 0}, None, 0),  # also when it asks for ONNX Runtime's default
+    ({}, None, max(1, (os.cpu_count() or 4) // 2)),  # the decoder default
+])
+def test_decoder_threads_follow_the_voice_unless_it_names_its_own(monkeypatch, params, env, expected):
+    seen = {}
+
+    class Session:
+        def __init__(self, path, sess_options=None, providers=None):
+            seen["threads"] = sess_options.intra_op_num_threads
+
+        def get_providers(self):
+            return providers
+
+    providers = ["CPUExecutionProvider"]
+    monkeypatch.setattr("onnxruntime.InferenceSession", Session)
+    monkeypatch.delenv("PHOONNX_ORT_CACHE_DIR", raising=False)
+    if env is None:
+        monkeypatch.delenv("PHOONNX_ORT_THREADS", raising=False)
+    else:
+        monkeypatch.setenv("PHOONNX_ORT_THREADS", env)
+    VitsStreamingAdapter().configure_from_params({"decoder_path": "d.onnx", "providers": providers, **params})
+    assert seen == {"threads": expected}
+
+
+def test_decoder_keeps_its_threads_when_loaded_from_the_ort_cache(tmp_path, monkeypatch):
+    onnx = pytest.importorskip("onnx")
+    from onnx import TensorProto, helper
+    graph = helper.make_graph(
+        [helper.make_node("Identity", ["x"], ["y"])], "g",
+        [helper.make_tensor_value_info("x", TensorProto.FLOAT, [1])],
+        [helper.make_tensor_value_info("y", TensorProto.FLOAT, [1])])
+    path = tmp_path / "decoder.onnx"
+    onnx.save(helper.make_model(graph, opset_imports=[helper.make_opsetid("", 13)]), path)
+    monkeypatch.setenv("PHOONNX_ORT_CACHE_DIR", str(tmp_path / "cache"))
+    params = {"decoder_path": str(path), "intra_op_num_threads": 3, "providers": ["CPUExecutionProvider"]}
+    for _ in range(2):  # the first load writes the cached graph, the second reads it
+        adapter = VitsStreamingAdapter()
+        adapter.configure_from_params(params)
+        options = adapter.decoder.get_session_options()
+        assert (options.intra_op_num_threads, options.inter_op_num_threads) == (3, 1)
+
+
+@pytest.mark.parametrize("engine", [None, "vits", "piper"])
+def test_a_relative_decoder_path_is_read_from_the_config_folder(tmp_path, monkeypatch, engine):
+    onnx = pytest.importorskip("onnx")
+    import json
+    from onnx import TensorProto, helper
+    from phoonnx.tokenizer import DEFAULT_IPA_PHONEME_ID_MAP
+    from phoonnx.voice import TTSVoice
+    voice_dir, elsewhere = tmp_path / "voice", tmp_path / "elsewhere"
+    voice_dir.mkdir()
+    elsewhere.mkdir()
+    for name in ("model.onnx", "decoder.onnx"):
+        graph = helper.make_graph(
+            [helper.make_node("Identity", ["x"], ["y"])], "g",
+            [helper.make_tensor_value_info("x", TensorProto.FLOAT, [1])],
+            [helper.make_tensor_value_info("y", TensorProto.FLOAT, [1])])
+        onnx.save(helper.make_model(graph, opset_imports=[helper.make_opsetid("", 13)]), voice_dir / name)
+    config = {"streaming": True, "engine_params": {"decoder_path": "decoder.onnx"},
+              "phoneme_type": "espeak", "alphabet": "ipa", "lang_code": "en-US",
+              "audio": {"sample_rate": 22050}, "phoneme_id_map": DEFAULT_IPA_PHONEME_ID_MAP}
+    if engine:
+        config["engine"] = engine
+    (voice_dir / "model.onnx.json").write_text(json.dumps(config), encoding="utf-8")
+    monkeypatch.chdir(elsewhere)
+    voice = TTSVoice.load(str(voice_dir / "model.onnx"))
+    assert isinstance(voice.adapter, VitsStreamingAdapter)
+    assert voice.adapter.decoder is not None
+    assert voice.config.engine_params["decoder_path"] == str(voice_dir / "decoder.onnx")

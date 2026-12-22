@@ -146,17 +146,24 @@ class TestFromDictChatterbox(unittest.TestCase):
 
 
 class TestFromDictMimic3PhonemeTypeBranches(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tokens = os.path.join(tmp.name, "phonemes.txt")
+        with open(self.tokens, "w", encoding="utf-8") as f:
+            f.write("0 _\n1 a\n2 b\n")
+
     def _mimic3_cfg(self, phonemizer):
         return {"phonemizer": phonemizer, "phonemes": {}, "text_language": "en"}
 
     def test_symbols_phonemizer_yields_graphemes_and_unicode_alphabet(self):
-        vc = VoiceConfig.from_dict(self._mimic3_cfg("symbols"), tokens_txt="0 _\n1 a\n2 b\n")
+        vc = VoiceConfig.from_dict(self._mimic3_cfg("symbols"), tokens_txt=self.tokens)
         self.assertEqual(vc.phoneme_type, PhonemeType.GRAPHEMES)
         self.assertEqual(vc.alphabet, Alphabet.UNICODE)
         self.assertEqual(vc.engine, Engine.MIMIC3)
 
     def test_gruut_phonemizer_yields_ipa_alphabet(self):
-        vc = VoiceConfig.from_dict(self._mimic3_cfg("gruut"), tokens_txt="0 _\n1 a\n2 b\n")
+        vc = VoiceConfig.from_dict(self._mimic3_cfg("gruut"), tokens_txt=self.tokens)
         self.assertEqual(vc.phoneme_type, PhonemeType.GRUUT)
         self.assertEqual(vc.alphabet, Alphabet.IPA)
 
@@ -256,32 +263,13 @@ class TestFromDictSherpaTokensTxtBranch(unittest.TestCase):
             os.unlink(path)
 
 
-class TestGetPhonemizerDispatch(unittest.TestCase):
-    def test_unsupported_phoneme_type_raises_value_error(self):
-        from phoonnx.config import get_phonemizer
-        with self.assertRaises(ValueError):
-            get_phonemizer("not-a-real-phoneme-type")
-
-    def test_espeak_phoneme_type_returns_espeak_phonemizer(self):
-        from phoonnx.config import get_phonemizer
-        from scriptconv.phonemizers.mul import EspeakPhonemizer
-        phonemizer = get_phonemizer(PhonemeType.ESPEAK)
-        self.assertIsInstance(phonemizer, EspeakPhonemizer)
-
-    def test_graphemes_phoneme_type_returns_grapheme_phonemizer(self):
-        from phoonnx.config import get_phonemizer
-        from scriptconv.phonemizers import GraphemePhonemizer
-        phonemizer = get_phonemizer(PhonemeType.GRAPHEMES)
-        self.assertIsInstance(phonemizer, GraphemePhonemizer)
-
-
 class TestDiacritizerModelRoundTrip(unittest.TestCase):
     def test_native_config_round_trips_custom_diacritizer_model(self):
         cfg = {"phoonnx_version": "1.0", "phoneme_id_map": {"_": 0, "^": 1, "$": 2, "a": 3},
                "inference": {"diacritizer_model": "custom-diacritizer"}}
         vc = VoiceConfig.from_dict(cfg)
         self.assertEqual(vc.diacritizer_model, "custom-diacritizer")
-        native = vc.to_native_dict()
+        native = vc.to_dict()
         self.assertEqual(native["inference"]["diacritizer_model"], "custom-diacritizer")
         vc2 = VoiceConfig.from_dict(native)
         self.assertEqual(vc2.diacritizer_model, "custom-diacritizer")
@@ -294,9 +282,21 @@ class TestDiacritizerModelRoundTrip(unittest.TestCase):
         self.assertIsNone(vc.diacritizer_model)
 
     def test_non_phoonnx_config_also_carries_diacritizer_model_through_inference(self):
-        cfg = {"inference": {"diacritizer_model": "other-model"}}
+        cfg = {"inference": {"diacritizer_model": "other-model"}, "phoneme_id_map": {"_": [0]}}
         vc = VoiceConfig.from_dict(cfg)
         self.assertEqual(vc.diacritizer_model, "other-model")
+
+
+class TestVoicePhonemizerDispatch(unittest.TestCase):
+    def test_backend_class_follows_the_phoneme_type(self):
+        from phoonnx.config import _voice_phonemizer
+        self.assertEqual(type(_voice_phonemizer(PhonemeType.ESPEAK)).__name__, "EspeakPhonemizer")
+        self.assertEqual(type(_voice_phonemizer(PhonemeType.GRAPHEMES)).__name__, "GraphemePhonemizer")
+
+    def test_an_unknown_phoneme_type_raises(self):
+        from phoonnx.config import _voice_phonemizer
+        with self.assertRaises(ValueError):
+            _voice_phonemizer("not a phoneme type")
 
 
 class TestPostInit(unittest.TestCase):
@@ -336,3 +336,10 @@ class TestPostInit(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_an_unknown_format_without_a_phoneme_id_map_raises():
+    import pytest
+    from phoonnx.compat import convert_config
+    with pytest.raises(ValueError, match=r"\['sample_rate', 'symbols', 'voices'\]"):
+        convert_config({"sample_rate": 24000, "symbols": ["a"], "voices": ["x"]})

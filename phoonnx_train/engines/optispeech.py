@@ -35,6 +35,7 @@ if TYPE_CHECKING:  # heavy imports — only needed for type annotations
     import pytorch_lightning as pl
 
 from phoonnx_train.engines.base import BaseTrainingEngine, TrainingEngineConfig
+from phoonnx_train.engines.vits import write_sidecars
 
 _LOG = logging.getLogger(__name__)
 
@@ -629,8 +630,8 @@ def _optispeech_class():
                 text_processor=tp,
                 feature_extractor=fe,
                 is_multi_speaker=self.num_speakers > 1,
-                is_multi_language=getattr(tp, "is_multi_language", False),
-                default_language=getattr(tp, "default_language", "en-us"),
+                is_multi_language=tp.is_multi_language,
+                default_language=tp.default_language,
             )
             # data_statistics is None (the generator never denormalizes), so the
             # model is trained in raw mel/pitch/energy space — do_normalize=False
@@ -666,7 +667,7 @@ def build_optispeech(
     # phoneme_ids. The text-embedding vocab must therefore match that table's
     # size, or the tokenizer emits ids the embedding cannot index. The shared
     # config's num_symbols (sized to the phoonnx map) is irrelevant here.
-    input_symbols = getattr(text_processor.tokenizer, "input_symbols", None)
+    input_symbols = text_processor.tokenizer.input_symbols
     if input_symbols:
         ocfg.num_symbols = len(input_symbols)
 
@@ -740,12 +741,17 @@ class OptiSpeechTrainingEngine(BaseTrainingEngine):
         """
         import torch
 
+        model_config: Optional[Dict[str, Any]] = None
+        if config_path is not None:
+            with open(config_path, "r", encoding="utf-8") as f:
+                model_config = json.load(f)
+
         model = self.load_lightning_module(checkpoint_path)
         model.eval()
 
         gen = model.generator
         is_multi_speaker = model.num_speakers > 1
-        is_multi_language = getattr(model.text_processor, "is_multi_language", False)
+        is_multi_language = model.text_processor.is_multi_language
 
         d0 = model.inference_args.d_factor
         p0 = model.inference_args.p_factor
@@ -807,7 +813,22 @@ class OptiSpeechTrainingEngine(BaseTrainingEngine):
             **onnx_export_kwargs(),
         )
 
-        self._embed_metadata(output_path, model)
+        inference_meta = self._embed_metadata(output_path, model)
+        if model_config is None:
+            _LOG.warning("No training config was given, so no config was written beside %s", output_path)
+        else:
+            from phoonnx.engines.optispeech_config import voice_config_from_optispeech_meta
+
+            # Training tokenizes with the TextProcessor of the model, not the phoneme map
+            # of the dataset config: the voice config takes the table of the metadata.
+            voice_config = voice_config_from_optispeech_meta(inference_meta).to_dict()
+            # The metadata names no speakers, so the speaker map stays the dataset's.
+            for key in ("num_speakers", "speaker_id_map"):
+                if key in model_config:
+                    voice_config[key] = model_config[key]
+            write_sidecars(voice_config, output_dir, output_path.stem,
+                           generate_tokens=kwargs.get("generate_tokens", False),
+                           piper=kwargs.get("piper", False))
         _LOG.info("ONNX model exported to %s", output_path)
         return output_path
 
@@ -954,7 +975,7 @@ class OptiSpeechTrainingEngine(BaseTrainingEngine):
 
         gen = model.generator
         is_multi_speaker = model.num_speakers > 1
-        is_multi_language = getattr(model.text_processor, "is_multi_language", False)
+        is_multi_language = model.text_processor.is_multi_language
 
         d0 = model.inference_args.d_factor
         p0 = model.inference_args.p_factor
@@ -1002,13 +1023,13 @@ class OptiSpeechTrainingEngine(BaseTrainingEngine):
     # ------------------------------------------------------------------
 
     @staticmethod
-    def _embed_metadata(onnx_path: Path, model: "pl.LightningModule") -> None:
+    def _embed_metadata(onnx_path: Path, model: "pl.LightningModule") -> Dict[str, Any]:
         import onnx
 
         tp = model.text_processor
-        tokenizer = getattr(tp, "tokenizer", None)
-        input_symbols = dict(getattr(tokenizer, "input_symbols", {}) or {})
-        special_symbols = dict(getattr(tokenizer, "special_symbols", {}) or {})
+        tokenizer = tp.tokenizer
+        input_symbols = dict(tokenizer.input_symbols)
+        special_symbols = dict(tokenizer.special_symbols)
 
         inference_meta = {
             "name": "optispeech",
@@ -1020,12 +1041,10 @@ class OptiSpeechTrainingEngine(BaseTrainingEngine):
             },
             "input_symbols": input_symbols,
             "special_symbols": special_symbols,
-            "speakers": list(getattr(model, "speakers", []) or []),
-            "languages": list(getattr(tp, "languages", []) or []),
+            "speakers": [],
+            "languages": list(tp.languages),
             "text_processor": {
-                "tokenizer": getattr(tokenizer, "name", tp.tokenizer_ref)
-                if not isinstance(tp.tokenizer_ref, str)
-                else tp.tokenizer_ref,
+                "tokenizer": tokenizer.name,
                 "add_blank": bool(tp.add_blank),
                 "add_bos_eos": bool(tp.add_bos_eos),
                 "normalize_text": bool(tp.normalize_text),
@@ -1041,3 +1060,4 @@ class OptiSpeechTrainingEngine(BaseTrainingEngine):
         type_entry.key = "model_type"
         type_entry.value = "optispeech"
         onnx.save(onnx_model, str(onnx_path))
+        return inference_meta

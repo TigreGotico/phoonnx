@@ -73,7 +73,7 @@ class TestGhanaNlpIndex(unittest.TestCase):
         # table and every speaker it recommends is British. The config on the
         # mirror says en-us; this override is what takes effect.
         entry = _entries()["ghananlpcommunity/poto-tts-kokoro-gh"]
-        self.assertEqual(entry["phonemizer_lang"], "en-gb")
+        self.assertEqual(entry["phonemizer_lang"], "en-GB")
 
     def test_every_url_points_at_our_own_mirror(self):
         # The upstream repositories are the source, never the download: their
@@ -81,5 +81,5 @@ class TestGhanaNlpIndex(unittest.TestCase):
         for voice_id, entry in _entries().items():
             for key, value in entry.items():
                 if key.endswith("_url") and value:
-                    self.assertIn("huggingface.co/OpenVoiceOS/", value,
+                    self.assertIn("huggingface.co/OpenVoiceOS-Model-Exports/", value,
                                   f"{voice_id}.{key} does not point at our mirror")

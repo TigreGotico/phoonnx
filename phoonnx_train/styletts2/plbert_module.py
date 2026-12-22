@@ -182,7 +182,7 @@ class PLBertModule(pl.LightningModule):
                                      hidden_size=config.hidden_size)
         if config.pretrained_dir:
             self._warm_start(config.pretrained_dir)
-        if config.compile_model and hasattr(torch, "compile"):
+        if config.compile_model:
             self.model = torch.compile(self.model)
         self.save_hyperparameters({"config": config.__dict__,
                                    "num_words": num_words})

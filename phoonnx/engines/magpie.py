@@ -30,7 +30,9 @@ path, not a rounding difference. Both modes are supported and both match the mat
 NeMo setting exactly; see ``exact_decode`` in the engine params.
 """
 import json
-from typing import Any, Dict, List, Optional, Tuple
+import re
+import unicodedata
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 import onnxruntime
@@ -48,11 +50,35 @@ BYTE_TOKENIZER_PREFIX = 3
 BYTE_LANGUAGES = {"fr", "it", "vi", "ko"}
 CHAR_LANGUAGES = {"ar"}
 
+#: The ``IPATokenizer`` sub-tokenizers that a scriptconv phonemizer reads as NeMo does:
+#: the phoneme type and its language. The phonemizer gives one character per symbol of
+#: the sub-tokenizer's vocabulary.
+IPA_PHONEMIZERS = {"english_phoneme": ("nemo_ipa", "en-US")}
+
+
+def _base_language(tag: str) -> str:
+    """``ar`` for ``ar-SA``, ``ar_SA`` or ``AR``."""
+    return tag.split("-")[0].split("_")[0].lower()
+
+
+#: Text preprocessing a character sub-tokenizer applies before it reads the characters,
+#: by the name the exporter records.
+TEXT_PREPROCESSING: Dict[str, Callable[[str], str]] = {
+    "none": lambda text: text,
+    # NeMo's any_locale_text_preprocessing: NFC, and U+2019 read as an apostrophe.
+    "any_locale": lambda text: unicodedata.normalize("NFC", text).replace("\u2019", "'"),
+}
+
 # Special tokens live at the end of each codebook, after the codec tokens.
 AUDIO_BOS, AUDIO_EOS = 0, 1
 N_SPECIAL_TOKENS = 8
 
 MAX_CHUNK_CHARS = 200
+
+#: The units of a text for a whitespace cut when ``|...|`` spans are phonemes: a run of
+#: spans and other characters with no white space between them, where a span can hold
+#: white space. NeMo's IPA sub-tokenizers read such a span unchanged.
+SPAN_WORD = re.compile(r"(?:\|[^|]*\||[^\s|]+|\|)+")
 
 
 def _softmax(x: np.ndarray, axis: int = -1) -> np.ndarray:
@@ -61,23 +87,36 @@ def _softmax(x: np.ndarray, axis: int = -1) -> np.ndarray:
     return e / np.sum(e, axis=axis, keepdims=True)
 
 
-def chunk_text(text: str, max_len: int = MAX_CHUNK_CHARS) -> List[str]:
+def chunk_text(text: str, max_len: int = MAX_CHUNK_CHARS, spans: bool = False) -> List[str]:
     """Split text into pieces short enough for one autoregressive pass.
 
     Magpie drifts on long inputs: the attention prior only tracks one text position at a
     time, and ``max_decoder_steps`` caps a pass at a few seconds of audio. Sentences are
     the natural unit, and oversized sentences are cut on whitespace.
+
+    With ``spans``, for an IPA sub-tokenizer, a ``|...|`` phoneme span is never cut: a
+    sentence that ends inside a span joins the next one, and the whitespace cut keeps a
+    span whole. A span longer than ``max_len`` is a chunk of its own. A ``|`` that no later
+    ``|`` closes is a plain character, as in NeMo.
     """
+    split = [sentence.strip() for sentence in sentence_tokenize(text) if sentence.strip()]
+    # pipes_after[i]: a sentence from i on holds a "|" that can close an open span
+    pipes_after = [False] * (len(split) + 1)
+    for i in range(len(split) - 1, -1, -1):
+        pipes_after[i] = pipes_after[i + 1] or "|" in split[i]
+    sentences: List[str] = []
+    for i, sentence in enumerate(split):
+        if spans and sentences and sentences[-1].count("|") % 2 and pipes_after[i]:
+            sentences[-1] += " " + sentence
+        else:
+            sentences.append(sentence)
     chunks: List[str] = []
-    for sentence in sentence_tokenize(text):
-        sentence = sentence.strip()
-        if not sentence:
-            continue
+    for sentence in sentences:
         if len(sentence) <= max_len:
             chunks.append(sentence)
             continue
         current = ""
-        for word in sentence.split():
+        for word in (SPAN_WORD.findall(sentence) if spans else sentence.split()):
             if current and len(current) + len(word) + 1 > max_len:
                 chunks.append(current)
                 current = word
@@ -95,8 +134,23 @@ class MagpieTokenizer:
     at a fixed offset. Character and byte sub-tokenizers are reproduced exactly here. The
     IPA sub-tokenizers (en, de, es, pt, hi) and the two that need external engines
     (zh via jieba, ja via pyopenjtalk) need a grapheme-to-phoneme step, which phoonnx
-    keeps in scriptconv, so they are refused with a clear message rather than
+    keeps in scriptconv. Those that scriptconv reads as NeMo does are in
+    :data:`IPA_PHONEMIZERS`; the rest are refused with a clear message rather than
     approximated.
+
+    An export that records ``tokenizer_kinds`` names the encoder of each sub-tokenizer,
+    so any sub-tokenizer of a byte or character kind works, whatever language a
+    fine-tune put behind it, and so does an IPA sub-tokenizer of :data:`IPA_PHONEMIZERS`:
+
+    * ``{"kind": "byt5"}``: the transformers ``ByT5Tokenizer`` that NeMo calls with
+      ``encode(text)``. Each UTF-8 byte is ``3 + byte``, and ``</s>`` (1) closes the text.
+    * ``{"kind": "chars", "accept": ..., "punct": [...], "pad_with_space": ...,
+      "preprocessing": ...}``: NeMo's ``BaseCharsTokenizer`` (``accept: "alnum"``) or
+      ``ArabicCharsTokenizer`` (``accept: "any"``).
+    * ``{"kind": "IPATokenizer"}``: NeMo's ``IPATokenizer`` over ``IpaG2p``. The scriptconv
+      phonemizer gives one character per vocabulary symbol, and each takes its id.
+
+    An export without ``tokenizer_kinds`` keeps the language-based encoders above.
     """
 
     def __init__(self, path: str):
@@ -107,7 +161,9 @@ class MagpieTokenizer:
         self.sizes: Dict[str, int] = data["num_tokens_per_tokenizer"]
         self.eos_id: int = int(data["eos_id"])
         self.vocab_size: int = int(data["vocab_size"])
+        self.kinds: Dict[str, Dict[str, Any]] = data.get("tokenizer_kinds", {})
         self._symbol_maps: Dict[str, Dict[str, int]] = {}
+        self._phonemizers: Dict[str, Any] = {}
 
     def symbol_map(self, tokenizer_name: str) -> Dict[str, int]:
         """Symbol to global id for one sub-tokenizer, built once and kept."""
@@ -123,7 +179,9 @@ class MagpieTokenizer:
 
     def encode(self, text: str, lang: str, tokenizer_name: str) -> List[int]:
         """Turn text into global token ids, with the end-of-sentence id appended."""
-        base = lang.split("-")[0].split("_")[0].lower()
+        if self.kinds:
+            return self.encode_by_kind(text, tokenizer_name) + [self.eos_id]
+        base = _base_language(lang)
         if base not in BYTE_LANGUAGES and base not in CHAR_LANGUAGES:
             raise NotImplementedError(
                 f"Magpie needs grapheme-to-phoneme conversion for {base!r} "
@@ -142,9 +200,66 @@ class MagpieTokenizer:
             ids = [symbols[c] for c in text if c in symbols]
         return ids + [self.eos_id]
 
+    def encodable_kind(self, tokenizer_name: str) -> Dict[str, Any]:
+        """The recorded kind of a sub-tokenizer, refused unless phoonnx can encode it."""
+        if tokenizer_name not in self.offsets:
+            raise ValueError(f"Magpie tokenizer has no sub-tokenizer {tokenizer_name!r}")
+        kind = self.kinds.get(tokenizer_name, {})
+        ipa = kind.get("kind") == "IPATokenizer" and tokenizer_name in IPA_PHONEMIZERS
+        if kind.get("kind") not in ("byt5", "chars") and not ipa:
+            raise NotImplementedError(
+                f"Magpie sub-tokenizer {tokenizer_name!r} is of kind {kind.get('kind')!r}, which "
+                f"needs grapheme-to-phoneme conversion that scriptconv does not have. Supported: "
+                f"the byt5 and chars kinds, and the IPATokenizer of {sorted(IPA_PHONEMIZERS)}."
+            )
+        return kind
+
+    def encode_by_kind(self, text: str, tokenizer_name: str) -> List[int]:
+        """Encode as NeMo's ``AggregatedTTSTokenizer.encode`` does: the sub-tokenizer's
+        own ids, shifted by its offset."""
+        kind = self.encodable_kind(tokenizer_name)
+        if kind["kind"] == "byt5":
+            offset = self.offsets[tokenizer_name]
+            return [offset + BYTE_TOKENIZER_PREFIX + b for b in text.encode("utf-8")] + [offset + 1]
+        if kind["kind"] == "IPATokenizer":
+            symbols = self.symbol_map(tokenizer_name)
+            return [symbols[c] for c in self._phonemize(text, tokenizer_name)]
+        return self._encode_chars(text, tokenizer_name, kind)
+
+    def _phonemize(self, text: str, tokenizer_name: str) -> str:
+        """The symbols of an IPA sub-tokenizer for *text*, from its scriptconv phonemizer."""
+        phoneme_type, lang = IPA_PHONEMIZERS[tokenizer_name]
+        if phoneme_type not in self._phonemizers:
+            from scriptconv.phonemizers import get_phonemizer
+            self._phonemizers[phoneme_type] = get_phonemizer(phoneme_type)
+        return self._phonemizers[phoneme_type].phonemize_string(text, lang)
+
+    def _encode_chars(self, text: str, tokenizer_name: str, kind: Dict[str, Any]) -> List[int]:
+        """NeMo's character tokenizers: one space between words and none at either end,
+        an optional space on both sides, and every other character outside the table
+        dropped."""
+        symbols = self.symbol_map(tokenizer_name)
+        punct = set(kind.get("punct", []))
+        accept_any = kind.get("accept") == "any"
+        chars: List[str] = []
+        for c in TEXT_PREPROCESSING[kind.get("preprocessing", "none")](text):
+            if c == " ":
+                if chars and chars[-1] != " ":
+                    chars.append(c)
+            elif c in symbols and (accept_any or c.isalnum() or c == "'" or c in punct):
+                chars.append(c)
+        while chars and chars[-1] == " ":
+            chars.pop()
+        if kind.get("pad_with_space"):
+            chars = [" ", *chars, " "]
+        return [symbols[c] for c in chars]
+
 
 class MagpieAdapter(BaseOnnxAdapter):
     """Adapter for NVIDIA Magpie-TTS Multilingual (multi-codebook autoregressive)."""
+    PACE_CONTROL = False  # a codec language model: the model decides when the speech ends
+
+    SPEAKER_NAMES = True
 
     MEMOIZED_WRITES = {
         # The decoder step graph, when the voice layer's own session is it.
@@ -173,17 +288,13 @@ class MagpieAdapter(BaseOnnxAdapter):
     def default_params(self) -> Dict[str, float]:
         return {"temperature": 0.6, "top_k": 80.0, "cfg_scale": 2.5}
 
-    def param_labels(self) -> Dict[str, str]:
-        return {"temperature": "Sampling temperature", "top_k": "Top-k",
-                "cfg_scale": "Classifier-free guidance scale"}
-
     def configure(self, voice_config: Any) -> None:
         """Open the six auxiliary graphs and read the static assets.
 
         The main session held by the voice layer is the decoder step, the graph that runs
         once per frame. Everything else is opened here.
         """
-        ep = getattr(voice_config, "engine_params", None) or {}
+        ep = voice_config.engine_params
         self._params = dict(ep)
         providers = ep.get("providers")
 
@@ -194,7 +305,7 @@ class MagpieAdapter(BaseOnnxAdapter):
                                ("lt_embed", "lt_embed_path"),
                                ("codec", "codec_decoder_path")):
             if getattr(self, attribute) is None and ep.get(key):
-                setattr(self, attribute, make_session(ep[key], providers=providers))
+                setattr(self, attribute, make_session(ep[key], providers=providers, threads=ep.get("threads")))
 
         if self.tokenizer is None and ep.get("tokenizer_path"):
             self.tokenizer = MagpieTokenizer(ep["tokenizer_path"])
@@ -207,10 +318,9 @@ class MagpieAdapter(BaseOnnxAdapter):
             with open(ep["speakers_path"], "r", encoding="utf-8") as f:
                 self.speakers = json.load(f)
 
-        self._lang = (ep.get("lang")
-                      or getattr(voice_config, "lang_code", None)
-                      or getattr(voice_config, "lang", None)
-                      or "en")
+        self._lang = ep.get("lang") or voice_config.lang_code or "en"
+        if self.tokenizer is not None and ep.get("tokenizer_name"):
+            self.sub_tokenizer_name(self._lang)
 
     # ------------------------------------------------------------------
     # Derived model constants
@@ -264,25 +374,52 @@ class MagpieAdapter(BaseOnnxAdapter):
     # ------------------------------------------------------------------
 
     def tokenizer_name_for(self, lang: str) -> str:
-        """Sub-tokenizer that the checkpoint assigns to a language."""
+        """Sub-tokenizer that the checkpoint assigns to a language: the entry for the exact
+        tag (``ar-SA``), else the first entry with the same base language (``ar``)."""
         mapping = self.config.get("language_to_tokenizer", {})
-        base = lang.split("-")[0].split("_")[0].lower()
+        tag = lang.replace("_", "-").lower()
         for key, names in mapping.items():
-            if key.lower() == lang.lower() or key.split("-")[0].lower() == base:
+            if key.replace("_", "-").lower() == tag:
+                return names[0]
+        for key, names in mapping.items():
+            if _base_language(key) == _base_language(lang):
                 return names[0]
         raise ValueError(f"Magpie has no tokenizer for language {lang!r}. "
                          f"Known: {sorted(mapping)}")
+
+    def sub_tokenizer_name(self, lang: str) -> str:
+        """The voice's ``tokenizer_name``, else the sub-tokenizer of its language.
+
+        On an asset with ``tokenizer_kinds`` the name must be a byte or character
+        sub-tokenizer of the asset. An asset without them picks its encoder by base
+        language, so it can only encode a language with a sub-tokenizer that the checkpoint
+        maps to the same base language. Any other name would give ids at the wrong offset,
+        or drop every character, so it is refused.
+        """
+        name = self._params.get("tokenizer_name")
+        if not name:
+            return self.tokenizer_name_for(lang)
+        if self.tokenizer.kinds:
+            self.tokenizer.encodable_kind(name)
+            return name
+        same_base = sorted(sub for key, subs in self.config.get("language_to_tokenizer", {}).items()
+                           if _base_language(key) == _base_language(lang) for sub in subs)
+        if name not in same_base:
+            raise ValueError(
+                f"Magpie voice names tokenizer_name {name!r} for language {lang!r}, but its "
+                f"tokenizer.json has no tokenizer_kinds, so it can only encode {lang!r} with "
+                f"{' or '.join(map(repr, same_base)) or 'no sub-tokenizer'}. Remove "
+                f"tokenizer_name, or use an asset that records tokenizer_kinds.")
+        return name
 
     def encode_text(self, text: str, voice: Any, syn_config: Any) -> List[List[int]]:
         """Turn text into one token-id list per autoregressive pass."""
         if self.tokenizer is None:
             raise RuntimeError("Magpie voice missing tokenizer_path in engine_params")
-        lang = (self._params.get("lang")
-                or getattr(voice, "lang", None)
-                or getattr(getattr(voice, "config", None), "lang_code", None)
-                or self._lang)
-        name = self.tokenizer_name_for(lang)
-        return [self.tokenizer.encode(chunk, lang, name) for chunk in chunk_text(text)]
+        lang = self._params.get("lang") or voice.config.lang_code or self._lang
+        name = self.sub_tokenizer_name(lang)
+        spans = self.tokenizer.kinds.get(name, {}).get("kind") == "IPATokenizer"
+        return [self.tokenizer.encode(chunk, lang, name) for chunk in chunk_text(text, spans=spans)]
 
     # ------------------------------------------------------------------
     # Sampling

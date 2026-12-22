@@ -10,7 +10,7 @@ agreement, 0.166 max prefill logit diff; `model_q4` 23/25, `model_q4f16` 10/25),
 noise-floor table (fp32 0.89x the floor; int8 6.02x; uint8/quantized 4.83x) and the WER
 table (mean 0.0000 over six tag-free utterances) were produced during the original
 conversion/verification work that authored this PR and the
-[`OpenVoiceOS/phoonnx-orpheus`](https://huggingface.co/OpenVoiceOS/phoonnx-orpheus)
+[`OpenVoiceOS-Model-Exports/orpheus-en-3b-unicode`](https://huggingface.co/OpenVoiceOS-Model-Exports/orpheus-en-3b-unicode)
 mirror.
 
 - **Machine**: a `.200`-class CPU worker (12 cores, fp32) — the box the RTF numbers in
@@ -27,13 +27,13 @@ mirror.
   - SNAC: [`hubertsiuzdak/snac_24khz`](https://huggingface.co/hubertsiuzdak/snac_24khz)
     torch, vs. [`onnx-community/snac_24khz-ONNX`](https://huggingface.co/onnx-community/snac_24khz-ONNX)
     (`decoder_model` fp32/fp16/int8/uint8/q4/bnb4).
-  - ASR for the WER gate: [`OpenVoiceOS/qwen3-asr-0.6b-onnx`](https://huggingface.co/OpenVoiceOS/qwen3-asr-0.6b-onnx).
+  - ASR for the WER gate: [`OpenVoiceOS-Model-Exports/qwen3-asr-0.6b-onnx`](https://huggingface.co/OpenVoiceOS-Model-Exports/qwen3-asr-0.6b-onnx).
   - **The gated `canopylabs` originals were never downloaded** — all 7 research repos
     plus `orpheus-3b-0.1-ft` return 403 (gating is `"auto"`/accept-terms, and accepting
     a licence agreement on someone else's behalf is not this agent's call to make). All
     parity work used the ungated third-party mirrors above.
 - **Output**: `wer.json` in this directory is fetched verbatim from
-  `OpenVoiceOS/phoonnx-orpheus/samples/wer.json` — the original run's own output file,
+  `OpenVoiceOS-Model-Exports/orpheus-en-3b-unicode/samples/wer.json` — the original run's own output file,
   re-hosted alongside the mirrored weights — not regenerated. Its numbers match the PR
   body's WER/RTF table exactly (mean WER 0.0000, mean RTF ~38.7x).
 
@@ -48,7 +48,7 @@ not stubs. This is stated honestly rather than presented as if it were the origi
 run's untouched tooling.
 
 - **`probe_prompt.py` was actually run** against `tokenizer.json` fetched from
-  `OpenVoiceOS/phoonnx-orpheus/orpheus-3b-en-onnx/tokenizer.json` (15.7 MB, the only
+  `OpenVoiceOS-Model-Exports/orpheus-en-3b-unicode/orpheus-3b-en-onnx/tokenizer.json` (15.7 MB, the only
   artifact this check needs) on this machine, `miro-asustufgamingf15fx506hmfx506hm`,
   2026-08-04T18:50Z, Python 3.12.13. Output committed at `probe_prompt_output.txt`.
   Result: **double-BOS confirmed** — `served_ids` reproduces

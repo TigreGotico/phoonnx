@@ -16,7 +16,7 @@
       "je voudrais un caf et un croissant s'il vous plaît",
       "nous partons en vacances la semaine prochaine"
     ],
-    "asr": "OpenVoiceOS/nvidia-fr-conformer-transducer-large-onnx"
+    "asr": "OpenVoiceOS-Model-Exports/nvidia-fr-conformer-transducer-large-onnx"
   },
   "it": {
     "wer": 0.06060606060606061,
@@ -35,7 +35,7 @@
       "vorrei un caffe e un cornetto per favore",
       "partiamo per le vacanze la prossima settimana"
     ],
-    "asr": "OpenVoiceOS/nvidia-it-conformer-transducer-large-onnx"
+    "asr": "OpenVoiceOS-Model-Exports/nvidia-it-conformer-transducer-large-onnx"
   },
   "vi": {
     "wer": 0.08888888888888889,
@@ -54,7 +54,7 @@
       "tôi muốn một ly cà phê vào một cái bánh sừng bò",
       "chúng tôi sẽ đi nghỉ mát vào tuần tới"
     ],
-    "asr": "OpenVoiceOS/nvidia-parakeet-ctc-0.6b-vietnamese-onnx"
+    "asr": "OpenVoiceOS-Model-Exports/nvidia-parakeet-ctc-0.6b-vietnamese-onnx"
   },
   "ar": {
     "wer": 0.10344827586206896,
@@ -73,7 +73,7 @@
       "أريد فنجان قهوة وكرواسون من فضلك",
       "سنذهب في إجازة الأسبوع المقبل"
     ],
-    "asr": "OpenVoiceOS/stt_ar_fastconformer_hybrid_large_pc_v1.0_onnx"
+    "asr": "OpenVoiceOS-Model-Exports/stt_ar_fastconformer_hybrid_large_pc_v1.0_onnx"
   },
   "ko": {
     "wer": 0.0,

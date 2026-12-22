@@ -135,7 +135,7 @@ def test_config_bridge_native_roundtrip():
     phonemes = "0 _\n1 a\n2 b\n"
     vc = voice_config_from_larynx({"audio": {"sample_rate": 22050}, "model": {"num_symbols": 3}},
                                   phonemes, lang_code="en-us")
-    native = vc.to_native_dict()
+    native = vc.to_dict()
     assert native["engine"] == "glowtts"
     assert VoiceConfig.from_dict(dict(native)).engine == Engine.GLOWTTS
 

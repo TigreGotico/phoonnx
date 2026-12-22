@@ -91,14 +91,13 @@ class EvalScoreboardCallback(Callback):
     def _resolve_checkpoint_dir(self, trainer) -> Optional[Path]:
         if self.checkpoint_dir is not None:
             return self.checkpoint_dir
-        cb = getattr(trainer, "checkpoint_callback", None)
-        if cb is not None and getattr(cb, "dirpath", None):
+        from pytorch_lightning.callbacks import ModelCheckpoint
+
+        cb = trainer.checkpoint_callback  # the first Checkpoint, which may be of another class
+        if isinstance(cb, ModelCheckpoint) and cb.dirpath:
             return Path(cb.dirpath)
-        for attr in ("log_dir", "default_root_dir"):
-            val = getattr(trainer, attr, None)
-            if val:
-                return Path(val)
-        return None
+        val = trainer.log_dir or trainer.default_root_dir
+        return Path(val) if val else None
 
     def _score_pending(self, trainer) -> None:
         ckpt_dir = self._resolve_checkpoint_dir(trainer)
@@ -137,8 +136,8 @@ class EvalScoreboardCallback(Callback):
             # Per-epoch per-utterance file for every scored epoch (overfit
             # diagnosis across epochs, not only the best epoch's samples).
             write_epoch_perutt(self.output_dir, row, self.scorer.metrics)
-            if self.selection.is_improvement(row, best):
-                self.selection.commit_best(row, self.output_dir, work_dir=work_dir)
+            if (self.selection.is_improvement(row, best)
+                    and self.selection.commit_best(row, self.output_dir, work_dir=work_dir)):
                 best = row
 
             best_epoch = best.epoch if best is not None else None

@@ -11,9 +11,14 @@ surfaces at load time instead -- and, for ``TTSModelInfo.load``, before the
 """
 import glob
 import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import onnxruntime
+
+import phoonnx.model_manager
 
 from phoonnx.config import (
     Alphabet,
@@ -23,6 +28,7 @@ from phoonnx.config import (
     VoiceConfig,
     check_lang_supported,
 )
+from phoonnx.model_manager import TTSModelInfo
 from phoonnx.util import normalize_lang
 from phoonnx.voice import TTSVoice
 
@@ -58,6 +64,34 @@ class TestCheckLangSupported(unittest.TestCase):
         # must be treated as "can't tell" (skip), never as a load-time
         # rejection just because an extra wasn't installed.
         check_lang_supported("some-eu-voice", "eu", PhonemeType.EUSKAPHONE)
+
+    def test_undetermined_lang_code_is_rejected_at_load(self):
+        # "und" is what VoiceConfig fills in when a config names no language.
+        # A backend that needs a language cannot serve it, so the voice must
+        # fail at load, not load and then fail on the first phonemize call.
+        with self.assertRaises(UnsupportedVoiceLanguage):
+            check_lang_supported("und-voice", "und", PhonemeType.ORTHOGRAPHY2IPA)
+
+    def test_und_mapped_to_another_language_is_rejected(self):
+        # a fuzzy matcher maps "und" to some language: the voice would speak a language it never named
+        backend = type("FuzzyBackend", (), {"get_lang": classmethod(lambda cls, lang: "en")})
+        with mock.patch("scriptconv.phonemizers.registry.get_phonemizer_class", return_value=backend):
+            with self.assertRaises(UnsupportedVoiceLanguage):
+                check_lang_supported("und-voice", "und", PhonemeType.ORTHOGRAPHY2IPA)
+
+    def test_und_kept_by_a_passthrough_loads(self):
+        # a passthrough returns the tag unchanged: it reads any language, "und" included
+        backend = type("Passthrough", (), {"get_lang": classmethod(lambda cls, lang: lang)})
+        with mock.patch("scriptconv.phonemizers.registry.get_phonemizer_class", return_value=backend):
+            check_lang_supported("und-voice", "und", PhonemeType.UNICODE)
+
+    def test_real_unsupported_lang_code_still_raises(self):
+        # A real code the backend does not support is rejected with the
+        # same typed error as "und".
+        with self.assertRaises(UnsupportedVoiceLanguage) as ctx:
+            check_lang_supported("xx-xx-voice", "xx-XX", PhonemeType.ESPEAK)
+        err = ctx.exception
+        self.assertEqual(err.voice, "xx-xx-voice")
 
 
 class TestCheckLangSupportedOnTheVoiceIndex(unittest.TestCase):
@@ -140,6 +174,38 @@ class TestTTSModelInfoLoadRejectsBeforeDownloadingTheModel(HubTestCase):
         downloaded_files = {filename for _, filename, _ in self.hub.downloads}
         self.assertNotIn("model.onnx", downloaded_files,
                          "model weights must not be fetched before the language check")
+
+
+class TestTheCheckReadsThePhonemizerLanguage(HubTestCase):
+    """A Twi voice phonemizes with espeak's lfn voice: espeak serves lfn and has no tw.
+    Each of the three checks must ask about the phonemizer language, not the text language."""
+
+    def twi_config(self, **fields):
+        return VoiceConfig(num_symbols=4, num_speakers=1, num_langs=1, sample_rate=16000,
+                           phoneme_type=PhonemeType.ESPEAK, alphabet=Alphabet.IPA, phonemizer_model=None,
+                           engine=Engine.PIPER, **fields)
+
+    def test_a_voice_is_checked_in_its_phonemizer_language(self):
+        TTSVoice(session=None, config=self.twi_config(lang_code="tw", phonemizer_lang="lfn"),
+                 model_path="/cache/kasanoma-twi.onnx")
+        with self.assertRaises(UnsupportedVoiceLanguage):
+            TTSVoice(session=None, config=self.twi_config(lang_code="tw"), model_path="/cache/kasanoma-twi.onnx")
+
+    def load(self, config_fields, **info_fields):
+        """``TTSModelInfo.load`` on a staged config, with no graph opened."""
+        config_path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "config.json"
+        config_path.write_text(json.dumps(config_fields))
+        info = self.make_info(voice_id="piper_community/ghananlpcommunity/kasanoma-twi", lang="tw",
+                              config_url=f"{HUB}/config.json", **info_fields)
+        with mock.patch.object(TTSModelInfo, "hub_path", lambda self, url: config_path if url else None), \
+                mock.patch.object(TTSModelInfo, "download_model", lambda self: Path("graph-not-fetched.onnx")), \
+                mock.patch.object(phoonnx.model_manager, "make_session", lambda *args, **kwargs: None):
+            return info.load()
+
+    def test_the_load_checks_the_phonemizer_language_before_the_download(self):
+        voice = self.load({"phoneme_type": "espeak", "alphabet": "ipa", "lang_code": "lfn"},
+                          phonemizer_lang="lfn", phoneme_type=PhonemeType.ESPEAK)
+        self.assertEqual((voice.config.lang_code, voice.config.phonemizer_lang), ("tw", "lfn"))
 
 
 if __name__ == "__main__":

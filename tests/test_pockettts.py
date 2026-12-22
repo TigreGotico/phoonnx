@@ -1,5 +1,8 @@
 import json
+import math
 
+import re
+import struct
 import numpy as np
 import pytest
 
@@ -8,6 +11,7 @@ from phoonnx.engines.pockettts import (
     AVAILABLE_LANGS, DEFAULT_EOS_THRESHOLD, PocketTTSAdapter,
     find_boundary_indices, prepare_text,
 )
+from phoonnx.engines.speaker_encoders.base import BaseSpeakerEncoder
 
 LATENT_DIM = 4
 COND_DIM = 8
@@ -168,6 +172,18 @@ class _EncoderSession:
         return [np.ones((1, max(samples // 8, 1), COND_DIM), np.float32)]
 
 
+class _CaptureEncoderSession:
+    """Stand-in for mimi_encoder that records the audio it is fed."""
+
+    def __init__(self):
+        self.audio_feeds = []
+
+    def run(self, output_names, feed):
+        self.audio_feeds.append(feed["audio"])
+        samples = feed["audio"].shape[-1]
+        return [np.ones((1, max(samples // 8, 1), COND_DIM), np.float32)]
+
+
 def _adapter(**overrides):
     a = PocketTTSAdapter(**overrides)
     a._apply_metadata(_bundle())
@@ -323,6 +339,21 @@ def test_encode_text_without_tokenizer_is_an_error():
         a.encode_text("Hello.", None, None)
 
 
+def test_encode_text_empty_and_whitespace_return_no_ids():
+    a = _adapter()
+    assert a.encode_text("", None, None) == []
+    assert a.encode_text("   ", None, None) == []
+    assert a.encode_text("\n", None, None) == []
+
+
+def test_encode_text_skips_empty_chunks_between_real_ones(monkeypatch):
+    a = _adapter()
+    monkeypatch.setattr(a, "split_into_chunks",
+                        lambda text: ["One two.", "", "   ", "Three four."])
+    ids = a.encode_text("One two.   Three four.", None, None)
+    assert ids == [list(a.tokenizer.Encode(prepare_text(chunk)[0])) for chunk in ("One two.", "Three four.")]
+
+
 # ---------------------------------------------------------------------------
 # stream state
 # ---------------------------------------------------------------------------
@@ -403,13 +434,21 @@ def test_derive_step_infers_from_the_cache_length():
     assert PocketTTSAdapter._derive_step(state).tolist() == [6]
 
 
-def test_load_voice_state_maps_a_saved_state_onto_the_manifest(tmp_path):
-    pytest.importorskip("safetensors")
-    from safetensors.numpy import save_file
+def _write_safetensors(path, tensors):
+    """Write ``{name: (dtype, shape, raw bytes)}`` in the safetensors layout."""
+    header, blob = {"__metadata__": {"format": "pt"}}, b""
+    for name, (dtype, shape, raw) in tensors.items():
+        header[name] = {"dtype": dtype, "shape": shape, "data_offsets": [len(blob), len(blob) + len(raw)]}
+        blob += raw
+    head = json.dumps(header).encode()
+    path.write_bytes(struct.pack("<Q", len(head)) + head + blob)
 
+
+def test_load_voice_state_maps_a_saved_state_onto_the_manifest(tmp_path):
     path = tmp_path / "voice.safetensors"
-    save_file({"transformer.layers.0.self_attn/cache": np.ones((2, 1, 3, 2, 2), np.float32),
-               "transformer.layers.0.self_attn/step": np.array([3], np.int64)}, str(path))
+    _write_safetensors(path, {
+        "transformer.layers.0.self_attn/cache": ("F32", [2, 1, 3, 2, 2], struct.pack("<24f", *[1.0] * 24)),
+        "transformer.layers.0.self_attn/step": ("I64", [1], struct.pack("<q", 3))})
 
     a = _adapter()
     state = a.load_voice_state(str(path))
@@ -419,12 +458,9 @@ def test_load_voice_state_maps_a_saved_state_onto_the_manifest(tmp_path):
 
 
 def test_load_voice_state_derives_a_missing_step(tmp_path):
-    pytest.importorskip("safetensors")
-    from safetensors.numpy import save_file
-
     path = tmp_path / "voice.safetensors"
-    save_file({"transformer.layers.0.self_attn/cache": np.ones((2, 1, 3, 2, 2), np.float32)},
-              str(path))
+    _write_safetensors(path, {
+        "transformer.layers.0.self_attn/cache": ("F32", [2, 1, 3, 2, 2], struct.pack("<24f", *[1.0] * 24))})
     a = _adapter()
     assert a.load_voice_state(str(path))["state_1"].tolist() == [0]
 
@@ -460,13 +496,8 @@ def test_configure_overrides_sampling_controls():
 
 def test_default_params_expose_the_sampling_controls():
     params = PocketTTSAdapter().default_params()
-    assert set(params) == {"temperature", "lsd_steps", "eos_threshold"}
+    assert set(params) == {"temperature", "lsd_steps", "eos_threshold", "flow_gain"}
     assert params["eos_threshold"] == DEFAULT_EOS_THRESHOLD
-
-
-def test_param_labels_cover_every_param():
-    a = PocketTTSAdapter()
-    assert set(a.param_labels()) == set(a.default_params())
 
 
 # ---------------------------------------------------------------------------
@@ -611,20 +642,6 @@ def test_parse_outputs_is_not_supported():
 # decoding / cloning
 # ---------------------------------------------------------------------------
 
-def test_decode_latents_feeds_the_decoder_in_chunks():
-    a = _adapter()
-    latents = np.zeros((1, 7, LATENT_DIM), np.float32)
-    audio = a.decode_latents(latents, chunk_size=3)
-    assert a.mimi_decoder.chunk_sizes == [3, 3, 1]
-    assert audio.shape == (7 * 4,)
-
-
-def test_decode_latents_of_nothing_is_empty():
-    a = _adapter()
-    audio = a.decode_latents(np.zeros((1, 0, LATENT_DIM), np.float32))
-    assert audio.shape == (0,)
-
-
 def test_encode_reference_shapes_the_clip_for_the_encoder():
     a = _adapter()
     embeddings = a.encode_reference(np.zeros(160, np.float32))
@@ -663,6 +680,38 @@ def test_synthesize_with_a_reference_clone_uses_the_cloned_state():
     assert result.audio.size > 0
 
 
+def test_reference_tuple_at_model_rate_reaches_the_encoder_unchanged():
+    a = _adapter()
+    a.mimi_encoder = _CaptureEncoderSession()
+    a.voice_state = None
+    audio = np.arange(96, dtype=np.float32) / 96.0
+    a.synthesize(_req(reference_audio=(audio, 24000)), _FlowLMSession())
+    fed = a.mimi_encoder.audio_feeds[-1]
+    assert fed.shape == (1, 1, 96)
+    assert np.array_equal(fed.reshape(-1), audio)
+
+
+def test_reference_tuple_resamples_to_the_model_rate():
+    a = _adapter()
+    a.mimi_encoder = _CaptureEncoderSession()
+    a.voice_state = None
+    audio = np.arange(64, dtype=np.float32) / 64.0
+    a.synthesize(_req(reference_audio=(audio, 16000)), _FlowLMSession())
+    fed = a.mimi_encoder.audio_feeds[-1]
+    assert fed.shape[-1] == round(len(audio) * 24000 / 16000)
+    assert np.allclose(fed.reshape(-1), BaseSpeakerEncoder.resample(audio, 16000, 24000))
+
+
+def test_reference_bare_array_is_taken_at_the_model_rate():
+    a = _adapter()
+    a.mimi_encoder = _CaptureEncoderSession()
+    a.voice_state = None
+    audio = np.arange(96, dtype=np.float32) / 96.0
+    a.synthesize(_req(reference_audio=audio), _FlowLMSession())
+    fed = a.mimi_encoder.audio_feeds[-1]
+    assert np.array_equal(fed.reshape(-1), audio)
+
+
 # ---------------------------------------------------------------------------
 # voice index
 # ---------------------------------------------------------------------------
@@ -681,7 +730,8 @@ def test_voice_index_is_bundled():
 
 
 def test_voice_index_covers_the_six_languages():
-    langs = {entry["lang"] for entry in _index().values()}
+    # some English voices carry the accent of their VCTK speaker (en-US, en-CA)
+    langs = {entry["lang"].split("-")[0] for entry in _index().values()}
     assert langs == set(AVAILABLE_LANGS)
 
 
@@ -690,7 +740,10 @@ def test_voice_index_entries_are_self_consistent():
         assert entry["voice_id"] == voice_id
         assert entry["engine"] == "pockettts"
         assert entry["alphabet"] == "graphemes"
-        assert entry["config_url"] is None
+        # the model-only native config of the model repo, at the commit of the graph
+        repo, rev = re.fullmatch(r"https://huggingface\.co/([^/]+/[^/]+)/resolve/([0-9a-f]{40})/phoonnx\.json",
+                                 entry["config_url"]).groups()
+        assert entry["model_url"].startswith(f"https://huggingface.co/{repo}/resolve/{rev}/")
 
 
 def test_voice_index_entries_carry_every_auxiliary_graph():
@@ -701,11 +754,11 @@ def test_voice_index_entries_carry_every_auxiliary_graph():
         assert required <= set(entry["aux_model_urls"])
 
 
-def test_voice_index_urls_point_at_the_mirror():
+def test_voice_index_urls_point_at_one_repo_per_model():
     for entry in _index().values():
         urls = [entry["model_url"], *entry["aux_model_urls"].values()]
-        assert all(u.startswith("https://huggingface.co/OpenVoiceOS/phoonnx-pocket-tts/")
-                   for u in urls)
+        assert all(u.startswith("https://huggingface.co/OpenVoiceOS-Model-Exports/pockettts-") for u in urls)
+        assert len({u.split("/resolve/")[0] for u in urls}) == 1
 
 
 def test_voice_index_auxiliary_filenames_do_not_collide():
@@ -718,3 +771,167 @@ def test_voice_index_voice_state_matches_the_voice_id():
     for voice_id, entry in _index().items():
         speaker = voice_id.rsplit("/", 1)[-1]
         assert entry["aux_model_urls"]["voice_state_path"].endswith(f"/{speaker}.safetensors")
+
+
+def test_the_encoder_is_built_on_first_use_only(monkeypatch):
+    # Only voice cloning runs mimi_encoder, so loading a voice must not build it.
+    import types
+    import phoonnx.engines.pockettts as pockettts
+
+    built = []
+
+    def fake_session(path, providers=None, threads=None):
+        built.append((path, providers, threads))
+        return _CaptureEncoderSession()
+
+    monkeypatch.setattr(pockettts, "make_session", fake_session)
+    a = PocketTTSAdapter()
+    a.configure(types.SimpleNamespace(engine_params={
+        "mimi_encoder_path": "mimi_encoder.onnx", "providers": ["CPUExecutionProvider"], "threads": 2}))
+    assert built == []
+
+    a.encode_reference(np.zeros(160, np.float32))
+    a.encode_reference(np.zeros(160, np.float32))
+    assert built == [("mimi_encoder.onnx", ["CPUExecutionProvider"], 2)]
+
+
+# ---------------------------------------------------------------------------
+# 2026-10 bundles: drifting flow head, flow gain, truncated noise
+# ---------------------------------------------------------------------------
+
+def _bundle_2026_10(**extra):
+    bundle = _bundle()
+    bundle.update({"flow_type": "drifting", "sampler_decode_steps": 1, "temperature": 0.3,
+                   "eos_threshold": -1.0, "noise_clamp": None, "flow_gain": 1.0,
+                   "min_frames_before_eos": 6})
+    bundle.update(extra)
+    return bundle
+
+
+class _RecordingFlowSession:
+    """Stand-in for flow_lm_flow that records the conditioning it receives."""
+
+    def __init__(self):
+        self.conditioning = []
+
+    def run(self, output_names, feed):
+        self.conditioning.append(feed["c"].copy())
+        return [np.zeros_like(feed["x"])]
+
+
+def test_bundle_sampling_defaults_replace_the_constructor_defaults():
+    a = PocketTTSAdapter()
+    a._apply_metadata(_bundle_2026_10(flow_gain=1.1))
+    assert (a.temperature, a.lsd_steps, a.eos_threshold, a.flow_gain) == (0.3, 1, -1.0, 1.1)
+    assert (a.flow_type, a.min_frames_before_eos, a.noise_clamp) == ("drifting", 6, None)
+
+
+def test_engine_params_override_the_bundle_flow_gain(tmp_path):
+    path = tmp_path / "bundle.json"
+    path.write_text(json.dumps(_bundle_2026_10(flow_gain=1.1)))
+    a = PocketTTSAdapter()
+    a.configure(_Cfg(bundle_path=str(path), flow_gain=1.25))
+    assert a.flow_gain == 1.25
+
+
+def test_flow_gain_defaults_to_one_without_a_bundle_value():
+    a = _adapter()
+    assert a.flow_gain == 1.0
+
+
+def test_flow_gain_scales_the_conditioning_fed_to_the_flow_head():
+    a = _adapter()
+    a.flow_lm_flow = _RecordingFlowSession()
+    a.synthesize(_req(flow_gain=1.1), _FlowLMSession(eos_at=3))
+    # _FlowLMSession returns a conditioning of ones: 1.0 * 1.1 = 1.1.
+    assert all(np.allclose(c, np.float32(1.1)) for c in a.flow_lm_flow.conditioning)
+
+
+def test_flow_gain_one_leaves_the_conditioning_unchanged():
+    a = _adapter()
+    a.flow_lm_flow = _RecordingFlowSession()
+    a.synthesize(_req(), _FlowLMSession(eos_at=3))
+    assert all(np.array_equal(c, np.ones((1, COND_DIM), np.float32))
+               for c in a.flow_lm_flow.conditioning)
+
+
+@pytest.mark.parametrize("gain", [0.0, -1.0, float("nan"), float("inf")])
+def test_synthesize_rejects_a_bad_flow_gain(gain):
+    a = _adapter()
+    with pytest.raises(ValueError, match="flow_gain"):
+        a.synthesize(_req(flow_gain=gain), _FlowLMSession())
+
+
+def test_drifting_flow_head_rejects_more_than_one_step():
+    a = _adapter()
+    a._apply_metadata(_bundle_2026_10())
+    with pytest.raises(ValueError, match="exactly one step"):
+        a.synthesize(_req(lsd_steps=2), _FlowLMSession())
+
+
+def test_end_of_speech_waits_for_the_minimum_frame_count():
+    a = _adapter()
+    a._apply_metadata(_bundle_2026_10())
+    # The logit fires from frame 0, but frame 6 is the first that may end the speech.
+    # Three tokens are a short input, so 3 + 2 = 5 frames follow: 6 + 5 = 11.
+    assert a.synthesize(_req(), _FlowLMSession(eos_at=0)).extras["frames"] == 11
+
+
+def test_end_of_speech_without_a_minimum_fires_at_once():
+    a = _adapter()
+    assert a.synthesize(_req(), _FlowLMSession(eos_at=0)).extras["frames"] == 5
+
+
+def test_sample_noise_without_clamp_has_the_temperature_variance():
+    x = PocketTTSAdapter.sample_noise(np.random.default_rng(0), 0.3, None, (200_000,))
+    assert x.dtype == np.float32
+    assert abs(x.var() - 0.3) < 0.005
+
+
+def test_sample_noise_with_clamp_is_a_truncated_normal():
+    temperature, clamp = 1.0, 0.5
+    x = PocketTTSAdapter.sample_noise(np.random.default_rng(0), temperature, clamp, (200_000,))
+    assert np.abs(x).max() <= clamp
+    # Variance of a normal truncated to [-a, a] in units of sigma:
+    # 1 - 2 a phi(a) / (2 Phi(a) - 1) (Johnson, Kotz and Balakrishnan, ch. 13).
+    a = clamp / math.sqrt(temperature)
+    phi = math.exp(-a * a / 2) / math.sqrt(2 * math.pi)
+    big_phi = 0.5 * (1 + math.erf(a / math.sqrt(2)))
+    expected = temperature * (1 - 2 * a * phi / (2 * big_phi - 1))
+    assert abs(x.var() - expected) < 0.002
+
+
+def test_bundle_noise_clamp_reaches_the_sampling_loop():
+    a = _adapter()
+    a._apply_metadata(_bundle_2026_10(noise_clamp=0.01, temperature=4.0))
+    session = _FlowLMSession(eos_at=3)
+    a.flow_lm_flow = _RecordingFlowSession()
+    a.synthesize(_req(seed=3), session)
+    # The flow stand-in returns zeros, so each fed-back latent is the noise itself.
+    latents = np.concatenate([f["sequence"] for f in session.feeds[2:]], axis=1)
+    assert np.abs(latents).max() <= 0.01
+
+
+def test_grouped_query_voice_state_fits_the_fixed_cache(tmp_path):
+    """A 7m voice: two key/value heads, a cache sized to its 5-frame prompt, and a
+    position counter named ``offset``. It pads into the graph's 9-frame cache."""
+    path = tmp_path / "voice.safetensors"
+    values = [float(i + 1) for i in range(2 * 5 * 2 * 4)]
+    _write_safetensors(path, {
+        "transformer.layers.0.self_attn/cache": ("F32", [2, 1, 5, 2, 4], struct.pack("<80f", *values)),
+        "transformer.layers.0.self_attn/offset": ("I64", [1], struct.pack("<q", 5)),
+        "transformer.layers.0.self_attn/pad": ("I64", [1], struct.pack("<q", 0))})
+    a = PocketTTSAdapter()
+    manifest = [
+        {"index": 0, "input_name": "state_0", "output_name": "out_state_0",
+         "module": "transformer.layers.0.self_attn", "key": "cache",
+         "dtype": "float32", "fill": "zeros", "shape": [2, 1, 9, 2, 4]},
+        {"index": 1, "input_name": "state_1", "output_name": "out_state_1",
+         "module": "transformer.layers.0.self_attn", "key": "offset",
+         "dtype": "int64", "fill": "zeros", "shape": [1]}]
+    a._apply_metadata({**_bundle(), "flow_lm_state_manifest": manifest})
+    state = a.load_voice_state(str(path))
+    expected = np.zeros((2, 1, 9, 2, 4), np.float32)
+    expected[:, :, :5] = np.array(values, np.float32).reshape(2, 1, 5, 2, 4)
+    assert np.array_equal(state["state_0"], expected)
+    assert state["state_1"].tolist() == [5]

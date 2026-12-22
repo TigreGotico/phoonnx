@@ -12,7 +12,7 @@ two is export loss; a high number in both is the model.
 Recognisers (both are the phoonnx org's own ONNX packagings):
 
 * English  — ``nemo-parakeet-tdt-0.6b-v3``
-* Chinese  — ``OpenVoiceOS/omnilingual-asr-ctc-1b-onnx``
+* Chinese  — ``OpenVoiceOS-Model-Exports/omnilingual-asr-ctc-1b-onnx``
 
 Usage::
 
@@ -98,7 +98,7 @@ def load_asr(lang: str):
         entry = onnx_asr.load_model("nemo-parakeet-tdt-0.6b-v3"), {}
     else:
         from huggingface_hub import snapshot_download
-        path = snapshot_download("OpenVoiceOS/omnilingual-asr-ctc-1b-onnx",
+        path = snapshot_download("OpenVoiceOS-Model-Exports/omnilingual-asr-ctc-1b-onnx",
                                  allow_patterns=["*.json", "model.onnx", "model.onnx*", "*.txt"])
         entry = onnx_asr.load_model("omnilingual-ctc", path), {}
     _ASR_CACHE[lang] = entry
@@ -137,7 +137,7 @@ def main() -> None:
         preset = "en_female_a" if lang == "en" else "zh_male_a"
         rows = []
         for idx, sentence in enumerate(SENTENCES[lang]):
-            syn = SynthesisConfig(extra_params={"voice": preset, "seed": 1000 + idx})
+            syn = SynthesisConfig(extra={"voice": preset, "seed": 1000 + idx})
             start = time.time()
             audio = np.concatenate([c.audio_float_array
                                     for c in voice.synthesize(sentence, syn_config=syn)])

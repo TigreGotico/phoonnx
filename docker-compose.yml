@@ -1,6 +1,6 @@
 services:
   phoonnx-tts:
-    image: ghcr.io/tigregotico/phoonnx:latest
+    image: ghcr.io/tigregotico/phoonnx:dev
     # …or build from this checkout instead of pulling the published image:
     # build: .
     container_name: phoonnx-tts
@@ -17,7 +17,7 @@ services:
     # environment:
     #   # download these voices' ONNX weights before the server starts, so the
     #   # first synth request doesn't block on a cold download — see docs/deployment.md
-    #   PHOONNX_PREFETCH_VOICES: "OpenVoiceOS/phoonnx_pt-PT_miro_tugaphone,OpenVoiceOS/phoonnx_ca_miro_espeak"
+    #   PHOONNX_PREFETCH_VOICES: "OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone,OpenVoiceOS/phoonnx_ca_miro_espeak"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9666/status')"]
       interval: 60s

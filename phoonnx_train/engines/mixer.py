@@ -12,7 +12,8 @@ The vendored model lives in ``phoonnx_train/mixertts/models`` — a
 self-contained, pure-torch port of NVIDIA NeMo's implementation
 (Apache-2.0, nemo/collections/tts/models/mixer_tts.py @ 7256db1) with the
 speaker/emotion/energy conditioning and optional LSGAN mel-patch
-refinement from nipponjo/tts-arabic-pytorch (MIT). The LightningModule /
+refinement from nipponjo/tts-arabic-pytorch (no licence is recorded for
+that repository). The LightningModule /
 dataset / collate live in ``phoonnx_train.mixertts.lightning``; heavy
 torch imports are deferred until a model is actually built so the engine
 registry stays importable in torch-free environments.
@@ -33,6 +34,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List
 
 from phoonnx_train.engines.base import TrainingEngineConfig
+from phoonnx_train.engines.vits import write_sidecars
 from phoonnx_train.engines.fastpitch import ForwardTTSTrainingEngine
 
 if TYPE_CHECKING:  # heavy import — only needed for type annotations
@@ -44,8 +46,9 @@ _LOG = logging.getLogger(__name__)
 OPSET_VERSION = 14
 
 # Quality tier -> Mixer-TTS hyper-param overrides. All encoder/decoder/
-# aligner widths derive from symbols_embedding_dim; 384 is the paper
-# configuration (~24M params), the smaller tiers shrink every Mixer block.
+# aligner widths derive from symbols_embedding_dim; 384 is the width of the
+# paper (19.2M params basic, 24M with LM embeddings), the smaller tiers
+# shrink every Mixer block.
 _QUALITY_PRESETS: Dict[str, Dict[str, Any]] = {
     "x-low": {"symbols_embedding_dim": 80},
     "medium": {"symbols_embedding_dim": 128},
@@ -232,6 +235,10 @@ class MixerTTSTrainingEngine(ForwardTTSTrainingEngine):
             _onnx.save(onnx_model, str(output_path))
         except ImportError:
             _LOG.warning("onnx package not installed — skipping metadata")
+
+        write_sidecars({**model_config, "engine": "mixertts"}, output_dir, output_path.stem,
+                       generate_tokens=kwargs.get("generate_tokens", False),
+                       piper=kwargs.get("piper", False))
 
         _LOG.info("Exported Mixer-TTS ONNX model to %s", output_path)
         return output_path

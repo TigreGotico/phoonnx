@@ -15,6 +15,7 @@ from phoonnx_train.dataset_loaders import (PreprocessorConfig, Utterance,
                                            jsonl_loader, known_loaders,
                                            load_source, parquet_loader)
 from phoonnx.config import Alphabet, PhonemeType
+from scriptconv.phonemizers.base import GraphemePhonemizer
 
 
 def _wav_bytes(seconds: float = 0.2, sr: int = 16000) -> bytes:
@@ -344,14 +345,13 @@ class TestPreprocessIntegration(unittest.TestCase):
     """End-to-end cli over jsonl sources with precomputed phonemes + skip_audio,
     covering multi-source speaker namespacing and --resume."""
 
-    class _DummyPhonemizer:
-        alphabet = Alphabet.IPA
+    class _DummyPhonemizer(GraphemePhonemizer):
+        def __init__(self):
+            super().__init__(Alphabet.IPA)
 
-        def phonemize_to_list(self, text, lang):
-            return list(text.replace(" ", ""))
-
-        def add_diacritics(self, text, lang):
-            return text
+        def identity(self, lang):
+            from scriptconv.phonemizers.base import PhonemizerIdentity
+            return PhonemizerIdentity("dummy", "dummy", "0", lang)
 
     def _jsonl(self, path, rows):
         with open(path, "w") as f:
@@ -361,7 +361,7 @@ class TestPreprocessIntegration(unittest.TestCase):
     def _invoke(self, args):
         import click.testing
         from phoonnx_train import preprocess
-        with patch.object(preprocess, "get_phonemizer", return_value=self._DummyPhonemizer()):
+        with patch.object(preprocess, "_voice_phonemizer", return_value=self._DummyPhonemizer()):
             return click.testing.CliRunner().invoke(preprocess.cli, args, catch_exceptions=False)
 
     def test_multi_source_speaker_namespacing_and_resume(self):

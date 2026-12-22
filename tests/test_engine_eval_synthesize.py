@@ -20,6 +20,11 @@ from phoonnx_train.engines import get_engine
 from phoonnx_train.engines.base import BaseTrainingEngine, TrainingEngineConfig
 
 
+import pytest  # noqa: E402
+
+pytestmark = pytest.mark.usefixtures("release_memory_each_test")
+
+
 def _tiny_trainer(max_steps=1):
     return pl.Trainer(
         max_steps=max_steps,

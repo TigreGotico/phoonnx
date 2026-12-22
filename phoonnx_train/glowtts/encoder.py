@@ -1,7 +1,7 @@
 """
 GlowTTS text encoder.
 
-Reconstructed from the GlowTTS paper (Kim et al. 2020, §3.1): a phoneme
+Reconstructed from the GlowTTS paper (Kim et al. 2020, §3.3): a phoneme
 embedding, a conv "prenet" (``ConvReluNorm``), a Transformer encoder stack
 (shared with VITS — ``phoonnx_train.vits.attentions.Encoder``, reused
 verbatim since VITS's text encoder descends from the same GlowTTS design),

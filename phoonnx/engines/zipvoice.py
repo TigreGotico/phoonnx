@@ -26,21 +26,9 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 import onnxruntime
 
+from phoonnx.audio_fx import resample_rate
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
 from phoonnx.providers import make_session
-
-
-def _resample(audio: np.ndarray, sr: int, target_sr: int) -> np.ndarray:
-    if sr == target_sr:
-        return audio
-    try:
-        from scipy.signal import resample_poly
-        from math import gcd
-        g = gcd(sr, target_sr)
-        return resample_poly(audio, target_sr // g, sr // g).astype(np.float32)
-    except Exception:
-        n = int(round(len(audio) * target_sr / sr))
-        return np.interp(np.linspace(0, len(audio) - 1, n), np.arange(len(audio)), audio).astype(np.float32)
 
 
 class ZipVoiceAdapter(BaseOnnxAdapter):
@@ -60,18 +48,31 @@ class ZipVoiceAdapter(BaseOnnxAdapter):
     def default_params(self) -> Dict[str, float]:
         return {"speed": 1.0, "num_step": float(self.num_step), "guidance_scale": self.guidance_scale}
 
+    def length_scale_params(self, length_scale: float) -> Dict[str, float]:
+        """ZipVoice's ``speed`` for a VITS-style ``length_scale``.
+
+        The text encoder divides the generated length by ``speed``, so it is a rate: twice
+        as slow is half the speed. Without this, ``<prosody rate>``, the pace of
+        ``<emphasis>`` and a ``length_scale`` in a call or in the voice config never reached
+        the model. A ``speed`` in a call's ``extra`` wins. A ``speed`` in the voice's
+        ``engine_params`` is the voice's normal pace: a call's rate scales it, the voice
+        config's own ``length_scale`` does not (``TTSVoice``).
+        """
+        return {"speed": 1.0 / length_scale}
+
     def configure(self, voice_config: Any) -> None:
         """Load the auxiliary graphs (mel front end, text encoder) and the Vocos
         vocoder from ``engine_params``; the fm_decoder is the voice's own session."""
-        ep = getattr(voice_config, "engine_params", None) or {}
-        sess = lambda p: make_session(p, providers=ep.get("providers"))
+        ep = voice_config.engine_params
+        sess = lambda p: make_session(p, providers=ep.get("providers"), threads=ep.get("threads"))
         if self.text_encoder is None and ep.get("text_encoder_path"):
             self.text_encoder = sess(ep["text_encoder_path"])
         if self.mel is None and ep.get("mel_path"):
             self.mel = sess(ep["mel_path"])
-        if self.vocoder is None and ep.get("vocoder_path"):
+        # A parametric vocoder such as Griffin-Lim has no model file: vocoder_type alone builds it.
+        if self.vocoder is None and (ep.get("vocoder_path") or ep.get("vocoder_type")):
             from phoonnx.engines.vocoders import build_vocoder
-            self.vocoder = build_vocoder(ep["vocoder_path"], ep.get("vocoder_type", "vocos"), ep)
+            self.vocoder = build_vocoder(ep.get("vocoder_path"), ep.get("vocoder_type", "vocos"), ep)
         if "num_step" in ep:
             self.num_step = int(ep["num_step"])
         if "guidance_scale" in ep:
@@ -79,7 +80,7 @@ class ZipVoiceAdapter(BaseOnnxAdapter):
 
     def _prompt_mel(self, audio: np.ndarray, sr: int):
         """ref wav -> 24kHz -> rms-norm to target_rms -> log-mel * feat_scale ([1,T,100])."""
-        audio = _resample(np.asarray(audio, np.float32).reshape(-1), int(sr), self.SAMPLE_RATE)
+        audio = resample_rate(np.asarray(audio, np.float32).reshape(-1), int(sr), self.SAMPLE_RATE)
         rms = float(np.sqrt(np.mean(audio ** 2)) + 1e-9)
         audio = audio * self.TARGET_RMS / rms
         mel = self.mel.run(None, {"waveform": audio[None, :].astype(np.float32)})[0]   # [1,100,T]
@@ -88,7 +89,7 @@ class ZipVoiceAdapter(BaseOnnxAdapter):
     def synthesize(self, request: AdapterSynthesisRequest,
                    session: onnxruntime.InferenceSession) -> AdapterSynthesisResult:
         if self.text_encoder is None or self.mel is None or self.vocoder is None:
-            raise RuntimeError("ZipVoice voice missing text_encoder_path / mel_path / vocoder_path")
+            raise RuntimeError("ZipVoice voice missing text_encoder_path / mel_path / vocoder_path or vocoder_type")
         p = request.params
         ref = p.get("reference_audio")
         prompt_tokens = p.get("prompt_tokens")
@@ -139,8 +140,8 @@ class ZipVoiceAdapter(BaseOnnxAdapter):
                         session: onnxruntime.InferenceSession) -> Dict[str, np.ndarray]:
         raise NotImplementedError("ZipVoice is iterative — use synthesize()")
 
-    def parse_outputs(self, outputs: List[np.ndarray],
-                      request: AdapterSynthesisRequest) -> AdapterSynthesisResult:
+    def parse_outputs(self, outputs: List[np.ndarray], request: AdapterSynthesisRequest,
+                      output_names: Optional[List[str]] = None) -> AdapterSynthesisResult:
         raise NotImplementedError("ZipVoice is iterative — use synthesize()")
 
     @staticmethod

@@ -1,8 +1,8 @@
 {
     "outetts/0.6B/en": {
         "voice_id": "outetts/0.6B/en",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -12,16 +12,18 @@
         "engine": "outetts",
         "lang": "en-US",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — English"
+        "display_name": "OuteTTS 1.0 0.6B — English",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/zh": {
         "voice_id": "outetts/0.6B/zh",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -31,16 +33,18 @@
         "engine": "outetts",
         "lang": "zh-CN",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Chinese"
+        "display_name": "OuteTTS 1.0 0.6B — Chinese",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/nl": {
         "voice_id": "outetts/0.6B/nl",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -50,16 +54,18 @@
         "engine": "outetts",
         "lang": "nl-NL",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Dutch"
+        "display_name": "OuteTTS 1.0 0.6B — Dutch",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/fr": {
         "voice_id": "outetts/0.6B/fr",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -69,16 +75,18 @@
         "engine": "outetts",
         "lang": "fr-FR",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — French"
+        "display_name": "OuteTTS 1.0 0.6B — French",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/ka": {
         "voice_id": "outetts/0.6B/ka",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -88,16 +96,18 @@
         "engine": "outetts",
         "lang": "ka-GE",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Georgian"
+        "display_name": "OuteTTS 1.0 0.6B — Georgian",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/de": {
         "voice_id": "outetts/0.6B/de",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -107,16 +117,18 @@
         "engine": "outetts",
         "lang": "de-DE",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — German"
+        "display_name": "OuteTTS 1.0 0.6B — German",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/hu": {
         "voice_id": "outetts/0.6B/hu",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -126,16 +138,18 @@
         "engine": "outetts",
         "lang": "hu-HU",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Hungarian"
+        "display_name": "OuteTTS 1.0 0.6B — Hungarian",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/it": {
         "voice_id": "outetts/0.6B/it",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -145,16 +159,18 @@
         "engine": "outetts",
         "lang": "it-IT",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Italian"
+        "display_name": "OuteTTS 1.0 0.6B — Italian",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/ja": {
         "voice_id": "outetts/0.6B/ja",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -164,16 +180,18 @@
         "engine": "outetts",
         "lang": "ja-JP",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Japanese"
+        "display_name": "OuteTTS 1.0 0.6B — Japanese",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/ko": {
         "voice_id": "outetts/0.6B/ko",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -183,16 +201,18 @@
         "engine": "outetts",
         "lang": "ko-KR",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Korean"
+        "display_name": "OuteTTS 1.0 0.6B — Korean",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/lv": {
         "voice_id": "outetts/0.6B/lv",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -202,16 +222,18 @@
         "engine": "outetts",
         "lang": "lv-LV",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Latvian"
+        "display_name": "OuteTTS 1.0 0.6B — Latvian",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/pl": {
         "voice_id": "outetts/0.6B/pl",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -221,16 +243,18 @@
         "engine": "outetts",
         "lang": "pl-PL",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Polish"
+        "display_name": "OuteTTS 1.0 0.6B — Polish",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/ru": {
         "voice_id": "outetts/0.6B/ru",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -240,16 +264,18 @@
         "engine": "outetts",
         "lang": "ru-RU",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Russian"
+        "display_name": "OuteTTS 1.0 0.6B — Russian",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/0.6B/es": {
         "voice_id": "outetts/0.6B/es",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -259,16 +285,18 @@
         "engine": "outetts",
         "lang": "es-ES",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/0.6B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode/resolve/df1c9b0b28bbc686954c75903770c0fc61f3fa4f/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 0.6B — Spanish"
+        "display_name": "OuteTTS 1.0 0.6B — Spanish",
+        "license": "Apache-2.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-0.6b-unicode"
     },
     "outetts/1B/ar": {
         "voice_id": "outetts/1B/ar",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/1B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -278,16 +306,18 @@
         "engine": "outetts",
         "lang": "ar-SA",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/1B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 1B — Arabic"
+        "display_name": "OuteTTS 1.0 1B — Arabic",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode"
     },
     "outetts/1B/be": {
         "voice_id": "outetts/1B/be",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/1B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -297,16 +327,18 @@
         "engine": "outetts",
         "lang": "be-BY",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/1B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 1B — Belarusian"
+        "display_name": "OuteTTS 1.0 1B — Belarusian",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode"
     },
     "outetts/1B/bn": {
         "voice_id": "outetts/1B/bn",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/1B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -316,16 +348,18 @@
         "engine": "outetts",
         "lang": "bn-BD",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/1B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 1B — Bengali"
+        "display_name": "OuteTTS 1.0 1B — Bengali",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode"
     },
     "outetts/1B/fa": {
         "voice_id": "outetts/1B/fa",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/1B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -335,16 +369,18 @@
         "engine": "outetts",
         "lang": "fa-IR",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/1B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 1B — Persian"
+        "display_name": "OuteTTS 1.0 1B — Persian",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode"
     },
     "outetts/1B/lt": {
         "voice_id": "outetts/1B/lt",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/1B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -354,16 +390,18 @@
         "engine": "outetts",
         "lang": "lt-LT",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/1B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 1B — Lithuanian"
+        "display_name": "OuteTTS 1.0 1B — Lithuanian",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode"
     },
     "outetts/1B/pt": {
         "voice_id": "outetts/1B/pt",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/1B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -373,16 +411,18 @@
         "engine": "outetts",
         "lang": "pt-PT",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/1B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 1B — Portuguese"
+        "display_name": "OuteTTS 1.0 1B — Portuguese",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode"
     },
     "outetts/1B/sw": {
         "voice_id": "outetts/1B/sw",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/1B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -392,16 +432,18 @@
         "engine": "outetts",
         "lang": "sw-KE",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/1B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 1B — Swahili"
+        "display_name": "OuteTTS 1.0 1B — Swahili",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode"
     },
     "outetts/1B/ta": {
         "voice_id": "outetts/1B/ta",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/1B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -411,16 +453,18 @@
         "engine": "outetts",
         "lang": "ta-IN",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/1B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 1B — Tamil"
+        "display_name": "OuteTTS 1.0 1B — Tamil",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode"
     },
     "outetts/1B/uk": {
         "voice_id": "outetts/1B/uk",
-        "model_url": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/1B/model.onnx",
-        "config_url": null,
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/phoonnx.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -430,10 +474,12 @@
         "engine": "outetts",
         "lang": "uk-UA",
         "aux_model_urls": {
-            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/dac/decoder_model.onnx",
-            "tokenizer_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/1B/tokenizer.json",
-            "speakers_path": "https://huggingface.co/OpenVoiceOS/phoonnx-outetts/resolve/main/speakers/en-female-1-neutral.json"
+            "codec_decoder_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-dac/resolve/6dae96dd0c059c8eb0b3a8404e868c2db090bda1/decoder_model.onnx",
+            "tokenizer_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/tokenizer.json",
+            "speakers_path": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode/resolve/8e28ca4f05e1309db733cd12d09f20b697adab79/speakers/en-female-1-neutral.json"
         },
-        "display_name": "OuteTTS 1.0 1B — Ukrainian"
+        "display_name": "OuteTTS 1.0 1B — Ukrainian",
+        "license": "CC-BY-NC-SA-4.0",
+        "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/outetts-multi-outeai-1b-unicode"
     }
 }

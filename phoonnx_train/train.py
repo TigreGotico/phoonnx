@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 from pathlib import Path
 from typing import Optional
 
@@ -10,6 +11,7 @@ from pytorch_lightning.callbacks import ModelCheckpoint
 
 from phoonnx_train.engines import get_engine, list_engines
 from phoonnx_train.engines.base import TrainingEngineConfig
+from phoonnx_train.vits.input_features import INPUT_LAYERS, load_input_features
 
 # Matrix multiplications benefit from TF32/reduced precision on Ampere+ GPUs;
 # "high" trades a small amount of accuracy for a meaningful speedup and is
@@ -32,6 +34,78 @@ def _build_extra(quality_kwargs: dict, engine_params: dict, **cli_values) -> dic
 _LOGGER = logging.getLogger(__package__)
 
 
+def _weights_only_reason(path: str, engine, model) -> Optional[str]:
+    """Why Lightning cannot resume a training state from ``path``, or None when it can.
+
+    Only a local file is read: it resumes when Lightning wrote it and the engine
+    finds a training state of ``model`` in it. A URL or a remote path goes to
+    Lightning as given, which reads it.
+    """
+    from phoonnx_train.torch_compat import read_checkpoint
+
+    if not os.path.isfile(path):
+        return None
+    checkpoint = read_checkpoint(path)
+    if "pytorch-lightning_version" not in checkpoint:
+        return "is not a Lightning checkpoint"
+    if not engine.resumes_training_state(model, checkpoint):
+        return "does not hold every parameter of this model"
+    return None
+
+
+def _checkpoint_langs(path: str, dataset_langs: int) -> Optional[int]:
+    """The language count of the checkpoint at *path* when it is above *dataset_langs*, else None.
+
+    A checkpoint can have ids that the dataset has no rows for. The model takes the count of the
+    checkpoint, so the language embedding keeps all its rows.
+    """
+    from phoonnx_train.torch_compat import read_checkpoint
+
+    if not os.path.isfile(path):
+        return None
+    rows = read_checkpoint(path)["hyper_parameters"].get("n_langs", 0)
+    return rows if rows > dataset_langs else None
+
+
+def _floats(flag: str, text: str, count: int) -> list:
+    try:
+        values = [float(v) for v in text.split(",")]
+    except ValueError:
+        values = []
+    if len(values) != count:
+        raise click.BadParameter(f"needs {count} numbers separated by commas; got {text!r}", param_hint=flag)
+    return values
+
+
+def _phonevits_extra(dataset_config: dict, dataset_path: Path, *, modality_probs: str, mix_word_ratio: str,
+                     **losses) -> dict:
+    """The PhoneVITS part of the engine extra bag: the config symbols, the segment inventory and the flags."""
+    from phoonnx_train.engines.phonevits import CONFIG_FIELDS, check_dataset
+
+    try:
+        check_dataset(dataset_config, [dataset_path / "dataset.jsonl"])
+    except (ValueError, FileNotFoundError) as e:
+        raise click.UsageError(str(e))
+    return {
+        **{key: dataset_config[key] for key in CONFIG_FIELDS},
+        "modality_probs": _floats("--modality-probs", modality_probs, 3),
+        "mix_word_ratio": _floats("--mix-word-ratio", mix_word_ratio, 2),
+        **losses,
+    }
+
+
+def _validate_keep_checkpoints(ctx, param, value):
+    if value == 0:
+        raise click.BadParameter("must be 1 or more, or -1 to keep every checkpoint")
+    return value
+
+
+def periodic_checkpoint_callback(checkpoint_epochs: int, keep_checkpoints: int) -> ModelCheckpoint:
+    # "step" grows with training, so the top-k are the newest checkpoints.
+    return ModelCheckpoint(every_n_epochs=checkpoint_epochs, save_top_k=keep_checkpoints,
+                           monitor="step", mode="max")
+
+
 def _validate_engine(ctx, param, value):
     available = list_engines()
     if value.lower() not in [e.lower() for e in available]:
@@ -51,6 +125,11 @@ def _validate_engine(ctx, param, value):
               help='TTS architecture to train (default: vits)')
 @click.option('--checkpoint-epochs', default=1, type=int,
               help='Save checkpoint every N epochs (default: 1)')
+@click.option('--keep-checkpoints', default=3,
+              type=click.IntRange(min=-1),
+              callback=_validate_keep_checkpoints,
+              help='Keep the newest N periodic checkpoints; '
+                   '-1 keeps every checkpoint (default: 3)')
 @click.option('--quality', default='medium',
               type=str,
               help='Quality/size of model (default: medium)')
@@ -72,6 +151,47 @@ def _validate_engine(ctx, param, value):
               help='Log synthesized validation audio samples to the logger '
                    'each epoch (requires a TensorBoard logger)')
 @click.option('--discard-encoder', is_flag=True, default=False)
+@click.option('--input-layer', type=click.Choice(INPUT_LAYERS), default='ids',
+              help='VITS text-encoder input: an embedding per id (default), or a projection '
+                   'of the feature table plus a learned vector per id (residual) or per base '
+                   'symbol and mark (composition)')
+@click.option('--input-features', type=click.Path(exists=True, dir_okay=False), default=None,
+              help='features.json table for the residual or composition input layer; it must '
+                   'be made from the dataset config\'s phoneme_id_map')
+# PhoneVITS (--engine phonevits)
+@click.option('--c-ctc', type=float, default=0.1,
+              help='PhoneVITS: weight of the IPA head CTC loss (default: 0.1)')
+@click.option('--c-cons', type=float, default=0.1,
+              help='PhoneVITS: weight of the text/IPA consistency loss (default: 0.1)')
+@click.option('--cons-warmup-steps', type=int, default=0,
+              help='PhoneVITS: steps of the linear ramp of the consistency weight (default: 0, no ramp)')
+@click.option('--cons-every-n', type=int, default=1,
+              help='PhoneVITS: compute the consistency loss every N steps (default: 1)')
+@click.option('--freeze-backbone', is_flag=True, default=False,
+              help='PhoneVITS: train only the text encoder, the duration predictor and the IPA head; '
+                   'the decoder, flow, posterior encoder and embeddings stay fixed, with no '
+                   'discriminator. Needs a warm start')
+@click.option('--duration-start-step', type=int, default=0,
+              help='PhoneVITS: the duration loss counts from this step; needs the frozen backbone (default: 0)')
+@click.option('--consistency-teacher', type=click.Path(exists=True, dir_okay=False), default=None,
+              help='PhoneVITS: a VITS checkpoint whose frozen text encoder gives the target of the '
+                   'consistency loss. It reads each row as teacher_ids, in its own tokenization')
+@click.option('--init-phone-emb-from-checkpoint', is_flag=True, default=False,
+              help='PhoneVITS: start the input layer from the text embedding rows of the VITS '
+                   'warm-start checkpoint: fit the feature projection to the rows of the phone '
+                   'segments, and keep what the fit misses in the residual rows. Needs a warm start')
+@click.option('--checkpoint-config', type=click.Path(exists=True, dir_okay=False), default=None,
+              help='PhoneVITS: config.json with the phoneme_id_map of the warm-start VITS checkpoint, '
+                   'when it does not record its symbols')
+@click.option('--residual-dropout', type=click.FloatRange(0.0, 1.0, max_open=True), default=0.1,
+              help='PhoneVITS: probability that the residual row of a phone position is zeroed in training, '
+                   'so that the features alone also give a usable input (default: 0.1)')
+@click.option('--feature-dropout', type=click.FloatRange(0.0, 1.0, max_open=True), default=0.0,
+              help='PhoneVITS: probability that one feature value is zeroed in training (default: 0.0)')
+@click.option('--modality-probs', default='0.4,0.3,0.3',
+              help='PhoneVITS: probabilities of text, IPA and mixed input (default: 0.4,0.3,0.3)')
+@click.option('--mix-word-ratio', default='0.3,0.5',
+              help='PhoneVITS: range of the fraction of words a mixed input replaces (default: 0.3,0.5)')
 # In-training evaluation / early stopping (all opt-in; default = off)
 @click.option('--eval-sentences', type=click.Path(exists=True, dir_okay=False), default=None,
               help='Held-out sentences file (one per line); enables in-training scoring')
@@ -97,6 +217,7 @@ def main(
     dataset_dir: str,
     engine: str,
     checkpoint_epochs: int,
+    keep_checkpoints: int,
     quality: str,
     resume_from_checkpoint: Optional[str],
     resume_from_single_speaker_checkpoint: Optional[str],
@@ -111,6 +232,21 @@ def main(
     num_workers: int,
     log_audio_samples: bool,
     discard_encoder: bool,
+    input_layer: str,
+    input_features: Optional[str],
+    residual_dropout: float,
+    feature_dropout: float,
+    c_ctc: float,
+    c_cons: float,
+    cons_warmup_steps: int,
+    cons_every_n: int,
+    freeze_backbone: bool,
+    duration_start_step: int,
+    consistency_teacher: Optional[str],
+    init_phone_emb_from_checkpoint: bool,
+    checkpoint_config: Optional[str],
+    modality_probs: str,
+    mix_word_ratio: str,
     eval_sentences: Optional[str],
     eval_every: int,
     early_stop_patience: int,
@@ -167,20 +303,69 @@ def main(
     # ------------------------------------------------------------------
     # Build model via the engine
     # ------------------------------------------------------------------
+    extra = _build_extra(
+        quality_kwargs,
+        # engine-specific knobs (asr_path, plbert_dir, stage, backbone,
+        # download_aux, ...) ride in an "engine_params" dict in config.json
+        dataset_config.get("engine_params", {}),
+        batch_size=batch_size,
+        validation_split=validation_split,
+        num_workers=num_workers,
+        log_audio_samples=log_audio_samples,
+    )
+    phonevits_flags = ("residual_dropout", "feature_dropout", "c_ctc", "c_cons", "cons_warmup_steps", "cons_every_n", "modality_probs", "mix_word_ratio",
+                       "freeze_backbone", "duration_start_step", "consistency_teacher",
+                       "init_phone_emb_from_checkpoint", "checkpoint_config")
+    if engine == "phonevits":
+        if input_layer != "ids":
+            raise click.UsageError("the phonevits engine builds its own input layer: do not pass --input-layer")
+        if input_features:
+            raise click.UsageError("the phonevits engine reads the phone features from phonematcher by name: "
+                                   "do not pass --input-features")
+        extra.update(_phonevits_extra(dataset_config, dataset_path,
+                                      residual_dropout=residual_dropout, feature_dropout=feature_dropout,
+                                      c_ctc=c_ctc, c_cons=c_cons, cons_warmup_steps=cons_warmup_steps,
+                                      cons_every_n=cons_every_n, modality_probs=modality_probs,
+                                      mix_word_ratio=mix_word_ratio, freeze_backbone=freeze_backbone,
+                                      duration_start_step=duration_start_step,
+                                      consistency_teacher=consistency_teacher,
+                                      init_phone_emb_from_checkpoint=init_phone_emb_from_checkpoint,
+                                      checkpoint_config=checkpoint_config))
+        if resume_from_checkpoint and (
+                rows := _checkpoint_langs(resume_from_checkpoint, dataset_config.get("num_langs", 0))):
+            _LOGGER.info("The checkpoint has %d languages and the dataset %d: the model has %d",
+                         rows, dataset_config.get("num_langs", 0), rows)
+            extra["n_langs"] = rows
+        if freeze_backbone and not resume_from_checkpoint:
+            raise click.UsageError("--freeze-backbone needs --resume-from-checkpoint: the checkpoint to adapt "
+                                   "(with --discard-encoder), or the checkpoint of the frozen run to continue")
+        if init_phone_emb_from_checkpoint and not (resume_from_checkpoint and discard_encoder):
+            raise click.UsageError("--init-phone-emb-from-checkpoint needs a warm start: "
+                                   "--resume-from-checkpoint with --discard-encoder")
+        if duration_start_step and not freeze_backbone:
+            raise click.UsageError("--duration-start-step needs --freeze-backbone")
+    elif given := [n for n in phonevits_flags
+                   if click.get_current_context().get_parameter_source(n).name == "COMMANDLINE"]:
+        raise click.UsageError(f"{', '.join('--' + n.replace('_', '-') for n in given)} "
+                               "apply to the phonevits engine only")
+    if engine != "phonevits" and (input_layer != "ids" or input_features):
+        if engine != "vits":
+            raise click.UsageError("--input-layer and --input-features apply to the vits engine only")
+        if input_layer == "ids" or not input_features:
+            raise click.UsageError("--input-features needs --input-layer residual or composition, "
+                                   "and those layers need --input-features")
+        if "phoneme_id_map" not in dataset_config:
+            raise click.UsageError(f"--input-features needs a phoneme_id_map in {config_path}")
+        extra["input_layer"] = input_layer
+        extra["input_features"] = load_input_features(
+            Path(input_features), dataset_config["phoneme_id_map"], num_symbols)
+        _LOGGER.info("Text-encoder input: %s over %s (%d features)", input_layer, input_features,
+                     len(extra["input_features"]["feature_names"]))
     engine_config = TrainingEngineConfig(
         num_symbols=num_symbols,
         num_speakers=num_speakers,
         sample_rate=sample_rate,
-        extra=_build_extra(
-            quality_kwargs,
-            # engine-specific knobs (asr_path, plbert_dir, stage, backbone,
-            # download_aux, ...) ride in an "engine_params" dict in config.json
-            dataset_config.get("engine_params", {}),
-            batch_size=batch_size,
-            validation_split=validation_split,
-            num_workers=num_workers,
-            log_audio_samples=log_audio_samples,
-        ),
+        extra=extra,
     )
     model = training_engine.create_model(
         config=engine_config,
@@ -199,12 +384,22 @@ def main(
     # Trainer.fit(ckpt_path=...); a manual state_dict load copies weights only.
     # The --discard-encoder and single-speaker paths intentionally change the
     # architecture, so they stay weight-only warm starts (fit_ckpt_path=None).
+    # So does a local file that Lightning did not write (e.g. an upstream
+    # release): it holds weights and no training state to resume. So does a
+    # checkpoint that the engine refuses, such as one without the language
+    # embedding of the model.
     fit_ckpt_path: Optional[str] = None
-    if resume_from_checkpoint and not discard_encoder:
+    weights_only = (_weights_only_reason(resume_from_checkpoint, training_engine, model)
+                    if resume_from_checkpoint and not discard_encoder else None)
+    if resume_from_checkpoint and not discard_encoder and not weights_only:
         fit_ckpt_path = resume_from_checkpoint
         _LOGGER.info("Resuming full training state from checkpoint: %s",
                      resume_from_checkpoint)
     elif resume_from_checkpoint:
+        if weights_only:
+            _LOGGER.warning("%s %s: loading its weights only, so "
+                            "the optimizer state and the step count start again",
+                            resume_from_checkpoint, weights_only)
         training_engine.load_checkpoint(
             model,
             Path(resume_from_checkpoint),
@@ -226,10 +421,7 @@ def main(
     # ------------------------------------------------------------------
     # Trainer
     # ------------------------------------------------------------------
-    checkpoint_callback = ModelCheckpoint(
-        every_n_epochs=checkpoint_epochs,
-        save_top_k=-1,
-    )
+    checkpoint_callback = periodic_checkpoint_callback(checkpoint_epochs, keep_checkpoints)
     callbacks = [checkpoint_callback]
 
     # ------------------------------------------------------------------
@@ -314,7 +506,12 @@ def main(
                 # data-dependent control flow cannot be traced by dynamo. Only
                 # once compile succeeded; export paths never see the wrapper.
                 disable_compile_on_transforms()
-            elif hasattr(model, "model") and isinstance(getattr(model, "model"), torch.nn.Module):
+            elif engine == "rapido":
+                # the Rápido loop calls the text, condition and velocity stages and
+                # never model.forward, so a compiled wrapper would only rename every
+                # checkpoint key to model._orig_mod.* and break the export
+                _LOGGER.warning("compile not supported for engine %r — running uncompiled", engine)
+            elif isinstance(getattr(model, "model", None), torch.nn.Module):
                 _LOGGER.info("Compiling model with torch.compile (mode=%s)", compile_mode)
                 model.model = torch.compile(model.model, mode=compile_mode)
             else:

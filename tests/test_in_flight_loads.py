@@ -40,7 +40,7 @@ def _plugin(testcase, load_delay=0.2, load_hook=None, **config):
         patch.object(PhoonnxTTSPlugin, "get_default_voice",
                      return_value=MagicMock()),
         patch.object(PhoonnxTTSPlugin, "get_voice_info",
-                     side_effect=lambda v: MagicMock(load=slow_load)),
+                     side_effect=lambda v, lang=None: MagicMock(load=slow_load)),
         patch.object(PhoonnxTTSPlugin, "_providers", return_value=None),
     ]
     for pat in patchers:
@@ -60,7 +60,8 @@ class TestInFlightLoads(unittest.TestCase):
 
         threads = [threading.Thread(target=ask, daemon=True) for _ in range(8)]
         [t.start() for t in threads]
-        [t.join() for t in threads]
+        [t.join(timeout=30) for t in threads]
+        self.assertFalse(any(t.is_alive() for t in threads))
 
         self.assertEqual(counts["loads"], 1,
                          "eight callers must share one load, not start eight")
@@ -82,7 +83,7 @@ class TestInFlightLoads(unittest.TestCase):
             patch.object(PhoonnxTTSPlugin, "get_default_voice",
                          return_value=MagicMock()),
             patch.object(PhoonnxTTSPlugin, "get_voice_info",
-                         side_effect=lambda v: MagicMock(load=failing)),
+                         side_effect=lambda v, lang=None: MagicMock(load=failing)),
             patch.object(PhoonnxTTSPlugin, "_providers", return_value=None),
         ]
         for pat in patchers:
@@ -208,7 +209,7 @@ class TestFailedLoadIsNotRetriedPerCaller(unittest.TestCase):
             patch.object(PhoonnxTTSPlugin, "get_default_voice",
                          return_value=MagicMock()),
             patch.object(PhoonnxTTSPlugin, "get_voice_info",
-                         side_effect=lambda v: MagicMock(load=failing)),
+                         side_effect=lambda v, lang=None: MagicMock(load=failing)),
             patch.object(PhoonnxTTSPlugin, "_providers", return_value=None),
         ]
         for pat in patchers:
@@ -286,7 +287,7 @@ class TestGateReleasedWithTheCacheInsert(unittest.TestCase):
             patch.object(PhoonnxTTSPlugin, "get_default_voice",
                          return_value=MagicMock()),
             patch.object(PhoonnxTTSPlugin, "get_voice_info",
-                         side_effect=lambda v: MagicMock(load=counting)),
+                         side_effect=lambda v, lang=None: MagicMock(load=counting)),
             patch.object(PhoonnxTTSPlugin, "_providers", return_value=None),
             patch.object(voice_cache_module, "_Loading", yielding_loading),
         ]
@@ -335,7 +336,7 @@ class TestTheGateSurvivesAFailureWhileCaching(unittest.TestCase):
             patch.object(PhoonnxTTSPlugin, "get_default_voice",
                          return_value=MagicMock()),
             patch.object(PhoonnxTTSPlugin, "get_voice_info",
-                         side_effect=lambda v: MagicMock(
+                         side_effect=lambda v, lang=None: MagicMock(
                              load=lambda **_kw: "a-loaded-voice")),
             patch.object(PhoonnxTTSPlugin, "_providers", return_value=None),
             # Fails only once the voice is loaded and is being cached.

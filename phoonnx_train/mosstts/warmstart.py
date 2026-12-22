@@ -3,7 +3,7 @@
 Supported sources:
 
 * an upstream Hugging Face checkpoint directory (``model.safetensors``, a sharded
-  ``model.safetensors.index.json``, or ``pytorch_model.bin``) — read with ``safetensors``
+  ``model.safetensors.index.json``, or ``pytorch_model.bin``) — read with ``phoonnx._safetensors``
   / ``torch.load`` directly, never through ``transformers`` and never with
   ``trust_remote_code``;
 * a single ``.safetensors`` / ``.bin`` / ``.pt`` file;
@@ -66,9 +66,10 @@ class WarmStartReport:
 
 
 def _load_safetensors(path: Path) -> Dict[str, torch.Tensor]:
-    from safetensors.torch import load_file
+    from phoonnx._safetensors import load_file
 
-    return dict(load_file(str(path), device="cpu"))
+    # np.frombuffer arrays are read-only; torch needs its own writable copy
+    return {key: torch.from_numpy(value.copy()) for key, value in load_file(path).items()}
 
 
 def _load_torch(path: Path) -> Dict[str, torch.Tensor]:
@@ -134,7 +135,7 @@ def warm_start(
     raw_state, resolved_source = load_source_state_dict(source)
     source_state = normalize_source_keys(raw_state)
     target_state = model.state_dict()
-    tied = getattr(model, "tied_weight_keys", {})
+    tied = model.tied_weight_keys
 
     report = WarmStartReport(source=resolved_source)
     report.total_parameters = sum(int(tensor.numel()) for tensor in target_state.values())
@@ -165,8 +166,7 @@ def warm_start(
         report.unexpected.append(key)
 
     model.load_state_dict(to_load, strict=False)
-    if hasattr(model, "tie_weights"):
-        model.tie_weights()
+    model.tie_weights()
 
     logger.info("warm start %s", report.summary())
     if report.missing:

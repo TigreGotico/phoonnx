@@ -1,4 +1,4 @@
-"""Tests for the FastPitch adapter (shares the Mixer-TTS FastSpeech2 contract)."""
+"""Tests for the FastPitch adapter (shares the Mixer-TTS FastSpeech-style contract)."""
 import numpy as np
 import pytest
 
@@ -50,14 +50,6 @@ def test_build_feed_dict_inherited():
     assert feed["pace"][0] == pytest.approx(0.9)
 
 
-def test_length_scale_falls_back_to_pace():
-    # FastPitch inherits build_feed_dict from Mixer-TTS: length_scale must be
-    # honoured here too.
-    sess = _Sess(["token_ids", "pace", "speaker", "pitch_mul", "pitch_add"])
-    feed = FastPitchAdapter().build_feed_dict(_req(length_scale=1.3), sess)
-    assert feed["pace"][0] == pytest.approx(1.3)
-
-
 def test_inherits_duration_output_names():
     """FastPitch reuses Mixer-TTS's parsing, including alignment detection."""
     assert FastPitchAdapter.DURATION_OUTPUT_NAMES == MixerTTSAdapter.DURATION_OUTPUT_NAMES
@@ -68,7 +60,7 @@ def test_config_bridge_fastpitch_engine():
                                  phoneme_type=PhonemeType.MANTOQ, alphabet=Alphabet.BUCKWALTER,
                                  num_speakers=4, word_sep_token="_+_", engine=Engine.FASTPITCH)
     assert vc.engine == Engine.FASTPITCH
-    native = vc.to_native_dict()
+    native = vc.to_dict()
     assert native["engine"] == "fastpitch"
     assert VoiceConfig.from_dict(dict(native)).engine == Engine.FASTPITCH
 
@@ -81,7 +73,7 @@ def test_coqui_bridge_targets_fastpitch_engine():
                           "eos": "&", "bos": "*", "blank": "<BLNK>"}}
     vc = voice_config_from_coqui(cfg, lang_code="en-us", engine=Engine.FASTPITCH)
     assert vc.engine == Engine.FASTPITCH
-    assert VoiceConfig.from_dict(dict(vc.to_native_dict())).engine == Engine.FASTPITCH
+    assert VoiceConfig.from_dict(dict(vc.to_dict())).engine == Engine.FASTPITCH
 
 
 def test_coqui_vocab_is_sorted_like_coqui():

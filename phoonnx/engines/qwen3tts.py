@@ -16,7 +16,7 @@ with the next slice of the text. This engine drives the overridable
 ``BaseOnnxAdapter.synthesize`` rather than the single-graph ``build_feed_dict`` path,
 like the sibling :class:`phoonnx.engines.sparktts.SparkTTSAdapter`.
 
-Seven ONNX graphs (HF: ``OpenVoiceOS/phoonnx-qwen3-tts``)::
+Seven ONNX graphs (HF: ``OpenVoiceOS-Model-Exports/qwen3tts-multi-customvoice-0.6b-unicode``)::
 
     talker.onnx                 28-layer KV-cached talker step (= the voice's ``session``)
     text_embed.onnx             text ids -> projected text hidden (1024)
@@ -53,9 +53,10 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import onnxruntime
-from quebra_frases import sentence_tokenize
 
-from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
+from phoonnx.engines.base import (
+    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, pack_sentences,
+)
 from phoonnx.providers import make_session
 from phoonnx.tokenizer import BPETokenizer
 from phoonnx.util import LOG
@@ -168,22 +169,13 @@ def chunk_text(text: str, max_len: int = MAX_CHUNK_CHARS) -> List[str]:
     """Pack whole sentences into chunks of at most ``max_len`` characters.
 
     One chunk is one autoregressive pass. Sentence boundaries come from
-    ``quebra_frases.sentence_tokenize``, the splitter the rest of phoonnx uses.
+    ``quebra_frases``, the splitter the rest of phoonnx uses.
     """
     chunks: List[str] = []
     for paragraph in (p.strip() for p in re.split(r"\n\s*\n+", text.strip())):
         if not paragraph:
             continue
-        current = ""
-        for sentence in sentence_tokenize(paragraph):
-            if len(current) + len(sentence) + 1 <= max_len:
-                current += (" " if current else "") + sentence
-            else:
-                if current:
-                    chunks.append(current.strip())
-                current = sentence
-        if current:
-            chunks.append(current.strip())
+        chunks.extend(pack_sentences(paragraph, max_len))
     return chunks or ([text.strip()] if text.strip() else [])
 
 
@@ -198,7 +190,7 @@ def apply_logits_processors(logits: np.ndarray, generated: List[int],
     """
     x = np.asarray(logits, np.float64).reshape(-1).copy()
     if repetition_penalty != 1.0 and generated:
-        seen = np.unique(np.asarray(generated, np.int64))
+        seen = np.asarray(generated, np.int64)
         scores = x[seen]
         x[seen] = np.where(scores < 0, scores * repetition_penalty,
                            scores / repetition_penalty)
@@ -249,6 +241,7 @@ def roll_cache(outputs: Dict[str, np.ndarray], layers: int) -> Dict[str, np.ndar
 
 class Qwen3TTSAdapter(BaseOnnxAdapter):
     """Adapter for Qwen3-TTS (talker + code predictor + 12.5 Hz codec decoder)."""
+    PACE_CONTROL = False  # a codec language model: the model decides when the speech ends
 
     def __init__(self):
         self.text_embed: Optional[onnxruntime.InferenceSession] = None
@@ -269,13 +262,6 @@ class Qwen3TTSAdapter(BaseOnnxAdapter):
                 "repetition_penalty": 1.05, "subtalker_temperature": 0.9,
                 "subtalker_top_k": 50.0, "subtalker_top_p": 1.0}
 
-    def param_labels(self) -> Dict[str, str]:
-        return {"temperature": "Sampling temperature", "top_k": "Top-k",
-                "top_p": "Nucleus (top-p)", "repetition_penalty": "Repetition penalty",
-                "subtalker_temperature": "Code-predictor temperature",
-                "subtalker_top_k": "Code-predictor top-k",
-                "subtalker_top_p": "Code-predictor nucleus (top-p)"}
-
     # ------------------------------------------------------------------
     # Setup
     # ------------------------------------------------------------------
@@ -287,7 +273,7 @@ class Qwen3TTSAdapter(BaseOnnxAdapter):
         has nine trained timbres and no speaker encoder. The language comes from the
         voice's ``lang_code`` unless ``engine_params`` names one explicitly.
         """
-        ep = getattr(voice_config, "engine_params", None) or {}
+        ep = voice_config.engine_params
         self._params = dict(ep)
         providers = ep.get("providers")
 
@@ -298,7 +284,7 @@ class Qwen3TTSAdapter(BaseOnnxAdapter):
                                ("sub_codec_embed", "sub_codec_embed_path"),
                                ("decoder", "codec_decoder_path")):
             if getattr(self, attribute) is None and ep.get(key):
-                setattr(self, attribute, make_session(ep[key], providers=providers))
+                setattr(self, attribute, make_session(ep[key], providers=providers, threads=ep.get("threads")))
 
         if self.tokenizer is None and ep.get("bpe_tokenizer_path"):
             self.tokenizer = BPETokenizer(ep["bpe_tokenizer_path"])
@@ -309,7 +295,7 @@ class Qwen3TTSAdapter(BaseOnnxAdapter):
                              f"known speakers: {sorted(SPEAKER_IDS)}")
         self.speaker = speaker
         self.language = resolve_language_name(
-            ep.get("language") or getattr(voice_config, "lang_code", None))
+            ep.get("language") or voice_config.lang_code)
 
     # ------------------------------------------------------------------
     # Text
