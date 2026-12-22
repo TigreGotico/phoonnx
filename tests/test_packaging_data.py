@@ -86,6 +86,18 @@ def test_wheel_carries_the_notices_of_the_copied_training_code(wheel_contents, l
     assert [name for name in wheel_contents if ".dist-info/" in name and name.endswith("/NOTICE")]
 
 
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="TigreGotico/phoonnx#1496")
+@pytest.mark.parametrize("line", [
+    "Copyright (c) 2020 Jaehyeon Kim",  # Glow-TTS
+    "Copyright (c) 2020 Jungil Kong",  # HiFi-GAN
+    "Copyright (c) 2018, NVIDIA Corporation",  # WaveGlow
+    "Copyright (c) 2020-present NAVER Corp.",  # voxceleb_trainer
+    "licence is at https://mozilla.org/MPL/2.0/",  # Coqui TTS
+])
+def test_the_notice_names_the_older_sources_of_the_vits_code(line):
+    assert line in (REPO_ROOT / "NOTICE").read_text(encoding="utf-8").splitlines()
+
+
 def test_runtime_data_files_exist_in_checkout():
     """Guards the list above against naming a file that has moved or gone."""
     for relpath in RUNTIME_DATA_FILES:
