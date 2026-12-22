@@ -7,10 +7,10 @@ from pathlib import Path
 
 import torch
 
+from phoonnx.phone_units import SPECIAL_IDS, feature_names, phonematcher_version, segment_vector
 from phoonnx_train.engines.base import TrainingEngineConfig
 from phoonnx_train.phonevits.lightning import PhoneVitsModel
 from phoonnx_train.phonevits.sampler import ModalitySampler, PhoneVitsCollate
-from phoonnx_train.phonevits.units import SPECIAL_IDS, feature_names, phonematcher_version, segment_vector
 from phoonnx_train.vits.dataset import UtteranceTensors
 
 # the segments of the corpus, then a nasal a (a base and a mark in the VITS voice), the two letters g

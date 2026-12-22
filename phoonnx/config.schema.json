@@ -11,9 +11,17 @@
     "alphabet",
     "lang_code",
     "audio",
-    "num_symbols",
-    "phoneme_id_map"
+    "num_symbols"
   ],
+  "if": {
+    "properties": {"engine": {"const": "phonevits"}}
+  },
+  "then": {
+    "required": ["special_ids", "grapheme_id_map", "feature_names", "ctc_segments"]
+  },
+  "else": {
+    "required": ["phoneme_id_map"]
+  },
   "properties": {
     "phoonnx_version": {
       "type": "string",
@@ -119,7 +127,31 @@
     "grapheme_id_map": {
       "type": "object",
       "additionalProperties": {"type": "integer"},
-      "description": "The id of each grapheme of a PhoneVITS voice."
+      "description": "PhoneVITS only. The id of each grapheme."
+    },
+    "special_ids": {
+      "type": "object",
+      "additionalProperties": {"type": "integer"},
+      "description": "PhoneVITS only. The id of each special symbol, and of a phone position."
+    },
+    "feature_names": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "PhoneVITS only. The phonematcher features of the features input, in order."
+    },
+    "phonematcher_version": {
+      "type": "string",
+      "description": "PhoneVITS only. The phonematcher release that made the training vectors."
+    },
+    "ctc_segments": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "PhoneVITS only. The training segments, in the order of the segment_index input."
+    },
+    "input_modes": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "PhoneVITS only. The inputs that the voice reads."
     },
     "text_casing": {
       "enum": [

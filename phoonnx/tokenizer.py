@@ -248,12 +248,16 @@ class Vocabulary:
         Returns:
             Vocabulary: Vocabulary populated with the parsed char-to-index map and configured special tokens.
         """
+        symbols = cfg.get("phoneme_id_map")
+        if symbols is None:
+            # a PhoneVITS config names its ids in these two maps, and a phone has no id of its own
+            symbols = {**cfg.get("special_ids", {}), **cfg.get("grapheme_id_map", {})}
         # A list value holds the ids of one symbol, as in a Piper phoneme_id_map.
         # A one-id list is the plain id. A longer or empty list is kept whole: the
         # symbol gives each id in turn, or no id (a Mimic 3 phoneme_map.txt entry).
         char2idx: Dict[str, Union[int, List[int]]] = {
             char: (idx[0] if len(idx) == 1 else list(idx)) if isinstance(idx, (list, tuple)) else idx
-            for char, idx in cfg.get("phoneme_id_map", {}).items()
+            for char, idx in symbols.items()
         }
         pad: Optional[str] = cfg.get("pad", DEFAULT_PAD_TOKEN)
         eos: Optional[str] = cfg.get("eos") or DEFAULT_EOS_TOKEN

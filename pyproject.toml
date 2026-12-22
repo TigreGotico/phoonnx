@@ -145,6 +145,10 @@ matcha = [
 ]
 # Pocket TTS needs nothing extra; phoonnx/_safetensors.py reads its voice states
 pockettts = []
+# phonematcher gives the phone features of a PhoneVITS voice: IPA input and [[...]]
+# blocks need it, plain text does not. The cap is the one of the train extra: a 3.x
+# release keeps the feature names and values that a voice was trained with.
+phonevits = ["phonematcher>=3.3.0a1,<4"]
 # OmniVoice trims silence with pydub; without it a numpy RMS trim runs.
 # pydub imports audioop, which Python 3.13 removed and audioop-lts restores.
 omnivoice = ["pydub", "audioop-lts; python_version >= '3.13'"]
@@ -419,6 +423,8 @@ all = [
     "audioop-lts; python_version >= '3.13'",
     # Indic Parler needs the compiled reader, and the image installs `all`
     "tokenizers",
+    # phonematcher: see the comment at the phonevits extra
+    "phonematcher>=3.3.0a1,<4",
     # Griffin-Lim vocoder fallback (phoonnx/engines/vocoders/griffinlim.py).
     # librosa 1.2 removes griffinlim(random_state=), used by engines/matcha.py.
     "librosa>=0.9.2,<1.2",

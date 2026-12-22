@@ -176,8 +176,8 @@ print(sorted(set(e.value for e in Engine) ^ set(list_engines())))
 ```
 
 ```text
-39 33
-['coqui', 'mimic3', 'phonevits', 'phoonnx', 'piper', 'transformers']
+39 34
+['coqui', 'mimic3', 'phoonnx', 'piper', 'transformers']
 ```
 
 An adapter subclasses `BaseOnnxAdapter` in `phoonnx.engines.base`. It receives an `AdapterSynthesisRequest` and returns an `AdapterSynthesisResult`. `phoonnx.errors` defines `PhoonnxError` and the classes below it:

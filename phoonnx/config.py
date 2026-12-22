@@ -23,7 +23,7 @@ class Engine(str, Enum):
     VITS = "vits"  # single-graph VITS, the adapter the format names below fall back to
     VITS_STREAMING = "vits_streaming"  # VITS split at the flow/HiFiGAN boundary
     VITS_PRIOR_SPLIT = "vits_prior_split"  # VITS split at the prior boundary
-    PHONEVITS = "phonevits"  # VITS on grapheme ids, phone ids or a mix
+    PHONEVITS = "phonevits"  # VITS on graphemes, phone features or a mix
     PIPER = "piper"
     MIMIC3 = "mimic3"
     COQUI = "coqui"
@@ -88,6 +88,10 @@ ENGINE_ALIASES = {"kokoro": Engine.STYLETTS2.value}
 # pickles resolve to the same class everywhere.
 from scriptconv.phonemizers.enums import Alphabet, Phonemizer as PhonemeType
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend, spoken_normalizer
+
+#: The config.json keys that only a PhoneVITS voice has, as the export writes them.
+PHONEVITS_KEYS = ("special_ids", "grapheme_id_map", "feature_names", "phonematcher_version", "ctc_segments",
+                  "input_modes")
 
 TEXT_CASINGS: Dict[str, Callable[[str], str]] = {
     "ignore": lambda s: s,
@@ -243,9 +247,9 @@ class VoiceConfig:
     config without the key was trained without it.
     """
 
-    grapheme_id_map: Dict[str, int] = field(default_factory=dict)
-    """The id of each grapheme of a PhoneVITS voice. Its ids follow the phone ids of
-    ``phoneme_id_map``. Empty for every other engine."""
+    phonevits: Dict[str, Any] = field(default_factory=dict)
+    """The :data:`PHONEVITS_KEYS` of the config of a PhoneVITS voice: its symbol ids, its
+    feature names and its segment inventory. Empty for every other engine."""
 
     text_casing: str = "ignore"
     """The casing training applied to the text before phonemization: ``lower``,
@@ -416,8 +420,10 @@ class VoiceConfig:
             "blank_between": self.blank_between.value,
             "engine_params": {k: v for k, v in self.engine_params.items() if k not in ("providers", "threads")},
         }
-        if self.grapheme_id_map:
-            native["grapheme_id_map"] = dict(self.grapheme_id_map)
+        if self.phonevits:
+            # a phone is a feature vector, so the voice has no phoneme ids
+            del native["phoneme_id_map"]
+            native.update(self.phonevits)
         if self.phonemizer_identity is not None:
             native["phonemizer_identity"] = dict(self.phonemizer_identity)
         if self.phonemizer_identity_by_lang:

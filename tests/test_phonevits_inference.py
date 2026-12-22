@@ -1,54 +1,72 @@
-"""PhoneVITS inference: text, IPA and mixed ids, read by the VITS feed.
+"""PhoneVITS inference: units, features and segment indices in text, IPA and mixed input.
 
-The voice uses the ``graphemes`` phonemizer, which needs no download and gives
-one phone per letter. The graph is a stand-in with the VITS inputs. The
-expected ids are written by hand from the two maps below.
+The voice uses the ``graphemes`` phonemizer, which needs no download and gives one
+symbol per letter. The stand-in graph has the inputs of the PhoneVITS export. The
+expected ids are written by hand from the tables of docs/training/phonevits.md.
+``test_phonevits_model.py`` runs a real export through the same adapter.
 """
 import json
+import logging
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
+import jsonschema
 import numpy as np
 import pytest
 from onnx import TensorProto, helper, save
 
-from phoonnx.config import SynthesisConfig
-from phoonnx.engines import detect_engine
-from phoonnx.engines.phonevits import PhoneVitsAdapter
-from phoonnx.engines.vits import VitsAdapter
-from phoonnx.voice import TTSVoice
+pytest.importorskip("phonematcher")
 
-PHONE_MAP = {"_": 0, "^": 1, "$": 2, " ": 3, "a": 4, "b": 5, "k": 6, "t": 7, "o": 8}
-GRAPHEME_MAP = {"a": 9, "b": 10, "c": 11, "t": 12, "o": 13, "é": 14}
+import phoonnx  # noqa: E402
+from phoonnx.config import Alphabet, SynthesisConfig, VoiceConfig  # noqa: E402
+from phoonnx.encoders import Utterance  # noqa: E402
+from phoonnx.engines import detect_engine  # noqa: E402
+from phoonnx.engines.phonevits import PhoneVitsAdapter  # noqa: E402
+from phoonnx.engines.vits import VitsAdapter  # noqa: E402
+from phoonnx.errors import VoiceLoadError  # noqa: E402
+from phoonnx.phone_units import SPECIAL_IDS  # noqa: E402
+from phoonnx.voice import TTSVoice  # noqa: E402
+
+GRAPHEME_MAP = {"a": 13, "b": 14, "c": 15, "t": 16, "o": 17, "é": 18}
+INVENTORY = ["a", "b", "k", "o", "t"]
+# a subset in another order than phonematcher's (cons, cont, ant, tense), so a feature is read by name
+NAMES = ["cont", "tense", "cons", "ant"]
 CONFIG = {
-    "phoonnx_version": "1.0.0", "engine": "phonevits", "phoneme_type": "graphemes", "alphabet": "unicode",
-    "lang_code": "pt-PT", "audio": {"sample_rate": 16000}, "num_symbols": 15, "text_casing": "lower",
-    "phoneme_id_map": {k: [v] for k, v in PHONE_MAP.items()}, "grapheme_id_map": GRAPHEME_MAP,
-    "pad": "_", "blank": "_", "bos": "^", "eos": "$", "add_blank_char": True, "add_blank_word": False,
-    "use_eos_bos": True, "blank_at_start": True, "blank_at_end": True,
+    "phoonnx_version": "1.0.0", "engine": "phonevits", "phoneme_type": "graphemes", "alphabet": "ipa",
+    "lang_code": "pt-PT", "audio": {"sample_rate": 16000}, "num_symbols": 19, "text_casing": "lower",
+    "keep_punctuation": True, "lang_id_map": {"und": 0, "pt-PT": 1, "es-ES": 2}, "num_langs": 3,
+    "special_ids": SPECIAL_IDS, "grapheme_id_map": GRAPHEME_MAP, "feature_names": NAMES,
+    "phonematcher_version": "3.3.0a1", "ctc_segments": INVENTORY, "input_modes": ["text", "ipa", "mixed"],
 }
+_ = None
 
-# text mode: BOS, one id per character, EOS; whitespace is the word blank 3
-TEXT_IDS = [
-    ("cab", [1, 11, 9, 10, 2]),
-    ("a cat", [1, 9, 3, 11, 9, 12, 2]),
-    ("Cat", [1, 11, 9, 12, 2]),
-    ("té", [1, 12, 14, 2]),
-    ("a [[kat]]", [1, 9, 3, 6, 0, 4, 0, 7, 2]),
-    ("[[bo]] cat", [1, 5, 0, 8, 3, 11, 9, 12, 2]),
-    # a character outside grapheme_id_map is dropped, as VITS drops an unknown phone
-    ("cxab", [1, 11, 9, 10, 2]),
+# text mode: (text, ids, segments); 1 BOS, 2 EOS, 3 the word blank, 4 a phone, 5 and 7 to 12 stress and marks
+TEXT_UNITS = [
+    ("cab", [1, 15, 13, 14, 2], [_] * 5),
+    ("a cat", [1, 13, 3, 15, 13, 16, 2], [_] * 7),
+    ("Cat", [1, 15, 13, 16, 2], [_] * 5),
+    ("te\u0301", [1, 16, 18, 2], [_] * 4),
+    ("a [[kat]]", [1, 13, 3, 4, 4, 4, 2], [_, _, _, "k", "a", "t", _]),
+    ("[[ˈbo]] cat", [1, 5, 4, 4, 3, 15, 13, 16, 2], [_, _, "b", "o", _, _, _, _, _]),
+    # one phone for a base and its marks, and a word blank between two words of a block
+    ("[[t\u0361ʃa\u0303 o]]", [1, 4, 4, 3, 4, 2], [_, "t\u0361ʃ", "ã", _, "o", _]),
+    # "." is a syllable boundary in a block, and a full stop in text
+    ("[[ka.to]].", [1, 4, 4, 4, 4, 8, 2], [_, "k", "a", "t", "o", _, _]),
+    # a character outside grapheme_id_map is dropped
+    ("cxab", [1, 15, 13, 14, 2], [_] * 5),
 ]
-# ipa mode: the phones of "a bat", a blank between every two ids
-IPA_IDS = [1, 0, 4, 0, 3, 0, 5, 0, 4, 0, 7, 0, 2]
 
 
 def _graph(path: Path):
-    """Audio = the ids as floats, one sample per id."""
-    inputs = [helper.make_tensor_value_info("input", TensorProto.INT64, [1, "T"]),
-              helper.make_tensor_value_info("input_lengths", TensorProto.INT64, [1]),
-              helper.make_tensor_value_info("scales", TensorProto.FLOAT, [3])]
-    output = helper.make_tensor_value_info("output", TensorProto.FLOAT, [1, "T"])
+    """Audio = the ids as floats, one sample per id. The other inputs only have to be fed."""
+    inputs = [helper.make_tensor_value_info("input", TensorProto.INT64, ["b", "t"]),
+              helper.make_tensor_value_info("features", TensorProto.FLOAT, ["b", "t", len(NAMES)]),
+              helper.make_tensor_value_info("segment_index", TensorProto.INT64, ["b", "t"]),
+              helper.make_tensor_value_info("input_lengths", TensorProto.INT64, ["b"]),
+              helper.make_tensor_value_info("scales", TensorProto.FLOAT, [3]),
+              helper.make_tensor_value_info("langid", TensorProto.INT64, ["b"])]
+    output = helper.make_tensor_value_info("output", TensorProto.FLOAT, ["b", "t"])
     nodes = [helper.make_node("Cast", ["input"], ["output"], to=TensorProto.FLOAT)]
     model = helper.make_model(helper.make_graph(nodes, "phonevits", inputs, [output]),
                               opset_imports=[helper.make_opsetid("", 13)])
@@ -56,64 +74,175 @@ def _graph(path: Path):
     save(model, str(path))
 
 
+def _load(tmp_path, **overrides):
+    config = {k: v for k, v in {**CONFIG, **overrides}.items() if v is not None}
+    _graph(tmp_path / "pv.onnx")
+    (tmp_path / "pv.json").write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
+    return TTSVoice.load(tmp_path / "pv.onnx", tmp_path / "pv.json")
+
+
 @pytest.fixture(scope="module")
 def voice(tmp_path_factory):
-    tmp = tmp_path_factory.mktemp("phonevits")
-    _graph(tmp / "pv.onnx")
-    (tmp / "pv.json").write_text(json.dumps(CONFIG, ensure_ascii=False), encoding="utf-8")
-    return TTSVoice.load(tmp / "pv.onnx", tmp / "pv.json")
+    return _load(tmp_path_factory.mktemp("phonevits"))
 
 
-def _ids(voice, text, **extra):
-    return [list(u.ids) for u in voice.prepare(text, SynthesisConfig(extra=extra))]
+def _units(voice, text, input_alphabet=None, **extra):
+    """The ids and the segments of each utterance of *text*."""
+    return [(list(u.ids), list(u.params["phone_segments"]))
+            for u in voice.prepare(text, SynthesisConfig(input_alphabet=input_alphabet, extra=extra))]
 
 
-def test_detect_engine_picks_phonevits_from_the_config():
-    assert type(detect_engine(config={"engine": "phonevits", "phoneme_type": "graphemes"})) is PhoneVitsAdapter
+def _feed(voice, utterance, **config):
+    syn_config = voice._with_params(SynthesisConfig(**config), utterance)
+    return voice.adapter.build_feed_dict(voice._request(utterance.ids, syn_config), voice.session)
 
 
-def test_the_voice_loads_the_adapter_and_the_grapheme_map(voice):
+# --- load ---------------------------------------------------------------------
+
+def test_only_the_engine_name_selects_the_adapter(voice):
     assert type(voice.adapter) is PhoneVitsAdapter
-    assert voice.config.grapheme_id_map == GRAPHEME_MAP
+    assert type(detect_engine(config={"engine": "phonevits"})) is PhoneVitsAdapter
+    assert type(detect_engine(config={**CONFIG, "engine": "vits"})) is VitsAdapter
 
 
-@pytest.mark.parametrize("text, ids", TEXT_IDS)
-def test_text_mode_ids(voice, text, ids):
-    assert _ids(voice, text) == [ids]
+@pytest.mark.parametrize("key", ["special_ids", "grapheme_id_map", "feature_names", "ctc_segments"])
+def test_a_config_without_a_phonevits_field_is_refused(tmp_path, key):
+    with pytest.raises(VoiceLoadError, match=f"has no {key}: export the voice again"):
+        _load(tmp_path, **{key: None})
+
+
+def test_other_special_ids_are_refused(tmp_path):
+    with pytest.raises(VoiceLoadError, match="phoonnx reads"):
+        _load(tmp_path, special_ids={**SPECIAL_IDS, "^": 2, "$": 1})
+
+
+def test_a_feature_that_the_installed_phonematcher_lacks_is_refused(tmp_path):
+    with pytest.raises(VoiceLoadError, match=r"no feature \['whistled'\]: the voice needs phonematcher 3.3.0a1"):
+        _load(tmp_path, feature_names=[*NAMES, "whistled"])
+
+
+def test_a_grapheme_id_outside_the_embedding_is_refused(tmp_path):
+    with pytest.raises(VoiceLoadError, match="uses id 18, but the model has num_symbols=18"):
+        _load(tmp_path, num_symbols=18)
+
+
+def test_the_config_reads_back_from_to_dict_and_fits_the_schema(voice):
+    schema = json.loads((Path(phoonnx.__file__).parent / "config.schema.json").read_text(encoding="utf-8"))
+    native = voice.config.to_dict()
+    jsonschema.validate(native, schema)
+    assert "phoneme_id_map" not in native
+    again = VoiceConfig.from_dict(json.loads(json.dumps(native)))
+    assert again.phonevits == voice.config.phonevits == {k: CONFIG[k] for k in voice.config.phonevits}
+    assert again.tokenizer.vocabulary.char2idx == voice.tokenizer.vocabulary.char2idx
+    with pytest.raises(jsonschema.ValidationError, match="'ctc_segments' is a required property"):
+        jsonschema.validate({k: v for k, v in native.items() if k != "ctc_segments"}, schema)
+
+
+# --- text to units --------------------------------------------------------------
+
+@pytest.mark.parametrize("text, ids, segments", TEXT_UNITS)
+def test_text_mode_units(voice, text, ids, segments):
+    assert _units(voice, text) == [(ids, segments)]
+
+
+def test_text_mode_reads_a_mark_as_its_grapheme_when_the_voice_has_one(voice, tmp_path):
+    assert _units(voice, "a, a")[0][0] == [1, 13, 7, 3, 13, 2]
+    with_comma = _load(tmp_path, grapheme_id_map={**GRAPHEME_MAP, ",": 19}, num_symbols=20)
+    assert _units(with_comma, "a, a")[0][0] == [1, 13, 19, 3, 13, 2]
 
 
 def test_text_mode_never_runs_the_phonemizer(voice):
     with patch.object(type(voice.phonemizer), "phonemize_segments", side_effect=AssertionError("phonemizer ran")):
-        assert _ids(voice, "a [[kat]]") == [TEXT_IDS[4][1]]
+        assert _units(voice, "a [[kat]]")[0][0] == [1, 13, 3, 4, 4, 4, 2]
 
 
-def test_ipa_mode_ids_equal_the_vits_tokenizer(voice):
-    assert _ids(voice, "a bat", input_mode="ipa") == [IPA_IDS]
-    assert voice.tokenizer.tokenize(list("a bat")) == IPA_IDS
+@pytest.mark.parametrize("text", ["", "  ", "x"])
+def test_text_with_no_unit_gives_no_utterance(voice, text):
+    assert _units(voice, text) == []
 
 
-def test_the_voice_default_mode_comes_from_engine_params(voice):
-    adapter = PhoneVitsAdapter()
-    voice.config.engine_params["input_mode"] = "ipa"
-    try:
-        encoder = adapter.make_encoder(voice.config, voice.frontend, voice.tokenizer)
-        assert [list(u.ids) for u in encoder.encode("a bat", SynthesisConfig())] == [IPA_IDS]
-        text = encoder.encode("cab", SynthesisConfig(extra={"input_mode": "text"}))
-        assert [list(u.ids) for u in text] == [TEXT_IDS[0][1]]
-    finally:
-        del voice.config.engine_params["input_mode"]
+def test_ipa_mode_reads_the_phones_of_the_phonemizer(voice):
+    assert _units(voice, "a bat.", input_mode="ipa") == [
+        ([1, 4, 3, 4, 4, 4, 8, 2], [_, "a", _, "b", "a", "t", _, _])]
+
+
+def test_ipa_mode_reads_a_syllable_boundary_of_a_block_as_nothing(voice):
+    (ids, segments), = _units(voice, "a [[ka.to]]", input_mode="ipa")
+    assert (ids, segments) == ([1, 4, 3, 4, 4, 4, 4, 2], [_, "a", _, "k", "a", "t", "o", _])
+
+
+def test_ipa_input_joins_a_mark_to_its_base(voice):
+    assert _units(voice, "ˈka\u0303", input_alphabet=Alphabet.IPA) == [([1, 5, 4, 4, 2], [_, _, "k", "ã", _])]
+
+
+def test_the_units_equal_those_of_the_preprocess(voice):
+    pytest.importorskip("torch")
+    from phoonnx.phone_units import phone_units
+    from phoonnx_train.preprocess import Utterance as Row, phonevits_fields
+
+    phonemes = voice.frontend.phonemize_flat("a bat, to cab")
+    row = Row("a bat, to cab", Path("a.wav"), phonemes=phonemes, prepared_text="a bat to cab")
+    segment_ids = {s: i for i, s in enumerate([*INVENTORY, "c"])}
+    fields = phonevits_fields(row, phone_units(phonemes, joined=True), GRAPHEME_MAP, segment_ids)
+    (ipa_ids, segments), = _units(voice, "a bat, to cab", input_mode="ipa")
+    assert ipa_ids == fields["phone_ids"]
+    assert [segment_ids.get(s, -1) for s in segments] == fields["segment_index"]
+    assert _units(voice, "a bat to cab")[0][0] == fields["text_ids"]
+
+
+def test_the_voice_default_mode_comes_from_engine_params(tmp_path):
+    voice = _load(tmp_path, engine_params={"input_mode": "ipa"})
+    assert _units(voice, "bat")[0][0] == [1, 4, 4, 4, 2]
+    assert _units(voice, "bat", input_mode="text")[0][0] == [1, 14, 13, 16, 2]
 
 
 def test_an_unknown_mode_raises(voice):
-    with pytest.raises(ValueError, match="input_mode 'mixed'"):
-        _ids(voice, "cab", input_mode="mixed")
+    with pytest.raises(ValueError, match="input_mode 'mixed' is not one of"):
+        _units(voice, "cab", input_mode="mixed")
 
 
-def test_synthesis_gives_finite_audio_of_the_text_ids(voice):
-    chunks = list(voice.synthesize("a cat"))
-    audio = np.concatenate([c.audio_float_array for c in chunks])
-    assert np.isfinite(audio).all() and audio.size > 0
+# --- the feed -------------------------------------------------------------------
+
+def test_the_feed_has_the_vector_and_the_inventory_index_of_each_phone(voice):
+    # ʃ is not in the inventory: it has a vector and no index
+    utterance, = voice.prepare("a [[tʃ]]")
+    feed = _feed(voice, utterance)
+    assert set(feed) == {"input", "features", "segment_index", "input_lengths", "scales", "langid"}
+    assert feed["input"].tolist() == [[1, 13, 3, 4, 4, 2]]
+    assert feed["segment_index"].tolist() == [[-1, -1, -1, INVENTORY.index("t"), -1, -1]]
+    assert feed["segment_index"].dtype == np.int64 and feed["features"].dtype == np.float32
+    zeros = [0.0] * len(NAMES)
+    assert feed["features"].tolist() == [
+        [zeros, zeros, zeros, [-1.0, 0.0, 1.0, 1.0], [1.0, 0.0, 1.0, -1.0], zeros]]
 
 
-def test_vits_adapter_is_unchanged_for_a_vits_config():
-    assert type(detect_engine(config={**CONFIG, "engine": "vits"})) is VitsAdapter
+@pytest.mark.parametrize("language, langid", [(None, 1), ("es-ES", 2), (2, 2)])
+def test_the_feed_has_the_language_id(voice, language, langid):
+    config = SynthesisConfig(language=language)
+    utterance, = voice.prepare("cab", config)
+    assert _feed(voice, utterance, language=language)["langid"].tolist() == [langid]
+
+
+def test_phone_ids_without_their_segments_raise(voice):
+    with pytest.raises(ValueError, match="needs its segment"):
+        voice.render(Utterance(text=None, symbols=None, ids=(1, 4, 2)))
+    assert voice.render(Utterance(text=None, symbols=None, ids=(1, 13, 2))).audio_float_array.size == 3
+
+
+def test_synthesis_runs_the_graph(voice):
+    chunk, = voice.synthesize("a [[kat]]")
+    assert chunk.phoneme_ids == [1, 13, 3, 4, 4, 4, 2]
+    assert np.isfinite(chunk.audio_float_array).all() and chunk.audio_float_array.size == 7
+
+
+# --- without phonematcher ---------------------------------------------------------
+
+def test_without_phonematcher_text_works_and_phones_name_the_extra(tmp_path, caplog):
+    with patch.dict(sys.modules, {"phonematcher": None}):
+        with caplog.at_level(logging.WARNING, logger="phoonnx.engines.phonevits"):
+            voice = _load(tmp_path)
+        assert "This voice reads text only" in caplog.text
+        assert len(list(voice.synthesize("a cat"))) == 1
+        for text, extra in (("a [[kat]]", {}), ("a cat", {"input_mode": "ipa"})):
+            with pytest.raises(ImportError, match=r"pip install phoonnx\[phonevits\]"):
+                _units(voice, text, **extra)

@@ -1,4 +1,4 @@
-"""An index engine reaches the adapter choice when config.json names none; training-only engines are refused."""
+"""An index engine reaches the adapter choice when config.json names none."""
 import types
 import unittest
 from pathlib import Path
@@ -9,6 +9,7 @@ from phoonnx.engines.styletts2 import StyleTTS2Adapter
 from phoonnx.model_manager import TTSModelInfo
 from phoonnx.config import VoiceConfig
 from phoonnx.engines.vits import VitsAdapter
+from phoonnx.errors import VoiceLoadError
 from phoonnx.voice import TTSVoice
 
 CONFIG = {"phoneme_type": "graphemes", "alphabet": "unicode", "audio": {"sample_rate": 24000},
@@ -42,8 +43,8 @@ class TestIndexEngine(unittest.TestCase):
         self.assertIsInstance(voice.adapter, StyleTTS2Adapter)
         self.assertEqual(voice.config.engine.value, "styletts2")
 
-    def test_training_only_index_engine_raises_the_load_refusal(self):
-        with self.assertRaisesRegex(ValueError, "The 'phonevits' engine has no inference adapter"):
+    def test_a_phonevits_index_engine_is_never_read_as_vits(self):
+        with self.assertRaisesRegex(VoiceLoadError, "the PhoneVITS config has no special_ids"):
             _load("phonevits")
 
     def test_vits_family_labels_log_no_warning(self):

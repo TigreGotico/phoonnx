@@ -1,14 +1,14 @@
 # PhoneVITS
 
 <!-- agent-hint
-covers: what the phonevits training engine trains, the units and the feature input layer, its train.py flags, its two training-only losses, the modality sampler, the warm start from a trained VITS checkpoint, the ONNX export and its metadata, and what it does not do yet (inference)
-source: phoonnx_train/phonevits/lightning.py:PhoneVitsModel, phoonnx_train/phonevits/sampler.py:ModalitySampler, phoonnx_train/phonevits/input_layer.py:PhoneInput, phoonnx_train/phonevits/units.py, phoonnx_train/phonevits/warmstart.py:init_input_layer, phoonnx_train/engines/phonevits.py:PhoneVitsTrainingEngine.export_onnx, phoonnx_train/train.py:_phonevits_extra
+covers: what the phonevits training engine trains, the units and the feature input layer, its train.py flags, its two training-only losses, the modality sampler, the warm start from a trained VITS checkpoint, the ONNX export and its metadata, the text, IPA and mixed input of synthesis, and what it does not do yet
+source: phoonnx_train/phonevits/lightning.py:PhoneVitsModel, phoonnx_train/phonevits/sampler.py:ModalitySampler, phoonnx_train/phonevits/input_layer.py:PhoneInput, phoonnx/phone_units.py, phoonnx/engines/phonevits.py:PhoneVitsAdapter, phoonnx_train/phonevits/warmstart.py:init_input_layer, phoonnx_train/engines/phonevits.py:PhoneVitsTrainingEngine.export_onnx, phoonnx_train/train.py:_phonevits_extra
 generated: no
 verify: .venv/bin/python -W ignore -c "import re, sys, inspect, subprocess; from phoonnx_train.phonevits.lightning import PhoneVitsModel; p = open('docs/training/phonevits.md').read(); rows = dict(re.findall(r'^\| \x60(--[a-z-]+)[^\x60]*\x60 \| \x60([^\x60]+)\x60 \|', p, re.M)); sig = inspect.signature(PhoneVitsModel).parameters; want = {'--' + n.replace('_', '-'): ','.join(map(str, d)) if isinstance(d, tuple) else str(d) for n in ('c_ctc', 'c_cons', 'cons_warmup_steps', 'cons_every_n', 'modality_probs', 'mix_word_ratio') for d in [sig[n].default]}; helptext = subprocess.run([sys.executable, '-W', 'ignore', '-m', 'phoonnx_train.train', '--help'], capture_output=True, text=True).stdout; bad = [f for f in want if rows.get(f) != want[f] or f not in helptext]; print(bad, rows); sys.exit(bool(bad))"
 see: preprocess.md, training.md, export.md
 -->
 
-PhoneVITS is a VITS model that reads plain text, IPA, or text with some words in IPA. It does not need a phonemizer at synthesis time. Text normalization still applies in every mode. This page shows how to train a PhoneVITS model and export it to ONNX. Synthesis is not available yet.
+PhoneVITS is a VITS model that reads plain text, IPA, or text with some words in IPA. It does not need a phonemizer at synthesis time. Text normalization still applies in every mode. This page shows how to train a PhoneVITS model, export it to ONNX, and synthesise speech with it.
 
 ## What it trains
 
@@ -166,10 +166,72 @@ The export stops with an error, before it writes a file, when a special id is no
 
 `<stem>.g2p.onnx` has the inputs `input`, `features`, `segment_index`, `input_lengths` and, for a multi-language voice, `langid`. Its output is `logits`, with the shape `[batch, 2 × ids, segments + 1]`. Class `i` is `ctc_segments[i]`, and the last class is the CTC blank. Its metadata key `blank_id` gives that class, and `ctc_segments` gives the segments. A greedy CTC decode of `logits` gives the segments.
 
+## Synthesis
+
+A voice config with `"engine": "phonevits"` selects `PhoneVitsAdapter`. No other config or graph selects it. IPA input needs phonematcher, which the `phonevits` extra installs:
+
+```bash
+pip install phoonnx[phonevits]
+```
+
+Without phonematcher, the voice loads with a warning and reads plain text. A phone then raises an `ImportError` that names the extra.
+
+There are two input modes:
+
+| Mode | Phonemizer | Units |
+|---|---|---|
+| `text` | Does not run | One unit for each character. A `[[...]]` block holds IPA and gives the units of its phones |
+| `ipa` | Runs on all the text | The units of the phonemes |
+
+BOS and EOS are around the units in each mode. Text normalisation and the `text_casing` of the voice apply first. The `text` mode is the default. `engine_params["input_mode"]` sets another default for the voice, and the `input_mode` key of `SynthesisConfig.extra` sets the mode of one call. Another value gives a `ValueError`. Input with an `input_alphabet` such as `ipa` gives phones in both modes.
+
+In `text` mode, the adapter changes the text to Unicode NFC. Then it reads each character by the first rule that applies:
+
+1. Whitespace is the word blank.
+2. A character of `grapheme_id_map` takes its id.
+3. One of `, . ! ? : ;` takes its special id.
+4. Any other character is dropped, with one warning for each character.
+
+A block is cut as [Units and features](#units-and-features) describes, by the code that preprocessing uses. In a block, `.` is a syllable boundary and gives no unit.
+
+This table shows the units of a voice with the graphemes `a` 13, `b` 14, `c` 15, `t` 16, `o` 17 and `é` 18, and with `"text_casing": "lower"`. A segment is the phone at each id 4:
+
+| Input | Mode | Ids | Segments |
+|---|---|---|---|
+| `cab` | `text` | `[1, 15, 13, 14, 2]` | |
+| `Cat` | `text` | `[1, 15, 13, 16, 2]` | |
+| `a [[kat]]` | `text` | `[1, 13, 3, 4, 4, 4, 2]` | `k`, `a`, `t` |
+| `[[ˈbo]] cat` | `text` | `[1, 5, 4, 4, 3, 15, 13, 16, 2]` | `b`, `o` |
+| `[[t͡ʃã o]]` | `text` | `[1, 4, 4, 3, 4, 2]` | `t͡ʃ`, `ã`, `o` |
+| `[[ka.to]].` | `text` | `[1, 4, 4, 4, 4, 8, 2]` | `k`, `a`, `t`, `o` |
+| `a bat.` | `ipa` | `[1, 4, 3, 4, 4, 4, 8, 2]` | `a`, `b`, `a`, `t` |
+
+`tests/test_phonevits_inference.py` holds these rows.
+
+The adapter then fills the graph inputs. `features` takes the values of the `feature_names` of the voice, by name, from the installed phonematcher. `segment_index` is the position of the segment in `ctc_segments`. A segment outside the inventory has its features and the index -1. A multi-language voice gets `langid` from `SynthesisConfig.language`, or from the `lang_code` of the voice.
+
+The load stops with a `VoiceLoadError` in these cases:
+
+- The config lacks `special_ids`, `grapheme_id_map`, `feature_names` or `ctc_segments`.
+- `special_ids` is not the table in [Units and features](#units-and-features).
+- The installed phonematcher lacks a feature of the voice.
+
+```python
+from phoonnx.config import SynthesisConfig
+from phoonnx.voice import TTSVoice
+
+voice = TTSVoice.load("export/epoch=99.onnx", "export/epoch=99.json")
+mixed = list(voice.synthesize("a [[kat]]"))
+ipa = list(voice.synthesize("a cat", SynthesisConfig(extra={"input_mode": "ipa"})))
+```
+
+An `Utterance` that you build yourself needs `params["phone_segments"]`: the segment at each phone id, and `None` at each other id.
+
 ## Not available yet
 
-- Synthesis. phoonnx has no inference adapter for the `phonevits` engine.
-- In-training evaluation (`--eval-sentences`), because it needs synthesis.
+- In-training evaluation (`--eval-sentences`).
+- Phone names in an alignment. `include_alignments=True` gives the name `<phone>` to each phone position.
+- Sentence chunks in `text` mode ([#1244](https://github.com/TigreGotico/phoonnx/issues/1244)).
 
 ---
 
