@@ -151,7 +151,7 @@
     },
     "TigreGotico/IberianVITS_dii_o2i": {
         "voice_id": "TigreGotico/IberianVITS_dii_o2i",
-        "model_url": "https://huggingface.co/TigreGotico/IberianVITS_dii_o2i/resolve/98bbadce63963d7ae61686024eba6d94a279d911/model.onnx",
+        "model_url": "https://huggingface.co/TigreGotico/IberianVITS_dii_o2i/resolve/7c51e360a0ad5aaf917e1ff168bd372348761edb/model.onnx",
         "phoneme_type": "tugaphone",
         "lang": "pt-PT",
         "tokens_url": null,
@@ -160,7 +160,7 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/TigreGotico/IberianVITS_dii_o2i/resolve/98bbadce63963d7ae61686024eba6d94a279d911/config.json",
+        "config_url": "https://huggingface.co/TigreGotico/IberianVITS_dii_o2i/resolve/7c51e360a0ad5aaf917e1ff168bd372348761edb/config.json",
         "license": "CC-BY-NC-ND-4.0",
         "license_source": "https://huggingface.co/TigreGotico/IberianVITS_dii_o2i"
     },
