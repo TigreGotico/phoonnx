@@ -182,7 +182,6 @@ def test_a_map_without_the_running_language_compares_the_top_level_block(tmp_pat
     assert f"revision: trained {OTHER_REVISION!r}, running {running['revision']!r}" in warnings[0]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1472")
 def test_a_malformed_map_entry_warns_and_names_its_language(tmp_path):
     entry = {"backend": "orthography2ipa", "lang": "gl-ES"}
     warnings = _load_warnings(tmp_path, lang_code="gl", lang_id_map={"und": 0, "gl": 3},

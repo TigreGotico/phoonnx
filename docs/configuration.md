@@ -316,6 +316,15 @@ When `TTSVoice` loads a voice, it starts the comparison of the block with the
 phonemizer that runs. The comparison runs in a background thread, and the load
 does not wait for it. Thus the warning can come after `load` returns.
 
+A voice with `phonemizer_identity_by_lang` compares each language with its own
+entry. The load checks the entry of `lang_code`. The first call of `synthesize`,
+`prepare` or `phonemize` in another language checks the entry of that language,
+one time for each voice. The warning names the language, for example
+`was trained with another phonemizer for gl`.
+
+When `lang_code` has no entry, the load checks the top-level
+`phonemizer_identity` block. Another language with no entry is not checked.
+
 When a field is different, phoonnx logs one warning. The warning names the
 voice, each field that is different, and the trained and the running value.
 The voice loads and speaks as usual. This example is a voice that was trained

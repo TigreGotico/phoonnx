@@ -573,7 +573,8 @@ class TTSVoice:
                 # Preprocessing calls the backend directly and records no frontend version.
                 running = frontend.backend.identity(running.lang)
         except Exception as err:
-            LOG.warning(f"Voice {voice_name}: cannot compare phonemizer_identity {recorded!r} "
+            key = "phonemizer_identity" if name is None else f"phonemizer_identity_by_lang[{name!r}]"
+            LOG.warning(f"Voice {voice_name}: cannot compare {key} {recorded!r} "
                         f"with the running phonemizer ({err}). The voice loads without the check.")
             return
         differing = "; ".join(
