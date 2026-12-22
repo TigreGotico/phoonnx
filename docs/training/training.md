@@ -327,7 +327,7 @@ python -m phoonnx_train.export_onnx --engine styletts2 ...
 
 ## Evaluating checkpoints during training
 
-`phoonnx_train/eval_loop.py` watches the training folder for Lightning checkpoints (`epoch=*.ckpt`) that it has not scored. It scores each one on a fixed set of held-out sentences, and synthesizes on the CPU so that training keeps the GPU. It needs `phoonnx[train-eval]`.
+`phoonnx_train/eval_loop.py` watches the training folder for Lightning checkpoints (`epoch=*.ckpt`) that it has not scored. It scores each one on a fixed set of held-out sentences, and synthesizes on the CPU so that training keeps the GPU. It needs `phoonnx[train-eval]`. `--config` takes the `config.json` of the dataset, or the config of a Piper voice for a Piper checkpoint. The loop reads the text settings of the config as synthesis does.
 
 ```bash
 python -m phoonnx_train.eval_loop \

@@ -144,23 +144,23 @@ def speaker_similarity(emb, ref, wav: np.ndarray, sr: int) -> float:
 # Text encoding (matches preprocess/train exactly)
 # ---------------------------------------------------------------------------
 def build_encoder(config: Dict, noise_scale=None, length_scale=None, noise_w=None):
-    """Return ``(frontend, tokenizer, lang, sample_rate, scales)`` matching
-    preprocess/train exactly."""
-    from phoonnx.config import Alphabet, PhonemeType, VoiceConfig, _voice_phonemizer, voice_frontend
-    from phoonnx.tokenizer import TTSTokenizer
+    """Return ``(frontend, tokenizer, lang, sample_rate, scales)`` for a voice config.
+
+    The text settings come from :class:`~phoonnx.config.VoiceConfig`, as in
+    synthesis, so a Piper config and a preprocess config both give the ids that
+    their model was trained on.
+    """
+    from phoonnx.config import VoiceConfig, _voice_phonemizer, get_text_casing, voice_frontend
     from scriptconv.frontend import Stages
 
-    phoneme_type = PhonemeType(config["phoneme_type"])
-    alphabet = Alphabet(config.get("alphabet") or "ipa")
-    ph = _voice_phonemizer(phoneme_type, alphabet, config.get("phonemizer_model"),
-                           keep_punctuation=bool(config.get("keep_punctuation", False)))
-    tokenizer = TTSTokenizer.from_phoonnx_config(config)
-    lang = config.get("lang_code", "")
-    # Read the text settings the way synthesis reads them.
     voice_config = VoiceConfig.from_dict(copy.deepcopy(config))
+    ph = _voice_phonemizer(voice_config.phoneme_type, voice_config.alphabet, voice_config.phonemizer_model,
+                           keep_punctuation=voice_config.keep_punctuation)
+    casing = None if voice_config.text_casing == "ignore" else get_text_casing(voice_config.text_casing)
     stages = Stages(diacritize=bool(voice_config.add_diacritics),
-                    diacritizer_model=voice_config.diacritizer_model)
-    frontend = voice_frontend(ph, lang, stages)
+                    diacritizer_model=voice_config.diacritizer_model, casing=casing)
+    lang = voice_config.lang_code
+    frontend = voice_frontend(ph, lang, stages, phonemizer_lang=voice_config.phonemizer_lang)
     sample_rate = int(config.get("audio", {}).get("sample_rate", 22050))
     inf = config.get("inference", {})
     scales = [
@@ -168,7 +168,7 @@ def build_encoder(config: Dict, noise_scale=None, length_scale=None, noise_w=Non
         length_scale if length_scale is not None else float(inf.get("length_scale", 1.0)),
         noise_w if noise_w is not None else float(inf.get("noise_w", 0.8)),
     ]
-    return frontend, tokenizer, lang, sample_rate, scales
+    return frontend, voice_config.tokenizer, lang, sample_rate, scales
 
 
 def text_to_ids(text: str, frontend, tokenizer, lang):

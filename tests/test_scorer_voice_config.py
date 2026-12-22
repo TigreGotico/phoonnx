@@ -45,7 +45,6 @@ def _synthesis_ids(config):
     return list(utterance.ids)
 
 
-@pytest.mark.xfail(strict=True, raises=(ValueError, AssertionError), reason="TigreGotico/phoonnx#1487")
 @pytest.mark.parametrize("config", [
     pytest.param(PIPER, id="piper-1.0"),
     pytest.param(PIPER_1_5, id="piper-1.5"),
