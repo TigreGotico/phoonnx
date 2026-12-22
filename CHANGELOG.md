@@ -1,5 +1,21 @@
 # Changelog
 
+## [14.0.4a1](https://github.com/TigreGotico/phoonnx/tree/14.0.4a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.3a1...14.0.4a1)
+
+## [14.0.3a1](https://github.com/TigreGotico/phoonnx/tree/14.0.3a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.2a1...14.0.3a1)
+
+**Merged pull requests:**
+
+- fix: read each relative file of a voice config from the config folder [\#1477](https://github.com/TigreGotico/phoonnx/pull/1477) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(index\): pin IberianVITS\_dii\_o2i to 7c51e360 \(trimmed o2i revision\) [\#1467](https://github.com/TigreGotico/phoonnx/pull/1467) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: check the provenance of each language of a multi-language voice at its first read [\#1465](https://github.com/TigreGotico/phoonnx/pull/1465) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: pin the Dii tugaphone voices to the revisions their owner names [\#1457](https://github.com/TigreGotico/phoonnx/pull/1457) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- test: pin the text-frontend contract of scriptconv, text2spoken and the pt phonemizers [\#1456](https://github.com/TigreGotico/phoonnx/pull/1456) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [14.0.2a1](https://github.com/TigreGotico/phoonnx/tree/14.0.2a1) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.1a1...14.0.2a1)
@@ -321,10 +337,6 @@
 ## [2.0.0a1](https://github.com/TigreGotico/phoonnx/tree/2.0.0a1) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.6a3...2.0.0a1)
-
-**Merged pull requests:**
-
-- refactor: remove dead names, forwarding helpers and guards for cases that cannot occur [\#1363](https://github.com/TigreGotico/phoonnx/pull/1363) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.150.6a3](https://github.com/TigreGotico/phoonnx/tree/1.150.6a3) (2026-12-05)
 
