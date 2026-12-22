@@ -349,7 +349,7 @@ The table has one row for each name in the inference registry (`phoonnx.engines.
 | `styletts2` | `StyleTTS2Adapter` | `styletts2`, `styletts2-aligner`, `styletts2-plbert`, `styletts2-pitch` | `export_onnx`, `scripts/conversion/styletts2` | 228 | no |  |
 | `supertonic` | `SuperTonicAdapter` | `supertonic` | `export_onnx` | 310 | no |  |
 | `tinyvoca` | `TinyVocaAdapter` | R4.8 | none | 2 | no |  |
-| `vits` | `VitsAdapter` | `vits` | `export_onnx`, `export_piper`, `export_sherpa`, `scripts/conversion/coqui_vits_export`, `scripts/conversion/inflect` | 1602 | yes |  |
+| `vits` | `VitsAdapter` | `vits` | `export_onnx`, `export_piper`, `export_sherpa`, `scripts/conversion/coqui_vits_export`, `scripts/conversion/inflect` | 1603 | yes |  |
 | `vits_prior_split` | `VitsPriorSplitAdapter` | R4.8 | none | 2 | no |  |
 | `vits_streaming` | `VitsStreamingAdapter` | R4.8 | `ensure_split_vits` on a `vits` export | 0 | no | R2.7 |
 | `vosk` | `VitsAdapter` | R4.8 | none | 3 | no |  |
@@ -403,6 +403,8 @@ from phoonnx.config import VoiceConfig
 
 cfg = VoiceConfig.from_dict(config, engine_params={"noise_scale": 0.5})
 ```
+
+An engine with more than one file names the others in `*_path` keys, such as `vocoder_path`. A relative path in the JSON config is relative to the folder of the config, so the voice loads from any working directory. A path in the `engine_params` option of `TTSVoice.load` is used as written.
 
 At synthesis time, phoonnx merges them into `request.params` of the adapter, after the adapter defaults and the voice scales.
 

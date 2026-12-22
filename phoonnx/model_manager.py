@@ -29,7 +29,7 @@ from phoonnx.config import (PhonemeType, VoiceConfig, Engine,
 from phoonnx.util import is_arabic, match_lang, normalize_lang, LOG
 from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads, uses_gpu
 from phoonnx.engines import get_adapter
-from phoonnx.voice import TTSVoice, check_num_symbols, splits_to_stream, streaming_graphs
+from phoonnx.voice import TTSVoice, check_num_symbols, config_files, splits_to_stream, streaming_graphs
 from phoonnx._onnx_external import external_data_locations
 from phoonnx.errors import PrecisionUnavailable, UnknownVoice
 
@@ -1116,9 +1116,7 @@ class TTSModelInfo:
         index entry supplies wins, so it is not fetched.
         """
         params = config_dict.get("engine_params") or {}
-        relative = {key: value for key, value in params.items()
-                    if key.endswith("_path") and key not in entry_params
-                    and isinstance(value, str) and value and not os.path.isabs(value)}
+        relative = {key: value for key, value in config_files(params).items() if key not in entry_params}
         if not relative:
             return config_dict
         folder = self.config_url.split("?")[0].rsplit("/", 1)[0]
