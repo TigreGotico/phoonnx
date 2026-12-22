@@ -86,7 +86,7 @@ $ phoonnx-voices list-voices --verbose | grep -A4 'ID:          OpenVoiceOS/phoo
   Language:    pt-PT
   Engine:      phoonnx
   Phoneme Type: Phonemizer.TUGAPHONE
-  Model URL:   https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/69f92573e486a4dfa2240e25ed07a1b4edaf0ab4/model.onnx
+  Model URL:   https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/1c5c4006b20d2e84edfbca42c8fb4bfbddcf6693/model.onnx
 ```
 
 [Choose a voice](choose_voice.md#2-read-what-the-voice-needs) maps each phoneme type to its extra.

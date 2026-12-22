@@ -359,6 +359,14 @@
   "reason": null,
   "repo": "TigreGotico/phoonnx_pt-multilect_dii_tugaphone"
  },
+ "TigreGotico/phoonnx_pt-BR_dii_tugaphone": {
+  "index_file": "OVOS.json",
+  "license": "CC-BY-NC-ND-4.0",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_pt-BR_dii_tugaphone",
+  "raw_tag": "cc-by-nc-nd-4.0",
+  "reason": null,
+  "repo": "TigreGotico/phoonnx_pt-BR_dii_tugaphone"
+ },
  "TigreGotico/IberianVITS_dii_o2i": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
