@@ -114,6 +114,12 @@ test = [
     # spacy 4 dev build. No en_core_web_sm model fits it, and misaki then exits
     # inside phonemize(). The en, ja, vi, zh and all extras use the same bound.
     "spacy>=3.7,<4.0; python_version<'3.13'",
+    # misaki[en] and misaki[vi] install spacy-curated-transformers 0.3, which
+    # imports curated-transformers 0.1. That calls torch.jit.script at import,
+    # and torch 2.16 removes it (pytorch#203621). spacy imports every pipeline
+    # factory when it loads a model, so en_core_web_sm fails too. No release
+    # of either package fixes it. The en, vi and all extras use the same bound.
+    "torch<2.16; python_version<'3.13'",
     # misaki.zh imports pypinyin.contrib.tone_convert.to_finals, added after 0.44
     "pypinyin>=0.50",
     # cross-check reference for the Larynx/Mimic3 tokenization golden tests
@@ -267,7 +273,8 @@ de = ["epitran", "gruut[de]>=2.3.0", "scriptconv[espeak]>=0.0.4a224", "scriptcon
 # scriptconv-copyleft holds the misaki wrappers. The scriptconv[misaki] extra
 # would also install the Japanese, Korean and Chinese misaki engines.
 # spacy<4.0 in the en, ja, vi and zh extras: see the spacy comment in the test extra.
-en = ["epitran", "gruut[en]>=2.3.0", "scriptconv-copyleft>=0.7.1a1", "misaki[en]", "spacy>=3.7,<4.0"]
+# torch<2.16 in the en, vi and all extras: see the torch comment in the test extra.
+en = ["epitran", "gruut[en]>=2.3.0", "scriptconv-copyleft>=0.7.1a1", "misaki[en]", "spacy>=3.7,<4.0", "torch<2.16"]
 es = ["epitran", "gruut[es]>=2.3.0", "scriptconv[espeak]>=0.0.4a224", "scriptconv-copyleft>=0.7.1a1", "espyak>=0.0.3a1"]
 eu = ["scriptconv[eu]>=0.0.4a224", "ahotts-g2p>=0.1.0", "euskaphone>=1.0.1a1", "epitran"]
 fa = ["epitran", "scriptconv[fa]>=0.0.4a224"]
@@ -282,8 +289,8 @@ pt = ["epitran", "scriptconv[o2i]", "tugaphone>=3.7.0a1", "gruut[pt]>=2.3.0", "s
 ru = ["epitran", "gruut[ru]>=2.3.0"]
 sv = ["epitran", "gruut[sv]>=2.3.0"]
 sw = ["epitran", "gruut[sw]>=2.3.0"]
-# spacy<4.0: see the spacy comment in the test extra.
-vi = ["epitran", "gruut[vi]>=2.3.0", "scriptconv[vi]>=0.0.4a224", "scriptconv-copyleft>=0.7.1a1", "misaki[vi]", "spacy>=3.7,<4.0", "viphoneme", "underthesea", "eng_to_ipa", "vinorm"]
+# spacy<4.0, torch<2.16: see the spacy and torch comments in the test extra.
+vi = ["epitran", "gruut[vi]>=2.3.0", "scriptconv[vi]>=0.0.4a224", "scriptconv-copyleft>=0.7.1a1", "misaki[vi]", "spacy>=3.7,<4.0", "torch<2.16", "viphoneme", "underthesea", "eng_to_ipa", "vinorm"]
 zh = ["scriptconv[zh-phonemizers]>=0.0.4a224", "epitran", "gruut[zh]>=2.3.0", "scriptconv-copyleft>=0.7.1a1", "misaki[zh]", "spacy>=3.7,<4.0", "g2pM", "pypinyin", "xpinyin", "pinyin_to_ipa", "jieba", "cn2an"]
 aa = ["epitran"]
 aii = ["epitran"]
@@ -408,8 +415,9 @@ all = [
     "gruut[sw]>=2.3.0", "gruut[vi]>=2.3.0", "gruut[zh]>=2.3.0",
     "misaki[en]", "fugashi", "jaconv", "mojimoji", "unidic-lite", "pyopenjtalk-plus[onnxruntime]>=0.4.1.post10", "misaki[vi]", "misaki[zh]",
     "ahotts-g2p>=0.1.0",
-    # spacy<4.0: see the spacy comment in the test extra.
+    # spacy<4.0, torch<2.16: see the spacy and torch comments in the test extra.
     "spacy>=3.7,<4.0",
+    "torch<2.16",
     "pycotovia>=0.4.0a1",
     "pykakasi>=2.3.0", "spacy-pkuseg",
     "soundfile", "scipy",
