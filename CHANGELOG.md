@@ -1,5 +1,13 @@
 # Changelog
 
+## [14.0.2a1](https://github.com/TigreGotico/phoonnx/tree/14.0.2a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.1a1...14.0.2a1)
+
+**Merged pull requests:**
+
+- fix\(train\): stop calling the TorchScript API that torch 2.16 removes [\#1463](https://github.com/TigreGotico/phoonnx/pull/1463) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [14.0.1a1](https://github.com/TigreGotico/phoonnx/tree/14.0.1a1) (2026-12-20)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.0a1...14.0.1a1)
@@ -302,10 +310,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/3.0.0a2...4.0.0a1)
 
-**Breaking changes:**
-
-- refactor!: remove the phoonnx.normalization package and the phoonnx.util.normalize forwarder [\#1358](https://github.com/TigreGotico/phoonnx/pull/1358) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [3.0.0a2](https://github.com/TigreGotico/phoonnx/tree/3.0.0a2) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/3.0.0a1...3.0.0a2)
@@ -317,11 +321,6 @@
 ## [2.0.0a1](https://github.com/TigreGotico/phoonnx/tree/2.0.0a1) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.6a3...2.0.0a1)
-
-**Breaking changes:**
-
-- refactor!: drop the edwixx/pt-BR-rapido-int8 voice id alias [\#1362](https://github.com/TigreGotico/phoonnx/pull/1362) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor!: remove the moved config-loader, tokenizer and phonemizer names [\#1361](https://github.com/TigreGotico/phoonnx/pull/1361) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 **Merged pull requests:**
 
@@ -335,11 +334,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.6a1...1.150.6a2)
 
-**Merged pull requests:**
-
-- perf: resolve the reference transcription and the VITS input names once per call [\#1359](https://github.com/TigreGotico/phoonnx/pull/1359) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- chore: raise the scriptconv floor to 0.0.4a210 and the tugaphone floor to 3.7.0a1 [\#1357](https://github.com/TigreGotico/phoonnx/pull/1357) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.150.6a1](https://github.com/TigreGotico/phoonnx/tree/1.150.6a1) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.5a1...1.150.6a1)
@@ -352,19 +346,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.4a3...1.150.4a4)
 
-**Merged pull requests:**
-
-- fix: raise for a voice config that no loader recognises [\#1356](https://github.com/TigreGotico/phoonnx/pull/1356) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: give each engine adapter a unique detect priority [\#1355](https://github.com/TigreGotico/phoonnx/pull/1355) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- ci: set the coverage floor to 91 percent [\#1351](https://github.com/TigreGotico/phoonnx/pull/1351) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [1.150.4a3](https://github.com/TigreGotico/phoonnx/tree/1.150.4a3) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/1.150.4a2...1.150.4a3)
-
-**Merged pull requests:**
-
-- test: require a comment that names the package above every upper cap [\#1352](https://github.com/TigreGotico/phoonnx/pull/1352) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [1.150.4a2](https://github.com/TigreGotico/phoonnx/tree/1.150.4a2) (2026-12-05)
 
