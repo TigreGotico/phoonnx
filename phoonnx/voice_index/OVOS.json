@@ -136,7 +136,7 @@
     },
     "OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone": {
         "voice_id": "OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone",
-        "model_url": "https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/69f92573e486a4dfa2240e25ed07a1b4edaf0ab4/model.onnx",
+        "model_url": "https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/1c5c4006b20d2e84edfbca42c8fb4bfbddcf6693/model.onnx",
         "phoneme_type": "tugaphone",
         "lang": "pt-PT",
         "tokens_url": null,
@@ -145,7 +145,7 @@
         "phoneme_map_url": null,
         "alphabet": "ipa",
         "engine": "phoonnx",
-        "config_url": "https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/69f92573e486a4dfa2240e25ed07a1b4edaf0ab4/config.json",
+        "config_url": "https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/1c5c4006b20d2e84edfbca42c8fb4bfbddcf6693/config.json",
         "license": "CC-BY-NC-ND-4.0",
         "license_source": "https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone"
     },
@@ -343,6 +343,21 @@
         "config_url": "https://huggingface.co/OpenVoiceOS/pipertts_pt-BR_dii/resolve/9f1313d683527c93db8541f2f54d40c6ff5ad309/phoonnx.json",
         "license": "CC-BY-NC-ND-4.0",
         "license_source": "https://huggingface.co/OpenVoiceOS/pipertts_pt-BR_dii"
+    },
+    "TigreGotico/phoonnx_pt-BR_dii_tugaphone": {
+        "voice_id": "TigreGotico/phoonnx_pt-BR_dii_tugaphone",
+        "model_url": "https://huggingface.co/TigreGotico/phoonnx_pt-BR_dii_tugaphone/resolve/a87d8e3df035a2d137834586cc9fd3177360f5a7/model.onnx",
+        "phoneme_type": "tugaphone",
+        "lang": "pt-BR",
+        "tokens_url": null,
+        "tokenizer_config_url": null,
+        "vocab_url": null,
+        "phoneme_map_url": null,
+        "alphabet": "ipa",
+        "engine": "phoonnx",
+        "config_url": "https://huggingface.co/TigreGotico/phoonnx_pt-BR_dii_tugaphone/resolve/a87d8e3df035a2d137834586cc9fd3177360f5a7/config.json",
+        "license": "CC-BY-NC-ND-4.0",
+        "license_source": "https://huggingface.co/TigreGotico/phoonnx_pt-BR_dii_tugaphone"
     },
     "OpenVoiceOS/pipertts_pt-PT_miro": {
         "voice_id": "OpenVoiceOS/pipertts_pt-PT_miro",
