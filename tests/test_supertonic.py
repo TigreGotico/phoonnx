@@ -561,6 +561,40 @@ def test_configure_loads_style(tmp_path):
     assert ad.style_dp.shape == (1, 8, 16)
 
 
+def test_load_resolves_aux_paths_next_to_the_config(tmp_path, monkeypatch):
+    onnx = pytest.importorskip("onnx")
+    from onnx import TensorProto, helper
+    voice_dir, elsewhere = tmp_path / "voice", tmp_path / "elsewhere"
+    (voice_dir / "onnx").mkdir(parents=True)
+    elsewhere.mkdir()
+    graph = helper.make_graph(
+        [helper.make_node("Identity", ["x"], ["y"])], "g",
+        [helper.make_tensor_value_info("x", TensorProto.FLOAT, [1])],
+        [helper.make_tensor_value_info("y", TensorProto.FLOAT, [1])])
+    for name in ("vector_estimator", "duration_predictor", "text_encoder", "vocoder"):
+        onnx.save(helper.make_model(graph, opset_imports=[helper.make_opsetid("", 13)]),
+                  voice_dir / "onnx" / f"{name}.onnx")
+    (voice_dir / "onnx" / "unicode_indexer.json").write_text(json.dumps(_tiny_indexer()))
+    (elsewhere / "F1.json").write_text(json.dumps(
+        {"style_ttl": {"data": [0.0] * 4, "dims": [1, 2, 2]}, "style_dp": {"data": [0.0] * 4, "dims": [1, 2, 2]}}))
+    names = {"duration_predictor_path": "onnx/duration_predictor.onnx",
+             "text_encoder_path": "onnx/text_encoder.onnx",
+             "vocoder_path": "onnx/vocoder.onnx",
+             "unicode_indexer_path": "onnx/unicode_indexer.json"}
+    (voice_dir / "phoonnx.json").write_text(json.dumps(
+        {"engine": "supertonic", "phoneme_type": "unicode", "alphabet": "graphemes", "lang_code": "und",
+         "audio": {"sample_rate": 44100}, "phoneme_id_map": {}, "engine_params": names}))
+    monkeypatch.chdir(elsewhere)
+    # the path of the caller stays relative to the working directory
+    voice = TTSVoice.load(voice_dir / "onnx" / "vector_estimator.onnx", voice_dir / "phoonnx.json",
+                          lang_code="en", engine_params={"style_path": "F1.json"})
+    params = voice.config.engine_params
+    assert {key: params[key] for key in names} == {key: str(voice_dir / name) for key, name in names.items()}
+    assert params["style_path"] == "F1.json"
+    assert voice.adapter.vocoder is not None and voice.adapter.style_ttl.shape == (1, 2, 2)
+    assert voice.adapter.encode_text("hi.", voice, SynthesisConfig())
+
+
 def test_configure_overrides_control_params():
     class _VoiceConfig:
         engine_params = {"total_step": 4, "speed": 1.2, "silence_duration": 0.5}
