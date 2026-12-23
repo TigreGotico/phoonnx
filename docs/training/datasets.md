@@ -83,7 +83,7 @@ Use clean speech from one speaker per clip. Preprocess drops an utterance whose 
 ## Speakers
 
 - `--single-speaker` makes the dataset one speaker and ignores the speaker fields.
-- `--speaker-id N` gives every utterance the fixed integer id `N`. You cannot use it together with `--single-speaker`.
+- `--speaker-id N` writes the integer id `N` as the `speaker_id` of every row of a single-speaker dataset. `config.json` keeps `num_speakers` 1 and an empty `speaker_id_map`. Training makes a one-speaker voice with no speaker input, so `N` does not change the voice. You cannot use the option together with `--single-speaker`.
 - Otherwise, preprocess treats the dataset as multi-speaker when it holds more than one speaker label. It gives the ids in order of utterance count, so the speaker with the most clips gets id 0. It writes the map to `speaker_id_map` in `config.json`.
 
 ## Column mapping (tabular formats)

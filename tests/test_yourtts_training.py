@@ -235,6 +235,17 @@ def test_collate_batches_d_vectors_and_language_ids(tmp_path):
     assert batch.language_ids.tolist() == [1, 1]
 
 
+def test_collate_ignores_the_speaker_ids_of_a_dataset_with_many_speakers():
+    """The d-vector is the speaker input: the ids of the rows have no tensor to go in."""
+    rows = [UtteranceTensors(phoneme_ids=torch.LongTensor([1, 2, 3]), spectrogram=torch.randn(9, 5),
+                             audio_norm=torch.randn(1, 400), d_vector=torch.randn(D_VECTOR_DIM),
+                             speaker_id=torch.LongTensor([speaker]))
+            for speaker in (0, 1)]
+    batch = UtteranceCollate(is_multispeaker=False, segment_size=4, has_d_vector=True)(rows)
+    assert batch.speaker_ids is None
+    assert batch.d_vectors.shape == (2, D_VECTOR_DIM)
+
+
 def test_dataset_roundtrip_d_vector_path(tmp_path):
     d_vec_path = tmp_path / "spk.pt"
     torch.save(torch.randn(D_VECTOR_DIM), d_vec_path)
