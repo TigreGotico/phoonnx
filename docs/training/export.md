@@ -8,13 +8,13 @@ verify: ! comm -23 <(grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' docs/training/exp
 see: ../usage.md, ../alignment.md, ../vocoders.md
 -->
 
-This page shows how to convert a trained checkpoint to an ONNX voice, check it, and export it for Piper or sherpa-onnx. Read it when you have a `.ckpt` file from [training](training.md).
+This page shows how to convert a trained checkpoint to an ONNX voice, check it, and export it for Piper or sherpa-onnx. Read it when you have a `.ckpt` file, from your own [training](training.md) or from another publisher.
 
-> **Warning:** A checkpoint is a pickle file, and a pickle file can contain code. For most engines, the export runs that code with your user rights. Export only a checkpoint that you trained, or one from a publisher that you trust. The Hugging Face Hub hosts files of any user, so a download is not safe by default.
+> **Warning:** A checkpoint is a file in the Python pickle format, and this format can contain code. The export can run that code with the permissions of your user account. Export only a checkpoint that you trained, or one from a publisher that you trust. The Hugging Face Hub hosts files of any user, so a download is not safe by default. If you must export a file that you do not trust, do it in an isolated container or virtual machine that holds no passwords, keys or private data.
 
 ## Example
 
-Export a VITS checkpoint with its tokens file and a Piper config:
+Export a VITS checkpoint with its tokens file and a Piper config. `--config` is the `config.json` of the same voice. For a downloaded checkpoint, get that file from the same publisher:
 
 ```bash
 python -m phoonnx_train.export_onnx \
