@@ -1091,3 +1091,36 @@ def test_an_unset_scale_in_the_example_is_the_engine_default(inference):
     # VitsAdapter.default_params(): noise 0.667, length 1.0, noise_w 0.8
     code = example({**NATIVE, "inference": inference}, VITS_FILES)
     assert "noise_scale, length_scale, noise_w = 0.667, 1.0, 0.8" in code
+
+
+INDEX = [entry for path in sorted((Path(card_examples.__file__).resolve().parent.parent / "phoonnx" / "voice_index").glob("*.json"))
+         for entry in json.loads(path.read_text("utf-8")).values()]
+
+
+def tokenizer_examples():
+    """The first voice of the bundled index, by engine, whose example reads a tokenizer.json."""
+    found = {}
+    for entry in INDEX:
+        if entry.get("engine") in card_examples.INDEX_TEMPLATES and entry["engine"] not in found:
+            try:
+                files = card_examples.index_files(entry)
+                code = standalone_example(entry, files, repo_id=files["model"]["repo"], text="a")
+            except UnsupportedExample:
+                continue
+            if "Tokenizer.from_file(" in code:
+                found[entry["engine"]] = code
+    return found
+
+
+@pytest.mark.parametrize("engine, code", tokenizer_examples().items())
+def test_the_tokenizer_of_an_example_encodes(engine, code, tmp_path):
+    """A tokenizers 1.x Tokenizer only encodes after compile()."""
+    tokenizers = pytest.importorskip("tokenizers", minversion="1.0")
+    path = tmp_path / "tokenizer.json"
+    tokenizers.Tokenizer(tokenizers.models.WordLevel({"a": 0, "b": 1}, "a")).save(str(path))
+    names = {"Tokenizer": tokenizers.Tokenizer, "hf_hub_download": lambda *args, **kwargs: str(path), "repo": "a/b"}
+    lines = [line for line in code.splitlines() if "= Tokenizer.from_file(" in line]
+    exec("\n".join(lines), names)
+    for line in lines:
+        assert names[line.split(" = ")[0]].encode("b").ids == [1]
+    assert '"tokenizers>=1.0"' in code.splitlines()[1]
