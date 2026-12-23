@@ -5,6 +5,7 @@ import importlib.util
 import itertools
 import json
 import logging
+import multiprocessing
 import os
 import queue
 import re
@@ -12,7 +13,6 @@ import unicodedata
 from collections import Counter
 from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, packages_distributions, version
-from multiprocessing import JoinableQueue, Process, Queue
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple, Any, Set, Union, Callable
 
@@ -41,6 +41,11 @@ from phoonnx_train.quality_filter import (FilterSpec, apply_quality_filters,
                                           log_filter_summary, parse_filter_spec)
 
 _LOGGER = logging.getLogger("preprocess")
+
+# Spawned workers: a forked child has the parent's thread pools but not their threads,
+# and its first parallel torch call waits for them without end.
+_WORKERS = multiprocessing.get_context("spawn")
+Process, Queue, JoinableQueue = _WORKERS.Process, _WORKERS.Queue, _WORKERS.JoinableQueue
 
 # Base phoneme map
 DEFAULT_SPECIAL_PHONEME_ID_MAP: Dict[str, int] = {
@@ -180,8 +185,7 @@ def phonemize_worker(
             (``--lang-column``), and with no argument for the rest. The worker
             keeps one frontend for each language, and builds its
             own because a loaded phonemizer may hold native handles that do not
-            pickle, and the ``spawn`` and ``forkserver`` start methods pickle
-            every argument. ``forkserver`` is the Linux default from Python 3.14.
+            pickle, and a spawned process pickles every argument.
     """
     try:
         # Built on the first row that needs it: a run of precomputed phonemes
