@@ -1,5 +1,13 @@
 # Changelog
 
+## [14.3.3a1](https://github.com/TigreGotico/phoonnx/tree/14.3.3a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.2a1...14.3.3a1)
+
+**Merged pull requests:**
+
+- fix: preprocess no longer waits without end for a forked worker [\#1516](https://github.com/TigreGotico/phoonnx/pull/1516) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [14.3.2a1](https://github.com/TigreGotico/phoonnx/tree/14.3.2a1) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.1a2...14.3.2a1)
@@ -345,17 +353,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.0a1...10.0.0a2)
 
-**Merged pull requests:**
-
-- refactor: no getattr guard in the checkpoint resolver and the YourTTS speaker encoder cache [\#1388](https://github.com/TigreGotico/phoonnx/pull/1388) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [10.0.0a1](https://github.com/TigreGotico/phoonnx/tree/10.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/9.0.0a1...10.0.0a1)
-
-**Breaking changes:**
-
-- refactor!: read the engine defaults once per voice, clip the scaled audio in place, and drop the encode alias of the BPE tokenizer [\#1385](https://github.com/TigreGotico/phoonnx/pull/1385) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [9.0.0a1](https://github.com/TigreGotico/phoonnx/tree/9.0.0a1) (2026-12-07)
 
