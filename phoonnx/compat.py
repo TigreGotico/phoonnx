@@ -836,7 +836,8 @@ class TransformersLoader(ConfigLoader):
     """Models exported from transformers, identified by a companion ``vocab``.
 
     A ``tokenizer_config`` names the language the vocabulary was built for,
-    which pins ``lang_code``. The sample rate is the config's ``sampling_rate``.
+    which pins ``lang_code``. transformers leaves out a ``sampling_rate`` that
+    has the default value, so a transformers config without the key has that rate.
     """
 
     SAMPLE_RATE = 16000  # the default of transformers.VitsConfig.sampling_rate
@@ -848,7 +849,10 @@ class TransformersLoader(ConfigLoader):
     @classmethod
     def load(cls, request: LoadRequest) -> LoadedFields:
         config, tok_cfg = request.config, request.tokenizer_config
-        config.setdefault("audio", {}).setdefault("sample_rate", config.get("sampling_rate", cls.SAMPLE_RATE))
+        # other engines also ship a vocab, and this default is not theirs
+        engine = request.engine or config.get("engine")
+        if engine == Engine.TRANSFORMERS or (not engine and config.get("model_type") == "vits"):
+            config.setdefault("sampling_rate", cls.SAMPLE_RATE)
         add_blank = True
         lang_code = request.lang_code
         pinned = set()
@@ -1099,11 +1103,14 @@ def build_voice_config(config: Dict[str, Any],
 
     inference = config.get("inference") or {}
     audio = config.get("audio", {})
-    if "sample_rate" not in audio:
+    if "sample_rate" in audio:
+        rate_key, sample_rate = "audio.sample_rate", audio["sample_rate"]
+    elif "sampling_rate" in config:  # the key of transformers
+        rate_key, sample_rate = "sampling_rate", config["sampling_rate"]
+    else:
         raise ValueError("config has no audio.sample_rate")
-    sample_rate = audio["sample_rate"]
     if sample_rate is None:
-        raise ValueError("config field audio.sample_rate is null")
+        raise ValueError(f"config field {rate_key} is null")
     num_speakers = config.get("num_speakers", 1)
     if num_speakers is None:
         raise ValueError("config field num_speakers is null")

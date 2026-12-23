@@ -726,6 +726,8 @@ class TTSVoice:
                 phoneme_type=phoneme_type_str,
                 engine_params=engine_params,
             )
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise  # an unreadable tokens file, not a fault of the config
         except ValueError as e:
             raise ValueError(f"{config_path}: {e}") from e
 

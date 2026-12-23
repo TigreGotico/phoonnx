@@ -416,7 +416,8 @@ class TestBuildEncoder(unittest.TestCase):
         # the native config.json that preprocess writes
         config = {"phoonnx_version": VERSION_STR,
                   "phoneme_type": "graphemes", "alphabet": "unicode", "lang_code": "en",
-                  "phoneme_id_map": {"_": [0], "^": [1], "$": [2], "h": [3], "i": [4]}}
+                  "phoneme_id_map": {"_": [0], "^": [1], "$": [2], "h": [3], "i": [4]},
+                  "audio": {"sample_rate": 22050}}
         with warnings.catch_warnings():
             warnings.simplefilter("error", DeprecationWarning)
             frontend, tokenizer, lang, _, _ = build_encoder(config)

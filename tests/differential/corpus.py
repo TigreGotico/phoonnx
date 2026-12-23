@@ -54,20 +54,22 @@ NATIVE = {"phoonnx_version": "1.0", "engine": "vits", "phoneme_type": "espeak",
 # vocabulary with no pad
 NATIVE_NULLS = {"phoonnx_version": "1.0", "engine": None, "phoneme_type": None,
                 "alphabet": None, "lang_code": None, "pad": None, "blank": None,
-                "phoneme_id_map": {"a": 1, "_": 0}, "inference": {"add_diacritics": None}}
+                "phoneme_id_map": {"a": 1, "_": 0}, "inference": {"add_diacritics": None},
+                "audio": {"sample_rate": 16000}}
 # a native config whose phoneme_id_map has piper's list-valued shape: only the
 # registry order keeps the piper loader from claiming it
 NATIVE_PIPER_SHAPED = {"phoonnx_version": "1.0", "phoneme_type": "espeak",
                        "phoneme_id_map": {"a": [1], "b": [2], "_": [0]},
                        "lang_code": "pt", "audio": {"sample_rate": 22050}}
 NATIVE_BAD_ALPHABET = {"phoonnx_version": "1.0", "alphabet": "not-an-alphabet",
-                       "phoneme_id_map": {"a": 1, "_": 0}}
+                       "phoneme_id_map": {"a": 1, "_": 0}, "audio": {"sample_rate": 16000}}
+NATIVE_NO_RATE = {"phoonnx_version": "1.0", "phoneme_id_map": {"a": 1, "_": 0}}
 CANONICAL = {"engine": "matcha", "phoneme_type": "gruut", "alphabet": "ipa",
              "phoneme_id_map": {"a": 1, "_": 0}, "audio": {"sample_rate": 22050},
              "inference": {"add_diacritics": True}}
-CANONICAL_BARE = {"phoneme_id_map": {"a": 1, "_": 0}}
+CANONICAL_BARE = {"phoneme_id_map": {"a": 1, "_": 0}, "audio": {"sample_rate": 16000}}
 CANONICAL_BAD_ALPHABET = {"engine": "matcha", "alphabet": "not-an-alphabet",
-                          "phoneme_id_map": {"a": 1, "_": 0}}
+                          "phoneme_id_map": {"a": 1, "_": 0}, "audio": {"sample_rate": 16000}}
 # alphacep vosk-tts: piper-shaped, but - unlike a real piper config - carries
 # no phoneme_type of its own; that absence (which PiperLoader's own detect()
 # already requires) plus the romanised-Russian phoneme inventory ("a0",
@@ -84,6 +86,8 @@ VOSK_LOOKALIKE_PIPER = {"phoneme_type": "espeak", "espeak": {"voice": "ru"},
 # declared name must still win over the shape-sniffer
 VOSK_EXPLICIT_ENGINE = {"engine": "vosk", "phoneme_id_map": {"p": [1], "_": [0]},
                         "audio": {"sample_rate": 22050}}
+
+TRANSFORMERS = {"num_symbols": 5, "audio": {"sample_rate": 16000}}
 
 # (engine name, its codec's sample rate); the loaders differ in nothing else
 CODEC_ENGINES = [("llasa", 16000), ("neutts", 24000), ("orpheus", 24000),
@@ -118,20 +122,24 @@ def build(tmpdir: str) -> List[Tuple[str, Dict[str, Any], Dict[str, Any]]]:
         ("native-nulls", NATIVE_NULLS, {}),
         ("native-piper-shaped", NATIVE_PIPER_SHAPED, {}),
         ("native-bad-alphabet", NATIVE_BAD_ALPHABET, {}),
+        ("native-no-rate", NATIVE_NO_RATE, {}),
         ("canonical", CANONICAL, {}),
         ("canonical-bare", CANONICAL_BARE, {}),
         ("canonical-bad-alphabet", CANONICAL_BAD_ALPHABET, {}),
         ("vosk", VOSK, {}),
         ("vosk-lookalike-piper", VOSK_LOOKALIKE_PIPER, {}),
         ("vosk-explicit-engine", VOSK_EXPLICIT_ENGINE, {}),
-        ("transformers", {"num_symbols": 5}, {"vocab": {"a": 1, "b": 2, "_": 0}}),
-        ("transformers-tokcfg", {"num_symbols": 5},
+        ("transformers", TRANSFORMERS, {"vocab": {"a": 1, "b": 2, "_": 0}}),
+        ("transformers-tokcfg", TRANSFORMERS,
          {"vocab": {"a": 1, "_": 0},
           "tokenizer_config": {"add_blank": False, "language": "ro", "pad_token": "<pad>"}}),
-        ("transformers-tokcfg-nolang", {"num_symbols": 5},
+        ("transformers-tokcfg-nolang", TRANSFORMERS,
          {"vocab": {"a": 1, "_": 0}, "tokenizer_config": {"add_blank": True}}),
-        ("sherpa-txt", {}, {"tokens_txt": tokens_txt}),
-        ("sherpa-json", {"pad": "_"}, {"tokens_txt": tokens_json}),
+        # the format's default rate, which an engine kwarg of another engine turns off
+        ("transformers-default-rate", {"model_type": "vits"}, {"vocab": {"a": 1, "_": 0}}),
+        ("sherpa-txt", {"audio": {"sample_rate": 16000}}, {"tokens_txt": tokens_txt}),
+        ("sherpa-json", {"pad": "_", "audio": {"sample_rate": 16000}}, {"tokens_txt": tokens_json}),
+        ("sherpa-no-rate", {}, {"tokens_txt": tokens_txt}),
     ]
     for engine, _ in CODEC_ENGINES:
         cases.append((f"codec-cfg:{engine}", {"engine": engine}, {}))

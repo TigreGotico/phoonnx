@@ -237,7 +237,7 @@ class TestFromDictPiperBranches(unittest.TestCase):
 class TestFromDictTransformersVocabBranch(unittest.TestCase):
     def test_vocab_without_tokenizer_config_defaults_add_blank_true(self):
         vocab = {"_": 0, "a": 1, "b": 2}
-        vc = VoiceConfig.from_dict({"blank": "_"}, vocab=vocab, phoneme_type="graphemes",
+        vc = VoiceConfig.from_dict({"model_type": "vits", "blank": "_"}, vocab=vocab, phoneme_type="graphemes",
                                     alphabet="unicode", lang_code="en")
         self.assertTrue(vc.tokenizer.add_blank_char)
         self.assertTrue(vc.tokenizer.blank_at_start)
@@ -247,7 +247,7 @@ class TestFromDictTransformersVocabBranch(unittest.TestCase):
     def test_vocab_with_tokenizer_config_overrides_lang_and_blank(self):
         vocab = {"_": 0, "a": 1, "b": 2}
         tok_cfg = {"add_blank": False, "language": "pt", "pad_token": "_"}
-        vc = VoiceConfig.from_dict({}, vocab=vocab, tokenizer_config=tok_cfg,
+        vc = VoiceConfig.from_dict({"model_type": "vits"}, vocab=vocab, tokenizer_config=tok_cfg,
                                     phoneme_type="graphemes", alphabet="unicode")
         self.assertFalse(vc.tokenizer.add_blank_char)
         self.assertEqual(vc.lang_code, "pt")

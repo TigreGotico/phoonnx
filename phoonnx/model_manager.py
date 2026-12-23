@@ -842,6 +842,8 @@ class TTSModelInfo:
                 options["tokens_txt"] = str(self.hub_path(self.tokens_url))
             try:
                 self._config = VoiceConfig.from_dict(config, **options)
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                raise  # an unreadable tokens file, not a fault of the config
             except ValueError as e:
                 raise ValueError(f"{self.voice_id}: {e}") from e
             if self.config_url:

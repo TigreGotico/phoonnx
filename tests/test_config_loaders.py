@@ -148,13 +148,13 @@ class TestPinnedFormats(unittest.TestCase):
 
     def test_a_transformers_tokenizer_config_language_beats_the_caller(self):
         # the vocabulary was built for that language; the caller cannot re-point it
-        voice = VoiceConfig.from_dict({}, vocab={"a": 1, "_": 0},
+        voice = VoiceConfig.from_dict({"model_type": "vits"}, vocab={"a": 1, "_": 0},
                                       tokenizer_config={"language": "ro"},
                                       lang_code="pt")
         self.assertEqual(voice.lang_code, normalize_lang("ro", default_region=False))
 
     def test_a_caller_language_survives_a_tokenizer_config_without_one(self):
-        voice = VoiceConfig.from_dict({}, vocab={"a": 1, "_": 0},
+        voice = VoiceConfig.from_dict({"model_type": "vits"}, vocab={"a": 1, "_": 0},
                                       tokenizer_config={"add_blank": True},
                                       lang_code="pt")
         self.assertEqual(voice.lang_code, normalize_lang("pt", default_region=False))

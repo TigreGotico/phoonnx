@@ -13,6 +13,7 @@ NATIVE = {
 }
 CANONICAL = {k: v for k, v in NATIVE.items() if k != "phoonnx_version"}
 RAW_TEXT = {"engine": "neutts", "lang_code": "en"}
+VOCAB = {"_": 0, "a": 1}
 
 
 def _without(key):
@@ -24,6 +25,7 @@ def _without(key):
     ({**CANONICAL, "audio": None}, "audio"),
     ({**RAW_TEXT, "audio": None}, "audio"),
     ({**NATIVE, "audio": {"sample_rate": None}}, "audio.sample_rate"),
+    ({**NATIVE, "audio": {}, "sampling_rate": None}, "sampling_rate"),
     ({**NATIVE, "num_speakers": None}, "num_speakers"),
     ({**NATIVE, "phoneme_type": None}, "phoneme_type"),
     ({**NATIVE, "blank_between": None}, "blank_between"),
@@ -44,10 +46,32 @@ def test_a_raw_text_engine_gives_its_own_sample_rate():
     assert VoiceConfig.from_dict(dict(RAW_TEXT)).sample_rate == 24000
 
 
-@pytest.mark.parametrize("config, rate", [({"sampling_rate": 22050}, 22050), ({}, 16000)])
-def test_a_transformers_config_gives_its_sampling_rate(config, rate):
-    # 16000 is the default of sampling_rate in transformers.VitsConfig
-    assert VoiceConfig.from_dict(config, vocab={"_": 0, "a": 1}, phoneme_type="graphemes").sample_rate == rate
+@pytest.mark.parametrize("config, rate", [
+    ({"model_type": "vits", "sampling_rate": 22050}, 22050),
+    ({"model_type": "vits"}, 16000),  # the default of sampling_rate in transformers.VitsConfig
+    ({"engine": "transformers"}, 16000),
+    ({"engine": "matcha", "sampling_rate": 44100}, 44100),
+    ({"engine": "matcha", "audio": {"sample_rate": 22050}, "sampling_rate": 44100}, 22050),
+    ({"model_type": "vits", "audio": {"sample_rate": 22050}}, 22050),
+])
+def test_a_config_with_a_vocab_gives_its_sample_rate(config, rate):
+    assert VoiceConfig.from_dict(config, vocab=VOCAB, phoneme_type="graphemes").sample_rate == rate
+
+
+@pytest.mark.parametrize("config", [{}, {"num_symbols": 2}, {"model_type": "matcha"}, {"engine": "matcha"},
+                                    {"engine": "matcha", "model_type": "vits"}, {"engine": "vits"}])
+def test_a_vocab_alone_gives_no_sample_rate(config):
+    with pytest.raises(ValueError, match="config has no audio.sample_rate"):
+        VoiceConfig.from_dict(config, vocab=VOCAB, phoneme_type="graphemes")
+
+
+def test_a_tokens_file_alone_gives_no_sample_rate(tmp_path):
+    tokens = tmp_path / "tokens.txt"
+    tokens.write_text("_ 0\na 1\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="config has no audio.sample_rate"):
+        VoiceConfig.from_dict({}, tokens_txt=str(tokens))
+    config = {"model_type": "vits", "sampling_rate": 22050}
+    assert VoiceConfig.from_dict(config, tokens_txt=str(tokens)).sample_rate == 22050
 
 
 @pytest.mark.parametrize("config", [NATIVE, CANONICAL])
@@ -69,9 +93,41 @@ def test_the_error_of_an_index_voice_names_the_voice(monkeypatch):
         info.config
 
 
-def test_the_error_of_a_voice_file_names_the_config(monkeypatch, tmp_path):
+@pytest.mark.parametrize("engine", ["matcha", "vits", "piper", "phoonnx", "styletts2"])
+@pytest.mark.parametrize("vocab", [None, VOCAB])
+def test_an_index_voice_with_no_config_needs_a_sample_rate(engine, vocab):
+    info = TTSModelInfo(voice_id="org/voice", model_url="https://example.org/model.onnx", lang="en",
+                        engine=engine, vocab_override=vocab)
+    with pytest.raises(ValueError, match="org/voice: config has no audio.sample_rate"):
+        info.config
+
+
+@pytest.fixture
+def no_graph(monkeypatch):
     monkeypatch.setattr(phoonnx.voice, "make_session", lambda *args, **kwargs: None)
     monkeypatch.setattr(phoonnx.voice, "detect_engine", lambda **kwargs: None)
+
+
+@pytest.mark.parametrize("name, content, error", [
+    ("tokens.txt", b"\xff 0\n", UnicodeDecodeError),
+    ("tokens.json", b"{", json.JSONDecodeError),
+])
+def test_an_unreadable_tokens_file_keeps_its_own_error(no_graph, tmp_path, name, content, error):
+    (tmp_path / "voice.onnx.json").write_text(json.dumps({"pad": "_", "audio": {"sample_rate": 22050}}))
+    (tmp_path / name).write_bytes(content)
+    with pytest.raises(error):
+        phoonnx.voice.TTSVoice.load(tmp_path / "voice.onnx", phonemes_txt=str(tmp_path / name))
+
+    info = TTSModelInfo(voice_id="org/voice", model_url="https://example.org/model.onnx", lang="en",
+                        config_url="https://example.org/config.json", tokens_url=f"https://example.org/{name}")
+    info.download_config = lambda: {"pad": "_", "audio": {"sample_rate": 22050}}
+    info.download_tokens_txt = lambda: None
+    info.hub_path = lambda url: tmp_path / name
+    with pytest.raises(error):
+        info.config
+
+
+def test_the_error_of_a_voice_file_names_the_config(no_graph, tmp_path):
     (tmp_path / "voice.onnx.json").write_text(json.dumps(_without("audio")))
     with pytest.raises(ValueError, match="voice.onnx.json: config has no audio.sample_rate"):
         phoonnx.voice.TTSVoice.load(tmp_path / "voice.onnx")

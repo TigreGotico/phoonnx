@@ -549,7 +549,7 @@ class TestExternalDataGraphLoads(HubTestCase):
         """``load()`` itself opens the session for a voice with no published
         config.json, so this exercises the whole path with real onnxruntime."""
         info = self._stage_external_data_voice()
-        info.engine = Engine.PHOONNX
+        info.engine = Engine.TRANSFORMERS
         info.vocab_override = {"_": 0, "a": 1}
         with patch("phoonnx.model_manager.TTSVoice") as voice_cls:
             info.load()
@@ -904,6 +904,8 @@ class TestVoskDictionary(HubTestCase):
     artifact: a failed fetch must degrade to rule-based g2p, not fail voice
     construction."""
 
+    CONFIG = {"engine": "vosk", "phoneme_id_map": {"_": [0], "a0": [1]}, "audio": {"sample_rate": 22050}}
+
     def test_dictionary_is_fetched_alongside_the_model(self):
         self.hub.stage(f"{HUB}/model.onnx", b"onnxdata")
         self.hub.stage(f"{HUB}/dictionary", b"word phonemes\n")
@@ -914,13 +916,15 @@ class TestVoskDictionary(HubTestCase):
 
     def test_dictionary_becomes_the_phonemizer_model(self):
         self.hub.stage(f"{HUB}/dictionary", b"word phonemes\n")
-        info = self.make_info(dictionary_url=f"{HUB}/dictionary", vocab_override={"_": 0, "a": 1})
+        self.hub.stage(f"{HUB}/config.json", self.CONFIG)
+        info = self.make_info(dictionary_url=f"{HUB}/dictionary", config_url=f"{HUB}/config.json")
         self.assertTrue(info.config.phonemizer_model)
         self.assertTrue(os.path.exists(info.config.phonemizer_model))
 
     def test_a_failed_fetch_degrades_instead_of_raising(self):
         self.hub.errors["dictionary"] = ConnectionError("offline")
-        info = self.make_info(dictionary_url=f"{HUB}/dictionary", vocab_override={"_": 0, "a": 1})
+        self.hub.stage(f"{HUB}/config.json", self.CONFIG)
+        info = self.make_info(dictionary_url=f"{HUB}/dictionary", config_url=f"{HUB}/config.json")
         with patch("phoonnx.model_manager.LOG") as mock_log:
             self.assertIsNone(info.download_dictionary())
             self.assertTrue(mock_log.warning.called)
@@ -1127,13 +1131,13 @@ class TestPhonemizerLangOverride(HubTestCase):
         # default dict, isolating what the index passes to VoiceConfig.from_dict.
         info = self.make_info(lang="tdt-TL", phonemizer_lang="pt",
                               phoneme_type="espeak", alphabet="ipa",
-                              engine="piper", vocab_override={"_": 0, "a": 1})
+                              engine="transformers", vocab_override={"_": 0, "a": 1})
         self.assertEqual((info.config.lang_code, info.config.phonemizer_lang), ("tdt-TL", "pt"))
         self.assertEqual(info.lang, "tdt-TL")
 
     def test_an_es_co_entry_normalises_as_es_co_and_phonemizes_as_es_419(self):
         info = self.make_info(lang="es-CO", phonemizer_lang="es-419",
-                              phoneme_type="espeak", alphabet="ipa", engine="piper",
+                              phoneme_type="espeak", alphabet="ipa", engine="transformers",
                               vocab_override={"_": 0, "a": 1})
         from phoonnx.voice import TTSVoice
         frontend = TTSVoice(session=None, config=info.config).frontend
@@ -1144,7 +1148,7 @@ class TestPhonemizerLangOverride(HubTestCase):
         # with lang="en-US" and no phonemizer_lang must still resolve to the
         # index lang, exactly as before this field existed.
         info = self.make_info(lang="en-US", phoneme_type="espeak",
-                              alphabet="ipa", engine="piper", vocab_override={"_": 0, "a": 1})
+                              alphabet="ipa", engine="transformers", vocab_override={"_": 0, "a": 1})
         self.assertEqual(info.config.lang_code, "en-US")
 
     def test_bare_en_espeak_voice_keeps_the_espeak_en_voice(self):
@@ -1157,7 +1161,7 @@ class TestPhonemizerLangOverride(HubTestCase):
                 "piper_community.json").open("r", encoding="utf-8") as f:
             entry = json.load(f)["piper_community/agentvibe/en_16Speakers"]
         info = self.make_info(lang=entry["lang"], phoneme_type=entry["phoneme_type"],
-                              alphabet=entry["alphabet"], engine=entry["engine"],
+                              alphabet=entry["alphabet"], engine="transformers",
                               vocab_override={"_": 0, "a": 1})
         self.assertEqual(info.config.lang_code, "en")
         self.assertEqual(EspeakPhonemizer.get_lang(info.config.lang_code), "en-gb")

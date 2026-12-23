@@ -48,14 +48,14 @@ class TestTransformersVocabBranchMissingTokenizerConfigKeys(unittest.TestCase):
 
     def test_no_tokenizer_config_and_no_blank_key_does_not_raise(self):
         vocab = {"_": 0, "a": 1, "b": 2}
-        vc = VoiceConfig.from_dict({}, vocab=vocab, phoneme_type="graphemes",
+        vc = VoiceConfig.from_dict({"model_type": "vits"}, vocab=vocab, phoneme_type="graphemes",
                                     alphabet="unicode", lang_code="en")
         self.assertIsNotNone(vc.tokenizer)
 
     def test_tokenizer_config_missing_pad_token_key_does_not_raise(self):
         vocab = {"_": 0, "a": 1, "b": 2}
         tok_cfg = {"add_blank": False, "language": "pt"}  # no pad_token
-        vc = VoiceConfig.from_dict({}, vocab=vocab, tokenizer_config=tok_cfg,
+        vc = VoiceConfig.from_dict({"model_type": "vits"}, vocab=vocab, tokenizer_config=tok_cfg,
                                     phoneme_type="graphemes", alphabet="unicode")
         self.assertIsNotNone(vc.tokenizer)
         self.assertEqual(vc.lang_code, "pt")
@@ -63,13 +63,13 @@ class TestTransformersVocabBranchMissingTokenizerConfigKeys(unittest.TestCase):
     def test_tokenizer_config_missing_add_blank_key_does_not_raise(self):
         vocab = {"_": 0, "a": 1, "b": 2}
         tok_cfg = {"language": "de", "pad_token": "_"}  # no add_blank
-        vc = VoiceConfig.from_dict({}, vocab=vocab, tokenizer_config=tok_cfg,
+        vc = VoiceConfig.from_dict({"model_type": "vits"}, vocab=vocab, tokenizer_config=tok_cfg,
                                     phoneme_type="graphemes", alphabet="unicode")
         self.assertIsNotNone(vc.tokenizer)
 
     def test_empty_tokenizer_config_does_not_raise(self):
         vocab = {"_": 0, "a": 1, "b": 2}
-        vc = VoiceConfig.from_dict({}, vocab=vocab, tokenizer_config={},
+        vc = VoiceConfig.from_dict({"model_type": "vits"}, vocab=vocab, tokenizer_config={},
                                     phoneme_type="graphemes", alphabet="unicode",
                                     lang_code="en")
         self.assertIsNotNone(vc.tokenizer)
@@ -80,7 +80,7 @@ class TestTransformersVocabBranchMissingTokenizerConfigKeys(unittest.TestCase):
         # returns that None rather than falling back to the caller-supplied lang_code.
         vocab = {"_": 0, "a": 1, "b": 2}
         tok_cfg = {"add_blank": True, "language": None, "pad_token": "_"}
-        vc = VoiceConfig.from_dict({}, vocab=vocab, tokenizer_config=tok_cfg,
+        vc = VoiceConfig.from_dict({"model_type": "vits"}, vocab=vocab, tokenizer_config=tok_cfg,
                                     phoneme_type="graphemes", alphabet="unicode",
                                     lang_code="en")
         self.assertEqual(vc.lang_code, "en")
@@ -128,7 +128,7 @@ class TestAlphabetAlwaysResolved(unittest.TestCase):
     AttributeError: 'NoneType' object has no attribute 'value'."""
 
     def test_vocab_voice_gets_a_character_alphabet(self):
-        vc = VoiceConfig.from_dict({"lang_code": "en"}, vocab={"a": 1, "b": 2, "_": 0})
+        vc = VoiceConfig.from_dict({"model_type": "vits", "lang_code": "en"}, vocab={"a": 1, "b": 2, "_": 0})
         self.assertEqual(vc.alphabet, Alphabet.UNICODE)
 
     def test_direct_construction_without_alphabet_is_resolved(self):
