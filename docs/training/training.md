@@ -26,9 +26,13 @@ tensorboard --logdir <default-root-dir>/lightning_logs
 
 ## Resuming and fine-tuning
 
-> **Warning:** A checkpoint can contain code, and the training can run that code when it loads the file. The code can read, change or delete your files. This applies to `--resume-from-checkpoint`, `--resume-from-single-speaker-checkpoint` and `--consistency-teacher`. Training needs PyTorch Lightning 2.6.6 or later (see [Training extras](../installation.md#training-extras)), but no version makes an untrusted checkpoint safe.
+> **Warning:** A checkpoint can contain code, and a command that loads the file can run that code. The code can read, change or delete your files.
 >
-> Use only a checkpoint that you trained, or one from a person or publisher that you know and trust. A file on the Hugging Face Hub is not safe by default. Load any other checkpoint only in a virtual machine that holds no passwords, tokens or personal files. A Python virtual environment gives no protection.
+> This warning applies to every training, evaluation and export command on this page. It covers every option, argument and `engine_params` key that takes a checkpoint or a pretrained model. Some examples are `--resume-from-checkpoint`, `--consistency-teacher`, `--warm-start`, `--warm-start-from`, `f0_path`, `plbert_dir` and the checkpoint that you give to `export_onnx`. It also covers a preprocessed dataset from another person, because its `.pt` files can contain code too.
+>
+> These commands need PyTorch Lightning 2.6.6 or later (see [Training extras](../installation.md#training-extras)), and an install of `phoonnx[train]` upgrades an older release. No version makes an untrusted file safe. When a checkpoint loads as "weights only", the run does not restore the optimizer. This does not mean that the file is safe.
+>
+> Use only a file that you made, or one from a person or publisher that you know and trust. A file on the Hugging Face Hub is not safe by default. Load any other file only in an isolated container or virtual machine that holds no passwords, keys or private data. A Python virtual environment gives no protection.
 
 To resume an interrupted run, with its optimizer, scheduler and epoch, give the last checkpoint:
 
@@ -122,8 +126,8 @@ chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 | `--precision TEXT` | `32` | `16`, `32`, `bf16`, `16-mixed` and the other Lightning precisions |
 | `--default-root-dir DIR` | none | The folder for logs and checkpoints |
 | `--seed INT` | `1234` | The random seed |
-| `--resume-from-checkpoint PATH` | none | Resume the run of a Lightning checkpoint, a URL or a remote path. A local file that Lightning did not write loads as weights only, and the log gives a warning. For `vits`, such a file holds `state_dict` and `hyper_parameters`, the keys of a Lightning checkpoint. A `vits` checkpoint with no language embedding also loads as weights only when the model has one (see [A voice with a language input](#a-voice-with-a-language-input)) |
-| `--resume-from-single-speaker-checkpoint PATH` | none | Change a single-speaker checkpoint into a multi-speaker model and continue |
+| `--resume-from-checkpoint PATH` | none | Resume the run of a Lightning checkpoint, a URL or a remote path. The [warning about checkpoints](#resuming-and-fine-tuning) applies. A local file that Lightning did not write loads as weights only, and the log gives a warning. For `vits`, such a file holds `state_dict` and `hyper_parameters`, the keys of a Lightning checkpoint. A `vits` checkpoint with no language embedding also loads as weights only when the model has one (see [A voice with a language input](#a-voice-with-a-language-input)) |
+| `--resume-from-single-speaker-checkpoint PATH` | none | Change a single-speaker checkpoint into a multi-speaker model and continue. The [warning about checkpoints](#resuming-and-fine-tuning) applies |
 | `--discard-encoder` | off | Do not load the encoder weights of the base checkpoint. Not every engine supports it |
 | `--input-layer ids\|residual\|composition` | `ids` | The input of the VITS text encoder. `ids` learns one vector per id. `residual` and `composition` read `--input-features` (see [Training with a feature table](#training-with-a-feature-table)) |
 | `--input-features PATH` | none | A `features.json` made from the `phoneme_id_map` of this dataset. For `vits`, it needs `--input-layer residual` or `composition`. For `phonevits`, it is optional: without it, the phone features come from phonematcher. The other engines do not read it |
@@ -229,7 +233,7 @@ python -m phoonnx_train.mosstts.export_onnx --checkpoint runs/moss-pt/last.ckpt 
   --output-dir exported/moss-pt --external-data
 ```
 
-The [MOSS-TTS-Nano guide](engines/mosstts.md) describes the data format, the warm start, the resume and the export.
+The [MOSS-TTS-Nano guide](engines/mosstts.md) describes the data format, the warm start, the resume and the export. The [warning about checkpoints](#resuming-and-fine-tuning) applies to `--warm-start-from` and `--resume-from`.
 
 ## GlowTTS engine (`--engine glowtts`)
 
@@ -277,7 +281,7 @@ Select the stage with `stage` in `engine_params`:
 | `second` | PL-BERT, the duration and prosody predictors, style diffusion after `diff_epoch`, and the joint decoder with SLM adversarial loss after `joint_epoch`. It starts from the stage 1 checkpoint (`first_stage_path`) |
 | `finetune` | The `second` recipe with diffusion and the joint stage on from epoch 0, to adapt a checkpoint to another speaker or dataset |
 
-These `engine_params` keys set the auxiliary models:
+These `engine_params` keys set the auxiliary models. The [warning about checkpoints](#resuming-and-fine-tuning) applies to each of these files, and to `first_stage_path`:
 
 | Key | Model | Source |
 |---|---|---|
@@ -308,7 +312,7 @@ A model in another language needs a text aligner and a prosodic text encoder for
 | `styletts2-plbert` | PL-BERT (`backbone: albert` or `modernbert`) | `plbert_dir` |
 | `styletts2-pitch` | JDC pitch extractor, with pyworld targets | `f0_path` |
 
-All three can also fine-tune, with a warm start from `pretrained_path` or `pretrained_dir`.
+All three can also fine-tune, with a warm start from `pretrained_path` or `pretrained_dir`. The [warning about checkpoints](#resuming-and-fine-tuning) applies to both.
 
 ```bash
 # 0. phonemize with phoonnx's own phonemizers
@@ -482,7 +486,7 @@ python -m phoonnx_train.train_vocos \
   --max-epochs 100 --default-root-dir vocos_train
 ```
 
-`--warm-start` takes a local `.ckpt` or `.bin` file, or a Hugging Face repo id with reference Vocos weights. The command copies the parameters that match and logs the fraction that matched. `--resume-from-checkpoint` continues an interrupted run. The command keeps the newest 3 periodic checkpoints and writes no `last.ckpt`. `--keep-checkpoints N` changes the count, and `-1` keeps every checkpoint. The command also takes the `train.py` flags `--checkpoint-epochs`, `--devices`, `--accelerator`, `--precision`, `--num-workers` and `--seed`.
+`--warm-start` takes a local `.ckpt` or `.bin` file, or a Hugging Face repo id with reference Vocos weights. The [warning about checkpoints](#resuming-and-fine-tuning) applies to these files. The command copies the parameters that match and logs the fraction that matched. `--resume-from-checkpoint` continues an interrupted run. The command keeps the newest 3 periodic checkpoints and writes no `last.ckpt`. `--keep-checkpoints N` changes the count, and `-1` keeps every checkpoint. The command also takes the `train.py` flags `--checkpoint-epochs`, `--devices`, `--accelerator`, `--precision`, `--num-workers` and `--seed`.
 
 Export the vocoder:
 
