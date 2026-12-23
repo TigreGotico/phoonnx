@@ -72,7 +72,7 @@ class ZipVoiceDataset(torch.utils.data.Dataset):
             f".zipvoice-fbank-{self.sample_rate}.npy")
         if self.cache_features and cache.is_file():
             return torch.from_numpy(np.load(cache)) * FEAT_SCALE
-        audio = torch.load(utt["audio_norm_path"])  # normalized audio tensor
+        audio = torch.load(utt["audio_norm_path"], weights_only=True)  # normalized audio tensor
         if audio.dim() > 1:
             audio = audio.reshape(-1)
         if self.source_sample_rate != self.sample_rate:

@@ -81,7 +81,7 @@ def cache_latents(vae: torch.nn.Module, audio_norm_path: Path,
     """Encode one cached normalized-audio tensor and save its latents."""
     out = latent_cache_path(audio_norm_path)
     if not out.is_file():
-        audio = torch.load(audio_norm_path, map_location="cpu")
+        audio = torch.load(audio_norm_path, map_location="cpu", weights_only=True)
         torch.save(encode_latents(vae, audio, sample_rate), out)
     return out
 
@@ -126,7 +126,7 @@ def latent_statistics(utterances: Sequence[Mapping[str, Any]]) -> Tuple[List[flo
     total_sq = torch.zeros(LATENT_DIM, dtype=torch.float64)
     frames = 0
     for utt in utterances:
-        lat = torch.load(latent_cache_path(utt["audio_norm_path"])).double()
+        lat = torch.load(latent_cache_path(utt["audio_norm_path"]), weights_only=True).double()
         total += lat.sum(0)
         total_sq += (lat ** 2).sum(0)
         frames += lat.shape[0]
@@ -183,7 +183,7 @@ class RapidoDataset(Dataset):
         utt = self.utterances[idx]
         return {
             "ids": torch.LongTensor(strip_blanks(utt["phoneme_ids"], self.blank)),
-            "latents": torch.load(latent_cache_path(utt["audio_norm_path"])),
+            "latents": torch.load(latent_cache_path(utt["audio_norm_path"]), weights_only=True),
             "speaker": int(utt.get("speaker_id") or 0),
         }
 
