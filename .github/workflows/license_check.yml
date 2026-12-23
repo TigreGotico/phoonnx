@@ -9,6 +9,13 @@ on:
       - 'requirements*.txt'
       - 'requirements/**'
       - '**/LICENSE*'
+      - '**/LICENCE*'
+      - '**/NOTICE*'
+      - '**/COPYING*'
+      - 'phoonnx/**'
+      - '!phoonnx/**/*.py'
+      - 'phoonnx_train/norm_audio/models/**'
+      - '!phoonnx_train/norm_audio/models/**/*.py'
       - '.github/workflows/license_check.yml'
   workflow_dispatch:
 

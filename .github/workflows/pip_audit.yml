@@ -8,7 +8,6 @@ on:
       - 'setup.py'
       - 'requirements*.txt'
       - 'requirements/**'
-      - '**/LICENSE*'
       - '.github/workflows/pip_audit.yml'
   workflow_dispatch:
 
