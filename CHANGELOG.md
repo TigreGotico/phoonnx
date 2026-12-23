@@ -1,5 +1,13 @@
 # Changelog
 
+## [14.3.1a1](https://github.com/TigreGotico/phoonnx/tree/14.3.1a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.0a1...14.3.1a1)
+
+**Merged pull requests:**
+
+- fix: remove the unused CC-BY-NC AudioDec code from the training package [\#1498](https://github.com/TigreGotico/phoonnx/pull/1498) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [14.3.0a1](https://github.com/TigreGotico/phoonnx/tree/14.3.0a1) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.2.0a2...14.3.0a1)
