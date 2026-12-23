@@ -93,7 +93,7 @@ Each line of `run.jsonl` is one voice:
 
 | Field | Meaning |
 | --- | --- |
-| `status` | `ok`, or `partial` when some sentences pass and others do not, or `unintelligible` when the WER or CER is above the limit. Both are failures. The other failures are `load_failed`, `synth_failed`, `timeout`, `crash`, or a fault from the table above when no sentence passes. `needs_reference` and `no_sentences` mean that the run could not test the voice |
+| `status` | `ok`, or `partial` when some sentences pass and others do not, or `unintelligible` when the WER or CER is above the limit. `partial` and `unintelligible` are failures. The other failures are `load_failed`, `synth_failed`, `timeout`, `crash`, or a fault from the table above when no sentence passes. `needs_reference` and `no_sentences` mean that the run could not test the voice |
 | `error` | what failed: the load or synthesis error, or each failing sentence with its faults |
 | `resolved` | adapter, language code, phoneme type, alphabet and sample rate that the loaded voice uses |
 | `snapshot` | the Hugging Face revision of the model file |
