@@ -30,7 +30,7 @@ tensorboard --logdir <default-root-dir>/lightning_logs
 >
 > This warning applies to every training, evaluation and export command on this page. It covers every option, argument and `engine_params` key that takes a checkpoint or a pretrained model. Some examples are `--resume-from-checkpoint`, `--consistency-teacher`, `--warm-start`, `--warm-start-from`, `f0_path`, `plbert_dir` and the checkpoint that you give to `export_onnx`. It also covers a preprocessed dataset from another person, because its `.pt` files can contain code too.
 >
-> These commands need PyTorch Lightning 2.6.6 or later (see [Training extras](../installation.md#training-extras)). To upgrade an older release, run `pip install --pre -U "phoonnx[train]"`. No version makes an untrusted file safe. When a checkpoint loads as "weights only", the run does not restore the optimizer. This does not mean that the file is safe.
+> These commands need PyTorch Lightning 2.6.6 or later and PyTorch 2.10 or later. To upgrade an older release, follow [Training extras](../installation.md#training-extras). No version makes an untrusted file safe. When a checkpoint loads as "weights only", the run does not restore the optimizer. This does not mean that the file is safe.
 >
 > Use only a file that you made, or one from a person or publisher that you know and trust. A file on the Hugging Face Hub is not safe by default. Load any other file only in an isolated container or virtual machine that holds no passwords, keys or private data. A Python virtual environment gives no protection.
 

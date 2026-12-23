@@ -1,7 +1,8 @@
 """The extras that install the training code refuse a torch with CVE-2026-24747.
 
-In torch before 2.10 a crafted file gets past ``torch.load(weights_only=True)``,
-which the training code uses for the files of other persons.
+In torch before 2.10 a crafted file gets past ``torch.load(weights_only=True)``.
+That is the default of ``torch.load``, and phoonnx_train relies on it for each
+file that it does not load as trusted.
 """
 import tomllib
 from pathlib import Path

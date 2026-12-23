@@ -168,19 +168,50 @@ Also with PyTorch 2.10 or later, train, resume and fine-tune only with datasets 
 from a source that you trust. phoonnx loads some checkpoints with `weights_only=False`, for
 example the checkpoint of a resumed run, and a crafted one can run code.
 
-On Linux with an NVIDIA GPU, `pip install --pre -U "phoonnx[train]"` replaces an older PyTorch with
-the PyPI build, which is for NVIDIA GPUs. For another build, upgrade PyTorch from its own index
-first. This example is for an AMD GPU:
+To upgrade, use the commands for your GPU. Upgrade `torchaudio` together with PyTorch, because an
+old `torchaudio` can fail to import with a new PyTorch.
+
+**NVIDIA GPU on Linux**, Turing or later. The PyPI build of PyTorch is for these cards:
+
+```bash
+pip install --pre -U "phoonnx[train]" torchaudio
+```
+
+**All other GPUs** need a build from a PyTorch index, and you upgrade PyTorch from that index
+first. Find the index for your GPU:
+
+| GPU | Index |
+|---|---|
+| AMD, on Linux | `rocm7.1` |
+| NVIDIA Turing or later, on Windows | `cu130` |
+| NVIDIA Maxwell, Pascal or Volta | `cu126` |
+
+The `rocm6.4` index stops at PyTorch 2.9.1. The PyTorch page
+[Previous versions](https://pytorch.org/get-started/previous-versions/) lists more indexes. In these
+commands, replace `rocm7.1` with your index:
 
 ```bash
 pip install -U torch torchaudio --index-url https://download.pytorch.org/whl/rocm7.1
-python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 pip install --pre -U "phoonnx[train]"
 ```
 
-The second command prints a version of 2.10 or later, and `True` when PyTorch can use the GPU.
-[PyTorch](https://pytorch.org/get-started/locally/) lists the indexes and the drivers that they
-need. The ROCm 6.4 index stops at 2.9.1.
+Do not name `torchaudio` in the last command, because pip can then replace it with the PyPI build.
+With uv, the two commands are:
+
+```bash
+uv pip install -U torch torchaudio --index-url https://download.pytorch.org/whl/rocm7.1
+uv pip install --prerelease=allow -P phoonnx "phoonnx[train]"
+```
+
+Do not use `-U` in the last uv command, because uv then replaces PyTorch with the PyPI build.
+
+To check the result, run this command. It prints a version of 2.10 or later and a tensor on
+`cuda:0`, also for an AMD GPU. An error means that the build does not fit the GPU, or that
+`torchaudio` does not fit PyTorch:
+
+```bash
+python -c "import torch, torchaudio; print(torch.__version__, torch.ones(1).cuda() + 1)"
+```
 
 | Extra | For |
 |---|---|
