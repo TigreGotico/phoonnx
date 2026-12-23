@@ -16,6 +16,8 @@ For the guided path, start with the [training quickstart](quickstart.md). For th
 python -m phoonnx_train.preprocess --input-dir SRC --output-dir DST --language LANG [options]
 ```
 
+Preprocess starts its worker processes with `spawn`. A script that calls `phoonnx_train.preprocess` from Python must make the call under `if __name__ == "__main__":`.
+
 ## What it writes
 
 - `<output-dir>/config.json`: the model and dataset configuration. See the [config.json reference](training.md#configjson-reference).
