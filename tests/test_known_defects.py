@@ -142,8 +142,7 @@ def _run_preprocess(args):
 
 
 def _preprocess(args):
-    # preprocess forks its workers, and a fork after earlier tests started torch's
-    # thread pools in this process deadlocks, so each run gets a fresh interpreter
+    # each run gets a fresh interpreter
     with ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn")) as pool:
         return pool.submit(_run_preprocess, args).result()
 

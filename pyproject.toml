@@ -456,6 +456,8 @@ include = ["phoonnx*", "phoonnx_train*"]
 
 [tool.pytest.ini_options]
 addopts = "-rs"
+# Prints the stack of each thread of a test that takes longer. It does not stop the test.
+faulthandler_timeout = 300
 
 [tool.uv]
 # CPU-only torch wheels for the test/coverage jobs (avoids the CUDA build)
