@@ -26,7 +26,9 @@ tensorboard --logdir <default-root-dir>/lightning_logs
 
 ## Resuming and fine-tuning
 
-> **Warning:** A checkpoint is a pickle file, and a pickle file can contain code. `--resume-from-checkpoint` and `--resume-from-single-speaker-checkpoint` can run that code with your user rights, with each version of PyTorch Lightning. Use only a checkpoint that you trained, or one from a publisher that you trust. Load any other checkpoint only in an isolated environment that holds no secrets.
+> **Warning:** A checkpoint can contain code, and the training can run that code when it loads the file. The code can read, change or delete your files. This applies to `--resume-from-checkpoint`, `--resume-from-single-speaker-checkpoint` and `--consistency-teacher`. Training needs PyTorch Lightning 2.6.6 or later (see [Training extras](../installation.md#training-extras)), but no version makes an untrusted checkpoint safe.
+>
+> Use only a checkpoint that you trained, or one from a person or publisher that you know and trust. A file on the Hugging Face Hub is not safe by default. Load any other checkpoint only in a virtual machine that holds no passwords, tokens or personal files. A Python virtual environment gives no protection.
 
 To resume an interrupted run, with its optimizer, scheduler and epoch, give the last checkpoint:
 
