@@ -1,5 +1,21 @@
 # Changelog
 
+## [14.0.8a2](https://github.com/TigreGotico/phoonnx/tree/14.0.8a2) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.8a1...14.0.8a2)
+
+## [14.0.8a1](https://github.com/TigreGotico/phoonnx/tree/14.0.8a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.7a1...14.0.8a1)
+
+## [14.0.7a1](https://github.com/TigreGotico/phoonnx/tree/14.0.7a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.6a2...14.0.7a1)
+
+**Merged pull requests:**
+
+- feat: test-set leak check in the preprocess \(--leak-hashes\) [\#1468](https://github.com/TigreGotico/phoonnx/pull/1468) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [14.0.6a2](https://github.com/TigreGotico/phoonnx/tree/14.0.6a2) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.6a1...14.0.6a2)
