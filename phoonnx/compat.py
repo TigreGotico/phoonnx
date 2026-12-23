@@ -836,11 +836,8 @@ class TransformersLoader(ConfigLoader):
     """Models exported from transformers, identified by a companion ``vocab``.
 
     A ``tokenizer_config`` names the language the vocabulary was built for,
-    which pins ``lang_code``. transformers leaves out a ``sampling_rate`` that
-    has the default value, so a transformers config without the key has that rate.
+    which pins ``lang_code``.
     """
-
-    SAMPLE_RATE = 16000  # the default of transformers.VitsConfig.sampling_rate
 
     @classmethod
     def detect(cls, request: LoadRequest) -> bool:
@@ -849,10 +846,6 @@ class TransformersLoader(ConfigLoader):
     @classmethod
     def load(cls, request: LoadRequest) -> LoadedFields:
         config, tok_cfg = request.config, request.tokenizer_config
-        # other engines also ship a vocab, and this default is not theirs
-        engine = request.engine or config.get("engine")
-        if engine == Engine.TRANSFORMERS or (not engine and config.get("model_type") == "vits"):
-            config.setdefault("sampling_rate", cls.SAMPLE_RATE)
         add_blank = True
         lang_code = request.lang_code
         pinned = set()

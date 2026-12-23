@@ -115,8 +115,7 @@ def test_the_warning_reads_an_index_value_set_as_a_plain_string():
 
 
 def test_a_voice_with_no_config_json_reads_its_text_path_from_the_index():
-    info = TTSModelInfo(voice_id="test/voice", lang="be", engine="transformers", model_url="https://x/m.onnx",
-                        phoneme_type="espeak", alphabet="ipa", phonemizer_model="variant",
-                        vocab_override={"_": 0, "a": 1})
+    info = TTSModelInfo(voice_id="test/voice", lang="be", engine="libratts", model_url="https://x/m.onnx",
+                        phoneme_type="espeak", alphabet="ipa", phonemizer_model="variant")
     loaded = info.config
     assert (loaded.phoneme_type.value, loaded.alphabet.value, loaded.phonemizer_model) == ("espeak", "ipa", "variant")

@@ -76,8 +76,8 @@ def test_coqui_ids(tmp_path):
 def test_transformers_ids(tmp_path):
     kwargs = dict(vocab=TRANSFORMERS_VOCAB, tokenizer_config=TRANSFORMERS_TOKENIZER, phoneme_type="graphemes",
                   alphabet="unicode", lang_code="en")
-    old = legacy({"model_type": "vits"}, **kwargs)
-    new = native_read_back(compat.convert_config({"model_type": "vits"}, **kwargs), tmp_path)
+    old = legacy({"sampling_rate": 16000}, **kwargs)
+    new = native_read_back(compat.convert_config({"sampling_rate": 16000}, **kwargs), tmp_path)
     assert_same_voice(old, new, [["a", "b"], ["b", " ", "a"]])
     # the MMS tokenizer puts its pad token between the characters and at both ends
     assert new.tokenizer.tokenize(["a", "b"]) == [0, 1, 0, 2, 0]
@@ -130,7 +130,7 @@ def test_engine_override_names_a_raw_text_voice_without_a_config_key(tmp_path):
 def test_converted_native_config_round_trips_byte_equal(tmp_path):
     tokens = tmp_path / "tokens.txt"
     tokens.write_text(TOKENS_TXT, encoding="utf-8")
-    for config, companions in [(PIPER, dict(lang_code="en-us")), ({"model_type": "vits"}, TRANSFORMERS),
+    for config, companions in [(PIPER, dict(lang_code="en-us")), ({"sampling_rate": 16000}, TRANSFORMERS),
                                ({"pad": "_", "audio": {"sample_rate": 22050}}, dict(tokens=tokens))]:
         native = compat.convert_config(config, **companions)
         again = native_read_back(native, tmp_path).to_dict()

@@ -549,8 +549,7 @@ class TestExternalDataGraphLoads(HubTestCase):
         """``load()`` itself opens the session for a voice with no published
         config.json, so this exercises the whole path with real onnxruntime."""
         info = self._stage_external_data_voice()
-        info.engine = Engine.TRANSFORMERS
-        info.vocab_override = {"_": 0, "a": 1}
+        info.engine = Engine.LIBRATTS
         with patch("phoonnx.model_manager.TTSVoice") as voice_cls:
             info.load()
         session = voice_cls.call_args.kwargs["session"]
@@ -1131,14 +1130,13 @@ class TestPhonemizerLangOverride(HubTestCase):
         # default dict, isolating what the index passes to VoiceConfig.from_dict.
         info = self.make_info(lang="tdt-TL", phonemizer_lang="pt",
                               phoneme_type="espeak", alphabet="ipa",
-                              engine="transformers", vocab_override={"_": 0, "a": 1})
+                              engine="libratts")
         self.assertEqual((info.config.lang_code, info.config.phonemizer_lang), ("tdt-TL", "pt"))
         self.assertEqual(info.lang, "tdt-TL")
 
     def test_an_es_co_entry_normalises_as_es_co_and_phonemizes_as_es_419(self):
         info = self.make_info(lang="es-CO", phonemizer_lang="es-419",
-                              phoneme_type="espeak", alphabet="ipa", engine="transformers",
-                              vocab_override={"_": 0, "a": 1})
+                              phoneme_type="espeak", alphabet="ipa", engine="libratts")
         from phoonnx.voice import TTSVoice
         frontend = TTSVoice(session=None, config=info.config).frontend
         self.assertEqual((frontend.config.lang, frontend.config.phonemizer_lang), ("es-CO", "es-419"))
@@ -1148,7 +1146,7 @@ class TestPhonemizerLangOverride(HubTestCase):
         # with lang="en-US" and no phonemizer_lang must still resolve to the
         # index lang, exactly as before this field existed.
         info = self.make_info(lang="en-US", phoneme_type="espeak",
-                              alphabet="ipa", engine="transformers", vocab_override={"_": 0, "a": 1})
+                              alphabet="ipa", engine="libratts")
         self.assertEqual(info.config.lang_code, "en-US")
 
     def test_bare_en_espeak_voice_keeps_the_espeak_en_voice(self):
@@ -1161,8 +1159,7 @@ class TestPhonemizerLangOverride(HubTestCase):
                 "piper_community.json").open("r", encoding="utf-8") as f:
             entry = json.load(f)["piper_community/agentvibe/en_16Speakers"]
         info = self.make_info(lang=entry["lang"], phoneme_type=entry["phoneme_type"],
-                              alphabet=entry["alphabet"], engine="transformers",
-                              vocab_override={"_": 0, "a": 1})
+                              alphabet=entry["alphabet"], engine="libratts")
         self.assertEqual(info.config.lang_code, "en")
         self.assertEqual(EspeakPhonemizer.get_lang(info.config.lang_code), "en-gb")
 

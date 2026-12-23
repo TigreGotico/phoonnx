@@ -135,8 +135,7 @@ def build(tmpdir: str) -> List[Tuple[str, Dict[str, Any], Dict[str, Any]]]:
           "tokenizer_config": {"add_blank": False, "language": "ro", "pad_token": "<pad>"}}),
         ("transformers-tokcfg-nolang", TRANSFORMERS,
          {"vocab": {"a": 1, "_": 0}, "tokenizer_config": {"add_blank": True}}),
-        # the format's default rate, which an engine kwarg of another engine turns off
-        ("transformers-default-rate", {"model_type": "vits"}, {"vocab": {"a": 1, "_": 0}}),
+        ("transformers-sampling-rate", {"model_type": "vits", "sampling_rate": 22050}, {"vocab": {"a": 1, "_": 0}}),
         ("sherpa-txt", {"audio": {"sample_rate": 16000}}, {"tokens_txt": tokens_txt}),
         ("sherpa-json", {"pad": "_", "audio": {"sample_rate": 16000}}, {"tokens_txt": tokens_json}),
         ("sherpa-no-rate", {}, {"tokens_txt": tokens_txt}),

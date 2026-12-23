@@ -420,9 +420,10 @@ class TestBuildEncoder(unittest.TestCase):
                   "audio": {"sample_rate": 22050}}
         with warnings.catch_warnings():
             warnings.simplefilter("error", DeprecationWarning)
-            frontend, tokenizer, lang, _, _ = build_encoder(config)
+            frontend, tokenizer, lang, sample_rate, _ = build_encoder(config)
             phonemes, _ = text_to_ids("hi", frontend, tokenizer, lang)
         self.assertEqual(phonemes, ["h", "i"])
+        self.assertEqual(sample_rate, 22050)
 
 
 # ---------------------------------------------------------------------------

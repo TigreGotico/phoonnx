@@ -48,8 +48,6 @@ def test_a_raw_text_engine_gives_its_own_sample_rate():
 
 @pytest.mark.parametrize("config, rate", [
     ({"model_type": "vits", "sampling_rate": 22050}, 22050),
-    ({"model_type": "vits"}, 16000),  # the default of sampling_rate in transformers.VitsConfig
-    ({"engine": "transformers"}, 16000),
     ({"engine": "matcha", "sampling_rate": 44100}, 44100),
     ({"engine": "matcha", "audio": {"sample_rate": 22050}, "sampling_rate": 44100}, 22050),
     ({"model_type": "vits", "audio": {"sample_rate": 22050}}, 22050),
@@ -58,8 +56,8 @@ def test_a_config_with_a_vocab_gives_its_sample_rate(config, rate):
     assert VoiceConfig.from_dict(config, vocab=VOCAB, phoneme_type="graphemes").sample_rate == rate
 
 
-@pytest.mark.parametrize("config", [{}, {"num_symbols": 2}, {"model_type": "matcha"}, {"engine": "matcha"},
-                                    {"engine": "matcha", "model_type": "vits"}, {"engine": "vits"}])
+@pytest.mark.parametrize("config", [{}, {"model_type": "vits"}, {"engine": "transformers"}, {"engine": "matcha"},
+                                    {"engine": "vits"}])
 def test_a_vocab_alone_gives_no_sample_rate(config):
     with pytest.raises(ValueError, match="config has no audio.sample_rate"):
         VoiceConfig.from_dict(config, vocab=VOCAB, phoneme_type="graphemes")
@@ -93,7 +91,7 @@ def test_the_error_of_an_index_voice_names_the_voice(monkeypatch):
         info.config
 
 
-@pytest.mark.parametrize("engine", ["matcha", "vits", "piper", "phoonnx", "styletts2"])
+@pytest.mark.parametrize("engine", ["transformers", "matcha", "vits", "piper", "phoonnx", "styletts2"])
 @pytest.mark.parametrize("vocab", [None, VOCAB])
 def test_an_index_voice_with_no_config_needs_a_sample_rate(engine, vocab):
     info = TTSModelInfo(voice_id="org/voice", model_url="https://example.org/model.onnx", lang="en",

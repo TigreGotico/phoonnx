@@ -58,7 +58,7 @@ def test_coqui_ids(tmp_path):
 
 
 def test_transformers_ids(tmp_path):
-    old = load({"model_type": "vits"}, **TRANSFORMERS)
+    old = load({"sampling_rate": 16000}, **TRANSFORMERS)
     new = read_back(old, tmp_path)
     assert_same_voice(old, new, [["a", "b"], ["b", " ", "a"]])
     # the MMS tokenizer puts its pad token between the characters and at both ends
@@ -147,7 +147,7 @@ def test_to_dict_writes_the_running_version_and_no_providers():
 
 @pytest.mark.parametrize("config, companions", [
     (PIPER, {}), (VOSK, {}), (COQUI, {}), (CANONICAL, {}), ({"engine": "omnivoice"}, {}),
-    ({"model_type": "vits"}, TRANSFORMERS),
+    ({"sampling_rate": 16000}, TRANSFORMERS),
 ])
 def test_to_dict_validates_against_the_schema(config, companions):
     jsonschema.validate(load(config, **companions).to_dict(), SCHEMA)
@@ -227,7 +227,7 @@ def test_frontend_is_built_from_the_native_keys():
 
 
 @pytest.mark.parametrize("config, companions", [
-    (PIPER, {}), (COQUI, {}), ({"model_type": "vits"}, TRANSFORMERS), ({"engine": "omnivoice"}, {}),
+    (PIPER, {}), (COQUI, {}), ({"sampling_rate": 16000}, TRANSFORMERS), ({"engine": "omnivoice"}, {}),
 ])
 def test_native_config_is_a_fixed_point_of_from_dict_and_to_dict(config, companions):
     first = load(config, **companions).to_dict()

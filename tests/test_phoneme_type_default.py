@@ -25,7 +25,7 @@ class TestPhonemeTypeDefault(unittest.TestCase):
         # a bare vocab.json/tokenizer_config.json voice carries no "phoneme_type"
         # key in its config dict, mirroring a real transformers-style export
         vocab = {"a": 0, "b": 1, "<blank>": 2}
-        cfg = VoiceConfig.from_dict({"model_type": "vits"}, vocab=vocab)
+        cfg = VoiceConfig.from_dict({"sampling_rate": 16000}, vocab=vocab)
         self.assertEqual(cfg.phoneme_type, PhonemeType.GRAPHEMES)
         # first phonemization must not crash with PhonemeType(None)
         get_phonemizer(cfg.phoneme_type, alphabet=cfg.alphabet)
