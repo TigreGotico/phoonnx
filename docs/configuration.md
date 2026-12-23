@@ -27,7 +27,7 @@ The default is the value that `VoiceConfig.from_dict` gives when a native config
 | `num_symbols` | `int` | `256` | Number of phoneme/token IDs in the vocabulary |
 | `num_speakers` | `int` | `1` | Number of speakers (1 for single-speaker) |
 | `num_langs` | `int` | `1` | Number of languages (1 for monolingual) |
-| `sample_rate` | `int` | — | Output audio sample rate in Hz, from `audio.sample_rate`. See [Loading from a Config File](#loading-from-a-config-file) |
+| `sample_rate` | `int` | — | Output audio sample rate in Hz, from `audio.sample_rate`. See [The Sample Rate](#the-sample-rate) |
 | `lang_code` | `str` \| `None` | `"und"` | BCP-47 language code (e.g. `"en-US"`) |
 | `phonemizer_lang` | `str` \| `None` | `None` | The language the phonemizer reads when it differs from `lang_code`. Text normalisation keeps `lang_code`. A Piper config sets it from `espeak.voice`, so an en_US voice with the eSpeak voice `en` reads dates as en-US and gets the phonemes of `en` |
 | `phoneme_type` | `PhonemeType` | — | Phonemizer backend |
@@ -69,22 +69,39 @@ config = VoiceConfig.from_dict(my_config_dict)
 
 `TTSVoice.load()` raises `phoonnx.errors.VoiceLoadError` when the config file does not exist. It raises the same error for a VITS graph whose vocabulary uses an id that is not below `num_symbols`.
 
-A config must state the sample rate of the model:
+### The Sample Rate
 
-```json
-"audio": {"sample_rate": 22050}
+A voice config must state the sample rate of its model. A config with no rate raises `ValueError`, and the message names the config file or the voice id:
+
+```
+ValueError: voices/me.onnx.json: config has no audio.sample_rate
 ```
 
-A voice with no rate raises `ValueError: <voice>: config has no audio.sample_rate`. `<voice>` is the config path from `TTSVoice.load()`, and the voice id from the voice manager. `from_dict()` gives the message with no voice. To fix the voice, add the key to its config. Take the rate from the training config of the model, from its model card, or from the `sample_rate` metadata of the ONNX file, when it has one. phoonnx cannot detect a wrong rate: the voice loads, and the speech has the wrong speed and pitch.
+To add the rate, open that config file in a text editor. Put this line directly after the first `{` of the file:
 
-Some formats give the rate in another way:
+```json
+  "audio": {"sample_rate": 22050},
+```
 
-- A raw-text engine has a rate of its own, such as 24000 for `neutts`.
-- A transformers config gives it in the top-level key `sampling_rate`. phoonnx reads this key in each config that has no `audio.sample_rate`.
-- A transformers VITS config with no `sampling_rate` has the rate 16000, the default of transformers. This applies only to a voice with a `vocab.json`. Its engine is `transformers`, or its config has `"model_type": "vits"` and nothing names an engine.
-- The config of a Tiny Vanya voice gives it in the top-level key `sample_rate`.
+If the file already has an `audio` section, add `"sample_rate"` inside that section. Do not add a second one. Write the rate as a whole number with no quotes.
 
-A `null` for `audio`, `audio.sample_rate`, `sampling_rate` or `num_speakers` also raises `ValueError`, and the message names the field. In a native config, the same applies to `phoneme_type`, `alphabet` and `blank_between`. A `null` for `inference`, `num_symbols` or `num_langs` is the same as a config without the key.
+22050 is only an example. Use the rate of your model: a wrong rate gives no error, but the speech has the wrong speed and pitch. The page where you got the voice can state the rate, or have the original config file. Some ONNX files hold the rate too. This command prints it, or `None`:
+
+```bash
+python -c "import onnxruntime; print(onnxruntime.InferenceSession('me.onnx').get_modelmeta().custom_metadata_map.get('sample_rate'))"
+```
+
+Three formats give the rate in another way:
+
+| Format | Where the rate comes from |
+| :--- | :--- |
+| Raw-text engine, such as `neutts` | `audio.sample_rate`, else the rate of the engine (24000 for `neutts`). `sampling_rate` has no effect |
+| Tiny Vanya | The top-level key `sample_rate` |
+| transformers | `audio.sample_rate`, else the top-level key `sampling_rate`. All other formats read this key too |
+
+### Null Values
+
+A `null` for `audio`, `audio.sample_rate` or `num_speakers` raises `ValueError`, and the message names the field. So does a `null` for `sampling_rate` when the rate comes from that key. In a native config, the same applies to `phoneme_type`, `alphabet` and `blank_between`. A `null` for `inference` or `num_langs` is the same as a config without the key. A `null` for `num_symbols` gives 256.
 
 ### Engine Auto-Detection
 

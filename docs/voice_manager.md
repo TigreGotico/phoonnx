@@ -253,7 +253,7 @@ families. See [Engine architecture](engines.md), [Voice cloning](cloning.md) and
 | `lang` | `str` | BCP-47 language tag, for example `en-US`. The index value wins over the source config, which can lack the tag or hold a wrong one. |
 | `langs` | `list` \| `None` | Every language of a multi-language voice, `lang` first. Unset for a voice that speaks only `lang`. See [Multi-language voices](#multi-language-voices). |
 | `model_url` | `str` | URL to the primary `.onnx` file |
-| `config_url` | `str` \| `None` | URL to the JSON config. A voice that ships only `tokens.txt` needs a config that states its [sample rate](configuration.md#loading-from-a-config-file). |
+| `config_url` | `str` \| `None` | URL to the JSON config. A voice that ships only `tokens.txt` needs a config that states its [sample rate](configuration.md#the-sample-rate), `phoneme_type` and `alphabet`. |
 | `vocab_url` | `str` \| `None` | URL to `vocab.json` (Transformers style) |
 | `tokens_url` | `str` \| `None` | URL to `tokens.txt` (Mimic3/Sherpa style) |
 | `tokenizer_config_url` | `str` \| `None` | Transformers tokenizer config, or the Chatterbox BPE `tokenizer.json` |
