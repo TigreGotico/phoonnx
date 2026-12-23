@@ -30,11 +30,11 @@ tensorboard --logdir <default-root-dir>/lightning_logs
 >
 > This warning applies to every training, evaluation and export command on this page. It covers every option and argument that takes a checkpoint or a pretrained model. Some examples are `--resume-from-checkpoint`, `--consistency-teacher`, `--warm-start`, `--warm-start-from` and the checkpoint that you give to `export_onnx`.
 >
-> The files of a dataset folder are different. `phoonnx_train.train` loads only tensors and plain values from them, and stops with an `UnpicklingError` when a file holds other objects. This includes each file that an `engine_params` key of the `config.json` names, such as `f0_path` or `plbert_dir`.
+> `phoonnx_train.train` does not run code from the files that a dataset gives it: the tensor files, and each file that an `engine_params` key of the `config.json` names, such as `f0_path` or `plbert_dir`. It loads tensors and plain values from them, and stops with an error when a file holds other objects. The checkpoints (`.ckpt`) in such a folder are not safe. When another person made the dataset, delete each checkpoint and each `runs` folder in it before you train. Do not resume from them, evaluate them or export them.
 >
 > These commands need PyTorch Lightning 2.6.6 or later (see [Training extras](../installation.md#training-extras)). To upgrade an older release, run `pip install --pre -U "phoonnx[train]"`. No version makes an untrusted file safe. When a checkpoint loads as "weights only", the run does not restore the optimizer. This does not mean that the file is safe.
 >
-> Use only a file that you made, or one from a person or publisher that you know and trust. A file on the Hugging Face Hub is not safe by default. Load any other file only in an isolated container or virtual machine that holds no passwords, keys or private data. A Python virtual environment gives no protection.
+> Use only a file that you made, or one from a person or publisher that you know and trust. A file on the Hugging Face Hub is not safe by default. Load any other checkpoint only in an isolated container or virtual machine that holds no passwords, keys or private data. A Python virtual environment gives no protection.
 
 To resume an interrupted run, with its optimizer, scheduler and epoch, give the last checkpoint:
 
@@ -43,7 +43,21 @@ python -m phoonnx_train.train --dataset-dir train_out --default-root-dir train_o
   --resume-from-checkpoint train_out/runs/lightning_logs/version_0/checkpoints/epoch=50-step=12750.ckpt
 ```
 
-On SLURM, PyTorch Lightning saves `hpc_ckpt_<n>.ckpt` in the `--default-root-dir` folder when the job gets the requeue signal, and the requeued job resumes from it. Put this folder outside the dataset folder. When training finds such a file in the dataset folder, it stops, because the file can be a part of the dataset. To continue from a file that your run wrote, give it to `--resume-from-checkpoint`. The `matcha` and `optispeech` engines always need this option after a requeue, because their checkpoints hold Python objects.
+### Requeued SLURM jobs
+
+This section applies only to a cluster that runs SLURM. Start the training with `srun`, and add `#SBATCH --signal=SIGUSR1@90` to the job script. SLURM then sends the signal 90 seconds before the time limit. PyTorch Lightning saves `hpc_ckpt_<n>.ckpt` in the `--default-root-dir` folder and puts the job in the queue again. The new job resumes from the file with the highest number.
+
+Set `--default-root-dir` to a folder outside the dataset folder. If the folder is inside the dataset folder and holds such a file, training stops, because the file can be a part of the dataset.
+
+The checkpoints of the `matcha` and `optispeech` engines hold Python objects, so the new job stops with an `UnpicklingError` unless you name the file with `--resume-from-checkpoint`. A fixed path in the job script loses progress, because Lightning then ignores a newer `hpc_ckpt_<n>.ckpt`. Select the newest file in the script:
+
+```bash
+last=$(ls -v runs/hpc_ckpt_*.ckpt 2>/dev/null | tail -n 1)
+srun python -m phoonnx_train.train --dataset-dir train_out --engine matcha --default-root-dir runs \
+  ${last:+--resume-from-checkpoint "$last"}
+```
+
+### Fine-tuning
 
 To fine-tune a voice on another speaker or dataset, first preprocess that data with `--prev-config` set to the `config.json` of the base voice. This keeps the phoneme id map (see the [fine-tuning options](preprocess.md#fine-tuning-phoneme-map)). Then train with `--resume-from-checkpoint` set to the base checkpoint.
 
@@ -294,7 +308,7 @@ These `engine_params` keys set the auxiliary models:
 | `plbert_dir` | PL-BERT | Upstream `Utils/PLBERT/` (English). Pretrained es and ca: [PL-BERT-wp-es](https://huggingface.co/BSC-LT/PL-BERT-wp-es). gl: [PL-ModernBERT-gl](https://huggingface.co/proxectonos/PL-ModernBERT-gl). Or train one with `--engine styletts2-plbert` |
 | `slm.model` | WavLM for the SLM losses | The Hugging Face Hub, `microsoft/wavlm-base-plus` by default. Turn it off with `use_slm: false` |
 
-Training loads only tensors and plain values from these files and from `first_stage_path`. The upstream `Utils/ASR/epoch_00080.pth` also holds its optimizer and scheduler as Python objects. Training knows this file by its SHA-256 hash and accepts it. Another aligner with such objects gives an `UnpicklingError`. If you trust the file, keep only its weights:
+Training loads only tensors and plain values from these files and from `first_stage_path`. The one exception is the upstream aligner, `Utils/ASR/epoch_00080.pth`, which also holds its optimizer and scheduler as Python objects. Training knows this file by its SHA-256 hash and accepts it. Any other file with such objects gives an `UnpicklingError`. You can keep only the weights of the file. This script can run code from the file, so use it only when you trust the person who made the file:
 
 ```python
 import torch
@@ -302,6 +316,8 @@ import torch
 checkpoint = torch.load("aligner.pth", map_location="cpu", weights_only=False)
 torch.save({"model": checkpoint["model"]}, "aligner-weights.pth")
 ```
+
+The weights of an aligner are in `model`. For a pitch extractor, a PL-BERT or an upstream first stage file, use `net` in the two places. A PL-BERT file must keep its name, `step_<n>.t7`.
 
 Set `download_aux: true` to download the English aligner, pitch extractor and PL-BERT for each path that you do not set. The cache is `~/.cache/phoonnx/styletts2_aux_en`, or the same folder under `$XDG_CACHE_HOME`. Without it, a missing auxiliary model starts from random weights, and the log gives a warning.
 
@@ -325,7 +341,7 @@ A model in another language needs a text aligner and a prosodic text encoder for
 | `styletts2-plbert` | PL-BERT (`backbone: albert` or `modernbert`) | `plbert_dir` |
 | `styletts2-pitch` | JDC pitch extractor, with pyworld targets | `f0_path` |
 
-All three can also fine-tune, with a warm start from `pretrained_path` or `pretrained_dir`. Training loads only tensors and plain values from these files too.
+All three can also fine-tune, with a warm start from `pretrained_path` or `pretrained_dir`. The same rule applies to these files: tensors and plain values, or the upstream aligner.
 
 ```bash
 # 0. phonemize with phoonnx's own phonemizers
