@@ -184,7 +184,7 @@ need. The ROCm 6.4 index stops at 2.9.1.
 
 | Extra | For |
 |---|---|
-| `train` | The core training pipeline (PyTorch Lightning, librosa, torch) |
+| `train` | The core training pipeline (PyTorch Lightning, librosa, torch). It needs PyTorch Lightning 2.6.6 or later. In older releases, [CVE-2026-58659](https://nvd.nist.gov/vuln/detail/CVE-2026-58659) lets a checkpoint run code. No release makes an untrusted checkpoint safe: see [Resuming and fine-tuning](training/training.md#resuming-and-fine-tuning) |
 | `train-eval` | Checkpoint evaluation loop (UTMOS, speaker similarity, quality filters) |
 | `train-pyworld` | The `pyworld` F0 extractor, which the FastPitch, Mixer-TTS, OptiSpeech and StyleTTS2 pitch code can use |
 | `train-fastpitch` | The FastPitch/SpeedySpeech training engine (no extra deps beyond `[train]`) |
