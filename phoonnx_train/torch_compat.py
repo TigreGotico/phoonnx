@@ -14,7 +14,9 @@ def trusting_torch_load():
     orig = torch.load
 
     def _load(*a: Any, **k: Any):
-        k["weights_only"] = False
+        # a caller that asks for weights_only=True keeps it; Lightning passes None for "not set"
+        if k.get("weights_only") is None:
+            k["weights_only"] = False
         return orig(*a, **k)
 
     torch.load = _load

@@ -69,17 +69,13 @@ def test_training_reads_the_tensors_of_a_dataset(tmp_path, case):
         dataset[0]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="TigreGotico/phoonnx#1524")
 @pytest.mark.parametrize("case", DATASETS)
 def test_training_does_not_run_the_code_in_a_dataset_file(tmp_path, case):
     ran = tmp_path / "ran"
     dataset = _dataset(tmp_path, case, payload=RunsCode(ran))
 
-    with trusting_torch_load():
-        try:
-            dataset[0]
-        except (pickle.UnpicklingError, AttributeError, TypeError):
-            pass  # the loader refuses the file, or the dataset cannot use what the code returned
+    with trusting_torch_load(), pytest.raises(pickle.UnpicklingError):
+        dataset[0]
 
     assert not ran.exists()
 

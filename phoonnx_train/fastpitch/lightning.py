@@ -101,7 +101,7 @@ class ForwardTTSDataset(Dataset):
 
     def __getitem__(self, idx: int) -> UtteranceTensors:
         utt: Utterance = self._inner.utterances[idx]
-        spec = torch.load(utt.audio_spec_path)  # [n_fft//2+1, T]
+        spec = torch.load(utt.audio_spec_path, weights_only=True)  # [n_fft//2+1, T]
         mel = spec_to_mel_torch(
             spec.unsqueeze(0), self.filter_length, self.mel_channels,
             self.sample_rate, self.mel_fmin, self.mel_fmax,

@@ -1328,7 +1328,7 @@ def cli(
             if utt.audio_spec_path is not None:
                 spec_frames = utt.spec_frames
                 if spec_frames is None:
-                    spec_frames = torch.load(utt.audio_spec_path, map_location="cpu").size(-1)
+                    spec_frames = torch.load(utt.audio_spec_path, map_location="cpu", weights_only=True).size(-1)
                 if spec_frames < len(utt.phoneme_ids):
                     _LOGGER.warning(
                         "Skipping utterance with more phonemes (%d) than spectrogram frames (%d), "
