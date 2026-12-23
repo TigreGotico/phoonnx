@@ -178,7 +178,7 @@ A phone is one IPA segment. The command cuts the phones of each row into units:
 - An element that is exactly `" "` is the word blank. An element that is exactly one of `, . ! ? : ;` is a punctuation unit. In IPA, `.` is a syllable boundary, so punctuation never comes from the segmenter.
 - Any other element is NFC-normalised and cut with `phonematcher.segments(..., keep_stress=True)`. The stress marks `ˈ` and `ˌ` are units of their own. A segment keeps its base and its marks: `ã`, `t͡ʃ`, `ɐ̃` and `xʲː` are one segment each.
 - A phonemizer that gives one code point for each element has its elements joined between the separators before the cut, so a combining mark joins its base.
-- phonematcher must read the segment. When it cannot, the command removes marks from the end until it can, and logs a warning. A segment with no readable base is dropped, with a warning.
+- phonematcher must read the segment. When it cannot, the command removes marks from the end until it can, and logs a warning. A segment with no readable base stops the command, unless `--allow-unreadable` is set.
 
 The special ids are fixed: pad 0, BOS 1, EOS 2, word blank 3, phone 4, `ˈ` 5, `ˌ` 6, and the punctuation `,` 7, `.` 8, `!` 9, `?` 10, `:` 11, `;` 12. The grapheme ids start at 13.
 
@@ -186,11 +186,13 @@ Each row of `dataset.jsonl` gets these fields:
 
 | Field | Content |
 |---|---|
-| `text_ids` | The text after the frontend stages (normalization, casing, diacritics), without the phonemizer. It has one id for each character, between the BOS and EOS ids. Whitespace takes the word blank id, and each of `, . ! ? : ;` takes its punctuation id, as in `phone_ids`. Any other character takes its grapheme id. There is no blank between characters |
+| `text_ids` | The text after the frontend stages (normalization, casing, diacritics), without the phonemizer. It has one id for each character, between the BOS and EOS ids. Whitespace takes the word blank id, and each of `, . ! ? : ;` takes its punctuation id, as in `phone_ids`. Any other character, such as a dash or a quotation mark, takes its grapheme id. There is no blank between characters |
 | `phone_ids` | BOS, one id for each unit, EOS. A phone has the id 4. There is no pad between units. `phoneme_ids` holds the same list |
 | `segment_index` | For each position of `phone_ids`, the index of its segment in `ctc_segments`. It is -1 at every position that is not a phone |
 | `word_spans` | For each word, its `[start, end)` range in `text_ids` and in `phone_ids`, as `{"text": [s, e], "phone": [s, e]}`. A phone word is a run of units between word blanks, so its punctuation is in the range |
 | `teacher_ids` | The phones of the row in the tokenization of a VITS teacher. See [Teacher ids](#teacher-ids). The field is absent when there is no teacher |
+
+For a corpus with the one text `ola, mundo.`, the `grapheme_id_map` is `a` 13, `d` 14, `l` 15, `m` 16, `n` 17, `o` 18, `u` 19, and the `text_ids` are `[1, 18, 15, 13, 7, 3, 16, 19, 17, 14, 18, 8, 2]`.
 
 The text is in Unicode NFC form before the command collects the graphemes, so a letter with a combining mark has one grapheme id. The text uses the same sentence chunks as the phonemes.
 
