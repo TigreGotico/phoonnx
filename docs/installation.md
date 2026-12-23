@@ -172,13 +172,24 @@ To upgrade, make a new virtual environment and install phoonnx in it. Do not upg
 old environment. The CUDA 12 and CUDA 13 packages of PyTorch write some NVIDIA libraries to the same
 files, so pip and uv can leave a library there that does not fit your GPU.
 
-Use Python 3.11 to 3.14, because PyTorch and `torchaudio` do not have all builds for Python 3.15. On
-Linux and macOS, the first command can be `python3` in place of `python`:
+Use Python 3.12. The `train` extra also installs on Python 3.11, 3.13 and 3.14, but PyTorch and
+`torchaudio` do not have all builds for Python 3.15. If you add a language extra or `all`, use only
+Python 3.11 or 3.12. On Python 3.13 and later, most of these extras contain a package that has no
+ready build, and the install stops if the machine does not have the tools to compile it.
+
+If `python --version` shows a version that fits your extras, make the environment with it. On Linux and
+macOS, the command can be `python3` in place of `python`:
 
 ```bash
 python -m venv phoonnx-train
-# or, with uv:
-uv venv --python 3.13 phoonnx-train
+```
+
+If it shows a version that does not fit, [install uv](https://docs.astral.sh/uv/getting-started/installation/)
+and make the environment with uv. It downloads Python 3.12 if the machine does not have it. This
+environment has no pip, so use only the uv commands in the steps below:
+
+```bash
+uv venv --python 3.12 phoonnx-train
 ```
 
 Activate it before you install:
@@ -192,7 +203,7 @@ phoonnx-train\Scripts\Activate.ps1
 If PowerShell refuses to run the script, run `Set-ExecutionPolicy -Scope Process RemoteSigned` first.
 
 Then use the commands for your GPU. If you use more extras, add them to the brackets, for example
-`"phoonnx[train,train-styletts2]"`. The `en`, `vi` and `all` extras need a PyTorch older than 2.16.
+`"phoonnx[train,pt]"`. The `en`, `vi` and `all` extras need a PyTorch older than 2.16.
 If you use one of them, write `"torch<2.16"` in place of `torch` in the command for a PyTorch index.
 
 **NVIDIA GPU on Linux**, Turing (GTX 16 and RTX 20 series) or later, or a **Mac with Apple Silicon**
@@ -242,22 +253,23 @@ tensor is on `mps:0`:
 python -c "import torch, torchaudio; print(torch.__version__, torch.ones(1).cuda() + 1)"
 ```
 
-If the command gives an error, the build does not fit the GPU, or the GPU driver is too old for the
-build:
+If the command gives an error, these are the usual causes:
 
-- **NVIDIA:** a CUDA 13 build, which is the PyPI build or `cu132`, needs driver 580 or later. Update
-  the driver, or check the index for your GPU.
-- **AMD:** the [ROCm compatibility matrix](https://rocm.docs.amd.com/en/latest/compatibility/compatibility-matrix.html)
-  lists the GPUs and drivers that work.
+- **NVIDIA:** the build does not fit the GPU, or the driver is too old. A CUDA 13 build, which is the
+  PyPI build or `cu132`, needs driver 580 or later. Update the driver, or check the index for your GPU.
+- **AMD:** the GPU or the driver does not work with ROCm 7.1. The
+  [compatibility matrix of ROCm 7.1.1](https://rocm.docs.amd.com/en/docs-7.1.1/compatibility/compatibility-matrix.html)
+  lists the ones that work. Your user also needs access to the GPU, usually through the `render` and
+  `video` groups: see the [AMD prerequisites](https://rocm.docs.amd.com/projects/install-on-linux/en/docs-7.1.1/install/prerequisites.html).
 - **Mac:** `mps` needs Apple Silicon, and macOS 15 or later for PyTorch 2.15 and later.
 
-To install again, delete the `phoonnx-train` folder and start with a new environment.
+To install another build, delete the `phoonnx-train` folder and start with a new environment.
 
 | Extra | For |
 |---|---|
 | `train` | The core training pipeline (PyTorch Lightning, librosa, torch). It needs PyTorch Lightning 2.6.6 or later. In older releases, [CVE-2026-58659](https://nvd.nist.gov/vuln/detail/CVE-2026-58659) lets a checkpoint run code. No release makes an untrusted checkpoint safe: see [Resuming and fine-tuning](training/training.md#resuming-and-fine-tuning) |
 | `train-eval` | Checkpoint evaluation loop (UTMOS, speaker similarity, quality filters) |
-| `train-pyworld` | The `pyworld` F0 extractor, which the FastPitch, Mixer-TTS, OptiSpeech and StyleTTS2 pitch code can use |
+| `train-pyworld` | The `pyworld` F0 extractor, which the FastPitch, Mixer-TTS, OptiSpeech and StyleTTS2 pitch code can use. Its install needs a C++ compiler, except on Windows with Python 3.11 to 3.13 |
 | `train-fastpitch` | The FastPitch/SpeedySpeech training engine (no extra deps beyond `[train]`) |
 | `train-mixer` | The Mixer-TTS training engine (no extra deps beyond `[train]`) |
 | `train-styletts2` | The StyleTTS2 training engine |
