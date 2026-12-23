@@ -358,11 +358,17 @@ def splits_to_stream(engine) -> bool:
     return name in list_engines() and type(get_adapter(name)) in (VitsAdapter, VitsStreamingAdapter)
 
 
+def config_files(engine_params: dict) -> Dict[str, str]:
+    """The ``*_path`` values of a config's ``engine_params`` that are relative to the config folder."""
+    return {key: value for key, value in engine_params.items()
+            if key.endswith("_path") and isinstance(value, str) and value and not os.path.isabs(value)}
+
+
 def streaming_graphs(model_path, config_dict: dict, config_dir: str,
                      engine_params: Optional[dict] = None) -> Tuple[Any, dict, bool]:
     """Give the graph to open, the config ``engine_params`` of a voice, and whether it streams.
 
-    A config names its decoder graph relative to its own folder. A voice whose
+    A config names its files (each ``*_path``) relative to its own folder. A voice whose
     config sets ``"streaming": true`` and names no decoder graph gets one: its
     single VITS graph is split into an encoder and a decoder, cached next to
     it, so it can stream with no re-export. A graph that does not split loads
@@ -371,8 +377,7 @@ def streaming_graphs(model_path, config_dict: dict, config_dir: str,
     the encoder graph through the ``vits_streaming`` adapter.
     """
     params = config_dict.get("engine_params") or {}
-    if params.get("decoder_path") and not os.path.isabs(params["decoder_path"]):
-        params = {**params, "decoder_path": os.path.join(config_dir, params["decoder_path"])}
+    params = {**params, **{key: os.path.join(config_dir, name) for key, name in config_files(params).items()}}
     has_decoder = bool(params.get("decoder_path") or (engine_params or {}).get("decoder_path"))
     if config_dict.get("streaming") and not has_decoder:
         try:
@@ -655,6 +660,9 @@ class TTSVoice:
                 ``lang_code``. Overrides the configuration's own.
             phoneme_type_str (str, optional): Phoneme type identifier to override the configuration (for example, "arpabet" or "ipa").
             alphabet_str (str, optional): Alphabet override to pass into the VoiceConfig during load.
+            engine_params (dict, optional): Engine settings that win over the ``engine_params`` of the config.
+                A path given here is used as written; a relative ``*_path`` in the config is relative
+                to the config folder.
             providers (Sequence, optional): Ordered ONNX Runtime execution providers, e.g.
                 ``["ROCMExecutionProvider", "CPUExecutionProvider"]``. When omitted, the
                 ``PHOONNX_ONNX_PROVIDERS`` environment variable is used, falling back to

@@ -1267,10 +1267,10 @@ class TestManagerRegistry(ManagerTestCase):
 
 def _scan(voices, lang):
     """The lookup with nothing kept: every voice's distance, every time."""
-    from phoonnx.model_manager import _lookup_distance
-    ranked = sorted(((v, _lookup_distance(v.lang, lang)) for v in voices.values()),
+    from phoonnx.model_manager import _voice_distance
+    ranked = sorted(((v, _voice_distance(v, lang)) for v in voices.values()),
                     key=lambda k: k[1])
-    return [v.voice_id for v, distance in ranked if distance <= 10]
+    return [v.voice_id for v, distance in ranked if distance[0] <= 10]
 
 
 class TestLangVoicesAreKeptPerLanguage(ManagerTestCase):
