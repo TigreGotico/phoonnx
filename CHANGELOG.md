@@ -1,5 +1,13 @@
 # Changelog
 
+## [14.3.2a1](https://github.com/TigreGotico/phoonnx/tree/14.3.2a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.1a2...14.3.2a1)
+
+**Merged pull requests:**
+
+- fix: require PyTorch Lightning 2.6.6, without CVE-2026-58659 [\#1522](https://github.com/TigreGotico/phoonnx/pull/1522) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [14.3.1a2](https://github.com/TigreGotico/phoonnx/tree/14.3.1a2) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.1a1...14.3.1a2)
@@ -356,11 +364,6 @@
 ## [8.0.0a1](https://github.com/TigreGotico/phoonnx/tree/8.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/7.0.0a2...8.0.0a1)
-
-**Breaking changes:**
-
-- refactor!: read the session and the training objects directly, and remove dead adapter helpers [\#1383](https://github.com/TigreGotico/phoonnx/pull/1383) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor!: inline the forwarding helpers of the model manager, the plugin, the voice cache and the voice [\#1382](https://github.com/TigreGotico/phoonnx/pull/1382) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [7.0.0a2](https://github.com/TigreGotico/phoonnx/tree/7.0.0a2) (2026-12-06)
 
