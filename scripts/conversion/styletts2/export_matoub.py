@@ -49,7 +49,7 @@ five tokens here. A smoke test that synthesises the same short phrase it
 exported with would pass. Waveform parity on real sentences of other lengths
 is what catches it, so a successful export is not the finish line.
 
-**Requirements.** torch, transformers, numpy, and the 327 MB weights. The
+**Requirements.** torch, transformers, onnx, numpy, and the 327 MB weights. The
 export uses the TorchScript exporter (``dynamo=False``), so ``onnxscript`` is
 not needed; the dynamo path wants it and then trips a data-dependent guard on
 this graph anyway.
@@ -63,16 +63,18 @@ samples:
     STFT phase, wrapped     max abs error  1.081e-06
     analysis then synthesis max abs error  9.083e-08
 
-The raw phase difference reaches 6.283 on 156 of 5291 bins. That is 2*pi: the
-two implementations put the same angle at -pi and at +pi. Wrapping the
-difference into (-pi, pi] gives the 1.081e-06 above, and the round trip
-confirms it, because a real phase error of 2*pi radians would not reconstruct
-the waveform to 9e-08.
+The sign of a phase of pi matters, although the round trip hides it: the
+generator feeds magnitude and phase to ``noise_convs``. The DC and Nyquist bins
+are real, so each negative one sits on that sign. ``torch.stft`` gives +pi, and
+the replacement gives +pi in torch and in the exported graph.
 
 Run this on a host with torch. ``build_config`` needs nothing but the model's
 own ``vocab.json`` and is covered by
 ``tests/test_export_matoub_config.py``; the ONNX export needs torch and the
 327 MB weights file.
+
+**The pinned revision.** The model is Apache-2.0 at ``MODEL_REVISION``. A later
+revision puts the same weights under a licence that bars commercial use.
 
 Usage:
     python export_matoub.py <model_dir_or_repo_id> <out_dir>
@@ -82,10 +84,12 @@ import sys
 from pathlib import Path
 
 MODEL_ID = "agbalu/Matoub-82M"
-# The revision this recipe was written against. The sha256 of
+# The Apache-2.0 revision this recipe was written against. The sha256 of
 # tokenization_matoub.py at this revision matches the value the model's own
 # export.stats.json records for it.
 MODEL_REVISION = "3d00056f3663d4d1d364e9b12c21230685a0ba9a"
+LICENSE = "Apache-2.0"
+LICENSE_SOURCE = f"https://huggingface.co/{MODEL_ID}/blob/{MODEL_REVISION}/README.md"
 
 SAMPLE_RATE = 24000        # config.json: sampling_rate
 STYLE_WIDTH = 256          # config.json: style_dim 128, and forward wants 2x
@@ -138,6 +142,8 @@ def build_config(vocab: dict) -> dict:
         },
         "source_model": MODEL_ID,
         "source_revision": MODEL_REVISION,
+        "license": LICENSE,
+        "license_source": LICENSE_SOURCE,
     }
 
 
@@ -150,7 +156,9 @@ def _stft_basis(n_fft: int, window):
     k = torch.arange(n_fft // 2 + 1).unsqueeze(1).float()
     n = torch.arange(n_fft).unsqueeze(0).float()
     ang = 2 * math.pi * k * n / n_fft
-    return (torch.cos(ang) * window).unsqueeze(1), (-torch.sin(ang) * window).unsqueeze(1)
+    sin = -torch.sin(ang)
+    sin[0] = sin[-1] = 0.0              # DC and Nyquist are real; float sin(pi*n) is not 0
+    return (torch.cos(ang) * window).unsqueeze(1), (sin * window).unsqueeze(1)
 
 
 def _stft_transform(self, waveform):
@@ -164,7 +172,12 @@ def _stft_transform(self, waveform):
     xp = F.pad(waveform.unsqueeze(1), (n_fft // 2, n_fft // 2), mode="reflect")
     re = F.conv1d(xp, cos.to(waveform.device), stride=hop)
     im = F.conv1d(xp, sin.to(waveform.device), stride=hop)
-    return torch.sqrt(re ** 2 + im ** 2 + 1e-12), torch.atan2(im, re)
+    # A negative real bin has phase +pi in torch.stft. The exported atan2 gives
+    # -pi for it, and the decoder feeds the phase to a convolution, so the sign
+    # is audible.
+    phase = torch.where((im == 0) & (re < 0), torch.full_like(re, torch.pi),
+                        torch.atan2(im, re))
+    return torch.sqrt(re ** 2 + im ** 2 + 1e-12), phase
 
 
 def _stft_inverse(self, magnitude, phase):
@@ -253,6 +266,19 @@ def _use_eager_albert_without_mask(model) -> None:
     bert.forward = _forward_without_mask
 
 
+def check_license(source: Path) -> None:
+    """Refuse a model directory whose card does not state Apache-2.0.
+
+    The weights are the same under each licence, so only the card tells them
+    apart.
+    """
+    front_matter = (source / "README.md").read_text(encoding="utf-8").split("\n---", 1)[0]
+    if "license: apache-2.0" not in front_matter.splitlines():
+        raise ValueError(
+            f"{source}/README.md does not state 'license: apache-2.0'; use "
+            f"revision {MODEL_REVISION} of {MODEL_ID}")
+
+
 def resolve_model_dir(model_dir: str) -> Path:
     """A local directory, or a repo id fetched into the shared cache.
 
@@ -292,10 +318,12 @@ def export(model_dir: str, out_dir: Path) -> None:
     # disk: the caller was left with a partial output directory and a
     # traceback. Everything that can fail on the argument now fails first, so
     # a bad argument costs nothing.
-    config = build_config(load_vocab(model_dir))
+    source = resolve_model_dir(model_dir)
+    config = build_config(load_vocab(str(source)))
+    check_license(source)
 
     model = AutoModelForTextToWaveform.from_pretrained(
-        model_dir, trust_remote_code=True, revision=MODEL_REVISION).eval()
+        str(source), trust_remote_code=True).eval()
 
     style = model.voice.detach().cpu().numpy().astype(np.float32)
     if style.shape != (1, STYLE_WIDTH):
@@ -387,6 +415,7 @@ VOICE_INDEX_ENTRY = {
         "voice_id": "TigreGotico/phoonnx_kab_male_matoub",
         "model_url": "<mirror>/model.onnx",
         "config_url": "<mirror>/config.json",
+        "style_url": "<mirror>/style.bin",
         "vocab_url": None,
         "tokenizer_config_url": None,
         "tokens_url": None,
@@ -395,6 +424,8 @@ VOICE_INDEX_ENTRY = {
         "alphabet": "ipa",
         "engine": "styletts2",
         "lang": "kab",
+        "license": LICENSE,
+        "license_source": LICENSE_SOURCE,
     }
 }
 

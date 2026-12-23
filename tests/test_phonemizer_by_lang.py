@@ -1,5 +1,6 @@
 """A voice with ``phonemizer_identity_by_lang`` reads each language through the phonemizer of its entry."""
 import logging
+import re
 from dataclasses import asdict
 from unittest.mock import patch
 from types import SimpleNamespace
@@ -192,6 +193,38 @@ def test_the_first_read_of_a_language_compares_its_entry_once():
 
 def test_a_language_entry_that_matches_the_running_phonemizer_gives_no_warning():
     assert _mwl_warnings(_running_mwl_identity()) == []
+
+
+def test_the_first_read_of_a_language_names_its_unreadable_entry():
+    """The warning names the language that is read, not the voice's own language."""
+    entry = {"backend": "orthography2ipa", "lang": "mwl"}
+    voice = _voice(dict(BY_LANG, mwl=entry))
+    with patch("phoonnx.voice.LOG") as log:
+        for _ in range(2):
+            list(voice.prepare("L sol queima", SynthesisConfig(language="mwl")))
+            voice._lang_checks["mwl"].join(timeout=30)
+    warnings = [str(call.args[0]) for call in log.warning.call_args_list if "cannot compare" in str(call.args[0])]
+    assert len(warnings) == 1
+    assert f"cannot compare phonemizer_identity_by_lang['mwl'] {entry!r} with the running phonemizer" in warnings[0]
+
+
+@pytest.mark.parametrize("read", [
+    lambda voice: voice.phonemize("casa", "gl"),
+    lambda voice: list(voice.prepare("O can corre", SynthesisConfig(language="gl"))),
+], ids=["phonemize", "prepare"])
+def test_a_changed_lexicon_of_galician_warns_for_galician(read):
+    """Only the o2i-lexicons part of the ``gl`` entry differs; the entry of the voice's own language is not named."""
+    running = asdict(get_phonemizer(PhonemeType.ORTHOGRAPHY2IPA).identity("gl-ES"))
+    trained = dict(running, revision=re.sub("o2i-lexicons==[^;]+", "o2i-lexicons==0.0.1", running["revision"]))
+    assert trained != running
+    voice = _voice(dict(BY_LANG, gl=trained))
+    with patch("phoonnx.voice.LOG") as log:
+        read(voice)
+        voice._lang_checks["gl"].join(timeout=30)
+    warnings = [str(call.args[0]) for call in log.warning.call_args_list if "trained with" in str(call.args[0])]
+    assert warnings == [
+        f"Voice <voice> was trained with another phonemizer for gl: revision: trained {trained['revision']!r}, "
+        f"running {running['revision']!r}. The voice loads, but its pronunciation can differ from training."]
 
 
 @pytest.mark.parametrize("code, expected", [("gl", True), ("gl-ES", True), ("es-CO", True), ("fr-FR", False), (None, False), (3, True), (99, False)])

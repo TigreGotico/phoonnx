@@ -351,6 +351,18 @@ When `TTSVoice` loads a voice, it starts the comparison of the block with the
 phonemizer that runs. The comparison runs in a background thread, and the load
 does not wait for it. Thus the warning can come after `load` returns.
 
+A voice with
+[`phonemizer_identity_by_lang`](#phonemizer-for-each-language) compares each
+language with its own entry. The load checks the entry of `lang_code`. The first
+call of `synthesize`, `prepare` or `phonemize` in another language checks the
+entry of that language, also in a background thread. Each loaded `TTSVoice`
+checks a language one time, so the warning does not come again for each
+sentence. The warning names the language, for example
+`was trained with another phonemizer for gl` for Galician.
+
+When `lang_code` has no entry, the load checks the top-level
+`phonemizer_identity` block. Any other language that has no entry is not checked.
+
 When a field is different, phoonnx logs one warning. The warning names the
 voice, each field that is different, and the trained and the running value.
 The voice loads and speaks as usual. This example is a voice that was trained
@@ -378,13 +390,26 @@ The comparison follows these rules:
 - `frontend` is `null` when preprocess called the backend directly. A `null`
   value is not compared.
 - A voice without the block, or with an empty block, gives no warning.
-- A block that phoonnx cannot read, such as a string or a block without
-  `lang`, gives one warning. A phonemizer that cannot report its identity also
-  gives one warning. In both cases the voice loads without the check.
+- A `phonemizer_identity` that phoonnx cannot read, such as a string or a block
+  without `lang`, gives one warning. A phonemizer that cannot report its
+  identity also gives one warning. In both cases the voice loads without the
+  check.
+- An entry of `phonemizer_identity_by_lang` selects the phonemizer of its
+  language, so it must be a block with a valid `backend` and a `lang`. Without
+  a valid `backend` the voice does not load. Without `lang` a call in that
+  language raises `KeyError`.
+- The warning for a block that phoonnx cannot read says
+  `cannot compare phonemizer_identity`. For the entry of a language, it says
+  `cannot compare phonemizer_identity_by_lang['gl']`. The check needs the
+  keys `backend`, `distribution`, `version` and `lang`. An entry with only
+  `backend` and `lang` selects the phonemizer of its language, but it gives this
+  warning. To clear it, copy the whole identity of the training phonemizer,
+  `revision` included. An entry without `revision` gives the mismatch warning,
+  because an absent `revision` differs from the running one.
 - An engine that reads text and not phonemes (`"alphabet": "graphemes"`) is not
   checked.
 
-To clear the warning, install the phonemizer release in the trained block, or
+To clear a mismatch warning, install the phonemizer release of the trained block, or
 train the voice again with the running phonemizer.
 
 ## Engine Enum
