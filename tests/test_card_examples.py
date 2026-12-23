@@ -1097,8 +1097,22 @@ INDEX = [entry for path in sorted((Path(card_examples.__file__).resolve().parent
          for entry in json.loads(path.read_text("utf-8")).values()]
 
 
+class StubTokenizer:
+    """The Tokenizer of tokenizers 1.0: only the object that compile() returns encodes."""
+
+    def __init__(self, model=None):
+        pass
+
+    @classmethod
+    def from_file(cls, path):
+        return cls()
+
+    def compile(self):
+        return types.SimpleNamespace(encode=lambda text: types.SimpleNamespace(ids=[1]))
+
+
 def tokenizer_examples():
-    """The first voice of the bundled index, by engine, whose example reads a tokenizer.json."""
+    """The first voice of the bundled index, by engine, whose example uses the tokenizers package."""
     found = {}
     for entry in INDEX:
         if entry.get("engine") in card_examples.INDEX_TEMPLATES and entry["engine"] not in found:
@@ -1107,20 +1121,27 @@ def tokenizer_examples():
                 code = standalone_example(entry, files, repo_id=files["model"]["repo"], text="a")
             except UnsupportedExample:
                 continue
-            if "Tokenizer.from_file(" in code:
+            if "from tokenizers import" in code:
                 found[entry["engine"]] = code
     return found
 
 
-@pytest.mark.parametrize("engine, code", tokenizer_examples().items())
-def test_the_tokenizer_of_an_example_encodes(engine, code, tmp_path):
-    """A tokenizers 1.x Tokenizer only encodes after compile()."""
-    tokenizers = pytest.importorskip("tokenizers", minversion="1.0")
-    path = tmp_path / "tokenizer.json"
-    tokenizers.Tokenizer(tokenizers.models.WordLevel({"a": 0, "b": 1}, "a")).save(str(path))
-    names = {"Tokenizer": tokenizers.Tokenizer, "hf_hub_download": lambda *args, **kwargs: str(path), "repo": "a/b"}
-    lines = [line for line in code.splitlines() if "= Tokenizer.from_file(" in line]
+TOKENIZER_EXAMPLES = tokenizer_examples()
+
+
+def test_the_examples_that_use_the_tokenizers_package():
+    assert set(TOKENIZER_EXAMPLES) == {"arktts", "chatterbox", "indic_parler", "llasa", "neutts", "omnivoice",
+                                       "orpheus", "outetts", "pockettts", "qwen3tts", "sparktts"}
+
+
+@pytest.mark.parametrize("engine", TOKENIZER_EXAMPLES)
+def test_the_tokenizer_of_an_example_encodes(engine):
+    code = TOKENIZER_EXAMPLES[engine]
+    names = {"Tokenizer": StubTokenizer, "models": types.SimpleNamespace(Unigram=lambda vocab, unk: None),
+             "hf_hub_download": lambda *args, **kwargs: "", "repo": "", "pieces": [], "unk": 0}
+    lines = [line for line in code.splitlines() if "tokenizer = " in line]
     exec("\n".join(lines), names)
+    assert lines
     for line in lines:
         assert names[line.split(" = ")[0]].encode("b").ids == [1]
     assert '"tokenizers>=1.0"' in code.splitlines()[1]
