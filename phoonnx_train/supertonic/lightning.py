@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import asdict
+from pathlib import PosixPath
 from typing import Any, Dict, List, Optional
 
 import pytorch_lightning as pl
@@ -205,8 +206,10 @@ class _NeedsFrozenAE(_StageBase):
         if not ae_checkpoint:
             raise ValueError(f"stage {self.stage_name!r} needs a trained autoencoder checkpoint "
                              "(ae_checkpoint) to produce latent targets")
-        # the hyper-parameters of an autoencoder that was built with a tokenizer hold it
-        with torch.serialization.safe_globals([CharTokenizer]):
+        # The hyper-parameters keep the tokenizer and the paths that the autoencoder was built with.
+        # Python 3.13 saves a path under the second name.
+        with torch.serialization.safe_globals([
+                CharTokenizer, (PosixPath, "pathlib.PosixPath"), (PosixPath, "pathlib._local.PosixPath")]):
             ckpt = torch.load(ae_checkpoint, map_location="cpu", weights_only=True)
         found = ckpt.get("supertonic_stage")
         if found is not None and found != AutoencoderModule.stage_name:

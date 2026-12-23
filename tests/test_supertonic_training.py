@@ -9,6 +9,7 @@ and a truncated checkpoint.
 """
 import json
 import os
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -437,6 +438,24 @@ def test_ttl_and_dp_lightning_fit_with_frozen_ae(tmp_path):
     dp = DurationPredictorModule(config=cfg, tokenizer=tok, dataset=[flist], root_dir=str(tmp_path),
                                  ae_checkpoint=ae_ckpt, batch_size=2, num_workers=0)
     _trainer(tmp_path, max_steps=2).fit(dp)
+
+
+def test_an_autoencoder_built_with_a_tokenizer_and_paths_gives_the_latent_targets(tmp_path):
+    """Lightning saves both in the hyper-parameters of the checkpoint."""
+    from phoonnx_train.supertonic.lightning import AutoencoderModule, TextToLatentModule
+    flist = Path(_write_corpus(tmp_path))
+    cfg = tiny_config(64)
+    tok = CharTokenizer.build_from_texts(["hello world number 0"], ["en"])
+    ae = AutoencoderModule(config=cfg, tokenizer=tok, dataset=[flist], root_dir=tmp_path,
+                           batch_size=2, segment_seconds=0.4)
+    trainer = _trainer(tmp_path, max_steps=1)
+    trainer.fit(ae)
+    trainer.save_checkpoint(tmp_path / "ae.ckpt")
+
+    ttl = TextToLatentModule(config=cfg, tokenizer=tok, dataset=[flist], root_dir=tmp_path,
+                             ae_checkpoint=str(tmp_path / "ae.ckpt"))
+
+    assert all(torch.equal(v, ae.generator.state_dict()[k]) for k, v in ttl.frozen_ae.state_dict().items())
 
 
 def test_lightning_resume_from_checkpoint(tmp_path):
