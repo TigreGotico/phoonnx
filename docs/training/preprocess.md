@@ -186,7 +186,7 @@ Each row of `dataset.jsonl` gets these fields:
 
 | Field | Content |
 |---|---|
-| `text_ids` | The text after the frontend stages (normalization, casing, diacritics), without the phonemizer. It has one grapheme id for each character, between the BOS and EOS ids. Whitespace takes the word blank id. There is no blank between characters |
+| `text_ids` | The text after the frontend stages (normalization, casing, diacritics), without the phonemizer. It has one id for each character, between the BOS and EOS ids. Whitespace takes the word blank id, and each of `, . ! ? : ;` takes its punctuation id, as in `phone_ids`. Any other character takes its grapheme id. There is no blank between characters |
 | `phone_ids` | BOS, one id for each unit, EOS. A phone has the id 4. There is no pad between units. `phoneme_ids` holds the same list |
 | `segment_index` | For each position of `phone_ids`, the index of its segment in `ctc_segments`. It is -1 at every position that is not a phone |
 | `word_spans` | For each word, its `[start, end)` range in `text_ids` and in `phone_ids`, as `{"text": [s, e], "phone": [s, e]}`. A phone word is a run of units between word blanks, so its punctuation is in the range |
@@ -202,7 +202,7 @@ Text words split on whitespace. A `--phonemes-column` value that is a list has o
 |---|---|
 | `engine` | `"phonevits"`. `phoneme_type` keeps the phonemizer that labelled the phones |
 | `special_ids` | The special ids, by symbol |
-| `grapheme_id_map` | One id for each character of the prepared text, from 13, in code point order |
+| `grapheme_id_map` | One id for each character of the prepared text, from 13, in code point order. Whitespace and the punctuation `, . ! ? : ;` are not in the map, because they have special ids |
 | `feature_names` | The names of the phonematcher features, in order |
 | `phonematcher_version` | The phonematcher version that computed the vectors |
 | `ctc_segments` | The segments of all rows, sorted. The IPA head predicts them, and the residual table of the model has one row for each |

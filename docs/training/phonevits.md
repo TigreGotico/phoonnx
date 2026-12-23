@@ -32,7 +32,7 @@ An IPA string becomes a list of units. `phonematcher.segments(ipa, keep_stress=T
 | word blank | 3 |
 | phone | 4. The position also has an index into `ctc_segments` |
 | `ˈ`, `ˌ` | 5, 6 |
-| `,`  `.`  `!`  `?`  `:`  `;` | 7 to 12 |
+| `,`  `.`  `!`  `?`  `:`  `;`, in text and in IPA input | 7 to 12 |
 | grapheme | 13 and above |
 
 A phone position carries the feature vector of its segment. The names of the features come from `phonematcher.FEATURES`. A true feature is 1, a false feature is -1, an unspecified feature is 0, and a number such as a tone stays as it is. The stress marks, the punctuation and the word blank are special units. They never go to `phonematcher.vectorize_phones`.
@@ -47,9 +47,9 @@ For each utterance in a batch, the data loader selects one input mode:
 
 | Mode | Input sequence |
 |---|---|
-| text | The grapheme ids |
+| text | The grapheme ids, with the special ids of the word blanks and the punctuation |
 | IPA | The phone units |
-| mixed | The grapheme ids, with a random fraction of the words replaced by their phone units |
+| mixed | The text sequence, with a random fraction of the words replaced by their phone units |
 
 `--modality-probs` sets the probability of each mode. In mixed mode, `--mix-word-ratio` sets the range of the fraction of words. The fraction is uniform in that range, and at least one word is replaced. A replaced word always changes as a whole word, and the words keep their order.
 

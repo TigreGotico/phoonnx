@@ -131,8 +131,8 @@ class TestPhoneVitsPreprocess(unittest.TestCase):
                           ",": 7, ".": 8, "!": 9, "?": 10, ":": 11, ";": 12})
 
     def test_grapheme_ids_start_at_13_in_sorted_order(self):
-        # the characters of the three texts without a blank, in code point order
-        chars = ["-", ".", "O", "a", "d", "e", "g", "i", "l", "m", "n", "o", "r", "s", "t", "u", "\u00e1", "\u00e3"]
+        # the characters of the three texts without a blank and the full stop, in code point order
+        chars = ["-", "O", "a", "d", "e", "g", "i", "l", "m", "n", "o", "r", "s", "t", "u", "\u00e1", "\u00e3"]
         self.assertEqual(self.config["grapheme_id_map"], {c: 13 + i for i, c in enumerate(chars)})
         self.assertEqual(self.config["num_symbols"], 13 + len(chars))
 
@@ -195,7 +195,6 @@ class TestPhoneVitsPreprocess(unittest.TestCase):
         self.assertIn("PhoneVITS: 3 utterances in, 3 out, 2 mixable, 1 not mixable", self.result.output)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1478")
 def test_text_punctuation_takes_its_special_id():
     row = preprocess.Utterance("a, b.", Path("a.wav"), phonemes=["a"], prepared_text="a, b.")
     graphemes, segments = preprocess.phonevits_symbols({"phoneme_id_map": {}}, [row], {id(row): [(4, "a")]})
@@ -204,7 +203,6 @@ def test_text_punctuation_takes_its_special_id():
     assert preprocess.phonevits_fields(row, [(4, "a")], graphemes, segments)["text_ids"] == [1, 13, 7, 3, 14, 8, 2]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1478")
 @pytest.mark.parametrize("mark, special_id", [(",", 7), (".", 8), ("!", 9), ("?", 10), (":", 11), (";", 12)])
 def test_a_mark_has_one_id_in_the_text_and_in_the_phones(tmp_path, mark, special_id):
     row = {"text": f"a{mark}", "audio": "a.wav", "phones": ["a", mark]}
