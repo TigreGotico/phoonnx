@@ -17,7 +17,6 @@ from phoonnx_train.engines import get_engine
 PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="TigreGotico/phoonnx#1521")
 def test_no_extra_accepts_an_affected_lightning():
     project = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["project"]
     extras = {"dependencies": project["dependencies"], **project["optional-dependencies"]}

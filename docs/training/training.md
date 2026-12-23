@@ -26,6 +26,8 @@ tensorboard --logdir <default-root-dir>/lightning_logs
 
 ## Resuming and fine-tuning
 
+> **Warning:** A checkpoint is a pickle file, and a pickle file can contain code. `--resume-from-checkpoint` and `--resume-from-single-speaker-checkpoint` can run that code with your user rights, with each version of PyTorch Lightning. Use only a checkpoint that you trained, or one from a publisher that you trust. Load any other checkpoint only in an isolated environment that holds no secrets.
+
 To resume an interrupted run, with its optimizer, scheduler and epoch, give the last checkpoint:
 
 ```bash

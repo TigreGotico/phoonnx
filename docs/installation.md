@@ -161,7 +161,7 @@ code, for example `fi`, `hi`, `pl`, `tr` or `uk`. The full list is in `pyproject
 
 | Extra | For |
 |---|---|
-| `train` | The core training pipeline (PyTorch Lightning, librosa, torch) |
+| `train` | The core training pipeline (PyTorch Lightning 2.6.6 or later, librosa, torch) |
 | `train-eval` | Checkpoint evaluation loop (UTMOS, speaker similarity, quality filters) |
 | `train-pyworld` | The `pyworld` F0 extractor, which the FastPitch, Mixer-TTS, OptiSpeech and StyleTTS2 pitch code can use |
 | `train-fastpitch` | The FastPitch/SpeedySpeech training engine (no extra deps beyond `[train]`) |
