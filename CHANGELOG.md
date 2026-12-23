@@ -1,5 +1,61 @@
 # Changelog
 
+## [14.3.1a2](https://github.com/TigreGotico/phoonnx/tree/14.3.1a2) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.1a1...14.3.1a2)
+
+**Merged pull requests:**
+
+- ci: install the CPU build of torch in Build Tests [\#1501](https://github.com/TigreGotico/phoonnx/pull/1501) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [14.3.1a1](https://github.com/TigreGotico/phoonnx/tree/14.3.1a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.0a1...14.3.1a1)
+
+**Merged pull requests:**
+
+- fix: remove the unused CC-BY-NC AudioDec code from the training package [\#1498](https://github.com/TigreGotico/phoonnx/pull/1498) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [14.3.0a1](https://github.com/TigreGotico/phoonnx/tree/14.3.0a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.2.0a2...14.3.0a1)
+
+**Merged pull requests:**
+
+- feat\(index\): list every language of a multi-language voice \(IberianVITS speaks mwl\) [\#1464](https://github.com/TigreGotico/phoonnx/pull/1464) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [14.2.0a2](https://github.com/TigreGotico/phoonnx/tree/14.2.0a2) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.2.0a1...14.2.0a2)
+
+## [14.2.0a1](https://github.com/TigreGotico/phoonnx/tree/14.2.0a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.1.0a1...14.2.0a1)
+
+## [14.1.0a1](https://github.com/TigreGotico/phoonnx/tree/14.1.0a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.8a2...14.1.0a1)
+
+**Merged pull requests:**
+
+- ci\(docker\): fail the image build when English misaki cannot phonemize [\#1480](https://github.com/TigreGotico/phoonnx/pull/1480) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [14.0.8a2](https://github.com/TigreGotico/phoonnx/tree/14.0.8a2) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.8a1...14.0.8a2)
+
+## [14.0.8a1](https://github.com/TigreGotico/phoonnx/tree/14.0.8a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.7a1...14.0.8a1)
+
+## [14.0.7a1](https://github.com/TigreGotico/phoonnx/tree/14.0.7a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.6a2...14.0.7a1)
+
+**Merged pull requests:**
+
+- feat: test-set leak check in the preprocess \(--leak-hashes\) [\#1468](https://github.com/TigreGotico/phoonnx/pull/1468) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [14.0.6a2](https://github.com/TigreGotico/phoonnx/tree/14.0.6a2) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.6a1...14.0.6a2)
@@ -310,10 +366,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/7.0.0a1...7.0.0a2)
 
-**Merged pull requests:**
-
-- docs: correct citations and state weight licences [\#1381](https://github.com/TigreGotico/phoonnx/pull/1381) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [7.0.0a1](https://github.com/TigreGotico/phoonnx/tree/7.0.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/6.0.0a1...7.0.0a1)
@@ -322,17 +374,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/5.0.0a2...6.0.0a1)
 
-**Breaking changes:**
-
-- refactor!: read foreign voice configs with no deprecation warning, and read the voice config fields directly [\#1374](https://github.com/TigreGotico/phoonnx/pull/1374) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [5.0.0a2](https://github.com/TigreGotico/phoonnx/tree/5.0.0a2) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/5.0.0a1...5.0.0a2)
-
-**Merged pull requests:**
-
-- test: stop reading feature names from the orthography2ipa docstring [\#1377](https://github.com/TigreGotico/phoonnx/pull/1377) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [5.0.0a1](https://github.com/TigreGotico/phoonnx/tree/5.0.0a1) (2026-12-06)
 
