@@ -32,6 +32,9 @@ RUN pip install --no-cache-dir uv \
     && (python -m spacy download en_core_web_sm || true) \
     && (python -m unidic download || true)
 
+# Fail the build when the English misaki frontend cannot import or phonemize.
+RUN python -c "from misaki import en; ps, _ = en.G2P(trf=False, british=False, fallback=None)('Hello world, this is a test.'); assert ps.strip(), ps; print(ps)"
+
 RUN useradd -m -u 1000 ovos
 USER ovos
 
