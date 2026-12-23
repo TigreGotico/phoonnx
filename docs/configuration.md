@@ -355,15 +355,22 @@ The comparison follows these rules:
 - `frontend` is `null` when preprocess called the backend directly. A `null`
   value is not compared.
 - A voice without the block, or with an empty block, gives no warning.
-- A block that phoonnx cannot read, such as a string or a block without
-  `lang`, gives one warning. A phonemizer that cannot report its identity also
-  gives one warning. In both cases the voice loads without the check.
+- A `phonemizer_identity` that phoonnx cannot read, such as a string or a block
+  without `lang`, gives one warning. A phonemizer that cannot report its
+  identity also gives one warning. In both cases the voice loads without the
+  check.
+- An entry of `phonemizer_identity_by_lang` selects the phonemizer of its
+  language, so it must be a block with a valid `backend` and a `lang`. Without
+  a valid `backend` the voice does not load. Without `lang` a call in that
+  language raises `KeyError`.
 - The warning for a block that phoonnx cannot read says
   `cannot compare phonemizer_identity`. For the entry of a language, it says
   `cannot compare phonemizer_identity_by_lang['gl']`. The check needs the
   keys `backend`, `distribution`, `version` and `lang`. An entry with only
   `backend` and `lang` selects the phonemizer of its language, but it gives this
-  warning. To clear it, add the missing keys of the training phonemizer.
+  warning. To clear it, copy the whole identity of the training phonemizer,
+  `revision` included. An entry without `revision` gives the mismatch warning,
+  because an absent `revision` differs from the running one.
 - An engine that reads text and not phonemes (`"alphabet": "graphemes"`) is not
   checked.
 

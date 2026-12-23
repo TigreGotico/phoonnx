@@ -195,6 +195,19 @@ def test_a_language_entry_that_matches_the_running_phonemizer_gives_no_warning()
     assert _mwl_warnings(_running_mwl_identity()) == []
 
 
+def test_the_first_read_of_a_language_names_its_unreadable_entry():
+    """The warning names the language that is read, not the voice's own language."""
+    entry = {"backend": "orthography2ipa", "lang": "mwl"}
+    voice = _voice(dict(BY_LANG, mwl=entry))
+    with patch("phoonnx.voice.LOG") as log:
+        for _ in range(2):
+            list(voice.prepare("L sol queima", SynthesisConfig(language="mwl")))
+            voice._lang_checks["mwl"].join(timeout=30)
+    warnings = [str(call.args[0]) for call in log.warning.call_args_list if "cannot compare" in str(call.args[0])]
+    assert len(warnings) == 1
+    assert f"cannot compare phonemizer_identity_by_lang['mwl'] {entry!r} with the running phonemizer" in warnings[0]
+
+
 @pytest.mark.parametrize("read", [
     lambda voice: voice.phonemize("casa", "gl"),
     lambda voice: list(voice.prepare("O can corre", SynthesisConfig(language="gl"))),
