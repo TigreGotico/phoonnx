@@ -279,6 +279,9 @@ normalisation reads the code of the key, and the backend reads `lang`. phoonnx
 builds one phonemizer for each entry, on the first call that needs it. The other
 keys of an entry, such as `version` and `revision`, are provenance data that phoonnx does not read.
 
+- Each entry must be a JSON object with a valid `backend` and a `lang`. When an
+  entry is a string or has no valid `backend`, the voice does not load. When an
+  entry has no `lang`, each call in that language fails.
 - A language with no entry keeps `phoneme_type`.
 - Language id 0 (`und`) takes IPA input and uses no phonemizer.
 - A code that `lang_id_map` lacks gives a `ValueError`, as for any
@@ -355,20 +358,30 @@ The comparison follows these rules:
 - `frontend` is `null` when preprocess called the backend directly. A `null`
   value is not compared.
 - A voice without the block, or with an empty block, gives no warning.
-- A block that phoonnx cannot read, such as a string or a block without
-  `lang`, gives one warning. A phonemizer that cannot report its identity also
-  gives one warning. In both cases the voice loads without the check.
-- The warning for a block that phoonnx cannot read says
-  `cannot compare phonemizer_identity`. For the entry of a language, it says
-  `cannot compare phonemizer_identity_by_lang['gl']`. The check needs the
-  keys `backend`, `distribution`, `version` and `lang`. An entry with only
-  `backend` and `lang` selects the phonemizer of its language, but it gives this
-  warning. To clear it, add the missing keys of the training phonemizer.
+- A top-level `phonemizer_identity` block that phoonnx cannot read, such as a
+  string or a block without `lang`, gives one warning,
+  `cannot compare phonemizer_identity`. The voice loads without the check.
+- An entry with only `backend` and `lang` is sufficient to read its language, but
+  not to compare it. It gives one warning, for example
+  `cannot compare phonemizer_identity_by_lang['gl']`. The voice speaks that
+  language as usual, and no action is necessary. An entry without `backend` or
+  `lang` gives an error, as
+  [Phonemizer for each language](#phonemizer-for-each-language) explains.
+- A phonemizer that cannot report its identity also gives a `cannot compare`
+  warning, and the voice loads without the check.
+- To make an entry complete, copy all the keys of the training identity:
+  `backend`, `distribution`, `version`, `lang`, `revision` and `frontend`.
+  Without `distribution` or `version`, the `cannot compare` warning stays.
+  Without `revision`, the entry gives the mismatch warning. Do not copy the
+  identity of the running phonemizer when another release made the training
+  phonemes. That hides the difference. When you do not know the training
+  identity, keep only `backend` and `lang`.
 - An engine that reads text and not phonemes (`"alphabet": "graphemes"`) is not
   checked.
 
-To clear a mismatch warning, install the phonemizer release of the trained block, or
-train the voice again with the running phonemizer.
+To clear a mismatch of `version` or `revision`, install the phonemizer release of
+the trained block and the package versions that its `revision` covers. As an
+alternative, train the voice again with the running phonemizer.
 
 ## Engine Enum
 

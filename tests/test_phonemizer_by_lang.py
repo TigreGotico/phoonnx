@@ -214,6 +214,22 @@ def test_a_changed_lexicon_of_galician_warns_for_galician(read):
         f"running {running['revision']!r}. The voice loads, but its pronunciation can differ from training."]
 
 
+@pytest.mark.parametrize("read", [
+    lambda voice: voice.phonemize("casa", "es-CO"),
+    lambda voice: list(voice.prepare("El perro corre", SynthesisConfig(language="es-CO"))),
+], ids=["phonemize", "prepare"])
+def test_the_first_read_of_an_entry_that_cannot_be_compared_names_its_language(read):
+    entry = {"backend": "orthography2ipa", "lang": "es-419"}
+    voice = _voice(dict(BY_LANG, **{"es-CO": entry}))
+    with patch("phoonnx.voice.LOG") as log:
+        for _ in range(2):
+            read(voice)
+            voice._lang_checks["es-CO"].join(timeout=30)
+    warnings = [str(call.args[0]) for call in log.warning.call_args_list if "cannot compare" in str(call.args[0])]
+    assert len(warnings) == 1
+    assert f"cannot compare phonemizer_identity_by_lang['es-CO'] {entry!r} with the running phonemizer" in warnings[0]
+
+
 @pytest.mark.parametrize("code, expected", [("gl", True), ("gl-ES", True), ("es-CO", True), ("fr-FR", False), (None, False), (3, True), (99, False)])
 def test_a_voice_with_a_language_map_takes_the_codes_of_its_map(code, expected):
     """The OVOS plugin passes ``language`` only when ``takes_language`` is True."""
