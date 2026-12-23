@@ -159,6 +159,16 @@ code, for example `fi`, `hi`, `pl`, `tr` or `uk`. The full list is in `pyproject
 
 ### Training extras
 
+The `train` extra needs PyTorch 2.10 or later. With an older release, a crafted dataset or
+checkpoint file can run code on your computer, even where phoonnx reads only tensors
+([CVE-2026-24747](https://github.com/advisories/GHSA-63cw-57p8-fm3p)). No PyTorch release makes
+a checkpoint from an untrusted source safe, because some checkpoints hold Python objects that
+phoonnx must load.
+
+If you use a PyTorch build for a specific CUDA or ROCm version, install PyTorch 2.10 or later
+from the [index of that build](https://pytorch.org/get-started/locally/) before you install the
+extra. Otherwise the installer replaces an older build with the default one.
+
 | Extra | For |
 |---|---|
 | `train` | The core training pipeline (PyTorch Lightning, librosa, torch) |

@@ -65,8 +65,8 @@ test = [
     "setuptools>=68",
     "wheel",
     # the training-engine tests train tiny models; the CPU wheels come from the
-    # pytorch-cpu index at the end of this file
-    "torch>=2.3",
+    # pytorch-cpu index at the end of this file. For the floor, see the train extra.
+    "torch>=2.10",
     "torchaudio",
     "pytorch-lightning>=2.1",
     "ovos-plugin-manager>=2.2.0",
@@ -179,8 +179,9 @@ train = [
     "numba>=0.66",
     "pytorch-lightning>=2.1",
     # torch<2.3 is built against NumPy 1 and cannot convert NumPy 2 arrays;
-    # diffusers 0.42 needs torch.accelerator, added in torch 2.6
-    "torch>=2.6",
+    # diffusers 0.42 needs torch.accelerator, added in torch 2.6.
+    # Before 2.10 a crafted file gets past weights_only (CVE-2026-24747).
+    "torch>=2.10",
     "tqdm",
     "scipy",
     # the training entry points are click commands
