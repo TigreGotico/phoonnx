@@ -1,5 +1,21 @@
 # Changelog
 
+## [14.2.0a2](https://github.com/TigreGotico/phoonnx/tree/14.2.0a2) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.2.0a1...14.2.0a2)
+
+## [14.2.0a1](https://github.com/TigreGotico/phoonnx/tree/14.2.0a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.1.0a1...14.2.0a1)
+
+## [14.1.0a1](https://github.com/TigreGotico/phoonnx/tree/14.1.0a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.8a2...14.1.0a1)
+
+**Merged pull requests:**
+
+- ci\(docker\): fail the image build when English misaki cannot phonemize [\#1480](https://github.com/TigreGotico/phoonnx/pull/1480) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [14.0.8a2](https://github.com/TigreGotico/phoonnx/tree/14.0.8a2) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.8a1...14.0.8a2)
@@ -337,10 +353,6 @@
 ## [6.0.0a1](https://github.com/TigreGotico/phoonnx/tree/6.0.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/5.0.0a2...6.0.0a1)
-
-**Breaking changes:**
-
-- refactor!: read foreign voice configs with no deprecation warning, and read the voice config fields directly [\#1374](https://github.com/TigreGotico/phoonnx/pull/1374) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [5.0.0a2](https://github.com/TigreGotico/phoonnx/tree/5.0.0a2) (2026-12-06)
 
