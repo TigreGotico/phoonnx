@@ -7,6 +7,7 @@ from tests.conftest import retry_download
 # sampling_rate in config.json of the source model on Hugging Face
 SOURCE_RATES = {
     "hf_community/kakao-enterprise/vits-ljs": 22050,
+    "hf_community/kakao-enterprise/vits-ljs-eng": 22050,
     "hf_community/ylacombe/vits_ljs_welsh_female_monospeaker": 22050,
 }
 

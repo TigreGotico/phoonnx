@@ -16,7 +16,7 @@
     },
     "hf_community/kakao-enterprise/vits-ljs-eng": {
         "voice_id": "hf_community/kakao-enterprise/vits-ljs-eng",
-        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-ljs-bricksdisplay-graphemes/resolve/49942a003a56ac28a63c455132acd8f82f8ba735/model.onnx",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-ljs-bricksdisplay-graphemes/resolve/4f37b9299cc4d80c6e9f7cf9e3a017212695a37c/model.onnx",
         "phoneme_type": "graphemes",
         "lang": "en-US",
         "tokens_url": null,
@@ -25,7 +25,7 @@
         "phoneme_map_url": null,
         "alphabet": "unicode",
         "engine": "transformers",
-        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-ljs-bricksdisplay-graphemes/resolve/49942a003a56ac28a63c455132acd8f82f8ba735/config.json",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-ljs-bricksdisplay-graphemes/resolve/4f37b9299cc4d80c6e9f7cf9e3a017212695a37c/config.json",
         "license": "MIT",
         "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-ljs-bricksdisplay-graphemes"
     },
