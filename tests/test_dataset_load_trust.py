@@ -10,10 +10,12 @@ import pickle
 import pytest
 import torch
 
+from phoonnx_train.engines.rapido import _QUALITY_PRESETS
 from phoonnx_train.fastpitch.lightning import ForwardTTSDataset
 from phoonnx_train.matcha.dataset import MatchaDataset
 from phoonnx_train.mixertts.lightning import MixerTTSDataset
 from phoonnx_train.rapido.dataset import RapidoDataset, latent_cache_path
+from phoonnx_train.rapido.lightning import RapidoModule
 from phoonnx_train.torch_compat import trusting_torch_load
 from phoonnx_train.vits.dataset import PhoonnxDataset
 from phoonnx_train.zipvoice.lightning import ZipVoiceDataset
@@ -76,6 +78,25 @@ def test_training_does_not_run_the_code_in_a_dataset_file(tmp_path, case):
 
     with trusting_torch_load(), pytest.raises(pickle.UnpicklingError):
         dataset[0]
+
+    assert not ran.exists()
+
+
+@pytest.mark.parametrize("planted", ["latents", "audio"])
+def test_rapido_setup_does_not_run_the_code_in_a_dataset_file(tmp_path, monkeypatch, planted):
+    """``trainer.fit`` calls ``setup``, which reads the latents, or encodes the audio when they are missing."""
+    ran = tmp_path / "ran"
+    audio = tmp_path / "a.pt"
+    torch.save(RunsCode(ran), latent_cache_path(audio) if planted == "latents" else audio)
+    jsonl = tmp_path / "dataset.jsonl"
+    jsonl.write_text(json.dumps({"phoneme_ids": [1, 2, 3], "audio_norm_path": str(audio),
+                                 "audio_spec_path": str(tmp_path / "a.spec.pt")}) + "\n", encoding="utf-8")
+    monkeypatch.setattr("phoonnx_train.rapido.audio_vae.load_audio_vae", lambda device: None)
+    module = RapidoModule(num_symbols=8, num_speakers=1, boundary_ids=[], blank=None, sample_rate=22050,
+                          dataset=[str(jsonl)], model_params=_QUALITY_PRESETS["low"])
+
+    with trusting_torch_load(), pytest.raises(pickle.UnpicklingError):
+        module.setup("fit")
 
     assert not ran.exists()
 

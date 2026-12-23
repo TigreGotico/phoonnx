@@ -8,13 +8,15 @@ import torch
 
 @contextmanager
 def trusting_torch_load():
-    """torch>=2.6 defaults torch.load(weights_only=True), which rejects
-    pickled Lightning checkpoints. Loading your own checkpoint is trusted —
-    force weights_only=False for the duration of the context."""
+    """In this context a ``torch.load`` that does not set ``weights_only`` loads
+    pickled objects, as the Lightning checkpoint of a resumed run needs. torch
+    2.6 and later refuse them by default. A file that can come from another
+    person, such as a dataset tensor, must ask for ``weights_only=True``,
+    which this context keeps."""
     orig = torch.load
 
     def _load(*a: Any, **k: Any):
-        # a caller that asks for weights_only=True keeps it; Lightning passes None for "not set"
+        # Lightning passes None for "not set"
         if k.get("weights_only") is None:
             k["weights_only"] = False
         return orig(*a, **k)
