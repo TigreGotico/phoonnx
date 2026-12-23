@@ -8,6 +8,7 @@ import click
 import torch
 from pytorch_lightning import Trainer
 from pytorch_lightning.callbacks import ModelCheckpoint
+from pytorch_lightning.plugins.environments import SLURMEnvironment
 
 from phoonnx_train.engines import get_engine, list_engines
 from phoonnx_train.engines.base import TrainingEngineConfig
@@ -65,6 +66,21 @@ def _checkpoint_langs(path: str, dataset_langs: int) -> Optional[int]:
         return None
     rows = read_checkpoint(path)["hyper_parameters"].get("n_langs", 0)
     return rows if rows > dataset_langs else None
+
+
+def _refuse_slurm_checkpoint_of_dataset(root_dir: Path, dataset_dir: Path) -> None:
+    """On SLURM, Lightning resumes from an ``hpc_ckpt_<n>.ckpt`` in the root folder of the run.
+
+    In the dataset folder, that file can be a part of the dataset and not of the run.
+    """
+    if not SLURMEnvironment.detect() or not root_dir.resolve().is_relative_to(dataset_dir.resolve()):
+        return
+    found = sorted(root_dir.glob("*hpc_ckpt_*"))
+    if found:
+        raise click.UsageError(
+            f"{found[-1]} is in the dataset folder, so training does not resume from it. If your run wrote it, "
+            "give it to --resume-from-checkpoint. If not, remove it. A run with a --default-root-dir outside "
+            "the dataset folder resumes without this option")
 
 
 def _floats(flag: str, text: str, count: int) -> list:
@@ -407,6 +423,10 @@ def main(
         )
         _LOGGER.info("Warm-started weights from checkpoint: %s", resume_from_checkpoint)
 
+    run_dir = Path(default_root_dir) if default_root_dir else Path.cwd()
+    if not fit_ckpt_path:
+        _refuse_slurm_checkpoint_of_dataset(run_dir, dataset_path)
+
     if resume_from_single_speaker_checkpoint:
         training_engine.load_checkpoint(
             model,
@@ -434,7 +454,6 @@ def main(
     from phoonnx_train.evaluation.callbacks import (EvalScoreboardCallback,
                                                     StopFileCallback)
 
-    run_dir = Path(default_root_dir) if default_root_dir else Path.cwd()
     run_dir.mkdir(parents=True, exist_ok=True)
     callbacks.append(StopFileCallback(run_dir / "stop.flag"))
 
@@ -522,11 +541,9 @@ def main(
             )
 
     _LOGGER.info("Training started!")
-    # torch>=2.6 defaults torch.load(weights_only=True), which rejects our own
-    # pickled Lightning checkpoints on ckpt_path resume.
-    from phoonnx_train.torch_compat import trusting_torch_load
-    with trusting_torch_load():
-        trainer.fit(model, ckpt_path=fit_ckpt_path)
+    # Our own checkpoints can hold pickled objects, so a checkpoint that the user
+    # names loads them. Lightning can also find a checkpoint by itself, on SLURM.
+    trainer.fit(model, ckpt_path=fit_ckpt_path, weights_only=not fit_ckpt_path)
 
 
 if __name__ == '__main__':

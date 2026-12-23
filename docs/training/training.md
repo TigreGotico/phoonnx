@@ -28,7 +28,9 @@ tensorboard --logdir <default-root-dir>/lightning_logs
 
 > **Warning:** A checkpoint can contain code, and a command that loads the file can run that code. The code can read, change or delete your files.
 >
-> This warning applies to every training, evaluation and export command on this page. It covers every option, argument and `engine_params` key that takes a checkpoint or a pretrained model. Some examples are `--resume-from-checkpoint`, `--consistency-teacher`, `--warm-start`, `--warm-start-from`, `f0_path`, `plbert_dir` and the checkpoint that you give to `export_onnx`. It also covers a preprocessed dataset from another person, because its `.pt` files can contain code too.
+> This warning applies to every training, evaluation and export command on this page. It covers every option and argument that takes a checkpoint or a pretrained model. Some examples are `--resume-from-checkpoint`, `--consistency-teacher`, `--warm-start`, `--warm-start-from` and the checkpoint that you give to `export_onnx`.
+>
+> The files of a dataset folder are different. `phoonnx_train.train` loads only tensors and plain values from them, and stops with an `UnpicklingError` when a file holds other objects. This includes each file that an `engine_params` key of the `config.json` names, such as `f0_path` or `plbert_dir`.
 >
 > These commands need PyTorch Lightning 2.6.6 or later (see [Training extras](../installation.md#training-extras)). To upgrade an older release, run `pip install --pre -U "phoonnx[train]"`. No version makes an untrusted file safe. When a checkpoint loads as "weights only", the run does not restore the optimizer. This does not mean that the file is safe.
 >
@@ -40,6 +42,8 @@ To resume an interrupted run, with its optimizer, scheduler and epoch, give the 
 python -m phoonnx_train.train --dataset-dir train_out --default-root-dir train_out/runs \
   --resume-from-checkpoint train_out/runs/lightning_logs/version_0/checkpoints/epoch=50-step=12750.ckpt
 ```
+
+On SLURM, PyTorch Lightning saves `hpc_ckpt_<n>.ckpt` in the `--default-root-dir` folder when the job gets the requeue signal, and the requeued job resumes from it. Put this folder outside the dataset folder. When training finds such a file in the dataset folder, it stops, because the file can be a part of the dataset. To continue from a file that your run wrote, give it to `--resume-from-checkpoint`. The `matcha` and `optispeech` engines always need this option after a requeue, because their checkpoints hold Python objects.
 
 To fine-tune a voice on another speaker or dataset, first preprocess that data with `--prev-config` set to the `config.json` of the base voice. This keeps the phoneme id map (see the [fine-tuning options](preprocess.md#fine-tuning-phoneme-map)). Then train with `--resume-from-checkpoint` set to the base checkpoint.
 
@@ -281,7 +285,7 @@ Select the stage with `stage` in `engine_params`:
 | `second` | PL-BERT, the duration and prosody predictors, style diffusion after `diff_epoch`, and the joint decoder with SLM adversarial loss after `joint_epoch`. It starts from the stage 1 checkpoint (`first_stage_path`) |
 | `finetune` | The `second` recipe with diffusion and the joint stage on from epoch 0, to adapt a checkpoint to another speaker or dataset |
 
-These `engine_params` keys set the auxiliary models. The [warning about checkpoints](#resuming-and-fine-tuning) applies to each of these files, and to `first_stage_path`:
+These `engine_params` keys set the auxiliary models:
 
 | Key | Model | Source |
 |---|---|---|
@@ -289,6 +293,15 @@ These `engine_params` keys set the auxiliary models. The [warning about checkpoi
 | `f0_path` | JDC pitch extractor | Upstream `Utils/JDC/bst.t7` |
 | `plbert_dir` | PL-BERT | Upstream `Utils/PLBERT/` (English). Pretrained es and ca: [PL-BERT-wp-es](https://huggingface.co/BSC-LT/PL-BERT-wp-es). gl: [PL-ModernBERT-gl](https://huggingface.co/proxectonos/PL-ModernBERT-gl). Or train one with `--engine styletts2-plbert` |
 | `slm.model` | WavLM for the SLM losses | The Hugging Face Hub, `microsoft/wavlm-base-plus` by default. Turn it off with `use_slm: false` |
+
+Training loads only tensors and plain values from these files and from `first_stage_path`. The upstream `Utils/ASR/epoch_00080.pth` also holds its optimizer and scheduler as Python objects. Training knows this file by its SHA-256 hash and accepts it. Another aligner with such objects gives an `UnpicklingError`. If you trust the file, keep only its weights:
+
+```python
+import torch
+
+checkpoint = torch.load("aligner.pth", map_location="cpu", weights_only=False)
+torch.save({"model": checkpoint["model"]}, "aligner-weights.pth")
+```
 
 Set `download_aux: true` to download the English aligner, pitch extractor and PL-BERT for each path that you do not set. The cache is `~/.cache/phoonnx/styletts2_aux_en`, or the same folder under `$XDG_CACHE_HOME`. Without it, a missing auxiliary model starts from random weights, and the log gives a warning.
 
@@ -312,7 +325,7 @@ A model in another language needs a text aligner and a prosodic text encoder for
 | `styletts2-plbert` | PL-BERT (`backbone: albert` or `modernbert`) | `plbert_dir` |
 | `styletts2-pitch` | JDC pitch extractor, with pyworld targets | `f0_path` |
 
-All three can also fine-tune, with a warm start from `pretrained_path` or `pretrained_dir`. The [warning about checkpoints](#resuming-and-fine-tuning) applies to both.
+All three can also fine-tune, with a warm start from `pretrained_path` or `pretrained_dir`. Training loads only tensors and plain values from these files too.
 
 ```bash
 # 0. phonemize with phoonnx's own phonemizers

@@ -4,6 +4,7 @@
 engine, and those can name a checkpoint in the same folder. On SLURM, Lightning
 resumes from an ``hpc_ckpt_<n>.ckpt`` that it finds in the root folder of the run.
 """
+import hashlib
 import json
 import pickle
 import wave
@@ -14,8 +15,10 @@ import torch
 import yaml
 from click.testing import CliRunner
 
+from phoonnx_train.styletts2.downloads import load_aligner_checkpoint
 from phoonnx_train.styletts2.losses import WavLMLoss
 from phoonnx_train.train import main
+from phoonnx_train.vits.speaker_encoder import ResNetSpeakerEncoder, load_hasp_speaker_encoder
 
 SLURM = {"SLURM_NTASKS": "1", "SLURM_JOB_NAME": "train", "SLURM_JOB_ID": "1",
          "SLURM_PROCID": "0", "SLURM_LOCALID": "0", "SLURM_NODEID": "0"}
@@ -88,7 +91,6 @@ def _train(dataset, root, engine="vits", *options):
         "--accelerator", "cpu", "--devices", "1", *options])
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1538")
 @pytest.mark.parametrize("case", CASES)
 def test_training_does_not_run_the_code_in_a_file_that_the_dataset_config_names(tmp_path, case):
     engine, planted, engine_params = CASES[case]
@@ -102,7 +104,6 @@ def test_training_does_not_run_the_code_in_a_file_that_the_dataset_config_names(
     assert isinstance(result.exception, pickle.UnpicklingError)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1538")
 def test_the_slm_that_the_dataset_config_names_brings_no_code(tmp_path, monkeypatch):
     """``slm.model`` can be a folder with Python files. transformers asks the user before it runs them."""
     ran = tmp_path / "ran"
@@ -121,13 +122,38 @@ def test_the_slm_that_the_dataset_config_names_brings_no_code(tmp_path, monkeypa
     assert not ran.exists()
 
 
+def test_the_upstream_aligner_loads_its_objects(tmp_path, monkeypatch):
+    """The aligner that ``download_aux`` fetches holds pickled objects. Its hash is known; a changed copy is refused."""
+    checkpoint, ran = tmp_path / "epoch_00080.pth", tmp_path / "ran"
+    torch.save({"model": {"weight": torch.ones(2)}, "scheduler": RunsCode(ran)}, checkpoint)
+
+    with pytest.raises(pickle.UnpicklingError):
+        load_aligner_checkpoint(checkpoint)
+    assert not ran.exists()
+
+    monkeypatch.setattr("phoonnx_train.styletts2.downloads.ALIGNER_SHA256",
+                        hashlib.sha256(checkpoint.read_bytes()).hexdigest())
+    assert torch.equal(load_aligner_checkpoint(checkpoint)["model"]["weight"], torch.ones(2))
+    assert ran.exists()
+
+
+def test_the_speaker_encoder_loads_from_a_checkpoint_with_its_optimizer_state(tmp_path):
+    """The layout of the released ``model_se.pth.tar``."""
+    encoder = ResNetSpeakerEncoder()
+    torch.save({"model": encoder.state_dict(), "optimizer": torch.optim.Adam(encoder.parameters()).state_dict(),
+                "step": 1, "loss": 0.5, "date": "June 1, 2021"}, tmp_path / "model_se.pth.tar")
+
+    loaded = load_hasp_speaker_encoder(str(tmp_path / "model_se.pth.tar"))
+
+    assert all(torch.equal(v, encoder.state_dict()[k]) for k, v in loaded.state_dict().items())
+
+
 @pytest.fixture
 def slurm(monkeypatch):
     for name, value in SLURM.items():
         monkeypatch.setenv(name, value)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1538")
 @pytest.mark.parametrize("root", ["data", "data/runs"])
 def test_training_on_slurm_does_not_resume_from_a_file_of_the_dataset_folder(tmp_path, slurm, root):
     ran = tmp_path / "ran"
@@ -143,7 +169,6 @@ def test_training_on_slurm_does_not_resume_from_a_file_of_the_dataset_folder(tmp
     assert "hpc_ckpt_1.ckpt" in result.output and "--resume-from-checkpoint" in result.output
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1538")
 def test_training_on_slurm_does_not_run_the_code_in_a_file_beside_the_dataset_folder(tmp_path, slurm):
     ran = tmp_path / "ran"
     dataset = _dataset(tmp_path / "data", {})

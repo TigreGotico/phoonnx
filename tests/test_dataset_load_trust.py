@@ -1,8 +1,7 @@
 """A tensor file of a preprocessed dataset cannot run code while an engine trains.
 
-``train.py`` runs ``trainer.fit`` inside ``trusting_torch_load``, because the
-checkpoint of a resumed run holds pickled objects. The datasets read their
-tensor files inside that same context.
+The datasets ask for ``weights_only=True`` themselves, so their tensor files stay
+safe inside ``trusting_torch_load`` too.
 """
 import json
 import pickle
