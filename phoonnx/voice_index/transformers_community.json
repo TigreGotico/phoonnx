@@ -1,9 +1,9 @@
 {
     "hf_community/ylacombe/vits_ljs_welsh_female_monospeaker": {
         "voice_id": "hf_community/ylacombe/vits_ljs_welsh_female_monospeaker",
-        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-cy_gb-ljs_female_monospeaker-espeak/resolve/926f902fb8e17b07bb1aaf83a19acdcbe36496ee/model.onnx",
-        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-cy_gb-ljs_female_monospeaker-espeak/resolve/926f902fb8e17b07bb1aaf83a19acdcbe36496ee/phoonnx.json",
-        "vocab_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-cy_gb-ljs_female_monospeaker-espeak/resolve/926f902fb8e17b07bb1aaf83a19acdcbe36496ee/vocab.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-cy_gb-ljs_female_monospeaker-espeak/resolve/62ae029c7a8f8e03bfcfa6a445a13ac3fb0446b2/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-cy_gb-ljs_female_monospeaker-espeak/resolve/62ae029c7a8f8e03bfcfa6a445a13ac3fb0446b2/phoonnx.json",
+        "vocab_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-cy_gb-ljs_female_monospeaker-espeak/resolve/62ae029c7a8f8e03bfcfa6a445a13ac3fb0446b2/vocab.json",
         "tokenizer_config_url": "https://huggingface.co/ylacombe/vits_ljs_welsh_female_monospeaker/resolve/491ab42f9713f2c93b4713bbc1ec91a3233257fb/tokenizer_config.json",
         "tokens_url": null,
         "phoneme_map_url": null,
@@ -91,9 +91,9 @@
     },
     "hf_community/kakao-enterprise/vits-ljs": {
         "voice_id": "hf_community/kakao-enterprise/vits-ljs",
-        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-ljs-kakao_enterprise-espeak/resolve/532c11c6768f7e4721fdd0298d040509601b6f93/model.onnx",
-        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-ljs-kakao_enterprise-espeak/resolve/532c11c6768f7e4721fdd0298d040509601b6f93/phoonnx.json",
-        "vocab_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-ljs-kakao_enterprise-espeak/resolve/532c11c6768f7e4721fdd0298d040509601b6f93/vocab.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-ljs-kakao_enterprise-espeak/resolve/63582478a3122aacfcea5b1f939ed550bed66d66/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-ljs-kakao_enterprise-espeak/resolve/63582478a3122aacfcea5b1f939ed550bed66d66/phoonnx.json",
+        "vocab_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-ljs-kakao_enterprise-espeak/resolve/63582478a3122aacfcea5b1f939ed550bed66d66/vocab.json",
         "tokenizer_config_url": "https://huggingface.co/kakao-enterprise/vits-ljs/resolve/3bcb8321394f671bd948ebf0d086d694dda95464/tokenizer_config.json",
         "tokens_url": null,
         "phoneme_map_url": null,
