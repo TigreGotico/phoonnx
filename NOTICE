@@ -1,17 +1,46 @@
 phoonnx is licensed under Apache-2.0 (see LICENSE). Copyright TigreGotico Lda.
 
 The files named below contain code of other projects, in part modified. That
-code keeps its own licence. The notice of each project follows.
+code keeps its own licence. "parts of" marks a file where only some of the code is
+from the project. When two entries name the same file, both notices apply to it.
+The notice of each project follows.
+
+This file covers the VITS and FastPitch training code and the audio and dataset
+code that they use. Some copied code in other packages is not named here:
+- Matcha-TTS, StyleTTS2 and OptiSpeech training:
+  https://github.com/TigreGotico/phoonnx/issues/1489
+- ZipVoice, MOSS-TTS-Nano and Rapido training, and some engines of phoonnx:
+  https://github.com/TigreGotico/phoonnx/issues/1526
+- Mixer-TTS training: https://github.com/TigreGotico/phoonnx/issues/1527
 
 ------------------------------------------------------------------------------
 Piper
 https://github.com/rhasspy/piper (src/python/piper_train)
 
-phoonnx_train/vits/, except input_features.py, speaker_encoder.py and
-monotonic_align/core_numpy.py
-phoonnx_train/norm_audio/
-phoonnx_train/optispeech/dataset/feature_extractors/norm_audio/
-parts of phoonnx_train/preprocess.py and phoonnx_train/engines/vits.py
+phoonnx_train/vits/attentions.py
+phoonnx_train/vits/commons.py
+phoonnx_train/vits/config.py
+phoonnx_train/vits/losses.py
+phoonnx_train/vits/dataset.py
+parts of phoonnx_train/vits/lightning.py
+phoonnx_train/vits/mel_processing.py
+phoonnx_train/vits/models.py
+phoonnx_train/vits/modules.py
+parts of phoonnx_train/vits/monotonic_align/__init__.py
+phoonnx_train/vits/transforms.py
+phoonnx_train/vits/utils.py
+phoonnx_train/vits/wavfile.py
+phoonnx_train/norm_audio/__init__.py
+phoonnx_train/norm_audio/trim.py
+phoonnx_train/norm_audio/vad.py
+phoonnx_train/optispeech/dataset/feature_extractors/norm_audio/__init__.py
+phoonnx_train/optispeech/dataset/feature_extractors/norm_audio/trim.py
+phoonnx_train/optispeech/dataset/feature_extractors/norm_audio/vad.py
+parts of phoonnx_train/dataset_loaders.py
+parts of phoonnx_train/engines/vits.py
+parts of phoonnx_train/engines/yourtts.py
+parts of phoonnx_train/fastpitch/lightning.py
+parts of phoonnx_train/preprocess.py
 ------------------------------------------------------------------------------
 
 MIT License
@@ -40,8 +69,18 @@ SOFTWARE.
 VITS
 https://github.com/jaywalnut310/vits
 
-phoonnx_train/vits/: Piper took the model code from VITS. VITS contains code of
-Glow-TTS, HiFi-GAN, WaveGlow and Neural Spline Flows.
+phoonnx_train/vits/attentions.py
+phoonnx_train/vits/commons.py
+parts of phoonnx_train/vits/lightning.py
+phoonnx_train/vits/losses.py
+parts of phoonnx_train/vits/mel_processing.py
+parts of phoonnx_train/vits/models.py
+phoonnx_train/vits/modules.py
+parts of phoonnx_train/vits/monotonic_align/__init__.py
+phoonnx_train/vits/transforms.py
+
+Piper took this code from VITS. VITS contains code of Glow-TTS, HiFi-GAN,
+WaveGlow, Tacotron 2, Tensor2Tensor and Neural Spline Flows.
 ------------------------------------------------------------------------------
 
 MIT License
@@ -70,8 +109,12 @@ SOFTWARE.
 Glow-TTS
 https://github.com/jaywalnut310/glow-tts
 
+parts of phoonnx_train/vits/attentions.py
+parts of phoonnx_train/vits/commons.py
+parts of phoonnx_train/vits/models.py
+parts of phoonnx_train/vits/modules.py
 phoonnx_train/vits/monotonic_align/core_numpy.py
-parts of phoonnx_train/vits/attentions.py and phoonnx_train/vits/commons.py
+parts of phoonnx_train/fastpitch/helpers.py
 ------------------------------------------------------------------------------
 
 MIT License
@@ -100,8 +143,11 @@ SOFTWARE.
 HiFi-GAN
 https://github.com/jik876/hifi-gan
 
-parts of phoonnx_train/vits/models.py, phoonnx_train/vits/modules.py and
-phoonnx_train/vits/mel_processing.py
+parts of phoonnx_train/vits/commons.py
+parts of phoonnx_train/vits/losses.py
+parts of phoonnx_train/vits/mel_processing.py
+parts of phoonnx_train/vits/models.py
+parts of phoonnx_train/vits/modules.py
 ------------------------------------------------------------------------------
 
 MIT License
@@ -130,7 +176,8 @@ SOFTWARE.
 WaveGlow
 https://github.com/NVIDIA/waveglow
 
-parts of phoonnx_train/vits/modules.py and phoonnx_train/vits/commons.py
+parts of phoonnx_train/vits/commons.py
+parts of phoonnx_train/vits/modules.py
 ------------------------------------------------------------------------------
 
 BSD 3-Clause License
@@ -162,6 +209,68 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+------------------------------------------------------------------------------
+Tacotron 2
+https://github.com/NVIDIA/tacotron2
+
+parts of phoonnx_train/vits/mel_processing.py
+------------------------------------------------------------------------------
+
+BSD 3-Clause License
+
+Copyright (c) 2018, NVIDIA Corporation
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+------------------------------------------------------------------------------
+Tensor2Tensor
+https://github.com/tensorflow/tensor2tensor (tensor2tensor/layers)
+
+parts of phoonnx_train/vits/attentions.py
+parts of phoonnx_train/vits/commons.py
+------------------------------------------------------------------------------
+
+Copyright 2023 The Tensor2Tensor Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+The code was changed: it is a port from TensorFlow to PyTorch. The text of the
+Apache License, Version 2.0 is in the file LICENSE.
 
 ------------------------------------------------------------------------------
 Neural Spline Flows
@@ -235,6 +344,8 @@ Silero VAD
 https://github.com/snakers4/silero-vad
 
 phoonnx_train/norm_audio/models/silero_vad.onnx
+parts of phoonnx_train/norm_audio/vad.py
+parts of phoonnx_train/optispeech/dataset/feature_extractors/norm_audio/vad.py
 ------------------------------------------------------------------------------
 
 MIT License
@@ -261,20 +372,35 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 Coqui TTS
-https://github.com/coqui-ai/TTS (TTS/encoder/models)
+https://github.com/coqui-ai/TTS (TTS/encoder/models and TTS/tts)
 
 phoonnx_train/vits/speaker_encoder.py
+phoonnx_train/vits/monotonic_align/core_numpy.py
+phoonnx_train/fastpitch/__init__.py
+phoonnx_train/fastpitch/aligner.py
+parts of phoonnx_train/fastpitch/helpers.py
+parts of phoonnx_train/fastpitch/layers.py
+phoonnx_train/fastpitch/losses.py
+phoonnx_train/fastpitch/model.py
+
+The function in core_numpy.py is maximum_path_numpy of Coqui TTS and maximum_path
+of Glow-TTS.
 ------------------------------------------------------------------------------
 
-Mozilla Public License 2.0. The source of the file is phoonnx_train/vits/speaker_encoder.py
-in https://github.com/TigreGotico/phoonnx and in this package. The text of the
+Copyright 2021 Coqui GmbH, 2020 TTS authors
+
+Each of these files is, as a whole, under the Mozilla Public License 2.0. This
+includes the parts that are not from Coqui TTS. Their source code is in the
+phoonnx package and at https://github.com/TigreGotico/phoonnx. The text of the
 licence is at https://mozilla.org/MPL/2.0/
 
 ------------------------------------------------------------------------------
 voxceleb_trainer
 https://github.com/clovaai/voxceleb_trainer
 
-parts of phoonnx_train/vits/speaker_encoder.py, through Coqui TTS
+parts of phoonnx_train/vits/speaker_encoder.py
+
+Coqui TTS took this code from voxceleb_trainer.
 ------------------------------------------------------------------------------
 
 Copyright (c) 2020-present NAVER Corp.
@@ -296,3 +422,42 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+------------------------------------------------------------------------------
+pytorch/vision
+https://github.com/pytorch/vision
+
+parts of phoonnx_train/vits/speaker_encoder.py
+
+voxceleb_trainer took this code from pytorch/vision.
+------------------------------------------------------------------------------
+
+BSD 3-Clause License
+
+Copyright (c) Soumith Chintala 2016,
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

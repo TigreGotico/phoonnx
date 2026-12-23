@@ -161,18 +161,11 @@ def notice_entries() -> dict[str, tuple[str, str]]:
     return {header.splitlines()[0]: (header, text) for header, text in zip(parts[::2], parts[1::2], strict=True)}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="TigreGotico/phoonnx#1496")
 def test_notice_names_each_project():
     assert set(notice_entries()) == set(NOTICE_ENTRIES)
 
 
-@pytest.mark.parametrize("project", [
-    pytest.param(project, marks=pytest.mark.xfail(
-        strict=True, raises=(AssertionError, KeyError), reason="TigreGotico/phoonnx#1496"))
-    if project in {"Piper", "VITS", "Glow-TTS", "HiFi-GAN", "Silero VAD", "Coqui TTS",
-                   "Tacotron 2", "Tensor2Tensor", "pytorch/vision"} else project
-    for project in NOTICE_ENTRIES
-])
+@pytest.mark.parametrize("project", NOTICE_ENTRIES)
 def test_notice_entry_has_the_files_and_the_licence_of_the_project(project):
     copyright_line, licence, files = NOTICE_ENTRIES[project]
     header, text = notice_entries()[project]
