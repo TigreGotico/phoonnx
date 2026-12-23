@@ -3,6 +3,13 @@ name: License Check
 on:
   pull_request:
     branches: [dev]
+    paths:
+      - 'pyproject.toml'
+      - 'setup.py'
+      - 'requirements*.txt'
+      - 'requirements/**'
+      - '**/LICENSE*'
+      - '.github/workflows/license_check.yml'
   workflow_dispatch:
 
 concurrency:
