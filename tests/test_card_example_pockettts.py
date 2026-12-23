@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from tokenizers import Tokenizer
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
@@ -95,6 +96,8 @@ def test_pockettts_example_matches_the_adapter(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "huggingface_hub", hub)
     monkeypatch.setitem(sys.modules, "onnxruntime", ort)
     monkeypatch.chdir(tmp_path)
+    if not hasattr(Tokenizer, "compile"):  # before tokenizers 1.0, the Tokenizer itself encodes
+        monkeypatch.setattr(Tokenizer, "compile", lambda self: self, raising=False)
     block = standalone_example(POCKET_ENTRY, index_files(POCKET_ENTRY), repo_id="Phoonnx/pockettts-x", text=POCKET_TEXT)
     names = {}
     exec(compile(block.removeprefix("```python\n").removesuffix("\n```"), "example", "exec"), names)

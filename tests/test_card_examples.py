@@ -1091,3 +1091,57 @@ def test_an_unset_scale_in_the_example_is_the_engine_default(inference):
     # VitsAdapter.default_params(): noise 0.667, length 1.0, noise_w 0.8
     code = example({**NATIVE, "inference": inference}, VITS_FILES)
     assert "noise_scale, length_scale, noise_w = 0.667, 1.0, 0.8" in code
+
+
+INDEX = [entry for path in sorted((Path(card_examples.__file__).resolve().parent.parent / "phoonnx" / "voice_index").glob("*.json"))
+         for entry in json.loads(path.read_text("utf-8")).values()]
+
+
+class StubTokenizer:
+    """The Tokenizer of tokenizers 1.0: only the object that compile() returns encodes."""
+
+    def __init__(self, model=None):
+        pass
+
+    @classmethod
+    def from_file(cls, path):
+        return cls()
+
+    def compile(self):
+        return types.SimpleNamespace(encode=lambda text: types.SimpleNamespace(ids=[1]))
+
+
+def tokenizer_examples():
+    """The first voice of the bundled index, by engine, whose example uses the tokenizers package."""
+    found = {}
+    for entry in INDEX:
+        if entry.get("engine") in card_examples.INDEX_TEMPLATES and entry["engine"] not in found:
+            try:
+                files = card_examples.index_files(entry)
+                code = standalone_example(entry, files, repo_id=files["model"]["repo"], text="a")
+            except UnsupportedExample:
+                continue
+            if "from tokenizers import" in code:
+                found[entry["engine"]] = code
+    return found
+
+
+TOKENIZER_EXAMPLES = tokenizer_examples()
+
+
+def test_the_examples_that_use_the_tokenizers_package():
+    assert set(TOKENIZER_EXAMPLES) == {"arktts", "chatterbox", "indic_parler", "llasa", "neutts", "omnivoice",
+                                       "orpheus", "outetts", "pockettts", "qwen3tts", "sparktts"}
+
+
+@pytest.mark.parametrize("engine", TOKENIZER_EXAMPLES)
+def test_the_tokenizer_of_an_example_encodes(engine):
+    code = TOKENIZER_EXAMPLES[engine]
+    names = {"Tokenizer": StubTokenizer, "models": types.SimpleNamespace(Unigram=lambda vocab, unk: None),
+             "hf_hub_download": lambda *args, **kwargs: "", "repo": "", "pieces": [], "unk": 0}
+    lines = [line for line in code.splitlines() if "tokenizer = " in line]
+    exec("\n".join(lines), names)
+    assert lines
+    for line in lines:
+        assert names[line.split(" = ")[0]].encode("b").ids == [1]
+    assert '"tokenizers>=1.0"' in code.splitlines()[1]

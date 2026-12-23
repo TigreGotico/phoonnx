@@ -1121,7 +1121,7 @@ def _pockettts(config: Dict[str, Any], files: Dict[str, Any], *, repo_id: str, t
     graphs = ",\n    ".join(f'"{files[k]["file"]}"' for k in ("text_conditioner_path", "model", "flow_lm_flow_path",
                                                               "mimi_decoder_path"))
     return "\n".join([
-        "# pip install onnxruntime numpy huggingface_hub tokenizers",
+        '# pip install onnxruntime numpy huggingface_hub "tokenizers>=1.0"',
         "import json",
         "import math",
         "import struct",
@@ -1163,8 +1163,7 @@ def _pockettts(config: Dict[str, Any], files: Dict[str, Any], *, repo_id: str, t
         "# tokenizer.model is a SentencePiece unigram model: its pieces and scores give the same ids",
         f"pieces = [dict(fields(p)) for n, p in fields(open({_hub(files['tokenizer_path'], repo_id)}, \"rb\").read()) if n == 1]",
         "unk = next(i for i, p in enumerate(pieces) if p.get(3) == 2)",
-        "tokenizer = Tokenizer(models.Unigram([(p[1].decode(), p.get(2, 0.0)) for p in pieces], unk))",
-        "tokenizer = tokenizer.compile() if hasattr(tokenizer, \"compile\") else tokenizer  # tokenizers 1.x encodes once compiled",
+        "tokenizer = Tokenizer(models.Unigram([(p[1].decode(), p.get(2, 0.0)) for p in pieces], unk)).compile()",
         "",
         f"text = {sentence}",
         "# the model was trained on sentences that start with a capital and end with a mark",
@@ -1260,7 +1259,7 @@ def _outetts(config: Dict[str, Any], files: Dict[str, Any], *, repo_id: str, tex
         raise UnsupportedExample(f"DAC decoder inputs {sorted(codec['inputs'])}")
     sentence = json.dumps(text, ensure_ascii=False) if text else f'"..."  # a sentence in {config.get("lang") or "the voice language"}'
     data = dict(model, file=model["file"] + "_data")
-    return f'''# pip install onnxruntime numpy huggingface_hub tokenizers
+    return f'''# pip install onnxruntime numpy huggingface_hub "tokenizers>=1.0"
 import json
 import unicodedata
 import wave
@@ -1271,7 +1270,7 @@ from huggingface_hub import hf_hub_download
 from tokenizers import Tokenizer
 
 repo = "{repo_id}"
-tokenizer = Tokenizer.from_file({_hub(files["tokenizer_path"], repo_id)})
+tokenizer = Tokenizer.from_file({_hub(files["tokenizer_path"], repo_id)}).compile()
 # The speaker profile: the words of a short clip with their DAC codes. The model goes on in that voice.
 # To use your own voice, build a profile in the same format with the outetts package (Whisper and the DAC encoder).
 speaker = json.load(open({_hub(files["speakers_path"], repo_id)}, encoding="utf-8"))
@@ -1373,7 +1372,7 @@ def _neutts(config: Dict[str, Any], files: Dict[str, Any], *, repo_id: str, text
     voice = (config.get("engine_options") or {}).get("voice")
     preset = f'voices["presets"]["{voice}"]' if voice else 'voices["presets"][voices["default_voice"]]'
     sentence = json.dumps(text, ensure_ascii=False) if text else f'"..."  # a sentence in {config.get("lang")}'
-    return f'''# pip install onnxruntime numpy huggingface_hub tokenizers "scriptconv[espeak]"  # and the espeak-ng program
+    return f'''# pip install onnxruntime numpy huggingface_hub "tokenizers>=1.0" "scriptconv[espeak]"  # and the espeak-ng program
 import json
 import re
 import wave
@@ -1385,7 +1384,7 @@ from scriptconv.phonemizers import get_phonemizer
 from tokenizers import Tokenizer
 
 repo = "{repo_id}"
-tokenizer = Tokenizer.from_file({_hub(files["tokenizer_path"], repo_id)})
+tokenizer = Tokenizer.from_file({_hub(files["tokenizer_path"], repo_id)}).compile()
 # A preset is the transcript of a short clip and the NeuCodec codes of that clip. The model goes on in its voice.
 # For your own voice, add a preset with your clip's transcript and its NeuCodec codes (neucodec package).
 voices = json.load(open({_hub(files["voices_path"], repo_id)}, encoding="utf-8"))
@@ -1479,7 +1478,7 @@ def _sparktts(config: Dict[str, Any], files: Dict[str, Any], *, repo_id: str, te
     weights = {"repo": model["repo"], "file": model["file"] + "_data"}
     sentence = json.dumps(text, ensure_ascii=False) if text else f'"..."  # a sentence in {config.get("lang")}'
     return "\n".join([
-        "# pip install onnxruntime numpy huggingface_hub tokenizers",
+        '# pip install onnxruntime numpy huggingface_hub "tokenizers>=1.0"',
         "import json",
         "import wave",
         "",
@@ -1489,7 +1488,7 @@ def _sparktts(config: Dict[str, Any], files: Dict[str, Any], *, repo_id: str, te
         "from tokenizers import Tokenizer",
         "",
         f'repo = "{repo_id}"',
-        f"tokenizer = Tokenizer.from_file({_hub(files['bpe_tokenizer_path'], repo_id)})",
+        f"tokenizer = Tokenizer.from_file({_hub(files['bpe_tokenizer_path'], repo_id)}).compile()",
         "token = tokenizer.token_to_id",
         f"{_hub(weights, repo_id)}  # the weights, beside the graph",
         f"lm = onnxruntime.InferenceSession({_hub(model, repo_id)})",
@@ -1556,7 +1555,7 @@ def _arktts(config: Dict[str, Any], files: Dict[str, Any], *, repo_id: str, text
             raise UnsupportedExample(f"an ArkTTS voice with no {key}")
     sentence = json.dumps(text, ensure_ascii=False) if text else f'"..."  # a sentence in {config.get("lang")}'
     return "\n".join([
-        "# pip install onnxruntime numpy huggingface_hub tokenizers",
+        '# pip install onnxruntime numpy huggingface_hub "tokenizers>=1.0"',
         "import json",
         "import wave",
         "",
@@ -1566,7 +1565,7 @@ def _arktts(config: Dict[str, Any], files: Dict[str, Any], *, repo_id: str, text
         "from tokenizers import Tokenizer",
         "",
         f'repo = "{repo_id}"',
-        f"tokenizer = Tokenizer.from_file({_hub(files['bpe_tokenizer_path'], repo_id)})",
+        f"tokenizer = Tokenizer.from_file({_hub(files['bpe_tokenizer_path'], repo_id)}).compile()",
         f"slow = onnxruntime.InferenceSession({_hub(files['model'], repo_id)})  # one token per frame: codebook 0",
         f"fast = onnxruntime.InferenceSession({_hub(files['fast_ar_path'], repo_id)})  # codebooks 1 to 9 of the frame",
         f"decoder = onnxruntime.InferenceSession({_hub(files['codec_decoder_path'], repo_id)})",
@@ -1978,7 +1977,7 @@ def _chatterbox(config: Dict[str, Any], files: Dict[str, Any], *, repo_id: str, 
     if positions:
         lm_feed += ', "position_ids": np.arange(length - embeds.shape[1], length)[None]'
     return "\n".join([
-        "# pip install onnxruntime numpy huggingface_hub tokenizers",
+        '# pip install onnxruntime numpy huggingface_hub "tokenizers>=1.0"',
         *(["import unicodedata"] if multilingual else []),
         "import wave",
         "",
@@ -1988,7 +1987,7 @@ def _chatterbox(config: Dict[str, Any], files: Dict[str, Any], *, repo_id: str, 
         "from tokenizers import Tokenizer",
         "",
         f'repo = "{repo_id}"',
-        f'tokenizer = Tokenizer.from_file(hf_hub_download(repo, "{files["tokenizer_config"]["file"]}"))',
+        f'tokenizer = Tokenizer.from_file(hf_hub_download(repo, "{files["tokenizer_config"]["file"]}")).compile()',
         "graphs = []",
         f"for name in ({graphs}):",
         '    hf_hub_download(repo, name + "_data")  # the weights, beside the graph',
@@ -2063,7 +2062,7 @@ def _llasa(config: Dict[str, Any], files: Dict[str, Any], *, repo_id: str, text:
     voice = (config.get("engine_options") or {}).get("voice")
     preset = f'voices["presets"]["{voice}"]' if voice else 'voices["presets"][voices["default_voice"]]'
     sentence = json.dumps(text, ensure_ascii=False) if text else f'"..."  # a sentence in {config.get("lang")}'
-    return f'''# pip install onnxruntime numpy huggingface_hub tokenizers
+    return f'''# pip install onnxruntime numpy huggingface_hub "tokenizers>=1.0"
 import json
 import wave
 
@@ -2073,7 +2072,7 @@ from huggingface_hub import hf_hub_download
 from tokenizers import Tokenizer
 
 repo = "{repo_id}"
-tokenizer = Tokenizer.from_file({_hub(files["tokenizer_path"], repo_id)})
+tokenizer = Tokenizer.from_file({_hub(files["tokenizer_path"], repo_id)}).compile()
 # A preset is the transcript of a short clip and the XCodec2 codes of that clip. The model goes on in its voice.
 # For your own voice, add a preset with your clip's transcript and its XCodec2 codes (xcodec2 package).
 voices = json.load(open({_hub(files["voices_path"], repo_id)}, encoding="utf-8"))
@@ -2173,7 +2172,7 @@ def _qwen3tts(config: Dict[str, Any], files: Dict[str, Any], *, repo_id: str, te
         think = f"[2154, 2156, {_QWEN3TTS_LANGUAGES[language]}, 2157]  # think, then the language: {language}"
     sentence = json.dumps(text, ensure_ascii=False) if text else f'"..."  # a sentence in {config.get("lang") or "the voice language"}'
     voices = ", ".join(_QWEN3TTS_SPEAKERS)
-    return f'''# pip install onnxruntime numpy huggingface_hub tokenizers
+    return f'''# pip install onnxruntime numpy huggingface_hub "tokenizers>=1.0"
 import wave
 
 import numpy as np
@@ -2190,7 +2189,7 @@ talker, text_embed, codec_embed, predictor_prefill, predictor_step, sub_codec_em
         "{files["model"]["file"]}", "{files["text_embed_path"]["file"]}", "{files["codec_embed_path"]["file"]}",
         "{files["code_predictor_prefill_path"]["file"]}", "{files["code_predictor_step_path"]["file"]}",
         "{files["sub_codec_embed_path"]["file"]}", "{files["codec_decoder_path"]["file"]}"))
-tokenizer = Tokenizer.from_file({_hub(files["bpe_tokenizer_path"], repo_id)})
+tokenizer = Tokenizer.from_file({_hub(files["bpe_tokenizer_path"], repo_id)}).compile()
 ids = tokenizer.encode(f"<|im_start|>assistant\\n{{text}}<|im_end|>\\n<|im_start|>assistant\\n").ids
 
 
@@ -2296,7 +2295,7 @@ def _indic_parler(config: Dict[str, Any], files: Dict[str, Any], *, repo_id: str
         raise UnsupportedExample("an Indic Parler voice with no description")
     sentence = json.dumps(text, ensure_ascii=False) if text else f'"..."  # a sentence in {config.get("lang")}'
     return "\n".join([
-        "# pip install onnxruntime numpy huggingface_hub tokenizers",
+        '# pip install onnxruntime numpy huggingface_hub "tokenizers>=1.0"',
         "import wave",
         "",
         "import numpy as np",
@@ -2305,8 +2304,8 @@ def _indic_parler(config: Dict[str, Any], files: Dict[str, Any], *, repo_id: str
         "from tokenizers import Tokenizer",
         "",
         f'repo = "{repo_id}"',
-        f"prompt_tokenizer = Tokenizer.from_file({_hub(files['prompt_tokenizer_path'], repo_id)})",
-        f"description_tokenizer = Tokenizer.from_file({_hub(files['description_tokenizer_path'], repo_id)})",
+        f"prompt_tokenizer = Tokenizer.from_file({_hub(files['prompt_tokenizer_path'], repo_id)}).compile()",
+        f"description_tokenizer = Tokenizer.from_file({_hub(files['description_tokenizer_path'], repo_id)}).compile()",
         f"text_encoder = onnxruntime.InferenceSession({_hub(files['text_encoder_path'], repo_id)})",
         f"prefill = onnxruntime.InferenceSession({_hub(files['model'], repo_id)})",
         f"decode = onnxruntime.InferenceSession({_hub(files['decoder_decode_path'], repo_id)})",
@@ -2378,7 +2377,7 @@ def _omnivoice(config: Dict[str, Any], files: Dict[str, Any], *, repo_id: str, t
     if not re.fullmatch(r"[a-z]{2,3}", lang):
         raise UnsupportedExample(f"OmniVoice language {lang!r} is not a language id of the model")
     sentence = json.dumps(text, ensure_ascii=False) if text else f'"..."  # a sentence in {lang}'
-    return f'''# pip install onnxruntime numpy huggingface_hub tokenizers pydub "audioop-lts; python_version >= '3.13'"
+    return f'''# pip install onnxruntime numpy huggingface_hub "tokenizers>=1.0" pydub "audioop-lts; python_version >= '3.13'"
 import bisect
 import math
 import re
@@ -2393,7 +2392,7 @@ from pydub.silence import detect_leading_silence, split_on_silence
 from tokenizers import Tokenizer
 
 repo = "{repo_id}"
-tokenizer = Tokenizer.from_file({_hub(files["bpe_tokenizer_path"], repo_id)})
+tokenizer = Tokenizer.from_file({_hub(files["bpe_tokenizer_path"], repo_id)}).compile()
 backbone = onnxruntime.InferenceSession({_hub(files["model"], repo_id)})
 decoder = onnxruntime.InferenceSession({_hub(files["decoder_path"], repo_id)})
 
@@ -2519,7 +2518,7 @@ def _orpheus(config: Dict[str, Any], files: Dict[str, Any], *, repo_id: str, tex
     if not voice:
         raise UnsupportedExample("an Orpheus voice with no voice name")
     sentence = json.dumps(text, ensure_ascii=False) if text else f'"..."  # a sentence in {config.get("lang")}'
-    return f'''# pip install onnxruntime numpy huggingface_hub tokenizers
+    return f'''# pip install onnxruntime numpy huggingface_hub "tokenizers>=1.0"
 import wave
 
 import numpy as np
@@ -2528,7 +2527,7 @@ from huggingface_hub import hf_hub_download
 from tokenizers import Tokenizer
 
 repo = "{repo_id}"
-tokenizer = Tokenizer.from_file({_hub(files["tokenizer_path"], repo_id)})
+tokenizer = Tokenizer.from_file({_hub(files["tokenizer_path"], repo_id)}).compile()
 for name in {weight_names}:
     hf_hub_download(repo, name)  # the weights, beside the graph: a 3B model in fp32 needs about 14 GB of memory
 lm = onnxruntime.InferenceSession({_hub(files["model"], repo_id)})
