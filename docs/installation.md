@@ -159,15 +159,28 @@ code, for example `fi`, `hi`, `pl`, `tr` or `uk`. The full list is in `pyproject
 
 ### Training extras
 
-The `train` extra needs PyTorch 2.10 or later. With an older release, a crafted dataset or
-checkpoint file can run code on your computer, even where phoonnx reads only tensors
-([CVE-2026-24747](https://github.com/advisories/GHSA-63cw-57p8-fm3p)). No PyTorch release makes
-a checkpoint from an untrusted source safe, because some checkpoints hold Python objects that
-phoonnx must load.
+The `train` extra needs PyTorch 2.10 or later. Older releases have
+[CVE-2026-24747](https://github.com/advisories/GHSA-63cw-57p8-fm3p): a crafted `.pt` or
+checkpoint file can corrupt memory and may run code, even when PyTorch loads it with
+`weights_only=True`.
 
-If you use a PyTorch build for a specific CUDA or ROCm version, install PyTorch 2.10 or later
-from the [index of that build](https://pytorch.org/get-started/locally/) before you install the
-extra. Otherwise the installer replaces an older build with the default one.
+Also with PyTorch 2.10 or later, train, resume and fine-tune only with datasets and checkpoints
+from a source that you trust. phoonnx loads some checkpoints with `weights_only=False`, for
+example the checkpoint of a resumed run, and a crafted one can run code.
+
+On Linux with an NVIDIA GPU, `pip install --pre "phoonnx[train]"` replaces an older PyTorch with
+the PyPI build, which is for NVIDIA GPUs. For another build, upgrade PyTorch from its own index
+first. This example is for an AMD GPU:
+
+```bash
+pip install -U torch torchaudio --index-url https://download.pytorch.org/whl/rocm7.1
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+pip install --pre "phoonnx[train]"
+```
+
+The second command prints a version of 2.10 or later, and `True` when PyTorch can use the GPU.
+[PyTorch](https://pytorch.org/get-started/locally/) lists the indexes and the drivers that they
+need. The ROCm 6.4 index stops at 2.9.1.
 
 | Extra | For |
 |---|---|
