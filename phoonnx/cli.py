@@ -237,7 +237,11 @@ def export_voice(model_path, dest, target, config_path):
     from phoonnx.errors import ExportNotSupported
     from phoonnx.voice import TTSVoice
 
-    voice = TTSVoice.load(model_path, config_path)
+    try:
+        voice = TTSVoice.load(model_path, config_path)
+    except Exception as e:  # the errors of ONNX Runtime have no common base class
+        click.echo(f"Error: cannot load {model_path}: {e}", err=True)
+        raise SystemExit(1)
     try:
         if target == "piper":
             model = export_piper(voice, dest)
