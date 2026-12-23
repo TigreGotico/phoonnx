@@ -11,10 +11,10 @@ from typing import Any, Dict, List, Optional
 import torch
 
 from phoonnx.errors import ExportNotSupported
+from phoonnx.phone_units import (BOS, EOS, FIRST_GRAPHEME_ID, PHONE, SPECIAL_IDS, feature_names,
+                                 phonematcher_version, segment_vector)
 from phoonnx_train.engines.base import BaseTrainingEngine, TrainingEngineConfig
 from phoonnx_train.engines.vits import VitsTrainingEngine, _dataset_config
-from phoonnx_train.phonevits.units import (BOS, EOS, FIRST_GRAPHEME_ID, PHONE, SPECIAL_IDS, feature_names,
-                                           phonematcher_version, segment_vector)
 
 #: config.json fields that preprocess --phonevits writes and the model reads.
 CONFIG_FIELDS = ("special_ids", "grapheme_id_map", "feature_names", "phonematcher_version", "ctc_segments",

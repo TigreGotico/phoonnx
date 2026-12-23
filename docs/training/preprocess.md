@@ -198,7 +198,7 @@ Text words split on whitespace. A `--phonemes-column` value that is a list has o
 
 | Field | Content |
 |---|---|
-| `engine` | `"phonevits"`. `phoneme_type` keeps the phonemizer that labelled the phones |
+| `engine` | `"phonevits"`. The PhoneVITS adapter reads the exported voice (see [Synthesis](phonevits.md#synthesis)). `phoneme_type` keeps the phonemizer that labelled the phones |
 | `special_ids` | The special ids, by symbol |
 | `grapheme_id_map` | One id for each character of the prepared text, from 13, in code point order |
 | `feature_names` | The names of the phonematcher features, in order |

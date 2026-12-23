@@ -176,8 +176,8 @@ print(sorted(set(e.value for e in Engine) ^ set(list_engines())))
 ```
 
 ```text
-39 33
-['coqui', 'mimic3', 'phonevits', 'phoonnx', 'piper', 'transformers']
+39 34
+['coqui', 'mimic3', 'phoonnx', 'piper', 'transformers']
 ```
 
 An adapter subclasses `BaseOnnxAdapter` in `phoonnx.engines.base`. It receives an `AdapterSynthesisRequest` and returns an `AdapterSynthesisResult`. `phoonnx.errors` defines `PhoonnxError` and the classes below it:
@@ -221,11 +221,15 @@ from importlib.resources import files
 
 schema = json.loads(files("phoonnx").joinpath("config.schema.json").read_text())
 print(schema["required"])
+print(schema["else"]["required"])
 ```
 
 ```text
-['phoonnx_version', 'engine', 'phoneme_type', 'alphabet', 'lang_code', 'audio', 'num_symbols', 'phoneme_id_map']
+['phoonnx_version', 'engine', 'phoneme_type', 'alphabet', 'lang_code', 'audio', 'num_symbols']
+['phoneme_id_map']
 ```
+
+The second line applies to each engine except `phonevits`. A [PhoneVITS](training/phonevits.md#synthesis) config has its own symbol keys, and the `then` part of the schema lists them.
 
 ### The encoder
 

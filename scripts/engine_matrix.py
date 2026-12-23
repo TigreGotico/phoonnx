@@ -71,6 +71,7 @@ TRAINING_TASKS = {name: "R4.8" for name in (
     "omnivoice", "orpheus", "outetts", "pockettts", "qwen3tts", "sparktts", "tinyvoca", "xvits",
     "shami", "vits_prior_split", "vosk", "vits_streaming")}
 VOICE_TASKS = {
+    "phonevits": "R2.7",
     "vits_streaming": "R2.7",
     "xvits": "R2.7",
     "yourtts": "R2.7",

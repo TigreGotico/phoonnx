@@ -42,6 +42,7 @@ The default is the value that `VoiceConfig.from_dict` gives when a native config
 | `phonemizer_model` | `str` \| `None` | `None` | Model path/id or variant selector for phonemizers that take one (ByT5, AhoTTS, Cotovia, arbtok) |
 | `keep_punctuation` | `bool` | `False` (`True` for Piper configs) | The model was trained with clause punctuation (`, . ? ! : ;`), so synthesis keeps it. A phoonnx config without the key, or a Piper side-car phoonnx exported (`piper_version` starting with `phoonnx`, or an `alphabet` key), was trained without it |
 | `text_casing` | `str` | `"ignore"` | The casing training applied to the text: `lower`, `upper`, `casefold` or `ignore`. Synthesis applies the same casing after normalisation. A backend that normalises its own text, such as tugaphone, euskaphone, dizione or tltk, receives no casing, and scriptconv logs a warning. A config without the key keeps the text as written |
+| `phonevits` | `dict` | `{}` | The `special_ids`, `grapheme_id_map`, `feature_names`, `phonematcher_version`, `ctc_segments` and `input_modes` keys of a `phonevits` config, which has no `phoneme_id_map`. See [PhoneVITS](training/phonevits.md#synthesis) |
 | `phonemizer_identity` | `dict` \| `None` | `None` | The phonemizer that made the training phonemes. See [Phonemizer provenance](#phonemizer-provenance) |
 | `phonemizer_identity_by_lang` | `dict` | `{}` | The phonemizer of each language of a multi-language voice. See [Phonemizer for each language](#phonemizer-for-each-language) |
 | `speaker_id_map` | `dict` | `{}` | Maps speaker names to integer IDs |
@@ -113,7 +114,7 @@ syn_config = SynthesisConfig(
 |-------|------|---------|-------------|
 | `stages` | `Stages` | empty | The text stages of the call, from `scriptconv.frontend`. The stages table below lists its fields |
 | `speaker` | `int` \| `str` \| `None` | `None` | Speaker of a multi-speaker voice: an id, or a name in the voice's `speaker_id_map`. A name that the map lacks goes to an engine with names of its own (Magpie, Orpheus). Any other engine gets a `ValueError` that lists the names of the voice. `None` uses the speaker of the voice, or speaker 0 |
-| `language` | `int` \| `str` \| `None` | `None` | Language of a multi-language voice: an id, or a code in the voice's `lang_id_map`. A code that the map of a multilingual voice lacks gives a `ValueError` that lists the codes of the voice. A code also sets `stages.lang`. `None` on a voice with a `lang_id_map` gives the plain text that `prepare` reads the id of the voice's `lang_code` (by its full code, or else by its primary subtag), also when `stages.lang` or an SSML `lang` names a language that the map lacks. Phonemic input (`input_alphabet` other than graphemes) gets no id, so the engine feeds id 0, the IPA mode of such a model. The same holds for an utterance that the caller builds and for a voice whose map lacks its own language or that has no map. A `language` in the config of `render` overrides the id that `prepare` chose |
+| `language` | `int` \| `str` \| `None` | `None` | Language of a multi-language voice: an id, or a code in the voice's `lang_id_map`. A code that the map of a multilingual voice lacks gives a `ValueError` that lists the codes of the voice. A code also sets `stages.lang`. `None` on a voice with a `lang_id_map` gives the plain text that `prepare` reads the id of the voice's `lang_code` (by its full code, or else by its primary subtag), also when `stages.lang` or an SSML `lang` names a language that the map lacks. Phonemic input (`input_alphabet` other than graphemes) gets no id, so the engine feeds id 0, the IPA mode of such a model. The same holds for an utterance that the caller builds and for a voice whose map lacks its own language or that has no map. A [PhoneVITS](training/phonevits.md#synthesis) voice needs no id for IPA: with no `language`, it feeds the id of its `lang_code` for phonemic input and for an utterance that the caller builds. A `language` in the config of `render` overrides the id that `prepare` chose |
 | `length_scale` | `float` \| `None` | `None` | Speed control: < 1 faster, > 1 slower. `None` uses the value of the voice |
 | `noise_scale` | `float` \| `None` | `None` | Generator noise: affects naturalness. `None` uses the value of the voice |
 | `noise_w_scale` | `float` \| `None` | `None` | Phoneme duration noise. `None` uses the value of the voice |
@@ -367,7 +368,7 @@ The adapter registry itself is described in [Engines](engines.md).
 | `vits` | Single-graph VITS: the shared adapter | [Engines](engines.md) |
 | `vits_streaming` | VITS split at the flow/HiFi-GAN boundary | [Streaming](streaming.md) |
 | `vits_prior_split` | VITS split at the prior boundary | [Engines](engines.md) |
-| `phonevits` | PhoneVITS training config; no inference adapter | [Preprocessing](training/preprocess.md) |
+| `phonevits` | VITS that reads graphemes, phone features or a mix | [PhoneVITS](training/phonevits.md#synthesis) |
 | `piper` | VITS (shared adapter) | [Engines](engines.md) |
 | `mimic3` | VITS (shared adapter) | [Engines](engines.md) |
 | `coqui` | VITS (shared adapter) | [Engines](engines.md) |

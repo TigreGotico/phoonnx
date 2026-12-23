@@ -20,6 +20,7 @@ NO_INDEX_VOICE = {
     "yourtts": "the OpenVoiceOS-Model-Exports/yourtts-multi-graphemes configs wait for an ASR round trip",
     "zipvoice": "clones per request; no converted model in the Phoonnx organisation",
     "xvits": "the fdemelo/x-vits weights are not mirrored yet",
+    "phonevits": "no PhoneVITS voice is trained yet",
 }
 
 

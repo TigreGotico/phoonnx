@@ -138,11 +138,12 @@ Each row is a name in the inference registry. A voice selects the adapter when i
 | `mosstts` | `MossTTSNanoAdapter` | `phoonnx/engines/mosstts.py` | only the engine name. 48 kHz, cloning from a reference clip alone. See [MOSS-TTS-Nano](training/engines/mosstts.md). |
 | `xvits` | `XVitsAdapter` | `phoonnx/engines/xvits.py` | a graph with only the inputs `ids` and `lengths` and only the outputs `x` and `x_mask`. See [x-vits](training/engines/xvits.md). |
 | `rapido` | `RapidoAdapter` | `phoonnx/engines/rapido.py` | only the engine name. See [Rápido](training/engines/rapido.md). |
+| `phonevits` | `PhoneVitsAdapter` | `phoonnx/engines/phonevits.py` | only the engine name. It reads text, IPA, or text with IPA blocks. See [PhoneVITS](training/phonevits.md#synthesis). |
 | `pawp` | `PawpAdapter` | `phoonnx/engines/pawp.py` | the inputs `phoneme_ids`, `lang_ids`, `stress_ids` and `boundary_flags`. See [PAWP-TTS](#pawp-tts). |
 
 #### Engines with no index voice
 
-Each other registered adapter loads at least one voice of `phoonnx/voice_index/`. The voices in the `phoonnx`, `piper`, `mimic3`, `coqui` and `transformers` formats load with the VITS adapter, and the Inflect entries load with the prior-split VITS adapter. Four adapters have no voice of their own:
+Each other registered adapter loads at least one voice of `phoonnx/voice_index/`. The voices in the `phoonnx`, `piper`, `mimic3`, `coqui` and `transformers` formats load with the VITS adapter, and the Inflect entries load with the prior-split VITS adapter. Five adapters have no voice of their own:
 
 | Adapter | Why no index voice |
 | --- | --- |
@@ -150,6 +151,7 @@ Each other registered adapter loads at least one voice of `phoonnx/voice_index/`
 | `yourtts` | `OpenVoiceOS-Model-Exports/yourtts-multi-graphemes` holds the model and six fixed-speaker configs, in English and Portuguese. The index has no entry for them. |
 | `zipvoice` | It clones from a reference clip and its transcript on each request, and the Phoonnx organisation has no converted ZipVoice model. |
 | `xvits` | The weights of `fdemelo/x-vits` are CC BY-NC 4.0, and the Phoonnx organisation has no mirror of them. |
+| `phonevits` | No PhoneVITS voice is trained. |
 
 `tests/test_engine_coverage.py` fails when an adapter has no voice and is not in this table.
 
@@ -340,7 +342,7 @@ The table has one row for each name in the inference registry (`phoonnx.engines.
 | `orpheus` | `OrpheusAdapter` | R4.8 | none | 8 | no |  |
 | `outetts` | `OuteTTSAdapter` | R4.8 | `scripts/conversion/outetts` | 23 | no |  |
 | `pawp` | `PawpAdapter` | none | none | 4 | no |  |
-| `phonevits` | none | `phonevits` | `export_onnx` | 0 | no |  |
+| `phonevits` | `PhoneVitsAdapter` | `phonevits` | `export_onnx` | 0 | no | R2.7 |
 | `pockettts` | `PocketTTSAdapter` | R4.8 | `scripts/conversion/pockettts` | 210 | no |  |
 | `qwen3tts` | `Qwen3TTSAdapter` | R4.8 | `scripts/conversion/qwen3tts` | 15 | no |  |
 | `rapido` | `RapidoAdapter` | `rapido` | `export_onnx` | 1 | no |  |

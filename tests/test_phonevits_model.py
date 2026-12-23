@@ -446,7 +446,7 @@ def test_onnx_output_equals_the_torch_model_for_a_seen_and_an_unseen_segment(tmp
 def test_onnx_runs_a_segment_that_is_not_in_the_inventory(tmp_path):
     import numpy as np
     import onnxruntime
-    from phoonnx_train.phonevits.units import segment_vector
+    from phoonnx.phone_units import segment_vector
 
     model, onnx_path = _export(tmp_path)
     sess = onnxruntime.InferenceSession(str(onnx_path))
@@ -459,9 +459,38 @@ def test_onnx_runs_a_segment_that_is_not_in_the_inventory(tmp_path):
     assert float(np.abs(got - _torch_output(model.model_g, ids, segments, features)).max()) < 1e-4
 
 
+def test_a_loaded_voice_gives_the_audio_of_the_torch_model(tmp_path):
+    """The export and its config load as a voice, and text with an IPA block gives the output of the checkpoint."""
+    import numpy as np
+    from phoonnx.config import SynthesisConfig
+    from phoonnx.phone_units import segment_vector
+    from phoonnx.voice import TTSVoice
+
+    config = _export_config(phoonnx_version="1.0.0", phoneme_type="graphemes", alphabet="ipa", lang_code="pt-PT",
+                            num_langs=3, lang_id_map={"und": 0, "es-ES": 1, "pt-PT": 2})
+    model, onnx_path = _export(tmp_path, config, dict(n_langs=3, gin_channels=8, encoder_lang=True))
+    voice = TTSVoice.load(onnx_path, onnx_path.parent / "pv.json")
+    quiet = SynthesisConfig(noise_scale=0.0, noise_w_scale=0.0)
+    # "ʃ" is in the inventory and "ʈ" is not
+    utterance, = voice.prepare("a [[ʃaʈ]] cat", quiet)
+    ids = torch.tensor([[1, 13, 3, 4, 4, 4, 3, 15, 13, 17, 2]])
+    segments = torch.full_like(ids, -1)
+    segments[0, 3], segments[0, 4] = INVENTORY.index("ʃ"), INVENTORY.index("a")
+    features = torch.zeros(1, ids.size(1), len(NAMES))
+    for position, segment in ((3, "ʃ"), (4, "a"), (5, "ʈ")):
+        features[0, position] = torch.tensor(segment_vector(segment, NAMES))
+    assert list(utterance.ids) == ids[0].tolist()
+    for language, lid in ((None, 2), ("es-ES", 1)):
+        got, _ = voice._infer(utterance.ids, voice._with_params(
+            SynthesisConfig(noise_scale=0.0, noise_w_scale=0.0, language=language), utterance))
+        expected = _torch_output(model.model_g, ids, segments, features, lid=torch.tensor([lid]))
+        assert got.shape == expected.shape
+        assert float(np.abs(got - expected).max()) < 1e-4, language
+
+
 def test_onnx_metadata_values(tmp_path):
     import onnx
-    from phoonnx_train.phonevits.units import SPECIAL_IDS
+    from phoonnx.phone_units import SPECIAL_IDS
     _, onnx_path = _export(tmp_path)
     meta = {p.key: p.value for p in onnx.load(str(onnx_path)).metadata_props}
     assert meta["model_type"] == "phonevits"

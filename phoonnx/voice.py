@@ -501,7 +501,6 @@ class TTSVoice:
             try:
                 self.adapter = get_adapter(adapter_name(self.config.engine))
             except KeyError:
-                # A training-only engine is refused here; any other name probes the session.
                 self.adapter = detect_engine(config={"engine": self.config.engine.value}, session=self.session)
 
         # Let the adapter set up engine-specific runtime state (e.g. Matcha

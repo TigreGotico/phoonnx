@@ -6,9 +6,9 @@ import pytest
 
 phonematcher = pytest.importorskip("phonematcher")
 
-from phoonnx_train.phonevits.units import (  # noqa: E402
-    SPECIAL_IDS, equal_vector_pairs, feature_names, group_items, phone_units, readable_segment, segment_units, segment_vector,
-    teacher_tokens)
+from phoonnx.phone_units import (  # noqa: E402
+    SPECIAL_IDS, feature_names, group_items, phone_units, readable_segment, segment_units, segment_vector)
+from phoonnx_train.phonevits.units import equal_vector_pairs, teacher_tokens  # noqa: E402
 
 STRESS_1, STRESS_2, WORD, PHONE = 5, 6, 3, 4
 

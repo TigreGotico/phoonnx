@@ -7,10 +7,10 @@ from torch import nn
 from torch import autocast
 from torch.nn import functional as F
 
+from phoonnx.phone_units import PHONE
 from phoonnx_train.phonevits.input_layer import PhoneInput, SegmentFeatures
 from phoonnx_train.phonevits.sampler import IPA, ModalitySampler, PhoneVitsBatch, PhoneVitsCollate
 from phoonnx_train.vits.lightning import VitsModel
-from phoonnx_train.phonevits.units import PHONE
 from phoonnx_train.vits.losses import kl_loss
 from phoonnx_train.vits.models import maximum_path_attn
 
