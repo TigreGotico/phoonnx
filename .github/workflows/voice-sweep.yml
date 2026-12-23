@@ -23,12 +23,13 @@ on:
         description: 'Limit for each voice, in seconds.'
         type: string
         default: '1200'
-  # A pull request that changes the workflow or its data runs it on one voice of 1 MB.
+  # A pull request that changes the sweep runs it on one voice of 1 MB.
   pull_request:
     branches: [dev]
     paths:
       - .github/workflows/voice-sweep.yml
       - docs/data/voice_sweep/**
+      - scripts/voice_sweep.py
 
 permissions:
   contents: read
@@ -51,6 +52,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'  # misaki declares Python <3.13
+      - name: Free disk space  # the largest voice of the default list downloads 13.3 GB
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          df -h /
       - name: Install phoonnx, every language extra and the ASR stack
         run: |
           sudo apt-get update
@@ -58,7 +63,6 @@ jobs:
           pip install uv
           uv pip install --system --prerelease=allow -e '.[all]' 'onnx-asr[hub]' soundfile scipy pyarrow
           python -m spacy download en_core_web_sm
-          df -h /
       - name: Read the voice list
         run: |
           mkdir sweep
@@ -73,28 +77,47 @@ jobs:
           import voice_sweep
           index = voice_sweep.read_index()
           voices = open("sweep/voices.txt").read().split()
+          unknown = [v for v in voices if v not in index]
+          if unknown:
+              sys.exit(f"not in the index: {unknown}")
           print(*sorted({voice_sweep.asr_lang(index[v][1]["lang"]) for v in voices}), sep="\n")
           EOF
           wc -l sweep/voices.txt sweep/languages.txt
       - name: Check the ASR models on human speech
         timeout-minutes: 90
+        # floor writes no file and no folder for a list without a FLEURS language, and run needs both.
         run: |
+          mkdir sweep/references
+          echo '{}' > sweep/floor.json
           mapfile -t langs < <(sed 's/^/--lang=/' sweep/languages.txt)
           python scripts/voice_sweep.py floor --out sweep/floor.json --reference-dir sweep/references "${langs[@]}"
       - name: Sweep
-        timeout-minutes: 235
+        timeout-minutes: 210
         run: >-
           python scripts/voice_sweep.py run --voices sweep/voices.txt --sentences "$SENTENCES"
           --asr-floor sweep/floor.json --reference-dir sweep/references --timeout "$TIMEOUT"
           --evict --keep-audio --out sweep/run.jsonl
+      - name: Score the voices that spoke before the time limit
+        if: failure()
+        timeout-minutes: 20
+        run: |
+          [ -s sweep/run.jsonl.synth ] || exit 0
+          touch sweep/run.jsonl
+          [ "$(wc -l < sweep/run.jsonl)" -lt "$(wc -l < sweep/run.jsonl.synth)" ] || exit 0
+          jq -r .voice sweep/run.jsonl.synth > sweep/spoken.txt
+          python scripts/voice_sweep.py run --voices sweep/spoken.txt --sentences "$SENTENCES" \
+            --asr-floor sweep/floor.json --reference-dir sweep/references --timeout "$TIMEOUT" \
+            --evict --keep-audio --out sweep/run.jsonl
       - name: Summary
         if: always()
         run: |
           [ -f sweep/run.jsonl ] || exit 0
           {
-            echo '| Voice | Engine | Language | Status | WER | CER | Error |'
-            echo '| --- | --- | --- | --- | --- | --- | --- |'
-            jq -r '[.voice, .engine, .lang, .status, .wer // "", .cer // "", (.error // "" | gsub("[|]"; "/"))]
+            echo "$(wc -l < sweep/run.jsonl) of $(wc -w < sweep/voices.txt) voices have a result."
+            echo
+            echo '| Voice | Engine | Language | Status | ASR verified | WER | CER | Error |'
+            echo '| --- | --- | --- | --- | --- | --- | --- | --- |'
+            jq -r '[.voice, .engine, .lang, .status, .asr.verified, .wer // "", .cer // "", (.error // "" | gsub("[|]"; "/"))]
                    | "| " + (map(tostring) | join(" | ")) + " |"' sweep/run.jsonl
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
