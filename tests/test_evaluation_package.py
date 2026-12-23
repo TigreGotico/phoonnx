@@ -417,13 +417,13 @@ class TestBuildEncoder(unittest.TestCase):
         config = {"phoonnx_version": VERSION_STR,
                   "phoneme_type": "graphemes", "alphabet": "unicode", "lang_code": "en",
                   "phoneme_id_map": {"_": [0], "^": [1], "$": [2], "h": [3], "i": [4]},
-                  "audio": {"sample_rate": 22050}}
+                  "audio": {"sample_rate": 16000}}
         with warnings.catch_warnings():
             warnings.simplefilter("error", DeprecationWarning)
             frontend, tokenizer, lang, sample_rate, _ = build_encoder(config)
             phonemes, _ = text_to_ids("hi", frontend, tokenizer, lang)
         self.assertEqual(phonemes, ["h", "i"])
-        self.assertEqual(sample_rate, 22050)
+        self.assertEqual(sample_rate, 16000)
 
 
 # ---------------------------------------------------------------------------

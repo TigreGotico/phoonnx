@@ -71,7 +71,7 @@ config = VoiceConfig.from_dict(my_config_dict)
 
 ### The Sample Rate
 
-A voice config must state the sample rate of its model. A config with no rate raises `ValueError`, and the message names the config file or the voice id:
+A voice config must state the sample rate of its model. The raw-text engines, `pawp` and Tiny Vanya have other rules: see the table at the end of this section. Any other config with no rate raises `ValueError`. With `TTSVoice.load()`, the message starts with the path of the config file. With the voice manager, it starts with the voice id. For example:
 
 ```
 ValueError: voices/me.onnx.json: config has no audio.sample_rate
@@ -91,17 +91,19 @@ If the file already has an `audio` section, add `"sample_rate"` inside that sect
 python -c "import onnxruntime; print(onnxruntime.InferenceSession('me.onnx').get_modelmeta().custom_metadata_map.get('sample_rate'))"
 ```
 
-Three formats give the rate in another way:
+The format of the config decides where the rate comes from:
 
 | Format | Where the rate comes from |
 | :--- | :--- |
-| Raw-text engine, such as `neutts` | `audio.sample_rate`, else the rate of the engine (24000 for `neutts`). `sampling_rate` has no effect |
-| Tiny Vanya | The top-level key `sample_rate` |
-| transformers | `audio.sample_rate`, else the top-level key `sampling_rate`. All other formats read this key too |
+| Raw-text engine, such as `neutts`, and `pawp` | `audio.sample_rate`, else the rate of the engine (24000 for `neutts` and `pawp`). `sampling_rate` has no effect |
+| Tiny Vanya | The top-level key `sample_rate`. A config without it raises `KeyError: 'sample_rate'`, with no file or voice id. `sampling_rate` has no effect |
+| All other formats, such as native, Piper and transformers | `audio.sample_rate`, else the top-level key `sampling_rate` |
 
 ### Null Values
 
-A `null` for `audio`, `audio.sample_rate` or `num_speakers` raises `ValueError`, and the message names the field. So does a `null` for `sampling_rate` when the rate comes from that key. In a native config, the same applies to `phoneme_type`, `alphabet` and `blank_between`. A `null` for `inference` or `num_langs` is the same as a config without the key. A `null` for `num_symbols` gives 256.
+A `null` for `audio`, `audio.sample_rate` or `num_speakers` raises `ValueError`, and the message names the field. So does a `null` for `sampling_rate` when the rate comes from that key. In a native config, the same applies to `phoneme_type`, `alphabet` and `blank_between`, but the raw-text engines and `pawp` ignore a `null` for these three. A `null` for `inference` or `num_langs` is the same as a config without the key. A `null` for `num_symbols` gives 256.
+
+A Tiny Vanya config is an exception. Its other keys give `audio.sample_rate`, `num_speakers` and `num_symbols`, so a `null` for one of these three has no effect. A `null` for its top-level `sample_rate` raises `ValueError`, and the message names `audio.sample_rate`.
 
 ### Engine Auto-Detection
 
