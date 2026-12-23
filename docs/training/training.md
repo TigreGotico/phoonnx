@@ -39,25 +39,51 @@ To turn a single-speaker model into a multi-speaker model, give its checkpoint t
 
 ### Start from a Piper checkpoint
 
-The dataset [`rhasspy/piper-checkpoints`](https://huggingface.co/datasets/rhasspy/piper-checkpoints) has a folder for each voice, with a `.ckpt` file and a `config.json`. A checkpoint can run code when it loads, so use only a checkpoint from a source that you trust.
+The dataset [`rhasspy/piper-checkpoints`](https://huggingface.co/datasets/rhasspy/piper-checkpoints) has a folder for each voice, with a `.ckpt` file and a `config.json`. Some folders have two `.ckpt` files. Then take the newer one, because the `config.json` belongs to it. The file list on the dataset page shows the dates. A checkpoint can run code when it loads, so use only a checkpoint from a source that you trust.
 
-Preprocess your data with the language (`espeak.voice`) and the sample rate (`audio.sample_rate`) of that `config.json`. A medium voice fits `--engine vits --quality medium`. For example, to fine-tune the Dutch voice `ronnie`:
+These steps are for a voice in a `medium` folder whose `config.json` has `"phoneme_type": "espeak"`. Most voices have it. For another value, such as `text`, `pinyin` or `japanese`, the preprocess command below stops with an error or writes wrong phoneme ids. The steps need the eSpeak phonemizer: `pip install --pre "phoonnx[train,espeak]"`.
 
-```bash
-hf download rhasspy/piper-checkpoints --repo-type dataset \
-  --include "nl/nl_NL/ronnie/medium/*" --local-dir piper_base
-python -m phoonnx_train.preprocess --input-dir my_dataset --output-dir train_out \
-  --language nl --sample-rate 22050 --single-speaker \
-  --prev-config piper_base/nl/nl_NL/ronnie/medium/config.json
-python -m phoonnx_train.train --dataset-dir train_out --default-root-dir train_out/runs \
-  --engine vits --quality medium \
-  --resume-from-checkpoint "piper_base/nl/nl_NL/ronnie/medium/epoch=1999-step=92000.ckpt"
-```
+The example fine-tunes the Dutch voice `ronnie` on a [dataset](datasets.md) in the folder `my_dataset`.
 
-The `piper_version` key of the `config.json` tells how the checkpoint loads:
+1. Download the checkpoint and its `config.json`. For another voice, copy the exact folder and file names from the dataset page:
 
-- **1.5 or later:** the run takes only the weights. The optimizer, the epoch count and the step count start from zero, and the log gives a warning. The warning is normal: the Piper training has a second discriminator, which phoonnx does not have. Give the checkpoint as a local file. With a URL, the run tries to resume the full training state and stops with an error.
-- **Earlier:** the run resumes the full training state. The epoch count continues from the epoch in the file name, so `--max-epochs` must be higher: for `epoch=242`, a value of 244 trains one more epoch. The dataset must have the number of speakers of the checkpoint.
+   ```bash
+   hf download rhasspy/piper-checkpoints --repo-type dataset --local-dir piper_base \
+     nl/nl_NL/ronnie/medium/config.json "nl/nl_NL/ronnie/medium/epoch=1999-step=92000.ckpt"
+   ```
+
+2. Preprocess your data. `--language` is the `espeak.voice` of the `config.json`, and `--sample-rate` is its `audio.sample_rate`. `--prev-config` keeps the phoneme ids of the voice. Leave out `--single-speaker` when your data has several speakers, and read [Number of speakers](#number-of-speakers) first:
+
+   ```bash
+   python -m phoonnx_train.preprocess --input-dir my_dataset --output-dir train_out \
+     --language nl --sample-rate 22050 --single-speaker \
+     --prev-config piper_base/nl/nl_NL/ronnie/medium/config.json
+   ```
+
+3. Train from the checkpoint. For some checkpoints you must also set `--max-epochs` (see [Weights only or full resume](#weights-only-or-full-resume)):
+
+   ```bash
+   python -m phoonnx_train.train --dataset-dir train_out --default-root-dir train_out/runs \
+     --engine vits --quality medium \
+     --resume-from-checkpoint "piper_base/nl/nl_NL/ronnie/medium/epoch=1999-step=92000.ckpt"
+   ```
+
+The new checkpoints are in the folder that [Outputs](#outputs) describes. [Export](export.md) makes a voice from one.
+
+#### Weights only or full resume
+
+Some Piper checkpoints hold a second discriminator, which phoonnx does not have. The run takes only the weights of such a file, which are the trained values of the model. It resumes the full training state of the others. The `config.json` does not tell which case applies, and two checkpoints in one folder can differ. The log of the train command tells it at the start of the run:
+
+- **`loading its weights only`:** the optimizer, the epoch count and the step count start from zero. This warning is normal. Give the checkpoint as a local file. With a URL, the run tries the full resume and stops with an error.
+- **`Resuming full training state from checkpoint`:** the epoch count continues from the epoch in the file name. Set `--max-epochs` to that epoch plus 2 or more. For `epoch=3190`, a value of 3192 trains one more epoch, and the default of 1000 stops the run with `MisconfigurationException`.
+
+#### Number of speakers
+
+`num_speakers` in the `config.json` is the speaker count of the checkpoint. A dataset with the same count always fits. For another count:
+
+- **One speaker in the checkpoint, more in the dataset:** give the checkpoint to `--resume-from-single-speaker-checkpoint`, not to `--resume-from-checkpoint`. This option always takes only the weights, and the log says `Loaded single-speaker checkpoint`.
+- **More speakers in the checkpoint, one in the dataset:** this works only when the run takes only the weights.
+- **Two different counts above one:** the run stops with an error, such as `size mismatch for model_g.emb_g.weight`. No option changes the count. Start from a single-speaker checkpoint instead.
 
 ## A voice with a language input
 
@@ -140,8 +166,8 @@ chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 | `--precision TEXT` | `32` | `16`, `32`, `bf16`, `16-mixed` and the other Lightning precisions |
 | `--default-root-dir DIR` | none | The folder for logs and checkpoints |
 | `--seed INT` | `1234` | The random seed |
-| `--resume-from-checkpoint PATH` | none | Resume the run of a Lightning checkpoint, a URL or a remote path. A local file that Lightning did not write loads as weights only, and the log gives a warning. For `vits`, such a file holds `state_dict` and `hyper_parameters`, the keys of a Lightning checkpoint. A `vits` checkpoint with no language embedding also loads as weights only when the model has one (see [A voice with a language input](#a-voice-with-a-language-input)). A checkpoint from Piper 1.5 or later also loads as weights only, and it must be a local file (see [Start from a Piper checkpoint](#start-from-a-piper-checkpoint)) |
-| `--resume-from-single-speaker-checkpoint PATH` | none | Change a single-speaker checkpoint into a multi-speaker model and continue |
+| `--resume-from-checkpoint PATH` | none | Resume the run of a Lightning checkpoint, a URL or a remote path. A local file that Lightning did not write loads as weights only, and the log gives a warning. For `vits`, such a file holds `state_dict` and `hyper_parameters`, the keys of a Lightning checkpoint. A `vits` checkpoint with no language embedding also loads as weights only when the model has one (see [A voice with a language input](#a-voice-with-a-language-input)). Some Piper checkpoints also load as weights only (see [Start from a Piper checkpoint](#start-from-a-piper-checkpoint)) |
+| `--resume-from-single-speaker-checkpoint PATH` | none | Start a multi-speaker model from the weights of a single-speaker checkpoint |
 | `--discard-encoder` | off | Do not load the encoder weights of the base checkpoint. Not every engine supports it |
 | `--input-layer ids\|residual\|composition` | `ids` | The input of the VITS text encoder. `ids` learns one vector per id. `residual` and `composition` read `--input-features` (see [Training with a feature table](#training-with-a-feature-table)) |
 | `--input-features PATH` | none | A `features.json` made from the `phoneme_id_map` of this dataset. For `vits`, it needs `--input-layer residual` or `composition`. For `phonevits`, it is optional: without it, the phone features come from phonematcher. The other engines do not read it |
