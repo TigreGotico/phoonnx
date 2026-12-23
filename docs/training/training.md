@@ -35,8 +35,6 @@ python -m phoonnx_train.train --dataset-dir train_out --default-root-dir train_o
 
 To fine-tune a voice on another speaker or dataset, first preprocess that data with `--prev-config` set to the `config.json` of the base voice. This keeps the phoneme id map (see the [fine-tuning options](preprocess.md#fine-tuning-phoneme-map)). Then train with `--resume-from-checkpoint` set to the base checkpoint.
 
-> **Warning:** The training can run code that a checkpoint contains, with the permissions of your user account. A checkpoint that you trained is safe to use. Use a checkpoint from another person only if you trust its publisher (see [Export](export.md)).
-
 To turn a single-speaker model into a multi-speaker model, give its checkpoint to `--resume-from-single-speaker-checkpoint`.
 
 ## A voice with a language input
