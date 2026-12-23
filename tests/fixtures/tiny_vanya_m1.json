@@ -125,6 +125,7 @@
  ],
  "max_tokens": 512,
  "max_frames": 3000,
+ "step": 1178743,
  "frontend": "espeak-ru-dizione-v1",
  "frontend_fingerprint": "17a1964b77701cd71a0dcdc4e9977bf65bd472fd00a8b3234275eb407ea84506",
  "inputs": [
@@ -141,5 +142,10 @@
   "durations",
   "prosody"
  ],
- "frontend_version": 4
+ "vocoder_step": 180000,
+ "frontend_version": 4,
+ "pronunciation_sha256": "1cf29e446578eb54de960b598aab3a1f5703694b255671d5af3b3dad1b802129",
+ "english": {
+  "dizione": "f41b6f9dac16c0b3ac492e255fcbebf6b73f737b20a62dfba7576ceb208f9190"
+ }
 }
