@@ -89,7 +89,8 @@ plugin language. A voice without `langs` keeps its own language.
 A near form of a language of the voice gets the id of that language: `es-MX` gets the id of
 `es-CO`. The section [Language codes](configuration.md#language-codes) gives the rule. A call that
 names a language that the voice does not speak gives a `ValueError` that lists the languages of
-the voice.
+the voice. OVOS sends the session language with each utterance, so it then uses the fallback TTS.
+With no fallback TTS set, the utterance is not spoken.
 
 ### List without the catalog
 
