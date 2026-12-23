@@ -128,18 +128,20 @@ In `sentences.tsv`, `plain` is text from Article 1 of the Universal Declaration 
 
 ### Read the result
 
-The page of the run shows one table row for each voice that has a result. The columns are fields of `run.jsonl`, which the table in [Run](#run) describes. To get all the files, download the artifact `voice-sweep`:
+The page of the run shows one table row for each voice that has a result. The table in [Run](#run) describes the status, the scores and the error. To get all the files, download the artifact `voice-sweep`:
 
 ```bash
 gh run download RUN_ID -n voice-sweep
 ```
 
-It holds `run.jsonl`, `floor.json`, the log of the workers (`run.jsonl.worker.log`) and the audio of each sentence (`run.jsonl.audio/`). GitHub deletes it after 90 days.
+`gh run list -w voice-sweep.yml` shows the run ids. The artifact holds the files that the job wrote before it stopped: the voice ids (`voices.txt`), `run.jsonl`, `floor.json`, the log of the workers (`run.jsonl.worker.log`) and the audio of each sentence (`run.jsonl.audio/`). GitHub deletes it after 90 days.
 
 - A green job does not prove that each voice speaks correctly. `no_sentences` and `needs_reference` keep the job green, but the run did not test that voice. An `ok` with no verified ASR model covers only the audio faults.
 - A voice speaks at most four sentences, so its WER shows if the voice says the right words. It does not rank voices.
-- A red job with a table has a voice that failed, or a sweep that reached its limit of 210 minutes. The first line of the table says how many voices have a result.
-- A red job without a table stopped before the sweep. Open the step that failed.
+- A red job with a table has a voice that failed, or a step that failed or reached its limit. The limit is 90 minutes for the ASR check and 210 minutes for the sweep. The line above the table says how many voices have a result. For the other voices of `voices.txt`, start a new run with only their ids.
+- A red job without a table has no result. Open the step that failed.
+- `load_failed` also covers a failed download and a full disk. Read the `error`, and run the voice again before you open an issue.
+- "ASR verified" is `false` for a language that usually has a verified model when the download of its FLEURS clips failed. The job stays green. Read `floor.json` and start a new run.
 - A `crash` or a `timeout` of a large voice can show the limit of the runner. `orpheus` has 13.3 GB of weights. Run such a voice on a larger machine before you call it broken.
 - A pull request that changes the workflow, its data or `scripts/voice_sweep.py` runs only `pawp-tts-300k/en`. Its green check says nothing about the other voices.
 

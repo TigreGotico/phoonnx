@@ -101,6 +101,7 @@ jobs:
         if: failure()
         timeout-minutes: 20
         run: |
+          pkill -KILL -f voice_sweep.py || true  # a step limit stops the shell, not the sweep
           [ -s sweep/run.jsonl.synth ] || exit 0
           touch sweep/run.jsonl
           [ "$(wc -l < sweep/run.jsonl)" -lt "$(wc -l < sweep/run.jsonl.synth)" ] || exit 0
