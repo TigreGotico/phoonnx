@@ -27,7 +27,7 @@ The default is the value that `VoiceConfig.from_dict` gives when a native config
 | `num_symbols` | `int` | `256` | Number of phoneme/token IDs in the vocabulary |
 | `num_speakers` | `int` | `1` | Number of speakers (1 for single-speaker) |
 | `num_langs` | `int` | `1` | Number of languages (1 for monolingual) |
-| `sample_rate` | `int` | — | Output audio sample rate in Hz, from `audio.sample_rate`. A config must state it. See [Loading from a Config File](#loading-from-a-config-file) |
+| `sample_rate` | `int` | — | Output audio sample rate in Hz, from `audio.sample_rate`. See [Loading from a Config File](#loading-from-a-config-file) |
 | `lang_code` | `str` \| `None` | `"und"` | BCP-47 language code (e.g. `"en-US"`) |
 | `phonemizer_lang` | `str` \| `None` | `None` | The language the phonemizer reads when it differs from `lang_code`. Text normalisation keeps `lang_code`. A Piper config sets it from `espeak.voice`, so an en_US voice with the eSpeak voice `en` reads dates as en-US and gets the phonemes of `en` |
 | `phoneme_type` | `PhonemeType` | — | Phonemizer backend |
@@ -69,12 +69,22 @@ config = VoiceConfig.from_dict(my_config_dict)
 
 `TTSVoice.load()` raises `phoonnx.errors.VoiceLoadError` when the config file does not exist. It raises the same error for a VITS graph whose vocabulary uses an id that is not below `num_symbols`.
 
-`from_dict()` raises `ValueError` for a config with no `audio.sample_rate`. `TTSVoice.load()` puts the config path before the message, and the voice manager puts the voice id before it. Two formats give the rate in another way:
+A config must state the sample rate of the model:
+
+```json
+"audio": {"sample_rate": 22050}
+```
+
+A voice with no rate raises `ValueError: <voice>: config has no audio.sample_rate`. `<voice>` is the config path from `TTSVoice.load()`, and the voice id from the voice manager. `from_dict()` gives the message with no voice. To fix the voice, add the key to its config. Take the rate from the training config of the model, from its model card, or from the `sample_rate` metadata of the ONNX file, when it has one. phoonnx cannot detect a wrong rate: the voice loads, and the speech has the wrong speed and pitch.
+
+Some formats give the rate in another way:
 
 - A raw-text engine has a rate of its own, such as 24000 for `neutts`.
-- A transformers config has the key `sampling_rate`. Without the key, the rate is 16000, the default of transformers.
+- A transformers config gives it in the top-level key `sampling_rate`. phoonnx reads this key in each config that has no `audio.sample_rate`.
+- A transformers VITS config with no `sampling_rate` has the rate 16000, the default of transformers. This applies only to a voice with a `vocab.json`. Its engine is `transformers`, or its config has `"model_type": "vits"` and nothing names an engine.
+- The config of a Tiny Vanya voice gives it in the top-level key `sample_rate`.
 
-A `null` for `audio`, `audio.sample_rate` or `num_speakers` also raises `ValueError`, and the message names the field. In a native config, the same applies to `phoneme_type`, `alphabet` and `blank_between`. A `null` for `inference`, `num_symbols` or `num_langs` is the same as a config without the key.
+A `null` for `audio`, `audio.sample_rate`, `sampling_rate` or `num_speakers` also raises `ValueError`, and the message names the field. In a native config, the same applies to `phoneme_type`, `alphabet` and `blank_between`. A `null` for `inference`, `num_symbols` or `num_langs` is the same as a config without the key.
 
 ### Engine Auto-Detection
 
