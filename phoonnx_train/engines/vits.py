@@ -407,8 +407,8 @@ class VitsTrainingEngine(BaseTrainingEngine):
 
     def resumes_training_state(self, model: "pl.LightningModule", checkpoint: Dict[str, Any]) -> bool:
         """False when the optimizer state of the checkpoint counts other parameters than *model* has:
-        the checkpoint has no language embedding and *model* has one, or Piper 1.5 or later wrote it
-        with the parameters of a second discriminator."""
+        the checkpoint has no language embedding and *model* has one, or it is of a Piper model
+        with a second discriminator."""
         from phoonnx_train.vits.lightning import PIPER_EXTRA_DISCRIMINATOR
 
         state_dict = checkpoint["state_dict"]
