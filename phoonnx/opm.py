@@ -540,10 +540,13 @@ class PhoonnxTTSPlugin(TTS):
                     None, "speaker_reference_text", "ref_text"),
                 lang=speaker_reference_lang or self._cfg_opt(
                     None, "speaker_reference_lang", "ref_lang"))
+            spoken = lang or (self.lang if voice_info.langs else None)
             synth_params = SynthesisConfig(
-                # A voice of a model that is told its language as a tag (SuperTonic) speaks
-                # the language the call asks for; every other voice keeps its own.
-                language=lang if lang and model.takes_language(lang) is True else None,
+                # A voice of a model that is told its language as a tag (SuperTonic), or a
+                # multi-language voice, speaks the language of the call. With no call
+                # language, only a voice with `langs` takes the plugin language: any
+                # other voice keeps its own.
+                language=spoken if spoken and model.takes_language(spoken) is True else None,
                 # speaker selection for multi-speaker voices (e.g. the Catalan
                 # multiaccent matxa model). ``speaker_id`` (int) or ``speaker``
                 # (name via the voice's speaker_id_map); ignored by single-speaker

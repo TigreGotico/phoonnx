@@ -144,6 +144,29 @@ These options drop the utterances whose metric is outside `[MIN, MAX]`. You can 
 | `--metrics-in FILE` | none | Read a metrics file that `--metrics-out` wrote. With `--filter-from-columns`, its values come before a new calculation |
 | `--filter-from-columns` | off | Make `--filter` use the value from a dataset column of the same name, or from `--metrics-in`, before it calculates the metric |
 
+## Test-set leak check
+
+These options keep the rows of a test set out of the training data. A hash list gives one leak key for each test row and holds no text. Its format is a TSV with the columns `sha256`, `n_words`, `split`, `lect` and `id`, as in the `test_hashes.tsv` of the shared Portuguese test set (pt-gold). The key is the sha256 of the text after NFC, casefold, and a change of each character that is not a letter, digit or mark to a space. So `¡ Nada !` has the key of `nada`. The key uses only the text: the same text in another language also matches.
+
+| Option | Default | Description |
+|---|---|---|
+| `--leak-hashes FILE` | none | A hash list. You can give it more than once |
+| `--drop-leaks` | off | Drop the leaking rows and continue. Without it, a leak stops the run |
+| `--fail-on-contained` | off | A test word or phrase inside a longer text is also a leak. Use it when the phone labels come from a lexicon that holds the gold IPA |
+
+The rules:
+
+1. A text with the key of a test row is a leak.
+2. A text that holds a test sentence (split `sentence-tts` or `sentence-asr`) as a run of whole words is a leak.
+3. A test word or phrase inside a longer text is counted, and is a leak only with `--fail-on-contained`.
+
+Preprocess checks the loaded rows before it phonemizes, and checks `dataset.jsonl` again before it writes it. On a leak, it prints a `LEAK` line for each of the first 20 matches (row, test id, split, lect, `equal` or `contained`) and exits with code 1, and it does not write `dataset.jsonl`. With `--resume`, a leak in the `dataset.jsonl` to resume also stops the run. When the check passes, `config.json` gets a `leak_check` record: the path and sha256 of each hash list, the number of rows dropped and checked, and the count of contained test rows.
+
+```bash
+python -m phoonnx_train.preprocess -i SRC -o DST -l pt-PT \
+  --leak-hashes knowledge/datasets/pt-gold/test_hashes.tsv --drop-leaks
+```
+
 ## PhoneVITS fields
 
 `--phonevits` writes the data for a PhoneVITS model, which reads text, IPA, or a mix of the two. Without the flag, `config.json` and `dataset.jsonl` do not change.
