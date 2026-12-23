@@ -5,6 +5,7 @@ import importlib.util
 import itertools
 import json
 import logging
+import multiprocessing
 import os
 import queue
 import re
@@ -12,7 +13,6 @@ import unicodedata
 from collections import Counter
 from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, packages_distributions, version
-from multiprocessing import JoinableQueue, Process, Queue
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple, Any, Set, Union, Callable
 
@@ -41,6 +41,11 @@ from phoonnx_train.quality_filter import (FilterSpec, apply_quality_filters,
                                           log_filter_summary, parse_filter_spec)
 
 _LOGGER = logging.getLogger("preprocess")
+
+# Spawned workers: a forked child has the parent's thread pools but not their threads,
+# and its first parallel torch call waits for them without end.
+_WORKERS = multiprocessing.get_context("spawn")
+Process, Queue, JoinableQueue = _WORKERS.Process, _WORKERS.Queue, _WORKERS.JoinableQueue
 
 # Base phoneme map
 DEFAULT_SPECIAL_PHONEME_ID_MAP: Dict[str, int] = {
@@ -180,9 +185,11 @@ def phonemize_worker(
             (``--lang-column``), and with no argument for the rest. The worker
             keeps one frontend for each language, and builds its
             own because a loaded phonemizer may hold native handles that do not
-            pickle, and the ``spawn`` and ``forkserver`` start methods pickle
-            every argument. ``forkserver`` is the Linux default from Python 3.14.
+            pickle, and a spawned process pickles every argument.
     """
+    # A spawned process has no log setup of its parent.
+    logging.basicConfig(level=logging.DEBUG if config.debug else logging.INFO)
+    logging.getLogger("numba").setLevel(logging.WARNING)
     try:
         # Built on the first row that needs it: a run of precomputed phonemes
         # never reads text, so a backend that rejects the language must not stop it.
@@ -1328,7 +1335,7 @@ def cli(
             if utt.audio_spec_path is not None:
                 spec_frames = utt.spec_frames
                 if spec_frames is None:
-                    spec_frames = torch.load(utt.audio_spec_path, map_location="cpu").size(-1)
+                    spec_frames = torch.load(utt.audio_spec_path, map_location="cpu", weights_only=True).size(-1)
                 if spec_frames < len(utt.phoneme_ids):
                     _LOGGER.warning(
                         "Skipping utterance with more phonemes (%d) than spectrogram frames (%d), "

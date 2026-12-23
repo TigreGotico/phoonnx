@@ -394,7 +394,7 @@ def _mean_dataset_d_vector(dataset_paths: List[Any]) -> Optional[List[float]]:
                 if not dvec_path or not Path(dvec_path).exists():
                     continue
                 try:
-                    vectors.append(torch.load(dvec_path).reshape(-1).numpy())
+                    vectors.append(torch.load(dvec_path, weights_only=True).reshape(-1).numpy())
                 except Exception:
                     continue
     if not vectors:

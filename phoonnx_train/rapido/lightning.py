@@ -103,7 +103,7 @@ class RapidoModule(pl.LightningModule):
             generator=torch.Generator().manual_seed(1234))
 
     def _alignable(self, utt: Dict[str, Any]) -> bool:
-        frames = torch.load(latent_cache_path(utt["audio_norm_path"])).shape[0]
+        frames = torch.load(latent_cache_path(utt["audio_norm_path"]), weights_only=True).shape[0]
         letters = len(strip_blanks(utt["phoneme_ids"], self.hparams.blank))
         return letters <= frames * self.hparams.mas_upsample
 

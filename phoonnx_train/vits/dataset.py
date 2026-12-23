@@ -128,7 +128,7 @@ class PhoonnxDataset(Dataset):
             if utt.speaker_id is not None
             else None,
             text=utt.text,
-            d_vector=torch.load(utt.d_vector_path).reshape(-1).float()
+            d_vector=torch.load(utt.d_vector_path, weights_only=True).reshape(-1).float()
             if utt.d_vector_path is not None
             else None,
             language_id=LongTensor([utt.language_id])
