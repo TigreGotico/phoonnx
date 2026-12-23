@@ -187,8 +187,9 @@ def phonemize_worker(
             own because a loaded phonemizer may hold native handles that do not
             pickle, and a spawned process pickles every argument.
     """
-    # A spawned process has no log handler of its parent.
+    # A spawned process has no log setup of its parent.
     logging.basicConfig(level=logging.DEBUG if config.debug else logging.INFO)
+    logging.getLogger("numba").setLevel(logging.WARNING)
     try:
         # Built on the first row that needs it: a run of precomputed phonemes
         # never reads text, so a backend that rejects the language must not stop it.
