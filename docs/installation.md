@@ -168,14 +168,14 @@ Also with PyTorch 2.10 or later, train, resume and fine-tune only with datasets 
 from a source that you trust. phoonnx loads some checkpoints with `weights_only=False`, for
 example the checkpoint of a resumed run, and a crafted one can run code.
 
-On Linux with an NVIDIA GPU, `pip install --pre "phoonnx[train]"` replaces an older PyTorch with
+On Linux with an NVIDIA GPU, `pip install --pre -U "phoonnx[train]"` replaces an older PyTorch with
 the PyPI build, which is for NVIDIA GPUs. For another build, upgrade PyTorch from its own index
 first. This example is for an AMD GPU:
 
 ```bash
 pip install -U torch torchaudio --index-url https://download.pytorch.org/whl/rocm7.1
 python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
-pip install --pre "phoonnx[train]"
+pip install --pre -U "phoonnx[train]"
 ```
 
 The second command prints a version of 2.10 or later, and `True` when PyTorch can use the GPU.
