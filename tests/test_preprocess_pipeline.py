@@ -32,13 +32,11 @@ from phoonnx_train.dataset_loaders import PreprocessorConfig, Utterance
 import scriptconv.frontend as scriptconv_frontend
 from scriptconv.phonemizers.base import GraphemePhonemizer
 
-# This module both runs real torch ops in-process (via direct
-# phonemize_worker() calls) AND forks multiprocessing.Process workers
-# repeatedly (via the CLI). Forking after a library has spun up its own
-# OS thread pool is a known deadlock hazard (see the "process is
-# multi-threaded, use of fork()" warning torch/numba already emit in this
-# suite) -- keeping torch single-threaded here avoids accumulating extra
-# threads across tests that a later fork could inherit mid-operation.
+# This module runs real torch ops in-process (via direct phonemize_worker()
+# calls), and some of its tests pin the `fork` start method so that a worker
+# inherits a patch. A forked worker has the thread pools of this process
+# without their threads, and can wait for them without end. One torch thread
+# keeps such a pool from starting.
 torch.set_num_threads(1)
 
 
@@ -70,7 +68,7 @@ def _jsonl(path: Path, rows) -> None:
 def _invoke(args, catch_exceptions=True):
     import click.testing
     # -w 1: these fixtures are 1-2 rows; the CLI's os.cpu_count() worker
-    # default would fork a full pool of processes per test for no benefit.
+    # default would start a full pool of processes per test for no benefit.
     args = [*args, "--max-workers", "1"]
     with patch.object(preprocess, "_voice_phonemizer", return_value=_DummyPhonemizer()):
         return click.testing.CliRunner().invoke(preprocess.cli, args, catch_exceptions=catch_exceptions)
@@ -966,12 +964,10 @@ class TestSpectrogramTooShortSkip(unittest.TestCase):
 class _FakeSilenceDetector:
     """A make_silence_detector() stand-in for in-process phonemize_worker
     calls. The real detector opens a real onnxruntime session; creating one
-    in the *parent* pytest process (instead of inside an already-forked
-    worker, as production does) leaves live OS threads behind that a later
-    ``multiprocessing.Process``-based test can fork mid-operation and
-    deadlock in the child (the classic fork-after-threads hazard -- see the
-    "process is multi-threaded, use of fork()" warning torch/numba already
-    emit in this suite). Since none of these tests assert on real VAD
+    in the pytest process (production creates it inside a spawned worker)
+    leaves live OS threads behind. A later test that pins the ``fork`` start
+    method can then deadlock in its worker (the "process is multi-threaded,
+    use of fork()" warning). Since none of these tests assert on real VAD
     trimming, a trivial "always speech" stand-in keeps them fast, safe to
     fork after, and no less meaningful."""
 
@@ -986,7 +982,7 @@ class _FakeSilenceDetector:
 class TestPhonemizeWorkerDirect(unittest.TestCase):
     """Drives phonemize_worker() directly in-process (a plain queue.Queue
     instead of multiprocessing's) so both its control flow AND test coverage
-    see every branch -- forking it into a real Process, as the CLI does,
+    see every branch -- running it in a separate Process, as the CLI does,
     hides its body from coverage.py entirely."""
 
     def _config(self, tmp: Path, **overrides) -> PreprocessorConfig:
@@ -1452,6 +1448,43 @@ class TestARunAfterTorchStartedItsThreads(unittest.TestCase):
             self.assertIn("EXIT 0", output)
             rows = (tmp / "out" / "dataset.jsonl").read_text(encoding="utf-8").splitlines()
             self.assertEqual([json.loads(row)["text"] for row in rows], ["hi"])
+
+
+class TestTheLogOfASpawnedWorker(unittest.TestCase):
+    """A spawned worker has no log setup of its parent, so it makes its own."""
+
+    def test_debug_shows_the_lines_of_preprocess_and_none_of_numba(self):
+        import subprocess
+        import textwrap
+
+        # The worker imports this file again, so the patch reaches it.
+        script = textwrap.dedent("""
+            import logging
+            import sys
+            from phoonnx_train import preprocess
+
+            def log_from_the_worker():
+                logging.getLogger("preprocess").debug("a preprocess line")
+                logging.getLogger("numba.core.ssa").debug("a numba line")
+
+            preprocess.make_silence_detector = log_from_the_worker
+
+            if __name__ == "__main__":
+                preprocess.cli([
+                    "-i", sys.argv[1], "-o", sys.argv[2], "-l", "en", "--debug", "--skip-audio",
+                    "--phoneme-type", "graphemes", "--alphabet", "unicode", "--max-workers", "1"])
+        """)
+        with TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "run.py").write_text(script, encoding="utf-8")
+            _jsonl(tmp / "a.jsonl", [{"text": "hi", "audio": "a.wav"}])
+            env = {**os.environ, "PYTHONPATH": str(Path(preprocess.__file__).parents[1])}
+            proc = subprocess.run([sys.executable, str(tmp / "run.py"), str(tmp / "a.jsonl"), str(tmp / "out")],
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                  env=env, timeout=120)
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        self.assertIn("DEBUG:preprocess:a preprocess line", proc.stdout)
+        self.assertNotIn("DEBUG:numba", proc.stdout)
 
 
 class TestConfigIsWrittenAfterTheManifest(unittest.TestCase):
