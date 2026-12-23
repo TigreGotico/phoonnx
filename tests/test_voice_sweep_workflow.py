@@ -1,0 +1,42 @@
+"""The data files that .github/workflows/voice-sweep.yml passes to scripts/voice_sweep.py."""
+import sys
+from collections import Counter
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import voice_sweep as vs
+
+WORKFLOW = yaml.safe_load((ROOT / ".github/workflows/voice-sweep.yml").read_text(encoding="utf-8"))
+# YAML 1.1 reads the key `on` as true.
+INPUTS = WORKFLOW[True]["workflow_dispatch"]["inputs"]
+
+
+@pytest.fixture(scope="module")
+def index():
+    return vs.read_index()
+
+
+@pytest.fixture(scope="module")
+def voices():
+    return (ROOT / INPUTS["voice_list"]["default"]).read_text(encoding="utf-8").split()
+
+
+def test_the_default_list_names_index_voices_of_different_engines(index, voices):
+    assert not [v for v in voices if v not in index]
+    assert [n for n in Counter(index[v][1]["engine"] for v in voices).values() if n > 1] == []
+
+
+def test_each_default_voice_gets_a_sentence_without_the_floor(index, voices):
+    # Arabic is absent from the sentence file: its voice speaks the FLEURS sentences of the floor.
+    rows = vs.read_sentences(str(ROOT / INPUTS["sentences"]["default"]), ["plain", "digits"])
+    assert {vs.asr_lang(index[v][1]["lang"]) for v in voices if not rows.get(index[v][1]["lang"])} == {"ar"}
+
+
+def test_the_default_sentences_are_long_enough_for_the_duration_checks():
+    rows = vs.read_sentences(str(ROOT / INPUTS["sentences"]["default"]), ["plain", "digits"])
+    assert min(sum(c.isalnum() for c in s["text"]) for texts in rows.values() for s in texts) >= 20

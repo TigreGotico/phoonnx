@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how to load and synthesise every index voice, check the audio and the ASR transcript, and compare two runs
-source: scripts/voice_sweep.py
+source: scripts/voice_sweep.py, .github/workflows/voice-sweep.yml
 generated: no
 verify: ! comm -23 <(sed '/<!-- agent-hint/,/-->/d;/^uv /d;/^VIRTUAL_ENV/d' docs/voice_sweep.md | grep -oP -- '(?<![\w-])--[a-z][a-z-]*' | sort -u) <(for c in run floor diff; do .venv/bin/python -I scripts/voice_sweep.py $c --help; done | grep -oP -- '(?<![\w-])--[a-z][a-z-]*' | sort -u) | grep . && .venv/bin/python -c "import re,sys; sys.path.insert(0,'scripts'); import voice_sweep as v; p=open('docs/voice_sweep.md').read(); rows=re.findall('^[|] '+chr(96)+'([a-z_]+)'+chr(96)+' [|] (.*) [|]$', p, re.M)[:7]; nums=[float(x) for r in rows for x in re.findall('[0-9]+[.][0-9]+', r[1])]; pct=[float(x)/100 for r in rows for x in re.findall('([0-9]+)%', r[1])]; ok=[r[0] for r in rows]==list(v.PROBLEMS) and nums==[v.SILENCE_RMS, v.MIN_SECONDS_PER_CHAR, v.MAX_SECONDS_PER_CHAR, v.DC_LIMIT, v.FULL_SCALE, v.NOISE_FLATNESS] and pct==[v.CLIP_FRACTION]; print(rows); sys.exit(0 if ok else 1)"
 see: benchmarking.md, choose_voice.md
@@ -90,6 +90,31 @@ Each line of `run.jsonl` is one voice:
 | `versions` | the installed versions of phoonnx, onnx-asr, onnxruntime, text2spoken and scriptconv, `null` for a package that is not installed |
 | `asr` | the ASR language, `model` and `verified`. Where the model ran: its `repo`, the `commit` of the snapshot that the session loaded (not the newest commit on the Hub), and the `precision` that ran |
 | `wer`, `cer` | the voice WER is pooled over words: the wrong words of all scored sentences over their reference words. The voice CER is pooled over characters the same way. The per-sentence values stay in `sentences` |
+
+## Run on GitHub Actions
+
+The workflow `.github/workflows/voice-sweep.yml` runs `floor` and `run` on a GitHub runner with 4 CPUs and 16 GB of RAM. Start it on the Actions page of the repository ("Voice Sweep", "Run workflow"), or from a shell:
+
+```bash
+gh workflow run voice-sweep.yml -f voices="pawp-tts-300k/en vosk/tamara"
+```
+
+| Input | Meaning | Default |
+| --- | --- | --- |
+| `voices` | voice ids, separated by spaces | empty: the workflow reads `voice_list` |
+| `voice_list` | a file in the repository with one voice id per line | `docs/data/voice_sweep/one_per_engine.txt` |
+| `sentences` | a sentence file in the repository | `docs/data/voice_sweep/sentences.tsv` |
+| `timeout` | the limit for each voice, in seconds | 1200 |
+
+The workflow scores the ASR models only for the languages of the list. A voice of a language with a verified model also speaks two FLEURS sentences, thus the sentence file needs no row for that language. A voice with neither a row nor a verified model gets the status `no_sentences`.
+
+`one_per_engine.txt` holds one voice for each engine that has no record in `docs/data/voice_qa.json`. The voice is the smallest download of the engine in a FLEURS language. An English voice replaces it when its download is at most 10% larger. The only engine without a voice in a FLEURS language is `neutts`.
+
+In `sentences.tsv`, `plain` is text from Article 1 of the Universal Declaration of Human Rights, and `digits` is a sentence with a number.
+
+The artifact `voice-sweep` holds `run.jsonl`, `run.jsonl.synth`, `floor.json`, the log of the workers and the audio of each sentence. The page of the run shows one table row for each voice. The job is red when a voice fails, and it uploads the artifact in that case too. When the sweep step reaches its limit of 235 minutes, `run.jsonl.synth` holds the voices that ran, without an ASR score.
+
+Open one issue for each cause of a failure, with a link to the run.
 
 ## Compare two runs
 
