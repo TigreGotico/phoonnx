@@ -86,6 +86,11 @@ The OVOS plugin then tells the voice the language of the call, and the voice pic
 and the phonemizer of that language. A call that names no language gives a voice with `langs` the
 plugin language. A voice without `langs` keeps its own language.
 
+A near form of a language of the voice gets the id of that language: `es-MX` gets the id of
+`es-CO`. The section [Language codes](configuration.md#language-codes) gives the rule. A call that
+names a language that the voice does not speak gives a `ValueError` that lists the languages of
+the voice.
+
 ### List without the catalog
 
 `get_available_voice_ids_by_source()` reads the bundled index files directly. It builds no
