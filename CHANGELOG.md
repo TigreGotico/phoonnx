@@ -1,5 +1,13 @@
 # Changelog
 
+## [14.3.1a2](https://github.com/TigreGotico/phoonnx/tree/14.3.1a2) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.1a1...14.3.1a2)
+
+**Merged pull requests:**
+
+- ci: install the CPU build of torch in Build Tests [\#1501](https://github.com/TigreGotico/phoonnx/pull/1501) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [14.3.1a1](https://github.com/TigreGotico/phoonnx/tree/14.3.1a1) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.0a1...14.3.1a1)
@@ -357,10 +365,6 @@
 ## [7.0.0a2](https://github.com/TigreGotico/phoonnx/tree/7.0.0a2) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/7.0.0a1...7.0.0a2)
-
-**Merged pull requests:**
-
-- docs: correct citations and state weight licences [\#1381](https://github.com/TigreGotico/phoonnx/pull/1381) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [7.0.0a1](https://github.com/TigreGotico/phoonnx/tree/7.0.0a1) (2026-12-06)
 
