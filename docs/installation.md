@@ -171,20 +171,32 @@ example the checkpoint of a resumed run, and a crafted one can run code.
 To upgrade, use the commands for your GPU. Upgrade `torchaudio` together with PyTorch, because an
 old `torchaudio` can fail to import with a new PyTorch.
 
-**NVIDIA GPU on Linux**, Turing or later. The PyPI build of PyTorch is for these cards:
+Remove the installed PyTorch first. If you do not, pip and uv can keep a build that does not fit
+your GPU, or that does not fit the new `torchaudio`:
+
+```bash
+pip uninstall -y torch torchaudio
+# or, with uv:
+uv pip uninstall torch torchaudio
+```
+
+**NVIDIA GPU on Linux**, Turing (GTX 16 and RTX 20 series) or later, or a **Mac with Apple Silicon**.
+The PyPI build of PyTorch is for these machines:
 
 ```bash
 pip install --pre -U "phoonnx[train]" torchaudio
+# or, with uv:
+uv pip install --prerelease=allow -U "phoonnx[train]" torchaudio
 ```
 
-**All other GPUs** need a build from a PyTorch index, and you upgrade PyTorch from that index
-first. Find the index for your GPU:
+**All other NVIDIA and AMD GPUs** need a build from a PyTorch index, and you install PyTorch from
+that index before phoonnx. Find the index for your GPU:
 
 | GPU | Index |
 |---|---|
 | AMD, on Linux | `rocm7.1` |
-| NVIDIA Turing or later, on Windows | `cu130` |
-| NVIDIA Maxwell, Pascal or Volta | `cu126` |
+| NVIDIA Turing or later, on Windows | `cu132` |
+| NVIDIA Maxwell, Pascal or Volta (for example GTX 900 and GTX 10 series) | `cu126` |
 
 The `rocm6.4` index stops at PyTorch 2.9.1. The PyTorch page
 [Previous versions](https://pytorch.org/get-started/previous-versions/) lists more indexes. In these
@@ -205,13 +217,16 @@ uv pip install --prerelease=allow -P phoonnx "phoonnx[train]"
 
 Do not use `-U` in the last uv command, because uv then replaces PyTorch with the PyPI build.
 
-To check the result, run this command. It prints a version of 2.10 or later and a tensor on
-`cuda:0`, also for an AMD GPU. An error means that the build does not fit the GPU, or that
-`torchaudio` does not fit PyTorch:
+To check the result, activate your virtual environment and run this command. It prints a version of
+2.10 or later and a tensor on `cuda:0`, also for an AMD GPU. On a Mac, replace `.cuda()` with
+`.to('mps')`, and the tensor is on `mps:0`:
 
 ```bash
 python -c "import torch, torchaudio; print(torch.__version__, torch.ones(1).cuda() + 1)"
 ```
+
+If torch or `torchaudio` gives an error, the build does not fit the GPU, or `torchaudio` does not
+fit PyTorch. Start again at the uninstall step, and check the index for your GPU.
 
 | Extra | For |
 |---|---|
