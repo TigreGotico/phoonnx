@@ -1,21 +1,20 @@
 """The VITS exports read a checkpoint whose hyperparameters hold a ``Path``.
 
 The ``piper_train`` package of rhasspy/piper wrote the dataset folder as a ``PosixPath``.
-Lightning 2.6 and later leave the ``weights_only`` default of ``torch.load`` on, and it refuses
-that class. The models are tiny and run on the CPU.
+Lightning leaves the ``weights_only`` default of ``torch.load`` on, and it refuses that class.
+The models are tiny and run on the CPU.
 """
 import json
-import os
 import pathlib
 import pickle
 import sys
+import tempfile
 from pathlib import Path, PosixPath
 
 import onnx
 import pytest
 import pytorch_lightning as pl
 import torch
-from packaging.version import Version
 
 from phoonnx_train.engines import get_engine
 from phoonnx_train.torch_compat import allowing_saved_paths
@@ -41,13 +40,16 @@ ENGINES = pytest.mark.parametrize("engine, conditioning", [
 
 
 class _MakesFolder:
-    """Its pickle calls ``os.mkdir``, as a hostile checkpoint calls a command."""
+    """Its pickle calls ``tempfile.mkdtemp``, as a hostile checkpoint calls a command.
 
-    def __init__(self, folder):
-        self.folder = str(folder)
+    torch refuses the functions of ``os`` even when they are on the allow-list,
+    so a call to one of them does not test the list."""
+
+    def __init__(self, parent):
+        self.parent = str(parent)
 
     def __reduce__(self):
-        return os.mkdir, (self.folder,)
+        return tempfile.mkdtemp, ("", "made_by_the_checkpoint", self.parent)
 
 
 def _checkpoint(model, path, dataset_dir=Path("/data/nl/mls/medium")):
@@ -71,19 +73,17 @@ def test_export_reads_a_checkpoint_with_a_path_in_its_hyperparameters(tmp_path, 
     onnx.checker.check_model(onnx.load(str(exported)))
 
 
-@pytest.mark.skipif(Version(pl.__version__) < Version("2.6"), reason="Lightning before 2.6 loads with weights_only=False")
 @ENGINES
 def test_export_refuses_a_checkpoint_that_calls_a_function(tmp_path, engine, conditioning):
-    folder = tmp_path / "made_by_the_checkpoint"
     model = VitsModel(dataset=None, **TINY, **conditioning)
-    checkpoint = _checkpoint(model, tmp_path / "hostile.ckpt", _MakesFolder(folder))
+    checkpoint = _checkpoint(model, tmp_path / "hostile.ckpt", _MakesFolder(tmp_path))
     config = tmp_path / "config.json"
     config.write_text(json.dumps(CONFIG), encoding="utf-8")
 
     with pytest.raises(pickle.UnpicklingError):
         get_engine(engine).export_onnx(checkpoint, config, tmp_path)
 
-    assert not folder.exists()
+    assert not list(tmp_path.glob("made_by_the_checkpoint*"))
 
 
 @pytest.mark.parametrize("module", ["pathlib", "pathlib._local"])
