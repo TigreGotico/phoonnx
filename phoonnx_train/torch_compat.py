@@ -1,5 +1,6 @@
 """torch version compatibility helpers for phoonnx_train."""
 import inspect
+import pathlib
 from contextlib import contextmanager
 from typing import Any, Dict
 
@@ -23,6 +24,17 @@ def trusting_torch_load():
         yield
     finally:
         torch.load = orig
+
+
+def allowing_saved_paths():
+    """A context in which ``torch.load(weights_only=True)`` also reads a
+    ``PosixPath``, which the ``piper_train`` package of rhasspy/piper saved in
+    its hyperparameters. Any other class is still refused, if the caller loads
+    with ``weights_only=True``; Lightning before 2.6 does not. Python 3.13
+    pickles the class under the name ``pathlib._local.PosixPath``."""
+    path = pathlib.PosixPath
+    return torch.serialization.safe_globals(
+        [(path, "pathlib.PosixPath"), (path, "pathlib._local.PosixPath")])
 
 
 def read_checkpoint(path: Any) -> Dict[str, Any]:

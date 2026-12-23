@@ -226,10 +226,10 @@ class VitsTrainingEngine(BaseTrainingEngine):
         return output_path
 
     def _load_for_export(self, checkpoint_path: Path) -> "pl.LightningModule":
-        from phoonnx_train.torch_compat import trusting_torch_load
+        from phoonnx_train.torch_compat import allowing_saved_paths
         from phoonnx_train.vits.lightning import VitsModel
 
-        with trusting_torch_load():
+        with allowing_saved_paths():
             return VitsModel.load_from_checkpoint(checkpoint_path, dataset=None)
 
     def _prepare_input(self, model_g: "torch.nn.Module") -> None:

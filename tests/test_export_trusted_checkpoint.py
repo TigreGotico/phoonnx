@@ -1,17 +1,24 @@
 """The VITS exports read a checkpoint whose hyperparameters hold a ``Path``.
 
-Piper before 1.5 wrote the dataset folder as a ``PosixPath``. ``torch.load`` refuses
-such a file from torch 2.6 on, unless the caller trusts it. The models are tiny and run on the CPU.
+The ``piper_train`` package of rhasspy/piper wrote the dataset folder as a ``PosixPath``.
+Lightning 2.6 and later leave the ``weights_only`` default of ``torch.load`` on, and it refuses
+that class. The models are tiny and run on the CPU.
 """
 import json
-from pathlib import Path
+import os
+import pathlib
+import pickle
+import sys
+from pathlib import Path, PosixPath
 
 import onnx
 import pytest
 import pytorch_lightning as pl
 import torch
+from packaging.version import Version
 
 from phoonnx_train.engines import get_engine
+from phoonnx_train.torch_compat import allowing_saved_paths
 from phoonnx_train.vits.lightning import VitsModel
 from tests.phonevits_support import build_model as build_phonevits
 
@@ -27,18 +34,31 @@ CONFIG = {
 }
 
 
-def _checkpoint(model, path):
-    model.hparams.dataset_dir = Path("/data/nl/mls/medium")
+ENGINES = pytest.mark.parametrize("engine, conditioning", [
+    ("vits", {}),
+    ("yourtts", dict(external_speaker_embedding=True, speaker_embedding_dim=8, gin_channels=8, n_langs=2)),
+])
+
+
+class _MakesFolder:
+    """Its pickle calls ``os.mkdir``, as a hostile checkpoint calls a command."""
+
+    def __init__(self, folder):
+        self.folder = str(folder)
+
+    def __reduce__(self):
+        return os.mkdir, (self.folder,)
+
+
+def _checkpoint(model, path, dataset_dir=Path("/data/nl/mls/medium")):
+    model.hparams.dataset_dir = dataset_dir
     trainer = pl.Trainer(accelerator="cpu", logger=False, enable_checkpointing=False)
     trainer.strategy.connect(model)
     trainer.save_checkpoint(path)
     return path
 
 
-@pytest.mark.parametrize("engine, conditioning", [
-    ("vits", {}),
-    ("yourtts", dict(external_speaker_embedding=True, speaker_embedding_dim=8, gin_channels=8, n_langs=2)),
-])
+@ENGINES
 def test_export_reads_a_checkpoint_with_a_path_in_its_hyperparameters(tmp_path, engine, conditioning):
     checkpoint = _checkpoint(VitsModel(dataset=None, **TINY, **conditioning), tmp_path / "piper.ckpt")
     config = tmp_path / "config.json"
@@ -49,6 +69,32 @@ def test_export_reads_a_checkpoint_with_a_path_in_its_hyperparameters(tmp_path, 
     exported = get_engine(engine).export_onnx(checkpoint, config, out)
 
     onnx.checker.check_model(onnx.load(str(exported)))
+
+
+@pytest.mark.skipif(Version(pl.__version__) < Version("2.6"), reason="Lightning before 2.6 loads with weights_only=False")
+@ENGINES
+def test_export_refuses_a_checkpoint_that_calls_a_function(tmp_path, engine, conditioning):
+    folder = tmp_path / "made_by_the_checkpoint"
+    model = VitsModel(dataset=None, **TINY, **conditioning)
+    checkpoint = _checkpoint(model, tmp_path / "hostile.ckpt", _MakesFolder(folder))
+    config = tmp_path / "config.json"
+    config.write_text(json.dumps(CONFIG), encoding="utf-8")
+
+    with pytest.raises(pickle.UnpicklingError):
+        get_engine(engine).export_onnx(checkpoint, config, tmp_path)
+
+    assert not folder.exists()
+
+
+@pytest.mark.parametrize("module", ["pathlib", "pathlib._local"])
+def test_a_saved_path_loads_under_each_module_name_that_python_pickles(tmp_path, monkeypatch, module):
+    monkeypatch.setattr(PosixPath, "__module__", module)
+    monkeypatch.setitem(sys.modules, module, pathlib)
+    torch.save({"dataset_dir": PosixPath("/data")}, tmp_path / "path.ckpt")
+    monkeypatch.undo()
+
+    with allowing_saved_paths():
+        assert torch.load(tmp_path / "path.ckpt", weights_only=True) == {"dataset_dir": PosixPath("/data")}
 
 
 def test_the_phonevits_export_loads_a_checkpoint_with_a_path_in_its_hyperparameters(tmp_path):
