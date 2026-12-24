@@ -44,6 +44,7 @@ def _ssml_voice():
     v.adapter.default_params.return_value = {"length_scale": 1.0}
     v.config.length_scale = 1.0
     v.config.engine_params = {}
+    v.config.lang_id_map = {}
     return v
 
 

@@ -113,7 +113,7 @@ syn_config = SynthesisConfig(
 |-------|------|---------|-------------|
 | `stages` | `Stages` | empty | The text stages of the call, from `scriptconv.frontend`. The stages table below lists its fields |
 | `speaker` | `int` \| `str` \| `None` | `None` | Speaker of a multi-speaker voice: an id, or a name in the voice's `speaker_id_map`. A name that the map lacks goes to an engine with names of its own (Magpie, Orpheus). Any other engine gets a `ValueError` that lists the names of the voice. `None` uses the speaker of the voice, or speaker 0 |
-| `language` | `int` \| `str` \| `None` | `None` | Language of a multi-language voice: an id, or a code in the voice's `lang_id_map`. A code that the map of a multilingual voice lacks gives a `ValueError` that lists the codes of the voice. A code also sets `stages.lang`. `None` on a voice with a `lang_id_map` gives the plain text that `prepare` reads the id of the voice's `lang_code` (by its full code, or else by its primary subtag), also when `stages.lang` or an SSML `lang` names a language that the map lacks. Phonemic input (`input_alphabet` other than graphemes) gets no id, so the engine feeds id 0, the IPA mode of such a model. The same holds for an utterance that the caller builds and for a voice whose map lacks its own language or that has no map. A `language` in the config of `render` overrides the id that `prepare` chose |
+| `language` | `int` \| `str` \| `None` | `None` | Language of a multi-language voice: an id, or a code. The code finds its id in the voice's `lang_id_map`, as [Language codes](#language-codes) tells. A code of a language that a multilingual voice does not speak gives a `ValueError` that lists the codes of the voice. A code also sets `stages.lang`. `None` on a voice with a `lang_id_map` gives the plain text that `prepare` reads the id of the voice's `lang_code` (found in the same way), also when `stages.lang` or an SSML `lang` names a language that the voice does not speak. Phonemic input (`input_alphabet` other than graphemes) gets no id, so the engine feeds id 0, the IPA mode of such a model. The same holds for an utterance that the caller builds and for a voice whose map lacks its own language or that has no map. A `language` in the config of `render` overrides the id that `prepare` chose |
 | `length_scale` | `float` \| `None` | `None` | Speed control: < 1 faster, > 1 slower. `None` uses the value of the voice |
 | `noise_scale` | `float` \| `None` | `None` | Generator noise: affects naturalness. `None` uses the value of the voice |
 | `noise_w_scale` | `float` \| `None` | `None` | Phoneme duration noise. `None` uses the value of the voice |
@@ -254,6 +254,21 @@ the text does not end with it. With `minor_break_ms` set, Mimic 3 also sends
 each clause to the model in a separate call. phoonnx sends one call for each
 sentence.
 
+## Language codes
+
+`TTSVoice` finds the id of a language code in the `lang_id_map` of the voice in
+three steps:
+
+1. The same code. The case of the letters has no effect, and `_` is the same as `-`.
+2. The primary subtag of the code. `gl-ES` gets the id of `gl`.
+3. The nearest code that `TTSModelManager.get_lang_voices` accepts for the
+   language. On a voice with `es-ES` and `es-CO`, `es` gets the id of `es-ES`, and
+   `es-MX` gets the id of `es-CO`.
+
+A code with no match is a language that the voice does not speak.
+`SynthesisConfig(language=...)` then gives a `ValueError` that lists the codes of
+the voice. `TTSVoice.takes_language(code)` tells if a code has a match.
+
 ## Phonemizer for each language
 
 A multi-language voice can read each of its languages with another phonemizer.
@@ -274,15 +289,21 @@ phonemizer of that language. An entry names `backend`, a `phoneme_type`, and
 ```
 
 `TTSVoice.prepare` finds the id of the language of the call (`language`, or else
-the `lang_code` of the voice) and uses the entry of that code. The text
+the `lang_code` of the voice) and uses the entry of that id. The
+[language codes](#language-codes) section tells how a code finds its id.
+`TTSVoice.phonemize` finds the entry of its `lang` in the same way. The text
 normalisation reads the code of the key, and the backend reads `lang`. phoonnx
 builds one phonemizer for each entry, on the first call that needs it. The other
 keys of an entry, such as `version` and `revision`, are provenance data that phoonnx does not read.
 
 - A language with no entry keeps `phoneme_type`.
 - Language id 0 (`und`) takes IPA input and uses no phonemizer.
-- A code that `lang_id_map` lacks gives a `ValueError`, as for any
-  multi-language voice.
+- An entry that is not an object, or that has no valid `backend` or no `lang`,
+  gives a `ValueError` at load. The message names the key, for example
+  `phonemizer_identity_by_lang['gl']`.
+- In `prepare`, a language that the voice does not speak gives a `ValueError`, as
+  for any multi-language voice. `phonemize` reads it through `phoneme_type`, because
+  a cloning reference can be in a language that the voice does not speak.
 - A dropped symbol, such as U+0361, gives one warning for each voice, for all
   languages.
 
@@ -361,8 +382,7 @@ The comparison follows these rules:
   check.
 - An entry of `phonemizer_identity_by_lang` selects the phonemizer of its
   language, so it must be a block with a valid `backend` and a `lang`. Without
-  a valid `backend` the voice does not load. Without `lang` a call in that
-  language raises `KeyError`.
+  them the voice does not load.
 - The warning for a block that phoonnx cannot read says
   `cannot compare phonemizer_identity`. For the entry of a language, it says
   `cannot compare phonemizer_identity_by_lang['gl']`. The check needs the
