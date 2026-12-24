@@ -195,6 +195,54 @@ def test_tokenization_mimic3_gruut_ids():
 #     bridge reproduces coqui's BaseCharacters._create_vocab order exactly:
 #     [pad, eos, bos, blank] + characters + punctuations (blank at id 3). ---
 
+def test_tokenization_coqui_gruut_ids():
+    """A Coqui gruut voice gets the punctuation and no stress mark, as the Coqui code gives them.
+
+    Coqui reads the whole text in one call and phoonnx reads each sentence, so the
+    phoonnx sentences are joined with a space.
+    """
+    import json
+    import os
+    from phoonnx.config import Engine, SynthesisConfig, VoiceConfig
+    from phoonnx.engines import get_adapter
+    from phoonnx.engines.coqui_config import voice_config_from_coqui
+    from phoonnx.voice import TTSVoice
+
+    path = os.path.join(os.path.dirname(__file__), "fixtures", "coqui_en_ljspeech_speedy_speech.json")
+    with open(path, encoding="utf-8") as f:
+        fixture = json.load(f)
+    built = voice_config_from_coqui(fixture["config"], lang_code="en-US", engine=Engine.FASTPITCH)
+    assert built.num_symbols == 130  # the rows of the embedding table
+    for config in (built, VoiceConfig.from_dict(json.loads(json.dumps(built.to_dict())))):
+        voice = TTSVoice(config=config, session=None, adapter=get_adapter("fastpitch"))
+        space = config.tokenizer.vocabulary.char2idx[" "]
+        for text, upstream in fixture["upstream"].items():
+            ids = []
+            for utterance in voice.prepare(text, SynthesisConfig(phonetic_spellings=False)):
+                ids += [space] * bool(ids) + list(utterance.ids)
+            assert ids == upstream["ids"], (text, upstream["phonemes"])
+
+
+@pytest.mark.parametrize("characters", [
+    {"phonemes": "abɡˈˌ", "punctuations": ",.:; "},
+    {"phonemes": "abɡˈˌ", "punctuations": ",.:; ", "characters_class": "TTS.tts.models.vits.VitsCharacters"},
+])
+def test_coqui_symbols_that_training_never_read(characters):
+    from phoonnx.engines.coqui_config import voice_config_from_coqui
+    base = {"use_phonemes": True, "characters": characters}
+    gruut = voice_config_from_coqui({**base, "phonemizer": "gruut", "text_cleaner": "multilingual_cleaners"},
+                                    lang_code="de")
+    ids = gruut.tokenizer.vocabulary.char2idx
+    assert gruut.keep_punctuation is True
+    assert gruut.tokenizer.encode("ˈgˌa:b;") == [ids["ɡ"], ids["a"], ids[","], ids["b"], ids[","]]
+    assert not gruut.tokenizer.not_found_characters
+    # the eSpeak wrapper keeps the stress, and basic_cleaners keeps ":" and ";"
+    espeak = voice_config_from_coqui({**base, "phonemizer": "espeak", "text_cleaner": "basic_cleaners"},
+                                     lang_code="de")
+    ids = espeak.tokenizer.vocabulary.char2idx
+    assert len({ids[s] for s in "ˈˌ,:;"}) == 5 and espeak.keep_punctuation is True
+
+
 def test_tokenization_coqui_vocab_order():
     from phoonnx.engines.glowtts_config import voice_config_from_coqui
     cfg = {"use_phonemes": False, "add_blank": True, "audio": {"sample_rate": 22050},

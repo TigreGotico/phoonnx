@@ -61,8 +61,8 @@
     },
     "coqui/de-thorsten-vits": {
         "voice_id": "coqui/de-thorsten-vits",
-        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de-thorsten-gruut/resolve/eb1c5f19dd15908f568b933274fb501c16b1476e/model.onnx",
-        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de-thorsten-gruut/resolve/eb1c5f19dd15908f568b933274fb501c16b1476e/config.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de-thorsten-gruut/resolve/75d12a48c07fb7f1a4eb354ed03f2a03509477bc/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-de-thorsten-gruut/resolve/75d12a48c07fb7f1a4eb354ed03f2a03509477bc/config.json",
         "vocab_url": null,
         "tokenizer_config_url": null,
         "tokens_url": null,
