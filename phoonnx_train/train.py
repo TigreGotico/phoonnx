@@ -500,6 +500,7 @@ def main(
             scorer, tracker, selection, eval_dir,
             every_n_epochs=eval_every,
             patience=early_stop_patience or None,
+            ignore_earlier=run_dir.resolve().is_relative_to(dataset_path.resolve()),
         ))
         _LOGGER.info("In-training evaluation enabled: every %d epoch(s), "
                      "patience=%s, scoreboard=%s", eval_every,

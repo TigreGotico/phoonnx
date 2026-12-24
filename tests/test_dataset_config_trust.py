@@ -229,7 +229,6 @@ def test_a_requeued_slurm_run_resumes_outside_the_dataset_folder(tmp_path, slurm
     assert f"Restored all states from the checkpoint at {root / 'hpc_ckpt_1.ckpt'}" in caplog.text
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1538")
 @pytest.mark.parametrize("root", ["data", "data/runs"])
 def test_the_evaluation_in_training_does_not_load_a_checkpoint_that_the_dataset_folder_had(
         tmp_path, slurm, monkeypatch, root):
@@ -257,10 +256,12 @@ def test_the_evaluation_in_training_does_not_load_a_checkpoint_that_the_dataset_
     (tmp_path / "sentences.txt").write_text("a b c\n", encoding="utf-8")
 
     result = _train(dataset, tmp_path / root, "vits", "--eval-sentences", str(tmp_path / "sentences.txt"),
-                    "--eval-every", "1")
+                    "--eval-every", "1", "--max-epochs", "2")
 
     assert result.exit_code == 0, result.output
-    assert loaded and not set(loaded) & set(planted)
+    # the first epoch of this run, which the planted file of the same epoch does not hide
+    assert [p.name for p in loaded] == ["epoch=0-step=6.ckpt"]
+    assert not set(loaded) & set(planted)
 
 
 def test_a_checkpoint_on_the_command_line_can_hold_objects(tmp_path):
