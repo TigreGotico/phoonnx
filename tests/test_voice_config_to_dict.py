@@ -92,11 +92,12 @@ def test_raw_text_engine_has_an_empty_symbol_table(tmp_path):
 
 
 def test_glowtts_larynx_builder_round_trips(tmp_path):
-    voice = voice_config_from_larynx({"audio": {"sample_rate": 22050}, "model": {"num_symbols": 3}},
-                                     "0 _\n1 a\n2 b\n", lang_code="en-us")
+    voice = voice_config_from_larynx({"audio": {"sample_rate": 22050}, "model": {"num_symbols": 6}},
+                                     "0 _\n1 |\n2 ‖\n3 #\n4 a\n5 b\n", lang_code="en-us")
     new = read_back(voice, tmp_path)
-    assert_same_voice(voice, new, [["a", "b"]])
-    assert new.tokenizer.tokenize(["a", "b"]) == [0, 1, 0, 2, 0]
+    assert_same_voice(voice, new, [["a", "b"], ["a", ",", " ", "b", "."]])
+    assert new.keep_punctuation is True
+    assert new.tokenizer.tokenize(["a", ",", " ", "b", "."]) == [3, 4, 3, 1, 3, 5, 3, 2, 3]
 
 
 def test_coqui_builder_round_trips(tmp_path):
