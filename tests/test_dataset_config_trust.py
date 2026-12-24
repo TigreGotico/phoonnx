@@ -22,6 +22,9 @@ from phoonnx_train.styletts2.losses import WavLMLoss
 from phoonnx_train.train import main
 from phoonnx_train.vits.speaker_encoder import ResNetSpeakerEncoder, load_hasp_speaker_encoder
 
+# the marker of the fail-first commit
+known = pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1538")
+
 SLURM = {"SLURM_NTASKS": "1", "SLURM_JOB_NAME": "train", "SLURM_JOB_ID": "1",
          "SLURM_PROCID": "0", "SLURM_LOCALID": "0", "SLURM_NODEID": "0"}
 
@@ -83,6 +86,12 @@ def _dataset(folder, engine_params):
               "num_speakers": 1, "audio": {"sample_rate": 22050}, "engine_params": engine_params}
     (folder / "config.json").write_text(json.dumps(config), encoding="utf-8")
     return folder
+
+
+def _link_out_of(dataset):
+    """An archive can hold a link in the dataset folder and the folder that it names."""
+    (dataset.parent / "beside").mkdir()
+    (dataset / "link").symlink_to("../beside")
 
 
 def _train(dataset, root, engine="vits", *options):
@@ -162,10 +171,12 @@ def slurm(monkeypatch):
         monkeypatch.setenv(name, value)
 
 
-@pytest.mark.parametrize("root", ["data", "data/runs"])
+@pytest.mark.parametrize("root", ["data", "data/runs", pytest.param("data/link", marks=known),
+                                  pytest.param("data/link/runs", marks=known)])
 def test_training_on_slurm_does_not_resume_from_a_file_of_the_dataset_folder(tmp_path, slurm, root):
     ran = tmp_path / "ran"
     dataset = _dataset(tmp_path / "data", {})
+    _link_out_of(dataset)
     planted = tmp_path / root / "hpc_ckpt_1.ckpt"
     planted.parent.mkdir(exist_ok=True)
     torch.save(RunsCode(ran), planted)
@@ -177,7 +188,8 @@ def test_training_on_slurm_does_not_resume_from_a_file_of_the_dataset_folder(tmp
     assert "hpc_ckpt_1.ckpt" in result.output and "--resume-from-checkpoint" in result.output
 
 
-@pytest.mark.parametrize("keyword", ["hpc", "last", "best"])
+@pytest.mark.parametrize("keyword", ["hpc", "last", "best", *(
+    pytest.param(k, marks=known) for k in ("registry", "registry:voice", "Registry:voice:version:1"))])
 def test_the_checkpoint_option_takes_no_lightning_keyword(tmp_path, slurm, keyword):
     """Lightning looks for a file by itself for these words, and finds one that is a part of the dataset."""
     ran = tmp_path / "ran"
@@ -229,16 +241,12 @@ def test_a_requeued_slurm_run_resumes_outside_the_dataset_folder(tmp_path, slurm
     assert f"Restored all states from the checkpoint at {root / 'hpc_ckpt_1.ckpt'}" in caplog.text
 
 
-@pytest.mark.parametrize("root", ["data", "data/runs"])
-def test_the_evaluation_in_training_does_not_load_a_checkpoint_that_the_dataset_folder_had(
-        tmp_path, slurm, monkeypatch, root):
-    """On SLURM, TensorBoardLogger names the folder of the run after the job, so a dataset can have files in it."""
-    dataset = _dataset(tmp_path / "data", {})
-    checkpoints = tmp_path / root / "lightning_logs" / f"version_{SLURM['SLURM_JOB_ID']}" / "checkpoints"
-    checkpoints.mkdir(parents=True)
-    planted = [checkpoints / "epoch=0-step=1.ckpt", checkpoints / "epoch=77-step=1.ckpt"]
-    for path in planted:
-        torch.save(RunsCode(tmp_path / "ran"), path)
+@pytest.fixture
+def score(tmp_path, slurm, monkeypatch):
+    """Train with an evaluation in a root folder that has two checkpoints, and return the files it scores.
+
+    On SLURM, TensorBoardLogger names the folder of the run after the job, so a dataset can have files in it.
+    """
     loaded = []
 
     class Scorer:
@@ -255,13 +263,42 @@ def test_the_evaluation_in_training_does_not_load_a_checkpoint_that_the_dataset_
                         partial(CSVLogger, version=int(SLURM["SLURM_JOB_ID"])))
     (tmp_path / "sentences.txt").write_text("a b c\n", encoding="utf-8")
 
-    result = _train(dataset, tmp_path / root, "vits", "--eval-sentences", str(tmp_path / "sentences.txt"),
-                    "--eval-every", "1", "--max-epochs", "2")
+    def run(dataset, root):
+        checkpoints = root / "lightning_logs" / f"version_{SLURM['SLURM_JOB_ID']}" / "checkpoints"
+        checkpoints.mkdir(parents=True)
+        for name in ("epoch=0-step=1.ckpt", "epoch=77-step=1.ckpt"):
+            torch.save(RunsCode(tmp_path / "ran"), checkpoints / name)
+        result = _train(dataset, root, "vits", "--eval-sentences", str(tmp_path / "sentences.txt"),
+                        "--eval-every", "1", "--max-epochs", "2")
+        assert result.exit_code == 0, result.output
+        return [path.name for path in loaded]
 
-    assert result.exit_code == 0, result.output
+    return run
+
+
+@pytest.mark.parametrize("root", ["data", "data/runs", pytest.param("data/link", marks=known),
+                                  pytest.param("data/link/runs", marks=known)])
+def test_the_evaluation_in_training_does_not_load_a_checkpoint_that_the_dataset_folder_had(tmp_path, score, root):
+    dataset = _dataset(tmp_path / "data", {})
+    _link_out_of(dataset)
+
     # the first epoch of this run, which the planted file of the same epoch does not hide
-    assert [p.name for p in loaded] == ["epoch=0-step=6.ckpt"]
-    assert not set(loaded) & set(planted)
+    assert score(dataset, tmp_path / root) == ["epoch=0-step=6.ckpt"]
+
+
+def test_the_evaluation_in_training_scores_the_earlier_checkpoints_of_another_folder(tmp_path, score):
+    assert "epoch=77-step=1.ckpt" in score(_dataset(tmp_path / "data", {}), tmp_path / "runs")
+
+
+@known
+def test_a_first_stage_file_without_its_weights_stops_the_training(tmp_path):
+    dataset = _dataset(tmp_path / "data", {**STYLETTS2, "stage": "second",
+                                           "first_stage_path": f"{tmp_path}/first.pth"})
+    torch.save({"model": {}}, tmp_path / "first.pth")
+
+    result = _train(dataset, tmp_path / "runs", "styletts2")
+
+    assert isinstance(result.exception, KeyError) and "first.pth" in str(result.exception)
 
 
 def test_a_checkpoint_on_the_command_line_can_hold_objects(tmp_path):
