@@ -4,6 +4,7 @@ Every other test here runs against the source checkout, where a data file is on
 disk whether or not packaging ships it, so a missing ``package-data`` entry is
 invisible to all of them and only shows up once someone installs a wheel.
 """
+import re
 import shutil
 import subprocess
 import sys
@@ -40,8 +41,8 @@ def copy_checkout(root: Path, dest: Path) -> None:
 
 
 @pytest.fixture(scope="module")
-def wheel_contents(tmp_path_factory):
-    """Names inside a wheel built from a pristine copy of the checkout.
+def wheel(tmp_path_factory):
+    """A wheel built from a pristine copy of the checkout.
 
     The copy keeps setuptools' ``build/`` scratch tree out of the working
     checkout, where a later build would sweep it up as a second copy of the
@@ -57,7 +58,13 @@ def wheel_contents(tmp_path_factory):
     )
     wheels = list((tmp / "dist").glob("*.whl"))
     assert len(wheels) == 1, f"expected exactly one wheel, built {wheels}"
-    return set(zipfile.ZipFile(wheels[0]).namelist())
+    return wheels[0]
+
+
+@pytest.fixture(scope="module")
+def wheel_contents(wheel):
+    """Names inside the wheel."""
+    return set(zipfile.ZipFile(wheel).namelist())
 
 
 @pytest.mark.parametrize("relpath", RUNTIME_DATA_FILES)
@@ -78,17 +85,106 @@ def test_wheel_has_no_audiodec_code(wheel_contents):
     assert [name for name in wheel_contents if "/streaming_hifigan/" in name] == []
 
 
-@pytest.mark.parametrize("line", [
-    "Copyright (c) 2022 Michael Hansen",  # Piper
-    "Copyright (c) 2021 Jaehyeon Kim",  # VITS
-    "Copyright (c) 2019 Conor Durkan, Artur Bekasov, Iain Murray, George Papamakarios",  # Neural Spline Flows
-    "Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.",  # SciPy
-    "Copyright (c) 2020-present Silero Team",  # Silero VAD
+MIT = [
+    "Permission is hereby granted, free of charge, to any person obtaining a copy",
     "The above copyright notice and this permission notice shall be included in all",
-])
-def test_wheel_carries_the_notices_of_the_copied_training_code(wheel_contents, line):
-    assert line in (REPO_ROOT / "NOTICE").read_text(encoding="utf-8").splitlines()
-    assert [name for name in wheel_contents if ".dist-info/" in name and name.endswith("/NOTICE")]
+    'THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND',
+    "OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
+]
+BSD = [
+    "Redistributions of source code must retain the above copyright notice",
+    "Redistributions in binary form must reproduce the above copyright notice",
+    "Neither the name of the copyright holder nor the names of its contributors",
+    '"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES',
+    "EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.",
+]
+APACHE = [
+    'Licensed under the Apache License, Version 2.0 (the "License");',
+    "http://www.apache.org/licenses/LICENSE-2.0",
+    'on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND',
+    "See the License for the specific language governing permissions and limitations under the License.",
+]
+MPL = [
+    "Each of these files is, as a whole, under the Mozilla Public License 2.0.",
+    "Their source code is in the phoonnx package and at https://github.com/TigreGotico/phoonnx.",
+    "The text of the licence is at https://mozilla.org/MPL/2.0/",
+]
+
+VITS = "phoonnx_train/vits/"
+NORM_AUDIO = "phoonnx_train/norm_audio/"
+OPTISPEECH_NORM_AUDIO = "phoonnx_train/optispeech/dataset/feature_extractors/norm_audio/"
+FASTPITCH = "phoonnx_train/fastpitch/"
+
+# Project: copyright line, parts of the licence text, files with its code.
+NOTICE_ENTRIES = {
+    "Piper": ("Copyright (c) 2022 Michael Hansen", MIT, {
+        *(VITS + name for name in (
+            "attentions.py", "commons.py", "config.py", "dataset.py", "lightning.py", "losses.py",
+            "mel_processing.py", "models.py", "modules.py", "monotonic_align/__init__.py",
+            "transforms.py", "utils.py", "wavfile.py")),
+        *(folder + name for folder in (NORM_AUDIO, OPTISPEECH_NORM_AUDIO)
+          for name in ("__init__.py", "trim.py", "vad.py")),
+        "phoonnx_train/dataset_loaders.py", "phoonnx_train/engines/vits.py", "phoonnx_train/engines/yourtts.py",
+        "phoonnx_train/fastpitch/lightning.py", "phoonnx_train/preprocess.py"}),
+    "VITS": ("Copyright (c) 2021 Jaehyeon Kim", MIT, {
+        VITS + name for name in (
+            "attentions.py", "commons.py", "lightning.py", "losses.py", "mel_processing.py", "models.py",
+            "modules.py", "monotonic_align/__init__.py", "transforms.py")}),
+    "Glow-TTS": ("Copyright (c) 2020 Jaehyeon Kim", MIT, {
+        FASTPITCH + "helpers.py",
+        *(VITS + name for name in (
+            "attentions.py", "commons.py", "models.py", "modules.py", "monotonic_align/core_numpy.py"))}),
+    "HiFi-GAN": ("Copyright (c) 2020 Jungil Kong", MIT, {
+        VITS + name for name in ("commons.py", "losses.py", "mel_processing.py", "models.py", "modules.py")}),
+    "WaveGlow": ("Copyright (c) 2018, NVIDIA Corporation", BSD, {VITS + "commons.py", VITS + "modules.py"}),
+    "Tacotron 2": ("Copyright (c) 2018, NVIDIA Corporation", BSD, {VITS + "mel_processing.py"}),
+    "Tensor2Tensor": ("Copyright 2023 The Tensor2Tensor Authors.", APACHE,
+                      {VITS + "attentions.py", VITS + "commons.py"}),
+    "Neural Spline Flows": (
+        "Copyright (c) 2019 Conor Durkan, Artur Bekasov, Iain Murray, George Papamakarios",
+        MIT, {VITS + "transforms.py"}),
+    "SciPy": ("Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.", BSD, {VITS + "wavfile.py"}),
+    "Silero VAD": ("Copyright (c) 2020-present Silero Team", MIT, {
+        NORM_AUDIO + "models/silero_vad.onnx", NORM_AUDIO + "vad.py", OPTISPEECH_NORM_AUDIO + "vad.py"}),
+    "Coqui TTS": ("Copyright 2021 Coqui GmbH, 2020 TTS authors", MPL, {
+        VITS + "speaker_encoder.py", VITS + "monotonic_align/core_numpy.py",
+        *(FASTPITCH + name for name in (
+            "__init__.py", "aligner.py", "helpers.py", "layers.py", "losses.py", "model.py"))}),
+    "voxceleb_trainer": ("Copyright (c) 2020-present NAVER Corp.", MIT, {VITS + "speaker_encoder.py"}),
+    "pytorch/vision": ("Copyright (c) Soumith Chintala 2016,", BSD, {VITS + "speaker_encoder.py"}),
+}
+
+
+def notice_entries() -> dict[str, tuple[str, str]]:
+    """Header and licence text of each project in ``NOTICE``, by project name."""
+    _, *parts = re.split(r"^-{78}\n", (REPO_ROOT / "NOTICE").read_text(encoding="utf-8"), flags=re.M)
+    return {header.splitlines()[0]: (header, text) for header, text in zip(parts[::2], parts[1::2], strict=True)}
+
+
+def test_notice_names_each_project():
+    assert set(notice_entries()) == set(NOTICE_ENTRIES)
+
+
+@pytest.mark.parametrize("project", NOTICE_ENTRIES)
+def test_notice_entry_has_the_files_and_the_licence_of_the_project(project):
+    copyright_line, licence, files = NOTICE_ENTRIES[project]
+    header, text = notice_entries()[project]
+
+    assert set(re.findall(r"phoonnx_train/[\w/]+(?:\.\w+)?", header)) == files
+    assert copyright_line in [line.strip() for line in text.splitlines()]
+    words = " ".join(text.split())
+    assert [part for part in licence if part not in words] == []
+
+
+def test_the_files_of_the_notice_exist():
+    files = set().union(*(files for _, _, files in NOTICE_ENTRIES.values()))
+    assert [name for name in sorted(files) if not (REPO_ROOT / name).is_file()] == []
+
+
+@pytest.mark.parametrize("name", ["LICENSE", "NOTICE"])
+def test_wheel_carries_the_licence_files_of_the_repository(wheel, wheel_contents, name):
+    [shipped] = [path for path in wheel_contents if re.fullmatch(rf"phoonnx-[^/]+\.dist-info/(licenses/)?{name}", path)]
+    assert zipfile.ZipFile(wheel).read(shipped) == (REPO_ROOT / name).read_bytes()
 
 
 def test_runtime_data_files_exist_in_checkout():
