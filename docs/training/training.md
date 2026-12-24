@@ -82,18 +82,18 @@ The new checkpoints are in the folder that [Outputs](#outputs) describes. [Expor
 
 Some Piper checkpoints hold a second discriminator, which phoonnx does not have. The run takes only the weights of such a file, which are the trained values of the model. It resumes the full training state of the others. The `config.json` does not tell which case applies, and two checkpoints in one folder can differ. The log of the train command tells it at the start of the run:
 
-- **`loading its weights only`:** the optimizer, the epoch count and the step count start from zero. This warning is normal. Give the checkpoint as a local file. With a URL, the run tries the full resume and stops with an error.
+- **`loading its weights only`:** the optimizer, the epoch count and the step count start from zero, so `--max-epochs` is the number of epochs to train. This warning is normal, and `ronnie` gives it. Give the checkpoint as a local file. With a URL, the run tries the full resume and stops with an error.
 - **`Resuming full training state from checkpoint`:** the epoch count continues from the epoch in the file name. For N more epochs, set `--max-epochs` to that epoch plus 1 plus N. For `epoch=3190`, a value of 3192 trains one more epoch, and the default of 1000 stops the run with `MisconfigurationException`.
 
 #### Number of speakers
 
-`num_speakers` in the `config.json` gives the speaker count of the checkpoint. The value can be wrong: in `de/de_DE/mls/medium` it is 52, and the checkpoint has 236 speakers. The run then stops with `size mismatch for model_g.emb_g.weight`. The message gives the shape in the checkpoint first, such as `[236, 512]`, and the first number is the real count.
+`num_speakers` in the `config.json` gives the speaker count of the checkpoint. The value can be wrong: in `de/de_DE/mls/medium` it is 52, and the checkpoint has 236 speakers. A run with 52 speakers then stops with `size mismatch for model_g.emb_g.weight`. The message gives the shape in the checkpoint first, such as `[236, 512]`, and the first number is the real count.
 
 A dataset with the real count of the checkpoint fits. For another count:
 
 - **One speaker in the checkpoint, more in the dataset:** give the checkpoint to `--resume-from-single-speaker-checkpoint`, not to `--resume-from-checkpoint`. This option always takes only the weights, and the log says `Loaded single-speaker checkpoint`.
-- **More speakers in the checkpoint, one in the dataset:** give the checkpoint to `--resume-from-checkpoint`. This works only when the run takes only the weights. When the log shows a full resume, start from a single-speaker checkpoint instead.
-- **Two different counts above one:** the run stops with the `size mismatch` error. No option changes the count. Start from a single-speaker checkpoint instead.
+- **More speakers in the checkpoint, one in the dataset:** give the checkpoint to `--resume-from-checkpoint`. This works only when the run takes only the weights. When the log shows a full resume, repeat the steps with a single-speaker voice.
+- **Two different counts above one:** the run stops with the `size mismatch` error. No option changes the count. Repeat the steps with a single-speaker voice, and give its checkpoint to `--resume-from-single-speaker-checkpoint`.
 
 ## A voice with a language input
 
