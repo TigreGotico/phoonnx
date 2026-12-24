@@ -8,7 +8,7 @@ import csv
 import re
 import time
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Set
+from typing import Collection, Dict, List, Optional, Sequence, Set
 
 METRICS_HEADER = ["epoch", "step", "checkpoint", "utmos_mean", "utmos_std",
                   "utmos_min", "utmos_max", "spk_sim_mean", "spk_sim_std",
@@ -30,15 +30,15 @@ def parse_step(name: str) -> int:
     return int(m.group(1)) if m else -1
 
 
-def find_checkpoints(train_dir: Path) -> Dict[int, Path]:
-    """All epoch=*.ckpt under train_dir as {epoch: path}.
+def find_checkpoints(train_dir: Path, ignore: Collection[Path] = ()) -> Dict[int, Path]:
+    """All epoch=*.ckpt under train_dir as {epoch: path}, without the files in ``ignore``.
 
     When several files share an epoch number the newest (highest mtime) wins.
     """
     out: Dict[int, Path] = {}
     for p in Path(train_dir).rglob("epoch=*.ckpt"):
         ep = parse_epoch(p.name)
-        if ep is None:
+        if ep is None or p in ignore:
             continue
         if ep not in out or p.stat().st_mtime > out[ep].stat().st_mtime:
             out[ep] = p

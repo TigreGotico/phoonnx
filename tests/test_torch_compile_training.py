@@ -68,7 +68,7 @@ class FakeTrainer:
         self.fit_calls = []
         FakeTrainer.instances.append(self)
 
-    def fit(self, model, ckpt_path=None):
+    def fit(self, model, ckpt_path=None, weights_only=None):
         self.fit_calls.append((model, ckpt_path))
 
 
