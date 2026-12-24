@@ -11,12 +11,14 @@ import json
 import numpy as np
 import pytest
 
+from phoonnx.config import SynthesisConfig, VoiceConfig
 from phoonnx.engines.base import AdapterSynthesisRequest
 from phoonnx.engines.indic_parler import (
     AUDIO_VOCAB_SIZE, AVAILABLE_LANGS, BOS_TOKEN_ID, EOS_TOKEN_ID, NUM_CODEBOOKS,
     DAC_CODEBOOK_SIZE, PAD_TOKEN_ID, IndicParlerAdapter, apply_delay_pattern_mask,
     build_delay_pattern_mask, sample_logits, strip_delay_pattern,
 )
+from phoonnx.voice import TTSVoice
 
 N_LAYERS = 2   # fake models are 2-layer; the real checkpoint is 24
 
@@ -418,6 +420,23 @@ def test_an_explicit_top_k_of_zero_turns_the_limit_off():
     [token] = sample_logits(_improbable_eos_logits(), params["temperature"],
                             int(params["top_k"]), _HighDraw())
     assert token == EOS_TOKEN_ID
+
+
+@pytest.mark.parametrize("extra, expected", [({}, 50), ({"top_k": 0}, 0), ({"top_k": None}, 50)])
+def test_the_top_k_of_a_call_reaches_the_sampler(extra, expected):
+    ad = _wired()
+    generate = ad.generate_codes
+    seen = []
+
+    def capture(prompt_ids, hidden, mask, session, max_new_tokens, do_sample, temperature, top_k, rng):
+        seen.append(top_k)
+        return generate(prompt_ids, hidden, mask, session, max_new_tokens, do_sample, temperature, top_k, rng)
+
+    ad.generate_codes = capture
+    config = VoiceConfig.from_dict({"engine": "indic_parler"}, lang_code="hi")
+    voice = TTSVoice(session=_FakePrefill(), config=config, adapter=ad)
+    list(voice.synthesize("Hello there.", SynthesisConfig(extra=extra)))
+    assert seen == [expected]
 
 
 # ---------------------------------------------------------------------------

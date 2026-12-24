@@ -354,7 +354,7 @@ class IndicParlerAdapter(BaseOnnxAdapter):
                                "(engine_options['description'])")
         do_sample = bool(int(p.get("do_sample", self.do_sample)))
         temperature = float(p.get("temperature", self.temperature))
-        top_k = int(p.get("top_k", self.top_k))
+        top_k = int(self.top_k if p.get("top_k") is None else p["top_k"])
         max_new_tokens = int(p.get("max_new_tokens", self.max_new_tokens))
         seed = p.get("seed", self.seed)
         rng = np.random.default_rng(None if seed is None else int(seed))

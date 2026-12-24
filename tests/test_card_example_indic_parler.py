@@ -8,7 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import card_examples  # noqa: E402
 
-from phoonnx.engines.indic_parler import apply_delay_pattern_mask, build_delay_pattern_mask, strip_delay_pattern  # noqa: E402
+from phoonnx.engines.indic_parler import (  # noqa: E402
+    IndicParlerAdapter, apply_delay_pattern_mask, build_delay_pattern_mask, sample_logits, strip_delay_pattern)
 
 REPO = "OpenVoiceOS-Model-Exports/parlertts-multi-indic-unicode"
 ENTRY = {"voice_id": "indic_parler/rohit/hi", "engine": "indic_parler", "lang": "hi",
@@ -54,3 +55,14 @@ def test_undelay_equals_phoonnx():
         names = {"np": np, "raw": raw}
         exec(source, names)
         assert np.array_equal(names["codes"], strip_delay_pattern(raw, pattern)), n
+
+
+def test_sampling_equals_phoonnx():
+    source = code()
+    params = IndicParlerAdapter().default_params()
+    scores = np.random.default_rng(3).normal(size=(9, 1088)).astype(np.float32)
+    names = {"np": np, "scores": scores, "rng": np.random.default_rng(5)}
+    exec(next(line for line in source.splitlines() if line.startswith("temperature")), names)
+    exec("\n".join(line.strip() for line in lines(source, "x = scores.astype", "for row in probs])").splitlines()), names)
+    expected = sample_logits(scores, params["temperature"], int(params["top_k"]), np.random.default_rng(5))
+    assert np.array_equal(names["step"], expected)
