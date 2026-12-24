@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.0.1a2](https://github.com/TigreGotico/phoonnx/tree/15.0.1a2) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.0.1a1...15.0.1a2)
+
+**Merged pull requests:**
+
+- test: load torch and Lightning in the xdist controller before the workers start [\#1581](https://github.com/TigreGotico/phoonnx/pull/1581) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.0.1a1](https://github.com/TigreGotico/phoonnx/tree/15.0.1a1) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.0.0a1...15.0.1a1)
@@ -336,10 +344,6 @@
 ## [13.0.0a1](https://github.com/TigreGotico/phoonnx/tree/13.0.0a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/12.0.1a1...13.0.0a1)
-
-**Breaking changes:**
-
-- fix!: keep the newest 3 checkpoints by default in the Vocos and MOSS-TTS trainers [\#1419](https://github.com/TigreGotico/phoonnx/pull/1419) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [12.0.1a1](https://github.com/TigreGotico/phoonnx/tree/12.0.1a1) (2026-12-11)
 
