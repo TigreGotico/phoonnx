@@ -49,7 +49,7 @@ python -m phoonnx_train.train --dataset-dir train_out --default-root-dir train_o
 
 This section applies only to a cluster that runs SLURM. Start the training with `srun`, and add `#SBATCH --signal=SIGUSR1@90` to the job script. SLURM then sends the signal 90 seconds before the time limit. PyTorch Lightning saves `hpc_ckpt_<n>.ckpt` in the `--default-root-dir` folder and puts the job in the queue again. The new job resumes from the file with the highest number.
 
-Set `--default-root-dir` to a folder outside the dataset folder. If the folder is inside the dataset folder and holds such a file, training stops, because the file can be a part of the dataset. If your run wrote the file, move it to the new folder.
+Set `--default-root-dir` to a folder outside the dataset folder. If the folder is inside the dataset folder and holds such a file, training stops, because the file can be a part of the dataset. If your run wrote the file, move it to the new folder. In a folder inside the dataset folder, `--eval-every` also does not score the checkpoints from before the job started.
 
 The checkpoints of the `matcha` and `optispeech` engines hold Python objects, so the new job stops with an `UnpicklingError` unless you name the file with `--resume-from-checkpoint`. A fixed path in the job script loses progress, because Lightning then ignores a newer `hpc_ckpt_<n>.ckpt`. Select the newest file in the script:
 
@@ -312,7 +312,7 @@ These `engine_params` keys set the auxiliary models:
 | `plbert_dir` | PL-BERT | Upstream `Utils/PLBERT/` (English). Pretrained es and ca: [PL-BERT-wp-es](https://huggingface.co/BSC-LT/PL-BERT-wp-es). gl: [PL-ModernBERT-gl](https://huggingface.co/proxectonos/PL-ModernBERT-gl). Or train one with `--engine styletts2-plbert` |
 | `slm.model` | WavLM for the SLM losses | The Hugging Face Hub, `microsoft/wavlm-base-plus` by default. Turn it off with `use_slm: false` |
 
-Training loads only tensors and plain values from these files and from `first_stage_path`. The one exception is the upstream aligner, `Utils/ASR/epoch_00080.pth`, which also holds its optimizer and scheduler as Python objects. Training knows this file by its SHA-256 hash and accepts it. Any other file with such objects gives an `UnpicklingError`. A file with other keys than the ones below gives a `KeyError`. You can keep only the weights of the file. This script can run code from the file, so use it only when you trust the person who made the file:
+Training loads only tensors and plain values from these files and from `first_stage_path`. The one exception is the upstream aligner, `Utils/ASR/epoch_00080.pth`, which also holds its optimizer and scheduler as Python objects. Training knows this file by its SHA-256 hash and accepts it. Any other file with such objects gives an `UnpicklingError`. A file that holds the weights under another key than the one below gives a `KeyError`. You can keep only the weights of the file. This script can run code from the file, so use it only when you trust the person who made the file:
 
 ```python
 import torch
