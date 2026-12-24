@@ -1,5 +1,14 @@
 # Changelog
 
+## [15.1.0a1](https://github.com/TigreGotico/phoonnx/tree/15.1.0a1) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.0.2a1...15.1.0a1)
+
+**Merged pull requests:**
+
+- feat: add the Kabyle StyleTTS2 voice Matoub to the index [\#1588](https://github.com/TigreGotico/phoonnx/pull/1588) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: require torch 2.10 for training, without CVE-2026-24747 [\#1533](https://github.com/TigreGotico/phoonnx/pull/1533) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.0.2a1](https://github.com/TigreGotico/phoonnx/tree/15.0.2a1) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.0.1a2...15.0.2a1)
@@ -336,10 +345,6 @@
 ## [13.0.2a1](https://github.com/TigreGotico/phoonnx/tree/13.0.2a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.0.1a1...13.0.2a1)
-
-**Merged pull requests:**
-
-- fix: plain text with no language takes the language id of the voice [\#1425](https://github.com/TigreGotico/phoonnx/pull/1425) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [13.0.1a1](https://github.com/TigreGotico/phoonnx/tree/13.0.1a1) (2026-12-11)
 
