@@ -8,12 +8,14 @@ import hashlib
 import json
 import pickle
 import wave
+from functools import partial
 
 import numpy as np
 import pytest
 import torch
 import yaml
 from click.testing import CliRunner
+from pytorch_lightning.loggers import CSVLogger
 
 from phoonnx_train.styletts2.downloads import ALIGNER_SHA256, load_aligner_checkpoint
 from phoonnx_train.styletts2.losses import WavLMLoss
@@ -225,6 +227,40 @@ def test_a_requeued_slurm_run_resumes_outside_the_dataset_folder(tmp_path, slurm
     assert _train(dataset, root).exit_code == 0
 
     assert f"Restored all states from the checkpoint at {root / 'hpc_ckpt_1.ckpt'}" in caplog.text
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1538")
+@pytest.mark.parametrize("root", ["data", "data/runs"])
+def test_the_evaluation_in_training_does_not_load_a_checkpoint_that_the_dataset_folder_had(
+        tmp_path, slurm, monkeypatch, root):
+    """On SLURM, TensorBoardLogger names the folder of the run after the job, so a dataset can have files in it."""
+    dataset = _dataset(tmp_path / "data", {})
+    checkpoints = tmp_path / root / "lightning_logs" / f"version_{SLURM['SLURM_JOB_ID']}" / "checkpoints"
+    checkpoints.mkdir(parents=True)
+    planted = [checkpoints / "epoch=0-step=1.ckpt", checkpoints / "epoch=77-step=1.ckpt"]
+    for path in planted:
+        torch.save(RunsCode(tmp_path / "ran"), path)
+    loaded = []
+
+    class Scorer:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def score(self, checkpoint_path, epoch, work_dir=None):
+            loaded.append(checkpoint_path)
+            raise RuntimeError("no score")
+
+    monkeypatch.setattr("phoonnx_train.evaluation.CheckpointScorer", Scorer)
+    # the logger without the tensorboard package, with the folder name that TensorBoardLogger has
+    monkeypatch.setattr("pytorch_lightning.trainer.connectors.logger_connector.logger_connector.CSVLogger",
+                        partial(CSVLogger, version=int(SLURM["SLURM_JOB_ID"])))
+    (tmp_path / "sentences.txt").write_text("a b c\n", encoding="utf-8")
+
+    result = _train(dataset, tmp_path / root, "vits", "--eval-sentences", str(tmp_path / "sentences.txt"),
+                    "--eval-every", "1")
+
+    assert result.exit_code == 0, result.output
+    assert loaded and not set(loaded) & set(planted)
 
 
 def test_a_checkpoint_on_the_command_line_can_hold_objects(tmp_path):
