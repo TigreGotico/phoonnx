@@ -81,7 +81,7 @@ Hugging Face and Parquet audio columns often hold embedded bytes and not a path.
 | Option | Default | Description |
 |---|---|---|
 | `--single-speaker` | off | Make the dataset one speaker and ignore the speaker columns |
-| `--speaker-id INT` | none | A fixed speaker id for a single-speaker dataset. You cannot use it together with `--single-speaker` |
+| `--speaker-id INT` | none | A fixed speaker id in each row of a single-speaker dataset. The voice still has one speaker, and the id does not change it. You cannot use it together with `--single-speaker` |
 
 ## Languages
 

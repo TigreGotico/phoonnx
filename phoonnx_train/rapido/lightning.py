@@ -148,7 +148,10 @@ class RapidoModule(pl.LightningModule):
         dur_loss = (((log_dur - torch.log1p(durations)) ** 2) * letters).sum() / letters.sum()
 
         cw, wstart, fw, fp = batch_layout(ids, mask, durations, fmask, self.boundary_ids)
-        cond = self.model.condition(h, durations, mask, cw, wstart, fw, fp, batch["speakers"])
+        speakers = batch["speakers"]
+        if self.model.spk.num_embeddings == 1:
+            speakers = torch.zeros_like(speakers)  # the one row, whatever id the dataset holds
+        cond = self.model.condition(h, durations, mask, cw, wstart, fw, fp, speakers)
         if cond_drop > 0:
             keep = torch.rand(cond.shape[0], 1, 1, device=cond.device) >= cond_drop
             cond = cond * keep

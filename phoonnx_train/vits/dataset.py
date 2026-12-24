@@ -298,8 +298,8 @@ class UtteranceCollate:
             audio_padded[utt_idx, :, :audio_length] = utt.audio_norm
             audio_lengths[utt_idx] = audio_length
 
-            if utt.speaker_id is not None:
-                assert speaker_ids is not None
+            # a dataset row can hold a speaker id that the model has no table for
+            if speaker_ids is not None:
                 speaker_ids[utt_idx] = utt.speaker_id
 
             if self.has_d_vector:
