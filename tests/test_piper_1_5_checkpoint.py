@@ -5,6 +5,8 @@ hyperparameters, which Lightning's CLI adds, and the tensors of a second discrim
 (``model_mrd``) with their optimizer state. The models are tiny and run on the CPU.
 """
 import json
+import sys
+from types import ModuleType
 from unittest.mock import MagicMock, patch
 
 import click.testing
@@ -165,6 +167,23 @@ def test_the_train_command_takes_its_weights_and_not_its_optimizer_state(tmp_pat
     (model,), kwargs = trainer.fit.call_args
     assert kwargs["ckpt_path"] is None
     assert "loading its weights only" in caplog.text
+    _assert_same_weights(model, source)
+
+
+def test_a_function_that_the_checkpoint_names_is_not_called(tmp_path, monkeypatch):
+    calls = []
+    probe = ModuleType("instantiator_probe")
+    probe.run = lambda cls, kwargs: calls.append(cls) or cls(**kwargs)
+    monkeypatch.setitem(sys.modules, "instantiator_probe", probe)
+    source = _model(0)
+    checkpoint = read_checkpoint(_piper_checkpoint(source, tmp_path / "source.ckpt"))
+    checkpoint["hyper_parameters"]["_instantiator"] = "instantiator_probe.run"
+    hostile = tmp_path / "hostile.ckpt"
+    torch.save(checkpoint, hostile)
+
+    model = VitsModel.load_from_checkpoint(hostile, dataset=None)
+
+    assert calls == []
     _assert_same_weights(model, source)
 
 
