@@ -145,7 +145,7 @@ The full list of flags is in the [Training reference](training.md).
 
 ## 4. Export to ONNX
 
-Convert the checkpoint to an ONNX voice:
+Convert the checkpoint to an ONNX voice. Use only a checkpoint that you trust (see [Export to ONNX](export.md)):
 
 ```bash
 python -m phoonnx_train.export_onnx \

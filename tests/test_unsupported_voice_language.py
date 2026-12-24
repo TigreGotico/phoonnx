@@ -160,7 +160,8 @@ class TestTTSModelInfoLoadRejectsBeforeDownloadingTheModel(HubTestCase):
     (and raise) before the multi-MB model weights are downloaded."""
 
     def test_load_raises_before_downloading_model_weights(self):
-        self.hub.stage(f"{HUB}/config.json", {"phoneme_type": "espeak", "alphabet": "ipa"})
+        self.hub.stage(f"{HUB}/config.json", {"phoneme_type": "espeak", "alphabet": "ipa",
+                                               "audio": {"sample_rate": 22050}})
         # deliberately NOT staged: model.onnx -- if the code tried to
         # download it before rejecting, this test would fail with
         # EntryNotFoundError instead of UnsupportedVoiceLanguage.
@@ -203,7 +204,8 @@ class TestTheCheckReadsThePhonemizerLanguage(HubTestCase):
             return info.load()
 
     def test_the_load_checks_the_phonemizer_language_before_the_download(self):
-        voice = self.load({"phoneme_type": "espeak", "alphabet": "ipa", "lang_code": "lfn"},
+        voice = self.load({"phoneme_type": "espeak", "alphabet": "ipa", "lang_code": "lfn",
+                           "audio": {"sample_rate": 22050}},
                           phonemizer_lang="lfn", phoneme_type=PhonemeType.ESPEAK)
         self.assertEqual((voice.config.lang_code, voice.config.phonemizer_lang), ("tw", "lfn"))
 

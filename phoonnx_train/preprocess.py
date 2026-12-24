@@ -5,6 +5,7 @@ import importlib.util
 import itertools
 import json
 import logging
+import multiprocessing
 import os
 import queue
 import re
@@ -12,7 +13,6 @@ import unicodedata
 from collections import Counter
 from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, packages_distributions, version
-from multiprocessing import JoinableQueue, Process, Queue
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple, Any, Set, Union, Callable
 
@@ -31,6 +31,7 @@ from phoonnx.version import VERSION_STR
 from phoonnx_train.dataset_loaders import (PreprocessorConfig, Utterance,
                                            ensure_audio_path,
                                            known_loaders, load_source)
+from phoonnx_train.leak_check import HashList, describe
 from phoonnx_train.norm_audio import cache_norm_audio, make_silence_detector
 from phoonnx_train.segments import segment_phonemes
 from phoonnx_train.quality_filter import (FilterSpec, apply_quality_filters,
@@ -40,6 +41,11 @@ from phoonnx_train.quality_filter import (FilterSpec, apply_quality_filters,
                                           log_filter_summary, parse_filter_spec)
 
 _LOGGER = logging.getLogger("preprocess")
+
+# Spawned workers: a forked child has the parent's thread pools but not their threads,
+# and its first parallel torch call waits for them without end.
+_WORKERS = multiprocessing.get_context("spawn")
+Process, Queue, JoinableQueue = _WORKERS.Process, _WORKERS.Queue, _WORKERS.JoinableQueue
 
 # Base phoneme map
 DEFAULT_SPECIAL_PHONEME_ID_MAP: Dict[str, int] = {
@@ -179,9 +185,11 @@ def phonemize_worker(
             (``--lang-column``), and with no argument for the rest. The worker
             keeps one frontend for each language, and builds its
             own because a loaded phonemizer may hold native handles that do not
-            pickle, and the ``spawn`` and ``forkserver`` start methods pickle
-            every argument. ``forkserver`` is the Linux default from Python 3.14.
+            pickle, and a spawned process pickles every argument.
     """
+    # A spawned process has no log setup of its parent.
+    logging.basicConfig(level=logging.DEBUG if config.debug else logging.INFO)
+    logging.getLogger("numba").setLevel(logging.WARNING)
     try:
         # Built on the first row that needs it: a run of precomputed phonemes
         # never reads text, so a backend that rejects the language must not stop it.
@@ -644,6 +652,29 @@ def next_result(result_queue: Queue, task_queue: JoinableQueue,
          "by the 'wer' quality filter. Must be onnx-asr-compatible; an "
          "unloadable value fails loudly instead of silently skipping 'wer'.",
 )
+@click.option(
+    "--leak-hashes",
+    "leak_hashes",
+    multiple=True,
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    help="Hash list of a test set (TSV: sha256, n_words, split, lect, id; such as the pt-gold "
+         "test_hashes.tsv). Repeatable. A row whose text is a test row is a leak: the run stops "
+         "with exit code 1 before it phonemizes, and again before it renames dataset.jsonl. "
+         "See docs/training/preprocess.md, 'Test-set leak check'.",
+)
+@click.option(
+    "--drop-leaks",
+    "drop_leaks",
+    is_flag=True,
+    help="With --leak-hashes: drop the leaking rows and continue, instead of stopping.",
+)
+@click.option(
+    "--fail-on-contained",
+    "fail_on_contained",
+    is_flag=True,
+    help="With --leak-hashes: a test word or phrase inside a longer text is also a leak. "
+         "Use it when the phone labels come from a lexicon that holds the gold IPA.",
+)
 def cli(
     input_sources: Tuple[str, ...],
     dataset_format: str,
@@ -693,6 +724,9 @@ def cli(
     vad_model: str,
     speaker_model: str,
     asr_model: str,
+    leak_hashes: Tuple[Path, ...],
+    drop_leaks: bool,
+    fail_on_contained: bool,
 ) -> None:
     """
     Preprocess a TTS dataset into a JSONL and config suitable for training a VITS-style model.
@@ -813,6 +847,12 @@ def cli(
     corpus_only_map = corpus_only_map or segment_map
     if teacher_config and not phonevits:
         raise click.UsageError("--teacher-config needs --phonevits")
+    if (drop_leaks or fail_on_contained) and not leak_hashes:
+        raise click.UsageError("--drop-leaks and --fail-on-contained need --leak-hashes")
+    try:
+        test_hashes = HashList(leak_hashes) if leak_hashes else None
+    except ValueError as e:
+        raise click.BadParameter(str(e), param_hint="--leak-hashes")
     if phonevits and resume:
         raise click.UsageError("--phonevits cannot be combined with --resume: "
                                "the grapheme id range and the word spans cover the whole corpus.")
@@ -868,11 +908,38 @@ def cli(
     if not utterances:
         raise click.ClickException("No valid utterances found in dataset.")
 
+    # Test-set leak check, before the expensive steps.
+    leaks_dropped = 0
+    if test_hashes:
+        report = test_hashes.check(((u.row_id or str(u.audio_path), u.text) for u in utterances),
+                                   fail_on_contained)
+        click.echo(f"Leak check on the loaded rows: {report.summary()}")
+        if report.leaks:
+            click.echo(describe(report))
+            if not drop_leaks:
+                raise click.ClickException(
+                    f"{len(report.leaking_rows)} rows hold a test row. Remove them from the source, "
+                    "or pass --drop-leaks to drop them in this run.")
+            bad = report.leaking_rows
+            utterances = [u for i, u in enumerate(utterances) if i not in bad]
+            leaks_dropped = len(bad)
+            click.echo(f"--drop-leaks: dropped {leaks_dropped} rows, {len(utterances)} rows left")
+            if not utterances:
+                raise click.ClickException("No utterances left after the leak check.")
+
     # Resume: skip rows already written to an existing dataset.jsonl.
     dataset_path = config.output_dir / "dataset.jsonl"
     resume_rows: List[Dict[str, Any]] = []
     if resume and dataset_path.exists():
         resume_rows = _read_jsonl(dataset_path)
+        if test_hashes:
+            report = test_hashes.check(((str(r.get("row_id") or r.get("audio_path")), r["text"])
+                                        for r in resume_rows), fail_on_contained)
+            if report.leaks:
+                click.echo(describe(report))
+                raise click.ClickException(
+                    f"The {dataset_path} to resume holds {len(report.leaking_rows)} rows with a test row. "
+                    "Run again without --resume.")
         done_keys = {_row_key(r) for r in resume_rows}
         kept = [u for u in utterances if _utt_key(u) not in done_keys]
         _LOGGER.info("Resume: %d rows already done, %d new rows to process.",
@@ -1268,7 +1335,7 @@ def cli(
             if utt.audio_spec_path is not None:
                 spec_frames = utt.spec_frames
                 if spec_frames is None:
-                    spec_frames = torch.load(utt.audio_spec_path, map_location="cpu").size(-1)
+                    spec_frames = torch.load(utt.audio_spec_path, map_location="cpu", weights_only=True).size(-1)
                 if spec_frames < len(utt.phoneme_ids):
                     _LOGGER.warning(
                         "Skipping utterance with more phonemes (%d) than spectrogram frames (%d), "
@@ -1326,6 +1393,23 @@ def cli(
         dataset_tmp.unlink()
         raise click.ClickException("No utterance was written: every row failed phonemization "
                                    "or the audio checks. The log names each one.")
+    if test_hashes:
+        # The written manifest is what trains: check it, not only its sources.
+        report = test_hashes.check_jsonl(dataset_tmp, fail_on_contained)
+        click.echo(f"Leak check on dataset.jsonl: {report.summary()}")
+        if report.leaks:
+            click.echo(describe(report))
+            dataset_tmp.unlink()
+            raise click.ClickException(f"dataset.jsonl holds {len(report.leaking_rows)} rows with a test row; "
+                                       "it was not written.")
+        config_data["leak_check"] = {
+            "hash_lists": test_hashes.provenance(),
+            "fail_on_contained": fail_on_contained,
+            "rows_dropped": leaks_dropped,
+            "rows_checked": report.texts,
+            "leaks": 0,
+            "contained": dict(sorted(report.contained.items())),
+        }
     dataset_tmp.rename(config.output_dir / "dataset.jsonl")
 
     # --- Record which phonemizer produced the phonemes ---

@@ -58,7 +58,7 @@ def test_coqui_ids(tmp_path):
 
 
 def test_transformers_ids(tmp_path):
-    old = load({}, **TRANSFORMERS)
+    old = load({"sampling_rate": 16000}, **TRANSFORMERS)
     new = read_back(old, tmp_path)
     assert_same_voice(old, new, [["a", "b"], ["b", " ", "a"]])
     # the MMS tokenizer puts its pad token between the characters and at both ends
@@ -68,7 +68,7 @@ def test_transformers_ids(tmp_path):
 def test_tokens_file_voice_has_no_bos_and_keeps_its_ids(tmp_path):
     tokens = tmp_path / "tokens.txt"
     tokens.write_text("_ 0\n^ 1\n$ 2\na 3\nb 4\n", encoding="utf-8")
-    old = load({"pad": "_"}, tokens_txt=str(tokens))
+    old = load({"pad": "_", "audio": {"sample_rate": 22050}}, tokens_txt=str(tokens))
     new = read_back(old, tmp_path)
     # the file names no BOS or EOS token, so the voice adds none, although the vocabulary holds "^" and "$"
     assert old.tokenizer.tokenize(["a", "b"]) == [0, 3, 0, 4, 0]
@@ -146,7 +146,8 @@ def test_to_dict_writes_the_running_version_and_no_providers():
 
 
 @pytest.mark.parametrize("config, companions", [
-    (PIPER, {}), (VOSK, {}), (COQUI, {}), (CANONICAL, {}), ({"engine": "omnivoice"}, {}), ({}, TRANSFORMERS),
+    (PIPER, {}), (VOSK, {}), (COQUI, {}), (CANONICAL, {}), ({"engine": "omnivoice"}, {}),
+    ({"sampling_rate": 16000}, TRANSFORMERS),
 ])
 def test_to_dict_validates_against_the_schema(config, companions):
     jsonschema.validate(load(config, **companions).to_dict(), SCHEMA)
@@ -226,7 +227,7 @@ def test_frontend_is_built_from_the_native_keys():
 
 
 @pytest.mark.parametrize("config, companions", [
-    (PIPER, {}), (COQUI, {}), ({}, TRANSFORMERS), ({"engine": "omnivoice"}, {}),
+    (PIPER, {}), (COQUI, {}), ({"sampling_rate": 16000}, TRANSFORMERS), ({"engine": "omnivoice"}, {}),
 ])
 def test_native_config_is_a_fixed_point_of_from_dict_and_to_dict(config, companions):
     first = load(config, **companions).to_dict()
@@ -237,7 +238,7 @@ def test_native_config_is_a_fixed_point_of_from_dict_and_to_dict(config, compani
 def test_tokens_file_native_config_is_a_fixed_point(tmp_path):
     tokens = tmp_path / "tokens.txt"
     tokens.write_text("_ 0\n^ 1\n$ 2\na 3\nb 4\n", encoding="utf-8")
-    first = load({"pad": "_"}, tokens_txt=str(tokens)).to_dict()
+    first = load({"pad": "_", "audio": {"sample_rate": 22050}}, tokens_txt=str(tokens)).to_dict()
     assert first["bos"] == "^" and first["use_eos_bos"] is False
     second = VoiceConfig.from_dict(copy.deepcopy(first)).to_dict()
     assert json.dumps(second, ensure_ascii=False) == json.dumps(first, ensure_ascii=False)

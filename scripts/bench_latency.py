@@ -30,6 +30,8 @@ DEFAULT_TEXT_5SENT = (
     "This sentence exists purely to pad out the paragraph for benchmarking. "
     "Synthesis quality and speed both matter for a good user experience."
 )
+# The rate of a model with no config; the real-time factor depends on it.
+FALLBACK_SAMPLE_RATE = 22050
 
 
 def timed(fn: Callable[[], Any]) -> tuple:
@@ -88,8 +90,8 @@ def load_voice_timed(model_path: str, config_path: Optional[str]) -> Dict[str, A
     if config_path is None:
         config_path = f"{model_path}.json"
     if not Path(config_path).is_file():
-        click.echo(f"No config at {config_path}; the benchmark uses a unicode fallback config, "
-                   "not the config the voice runs with.", err=True)
+        click.echo(f"No config at {config_path}; the benchmark uses a unicode fallback config at "
+                   f"{FALLBACK_SAMPLE_RATE} Hz, not the config the voice runs with.", err=True)
 
     def _parse_config():
         import os
@@ -98,7 +100,8 @@ def load_voice_timed(model_path: str, config_path: Optional[str]) -> Dict[str, A
             with open(config_path, "r", encoding="utf-8") as f:
                 config_dict = json.load(f)
         else:
-            config_dict = {"phoneme_type": "unicode", "alphabet": "unicode"}
+            config_dict = {"phoneme_type": "unicode", "alphabet": "unicode",
+                           "audio": {"sample_rate": FALLBACK_SAMPLE_RATE}}
         return VoiceConfig.from_dict(config_dict), config_dict
 
     (voice_config, config_dict), t_config_parse = timed(_parse_config)

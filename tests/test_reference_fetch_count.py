@@ -30,7 +30,7 @@ class _Fetches:
 
 def _voice():
     v = TTSVoice.__new__(TTSVoice)
-    v.config = MagicMock(sample_rate=22050, engine_params={}, noise_scale=None,
+    v.config = MagicMock(sample_rate=22050, engine_params={}, lang_id_map={}, noise_scale=None,
                          length_scale=None, noise_w_scale=None, num_speakers=1)
     v.adapter = MagicMock(PACE_CONTROL=False, takes_symbols=False)
     v.adapter.default_params.return_value = {}

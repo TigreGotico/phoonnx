@@ -4,7 +4,7 @@
 covers: every VoiceConfig and SynthesisConfig field, the native config.json schema, phonemizer provenance, the Engine enum, execution providers and precision
 source: phoonnx/config.py:VoiceConfig, phoonnx/config.py:SynthesisConfig, phoonnx/config.py:Engine, phoonnx/compat.py:LOADERS, phoonnx/providers.py, phoonnx/model_manager.py:PRECISIONS
 generated: no
-verify: .venv/bin/python -W ignore -c "import re,sys,dataclasses as d; from phoonnx.config import VoiceConfig,SynthesisConfig,Engine,AudioPost,SpeakerReference; from scriptconv.frontend import Stages; from phoonnx.compat import LOADERS; p=open('docs/configuration.md').read(); q=chr(96); n=chr(10); rows=lambda h: [[re.findall(q+'([^'+q+']*)'+q,c) for c in re.split('(?<!'+chr(92)*2+')[|]',l)[1:4]] for l in p.split(n+h,1)[1].split(n+'#',1)[0].splitlines() if l.startswith('| '+q)]; vc=VoiceConfig.from_dict({'phoonnx_version':'1.0','phoneme_type':'graphemes','alphabet':'unicode','phoneme_id_map':{'_':[0],'^':[1],'$':[2],' ':[3]}}); sc=SynthesisConfig(); T=[('### VoiceConfig fields',vc,VoiceConfig),('### SynthesisConfig fields',sc,SynthesisConfig),('### stages fields',Stages(),Stages),('### reference fields',SpeakerReference(),SpeakerReference),('### audio fields',AudioPost(),AudioPost)]; same=lambda t,v: t.strip(chr(34))==str(v) or t==getattr(v,'name',None); bad=[]; [bad.append(h) for h,o,C in T if sorted(r[0][0] for r in rows(h))!=sorted(f.name for f in d.fields(C))]; [bad.append(h+' '+r[0][0]) for h,o,C in T for r in rows(h) if r[2] and not same(r[2][0],getattr(o,r[0][0]))]; eng=[r[0][0] for r in rows('## Engine Enum') if r[0][0]!='Engine']; bad+=[] if sorted(eng)==sorted(e.value for e in Engine) else ['engine table']; ld=[l.__name__ for l in LOADERS]; bad+=[x for x in re.findall(q+'([A-Za-z0-9]+Loader)'+q,p) if x not in ld]; print(bad); sys.exit(1 if bad else 0)"
+verify: .venv/bin/python -W ignore -c "import re,sys,dataclasses as d; from phoonnx.config import VoiceConfig,SynthesisConfig,Engine,AudioPost,SpeakerReference; from scriptconv.frontend import Stages; from phoonnx.compat import LOADERS; p=open('docs/configuration.md').read(); q=chr(96); n=chr(10); rows=lambda h: [[re.findall(q+'([^'+q+']*)'+q,c) for c in re.split('(?<!'+chr(92)*2+')[|]',l)[1:4]] for l in p.split(n+h,1)[1].split(n+'#',1)[0].splitlines() if l.startswith('| '+q)]; vc=VoiceConfig.from_dict({'phoonnx_version':'1.0','audio':{'sample_rate':22050},'phoneme_type':'graphemes','alphabet':'unicode','phoneme_id_map':{'_':[0],'^':[1],'$':[2],' ':[3]}}); sc=SynthesisConfig(); T=[('### VoiceConfig fields',vc,VoiceConfig),('### SynthesisConfig fields',sc,SynthesisConfig),('### stages fields',Stages(),Stages),('### reference fields',SpeakerReference(),SpeakerReference),('### audio fields',AudioPost(),AudioPost)]; same=lambda t,v: t.strip(chr(34))==str(v) or t==getattr(v,'name',None); bad=[]; [bad.append(h) for h,o,C in T if sorted(r[0][0] for r in rows(h))!=sorted(f.name for f in d.fields(C))]; [bad.append(h+' '+r[0][0]) for h,o,C in T for r in rows(h) if r[2] and not same(r[2][0],getattr(o,r[0][0]))]; eng=[r[0][0] for r in rows('## Engine Enum') if r[0][0]!='Engine']; bad+=[] if sorted(eng)==sorted(e.value for e in Engine) else ['engine table']; ld=[l.__name__ for l in LOADERS]; bad+=[x for x in re.findall(q+'([A-Za-z0-9]+Loader)'+q,p) if x not in ld]; print(bad); sys.exit(1 if bad else 0)"
 see: usage.md, phonemizers.md, precision.md
 -->
 
@@ -27,7 +27,7 @@ The default is the value that `VoiceConfig.from_dict` gives when a native config
 | `num_symbols` | `int` | `256` | Number of phoneme/token IDs in the vocabulary |
 | `num_speakers` | `int` | `1` | Number of speakers (1 for single-speaker) |
 | `num_langs` | `int` | `1` | Number of languages (1 for monolingual) |
-| `sample_rate` | `int` | `16000` | Output audio sample rate in Hz |
+| `sample_rate` | `int` | — | Output audio sample rate in Hz, from `audio.sample_rate`. See [The Sample Rate](#the-sample-rate) |
 | `lang_code` | `str` \| `None` | `"und"` | BCP-47 language code (e.g. `"en-US"`) |
 | `phonemizer_lang` | `str` \| `None` | `None` | The language the phonemizer reads when it differs from `lang_code`. Text normalisation keeps `lang_code`. A Piper config sets it from `espeak.voice`, so an en_US voice with the eSpeak voice `en` reads dates as en-US and gets the phonemes of `en` |
 | `phoneme_type` | `PhonemeType` | — | Phonemizer backend |
@@ -68,6 +68,42 @@ config = VoiceConfig.from_dict(my_config_dict)
 ```
 
 `TTSVoice.load()` raises `phoonnx.errors.VoiceLoadError` when the config file does not exist. It raises the same error for a VITS graph whose vocabulary uses an id that is not below `num_symbols`.
+
+### The Sample Rate
+
+A voice config must state the sample rate of its model. The raw-text engines, `pawp` and Tiny Vanya have other rules: see the table at the end of this section. Any other config with no rate raises `ValueError`. With `TTSVoice.load()`, the message starts with the path of the config file. With the voice manager, it starts with the voice id. For example:
+
+```
+ValueError: voices/me.onnx.json: config has no audio.sample_rate
+```
+
+To add the rate, open that config file in a text editor. Put this line directly after the first `{` of the file:
+
+```json
+  "audio": {"sample_rate": 22050},
+```
+
+If the file already has an `audio` section, add `"sample_rate"` inside that section. Do not add a second one. Write the rate as a whole number with no quotes.
+
+22050 is only an example. Use the rate of your model: a wrong rate gives no error, but the speech has the wrong speed and pitch. The page where you got the voice can state the rate, or have the original config file. Some ONNX files hold the rate too. This command prints it, or `None`:
+
+```bash
+python -c "import onnxruntime; print(onnxruntime.InferenceSession('me.onnx').get_modelmeta().custom_metadata_map.get('sample_rate'))"
+```
+
+The format of the config decides where the rate comes from:
+
+| Format | Where the rate comes from |
+| :--- | :--- |
+| Raw-text engine, such as `neutts`, and `pawp` | `audio.sample_rate`, else the rate of the engine (24000 for `neutts` and `pawp`). `sampling_rate` has no effect |
+| Tiny Vanya | The top-level key `sample_rate`. A config without it raises `KeyError: 'sample_rate'`, with no file or voice id. `sampling_rate` has no effect |
+| All other formats, such as native, Piper and transformers | `audio.sample_rate`, else the top-level key `sampling_rate` |
+
+### Null Values
+
+A `null` for `audio`, `audio.sample_rate` or `num_speakers` raises `ValueError`, and the message names the field. So does a `null` for `sampling_rate` when the rate comes from that key. In a native config, the same applies to `phoneme_type`, `alphabet` and `blank_between`, but the raw-text engines and `pawp` ignore a `null` for these three. A `null` for `inference` or `num_langs` is the same as a config without the key. A `null` for `num_symbols` gives 256.
+
+A Tiny Vanya config is an exception. Its other keys give `audio.sample_rate`, `num_speakers` and `num_symbols`, so a `null` for one of these three has no effect. A `null` for its top-level `sample_rate` raises `ValueError`, and the message names `audio.sample_rate`.
 
 ### Engine Auto-Detection
 
@@ -113,7 +149,7 @@ syn_config = SynthesisConfig(
 |-------|------|---------|-------------|
 | `stages` | `Stages` | empty | The text stages of the call, from `scriptconv.frontend`. The stages table below lists its fields |
 | `speaker` | `int` \| `str` \| `None` | `None` | Speaker of a multi-speaker voice: an id, or a name in the voice's `speaker_id_map`. A name that the map lacks goes to an engine with names of its own (Magpie, Orpheus). Any other engine gets a `ValueError` that lists the names of the voice. `None` uses the speaker of the voice, or speaker 0 |
-| `language` | `int` \| `str` \| `None` | `None` | Language of a multi-language voice: an id, or a code in the voice's `lang_id_map`. A code that the map of a multilingual voice lacks gives a `ValueError` that lists the codes of the voice. A code also sets `stages.lang`. `None` on a voice with a `lang_id_map` gives the plain text that `prepare` reads the id of the voice's `lang_code` (by its full code, or else by its primary subtag), also when `stages.lang` or an SSML `lang` names a language that the map lacks. Phonemic input (`input_alphabet` other than graphemes) gets no id, so the engine feeds id 0, the IPA mode of such a model. The same holds for an utterance that the caller builds and for a voice whose map lacks its own language or that has no map. A `language` in the config of `render` overrides the id that `prepare` chose |
+| `language` | `int` \| `str` \| `None` | `None` | Language of a multi-language voice: an id, or a code. The code finds its id in the voice's `lang_id_map`, as [Language codes](#language-codes) tells. A code of a language that a multilingual voice does not speak gives a `ValueError` that lists the codes of the voice. A code also sets `stages.lang`. `None` on a voice with a `lang_id_map` gives the plain text that `prepare` reads the id of the voice's `lang_code` (found in the same way), also when `stages.lang` or an SSML `lang` names a language that the voice does not speak. Phonemic input (`input_alphabet` other than graphemes) gets no id, so the engine feeds id 0, the IPA mode of such a model. The same holds for an utterance that the caller builds and for a voice whose map lacks its own language or that has no map. A `language` in the config of `render` overrides the id that `prepare` chose |
 | `length_scale` | `float` \| `None` | `None` | Speed control: < 1 faster, > 1 slower. `None` uses the value of the voice |
 | `noise_scale` | `float` \| `None` | `None` | Generator noise: affects naturalness. `None` uses the value of the voice |
 | `noise_w_scale` | `float` \| `None` | `None` | Phoneme duration noise. `None` uses the value of the voice |
@@ -239,6 +275,7 @@ A Mimic 3 voice has its tokenizer rules in a `phonemes` section and in a
   "phoneme_type": "gruut",
   "alphabet": "ipa",
   "lang_code": "en-US",
+  "audio": {"sample_rate": 22050},
   "phoneme_id_map": {"_": 0, "^": 1, "$": 2, "·": 3, "#": 4, "ˈ": 5, "‖": [3, 3], ".": [4, 3, 3], ",": [4, 3]},
   "pad": "_", "blank": "_", "bos": "^", "eos": "$",
   "add_blank_char": true,
@@ -253,6 +290,21 @@ them. Mimic 3 adds `auto_append_text` (usually `.`) to the end of the text when
 the text does not end with it. With `minor_break_ms` set, Mimic 3 also sends
 each clause to the model in a separate call. phoonnx sends one call for each
 sentence.
+
+## Language codes
+
+`TTSVoice` finds the id of a language code in the `lang_id_map` of the voice in
+three steps:
+
+1. The same code. The case of the letters has no effect, and `_` is the same as `-`.
+2. The primary subtag of the code. `gl-ES` gets the id of `gl`.
+3. The nearest code that `TTSModelManager.get_lang_voices` accepts for the
+   language. On a voice with `es-ES` and `es-CO`, `es` gets the id of `es-ES`, and
+   `es-MX` gets the id of `es-CO`.
+
+A code with no match is a language that the voice does not speak.
+`SynthesisConfig(language=...)` then gives a `ValueError` that lists the codes of
+the voice. `TTSVoice.takes_language(code)` tells if a code has a match.
 
 ## Phonemizer for each language
 
@@ -274,15 +326,21 @@ phonemizer of that language. An entry names `backend`, a `phoneme_type`, and
 ```
 
 `TTSVoice.prepare` finds the id of the language of the call (`language`, or else
-the `lang_code` of the voice) and uses the entry of that code. The text
+the `lang_code` of the voice) and uses the entry of that id. The
+[language codes](#language-codes) section tells how a code finds its id.
+`TTSVoice.phonemize` finds the entry of its `lang` in the same way. The text
 normalisation reads the code of the key, and the backend reads `lang`. phoonnx
 builds one phonemizer for each entry, on the first call that needs it. The other
 keys of an entry, such as `version` and `revision`, are provenance data that phoonnx does not read.
 
 - A language with no entry keeps `phoneme_type`.
 - Language id 0 (`und`) takes IPA input and uses no phonemizer.
-- A code that `lang_id_map` lacks gives a `ValueError`, as for any
-  multi-language voice.
+- An entry that is not an object, or that has no valid `backend` or no `lang`,
+  gives a `ValueError` at load. The message names the key, for example
+  `phonemizer_identity_by_lang['gl']`.
+- In `prepare`, a language that the voice does not speak gives a `ValueError`, as
+  for any multi-language voice. `phonemize` reads it through `phoneme_type`, because
+  a cloning reference can be in a language that the voice does not speak.
 - A dropped symbol, such as U+0361, gives one warning for each voice, for all
   languages.
 
@@ -316,6 +374,18 @@ When `TTSVoice` loads a voice, it starts the comparison of the block with the
 phonemizer that runs. The comparison runs in a background thread, and the load
 does not wait for it. Thus the warning can come after `load` returns.
 
+A voice with
+[`phonemizer_identity_by_lang`](#phonemizer-for-each-language) compares each
+language with its own entry. The load checks the entry of `lang_code`. The first
+call of `synthesize`, `prepare` or `phonemize` in another language checks the
+entry of that language, also in a background thread. Each loaded `TTSVoice`
+checks a language one time, so the warning does not come again for each
+sentence. The warning names the language, for example
+`was trained with another phonemizer for gl` for Galician.
+
+When `lang_code` has no entry, the load checks the top-level
+`phonemizer_identity` block. Any other language that has no entry is not checked.
+
 When a field is different, phoonnx logs one warning. The warning names the
 voice, each field that is different, and the trained and the running value.
 The voice loads and speaks as usual. This example is a voice that was trained
@@ -343,13 +413,25 @@ The comparison follows these rules:
 - `frontend` is `null` when preprocess called the backend directly. A `null`
   value is not compared.
 - A voice without the block, or with an empty block, gives no warning.
-- A block that phoonnx cannot read, such as a string or a block without
-  `lang`, gives one warning. A phonemizer that cannot report its identity also
-  gives one warning. In both cases the voice loads without the check.
+- A `phonemizer_identity` that phoonnx cannot read, such as a string or a block
+  without `lang`, gives one warning. A phonemizer that cannot report its
+  identity also gives one warning. In both cases the voice loads without the
+  check.
+- An entry of `phonemizer_identity_by_lang` selects the phonemizer of its
+  language, so it must be a block with a valid `backend` and a `lang`. Without
+  them the voice does not load.
+- The warning for a block that phoonnx cannot read says
+  `cannot compare phonemizer_identity`. For the entry of a language, it says
+  `cannot compare phonemizer_identity_by_lang['gl']`. The check needs the
+  keys `backend`, `distribution`, `version` and `lang`. An entry with only
+  `backend` and `lang` selects the phonemizer of its language, but it gives this
+  warning. To clear it, copy the whole identity of the training phonemizer,
+  `revision` included. An entry without `revision` gives the mismatch warning,
+  because an absent `revision` differs from the running one.
 - An engine that reads text and not phonemes (`"alphabet": "graphemes"`) is not
   checked.
 
-To clear the warning, install the phonemizer release in the trained block, or
+To clear a mismatch warning, install the phonemizer release of the trained block, or
 train the voice again with the running phonemizer.
 
 ## Engine Enum

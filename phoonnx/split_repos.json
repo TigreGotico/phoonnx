@@ -2589,11 +2589,6 @@
   "from": "Phoonnx/phoonnx-vits",
   "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
  },
- "OpenVoiceOS-Model-Exports/vits-en_us-ljs-bricksdisplay-graphemes": {
-  "folder": "hf_community__kakao-enterprise__vits-ljs-eng",
-  "from": "Phoonnx/phoonnx-vits",
-  "rev": "c0d756d3ddf45220865bdfbd1e0a29d08b0fbdfa"
- },
  "OpenVoiceOS-Model-Exports/vits-en_us-ljs-kakao_enterprise-espeak": {
   "folder": "hf_community__kakao-enterprise__vits-ljs",
   "from": "Phoonnx/phoonnx-vits",

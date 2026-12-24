@@ -13,6 +13,8 @@ def print_voice_info(voice: TTSModelInfo):
     if voice.display_name:
         click.echo(f"  Name:        {voice.display_name}")
     click.echo(f"  Language:    {voice.lang}")
+    if voice.langs:
+        click.echo(f"  Languages:   {', '.join(voice.langs)}")
     click.echo(f"  Engine:      {voice.engine.value}")
     click.echo(f"  Phoneme Type: {voice.phoneme_type}")
     click.echo(f"  Model URL:   {voice.model_url}")
@@ -36,7 +38,7 @@ def voices_for_lang(manager: TTSModelManager, lang: str) -> list:
     if not Language.get(normalize_lang(lang, default_region=False)).territory:
         return voices
     wanted = _region(lang)
-    return [v for v in voices if _region(v.lang) == wanted] or voices
+    return [v for v in voices if any(_region(tag) == wanted for tag in v.langs or [v.lang])] or voices
 
 
 # --- CLI Group ---
@@ -235,7 +237,11 @@ def export_voice(model_path, dest, target, config_path):
     from phoonnx.errors import ExportNotSupported
     from phoonnx.voice import TTSVoice
 
-    voice = TTSVoice.load(model_path, config_path)
+    try:
+        voice = TTSVoice.load(model_path, config_path)
+    except Exception as e:  # the errors of ONNX Runtime have no common base class
+        click.echo(f"Error: cannot load {model_path}: {e}", err=True)
+        raise SystemExit(1)
     try:
         if target == "piper":
             model = export_piper(voice, dest)

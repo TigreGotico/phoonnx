@@ -182,6 +182,14 @@ def test_a_map_without_the_running_language_compares_the_top_level_block(tmp_pat
     assert f"revision: trained {OTHER_REVISION!r}, running {running['revision']!r}" in warnings[0]
 
 
+def test_a_malformed_map_entry_warns_and_names_its_language(tmp_path):
+    entry = {"backend": "orthography2ipa", "lang": "gl-ES"}
+    warnings = _load_warnings(tmp_path, lang_code="gl", lang_id_map={"und": 0, "gl": 3},
+                              phonemizer_identity_by_lang={"gl": entry})
+    assert len(warnings) == 1
+    assert f"cannot compare phonemizer_identity_by_lang['gl'] {entry!r} with the running phonemizer" in warnings[0]
+
+
 @pytest.mark.parametrize("block", ["", [], 0])
 def test_a_falsy_non_dict_block_warns_and_the_voice_loads(tmp_path, block):
     warnings = _load_warnings(tmp_path, phonemizer_identity=block)

@@ -68,6 +68,30 @@ True
 `get_lang_voices("pt-PT")` gives every Portuguese voice, with the `pt-PT` voices first. The
 `phoonnx-voices list-voices --lang pt-PT` command keeps only the `pt-PT` voices.
 
+### Multi-language voices
+
+A voice that speaks more than one language has the field `langs` in its index entry. The list
+holds every language of the voice, and `lang` is its first item. Each item is a key of the
+`lang_id_map` of the voice config. `get_lang_voices` and `supported_langs` use every item of the
+list. At an equal distance, a voice comes after the voices whose `lang` is the language of the
+request:
+
+```python
+>>> [v.voice_id for v in manager.get_lang_voices("mwl")]
+['TigreGotico/IberianVITS_dii_o2i']
+
+```
+
+The OVOS plugin then tells the voice the language of the call, and the voice picks the language id
+and the phonemizer of that language. A call that names no language gives a voice with `langs` the
+plugin language. A voice without `langs` keeps its own language.
+
+A near form of a language of the voice gets the id of that language: `es-MX` gets the id of
+`es-CO`. The section [Language codes](configuration.md#language-codes) gives the rule. A call that
+names a language that the voice does not speak gives a `ValueError` that lists the languages of
+the voice. OVOS sends the session language with each utterance, so it then uses the fallback TTS.
+With no fallback TTS set, the utterance is not spoken.
+
 ### List without the catalog
 
 `get_available_voice_ids_by_source()` reads the bundled index files directly. It builds no
@@ -215,13 +239,13 @@ happens when the cache holds another commit of the voice.
 
 ### Fields
 
-`TTSModelInfo` has 33 fields:
+`TTSModelInfo` has 34 fields:
 
 ```python
 >>> from dataclasses import fields
 >>> from phoonnx.model_manager import TTSModelInfo
 >>> len(fields(TTSModelInfo))
-33
+34
 
 ```
 
@@ -233,8 +257,9 @@ families. See [Engine architecture](engines.md), [Voice cloning](cloning.md) and
 |-------|------|-------------|
 | `voice_id` | `str` | Unique identifier |
 | `lang` | `str` | BCP-47 language tag, for example `en-US`. The index value wins over the source config, which can lack the tag or hold a wrong one. |
+| `langs` | `list` \| `None` | Every language of a multi-language voice, `lang` first. Unset for a voice that speaks only `lang`. See [Multi-language voices](#multi-language-voices). |
 | `model_url` | `str` | URL to the primary `.onnx` file |
-| `config_url` | `str` \| `None` | URL to the JSON config. Some voices ship only `tokens.txt`. |
+| `config_url` | `str` \| `None` | URL to the JSON config. A voice that ships only `tokens.txt` needs a config that states its [sample rate](configuration.md#the-sample-rate), `phoneme_type` and `alphabet`. |
 | `vocab_url` | `str` \| `None` | URL to `vocab.json` (Transformers style) |
 | `tokens_url` | `str` \| `None` | URL to `tokens.txt` (Mimic3/Sherpa style) |
 | `tokenizer_config_url` | `str` \| `None` | Transformers tokenizer config, or the Chatterbox BPE `tokenizer.json` |
