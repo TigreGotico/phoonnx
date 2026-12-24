@@ -15,7 +15,7 @@ import torch
 import yaml
 from click.testing import CliRunner
 
-from phoonnx_train.styletts2.downloads import load_aligner_checkpoint
+from phoonnx_train.styletts2.downloads import ALIGNER_SHA256, load_aligner_checkpoint
 from phoonnx_train.styletts2.losses import WavLMLoss
 from phoonnx_train.train import main
 from phoonnx_train.vits.speaker_encoder import ResNetSpeakerEncoder, load_hasp_speaker_encoder
@@ -122,6 +122,12 @@ def test_the_slm_that_the_dataset_config_names_brings_no_code(tmp_path, monkeypa
     assert not ran.exists()
 
 
+def test_the_known_aligner_is_the_upstream_file():
+    """The hash of Utils/ASR/epoch_00080.pth in yl4579/StyleTTS2. Another value refuses the file that
+    ``download_aux`` fetches, or trusts a different one."""
+    assert ALIGNER_SHA256 == "fedd55a1234b0c56e1e8b509c74edf3a5e2f27106a66038a4a946047a775bd6c"
+
+
 def test_the_upstream_aligner_loads_its_objects(tmp_path, monkeypatch):
     """The aligner that ``download_aux`` fetches holds pickled objects. Its hash is known; a changed copy is refused."""
     checkpoint, ran = tmp_path / "epoch_00080.pth", tmp_path / "ran"
@@ -169,7 +175,6 @@ def test_training_on_slurm_does_not_resume_from_a_file_of_the_dataset_folder(tmp
     assert "hpc_ckpt_1.ckpt" in result.output and "--resume-from-checkpoint" in result.output
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1538")
 @pytest.mark.parametrize("keyword", ["hpc", "last", "best"])
 def test_the_checkpoint_option_takes_no_lightning_keyword(tmp_path, slurm, keyword):
     """Lightning looks for a file by itself for these words, and finds one that is a part of the dataset."""
@@ -187,7 +192,6 @@ def test_the_checkpoint_option_takes_no_lightning_keyword(tmp_path, slurm, keywo
     assert "--resume-from-checkpoint" in result.output
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1538")
 def test_training_on_slurm_finds_a_file_of_the_dataset_folder_below_the_home_folder(tmp_path, slurm, monkeypatch):
     """Lightning expands ``~`` in the root folder."""
     monkeypatch.setenv("HOME", str(tmp_path))

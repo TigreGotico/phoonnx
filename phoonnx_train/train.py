@@ -275,6 +275,9 @@ def main(
 ):
     logging.basicConfig(level=logging.DEBUG)
     torch.manual_seed(seed)
+    if resume_from_checkpoint in ("hpc", "last", "best"):
+        # Lightning looks for a file by itself for these words, also in the dataset folder
+        raise click.UsageError(f"--resume-from-checkpoint takes the path of a checkpoint, not {resume_from_checkpoint!r}")
 
     # ------------------------------------------------------------------
     # Load dataset config
@@ -423,7 +426,8 @@ def main(
         )
         _LOGGER.info("Warm-started weights from checkpoint: %s", resume_from_checkpoint)
 
-    run_dir = Path(default_root_dir) if default_root_dir else Path.cwd()
+    # Lightning expands "~" in this folder too
+    run_dir = Path(default_root_dir).expanduser() if default_root_dir else Path.cwd()
     if not fit_ckpt_path:
         _refuse_slurm_checkpoint_of_dataset(run_dir, dataset_path)
 
