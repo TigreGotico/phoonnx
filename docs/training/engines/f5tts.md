@@ -124,6 +124,7 @@ The adapter estimates the maximum duration from the length of the reference audi
 ```json
 {
     "engine": "f5tts",
+    "audio": {"sample_rate": 24000},
     "engine_params": {
         "preprocess_path": "F5_Preprocess.onnx",
         "decode_path": "F5_Decode.onnx",

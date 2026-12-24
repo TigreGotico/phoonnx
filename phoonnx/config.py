@@ -349,7 +349,8 @@ class VoiceConfig:
         :func:`phoonnx.compat.build_voice_config`.
 
         Raises:
-            ValueError: If the format needs a companion file that was not given.
+            ValueError: If the format needs a companion file that was not given, if the
+                config gives no sample rate, or if a required field is null.
         """
         from phoonnx.compat import build_voice_config
 

@@ -281,6 +281,14 @@ ImportError: phonemizer 'espeak' needs a missing backing package — install wit
 
 Fix: `pip install --pre "phoonnx[espeak]"`.
 
+**A voice config with no sample rate.** The message names the config file or the voice id:
+
+```
+ValueError: voices/me.onnx.json: config has no audio.sample_rate
+```
+
+Fix: add the rate to the config, as [The Sample Rate](configuration.md#the-sample-rate) shows.
+
 **An unknown voice id.** The id is not in the catalog. Python raises `UnknownVoice`, a
 `KeyError` that names the id:
 

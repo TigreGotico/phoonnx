@@ -38,7 +38,8 @@ This example gives ARPABET to an IPA voice. The graph converts `B ER D` to `bɝd
 >>> def arpabet_to_voice(phoneme_type):
 ...     config = VoiceConfig.from_dict({"phoonnx_version": "1.0", "lang_code": "en-US",
 ...                                     "phoneme_type": phoneme_type, "alphabet": "ipa",
-...                                     "phoneme_id_map": symbols})
+...                                     "phoneme_id_map": symbols,
+...                                     "audio": {"sample_rate": 22050}})
 ...     voice = TTSVoice(session=None, config=config)
 ...     return [u.symbols for u in voice.prepare("B ER D", SynthesisConfig(input_alphabet=Alphabet.ARPA))]
 >>> arpabet_to_voice("gruut")

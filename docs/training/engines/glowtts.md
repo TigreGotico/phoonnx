@@ -108,6 +108,7 @@ Add the vocoder to the `engine_params` of the exported config. `GlowTTSAdapter` 
 ```json
 {
     "engine": "glowtts",
+    "audio": {"sample_rate": 22050},
     "engine_params": {
         "vocoder_path": "hifigan.onnx",
         "vocoder_type": "hifigan"

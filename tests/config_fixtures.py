@@ -16,7 +16,7 @@ PIPER = {
     "espeak": {"voice": "en-us"},
     "inference": {"noise_scale": 0.667, "length_scale": 1.0, "noise_w": 0.8},
 }
-VOSK = {"espeak": {"voice": "ru"},
+VOSK = {"espeak": {"voice": "ru"}, "audio": {"sample_rate": 22050},
         "phoneme_id_map": {"_": [0], "^": [1], "$": [2], "a0": [10], "sch": [20]}}
 COQUI = {"audio": {"sample_rate": 22050}, "add_blank": True, "enable_eos_bos_chars": False,
          "characters": {"characters_class": "TTS.tts.models.vits.VitsCharacters", "pad": "<PAD>",

@@ -715,17 +715,22 @@ class TTSVoice:
         if resolved_threads is not None:
             engine_params.setdefault("threads", resolved_threads)
 
-        voice_config = VoiceConfig.from_dict(
-            config_dict,
-            vocab=vocab_dict,
-            tokenizer_config=tokenizer_dict,
-            alphabet=alphabet_str,
-            tokens_txt=phonemes_txt,
-            lang_code=lang_code,
-            phonemizer_lang=phonemizer_lang,
-            phoneme_type=phoneme_type_str,
-            engine_params=engine_params,
-        )
+        try:
+            voice_config = VoiceConfig.from_dict(
+                config_dict,
+                vocab=vocab_dict,
+                tokenizer_config=tokenizer_dict,
+                alphabet=alphabet_str,
+                tokens_txt=phonemes_txt,
+                lang_code=lang_code,
+                phonemizer_lang=phonemizer_lang,
+                phoneme_type=phoneme_type_str,
+                engine_params=engine_params,
+            )
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise  # an unreadable tokens file, not a fault of the config
+        except ValueError as e:
+            raise ValueError(f"{config_path}: {e}") from e
 
         if "num_symbols" in config_dict:
             check_num_symbols(voice_config, adapter, config_path)

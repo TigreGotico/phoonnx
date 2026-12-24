@@ -4,7 +4,7 @@
 covers: every VoiceConfig and SynthesisConfig field, the native config.json schema, phonemizer provenance, the Engine enum, execution providers and precision
 source: phoonnx/config.py:VoiceConfig, phoonnx/config.py:SynthesisConfig, phoonnx/config.py:Engine, phoonnx/compat.py:LOADERS, phoonnx/providers.py, phoonnx/model_manager.py:PRECISIONS
 generated: no
-verify: .venv/bin/python -W ignore -c "import re,sys,dataclasses as d; from phoonnx.config import VoiceConfig,SynthesisConfig,Engine,AudioPost,SpeakerReference; from scriptconv.frontend import Stages; from phoonnx.compat import LOADERS; p=open('docs/configuration.md').read(); q=chr(96); n=chr(10); rows=lambda h: [[re.findall(q+'([^'+q+']*)'+q,c) for c in re.split('(?<!'+chr(92)*2+')[|]',l)[1:4]] for l in p.split(n+h,1)[1].split(n+'#',1)[0].splitlines() if l.startswith('| '+q)]; vc=VoiceConfig.from_dict({'phoonnx_version':'1.0','phoneme_type':'graphemes','alphabet':'unicode','phoneme_id_map':{'_':[0],'^':[1],'$':[2],' ':[3]}}); sc=SynthesisConfig(); T=[('### VoiceConfig fields',vc,VoiceConfig),('### SynthesisConfig fields',sc,SynthesisConfig),('### stages fields',Stages(),Stages),('### reference fields',SpeakerReference(),SpeakerReference),('### audio fields',AudioPost(),AudioPost)]; same=lambda t,v: t.strip(chr(34))==str(v) or t==getattr(v,'name',None); bad=[]; [bad.append(h) for h,o,C in T if sorted(r[0][0] for r in rows(h))!=sorted(f.name for f in d.fields(C))]; [bad.append(h+' '+r[0][0]) for h,o,C in T for r in rows(h) if r[2] and not same(r[2][0],getattr(o,r[0][0]))]; eng=[r[0][0] for r in rows('## Engine Enum') if r[0][0]!='Engine']; bad+=[] if sorted(eng)==sorted(e.value for e in Engine) else ['engine table']; ld=[l.__name__ for l in LOADERS]; bad+=[x for x in re.findall(q+'([A-Za-z0-9]+Loader)'+q,p) if x not in ld]; print(bad); sys.exit(1 if bad else 0)"
+verify: .venv/bin/python -W ignore -c "import re,sys,dataclasses as d; from phoonnx.config import VoiceConfig,SynthesisConfig,Engine,AudioPost,SpeakerReference; from scriptconv.frontend import Stages; from phoonnx.compat import LOADERS; p=open('docs/configuration.md').read(); q=chr(96); n=chr(10); rows=lambda h: [[re.findall(q+'([^'+q+']*)'+q,c) for c in re.split('(?<!'+chr(92)*2+')[|]',l)[1:4]] for l in p.split(n+h,1)[1].split(n+'#',1)[0].splitlines() if l.startswith('| '+q)]; vc=VoiceConfig.from_dict({'phoonnx_version':'1.0','audio':{'sample_rate':22050},'phoneme_type':'graphemes','alphabet':'unicode','phoneme_id_map':{'_':[0],'^':[1],'$':[2],' ':[3]}}); sc=SynthesisConfig(); T=[('### VoiceConfig fields',vc,VoiceConfig),('### SynthesisConfig fields',sc,SynthesisConfig),('### stages fields',Stages(),Stages),('### reference fields',SpeakerReference(),SpeakerReference),('### audio fields',AudioPost(),AudioPost)]; same=lambda t,v: t.strip(chr(34))==str(v) or t==getattr(v,'name',None); bad=[]; [bad.append(h) for h,o,C in T if sorted(r[0][0] for r in rows(h))!=sorted(f.name for f in d.fields(C))]; [bad.append(h+' '+r[0][0]) for h,o,C in T for r in rows(h) if r[2] and not same(r[2][0],getattr(o,r[0][0]))]; eng=[r[0][0] for r in rows('## Engine Enum') if r[0][0]!='Engine']; bad+=[] if sorted(eng)==sorted(e.value for e in Engine) else ['engine table']; ld=[l.__name__ for l in LOADERS]; bad+=[x for x in re.findall(q+'([A-Za-z0-9]+Loader)'+q,p) if x not in ld]; print(bad); sys.exit(1 if bad else 0)"
 see: usage.md, phonemizers.md, precision.md
 -->
 
@@ -27,7 +27,7 @@ The default is the value that `VoiceConfig.from_dict` gives when a native config
 | `num_symbols` | `int` | `256` | Number of phoneme/token IDs in the vocabulary |
 | `num_speakers` | `int` | `1` | Number of speakers (1 for single-speaker) |
 | `num_langs` | `int` | `1` | Number of languages (1 for monolingual) |
-| `sample_rate` | `int` | `16000` | Output audio sample rate in Hz |
+| `sample_rate` | `int` | — | Output audio sample rate in Hz, from `audio.sample_rate`. See [The Sample Rate](#the-sample-rate) |
 | `lang_code` | `str` \| `None` | `"und"` | BCP-47 language code (e.g. `"en-US"`) |
 | `phonemizer_lang` | `str` \| `None` | `None` | The language the phonemizer reads when it differs from `lang_code`. Text normalisation keeps `lang_code`. A Piper config sets it from `espeak.voice`, so an en_US voice with the eSpeak voice `en` reads dates as en-US and gets the phonemes of `en` |
 | `phoneme_type` | `PhonemeType` | — | Phonemizer backend |
@@ -68,6 +68,42 @@ config = VoiceConfig.from_dict(my_config_dict)
 ```
 
 `TTSVoice.load()` raises `phoonnx.errors.VoiceLoadError` when the config file does not exist. It raises the same error for a VITS graph whose vocabulary uses an id that is not below `num_symbols`.
+
+### The Sample Rate
+
+A voice config must state the sample rate of its model. The raw-text engines, `pawp` and Tiny Vanya have other rules: see the table at the end of this section. Any other config with no rate raises `ValueError`. With `TTSVoice.load()`, the message starts with the path of the config file. With the voice manager, it starts with the voice id. For example:
+
+```
+ValueError: voices/me.onnx.json: config has no audio.sample_rate
+```
+
+To add the rate, open that config file in a text editor. Put this line directly after the first `{` of the file:
+
+```json
+  "audio": {"sample_rate": 22050},
+```
+
+If the file already has an `audio` section, add `"sample_rate"` inside that section. Do not add a second one. Write the rate as a whole number with no quotes.
+
+22050 is only an example. Use the rate of your model: a wrong rate gives no error, but the speech has the wrong speed and pitch. The page where you got the voice can state the rate, or have the original config file. Some ONNX files hold the rate too. This command prints it, or `None`:
+
+```bash
+python -c "import onnxruntime; print(onnxruntime.InferenceSession('me.onnx').get_modelmeta().custom_metadata_map.get('sample_rate'))"
+```
+
+The format of the config decides where the rate comes from:
+
+| Format | Where the rate comes from |
+| :--- | :--- |
+| Raw-text engine, such as `neutts`, and `pawp` | `audio.sample_rate`, else the rate of the engine (24000 for `neutts` and `pawp`). `sampling_rate` has no effect |
+| Tiny Vanya | The top-level key `sample_rate`. A config without it raises `KeyError: 'sample_rate'`, with no file or voice id. `sampling_rate` has no effect |
+| All other formats, such as native, Piper and transformers | `audio.sample_rate`, else the top-level key `sampling_rate` |
+
+### Null Values
+
+A `null` for `audio`, `audio.sample_rate` or `num_speakers` raises `ValueError`, and the message names the field. So does a `null` for `sampling_rate` when the rate comes from that key. In a native config, the same applies to `phoneme_type`, `alphabet` and `blank_between`, but the raw-text engines and `pawp` ignore a `null` for these three. A `null` for `inference` or `num_langs` is the same as a config without the key. A `null` for `num_symbols` gives 256.
+
+A Tiny Vanya config is an exception. Its other keys give `audio.sample_rate`, `num_speakers` and `num_symbols`, so a `null` for one of these three has no effect. A `null` for its top-level `sample_rate` raises `ValueError`, and the message names `audio.sample_rate`.
 
 ### Engine Auto-Detection
 
@@ -239,6 +275,7 @@ A Mimic 3 voice has its tokenizer rules in a `phonemes` section and in a
   "phoneme_type": "gruut",
   "alphabet": "ipa",
   "lang_code": "en-US",
+  "audio": {"sample_rate": 22050},
   "phoneme_id_map": {"_": 0, "^": 1, "$": 2, "·": 3, "#": 4, "ˈ": 5, "‖": [3, 3], ".": [4, 3, 3], ",": [4, 3]},
   "pad": "_", "blank": "_", "bos": "^", "eos": "$",
   "add_blank_char": true,

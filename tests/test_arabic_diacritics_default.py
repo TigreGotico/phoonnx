@@ -26,14 +26,15 @@ def _post_init_default(lang_code):
 
 def _piper_default(lang_code):
     cfg = {"piper_version": "1.0.0", "phoneme_type": "espeak",
-           "phoneme_id_map": {"a": [0], "b": [1]}, "espeak": {"voice": "en-us"}}
+           "phoneme_id_map": {"a": [0], "b": [1]}, "espeak": {"voice": "en-us"},
+           "audio": {"sample_rate": 22050}}
     return VoiceConfig.from_dict(cfg, lang_code=lang_code).add_diacritics
 
 
 def _phoonnx_default(lang_code, inference=None):
     cfg = {"phoonnx_version": "1.0", "phoneme_type": "espeak", "alphabet": "ipa",
            "lang_code": lang_code, "phoneme_id_map": {"a": [0], "b": [1]},
-           "inference": inference or {}}
+           "inference": inference or {}, "audio": {"sample_rate": 22050}}
     return VoiceConfig.from_dict(cfg).add_diacritics
 
 
