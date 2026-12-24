@@ -443,7 +443,7 @@ ids out: 9
 wrote small_features.json (phonematcher <version>, <n> features, 7 prosody, 4 tone)
 ```
 
-A codepoint-level map has a separate id for each combining mark and modifier letter, and the source reads none of them alone. Such a map is refused. Use a map with one id per whole segment. orthography2ipa's `feats.py` does not read tie bars, so with `--source orthography2ipa` the command refuses a tied segment such as `d͡ʒ`, `t͡ʃ` or `k͜p`. A tied affricate or double articulation reads with `--source phonematcher`. phonematcher reads tied affricates, but it refuses a tied diphthong such as `a͡i`, because a diphthong is two segments.
+A codepoint-level map has a separate id for each combining mark and modifier letter, and the source reads none of them alone. Such a map is refused. Use a map with one id per whole segment. With `--source orthography2ipa` the command reads a tied affricate such as `d͡ʒ` or `t͡ʃ`, also with a length mark or an ejective mark. It refuses an affricate with an aspiration, voicing or dental mark, such as `t͡ʃʰ`, and any other tied segment, such as `k͜p` or `a͡i`. A double articulation reads with `--source phonematcher`. phonematcher reads tied affricates, but it refuses a tied diphthong such as `a͡i`, because a diphthong is two segments.
 
 ### Training with a feature table
 
