@@ -28,15 +28,16 @@ def voice_config_from_mixer(
     num_speakers: int = 1,
     word_sep_token: str = " ",
     engine: Engine = Engine.MIXERTTS,
+    keep_punctuation: bool = True,
 ) -> VoiceConfig:
     """
     Build a :class:`VoiceConfig` from a Mixer-TTS / FastPitch ordered symbol list.
 
     Defaults match the LJSpeech Mixer models (espeak IPA). The tts_arabic models
-    pass ``phoneme_type=mantoq``, ``alphabet=buckwalter``, the ``_+_`` separator
-    and their 44-symbol table; ``engine`` selects Mixer-TTS vs FastPitch (same
-    FastSpeech-style contract). A table with a comma belongs to a model that was
-    trained with punctuation, so the voice keeps it.
+    pass ``phoneme_type=mantoq``, ``alphabet=buckwalter``, the ``_+_`` separator,
+    their 44-symbol table and ``keep_punctuation=False``: the table lists
+    punctuation, but their training text has none. ``engine`` selects Mixer-TTS vs
+    FastPitch (same FastSpeech-style contract).
     """
     char2idx = {s: i for i, s in enumerate(symbols)}
     pad = symbols[0] if symbols else _MIXER_PAD
@@ -52,5 +53,4 @@ def voice_config_from_mixer(
         blank_between=BlankBetween.TOKENS_AND_WORDS,
         blank_at_start=False, blank_at_end=False,
         pad_token=pad, blank_token=pad, bos_token=None, eos_token=None,
-        word_sep_token=word_sep_token,
-        keep_punctuation="," in char2idx)
+        word_sep_token=word_sep_token, keep_punctuation=keep_punctuation)

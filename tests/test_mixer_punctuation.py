@@ -1,4 +1,4 @@
-"""The LJSpeech Mixer-TTS models were trained with punctuation, and the Arabic models without it."""
+"""The LJSpeech Mixer-TTS models were trained with punctuation."""
 import pytest
 
 from phoonnx.engines.mixertts_config import voice_config_from_mixer
@@ -15,9 +15,7 @@ def test_the_ljspeech_voices_keep_punctuation(tmp_path, size):
     assert retry_download(lambda: voice.config.keep_punctuation) is True
 
 
-@pytest.mark.parametrize("symbols, kept", [
-    (["$", ";", ":", ",", ".", "!", "?", " ", "a", "ɪ"], True),
-    (["_pad_", "_eos_", "_sil_", "_dbl_", "_+_", "<", "b"], False),
-])
-def test_a_config_keeps_punctuation_when_the_symbol_table_has_it(symbols, kept):
-    assert voice_config_from_mixer(symbols).keep_punctuation is kept
+@pytest.mark.parametrize("arguments, kept", [({}, True), ({"keep_punctuation": False}, False)])
+def test_a_built_config_keeps_punctuation_by_default(arguments, kept):
+    symbols = ["$", ";", ":", ",", ".", "!", "?", " ", "a", "ɪ"]
+    assert voice_config_from_mixer(symbols, **arguments).keep_punctuation is kept
