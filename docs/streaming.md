@@ -58,7 +58,7 @@ To use it, set streaming on in the config of an ordinary voice. You do not need 
 `decoder_path`:
 
 ```json
-{ "streaming": true, "engine": "vits", "phoneme_type": "espeak" }
+{ "streaming": true, "engine": "vits", "phoneme_type": "espeak", "audio": { "sample_rate": 22050 } }
 ```
 
 For `model.onnx`, the split files are `model.encoder.onnx` and `model.decoder.onnx`, in the
@@ -135,6 +135,7 @@ relative to the folder of the config, so the voice loads from any working direct
 {
     "streaming": true,
     "engine": "vits_streaming",
+    "audio": { "sample_rate": 22050 },
     "engine_params": {
         "decoder_path": "decoder.onnx"
     },

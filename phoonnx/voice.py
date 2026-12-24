@@ -34,7 +34,7 @@ from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 from phoonnx.alignment import UNSET, alignment_model_path, ensure_alignment_session
 from phoonnx.audio import write_wav
 from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, PhonemeType, _voice_phonemizer, \
-    check_lang_supported, get_text_casing, lang_id_for, voice_frontend, without_normalizer
+    check_lang_supported, get_text_casing, spoken_lang_id, voice_frontend, without_normalizer
 from scriptconv.graph import DEFAULT_GRAPH
 from phoonnx.engines import detect_engine, get_adapter, list_engines
 from phoonnx.engines.vits import VitsAdapter
@@ -531,8 +531,8 @@ class TTSVoice:
     def _provenance_block(self, name: Optional[str] = None) -> Tuple[Any, Optional[str]]:
         """The recorded identity of language *name* (default: the voice's language), and
         that language when the map holds it."""
-        name = name or self.config.lang_code
-        if self._has_lang_entry(name):
+        name = self._lang_entry(name or self.config.lang_code)
+        if name is not None:
             return self.config.phonemizer_identity_by_lang[name], name
         return self.config.phonemizer_identity, None
 
@@ -715,17 +715,22 @@ class TTSVoice:
         if resolved_threads is not None:
             engine_params.setdefault("threads", resolved_threads)
 
-        voice_config = VoiceConfig.from_dict(
-            config_dict,
-            vocab=vocab_dict,
-            tokenizer_config=tokenizer_dict,
-            alphabet=alphabet_str,
-            tokens_txt=phonemes_txt,
-            lang_code=lang_code,
-            phonemizer_lang=phonemizer_lang,
-            phoneme_type=phoneme_type_str,
-            engine_params=engine_params,
-        )
+        try:
+            voice_config = VoiceConfig.from_dict(
+                config_dict,
+                vocab=vocab_dict,
+                tokenizer_config=tokenizer_dict,
+                alphabet=alphabet_str,
+                tokens_txt=phonemes_txt,
+                lang_code=lang_code,
+                phonemizer_lang=phonemizer_lang,
+                phoneme_type=phoneme_type_str,
+                engine_params=engine_params,
+            )
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise  # an unreadable tokens file, not a fault of the config
+        except ValueError as e:
+            raise ValueError(f"{config_path}: {e}") from e
 
         if "num_symbols" in config_dict:
             check_num_symbols(voice_config, adapter, config_path)
@@ -856,9 +861,10 @@ class TTSVoice:
             *its* language (which may differ from the target's).
         :return: List of phonemes for each sentence.
         """
-        name = lang or self.config.lang_code
-        frontend = self._lang_encoder(name).frontend if self._has_lang_entry(name) else self.frontend
-        return frontend.phonemize(text, Stages(diacritize=False, lang=lang))
+        name = self._lang_entry(lang or self.config.lang_code)
+        if name is None:
+            return self.frontend.phonemize(text, Stages(diacritize=False, lang=lang))
+        return self._lang_encoder(name).frontend.phonemize(text, Stages(diacritize=False, lang=name))
 
     def _iter_phonemes(
             self, text: str, src_alphabet: Alphabet, tgt_alphabet: Alphabet, stages: Stages,
@@ -941,8 +947,8 @@ class TTSVoice:
 
         :param text: The text to read.
         :param config: The synthesis settings. Only the text settings apply.
-        :raises ValueError: If ``config.language`` is a code that the
-            ``lang_id_map`` of a multilingual voice lacks.
+        :raises ValueError: If ``config.language`` is a code that a
+            multilingual voice does not speak.
         """
         config = self._with_voice_defaults(config or SynthesisConfig())
         # An unknown language code fails here, before the phonemizer reads it.
@@ -950,23 +956,26 @@ class TTSVoice:
         if language_id is None and config.input_alphabet in (None, Alphabet.GRAPHEMES):
             # Plain text with no language is read in the voice's own language. Phonemic
             # input keeps None: id 0 of a multi-language model is its IPA mode.
-            language_id = lang_id_for(self.config.lang_id_map, self.config.lang_code)
+            language_id = spoken_lang_id(self.config.lang_id_map, self.config.lang_code)
         encoder = self.encoder
-        if self.config.phonemizer_identity_by_lang and isinstance(language_id, int):
-            if language_id == 0 and config.input_alphabet in (None, Alphabet.GRAPHEMES):
-                # id 0 of a multi-language model reads IPA: no phonemizer
-                config = replace(config, input_alphabet=Alphabet.IPA)
-            else:
-                name = next((n for n, i in self.config.lang_id_map.items() if i == language_id), None)
-                if self._has_lang_entry(name):
-                    encoder = self._lang_encoder(name)
-                    config = replace(config, stages=replace(stages_of(config), lang=name))
+        if (self.config.phonemizer_identity_by_lang and language_id == 0
+                and config.input_alphabet in (None, Alphabet.GRAPHEMES)):
+            # id 0 of a multi-language model reads IPA: no phonemizer
+            config = replace(config, input_alphabet=Alphabet.IPA)
+        elif (name := self._lang_entry(language_id)) is not None:
+            encoder = self._lang_encoder(name)
+            config = replace(config, stages=replace(stages_of(config), lang=name))
         for utterance in self._read(text, config, encoder):
             yield replace(utterance, language_id=language_id)
 
-    def _has_lang_entry(self, name: Optional[str]) -> bool:
-        """Whether language *name* reads through its own ``phonemizer_identity_by_lang`` entry."""
-        return name in self.config.phonemizer_identity_by_lang and self.adapter.READS_TEXT is not True
+    def _lang_entry(self, language: Optional[Union[int, str]]) -> Optional[str]:
+        """The key of the ``phonemizer_identity_by_lang`` entry that reads *language*, an id or
+        a code. None when the phonemizer of the voice reads it."""
+        entries = self.config.phonemizer_identity_by_lang
+        if not entries or self.adapter.READS_TEXT is True:
+            return None
+        ident = spoken_lang_id(self.config.lang_id_map, language) if isinstance(language, str) else language
+        return next((code for code, i in self.config.lang_id_map.items() if i == ident and code in entries), None)
 
     def _lang_encoder(self, name: str) -> Encoder:
         """The encoder that reads language *name* through the phonemizer of its
@@ -982,7 +991,7 @@ class TTSVoice:
                 frontend = voice_frontend(phonemizer, name, Stages(casing=casing), phonemizer_lang=entry["lang"])
                 encoder = self.adapter.make_encoder(self.config, frontend, self.tokenizer)
                 self._lang_encoders[name] = encoder
-                if name != self.config.lang_code and name not in self._lang_checks:
+                if name != self._lang_entry(self.config.lang_code) and name not in self._lang_checks:
                     # The load checks the voice's own language; another language is checked at its first read.
                     thread = threading.Thread(target=self._check_provenance,
                                               args=(self._voice_name, None, name),
@@ -1613,7 +1622,7 @@ class TTSVoice:
             if piece.volume != 1.0:
                 settings["audio"] = replace(base.audio, volume=base.audio.volume * piece.volume)
             spoken_in = piece.voice_lang or piece.lang
-            lang_id = lang_id_for(self.config.lang_id_map, spoken_in)
+            lang_id = spoken_lang_id(self.config.lang_id_map, spoken_in)
             if lang_id is not None:
                 settings["language"] = lang_id
             elif self.takes_language(spoken_in):
@@ -1782,11 +1791,11 @@ class TTSVoice:
         gives ``None``, because the code then only sets the text-stage language.
 
         Raises:
-            ValueError: If *language* is a code that the map of a multilingual voice lacks.
+            ValueError: If *language* is a code that a multilingual voice does not speak.
         """
         if not isinstance(language, str):
             return language
-        language_id = lang_id_for(self.config.lang_id_map, language)
+        language_id = spoken_lang_id(self.config.lang_id_map, language)
         if language_id is None and self.config.lang_id_map:
             raise ValueError(f"voice {self._voice_name} has no language {language!r}. "
                              f"Its languages are: {sorted(self.config.lang_id_map)}")
@@ -1795,13 +1804,13 @@ class TTSVoice:
     def takes_language(self, code: Optional[str]) -> bool:
         """Whether this voice speaks the language *code* when a call asks for it as
         ``SynthesisConfig.language``, through an engine that is told the tag itself
-        (SuperTonic). A voice with a ``lang_id_map`` takes the codes of its map instead."""
+        (SuperTonic). A voice with a ``lang_id_map`` takes the codes that :func:`spoken_lang_id` finds in it."""
         if not code:
             return False
         if self.config.lang_id_map:
             if isinstance(code, int):
                 return code in self.config.lang_id_map.values()
-            return lang_id_for(self.config.lang_id_map, code) is not None
+            return spoken_lang_id(self.config.lang_id_map, code) is not None
         return self.adapter.takes_language(code) is True
 
     def synthesize_ssml_wav(

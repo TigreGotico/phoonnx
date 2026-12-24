@@ -61,6 +61,7 @@ A local two-stage voice names its vocoder in the `engine_params` of its `config.
 ```json
 {
     "engine": "matcha",
+    "audio": {"sample_rate": 22050},
     "engine_params": {
         "vocoder_path": "mel_spec_22khz_cat.onnx",
         "vocoder_type": "vocos",

@@ -145,6 +145,15 @@ def test_a_backend_that_is_no_phonemizer_fails_at_load():
     assert str(error.value) == "phonemizer_identity_by_lang['gl'] has no valid backend: 'nonsense'"
 
 
+@pytest.mark.parametrize("entry", ["orthography2ipa", {"backend": "orthography2ipa"},
+                                   {"backend": "orthography2ipa", "lang": None}], ids=["string", "no lang", "null lang"])
+def test_a_language_entry_that_cannot_be_read_fails_at_load_and_names_its_key(entry):
+    with pytest.raises(ValueError) as error:
+        _voice({"gl": entry})
+    assert str(error.value) == (
+        f"phonemizer_identity_by_lang['gl'] must be an object with a backend and a lang: {entry!r}")
+
+
 def test_a_key_outside_the_language_map_warns_once():
     with patch("phoonnx.config.LOG.warning") as warning:
         _voice({"xx": _entry("orthography2ipa", "gl-ES")})
@@ -157,6 +166,39 @@ def test_a_key_outside_the_language_map_warns_once():
 ])
 def test_phonemize_reads_a_language_through_its_entry(language, expected):
     assert _voice().phonemize("casa", language) == expected
+
+
+@pytest.mark.parametrize("code,entry,expected", [
+    ("gl-ES", "gl", ["ˈ", "k", "a", "s", "a"]),
+    ("GL", "gl", ["ˈ", "k", "a", "s", "a"]),
+    ("es-MX", "es-CO", ["ˈ", "k", "a", "s", "a"]),
+    ("pt-AO", "pt-PT", ["ˈ", "k", "a", "z", "ɐ"]),
+])
+def test_phonemize_and_prepare_read_a_near_code_through_the_same_entry(code, entry, expected):
+    phonemized, prepared = _voice(), _voice()
+    assert phonemized.phonemize("casa", code) == [expected]
+    utterance, = prepared.prepare("casa", SynthesisConfig(language=code))
+    assert [s for s in utterance.symbols if s in expected] == expected
+    assert list(phonemized._lang_encoders) == list(prepared._lang_encoders) == [entry]
+
+
+def test_phonemize_in_a_language_that_the_voice_lacks_keeps_the_global_phonemizer():
+    """A cloning reference can be in a language that the voice does not speak."""
+    voice = _voice()
+    with patch.object(voice.frontend, "phonemize", return_value=[["x"]]) as phonemize:
+        assert voice.phonemize("maison", "fr-FR") == [["x"]]
+    assert phonemize.call_args.args[1].lang == "fr-FR" and voice._lang_encoders == {}
+
+
+def test_the_load_compares_the_entry_that_reads_a_regional_voice_language():
+    """The voice's own language pt-AO reads through the pt-PT entry, so the load checks it, one time."""
+    running = asdict(get_phonemizer(PhonemeType.TUGAPHONE).identity("pt-PT"))
+    with patch("phoonnx.voice.LOG") as log:
+        voice = _voice(dict(BY_LANG, **{"pt-PT": dict(running, revision="tugaphone==0.0.1")}), lang_code="pt-AO")
+        voice.phonemize("casa")
+    warnings = [str(call.args[0]) for call in log.warning.call_args_list if "trained with" in str(call.args[0])]
+    assert len(warnings) == 1 and "another phonemizer for pt-PT: revision: trained 'tugaphone==0.0.1'" in warnings[0]
+    assert (list(voice._lang_encoders), voice._lang_checks) == (["pt-PT"], {})
 
 
 def test_phonemize_without_a_language_reads_the_default_language_through_its_entry():
@@ -227,7 +269,7 @@ def test_a_changed_lexicon_of_galician_warns_for_galician(read):
         f"running {running['revision']!r}. The voice loads, but its pronunciation can differ from training."]
 
 
-@pytest.mark.parametrize("code, expected", [("gl", True), ("gl-ES", True), ("es-CO", True), ("fr-FR", False), (None, False), (3, True), (99, False)])
+@pytest.mark.parametrize("code, expected", [("gl", True), ("gl-ES", True), ("es-CO", True), ("es-MX", True), ("fr-FR", False), (None, False), (3, True), (99, False)])
 def test_a_voice_with_a_language_map_takes_the_codes_of_its_map(code, expected):
     """The OVOS plugin passes ``language`` only when ``takes_language`` is True."""
     assert _voice().takes_language(code) is expected

@@ -21,7 +21,8 @@ from phoonnx.providers import (
 
 def _write_unicode_config(model_path: Path) -> str:
     config_path = Path(f"{model_path}.json")
-    config_path.write_text(json.dumps({"phoneme_type": "unicode", "alphabet": "unicode"}))
+    config_path.write_text(json.dumps({"phoneme_type": "unicode", "alphabet": "unicode",
+                                       "audio": {"sample_rate": 22050}}))
     return str(config_path)
 
 

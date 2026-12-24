@@ -6,7 +6,7 @@ from typing import Any, Callable, Mapping, Optional, Union, Dict
 
 import text2spoken
 
-from phoonnx.util import LOG, is_arabic, normalize_lang
+from phoonnx.util import LOG, is_arabic, lookup_distance, normalize_lang
 from phoonnx.version import VERSION_STR
 from phoonnx.errors import UnsupportedVoiceLanguage
 from phoonnx.tokenizer import (TTSTokenizer, Vocabulary, BlankBetween,
@@ -289,9 +289,12 @@ class VoiceConfig:
         self.lang_code = normalize_lang(self.lang_code or "und", default_region=False)
 
         for key, entry in self.phonemizer_identity_by_lang.items():
+            if not isinstance(entry, Mapping) or not isinstance(entry.get("lang"), str):
+                raise ValueError(f"phonemizer_identity_by_lang[{key!r}] must be an object with a "
+                                 f"backend and a lang: {entry!r}")
             try:
-                PhonemeType(entry["backend"])
-            except (KeyError, ValueError):
+                PhonemeType(entry.get("backend"))
+            except ValueError:
                 raise ValueError(f"phonemizer_identity_by_lang[{key!r}] has no valid backend: "
                                  f"{entry.get('backend')!r}") from None
             if key not in self.lang_id_map:
@@ -346,7 +349,8 @@ class VoiceConfig:
         :func:`phoonnx.compat.build_voice_config`.
 
         Raises:
-            ValueError: If the format needs a companion file that was not given.
+            ValueError: If the format needs a companion file that was not given, if the
+                config gives no sample rate, or if a required field is null.
         """
         from phoonnx.compat import build_voice_config
 
@@ -491,8 +495,8 @@ class SynthesisConfig:
     of the voice. ``None`` takes the voice's own speaker, or speaker 0."""
 
     language: Optional[Union[int, str]] = None
-    """The language of a multi-language voice: an id, or a code in the voice's
-    ``lang_id_map``. A code that the map of a multilingual voice lacks gives a
+    """The language of a multi-language voice: an id, or a code that
+    :func:`spoken_lang_id` finds in the voice's ``lang_id_map``. Any other code gives a
     ``ValueError`` that lists the codes of the voice. A code also sets ``stages.lang``
     when that is ``None``."""
 
@@ -591,6 +595,16 @@ def lang_id_for(lang_id_map: Optional[Mapping[str, int]], tag: Optional[str]) ->
             if lang_key(name) == key:
                 return int(ident)
     return None
+
+
+def spoken_lang_id(lang_id_map: Optional[Mapping[str, int]], tag: Optional[str]) -> Optional[int]:
+    """The id with which a voice speaks *tag*: that of :func:`lang_id_for`, or else that of
+    the nearest code that the voice lookup accepts for *tag*. None when there is none."""
+    ident = lang_id_for(lang_id_map, tag)
+    if ident is not None or not tag or not lang_id_map:
+        return ident
+    nearest = min(lang_id_map, key=lambda code: lookup_distance(code, tag))
+    return int(lang_id_map[nearest]) if lookup_distance(nearest, tag) <= 10 else None
 
 
 def check_lang_supported(voice: str, lang_code: Optional[str],

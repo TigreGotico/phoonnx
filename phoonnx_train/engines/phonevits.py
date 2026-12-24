@@ -158,10 +158,11 @@ class PhoneVitsTrainingEngine(VitsTrainingEngine):
 
     def _load_for_export(self, checkpoint_path: Path):
         from phoonnx_train.phonevits.lightning import PhoneVitsModel
-        from phoonnx_train.torch_compat import read_checkpoint
+        from phoonnx_train.torch_compat import read_checkpoint, trusting_torch_load
 
         check_checkpoint_format(read_checkpoint(checkpoint_path)["hyper_parameters"], checkpoint_path)
-        return PhoneVitsModel.load_from_checkpoint(checkpoint_path, dataset=None)
+        with trusting_torch_load():
+            return PhoneVitsModel.load_from_checkpoint(checkpoint_path, dataset=None)
 
     def _prepare_input(self, model_g: "torch.nn.Module") -> None:
         """The feature input layer stays in the graph."""

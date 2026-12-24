@@ -4,8 +4,10 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from phoonnx.config import Alphabet, AudioPost, Stages, SynthesisConfig, VoiceConfig
+from phoonnx.config import (Alphabet, AudioPost, Stages, SynthesisConfig, VoiceConfig, lang_id_for,
+                            spoken_lang_id)
 from phoonnx.engines import get_adapter
+from phoonnx.model_manager import TTSModelInfo, TTSModelManager
 from phoonnx.voice import TTSVoice, Utterance
 
 LETTERS = "abcdefghijklmnopqrstuvwxyz"
@@ -90,8 +92,43 @@ def test_a_named_language_gives_its_id(language, expected):
 
 def test_a_code_that_the_map_lacks_still_raises():
     voice = _voice(lang_id_map=MULTI)
-    with pytest.raises(ValueError, match="has no language 'pt'"):
-        list(voice.synthesize("abc", SynthesisConfig(language="pt")))
+    with pytest.raises(ValueError, match="has no language 'fr'"):
+        list(voice.synthesize("abc", SynthesisConfig(language="fr")))
+    assert _fed(voice) == []
+
+
+IBERIAN = {"und": 0, "pt-PT": 1, "pt-BR": 2, "gl": 3, "es-ES": 4, "es-CO": 5}
+
+
+@pytest.mark.parametrize("language,expected", [
+    ("es-CO", 5), ("es_co", 5), ("es", 4), ("es-MX", 5), ("es-AR", 5), ("es-419", 5), ("pt-AO", 1), ("gl-ES", 3)])
+def test_a_code_that_the_map_lacks_takes_the_id_of_its_nearest_language(language, expected):
+    """linguatag: es is es-ES, a Latin American region is nearer to es-CO, and pt-AO is nearer to pt-PT."""
+    voice = _voice(lang_id_map=IBERIAN)
+    list(voice.synthesize("abc", SynthesisConfig(language=language)))
+    list(voice.synthesize_ssml(f'<speak><lang xml:lang="{language}">abc</lang></speak>'))
+    assert (voice.takes_language(language), _fed(voice)) == (True, [expected, expected])
+
+
+def test_the_voice_language_takes_the_id_of_its_nearest_language():
+    voice = _voice(lang_code="es-MX", lang_id_map=IBERIAN)
+    list(voice.synthesize("abc"))
+    assert _fed(voice) == [5]
+
+
+@pytest.mark.parametrize("code,language,spoken", [
+    ("es-CO", "es-MX", True), ("fr-FR", "fr", True), ("fr-FR", "fr-CA", True), ("ar", "arz", True),
+    ("arz-EG", "ar-EG", True), ("arz-EG", "ar-MA", False), ("gl", "pt-PT", False), ("es-ES", "ca", False)])
+def test_the_lookup_and_the_language_id_accept_the_same_near_languages(tmp_path, code, language, spoken):
+    manager = TTSModelManager(cache_path=str(tmp_path / "voices.json"))
+    manager.voices = {"v": TTSModelInfo(voice_id="v", lang="und", langs=["und", code],
+                                        model_url="https://example.invalid/model.onnx")}
+    assert bool(manager.get_lang_voices(language)) is spoken
+    assert spoken_lang_id({"und": 0, code: 7}, language) == (7 if spoken else None)
+
+
+def test_the_id_of_a_training_row_is_not_that_of_a_near_language():
+    assert lang_id_for({"es-CO": 5}, "es-MX") is None
 
 
 @pytest.mark.parametrize("lang_code,expected", [("pt-PT", 0), ("en-US", 1)])
