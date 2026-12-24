@@ -1285,7 +1285,7 @@ class TestLangVoicesAreKeptPerLanguage(ManagerTestCase):
 
     def _counting(self):
         from phoonnx.util import match_lang
-        return patch("phoonnx.model_manager.match_lang", side_effect=match_lang)
+        return patch("phoonnx.util.match_lang", side_effect=match_lang)
 
     def test_the_bundled_index_gives_the_answers_of_a_full_scan(self):
         manager = TTSModelManager(cache_path=self.cache_path)
@@ -1388,7 +1388,7 @@ class TestLangVoicesAreKeptPerLanguage(ManagerTestCase):
 
         worker = threading.Thread(
             target=lambda: answer.append([v.voice_id for v in manager.get_lang_voices(lang)]))
-        distance_patch = patch("phoonnx.model_manager.match_lang", side_effect=distance)
+        distance_patch = patch("phoonnx.util.match_lang", side_effect=distance)
         distance_patch.start()
         self.addCleanup(distance_patch.stop)
         worker.start()

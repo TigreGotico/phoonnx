@@ -3,7 +3,6 @@ import contextvars
 import copy
 import functools
 import hashlib
-import itertools
 import json
 import os
 import posixpath
@@ -22,11 +21,10 @@ from huggingface_hub.errors import (EntryNotFoundError, LocalEntryNotFoundError,
                                     OfflineModeIsEnabled, RepositoryNotFoundError,
                                     RevisionNotFoundError)
 from json_database import JsonStorageXDG, JsonStorage, load_commented_json
-from linguatag import lang_distance
 
 from phoonnx.config import (PhonemeType, VoiceConfig, Engine,
                             Alphabet, check_lang_supported)
-from phoonnx.util import is_arabic, match_lang, normalize_lang, LOG
+from phoonnx.util import lookup_distance, normalize_lang, LOG
 from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads, uses_gpu
 from phoonnx.engines import get_adapter
 from phoonnx.voice import TTSVoice, check_num_symbols, config_files, splits_to_stream, streaming_graphs
@@ -1201,33 +1199,6 @@ class _VoiceRegistry(dict):
         raise UnknownVoice(voice_id)
 
 
-def _lookup_distance(voice_lang: str, lang: str) -> int:
-    """How well a voice in ``voice_lang`` serves a request for ``lang``; above 10 it does not.
-
-    A voice in a regional form of the language is under 10. A voice in an
-    Arabic dialect serves an Arabic request in its own region: an Egyptian
-    Arabic voice (``arz-EG``) serves ``ar-EG`` at 0, as an ``ar-EG`` voice does,
-    but not ``ar-MA``, and not ``ar``, which asks for Standard Arabic. A
-    dialect voice with no region (``arz``) comes after the other Arabic
-    voices, at 10. text2spoken reads colloquial numbers only for the
-    dialect tag. linguatag measures the pair from the dialect
-    side only, at 10 for ``ar-EG`` (the other way 80), 14 for ``ar-MA`` and
-    5 for ``ar``, so the lookup asks it that way round.
-    """
-    distance = match_lang(voice_lang, lang)[-1]
-    if distance < 10:
-        return distance
-    if _is_arabic(lang) and lang_distance(voice_lang, lang) == 10:
-        # A one-letter subtag (x, u, t) starts private use or an extension
-        subtags = itertools.takewhile(lambda t: len(t) > 1, voice_lang.replace("_", "-").split("-")[1:])
-        has_region = any(len(t) == 2 or len(t) == 3 and t.isdigit() for t in subtags)
-        return 0 if has_region else 10
-    return 10000
-
-
-_is_arabic = functools.lru_cache(maxsize=4096)(is_arabic)
-
-
 def _voice_distance(voice_info: "TTSModelInfo", lang: str) -> Tuple[int, bool]:
     """How well ``voice_info`` serves ``lang``, as a sort key: the nearest of its languages,
     and at an equal distance its main ``lang`` before the other languages of ``langs``.
@@ -1235,9 +1206,9 @@ def _voice_distance(voice_info: "TTSModelInfo", lang: str) -> Tuple[int, bool]:
     A multi-language voice so comes after the voices made for the language, and before
     the voices of a more distant form of it.
     """
-    best = (_lookup_distance(voice_info.lang, lang), False)
+    best = (lookup_distance(voice_info.lang, lang), False)
     for other in voice_info.langs or ():
-        best = min(best, (_lookup_distance(other, lang), other != voice_info.lang))
+        best = min(best, (lookup_distance(other, lang), other != voice_info.lang))
     return best
 
 

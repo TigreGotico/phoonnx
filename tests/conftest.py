@@ -14,6 +14,7 @@ import sys
 import threading
 import time
 
+import httpx2
 import pytest
 import requests
 import urllib3
@@ -26,6 +27,7 @@ _TRANSIENT_EXCEPTIONS = (
     requests.exceptions.Timeout,
     urllib3.exceptions.IncompleteRead,
     urllib3.exceptions.ProtocolError,
+    httpx2.TransportError,  # huggingface_hub
     ConnectionError,
 )
 
