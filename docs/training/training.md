@@ -30,7 +30,9 @@ tensorboard --logdir <default-root-dir>/lightning_logs
 >
 > This warning applies to every training, evaluation and export command on this page. It covers every option and argument that takes a checkpoint or a pretrained model. Some examples are `--resume-from-checkpoint`, `--consistency-teacher`, `--warm-start`, `--warm-start-from` and the checkpoint that you give to `export_onnx`.
 >
-> `phoonnx_train.train` does not run code from the files that a dataset gives it: the tensor files, and each file that an `engine_params` key of the `config.json` names, such as `f0_path` or `plbert_dir`. It loads tensors and plain values from them, and stops with an error when a file holds other objects. The checkpoints (`.ckpt`) in such a folder are not safe. When another person made the dataset, delete each checkpoint and each `runs` folder in it before you train. Do not resume from them, evaluate them or export them.
+> `phoonnx_train.train` does not run code from the files that a dataset gives it: the tensor files, and each file that an `engine_params` key of the `config.json` names, such as `f0_path` or `plbert_dir`. It loads tensors and plain values from them, and stops with an error when a file holds other objects. The error text of PyTorch suggests `weights_only=False`: do not do this for a file from another person. This protection needs PyTorch 2.10 or later, which the `train` extra requires. With PyTorch 2.14.0 and 2.14.1, a crafted file can still read text files of your computer ([advisory](https://github.com/pytorch/pytorch/security/advisories/GHSA-v32g-mr63-3j83)), so use another release for a dataset from another person.
+>
+> The checkpoints (`.ckpt`) in such a folder are not safe. When another person made the dataset, delete each checkpoint and each `runs` folder in it before you train. Do not resume from them, evaluate them or export them.
 >
 > These commands need PyTorch Lightning 2.6.6 or later (see [Training extras](../installation.md#training-extras)). To upgrade an older release, run `pip install --pre -U "phoonnx[train]"`. No version makes an untrusted file safe. When a checkpoint loads as "weights only", the run does not restore the optimizer. This does not mean that the file is safe.
 >
@@ -52,10 +54,12 @@ Set `--default-root-dir` to a folder outside the dataset folder. If the folder i
 The checkpoints of the `matcha` and `optispeech` engines hold Python objects, so the new job stops with an `UnpicklingError` unless you name the file with `--resume-from-checkpoint`. A fixed path in the job script loses progress, because Lightning then ignores a newer `hpc_ckpt_<n>.ckpt`. Select the newest file in the script:
 
 ```bash
-last=$(ls -v runs/hpc_ckpt_*.ckpt 2>/dev/null | tail -n 1)
+last=$(ls -v runs/hpc_ckpt_*.ckpt 2>/dev/null | tail -n 1 || true)
 srun python -m phoonnx_train.train --dataset-dir train_out --engine matcha --default-root-dir runs \
   ${last:+--resume-from-checkpoint "$last"}
 ```
+
+`--resume-from-checkpoint` takes the path of a file. It does not accept the Lightning keywords `hpc`, `last` and `best`, because Lightning then selects a file by itself, and that file can be a part of the dataset.
 
 ### Fine-tuning
 
@@ -317,7 +321,7 @@ checkpoint = torch.load("aligner.pth", map_location="cpu", weights_only=False)
 torch.save({"model": checkpoint["model"]}, "aligner-weights.pth")
 ```
 
-The weights of an aligner are in `model`. For a pitch extractor, a PL-BERT or an upstream first stage file, use `net` in the two places. A PL-BERT file must keep its name, `step_<n>.t7`.
+The weights of an aligner are in `model`. For a PL-BERT, an upstream first stage file or the released pitch extractor `bst.t7`, use `net` in the two places. The upstream [PitchExtractor](https://github.com/yl4579/PitchExtractor) trainer writes `model`, but `f0_path` reads `net`. For a file from that trainer, save `{"net": checkpoint["model"]}`. A PL-BERT file must keep its name, `step_<n>.t7`.
 
 Set `download_aux: true` to download the English aligner, pitch extractor and PL-BERT for each path that you do not set. The cache is `~/.cache/phoonnx/styletts2_aux_en`, or the same folder under `$XDG_CACHE_HOME`. Without it, a missing auxiliary model starts from random weights, and the log gives a warning.
 
