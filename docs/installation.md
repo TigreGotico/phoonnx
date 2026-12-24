@@ -174,8 +174,9 @@ files, so pip and uv can leave a library there that does not fit your GPU.
 
 Use Python 3.12. The `train` extra also installs on Python 3.11, 3.13 and 3.14, but PyTorch and
 `torchaudio` do not have all builds for Python 3.15. If you add a language extra or `all`, use only
-Python 3.11 or 3.12. On Python 3.13 and later, most of these extras contain a package that has no
-ready build, and the install stops if the machine does not have the tools to compile it.
+Python 3.12. On Python 3.11, `fa` and `train` need different NumPy versions, and uv then installs an
+old phoonnx release without an error. On Python 3.13 and later, most of these extras contain a package
+that has no ready build, and the install stops if the machine does not have the tools to compile it.
 
 If `python --version` shows a version that fits your extras, make the environment with it. On Linux and
 macOS, the command can be `python3` in place of `python`:
@@ -192,11 +193,15 @@ environment has no pip, so use only the uv commands in the steps below:
 uv venv --python 3.12 phoonnx-train
 ```
 
-Activate it before you install:
+Activate it before you install. On Linux and macOS:
 
 ```bash
 source phoonnx-train/bin/activate
-# or, in PowerShell on Windows:
+```
+
+In PowerShell on Windows:
+
+```powershell
 phoonnx-train\Scripts\Activate.ps1
 ```
 
@@ -263,7 +268,8 @@ If the command gives an error, these are the usual causes:
   `video` groups: see the [AMD prerequisites](https://rocm.docs.amd.com/projects/install-on-linux/en/docs-7.1.1/install/prerequisites.html).
 - **Mac:** `mps` needs Apple Silicon, and macOS 15 or later for PyTorch 2.15 and later.
 
-To install another build, delete the `phoonnx-train` folder and start with a new environment.
+To install another build, run `deactivate`, delete the `phoonnx-train` folder and do the steps again from
+the one that makes the environment.
 
 | Extra | For |
 |---|---|
