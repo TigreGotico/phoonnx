@@ -348,7 +348,7 @@ The table has one row for each name in the inference registry (`phoonnx.engines.
 | `rapido` | `RapidoAdapter` | `rapido` | `export_onnx` | 1 | no |  |
 | `shami` | `ShamiAdapter` | R4.8 | `scripts/conversion/shami_tts` | 1 | no |  |
 | `sparktts` | `SparkTTSAdapter` | R4.8 | none | 4 | no |  |
-| `styletts2` | `StyleTTS2Adapter` | `styletts2`, `styletts2-aligner`, `styletts2-plbert`, `styletts2-pitch` | `export_onnx`, `scripts/conversion/styletts2` | 228 | no |  |
+| `styletts2` | `StyleTTS2Adapter` | `styletts2`, `styletts2-aligner`, `styletts2-plbert`, `styletts2-pitch` | `export_onnx`, `scripts/conversion/styletts2` | 229 | no |  |
 | `supertonic` | `SuperTonicAdapter` | `supertonic` | `export_onnx` | 310 | no |  |
 | `tinyvoca` | `TinyVocaAdapter` | R4.8 | none | 2 | no |  |
 | `vits` | `VitsAdapter` | `vits` | `export_onnx`, `export_piper`, `export_sherpa`, `scripts/conversion/coqui_vits_export`, `scripts/conversion/inflect` | 1603 | yes |  |

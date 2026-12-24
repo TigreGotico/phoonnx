@@ -103,6 +103,7 @@ The `Phoneme Type` line tells you which extra to install. The table lists each p
 | `ORTHOGRAPHY2IPA` | `o2i` |
 | `PHONIKUD` | `he` |
 | `SHAMI` | none |
+| `MATOUB_KAB` | none |
 | `PAWP` | `espeak` |
 | `TINY_VANYA` | `espeak` |
 

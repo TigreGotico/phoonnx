@@ -81,9 +81,10 @@ class TestMatoubConfig(unittest.TestCase):
             self.assertEqual(_index_row()[key], self.cfg[key], key)
         self.assertEqual(_index_row()["lang"], self.cfg["lang_code"])
 
-    def test_the_index_row_names_the_style_file(self):
-        # The graph takes the style vector as an input, so the voice cannot speak without it.
+    def test_the_index_row_names_the_files_of_one_commit(self):
+        # The graph takes the style vector as an input, so the voice cannot speak without style.bin.
         folder = _index_row()["model_url"].rsplit("/", 1)[0]
+        self.assertEqual(_index_row()["config_url"], f"{folder}/config.json")
         self.assertEqual(_index_row()["style_url"], f"{folder}/style.bin")
         self.assertEqual(self.cfg["engine_params"]["style_path"], "style.bin")
 
