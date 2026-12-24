@@ -36,6 +36,13 @@ CONFIG = {
 IDS = [1, 0, 3, 0, 4, 0, 5, 0, 2]
 
 
+@pytest.fixture(autouse=True)
+def small_discriminator(monkeypatch):
+    """With the real one, which no test here runs, each checkpoint has 570 MB."""
+    monkeypatch.setattr("phoonnx_train.vits.lightning.MultiPeriodDiscriminator",
+                        lambda use_spectral_norm: torch.nn.Conv1d(1, 8, 3))
+
+
 def _model(seed, num_symbols=11, num_speakers=1):
     torch.manual_seed(seed)
     return VitsModel(num_symbols=num_symbols, num_speakers=num_speakers, dataset=None,
