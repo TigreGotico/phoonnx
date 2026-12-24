@@ -351,13 +351,21 @@
   "reason": null,
   "repo": "OpenVoiceOS/pipertts_pt-PT_miro"
  },
- "TigreGotico/phoonnx_pt-multilect_dii_tugaphone": {
+ "TigreGotico/IberianVITS_dii_o2i": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/TigreGotico/phoonnx_pt-multilect_dii_tugaphone",
+  "license_source": "https://huggingface.co/TigreGotico/IberianVITS_dii_o2i",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "TigreGotico/phoonnx_pt-multilect_dii_tugaphone"
+  "repo": "TigreGotico/IberianVITS_dii_o2i"
+ },
+ "TigreGotico/phoonnx_kab_male_matoub": {
+  "index_file": "styletts2.json",
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/agbalu/Matoub-82M/blob/3d00056f3663d4d1d364e9b12c21230685a0ba9a/README.md",
+  "raw_tag": "apache-2.0",
+  "reason": null,
+  "repo": "OpenVoiceOS-Model-Exports/styletts2-kab-matoub-matoub_kab"
  },
  "TigreGotico/phoonnx_pt-BR_dii_tugaphone": {
   "index_file": "OVOS.json",
@@ -367,13 +375,13 @@
   "reason": null,
   "repo": "TigreGotico/phoonnx_pt-BR_dii_tugaphone"
  },
- "TigreGotico/IberianVITS_dii_o2i": {
+ "TigreGotico/phoonnx_pt-multilect_dii_tugaphone": {
   "index_file": "OVOS.json",
   "license": "CC-BY-NC-ND-4.0",
-  "license_source": "https://huggingface.co/TigreGotico/IberianVITS_dii_o2i",
+  "license_source": "https://huggingface.co/TigreGotico/phoonnx_pt-multilect_dii_tugaphone",
   "raw_tag": "cc-by-nc-nd-4.0",
   "reason": null,
-  "repo": "TigreGotico/IberianVITS_dii_o2i"
+  "repo": "TigreGotico/phoonnx_pt-multilect_dii_tugaphone"
  },
  "Tushe/shami-tts": {
   "index_file": "shami.json",

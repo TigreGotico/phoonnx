@@ -3679,5 +3679,21 @@
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/am_adam.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-pt_pt_x_lisbon-tuga_kokoro-tugaphone"
+  },
+  "TigreGotico/phoonnx_kab_male_matoub": {
+    "voice_id": "TigreGotico/phoonnx_kab_male_matoub",
+    "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-kab-matoub-matoub_kab/resolve/844112ec3460ee93230f40401eec99917602754e/model.onnx",
+    "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-kab-matoub-matoub_kab/resolve/844112ec3460ee93230f40401eec99917602754e/config.json",
+    "vocab_url": null,
+    "tokenizer_config_url": null,
+    "tokens_url": null,
+    "phoneme_map_url": null,
+    "phoneme_type": "matoub_kab",
+    "alphabet": "ipa",
+    "engine": "styletts2",
+    "lang": "kab",
+    "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-kab-matoub-matoub_kab/resolve/844112ec3460ee93230f40401eec99917602754e/style.bin",
+    "license": "Apache-2.0",
+    "license_source": "https://huggingface.co/agbalu/Matoub-82M/blob/3d00056f3663d4d1d364e9b12c21230685a0ba9a/README.md"
   }
 }
