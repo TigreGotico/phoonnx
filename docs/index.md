@@ -50,6 +50,7 @@ phoonnx runs text-to-speech voices from many ecosystems through ONNX Runtime, an
 - [Docker TTS server](docker.md): run the published image as an HTTP text-to-speech server.
 - [Deployment](deployment.md): run that server for real traffic, with a cache volume, prefetch, health checks and a memory budget.
 - [Benchmarking](benchmarking.md): measure time to first audio and the real-time factor.
+- [Engine check](engine_check.md): one tested voice for each engine, with its error rate, its speed and its open issue.
 - [Voice sweep](voice_sweep.md): load and speak every index voice, check the audio with ASR, and compare two runs.
 - [Voice QA](voices.md): the ASR result of the default voice of each leader language, through three load paths.
 
