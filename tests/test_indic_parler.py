@@ -11,12 +11,14 @@ import json
 import numpy as np
 import pytest
 
+from phoonnx.config import SynthesisConfig, VoiceConfig
 from phoonnx.engines.base import AdapterSynthesisRequest
 from phoonnx.engines.indic_parler import (
     AUDIO_VOCAB_SIZE, AVAILABLE_LANGS, BOS_TOKEN_ID, EOS_TOKEN_ID, NUM_CODEBOOKS,
     DAC_CODEBOOK_SIZE, PAD_TOKEN_ID, IndicParlerAdapter, apply_delay_pattern_mask,
     build_delay_pattern_mask, sample_logits, strip_delay_pattern,
 )
+from phoonnx.voice import TTSVoice
 
 N_LAYERS = 2   # fake models are 2-layer; the real checkpoint is 24
 
@@ -384,6 +386,57 @@ def test_sample_logits_temperature_zero_is_argmax_like():
     logits[:, 33] = 5.0
     rng = np.random.default_rng(1)
     assert (sample_logits(logits, 1e-6, 0, rng) == 33).all()
+
+
+class _HighDraw:
+    """A draw close to 1, which lands in the last tokens of the distribution."""
+
+    def choice(self, size, p):
+        return int(np.searchsorted(np.cumsum(p), 0.9999968))
+
+
+def _improbable_eos_logits():
+    logits = np.full((1, AUDIO_VOCAB_SIZE), -np.inf, np.float32)
+    logits[0, :100] = 0.0
+    logits[0, EOS_TOKEN_ID] = -7.0  # probability 9e-6, rank 101
+    return logits
+
+
+def test_the_default_sampler_does_not_stop_on_an_improbable_end_of_speech():
+    params = IndicParlerAdapter().default_params()
+    [token] = sample_logits(_improbable_eos_logits(), params["temperature"],
+                            int(params["top_k"]), _HighDraw())
+    assert token != EOS_TOKEN_ID
+
+
+def test_an_explicit_top_k_of_zero_turns_the_limit_off():
+    class _Cfg:
+        engine_params = {"top_k": 0}
+
+    ad = IndicParlerAdapter()
+    ad.configure(_Cfg())
+    params = ad.default_params()
+    assert params["top_k"] == 0
+    [token] = sample_logits(_improbable_eos_logits(), params["temperature"],
+                            int(params["top_k"]), _HighDraw())
+    assert token == EOS_TOKEN_ID
+
+
+@pytest.mark.parametrize("extra, expected", [({}, 50), ({"top_k": 0}, 0), ({"top_k": None}, 50)])
+def test_the_top_k_of_a_call_reaches_the_sampler(extra, expected):
+    ad = _wired()
+    generate = ad.generate_codes
+    seen = []
+
+    def capture(prompt_ids, hidden, mask, session, max_new_tokens, do_sample, temperature, top_k, rng):
+        seen.append(top_k)
+        return generate(prompt_ids, hidden, mask, session, max_new_tokens, do_sample, temperature, top_k, rng)
+
+    ad.generate_codes = capture
+    config = VoiceConfig.from_dict({"engine": "indic_parler"}, lang_code="hi")
+    voice = TTSVoice(session=_FakePrefill(), config=config, adapter=ad)
+    list(voice.synthesize("Hello there.", SynthesisConfig(extra=extra)))
+    assert seen == [expected]
 
 
 # ---------------------------------------------------------------------------
