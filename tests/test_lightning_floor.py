@@ -27,8 +27,9 @@ def test_no_extra_accepts_an_affected_lightning():
     assert [extra for extra, floor in floors.items() if floor.contains("2.6.5")] == []
 
 
-# vits reads weights only, and matcha trusts the pickle: Lightning refuses the name in both
-@pytest.mark.parametrize("engine", ["vits", "matcha"])
+# glowtts reads weights only, and matcha trusts the pickle: Lightning refuses the name in both.
+# vits ignores the name: tests/test_piper_1_5_checkpoint.py
+@pytest.mark.parametrize("engine", ["glowtts", "matcha"])
 def test_an_export_does_not_call_the_instantiator_that_a_checkpoint_names(tmp_path, monkeypatch, engine):
     calls = []
     probe = ModuleType("instantiator_probe")

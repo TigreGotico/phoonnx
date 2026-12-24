@@ -49,7 +49,7 @@ def _weights_only_reason(path: str, engine, model) -> Optional[str]:
     if "pytorch-lightning_version" not in checkpoint:
         return "is not a Lightning checkpoint"
     if not engine.resumes_training_state(model, checkpoint):
-        return "does not hold every parameter of this model"
+        return "was trained with other parameters than this model has"
     return None
 
 
