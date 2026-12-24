@@ -9,6 +9,8 @@ and a truncated checkpoint.
 """
 import json
 import os
+import pathlib
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -440,8 +442,12 @@ def test_ttl_and_dp_lightning_fit_with_frozen_ae(tmp_path):
     _trainer(tmp_path, max_steps=2).fit(dp)
 
 
-def test_an_autoencoder_built_with_a_tokenizer_and_paths_gives_the_latent_targets(tmp_path):
-    """Lightning saves both in the hyper-parameters of the checkpoint."""
+@pytest.mark.parametrize("module", ["pathlib", "pathlib._local"])
+def test_an_autoencoder_built_with_a_tokenizer_and_paths_gives_the_latent_targets(tmp_path, monkeypatch, module):
+    """Lightning saves both in the hyper-parameters of the checkpoint. Python 3.13 saves a path under the
+    second module name, and the other versions under the first."""
+    monkeypatch.setitem(sys.modules, module, pathlib)
+    monkeypatch.setattr(type(tmp_path), "__module__", module)
     from phoonnx_train.supertonic.lightning import AutoencoderModule, TextToLatentModule
     flist = Path(_write_corpus(tmp_path))
     cfg = tiny_config(64)
