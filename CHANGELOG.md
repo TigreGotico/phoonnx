@@ -1,5 +1,25 @@
 # Changelog
 
+## [14.3.7a1](https://github.com/TigreGotico/phoonnx/tree/14.3.7a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.6a1...14.3.7a1)
+
+## [14.3.6a1](https://github.com/TigreGotico/phoonnx/tree/14.3.6a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.5a1...14.3.6a1)
+
+## [14.3.5a1](https://github.com/TigreGotico/phoonnx/tree/14.3.5a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.4a1...14.3.5a1)
+
+## [14.3.4a1](https://github.com/TigreGotico/phoonnx/tree/14.3.4a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.3a2...14.3.4a1)
+
+**Merged pull requests:**
+
+- fix: phoonnx-voices export reports a voice that does not load with no traceback [\#1543](https://github.com/TigreGotico/phoonnx/pull/1543) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [14.3.3a2](https://github.com/TigreGotico/phoonnx/tree/14.3.3a2) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.3a1...14.3.3a2)
@@ -325,10 +345,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.1a1...10.1.0a1)
 
-**Merged pull requests:**
-
-- feat: train and export a VITS voice with a language input [\#1397](https://github.com/TigreGotico/phoonnx/pull/1397) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [10.0.1a1](https://github.com/TigreGotico/phoonnx/tree/10.0.1a1) (2026-12-10)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.0a5...10.0.1a1)
@@ -340,10 +356,6 @@
 ## [10.0.0a5](https://github.com/TigreGotico/phoonnx/tree/10.0.0a5) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/10.0.0a4...10.0.0a5)
-
-**Merged pull requests:**
-
-- refactor: normalise the named engine once in detect\_engine [\#1395](https://github.com/TigreGotico/phoonnx/pull/1395) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [10.0.0a4](https://github.com/TigreGotico/phoonnx/tree/10.0.0a4) (2026-12-07)
 
