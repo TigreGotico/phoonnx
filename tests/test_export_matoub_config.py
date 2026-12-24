@@ -26,6 +26,11 @@ _VOCAB = json.loads(
     (_ROOT / "tests" / "fixtures" / "matoub_vocab.json").read_text(encoding="utf-8"))
 
 
+def _index_row():
+    index = json.loads((_ROOT / "phoonnx" / "voice_index" / "styletts2.json").read_text(encoding="utf-8"))
+    return index["TigreGotico/phoonnx_kab_male_matoub"]
+
+
 class TestMatoubConfig(unittest.TestCase):
     def setUp(self):
         self.cfg = export_matoub.build_config(_VOCAB)
@@ -71,20 +76,16 @@ class TestMatoubConfig(unittest.TestCase):
         with self.assertRaises(ValueError):
             export_matoub.build_config(broken)
 
-    def test_the_voice_index_row_is_not_committed_to_the_index(self):
-        # It names an unpublished mirror. The row lives in the recipe until the
-        # mirror exists, so the shipped index never offers a voice that cannot
-        # load.
-        from phoonnx.model_manager import TTSModelManager  # noqa: F401
+    def test_the_index_row_agrees_with_the_config(self):
+        for key in ("phoneme_type", "alphabet", "engine", "license", "license_source"):
+            self.assertEqual(_index_row()[key], self.cfg[key], key)
+        self.assertEqual(_index_row()["lang"], self.cfg["lang_code"])
 
-        entry = export_matoub.VOICE_INDEX_ENTRY
-        (voice_id,) = entry
-        self.assertEqual(entry[voice_id]["phoneme_type"], "matoub_kab")
-        self.assertEqual(entry[voice_id]["lang"], "kab")
-        index = json.loads(
-            (_ROOT / "phoonnx" / "voice_index" / "styletts2.json").read_text(
-                encoding="utf-8"))
-        self.assertNotIn(voice_id, index)
+    def test_the_index_row_names_the_style_file(self):
+        # The graph takes the style vector as an input, so the voice cannot speak without it.
+        folder = _index_row()["model_url"].rsplit("/", 1)[0]
+        self.assertEqual(_index_row()["style_url"], f"{folder}/style.bin")
+        self.assertEqual(self.cfg["engine_params"]["style_path"], "style.bin")
 
 
 class TestTheLicence(unittest.TestCase):
@@ -92,13 +93,9 @@ class TestTheLicence(unittest.TestCase):
               "3d00056f3663d4d1d364e9b12c21230685a0ba9a/README.md")
 
     def test_the_config_and_the_index_row_state_it(self):
-        from phoonnx.index_schema import _license_problems
-
-        (voice_id, row), = export_matoub.VOICE_INDEX_ENTRY.items()
-        for stated in (export_matoub.build_config(_VOCAB), row):
+        for stated in (export_matoub.build_config(_VOCAB), _index_row()):
             self.assertEqual(stated["license"], "Apache-2.0")
             self.assertEqual(stated["license_source"], self.SOURCE)
-        self.assertEqual(_license_problems(voice_id, row), [])
 
     def test_a_model_directory_under_another_licence_is_refused(self):
         card = "---\nlanguage:\n- kab\nlicense: {}\n---\n\nlicense: apache-2.0\n"

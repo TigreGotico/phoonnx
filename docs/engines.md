@@ -140,7 +140,7 @@ Each row is a name in the inference registry. A voice selects the adapter when i
 | `rapido` | `RapidoAdapter` | `phoonnx/engines/rapido.py` | only the engine name. See [Rápido](training/engines/rapido.md). |
 | `pawp` | `PawpAdapter` | `phoonnx/engines/pawp.py` | the inputs `phoneme_ids`, `lang_ids`, `stress_ids` and `boundary_flags`. See [PAWP-TTS](#pawp-tts). |
 
-The Kabyle recipe `scripts/conversion/styletts2/export_matoub.py` pins `agbalu/Matoub-82M` at revision `3d00056f`, because that revision is Apache-2.0 and a later one puts the same weights under a licence that bars commercial use.
+The Kabyle voice `TigreGotico/phoonnx_kab_male_matoub` comes from `scripts/conversion/styletts2/export_matoub.py`. The recipe pins `agbalu/Matoub-82M` at revision `3d00056f`, because that revision is Apache-2.0 and a later one puts the same weights under a licence that bars commercial use.
 
 #### Engines with no index voice
 
