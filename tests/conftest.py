@@ -99,3 +99,8 @@ def release_memory_each_test():
 def pytest_configure(config):
     config.addinivalue_line(
         "markers", "slow: a test that can take over 60 s on one CPU thread; CI runs it")
+    if config.getoption("dist", "no") != "no":
+        # The controller process of xdist has one thread for each worker, which imports the
+        # module of each warning class that the worker sends. Two threads that import torch or
+        # Lightning at the same time stop the run, so both load before the workers start.
+        import pytorch_lightning  # noqa: F401

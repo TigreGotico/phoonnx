@@ -39,7 +39,6 @@ def pytest_sessionstart(session):
 """
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1579")
 @pytest.mark.parametrize("first, second, package", [
     ("lightning_fabric.utilities.warnings.PossibleUserWarning",
      "torch.jit.TracerWarning", "torch"),
