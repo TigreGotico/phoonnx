@@ -1,5 +1,21 @@
 # Changelog
 
+## [15.0.1a1](https://github.com/TigreGotico/phoonnx/tree/15.0.1a1) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.0.0a1...15.0.1a1)
+
+## [15.0.0a1](https://github.com/TigreGotico/phoonnx/tree/15.0.0a1) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.12a2...15.0.0a1)
+
+**Breaking changes:**
+
+- fix!: raise a named error for a voice config with no sample rate [\#1481](https://github.com/TigreGotico/phoonnx/pull/1481) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+**Merged pull requests:**
+
+- fix: export a VITS checkpoint whose hyperparameters hold a Path [\#1492](https://github.com/TigreGotico/phoonnx/pull/1492) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [14.3.12a2](https://github.com/TigreGotico/phoonnx/tree/14.3.12a2) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.12a1...14.3.12a2)
@@ -328,10 +344,6 @@
 ## [12.0.1a1](https://github.com/TigreGotico/phoonnx/tree/12.0.1a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/12.0.0a1...12.0.1a1)
-
-**Merged pull requests:**
-
-- fix: keep nonspacing marks in the WER normalisation [\#1415](https://github.com/TigreGotico/phoonnx/pull/1415) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [12.0.0a1](https://github.com/TigreGotico/phoonnx/tree/12.0.0a1) (2026-12-11)
 
