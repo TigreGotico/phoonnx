@@ -22,9 +22,6 @@ from phoonnx_train.styletts2.losses import WavLMLoss
 from phoonnx_train.train import main
 from phoonnx_train.vits.speaker_encoder import ResNetSpeakerEncoder, load_hasp_speaker_encoder
 
-# the marker of the fail-first commit
-known = pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1538")
-
 SLURM = {"SLURM_NTASKS": "1", "SLURM_JOB_NAME": "train", "SLURM_JOB_ID": "1",
          "SLURM_PROCID": "0", "SLURM_LOCALID": "0", "SLURM_NODEID": "0"}
 
@@ -171,8 +168,7 @@ def slurm(monkeypatch):
         monkeypatch.setenv(name, value)
 
 
-@pytest.mark.parametrize("root", ["data", "data/runs", pytest.param("data/link", marks=known),
-                                  pytest.param("data/link/runs", marks=known)])
+@pytest.mark.parametrize("root", ["data", "data/runs", "data/link", "data/link/runs"])
 def test_training_on_slurm_does_not_resume_from_a_file_of_the_dataset_folder(tmp_path, slurm, root):
     ran = tmp_path / "ran"
     dataset = _dataset(tmp_path / "data", {})
@@ -188,8 +184,7 @@ def test_training_on_slurm_does_not_resume_from_a_file_of_the_dataset_folder(tmp
     assert "hpc_ckpt_1.ckpt" in result.output and "--resume-from-checkpoint" in result.output
 
 
-@pytest.mark.parametrize("keyword", ["hpc", "last", "best", *(
-    pytest.param(k, marks=known) for k in ("registry", "registry:voice", "Registry:voice:version:1"))])
+@pytest.mark.parametrize("keyword", ["hpc", "last", "best", "registry", "registry:voice", "Registry:voice:version:1"])
 def test_the_checkpoint_option_takes_no_lightning_keyword(tmp_path, slurm, keyword):
     """Lightning looks for a file by itself for these words, and finds one that is a part of the dataset."""
     ran = tmp_path / "ran"
@@ -276,8 +271,7 @@ def score(tmp_path, slurm, monkeypatch):
     return run
 
 
-@pytest.mark.parametrize("root", ["data", "data/runs", pytest.param("data/link", marks=known),
-                                  pytest.param("data/link/runs", marks=known)])
+@pytest.mark.parametrize("root", ["data", "data/runs", "data/link", "data/link/runs"])
 def test_the_evaluation_in_training_does_not_load_a_checkpoint_that_the_dataset_folder_had(tmp_path, score, root):
     dataset = _dataset(tmp_path / "data", {})
     _link_out_of(dataset)
@@ -290,7 +284,6 @@ def test_the_evaluation_in_training_scores_the_earlier_checkpoints_of_another_fo
     assert "epoch=77-step=1.ckpt" in score(_dataset(tmp_path / "data", {}), tmp_path / "runs")
 
 
-@known
 def test_a_first_stage_file_without_its_weights_stops_the_training(tmp_path):
     dataset = _dataset(tmp_path / "data", {**STYLETTS2, "stage": "second",
                                            "first_stage_path": f"{tmp_path}/first.pth"})

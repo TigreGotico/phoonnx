@@ -136,7 +136,7 @@ class StyleTTS2Module(pl.LightningModule):
         elif "state_dict" in state:
             self.load_state_dict(state["state_dict"], strict=False)
         else:
-            _LOG.warning("Unrecognised checkpoint layout at %s", path)
+            raise KeyError(f"{path} has no 'net' or 'state_dict' with the weights")
 
     # -- optimizers ----------------------------------------------------
 

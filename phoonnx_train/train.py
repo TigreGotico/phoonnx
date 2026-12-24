@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 from pathlib import Path
 from typing import Optional
 
@@ -68,12 +69,19 @@ def _checkpoint_langs(path: str, dataset_langs: int) -> Optional[int]:
     return rows if rows > dataset_langs else None
 
 
+def _in_dataset(run_dir: Path, dataset_dir: Path) -> bool:
+    """A run folder behind a link in the dataset folder counts too, because the link can be a part of the dataset."""
+    dataset = dataset_dir.resolve()
+    named = Path(os.path.abspath(run_dir))
+    return run_dir.resolve().is_relative_to(dataset) or any(p.resolve() == dataset for p in named.parents)
+
+
 def _refuse_slurm_checkpoint_of_dataset(root_dir: Path, dataset_dir: Path) -> None:
     """On SLURM, Lightning resumes from an ``hpc_ckpt_<n>.ckpt`` in the root folder of the run.
 
     In the dataset folder, that file can be a part of the dataset and not of the run.
     """
-    if not SLURMEnvironment.detect() or not root_dir.resolve().is_relative_to(dataset_dir.resolve()):
+    if not SLURMEnvironment.detect() or not _in_dataset(root_dir, dataset_dir):
         return
     found = sorted(root_dir.glob("*hpc_ckpt_*"))
     if found:
@@ -275,7 +283,7 @@ def main(
 ):
     logging.basicConfig(level=logging.DEBUG)
     torch.manual_seed(seed)
-    if resume_from_checkpoint in ("hpc", "last", "best"):
+    if resume_from_checkpoint and re.match(r"(hpc|last|best)$|(?i:registry)(:|$)", resume_from_checkpoint):
         # Lightning looks for a file by itself for these words, also in the dataset folder
         raise click.UsageError(f"--resume-from-checkpoint takes the path of a checkpoint, not {resume_from_checkpoint!r}")
 
@@ -500,7 +508,7 @@ def main(
             scorer, tracker, selection, eval_dir,
             every_n_epochs=eval_every,
             patience=early_stop_patience or None,
-            ignore_earlier=run_dir.resolve().is_relative_to(dataset_path.resolve()),
+            ignore_earlier=_in_dataset(run_dir, dataset_path),
         ))
         _LOGGER.info("In-training evaluation enabled: every %d epoch(s), "
                      "patience=%s, scoreboard=%s", eval_every,
