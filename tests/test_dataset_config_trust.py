@@ -169,6 +169,37 @@ def test_training_on_slurm_does_not_resume_from_a_file_of_the_dataset_folder(tmp
     assert "hpc_ckpt_1.ckpt" in result.output and "--resume-from-checkpoint" in result.output
 
 
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1538")
+@pytest.mark.parametrize("keyword", ["hpc", "last", "best"])
+def test_the_checkpoint_option_takes_no_lightning_keyword(tmp_path, slurm, keyword):
+    """Lightning looks for a file by itself for these words, and finds one that is a part of the dataset."""
+    ran = tmp_path / "ran"
+    dataset = _dataset(tmp_path / "data", {})
+    checkpoints = dataset / "lightning_logs" / f"version_{SLURM['SLURM_JOB_ID']}" / "checkpoints"
+    checkpoints.mkdir(parents=True)
+    for planted in (dataset / "hpc_ckpt_1.ckpt", checkpoints / "last.ckpt"):
+        torch.save(RunsCode(ran), planted)
+
+    result = _train(dataset, dataset, "vits", "--resume-from-checkpoint", keyword)
+
+    assert not ran.exists()
+    assert result.exit_code == 2
+    assert "--resume-from-checkpoint" in result.output
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1538")
+def test_training_on_slurm_finds_a_file_of_the_dataset_folder_below_the_home_folder(tmp_path, slurm, monkeypatch):
+    """Lightning expands ``~`` in the root folder."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    dataset = _dataset(tmp_path / "data", {})
+    torch.save(RunsCode(tmp_path / "ran"), dataset / "hpc_ckpt_1.ckpt")
+
+    result = _train(dataset, "~/data")
+
+    assert result.exit_code == 2
+    assert "hpc_ckpt_1.ckpt" in result.output
+
+
 def test_training_on_slurm_does_not_run_the_code_in_a_file_beside_the_dataset_folder(tmp_path, slurm):
     ran = tmp_path / "ran"
     dataset = _dataset(tmp_path / "data", {})
