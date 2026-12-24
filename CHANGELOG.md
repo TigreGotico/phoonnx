@@ -1,5 +1,13 @@
 # Changelog
 
+## [14.3.9a2](https://github.com/TigreGotico/phoonnx/tree/14.3.9a2) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.9a1...14.3.9a2)
+
+## [14.3.9a1](https://github.com/TigreGotico/phoonnx/tree/14.3.9a1) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.8a1...14.3.9a1)
+
 ## [14.3.8a1](https://github.com/TigreGotico/phoonnx/tree/14.3.8a1) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.7a1...14.3.8a1)
