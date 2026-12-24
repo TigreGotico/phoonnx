@@ -45,11 +45,13 @@ python -m phoonnx_train.train --dataset-dir train_out --default-root-dir train_o
   --resume-from-checkpoint train_out/runs/lightning_logs/version_0/checkpoints/epoch=50-step=12750.ckpt
 ```
 
+The option takes the path or the URL of a file. It does not accept the Lightning keywords `hpc`, `last`, `best`, `registry` and `registry:<name>`, because Lightning then selects a file by itself, and that file can be a part of the dataset. For a file with one of these names, write `./last`.
+
 ### Requeued SLURM jobs
 
-This section applies only to a cluster that runs SLURM. Start the training with `srun`, and add `#SBATCH --signal=SIGUSR1@90` to the job script. SLURM then sends the signal 90 seconds before the time limit. PyTorch Lightning saves `hpc_ckpt_<n>.ckpt` in the `--default-root-dir` folder and puts the job in the queue again. The new job resumes from the file with the highest number.
+This section applies only to a cluster that runs SLURM. Start the training with `srun`, and add `#SBATCH --signal=SIGUSR1@90` to the job script. SLURM then sends the signal 90 seconds before the time limit. PyTorch Lightning saves `hpc_ckpt_<n>.ckpt` in the `--default-root-dir` folder and puts the job in the queue again. The new job resumes from the file with the highest number, except for the `matcha` and `optispeech` engines.
 
-Set `--default-root-dir` to a folder outside the dataset folder. If the folder is inside the dataset folder and holds such a file, training without `--resume-from-checkpoint` stops, because the file can be a part of the dataset. If your run wrote the file, move it to the new folder. In a folder inside the dataset folder, `--eval-every` also does not score the checkpoints from before the job started. A folder that you reach through a link in the dataset folder counts as inside it.
+Set `--default-root-dir` to a folder outside the dataset folder. If the folder is inside the dataset folder and holds such a file, training without `--resume-from-checkpoint` stops, because the file can be a part of the dataset. If your run wrote the file, move it to the new folder. In a folder inside the dataset folder, `--eval-every` also does not score the checkpoints from before the job started. A path that goes through a link in the dataset folder counts as inside it. The real path of the same folder does not.
 
 The checkpoints of the `matcha` and `optispeech` engines hold Python objects, so the new job stops with an `UnpicklingError` unless you name the file with `--resume-from-checkpoint`. A fixed path in the job script loses progress, because Lightning then ignores a newer `hpc_ckpt_<n>.ckpt`. Select the newest file in the script:
 
@@ -58,8 +60,6 @@ last=$(ls -v runs/hpc_ckpt_*.ckpt 2>/dev/null | tail -n 1 || true)
 srun python -m phoonnx_train.train --dataset-dir train_out --engine matcha --default-root-dir runs \
   ${last:+--resume-from-checkpoint "$last"}
 ```
-
-`--resume-from-checkpoint` takes the path of a file. It does not accept the Lightning keywords `hpc`, `last`, `best`, `registry` and `registry:<name>`, because Lightning then selects a file by itself, and that file can be a part of the dataset. For a file with one of these names, write `./last`.
 
 ### Fine-tuning
 
@@ -312,7 +312,7 @@ These `engine_params` keys set the auxiliary models:
 | `plbert_dir` | PL-BERT | Upstream `Utils/PLBERT/` (English). Pretrained es and ca: [PL-BERT-wp-es](https://huggingface.co/BSC-LT/PL-BERT-wp-es). gl: [PL-ModernBERT-gl](https://huggingface.co/proxectonos/PL-ModernBERT-gl). Or train one with `--engine styletts2-plbert` |
 | `slm.model` | WavLM for the SLM losses | The Hugging Face Hub, `microsoft/wavlm-base-plus` by default. Turn it off with `use_slm: false` |
 
-Training loads only tensors and plain values from these files and from `first_stage_path`. The one exception is the upstream aligner, `Utils/ASR/epoch_00080.pth`, which also holds its optimizer and scheduler as Python objects. Training knows this file by its SHA-256 hash and accepts it. Any other file with such objects gives an `UnpicklingError`. A file that holds the weights under another key than the one below gives a `KeyError`. A first stage file can also be a Lightning checkpoint of this engine. You can keep only the weights of the file. This script can run code from the file, so use it only when you trust the person who made the file:
+Training loads only tensors and plain values from these files and from `first_stage_path`. The one exception is the upstream aligner, `Utils/ASR/epoch_00080.pth`, which also holds its optimizer and scheduler as Python objects. Training knows this file by its SHA-256 hash and accepts it. Any other file with such objects gives an `UnpicklingError`. A file that holds the weights under another key than the one below gives a `KeyError`. You can keep only the weights of the file. This script can run code from the file, so use it only when you trust the person who made the file:
 
 ```python
 import torch
@@ -321,7 +321,7 @@ checkpoint = torch.load("aligner.pth", map_location="cpu", weights_only=False)
 torch.save({"model": checkpoint["model"]}, "aligner-weights.pth")
 ```
 
-The weights of an aligner are in `model`. For a PL-BERT, an upstream first stage file or the released pitch extractor `bst.t7`, use `net` in the two places. The upstream [PitchExtractor](https://github.com/yl4579/PitchExtractor) trainer writes `model`, but `f0_path` reads `net`. For a file from that trainer, save `{"net": checkpoint["model"]}`. A PL-BERT file must keep its name, `step_<n>.t7`.
+The weights of an aligner are in `model`. For a PL-BERT, an upstream first stage file or the released pitch extractor `bst.t7`, use `net` in the two places. The upstream [PitchExtractor](https://github.com/yl4579/PitchExtractor) trainer writes `model`, but `f0_path` reads `net`. For a file from that trainer, and for a first stage file with its weights in `model`, save `{"net": checkpoint["model"]}`. A Lightning checkpoint (`.ckpt`) from stage `first` needs no change. A PL-BERT file must keep its name, `step_<n>.t7`.
 
 Set `download_aux: true` to download the English aligner, pitch extractor and PL-BERT for each path that you do not set. The cache is `~/.cache/phoonnx/styletts2_aux_en`, or the same folder under `$XDG_CACHE_HOME`. Without it, a missing auxiliary model starts from random weights, and the log gives a warning.
 
@@ -405,7 +405,7 @@ The `phoonnx_train.evaluation` package holds the evaluation code: `CheckpointSco
 
 ### In-training mode (early stopping callback)
 
-`train.py` has the opt-in flags `--eval-sentences FILE`, `--eval-every N`, `--early-stop-patience N`, `--eval-speaker-ref-dir DIR`, `--min-spk-sim FLOAT`, `--eval-speaker-id INT` and `--eval-seed`. When you give `--eval-sentences` and an `--eval-every` above 0, `EvalScoreboardCallback` runs the same `CheckpointScorer` in the training process every N epochs, after `ModelCheckpoint` saves. It writes the same scoreboard to `<run-dir>/eval/`, and sets `trainer.should_stop` when the patience runs out. The callback scores the checkpoints that are on disk. In a run folder inside the dataset folder, it scores only the checkpoints of the present job (see [Requeued SLURM jobs](#requeued-slurm-jobs)). With `--eval-every` K, `--checkpoint-epochs` C and `--keep-checkpoints` N, a checkpoint is deleted before it is scored when K is more than N times C. Nothing is lost at K equal to N times C. Use `--keep-checkpoints -1` to score every checkpoint. A scoring failure does not stop training. The callback logs it and continues. An engine that cannot synthesize for evaluation makes `train.py` stop at the start with an error that lists the engines that can.
+`train.py` has the opt-in flags `--eval-sentences FILE`, `--eval-every N`, `--early-stop-patience N`, `--eval-speaker-ref-dir DIR`, `--min-spk-sim FLOAT`, `--eval-speaker-id INT` and `--eval-seed`. When you give `--eval-sentences` and an `--eval-every` above 0, `EvalScoreboardCallback` runs the same `CheckpointScorer` in the training process every N epochs, after `ModelCheckpoint` saves. It writes the same scoreboard to `<run-dir>/eval/`, and sets `trainer.should_stop` when the patience runs out. The callback scores the checkpoints that are on disk. In a run folder inside the dataset folder, it scores only the checkpoints that the present run of `train.py` writes. With `--eval-every` K, `--checkpoint-epochs` C and `--keep-checkpoints` N, a checkpoint is deleted before it is scored when K is more than N times C. Nothing is lost at K equal to N times C. Use `--keep-checkpoints -1` to score every checkpoint. A scoring failure does not stop training. The callback logs it and continues. An engine that cannot synthesize for evaluation makes `train.py` stop at the start with an error that lists the engines that can.
 
 The trainer always has `StopFileCallback`, also with evaluation off. It watches `<run-dir>/stop.flag` and stops training when the file appears. So an `eval_loop` sidecar with `--early-stop-patience` can stop a training run in another process. With no flag file, it does nothing.
 
