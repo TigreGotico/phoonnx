@@ -40,7 +40,7 @@ The Larynx voices have ids such as `"larynx/en-us-ljspeech-glow_tts"`, and the C
 
 ### Larynx
 
-A Larynx GlowTTS voice ships a training `config.json` and a `phonemes.txt` symbol table, with one `<id> <phoneme>` pair per line. `voice_config_from_larynx` turns them into a native `VoiceConfig` with the gruut phonemizer, blank-interspersed tokens and the audio settings:
+A Larynx GlowTTS voice ships a training `config.json` and a `phonemes.txt` symbol table, with one `<id> <phoneme>` pair per line. `voice_config_from_larynx` turns them into a native `VoiceConfig` with the gruut phonemizer, the word separator and pauses of Larynx, and the audio settings:
 
 ```python
 import json
@@ -141,7 +141,7 @@ Each indexed voice names its vocoder (see [Vocoders](../../vocoders.md)):
 
 - The config `engine` field may be `glowtts`, `glow_tts` or `larynx`. A config with `model_type: glow_tts` also selects this adapter.
 - GlowTTS and VITS both take a `scales` input. The registry probes GlowTTS before VITS, and the probe needs a mel output.
-- Larynx voices phonemize with gruut (`phoneme_type: gruut`, `alphabet: ipa`). The tokenizer puts a blank (PAD, id 0) between symbols and adds no BOS or EOS.
+- Larynx voices phonemize with gruut (`phoneme_type: gruut`, `alphabet: ipa`). The tokenizer puts `#` before the first word and after each word. The punctuation gives the pauses `|` (`,` `:` `;`) and `‖` (`.` `?` `!`), and each pause counts as a word. There is no blank between the symbols of a word, and no BOS or EOS.
 - A Larynx mel is signal-normalized, and a Coqui mel is log-domain. The adapter reproduces the Larynx mel post-processing for the first kind and passes a log-domain mel to the vocoder as it is.
 
 ## Reference

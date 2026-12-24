@@ -102,66 +102,39 @@ def test_tokenization_piper_native_id_scheme():
         35, 0, 120, 0, 62, 0, 122, 0, 24, 0, 17, 0, 2]
 
 
-# --- gruut: Larynx (GlowTTS) and Mimic3 share gruut. phoonnx splits gruut's
-#     multi-char clusters into the model's individual IPA symbols, so compare the
-#     phoneme *content* (joined), which must be identical. ---
+# --- gruut: Larynx (GlowTTS) and Mimic 3 give the phonemes of gruut to
+#     phonemes2ids. The fixtures hold the ids of the upstream code. ---
 
-def _gruut_stream(text, lang):
-    """gruut phonemes concatenated (clusters like ˈoʊ kept whole)."""
-    import gruut
-    out = []
-    for sent in gruut.sentences(text, lang=lang):
-        for word in sent:
-            if word.phonemes:
-                out.append("".join(word.phonemes))
-    return "".join(out)
+def _gruut_voice(config, adapter):
+    from phoonnx.engines import get_adapter
+    from phoonnx.voice import TTSVoice
+    return TTSVoice(config=config, session=None, adapter=get_adapter(adapter))
 
 
-def _greedy_vocab_phonemes(stream, vocab):
-    """Map a phoneme stream to vocab symbols, greedy longest-match — so
-    multi-phoneme tokens (aɪ, aʊ, d͡ʒ, t͡ʃ, …) resolve to a single id rather than
-    being split into characters."""
-    compounds = sorted((k for k in vocab if len(k) > 1 and not k.startswith("<")),
-                       key=len, reverse=True)
-    out, i = [], 0
-    while i < len(stream):
-        hit = next((c for c in compounds if stream.startswith(c, i)), None)
-        if hit:
-            out.append(hit); i += len(hit)
-        elif stream[i] in vocab:
-            out.append(stream[i]); i += 1
-        else:
-            i += 1
-    return out
+def _assert_upstream_ids(voice, upstream):
+    """*upstream* holds the ids of each sentence, for each text. Every id counts."""
+    from phoonnx.config import SynthesisConfig
+    for text, ids in upstream.items():
+        calls = list(voice.prepare(text, SynthesisConfig(phonetic_spellings=False)))
+        assert [list(u.ids) for u in calls] == ids, (text, ["".join(u.symbols) for u in calls])
+    assert not voice.config.tokenizer.not_found_characters
 
 
-def _phoonnx_phonemes_decoded(voice, text):
-    """phoonnx phoneme ids with blanks/word-seps stripped, decoded to symbols."""
-    tok = voice.config.tokenizer
-    inv = {i: s for s, i in tok.vocabulary.char2idx.items()}
-    skip = {tok.blank_id, getattr(tok, "blank_word_id", None)}
-    ids = []
-    for chunk in voice.phonemize(text):
-        ids.extend(voice.tokenizer.tokenize(chunk))
-    return [inv[i] for i in ids if i not in skip and inv.get(i, " ").strip()]
+def test_tokenization_larynx_gruut_ids(tmp_path):
+    """The converted config, and its config.json, give the ids of Larynx."""
+    import json
+    import os
+    from phoonnx.config import VoiceConfig
+    from phoonnx.engines.glowtts_config import voice_config_from_larynx
 
-
-def _assert_gruut_ids_match(voice, text, lang):
-    # gruut is the original phonemizer; the model's vocab (with its multi-phoneme
-    # clusters) is the original id map. phoonnx must agree on both.
-    vocab = voice.config.tokenizer.vocabulary.char2idx
-    # both sides read the voice's vocabulary, so an empty one would make them agree on []
-    assert vocab, "the voice has an empty phoneme_id_map"
-    ref = _greedy_vocab_phonemes(_gruut_stream(text, lang), vocab)
-    assert ref, f"no gruut phoneme of {text!r} is in the vocabulary"
-    assert _phoonnx_phonemes_decoded(voice, text) == ref
-
-
-def test_tokenization_larynx_gruut_ids():
-    m = _manager()
-    vid = _pick(m, lambda k: k.startswith("larynx/en-us"), "no en-US Larynx voice in index")
-    # diphthong + affricate clusters exercise multi-phoneme tokens
-    _assert_gruut_ids_match(_load_voice(m.voices[vid]), "hello my joyful child now", "en-us")
+    path = os.path.join(os.path.dirname(__file__), "fixtures", "larynx_en_us_cmu_slt.json")
+    with open(path, encoding="utf-8") as f:
+        fixture = json.load(f)
+    config = voice_config_from_larynx({}, fixture["phonemes_txt"], lang_code="en-US")
+    assert config.num_symbols == len(fixture["phonemes_txt"].splitlines())
+    _assert_upstream_ids(_gruut_voice(config, "glowtts"), fixture["upstream"])
+    written = VoiceConfig.from_dict(json.loads(json.dumps(config.to_dict())))
+    _assert_upstream_ids(_gruut_voice(written, "glowtts"), fixture["upstream"])
 
 
 def test_tokenization_mimic3_gruut_ids():
@@ -174,21 +147,14 @@ def test_tokenization_mimic3_gruut_ids():
     """
     import json
     import os
-    from phoonnx.config import SynthesisConfig, VoiceConfig
-    from phoonnx.engines import get_adapter
-    from phoonnx.voice import TTSVoice
+    from phoonnx.config import VoiceConfig
 
     path = os.path.join(os.path.dirname(__file__), "fixtures", "mimic3_en_us_vctk_low.json")
     with open(path, encoding="utf-8") as f:
         fixture = json.load(f)
-    voice = TTSVoice(config=VoiceConfig.from_dict(fixture["config"]), session=None,
-                     adapter=get_adapter("vits"))
+    voice = _gruut_voice(VoiceConfig.from_dict(fixture["config"]), "vits")
     assert voice.config.tokenizer.vocabulary.char2idx, "the voice has an empty phoneme_id_map"
-    for text, upstream in fixture["upstream"].items():
-        calls = list(voice.prepare(text, SynthesisConfig(phonetic_spellings=False)))
-        assert [list(u.ids) for u in calls] == [upstream["ids"]], (
-            text, ["".join(u.symbols) for u in calls], upstream["phonemes"])
-    assert not voice.config.tokenizer.not_found_characters
+    _assert_upstream_ids(voice, {text: [u["ids"]] for text, u in fixture["upstream"].items()})
 
 
 # --- coqui: coqui-tts won't install in a transformers>=5 env, so we assert the
