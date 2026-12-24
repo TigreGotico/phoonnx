@@ -193,8 +193,8 @@ class VitsModel(pl.LightningModule):
 
     @classmethod
     def load_from_checkpoint(cls, checkpoint_path, *args, **kwargs) -> "VitsModel":
-        """Lightning's loader. ``_instantiator`` is left out: Lightning's CLI, which trains the Piper
-        models, saves that key, and Lightning refuses the function it names."""
+        """Lightning's loader. ``_instantiator`` is left out: Lightning's CLI, which trained
+        many Piper models, saves that key, and Lightning refuses the function it names."""
         return super().load_from_checkpoint(checkpoint_path, *args, **{"_instantiator": None, **kwargs})
 
     def on_load_checkpoint(self, checkpoint: dict) -> None:
