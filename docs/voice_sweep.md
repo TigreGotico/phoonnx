@@ -105,4 +105,4 @@ python scripts/voice_sweep.py diff base.jsonl head.jsonl --wer-margin 0.15
 
 ---
 
-[← Benchmarking](benchmarking.md) · [Home](index.md) · [Voice QA →](voices.md)
+[← Engine check](engine_check.md) · [Home](index.md) · [Voice QA →](voices.md)
