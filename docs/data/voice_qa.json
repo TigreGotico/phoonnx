@@ -6,50 +6,50 @@
    "Comprei 3 livros na feira."
   ],
   "note": null,
-  "phoonnx": "11.0.0a2",
-  "text2spoken": "0.0.2a313",
+  "phoonnx": "14.0.1a1",
+  "text2spoken": "0.0.2a329",
   "voice_id": "OpenVoiceOS/phoonnx_pt-PT_miro_unicode",
   "engine": "phoonnx",
   "lang_code": "pt-PT",
   "phoneme_type": "unicode",
   "alphabet": "unicode",
-  "asr_model": "OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-pt-onnx",
+  "asr_model": "OpenVoiceOS/yuriyvnv-parakeet-tdt-0.6b-pt-onnx",
   "asr_floor_set": "fsicoli/common_voice_22_0@ae911de, pt locale, speakers with Brazilian spelling in their prompts removed",
   "asr_floor": 0.115,
   "manual": {
    "wer": [
-    0.111,
+    0.333,
     0.0
    ],
-   "mean": 0.056,
+   "mean": 0.167,
    "class": "PASS",
    "audio_sha256": [
-    "114cea80679bdb41",
-    "2e16654c1da1cfd3"
+    "814c39d8fd8a12b9",
+    "802719ee1f542b00"
    ]
   },
   "index": {
    "wer": [
-    0.111,
+    0.333,
     0.0
    ],
-   "mean": 0.056,
+   "mean": 0.167,
    "class": "PASS",
    "audio_sha256": [
-    "114cea80679bdb41",
-    "2e16654c1da1cfd3"
+    "814c39d8fd8a12b9",
+    "802719ee1f542b00"
    ]
   },
   "plugin": {
    "wer": [
-    0.111,
+    0.333,
     0.0
    ],
-   "mean": 0.056,
+   "mean": 0.167,
    "class": "PASS",
    "audio_sha256": [
-    "114cea80679bdb41",
-    "2e16654c1da1cfd3"
+    "814c39d8fd8a12b9",
+    "802719ee1f542b00"
    ]
   }
  },
@@ -60,49 +60,49 @@
    "Tenho 2 irmãos e uma irmã."
   ],
   "note": null,
-  "phoonnx": "11.0.0a2",
-  "text2spoken": "0.0.2a313",
+  "phoonnx": "14.0.1a1",
+  "text2spoken": "0.0.2a329",
   "voice_id": "OpenVoiceOS/pipertts_pt-BR_miro",
   "engine": "piper",
   "lang_code": "pt-BR",
   "phoneme_type": "espeak",
   "alphabet": "ipa",
-  "asr_model": "OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-pt-onnx",
+  "asr_model": "OpenVoiceOS/yuriyvnv-parakeet-tdt-0.6b-pt-onnx",
   "asr_floor": 0.021,
   "manual": {
    "wer": [
-    0.0,
+    0.125,
     0.0
    ],
-   "mean": 0.0,
+   "mean": 0.062,
    "class": "PASS",
    "audio_sha256": [
-    "193d897e7c4fa489",
-    "72285efdb81407e2"
+    "c27326443b7cd6e0",
+    "4d2765fa668b2eb1"
    ]
   },
   "index": {
    "wer": [
-    0.0,
+    0.125,
     0.0
    ],
-   "mean": 0.0,
+   "mean": 0.062,
    "class": "PASS",
    "audio_sha256": [
-    "193d897e7c4fa489",
-    "72285efdb81407e2"
+    "c27326443b7cd6e0",
+    "4d2765fa668b2eb1"
    ]
   },
   "plugin": {
    "wer": [
-    0.0,
+    0.125,
     0.0
    ],
-   "mean": 0.0,
+   "mean": 0.062,
    "class": "PASS",
    "audio_sha256": [
-    "193d897e7c4fa489",
-    "72285efdb81407e2"
+    "c27326443b7cd6e0",
+    "4d2765fa668b2eb1"
    ]
   }
  },
@@ -113,49 +113,49 @@
    "Compré 4 mangos en la plaza."
   ],
   "note": null,
-  "phoonnx": "11.0.0a2",
-  "text2spoken": "0.0.2a313",
+  "phoonnx": "14.0.1a1",
+  "text2spoken": "0.0.2a329",
   "voice_id": "OpenVoiceOS/phoonnx_es-CO_miro_espeak",
   "engine": "phoonnx",
   "lang_code": "es-CO",
   "phoneme_type": "espeak",
   "alphabet": "ipa",
-  "asr_model": "OpenVoiceOS-Model-Exports/stt_es_fastconformer_hybrid_large_pc_onnx",
+  "asr_model": "OpenVoiceOS/stt_es_fastconformer_hybrid_large_pc_onnx",
   "asr_floor": 0.08,
   "manual": {
    "wer": [
-    0.375,
+    0.125,
     0.0
    ],
-   "mean": 0.188,
+   "mean": 0.062,
    "class": "PASS",
    "audio_sha256": [
-    "393085d884c48d0d",
-    "0083e0bce7d0aa1a"
+    "b7046eb832254fdf",
+    "0f044813da2751ad"
    ]
   },
   "index": {
    "wer": [
-    0.375,
+    0.125,
     0.0
    ],
-   "mean": 0.188,
+   "mean": 0.062,
    "class": "PASS",
    "audio_sha256": [
-    "393085d884c48d0d",
-    "0083e0bce7d0aa1a"
+    "b7046eb832254fdf",
+    "0f044813da2751ad"
    ]
   },
   "plugin": {
    "wer": [
-    0.375,
+    0.125,
     0.0
    ],
-   "mean": 0.188,
+   "mean": 0.062,
    "class": "PASS",
    "audio_sha256": [
-    "393085d884c48d0d",
-    "0083e0bce7d0aa1a"
+    "b7046eb832254fdf",
+    "0f044813da2751ad"
    ]
   }
  },
@@ -166,49 +166,49 @@
    "J'ai acheté 3 baguettes ce matin."
   ],
   "note": null,
-  "phoonnx": "11.0.0a2",
-  "text2spoken": "0.0.2a313",
+  "phoonnx": "14.0.1a1",
+  "text2spoken": "0.0.2a329",
   "voice_id": "OpenVoiceOS/pipertts_fr-FR_miro",
   "engine": "piper",
   "lang_code": "fr-FR",
   "phoneme_type": "espeak",
   "alphabet": "ipa",
-  "asr_model": "OpenVoiceOS-Model-Exports/stt_fr_fastconformer_hybrid_large_pc_onnx",
+  "asr_model": "OpenVoiceOS/stt_fr_fastconformer_hybrid_large_pc_onnx",
   "asr_floor": 0.032,
   "manual": {
    "wer": [
-    0.182,
-    0.286
+    0.091,
+    0.0
    ],
-   "mean": 0.234,
+   "mean": 0.045,
    "class": "PASS",
    "audio_sha256": [
-    "9ff7eb86c5e02b3e",
-    "7e6e2032ca00686b"
+    "eda28be35687a281",
+    "eb94313218919f2a"
    ]
   },
   "index": {
    "wer": [
-    0.182,
-    0.286
+    0.091,
+    0.0
    ],
-   "mean": 0.234,
+   "mean": 0.045,
    "class": "PASS",
    "audio_sha256": [
-    "9ff7eb86c5e02b3e",
-    "7e6e2032ca00686b"
+    "eda28be35687a281",
+    "eb94313218919f2a"
    ]
   },
   "plugin": {
    "wer": [
-    0.182,
-    0.286
+    0.091,
+    0.0
    ],
-   "mean": 0.234,
+   "mean": 0.045,
    "class": "PASS",
    "audio_sha256": [
-    "9ff7eb86c5e02b3e",
-    "7e6e2032ca00686b"
+    "eda28be35687a281",
+    "eb94313218919f2a"
    ]
   }
  },
@@ -219,14 +219,14 @@
    "Ho comprato 2 chili di mele."
   ],
   "note": null,
-  "phoonnx": "11.0.0a2",
-  "text2spoken": "0.0.2a313",
+  "phoonnx": "14.0.1a1",
+  "text2spoken": "0.0.2a329",
   "voice_id": "OpenVoiceOS/pipertts_it-IT_miro",
   "engine": "piper",
   "lang_code": "it-IT",
   "phoneme_type": "espeak",
   "alphabet": "ipa",
-  "asr_model": "OpenVoiceOS-Model-Exports/stt_it_fastconformer_hybrid_large_pc_onnx",
+  "asr_model": "OpenVoiceOS/stt_it_fastconformer_hybrid_large_pc_onnx",
   "asr_floor": 0.016,
   "manual": {
    "wer": [
@@ -236,8 +236,8 @@
    "mean": 0.0,
    "class": "PASS",
    "audio_sha256": [
-    "9c9be58c44af52e6",
-    "69cb852345be6f49"
+    "076c5a5517e74beb",
+    "c89ccc801b5d67ff"
    ]
   },
   "index": {
@@ -248,8 +248,8 @@
    "mean": 0.0,
    "class": "PASS",
    "audio_sha256": [
-    "9c9be58c44af52e6",
-    "69cb852345be6f49"
+    "076c5a5517e74beb",
+    "c89ccc801b5d67ff"
    ]
   },
   "plugin": {
@@ -260,8 +260,8 @@
    "mean": 0.0,
    "class": "PASS",
    "audio_sha256": [
-    "9c9be58c44af52e6",
-    "69cb852345be6f49"
+    "076c5a5517e74beb",
+    "c89ccc801b5d67ff"
    ]
   }
  },
@@ -272,49 +272,49 @@
    "Ich habe 3 Bücher gekauft."
   ],
   "note": null,
-  "phoonnx": "11.0.0a2",
-  "text2spoken": "0.0.2a313",
+  "phoonnx": "14.0.1a1",
+  "text2spoken": "0.0.2a329",
   "voice_id": "OpenVoiceOS/pipertts_de-DE_miro",
   "engine": "piper",
   "lang_code": "de-DE",
   "phoneme_type": "espeak",
   "alphabet": "ipa",
-  "asr_model": "OpenVoiceOS-Model-Exports/stt_de_fastconformer_hybrid_large_pc_onnx",
+  "asr_model": "OpenVoiceOS/stt_de_fastconformer_hybrid_large_pc_onnx",
   "asr_floor": 0.075,
   "manual": {
    "wer": [
-    0.111,
+    0.0,
     0.0
    ],
-   "mean": 0.056,
+   "mean": 0.0,
    "class": "PASS",
    "audio_sha256": [
-    "7b0d08e0cf9312b6",
-    "d52ca5c2dd9893fc"
+    "740ff40f5000f2fb",
+    "8e3c8286e8a3bf11"
    ]
   },
   "index": {
    "wer": [
-    0.111,
+    0.0,
     0.0
    ],
-   "mean": 0.056,
+   "mean": 0.0,
    "class": "PASS",
    "audio_sha256": [
-    "7b0d08e0cf9312b6",
-    "d52ca5c2dd9893fc"
+    "740ff40f5000f2fb",
+    "8e3c8286e8a3bf11"
    ]
   },
   "plugin": {
    "wer": [
-    0.111,
+    0.0,
     0.0
    ],
-   "mean": 0.056,
+   "mean": 0.0,
    "class": "PASS",
    "audio_sha256": [
-    "7b0d08e0cf9312b6",
-    "d52ca5c2dd9893fc"
+    "740ff40f5000f2fb",
+    "8e3c8286e8a3bf11"
    ]
   }
  },
@@ -325,49 +325,49 @@
    "Ik heb 4 appels gekocht."
   ],
   "note": null,
-  "phoonnx": "11.0.0a2",
-  "text2spoken": "0.0.2a313",
+  "phoonnx": "14.0.1a1",
+  "text2spoken": "0.0.2a329",
   "voice_id": "OpenVoiceOS/pipertts_nl-NL_miro",
   "engine": "piper",
   "lang_code": "nl-NL",
   "phoneme_type": "espeak",
   "alphabet": "ipa",
-  "asr_model": "OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-nl-onnx",
+  "asr_model": "OpenVoiceOS/yuriyvnv-parakeet-tdt-0.6b-nl-onnx",
   "asr_floor": 0.067,
   "manual": {
    "wer": [
-    0.0,
+    0.1,
     0.0
    ],
-   "mean": 0.0,
+   "mean": 0.05,
    "class": "PASS",
    "audio_sha256": [
-    "a395504a5504bf21",
-    "1a5213129da1a274"
+    "3cd9345956f0ebfb",
+    "7226433941218dcc"
    ]
   },
   "index": {
    "wer": [
-    0.0,
+    0.1,
     0.0
    ],
-   "mean": 0.0,
+   "mean": 0.05,
    "class": "PASS",
    "audio_sha256": [
-    "a395504a5504bf21",
-    "1a5213129da1a274"
+    "3cd9345956f0ebfb",
+    "7226433941218dcc"
    ]
   },
   "plugin": {
    "wer": [
-    0.0,
+    0.1,
     0.0
    ],
-   "mean": 0.0,
+   "mean": 0.05,
    "class": "PASS",
    "audio_sha256": [
-    "a395504a5504bf21",
-    "1a5213129da1a274"
+    "3cd9345956f0ebfb",
+    "7226433941218dcc"
    ]
   }
  },
@@ -378,8 +378,8 @@
    "Jeg har købt 3 bøger."
   ],
   "note": null,
-  "phoonnx": "11.0.0a2",
-  "text2spoken": "0.0.2a313",
+  "phoonnx": "14.0.1a1",
+  "text2spoken": "0.0.2a329",
   "voice_id": "supertonic/F1/da",
   "engine": "supertonic",
   "lang_code": "da",
@@ -399,20 +399,20 @@
    "mean": 0.125,
    "class": "PASS",
    "audio_sha256": [
-    "e2c8102c66363b73",
-    "a58ba1824d6f9a32"
+    "6d84207f696fa414",
+    "73ed7cd44905c007"
    ]
   },
   "plugin": {
    "wer": [
-    0.25,
+    0.375,
     0.0
    ],
-   "mean": 0.125,
+   "mean": 0.188,
    "class": "PASS",
    "audio_sha256": [
-    "6a9f070f937172d5",
-    "d91a96a394d4ccbe"
+    "4058a1efd61fc314",
+    "a74050e7a0ab3d72"
    ]
   }
  },
@@ -423,49 +423,49 @@
    "Ad d-uɣaleɣ ɣef 5, ur ttɛeṭṭil ara!"
   ],
   "note": "sentences not checked by a native speaker",
-  "phoonnx": "11.0.0a2",
-  "text2spoken": "0.0.2a313",
+  "phoonnx": "14.0.1a1",
+  "text2spoken": "0.0.2a329",
   "voice_id": "OpenVoiceOS/phoonnx_kab-DZ_miro_o2i",
   "engine": "phoonnx",
   "lang_code": "kab-DZ",
   "phoneme_type": "orthography2ipa",
   "alphabet": "ipa",
-  "asr_model": "OpenVoiceOS-Model-Exports/nvidia-kab-conformer-transducer-large-onnx",
+  "asr_model": "OpenVoiceOS/nvidia-kab-conformer-transducer-large-onnx",
   "asr_floor": 0.1,
   "manual": {
    "wer": [
-    0.429,
-    0.375
+    0.286,
+    0.5
    ],
-   "mean": 0.402,
+   "mean": 0.393,
    "class": "PASS",
    "audio_sha256": [
-    "9b7575e49307e7bd",
-    "cf85e1b0d9dc6ef3"
+    "f5368f41f79c2d4b",
+    "039fa2e53088e2e1"
    ]
   },
   "index": {
    "wer": [
-    0.429,
-    0.375
+    0.286,
+    0.5
    ],
-   "mean": 0.402,
+   "mean": 0.393,
    "class": "PASS",
    "audio_sha256": [
-    "9b7575e49307e7bd",
-    "cf85e1b0d9dc6ef3"
+    "f5368f41f79c2d4b",
+    "039fa2e53088e2e1"
    ]
   },
   "plugin": {
    "wer": [
-    0.429,
-    0.375
+    0.286,
+    0.5
    ],
-   "mean": 0.402,
+   "mean": 0.393,
    "class": "PASS",
    "audio_sha256": [
-    "9b7575e49307e7bd",
-    "cf85e1b0d9dc6ef3"
+    "f5368f41f79c2d4b",
+    "039fa2e53088e2e1"
    ]
   }
  },
@@ -476,49 +476,49 @@
    "ट्रेन 5 बजे आएगी, देर मत करना!"
   ],
   "note": null,
-  "phoonnx": "11.0.0a2",
-  "text2spoken": "0.0.2a313",
+  "phoonnx": "14.0.1a1",
+  "text2spoken": "0.0.2a329",
   "voice_id": "facebook/mms-tts-hin-Hindi",
   "engine": "transformers",
   "lang_code": "hi",
   "phoneme_type": "graphemes",
   "alphabet": "unicode",
-  "asr_model": "OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-hi-onnx",
+  "asr_model": "OpenVoiceOS/ai4bharat-indicconformer-hi-onnx",
   "asr_floor": 0.021,
   "manual": {
    "wer": [
     0.0,
-    0.0
+    0.143
    ],
-   "mean": 0.0,
+   "mean": 0.071,
    "class": "PASS",
    "audio_sha256": [
-    "46c4e97f949855e4",
-    "e051e8c430a7588c"
+    "7fee46eb34348bad",
+    "293cd27c18a30062"
    ]
   },
   "index": {
    "wer": [
     0.0,
-    0.0
+    0.143
    ],
-   "mean": 0.0,
+   "mean": 0.071,
    "class": "PASS",
    "audio_sha256": [
-    "46c4e97f949855e4",
-    "e051e8c430a7588c"
+    "7fee46eb34348bad",
+    "293cd27c18a30062"
    ]
   },
   "plugin": {
    "wer": [
     0.0,
-    0.0
+    0.143
    ],
-   "mean": 0.0,
+   "mean": 0.071,
    "class": "PASS",
    "audio_sha256": [
-    "46c4e97f949855e4",
-    "e051e8c430a7588c"
+    "7fee46eb34348bad",
+    "293cd27c18a30062"
    ]
   }
  },
@@ -529,14 +529,14 @@
    "ট্রেন 5 টায় আসবে, দেরি কোরো না!"
   ],
   "note": null,
-  "phoonnx": "11.0.0a2",
-  "text2spoken": "0.0.2a313",
+  "phoonnx": "14.0.1a1",
+  "text2spoken": "0.0.2a329",
   "voice_id": "facebook/mms-tts-ben-Bengali",
   "engine": "transformers",
   "lang_code": "bn",
   "phoneme_type": "graphemes",
   "alphabet": "unicode",
-  "asr_model": "OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-bn-onnx",
+  "asr_model": "OpenVoiceOS/ai4bharat-indicconformer-bn-onnx",
   "asr_floor": 0.153,
   "manual": {
    "wer": [
@@ -546,8 +546,8 @@
    "mean": 0.214,
    "class": "PASS",
    "audio_sha256": [
-    "d5f13b9fa4c2b34d",
-    "2cff0673f5d51341"
+    "d211b7009b1f45c2",
+    "caffeaf91ff17ae8"
    ]
   },
   "index": {
@@ -558,8 +558,8 @@
    "mean": 0.214,
    "class": "PASS",
    "audio_sha256": [
-    "d5f13b9fa4c2b34d",
-    "2cff0673f5d51341"
+    "d211b7009b1f45c2",
+    "caffeaf91ff17ae8"
    ]
   },
   "plugin": {
@@ -570,8 +570,8 @@
    "mean": 0.214,
    "class": "PASS",
    "audio_sha256": [
-    "d5f13b9fa4c2b34d",
-    "2cff0673f5d51341"
+    "d211b7009b1f45c2",
+    "caffeaf91ff17ae8"
    ]
   }
  },
@@ -579,8 +579,8 @@
   "lang": "mwr",
   "sentences": [],
   "note": "no sentence set and no ASR model: nothing was spoken; the voice language is mtr (Mewari)",
-  "phoonnx": "11.0.0a2",
-  "text2spoken": "0.0.2a313",
+  "phoonnx": "14.0.1a1",
+  "text2spoken": "0.0.2a329",
   "voice_id": "omnivoice/mtr",
   "engine": "omnivoice",
   "lang_code": "mtr",
