@@ -87,7 +87,7 @@ def _run(tmp: Path, *extra: str) -> click.testing.Result:
     args = ["-i", str(src), "-o", str(tmp / "out"), "-l", "pt-PT",
             "--phoneme-type", "graphemes", "--alphabet", "unicode",
             "--skip-audio", "--max-workers", "1", *extra]
-    # fork: the worker skips the re-import that the 3.14 forkserver default does
+    # fork: the worker skips the imports that a spawned worker repeats
     with patch.object(preprocess, "Process", multiprocessing.get_context("fork").Process):
         return click.testing.CliRunner().invoke(preprocess.cli, args)
 
