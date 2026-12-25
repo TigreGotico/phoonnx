@@ -1487,16 +1487,18 @@ def phonevits_symbols(config_data: Dict[str, Any], utterances: List[Utterance],
                       units: Dict[int, List[Tuple[int, Optional[str]]]]) -> Tuple[Dict[str, int], Dict[str, int]]:
     """Write the PhoneVITS symbols into *config_data*; return the grapheme map and the segment index map.
 
-    The grapheme ids start at 13, after the special ids. The segment inventory
+    The grapheme ids start at 13, after the special ids. The clause punctuation of
+    the text has special ids, so it is not a grapheme. The segment inventory
     (``ctc_segments``) lists the segments of all rows in sorted order, with the
     feature vector of each. The VITS ``phoneme_id_map`` is dropped: a phone is
     its feature vector. ``phoneme_type`` keeps the phonemizer that labelled the phones.
     The equal-vector pairs of the inventory are logged.
     """
-    from phoonnx_train.phonevits.units import (FIRST_GRAPHEME_ID, SPECIAL_IDS, equal_vector_pairs, feature_names,
-                                               phonematcher_version, segment_vector)
+    from phoonnx_train.phonevits.units import (FIRST_GRAPHEME_ID, PUNCTUATION, SPECIAL_IDS, equal_vector_pairs,
+                                               feature_names, phonematcher_version, segment_vector)
 
-    graphemes = sorted({c for utt in utterances for c in utt.prepared_text or "" if not c.isspace()})
+    graphemes = sorted({c for utt in utterances for c in utt.prepared_text or ""
+                        if not c.isspace() and c not in PUNCTUATION})
     grapheme_map = {c: FIRST_GRAPHEME_ID + i for i, c in enumerate(graphemes)}
     inventory = sorted({segment for row in units.values() for _, segment in row if segment})
     names = feature_names()
@@ -1520,6 +1522,7 @@ def phonevits_fields(utt: Utterance, units: List[Tuple[int, Optional[str]]], gra
                      teacher_missing: Optional[Counter] = None) -> Dict[str, Any]:
     """The ``text_ids``, ``phone_ids``, ``segment_index``, ``word_spans`` and ``teacher_ids`` of one utterance.
 
+    A clause mark has the same special id in ``text_ids`` and in ``phone_ids``.
     ``phone_ids`` and ``segment_index`` have BOS and EOS around the units, and
     ``segment_index`` is -1 at every position that is not a phone. A word span holds the
     [start, end) range of the word in ``text_ids`` and in ``phone_ids``. Text words split on
@@ -1528,10 +1531,11 @@ def phonevits_fields(utt: Utterance, units: List[Tuple[int, Optional[str]]], gra
     tokenization of *teacher_tokenizer* (a code point that it lacks is counted in
     *teacher_missing*), or absent.
     """
-    from phoonnx_train.phonevits.units import BOS, EOS, WORD, teacher_tokens
+    from phoonnx_train.phonevits.units import BOS, EOS, PUNCTUATION, WORD, teacher_tokens
 
     text = utt.prepared_text or ""
-    text_ids = [BOS] + [WORD if c.isspace() else grapheme_map[c] for c in text] + [EOS]
+    symbol_ids = {**grapheme_map, **PUNCTUATION}
+    text_ids = [BOS] + [WORD if c.isspace() else symbol_ids[c] for c in text] + [EOS]
     text_words = [(m.start() + 1, m.end() + 1) for m in re.finditer(r"\S+", text)]
 
     phone_ids = [BOS] + [unit_id for unit_id, _ in units] + [EOS]

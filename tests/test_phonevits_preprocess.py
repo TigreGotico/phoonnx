@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import click.testing
+import pytest
 
 from phoonnx_train import preprocess
 
@@ -130,8 +131,8 @@ class TestPhoneVitsPreprocess(unittest.TestCase):
                           ",": 7, ".": 8, "!": 9, "?": 10, ":": 11, ";": 12})
 
     def test_grapheme_ids_start_at_13_in_sorted_order(self):
-        # the characters of the three texts without a blank, in code point order
-        chars = ["-", ".", "O", "a", "d", "e", "g", "i", "l", "m", "n", "o", "r", "s", "t", "u", "\u00e1", "\u00e3"]
+        # the characters of the three texts without a blank and the full stop, in code point order
+        chars = ["-", "O", "a", "d", "e", "g", "i", "l", "m", "n", "o", "r", "s", "t", "u", "\u00e1", "\u00e3"]
         self.assertEqual(self.config["grapheme_id_map"], {c: 13 + i for i, c in enumerate(chars)})
         self.assertEqual(self.config["num_symbols"], 13 + len(chars))
 
@@ -192,6 +193,32 @@ class TestPhoneVitsPreprocess(unittest.TestCase):
 
     def test_report_counts(self):
         self.assertIn("PhoneVITS: 3 utterances in, 3 out, 2 mixable, 1 not mixable", self.result.output)
+
+
+def test_text_punctuation_takes_its_special_id():
+    row = preprocess.Utterance("a, b.", Path("a.wav"), phonemes=["a"], prepared_text="a, b.")
+    graphemes, segments = preprocess.phonevits_symbols({"phoneme_id_map": {}}, [row], {id(row): [(4, "a")]})
+    assert set(graphemes) == {"a", "b"}
+    # BOS, a, the comma (7), the word blank, b, the full stop (8), EOS
+    assert preprocess.phonevits_fields(row, [(4, "a")], graphemes, segments)["text_ids"] == [1, 13, 7, 3, 14, 8, 2]
+
+
+@pytest.mark.parametrize("mark, special_id", [(",", 7), (".", 8), ("!", 9), ("?", 10), (":", 11), (";", 12)])
+def test_a_mark_has_one_id_in_the_text_and_in_the_phones(tmp_path, mark, special_id):
+    row = {"text": f"a{mark}", "audio": "a.wav", "phones": ["a", mark]}
+    src = tmp_path / "metadata.jsonl"
+    src.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    args = ["-i", str(src), "-o", str(tmp_path / "out"), "-l", "pt-PT", "--phoneme-type", "graphemes",
+            "--alphabet", "unicode", "--skip-audio", "--max-workers", "1", "--phonevits", "--phonemes-column", "phones"]
+    with patch.object(preprocess, "Process", multiprocessing.get_context("fork").Process):
+        result = click.testing.CliRunner().invoke(preprocess.cli, args)
+    if result.exit_code:
+        raise RuntimeError(result.output)
+    (written,), config = _outputs(tmp_path)
+    # BOS, the letter, the mark, EOS
+    assert (written["text_ids"], written["phone_ids"]) == ([1, 13, special_id, 2], [1, 4, special_id, 2])
+    assert config["grapheme_id_map"] == {"a": 13}
+    assert config["num_symbols"] == 14
 
 
 class TestPhoneColumn(unittest.TestCase):
