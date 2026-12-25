@@ -331,7 +331,9 @@ the `lang_code` of the voice) and uses the entry of that id. The
 `TTSVoice.phonemize` finds the entry of its `lang` in the same way. The text
 normalisation reads the code of the key, and the backend reads `lang`. phoonnx
 builds one phonemizer for each entry, on the first call that needs it. The other
-keys of an entry, such as `version` and `revision`, are provenance data that phoonnx does not read.
+keys of an entry, such as `version` and `revision`, are provenance data. phoonnx
+does not use them to read text; the load checks them, as
+[Packages of the revision](#packages-of-the-revision) tells.
 
 - A language with no entry keeps `phoneme_type`.
 - Language id 0 (`und`) takes IPA input and uses no phonemizer.
@@ -433,6 +435,30 @@ The comparison follows these rules:
 
 To clear a mismatch warning, install the phonemizer release of the trained block, or
 train the voice again with the running phonemizer.
+
+### Packages of the revision
+
+A `revision` of the form `name==version;name==version` names each package that
+made the training phonemes. When `TTSVoice` loads a voice, it looks for each of
+these packages in the installed distributions. The check reads
+`phonemizer_identity` and each entry of `phonemizer_identity_by_lang`. It runs
+on the load path, before the load returns.
+
+A missing package can change the phonemes with no error. For example, text2spoken
+without tugalex reads Portuguese text in another way. phoonnx logs one warning
+for all missing packages. The warning names each package and the languages
+whose revision names it:
+
+```text
+WARNING - Voice model was trained with packages that are not installed: tugalex (pt-PT, pt-BR). The voice loads, but its pronunciation can differ from training. Install them: pip install tugalex
+```
+
+- The voice loads and speaks as usual.
+- A package that is installed at another version gives no warning here. The
+  provenance comparison above reports it.
+- A revision that is a hash, such as `sc2:...`, names no package and is not
+  checked.
+- An engine that reads text and not phonemes is not checked.
 
 ## Engine Enum
 

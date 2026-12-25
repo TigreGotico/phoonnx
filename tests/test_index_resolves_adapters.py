@@ -29,7 +29,8 @@ def _resolve(index: Dict[str, dict]) -> Tuple[int, List[str]]:
     with patch.object(voice, "get_adapter", side_effect=adapter_mock), \
             patch.object(voice, "detect_engine", side_effect=no_detection), \
             patch.object(voice.PhoneticSpellings, "from_lang", side_effect=FileNotFoundError), \
-            patch.object(voice.TTSVoice, "_start_provenance_check", return_value=None):
+            patch.object(voice.TTSVoice, "_start_provenance_check", return_value=None), \
+            patch.object(voice.TTSVoice, "_check_revision_packages", return_value=None):
         for voice_id, entry in index.items():
             try:
                 config = SimpleNamespace(lang_code=entry["lang"], engine=Engine(entry["engine"]))
@@ -70,6 +71,7 @@ class TestIndexResolvesAdapters(unittest.TestCase):
         with patch.object(voice, "get_adapter", wraps=get_adapter) as lookup, \
                 patch.object(voice.PhoneticSpellings, "from_lang", side_effect=FileNotFoundError), \
                 patch.object(voice.TTSVoice, "_start_provenance_check", return_value=None), \
+                patch.object(voice.TTSVoice, "_check_revision_packages", return_value=None), \
                 patch.object(VitsAdapter, "configure"):
             config = SimpleNamespace(lang_code="en-US", engine=Engine("vosk"))
             tts = voice.TTSVoice(session=None, config=config, phonemizer=MagicMock())

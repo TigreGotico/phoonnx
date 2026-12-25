@@ -9,6 +9,7 @@ any future architecture without code changes here.
 import copy
 import dataclasses
 import hashlib
+import importlib.metadata
 import json
 import os.path
 import re
@@ -124,6 +125,31 @@ def _write_wav(path: str, audio: np.ndarray, sample_rate: int) -> str:
         w.setframerate(int(sample_rate))
         w.writeframes((pcm * 32767.0).astype("<i2").tobytes())
     return path
+
+
+def _missing_revision_packages(blocks: Mapping[str, Any]) -> Dict[str, List[str]]:
+    """The packages that a ``name==version`` revision names and that are not installed.
+
+    *blocks* maps a language code to a recorded identity block. The result maps each missing distribution to the
+    languages whose revision names it. A revision that is a hash, such as
+    ``sc2:...``, names no package.
+    """
+    missing: Dict[str, List[str]] = {}
+    for lang, block in blocks.items():
+        revision = block.get("revision") if isinstance(block, Mapping) else None
+        if not isinstance(revision, str):
+            continue
+        for pin in revision.split(";"):
+            name = pin.partition("==")[0].strip()
+            if "==" not in pin or not name:
+                continue
+            try:
+                importlib.metadata.distribution(name)
+            except importlib.metadata.PackageNotFoundError:
+                langs = missing.setdefault(name, [])
+                if lang not in langs:
+                    langs.append(lang)
+    return missing
 
 
 def _unlink(path: str) -> None:
@@ -507,7 +533,30 @@ class TTSVoice:
         # Let the adapter set up engine-specific runtime state (e.g. Matcha
         # building its vocoder from config.engine_params).
         self.adapter.configure(self.config)
+        self._check_revision_packages(voice_name)
         self._provenance_thread = self._start_provenance_check(voice_name)
+
+    def _check_revision_packages(self, voice_name: str) -> None:
+        """Warn when a package that the training revision names is not installed.
+
+        A revision of the form ``name==version;...`` names the packages that
+        made the training phonemes. A missing one can change the phonemes with
+        no error: text2spoken without tugalex reads Portuguese text in another
+        way. The check reads ``phonemizer_identity`` and each entry of
+        ``phonemizer_identity_by_lang``, and gives one warning for all missing
+        packages. The voice loads in every case.
+        """
+        if self.config.alphabet == Alphabet.GRAPHEMES or self.adapter.READS_TEXT is True:
+            return
+        blocks: Dict[str, Any] = {self.config.lang_code: self.config.phonemizer_identity}
+        blocks.update(self.config.phonemizer_identity_by_lang)
+        missing = _missing_revision_packages(blocks)
+        if not missing:
+            return
+        names = ", ".join(f"{name} ({', '.join(langs)})" for name, langs in sorted(missing.items()))
+        LOG.warning(f"Voice {voice_name} was trained with packages that are not installed: {names}. "
+                    "The voice loads, but its pronunciation can differ from training. "
+                    f"Install them: pip install {' '.join(sorted(missing))}")
 
     def _start_provenance_check(self, voice_name: str) -> Optional[threading.Thread]:
         """Start :meth:`_check_provenance` in a daemon thread, or return None when there is nothing to check.
