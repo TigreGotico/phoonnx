@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how to load and synthesise every index voice, check the audio and the ASR transcript, and compare two runs
-source: scripts/voice_sweep.py
+source: scripts/voice_sweep.py, .github/workflows/voice-sweep.yml
 generated: no
 verify: ! comm -23 <(sed '/<!-- agent-hint/,/-->/d;/^uv /d;/^VIRTUAL_ENV/d' docs/voice_sweep.md | grep -oP -- '(?<![\w-])--[a-z][a-z-]*' | sort -u) <(for c in run floor diff; do .venv/bin/python -I scripts/voice_sweep.py $c --help; done | grep -oP -- '(?<![\w-])--[a-z][a-z-]*' | sort -u) | grep . && .venv/bin/python -c "import re,sys; sys.path.insert(0,'scripts'); import voice_sweep as v; p=open('docs/voice_sweep.md').read(); rows=re.findall('^[|] '+chr(96)+'([a-z_]+)'+chr(96)+' [|] (.*) [|]$', p, re.M)[:7]; nums=[float(x) for r in rows for x in re.findall('[0-9]+[.][0-9]+', r[1])]; pct=[float(x)/100 for r in rows for x in re.findall('([0-9]+)%', r[1])]; ok=[r[0] for r in rows]==list(v.PROBLEMS) and nums==[v.SILENCE_RMS, v.MIN_SECONDS_PER_CHAR, v.MAX_SECONDS_PER_CHAR, v.DC_LIMIT, v.FULL_SCALE, v.NOISE_FLATNESS] and pct==[v.CLIP_FRACTION]; print(rows); sys.exit(0 if ok else 1)"
 see: benchmarking.md, choose_voice.md
@@ -24,7 +24,7 @@ A voice passes when it loads through the index path (`TTSModelInfo.load`) and `T
 | `clipped` | more than 1% of the samples at full scale (0.99) |
 | `noise` | a median spectral flatness above 0.3 in the frames within 20 dB of the loudest |
 
-On full sentences, working voices measured 0.061 to 0.146 s per letter or digit, far from both bounds. On a short or number-only text ("A.", "1999.", "5 km/h"), two working piper voices measured up to 0.62 s per letter or digit. Thus a sentence file for the sweep needs full sentences, else `too_long` loses its margin. The standard sentence files have at least 21 letters per sentence. `too_long` catches a voice that loops or does not stop, also in a language without a verified ASR model.
+On full sentences, working voices measured 0.061 to 0.146 s per letter or digit, far from both bounds. On a short or number-only text ("A.", "1999.", "5 km/h"), two working piper voices measured up to 0.62 s per letter or digit. Thus a sentence file for the sweep needs full sentences, else `too_long` loses its margin. The sentences of `docs/data/voice_sweep/sentences.tsv` have at least 20 letters or digits. `too_long` catches a voice that loops or does not stop, also in a language without a verified ASR model.
 
 Where an ASR model is verified for the language, the tool also transcribes the audio and records WER and CER. A wrong token id or a wrong phonemizer gives fluent audio that says the wrong thing, and only the transcript shows it. Coloured noise and speech under noise also pass the audio checks. For a language without a verified ASR model, `ok` means that the audio has none of the faults above. It does not mean that the speech is intelligible.
 
@@ -38,6 +38,7 @@ The sweep runs in an environment that has phoonnx with the language extras of th
 uv venv --python 3.11 .venv-sweep
 VIRTUAL_ENV=.venv-sweep uv pip install --prerelease=allow -e ".[espeak,ar,en,es,pt,ru,he,omnivoice,pockettts,cloning]" \
     onnx-asr soundfile scipy pyarrow
+source .venv-sweep/bin/activate
 ```
 
 A voice whose phonemizer is not installed fails to load, and the sweep records the error.
@@ -62,6 +63,17 @@ HF_HUB_CACHE=/data/sweep-cache python scripts/voice_sweep.py run --sentences sen
     --evict --max-cache-gb 30
 ```
 
+To test one voice, name its language for `floor` and put its id in a file:
+
+```bash
+echo "vosk/tamara" > voices.txt
+python scripts/voice_sweep.py floor --lang ru --out floor.json --reference-dir refs/
+python scripts/voice_sweep.py run --voices voices.txt --sentences docs/data/voice_sweep/sentences.tsv \
+    --asr-floor floor.json --reference-dir refs/ --out run.jsonl --keep-audio
+```
+
+`--keep-audio` keeps the audio files in `run.jsonl.audio/`. After you change a voice, use a new `--out` file, because a run skips each voice that its file already holds.
+
 A separate `HF_HUB_CACHE` keeps the downloads of the sweep away from the cache that your installed voices use.
 
 - `--sentences` is a TSV with the columns `lang`, `id`, `category`, `text` and `source`. Each voice gets the rows of its language whose `id` is in `--sentence-ids` (default `plain digits`). A row whose source starts with `script:` is a sentence for the script, not the language, so it gets no WER.
@@ -81,7 +93,7 @@ Each line of `run.jsonl` is one voice:
 
 | Field | Meaning |
 | --- | --- |
-| `status` | `ok`, or `partial` when some sentences pass and others do not, or `unintelligible` when the WER or CER is above the limit. A failure is `load_failed`, `synth_failed`, `timeout`, `crash`, or a fault from the table above when no sentence passes. `needs_reference` and `no_sentences` mean that the run could not test the voice |
+| `status` | `ok`, or `partial` when some sentences pass and others do not, or `unintelligible` when the WER or CER is above the limit. `partial` and `unintelligible` are failures. The other failures are `load_failed`, `synth_failed`, `timeout`, `crash`, or a fault from the table above when no sentence passes. `needs_reference` and `no_sentences` mean that the run could not test the voice |
 | `error` | what failed: the load or synthesis error, or each failing sentence with its faults |
 | `resolved` | adapter, language code, phoneme type, alphabet and sample rate that the loaded voice uses |
 | `snapshot` | the Hugging Face revision of the model file |
@@ -90,6 +102,50 @@ Each line of `run.jsonl` is one voice:
 | `versions` | the installed versions of phoonnx, onnx-asr, onnxruntime, text2spoken and scriptconv, `null` for a package that is not installed |
 | `asr` | the ASR language, `model` and `verified`. Where the model ran: its `repo`, the `commit` of the snapshot that the session loaded (not the newest commit on the Hub), and the `precision` that ran |
 | `wer`, `cer` | the voice WER is pooled over words: the wrong words of all scored sentences over their reference words. The voice CER is pooled over characters the same way. The per-sentence values stay in `sentences` |
+
+## Run on GitHub Actions
+
+The workflow `.github/workflows/voice-sweep.yml` runs `floor` and `run` on a GitHub runner with 4 CPUs and 16 GB of RAM. Start it on the Actions page of the repository ("Voice Sweep", "Run workflow"), or from a shell:
+
+```bash
+gh workflow run voice-sweep.yml -f voices="pawp-tts-300k/en vosk/tamara"
+```
+
+| Input | Meaning | Default |
+| --- | --- | --- |
+| `voices` | voice ids, separated by spaces | empty: the workflow reads `voice_list` |
+| `voice_list` | a file in the repository with one voice id per line | `docs/data/voice_sweep/one_per_engine.txt` |
+| `sentences` | a sentence file in the repository | `docs/data/voice_sweep/sentences.tsv` |
+| `timeout` | the limit for each voice, in seconds | 1200 |
+
+The command needs write access and reads the default branch. To test a voice that only a branch holds, add `-r` and the branch name. An id with a space in it does not work, in the input or in the file ([issue 1562](https://github.com/TigreGotico/phoonnx/issues/1562)).
+
+The workflow scores the ASR models only for the languages of the list. A voice of a language with a verified model also speaks two FLEURS sentences, thus the sentence file needs no row for that language. Spanish is an exception ([issue 1560](https://github.com/TigreGotico/phoonnx/issues/1560)). For another language, add rows to the sentence file. The `lang` of a row must be equal to the `lang` of the voice in the index, and the `id` must be `plain` or `digits`.
+
+`one_per_engine.txt` holds one voice for each engine that has no record in `docs/data/voice_qa.json`. The voice is the smallest download of the engine in a FLEURS language. An English voice replaces it when its download is at most 10% larger. The only engine without a voice in a FLEURS language is `neutts`.
+
+In `sentences.tsv`, `plain` is text from Article 1 of the Universal Declaration of Human Rights, and `digits` is a sentence with a number.
+
+### Read the result
+
+The page of the run shows one table row for each voice that has a result. The table in [Run](#run) describes the status, the scores and the error. To get all the files, download the artifact `voice-sweep`:
+
+```bash
+gh run download RUN_ID -n voice-sweep
+```
+
+`gh run list -w voice-sweep.yml` shows the run ids. The artifact holds the files that the job wrote before it stopped: the voice ids (`voices.txt`), `run.jsonl`, `floor.json`, the log of the workers (`run.jsonl.worker.log`) and the audio of each sentence (`run.jsonl.audio/`). GitHub deletes it after 90 days.
+
+- A green job does not prove that each voice speaks correctly. `no_sentences` and `needs_reference` keep the job green, but the run did not test that voice. An `ok` with no verified ASR model covers only the audio faults.
+- A voice speaks at most four sentences, so its WER shows if the voice says the right words. It does not rank voices.
+- A red job with a table has a voice that failed, or a step that failed or reached its limit. The limit is 90 minutes for the ASR check and 210 minutes for the sweep. The line above the table says how many voices have a result. For the other voices of `voices.txt`, start a new run with only their ids.
+- A red job without a table has no result. Open the step that failed.
+- `load_failed` also covers a failed download and a full disk. Read the `error`, and run the voice again before you open an issue.
+- "ASR verified" is `false` for a language that usually has a verified model when the download of its FLEURS clips failed. The job stays green. Read `floor.json` and start a new run.
+- A `crash` or a `timeout` of a large voice can show the limit of the runner. `orpheus` has 13.3 GB of weights. Run such a voice on a larger machine before you call it broken.
+- A pull request that changes the workflow, its data or `scripts/voice_sweep.py` runs only `pawp-tts-300k/en`. Its green check says nothing about the other voices.
+
+Open one issue for each cause of a failure. Give the voice id, the `status`, the `error` and a link to the run.
 
 ## Compare two runs
 
