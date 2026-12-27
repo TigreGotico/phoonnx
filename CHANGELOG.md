@@ -1,5 +1,9 @@
 # Changelog
 
+## [15.1.1a1](https://github.com/TigreGotico/phoonnx/tree/15.1.1a1) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.1.0a1...15.1.1a1)
+
 ## [15.1.0a1](https://github.com/TigreGotico/phoonnx/tree/15.1.0a1) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.0.2a1...15.1.0a1)
@@ -337,10 +341,6 @@
 ## [13.0.3a1](https://github.com/TigreGotico/phoonnx/tree/13.0.3a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.0.2a1...13.0.3a1)
-
-**Merged pull requests:**
-
-- fix: seed the voice sweep and pool the voice WER over words [\#1427](https://github.com/TigreGotico/phoonnx/pull/1427) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [13.0.2a1](https://github.com/TigreGotico/phoonnx/tree/13.0.2a1) (2026-12-11)
 
