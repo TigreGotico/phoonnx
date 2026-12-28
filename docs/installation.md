@@ -217,9 +217,8 @@ phoonnx-train\Scripts\Activate.ps1
 If PowerShell refuses to run the script, run `Set-ExecutionPolicy -Scope Process RemoteSigned` first.
 
 Then use the commands for your GPU. If you use more extras, add them to the brackets, for example
-`"phoonnx[train,pt]"`. The `en`, `vi` and `all` extras need a PyTorch older than 2.16.
-If you use one of them, and a command below contains `"torch!=2.14.0,!=2.14.1"`, replace that part with
-`"torch!=2.14.0,!=2.14.1,<2.16"`.
+`"phoonnx[train,pt]"`. If you do not train, write your extras in place of `train`, for example
+`"phoonnx[all]"`.
 
 **NVIDIA GPU on Linux**, Turing (GTX 16 and RTX 20 series) or later, or a **Mac with Apple Silicon**
 and macOS 15 or later. The PyPI build of PyTorch is for these machines:
@@ -245,7 +244,9 @@ you install PyTorch from that index before phoonnx. Find the index for your mach
 The `rocm6.4` index stops at PyTorch 2.9.1. The PyTorch page
 [Previous versions](https://pytorch.org/get-started/previous-versions/) lists more indexes.
 
-In these commands, replace `INDEX` with the index from the table, and `train` with the extras that you use:
+In these commands, replace `INDEX` with the index from the table. The `en`, `vi` and `all` extras need a
+PyTorch older than 2.16. If you use one of them, write `"torch!=2.14.0,!=2.14.1,<2.16"` in place of
+`"torch!=2.14.0,!=2.14.1"`:
 
 ```bash
 pip install "torch!=2.14.0,!=2.14.1" torchaudio --index-url https://download.pytorch.org/whl/INDEX
@@ -264,8 +265,8 @@ refuses, and with the limits you get 2.13.0. Without them, the last command repl
 build, which does not work on the GPUs in the `cu126` row. Do not add `-U` to the last command, because
 uv then also replaces PyTorch with the PyPI build.
 
-To check the result, run this command in the new environment. It prints a version of 2.10 or later and
-a tensor on `cuda:0`, also for an AMD GPU. On a Mac, replace `.cuda()` with `.to('mps')`, and the
+To check the result, run this command in the new environment. It prints a tensor on
+`cuda:0`, also for an AMD GPU, and a version of 2.10 or later that is not 2.14.0 or 2.14.1. On a Mac, replace `.cuda()` with `.to('mps')`, and the
 tensor is on `mps:0`. With no GPU, remove `.cuda()`:
 
 ```bash
