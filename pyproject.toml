@@ -65,7 +65,8 @@ test = [
     "setuptools>=68",
     "wheel",
     # the training-engine tests train tiny models; the CPU wheels come from the
-    # pytorch-cpu index at the end of this file. For the floor, see the train extra.
+    # pytorch-cpu index at the end of this file. The train extra gives the reason
+    # for the torch floor and for the refused torch releases.
     "torch>=2.10,!=2.14.0,!=2.14.1",
     "torchaudio",
     # an older release calls the function that a checkpoint names (CVE-2026-58659)
