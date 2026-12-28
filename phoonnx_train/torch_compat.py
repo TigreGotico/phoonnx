@@ -1,5 +1,6 @@
 """torch version compatibility helpers for phoonnx_train."""
 import inspect
+import pathlib
 from contextlib import contextmanager
 from typing import Any, Dict
 
@@ -8,13 +9,17 @@ import torch
 
 @contextmanager
 def trusting_torch_load():
-    """torch>=2.6 defaults torch.load(weights_only=True), which rejects
-    pickled Lightning checkpoints. Loading your own checkpoint is trusted —
-    force weights_only=False for the duration of the context."""
+    """In this context a ``torch.load`` that does not set ``weights_only`` loads
+    pickled objects, as the Lightning checkpoint of a resumed run needs. torch
+    2.6 and later refuse them by default. A file that can come from another
+    person, such as a dataset tensor, must ask for ``weights_only=True``,
+    which this context keeps."""
     orig = torch.load
 
     def _load(*a: Any, **k: Any):
-        k["weights_only"] = False
+        # Lightning passes None for "not set"
+        if k.get("weights_only") is None:
+            k["weights_only"] = False
         return orig(*a, **k)
 
     torch.load = _load
@@ -22,6 +27,16 @@ def trusting_torch_load():
         yield
     finally:
         torch.load = orig
+
+
+def allowing_saved_paths():
+    """A context in which ``torch.load(weights_only=True)`` also reads a
+    ``PosixPath``, which the ``piper_train`` package of rhasspy/piper saved in
+    its hyperparameters. torch still refuses any other class. Python 3.13
+    pickles the class under the name ``pathlib._local.PosixPath``."""
+    path = pathlib.PosixPath
+    return torch.serialization.safe_globals(
+        [(path, "pathlib.PosixPath"), (path, "pathlib._local.PosixPath")])
 
 
 def read_checkpoint(path: Any) -> Dict[str, Any]:

@@ -329,7 +329,7 @@ class ForwardTTSTrainingEngine(BaseTrainingEngine):
             # computed from — anything else drifts against the mel frames
             import torch
 
-            wav = torch.load(norm_path).squeeze(0).numpy()
+            wav = torch.load(norm_path, weights_only=True).squeeze(0).numpy()
         else:
             _LOG.warning(
                 "normalized-audio cache %s not found — extracting F0 from the "
@@ -347,7 +347,7 @@ class ForwardTTSTrainingEngine(BaseTrainingEngine):
         if spec_path.exists():
             import torch
 
-            t_mel = torch.load(spec_path).shape[-1]
+            t_mel = torch.load(spec_path, weights_only=True).shape[-1]
             diff = len(f0) - t_mel
             if abs(diff) > 2:
                 _LOG.warning(

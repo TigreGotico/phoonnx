@@ -30,7 +30,7 @@ tensorboard --logdir <default-root-dir>/lightning_logs
 >
 > This warning applies to every training, evaluation and export command on this page. It covers every option, argument and `engine_params` key that takes a checkpoint or a pretrained model. Some examples are `--resume-from-checkpoint`, `--consistency-teacher`, `--warm-start`, `--warm-start-from`, `f0_path`, `plbert_dir` and the checkpoint that you give to `export_onnx`. It also covers a preprocessed dataset from another person, because its `.pt` files can contain code too.
 >
-> These commands need PyTorch Lightning 2.6.6 or later (see [Training extras](../installation.md#training-extras)). To upgrade an older release, run `pip install --pre -U "phoonnx[train]"`. No version makes an untrusted file safe. When a checkpoint loads as "weights only", the run does not restore the optimizer. This does not mean that the file is safe.
+> These commands need PyTorch Lightning 2.6.6 or later and PyTorch 2.10 or later. To upgrade an older release, follow [Training extras](../installation.md#training-extras). No version makes an untrusted file safe. When a checkpoint loads as "weights only", the run does not restore the optimizer. This does not mean that the file is safe.
 >
 > Use only a file that you made, or one from a person or publisher that you know and trust. A file on the Hugging Face Hub is not safe by default. Load any other file only in an isolated container or virtual machine that holds no passwords, keys or private data. A Python virtual environment gives no protection.
 
@@ -106,7 +106,7 @@ voice = TTSVoice.load("exported/epoch=99-step=25000.ckpt.onnx", "exported/epoch=
 chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 ```
 
-`language` takes an id or a code. `lang_id_for` (`phoonnx/config.py`) finds the id of a code in `lang_id_map`: first the full code, then its primary subtag, so `pt-AO` gets the id of `pt`. It ignores the case of the code and reads `_` as `-`. Preprocess finds the id of `--language` with the same function, and so do the scoreboard and `eval_loop.py` for the config's `lang_code`. A code with no match gives a `ValueError` that lists the codes of the voice. A code also sets the language of the text stages (see [SynthesisConfig](../configuration.md)). A call with no `language` feeds plain text the id of the voice's `lang_code`, found with `lang_id_for`. When the map has no id for that code, and for phonemic input, the engine feeds id 0, so give id 0 to the IPA mode of the model.
+`language` takes an id or a code. `lang_id_for` (`phoonnx/config.py`) finds the id of a code in `lang_id_map`: first the full code, then its primary subtag, so `pt-AO` gets the id of `pt`. It ignores the case of the code and reads `_` as `-`. Preprocess finds the id of `--language` with the same function, and so do the scoreboard and `eval_loop.py` for the config's `lang_code`. Synthesis then also takes the nearest code of the map (see [Language codes](../configuration.md#language-codes)), so `pt-AO` gets the id of `pt-PT` in a map without `pt`. A code with no match gives a `ValueError` that lists the codes of the voice. A code also sets the language of the text stages (see [SynthesisConfig](../configuration.md)). A call with no `language` feeds plain text the id of the voice's `lang_code`, found in the same way. When the map has no id for that code, and for phonemic input, the engine feeds id 0, so give id 0 to the IPA mode of the model.
 
 ## train.py options
 

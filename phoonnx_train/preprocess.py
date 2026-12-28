@@ -432,7 +432,8 @@ def next_result(result_queue: Queue, task_queue: JoinableQueue,
     "speaker_id",
     type=int,
     default=None,
-    help="Specify a fixed speaker ID (0, 1, etc.) for a single speaker dataset.",
+    help="Write a fixed speaker ID (0, 1, etc.) in each row of a single speaker dataset. "
+         "The trained voice still has one speaker and no speaker input.",
 )
 @click.option(
     "--phoneme-type",
@@ -1335,7 +1336,7 @@ def cli(
             if utt.audio_spec_path is not None:
                 spec_frames = utt.spec_frames
                 if spec_frames is None:
-                    spec_frames = torch.load(utt.audio_spec_path, map_location="cpu").size(-1)
+                    spec_frames = torch.load(utt.audio_spec_path, map_location="cpu", weights_only=True).size(-1)
                 if spec_frames < len(utt.phoneme_ids):
                     _LOGGER.warning(
                         "Skipping utterance with more phonemes (%d) than spectrogram frames (%d), "

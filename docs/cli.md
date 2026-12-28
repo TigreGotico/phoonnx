@@ -185,6 +185,8 @@ $ phoonnx-voices export de_DE-thorsten-medium/model.onnx thorsten-sherpa --to sh
 Error: sherpa-onnx reads one code point per symbol; this voice reads 'aɪ' (2 code points) as the ids [161]
 ```
 
+A voice that does not load, for example because its config is wrong, also gives an `Error:` line with the reason and exit status 1.
+
 [Run a voice in Piper or sherpa-onnx](training/export.md#run-a-voice-in-piper-or-sherpa-onnx) shows a full export and the runtime that reads it.
 
 ---

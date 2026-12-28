@@ -348,6 +348,18 @@ class TestGetTts(unittest.TestCase):
                 plugin.get_tts("olá", "/tmp/out.wav", voice=v.voice_id, lang=lang)
                 self.assertEqual(self._synth_config_from_call(v.tts_voice).language, expected)
 
+    def test_get_tts_tells_a_multi_language_voice_a_call_language_that_it_lacks(self):
+        # The voice then raises the ValueError that lists its languages. The plugin
+        # language, which the call did not name, is not forced on the voice.
+        v = _FakeVoiceInfo("OpenVoiceOS/multi", lang="pt-PT")
+        v.langs = ["pt-PT", "mwl"]
+        v.tts_voice.takes_language.side_effect = lambda code: code in v.langs
+        plugin, _ = _make_plugin(config={"lang": "en-US"}, voices=[v])
+        with patch.object(opm, "wave"):
+            for lang, expected in (("fr-FR", "fr-FR"), (None, None)):
+                plugin.get_tts("salut", "/tmp/out.wav", voice=v.voice_id, lang=lang)
+                self.assertEqual(self._synth_config_from_call(v.tts_voice).language, expected)
+
     def test_get_tts_without_a_language_keeps_the_language_of_a_voice_without_langs(self):
         # SuperTonic takes any of its languages, so the plugin language must not
         # replace the language of the voice the call names.

@@ -128,7 +128,7 @@ class PhoonnxDataset(Dataset):
             if utt.speaker_id is not None
             else None,
             text=utt.text,
-            d_vector=torch.load(utt.d_vector_path).reshape(-1).float()
+            d_vector=torch.load(utt.d_vector_path, weights_only=True).reshape(-1).float()
             if utt.d_vector_path is not None
             else None,
             language_id=LongTensor([utt.language_id])
@@ -298,8 +298,8 @@ class UtteranceCollate:
             audio_padded[utt_idx, :, :audio_length] = utt.audio_norm
             audio_lengths[utt_idx] = audio_length
 
-            if utt.speaker_id is not None:
-                assert speaker_ids is not None
+            # a dataset row can hold a speaker id that the model has no table for
+            if speaker_ids is not None:
                 speaker_ids[utt_idx] = utt.speaker_id
 
             if self.has_d_vector:

@@ -42,6 +42,8 @@ Each line of the output has this form:
 
 ## 2. Fine-tune from the released weights
 
+> **Warning:** A checkpoint can contain code, and this command can run that code. Read the [warning about checkpoints](../training.md#resuming-and-fine-tuning) before you use a file from another person.
+
 ```bash
 python -m phoonnx_train.mosstts.train \
   --train-jsonl data/train.codes.jsonl \
