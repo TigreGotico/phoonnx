@@ -159,18 +159,23 @@ code, for example `fi`, `hi`, `pl`, `tr` or `uk`. The full list is in `pyproject
 
 ### Training extras
 
-The `train` extra needs PyTorch 2.10 or later. Older releases have
-[CVE-2026-24747](https://github.com/advisories/GHSA-63cw-57p8-fm3p): a crafted `.pt` or
-checkpoint file can corrupt memory and may run code, even when PyTorch loads it with
-`weights_only=True`.
+The `train`, `en`, `vi` and `all` extras need PyTorch 2.10 or later, but not 2.14.0 or 2.14.1. The
+refused releases have a security defect, also when PyTorch loads a file with `weights_only=True`:
 
-Also with PyTorch 2.10 or later, train, resume and fine-tune only with datasets and checkpoints
+- Before 2.10, a crafted `.pt` or checkpoint file can corrupt memory and may run code
+  ([CVE-2026-24747](https://github.com/advisories/GHSA-63cw-57p8-fm3p)).
+- In 2.14.0 and 2.14.1, a crafted file can read text files of your computer
+  ([GHSA-v32g-mr63-3j83](https://github.com/pytorch/pytorch/security/advisories/GHSA-v32g-mr63-3j83)).
+
+Also with a PyTorch that has neither defect, train, resume and fine-tune only with datasets and checkpoints
 from a source that you trust. phoonnx loads some checkpoints with `weights_only=False`, for
 example the checkpoint of a resumed run, and a crafted one can run code.
 
 To upgrade, make a new virtual environment and install phoonnx in it. Do not upgrade PyTorch in the
 old environment. The CUDA 12 and CUDA 13 packages of PyTorch write some NVIDIA libraries to the same
-files, so pip and uv can leave a library there that does not fit your GPU.
+files, so pip and uv can leave a library there that does not fit your GPU. If the old environment has a
+refused PyTorch from a PyTorch index, do not upgrade `phoonnx[train]` there either, because pip and uv
+then replace that PyTorch with the PyPI build.
 
 Use Python 3.12. The `train` extra also installs on Python 3.11, 3.13 and 3.14, but PyTorch and
 `torchaudio` do not have all builds for Python 3.15. If you add a language extra or `all`, use only
@@ -209,7 +214,7 @@ If PowerShell refuses to run the script, run `Set-ExecutionPolicy -Scope Process
 
 Then use the commands for your GPU. If you use more extras, add them to the brackets, for example
 `"phoonnx[train,pt]"`. The `en`, `vi` and `all` extras need a PyTorch older than 2.16.
-If you use one of them, write `"torch<2.16"` in place of `torch` in the command for a PyTorch index.
+If you use one of them, write `"torch!=2.14.0,!=2.14.1,<2.16"` in the command for a PyTorch index.
 
 **NVIDIA GPU on Linux**, Turing (GTX 16 and RTX 20 series) or later, or a **Mac with Apple Silicon**
 and macOS 15 or later. The PyPI build of PyTorch is for these machines:
@@ -237,18 +242,21 @@ The `rocm6.4` index stops at PyTorch 2.9.1. The PyTorch page
 In these commands, replace `INDEX` with the index from the table:
 
 ```bash
-pip install torch torchaudio --index-url https://download.pytorch.org/whl/INDEX
+pip install "torch!=2.14.0,!=2.14.1" torchaudio --index-url https://download.pytorch.org/whl/INDEX
 pip install --pre "phoonnx[train]"
 ```
 
 With uv, the two commands are:
 
 ```bash
-uv pip install torch torchaudio --index-url https://download.pytorch.org/whl/INDEX
+uv pip install "torch!=2.14.0,!=2.14.1" torchaudio --index-url https://download.pytorch.org/whl/INDEX
 uv pip install --prerelease=allow "phoonnx[train]"
 ```
 
-Do not add `-U` to the last command, because uv then replaces PyTorch with the PyPI build.
+Do not remove the limits on `torch`. The newest release in the `cu126` index is 2.14.1, which phoonnx
+refuses, and with the limits you get 2.13.0. Without them, the last command replaces 2.14.1 with the PyPI
+build, which does not work on the GPUs in the `cu126` row. Do not add `-U` to the last command, because
+uv then also replaces PyTorch with the PyPI build.
 
 To check the result, run this command in the new environment. It prints a version of 2.10 or later and
 a tensor on `cuda:0`, also for an AMD GPU. On a Mac, replace `.cuda()` with `.to('mps')`, and the

@@ -23,18 +23,14 @@ def accepts(extra, version):
     return all(specifier.contains(version) for specifier in torch)
 
 
-def xfail(extra, issue):
-    return pytest.param(extra, marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=issue))
-
-
 @pytest.mark.parametrize("version", ["2.6.0", "2.9.1"])
-@pytest.mark.parametrize("extra", ["train", "test", *(xfail(e, "phoonnx#1539") for e in ("en", "vi", "all"))])
+@pytest.mark.parametrize("extra", EXTRAS)
 def test_an_extra_refuses_a_torch_with_cve_2026_24747(extra, version):
     assert not accepts(extra, version)
 
 
 @pytest.mark.parametrize("version", ["2.14.0", "2.14.1", "2.14.1+cu126"])
-@pytest.mark.parametrize("extra", [xfail(e, "phoonnx#1540") for e in EXTRAS])
+@pytest.mark.parametrize("extra", EXTRAS)
 def test_an_extra_refuses_a_torch_with_ghsa_v32g_mr63_3j83(extra, version):
     assert not accepts(extra, version)
 
