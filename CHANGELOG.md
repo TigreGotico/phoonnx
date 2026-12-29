@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.1.2a1](https://github.com/TigreGotico/phoonnx/tree/15.1.2a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.1.1a2...15.1.2a1)
+
+**Merged pull requests:**
+
+- fix: need the o2i packages that read unlisted compounds [\#1603](https://github.com/TigreGotico/phoonnx/pull/1603) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.1.1a2](https://github.com/TigreGotico/phoonnx/tree/15.1.1a2) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.1.1a1...15.1.1a2)
@@ -333,10 +341,6 @@
 ## [13.2.0a1](https://github.com/TigreGotico/phoonnx/tree/13.2.0a1) (2026-12-12)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.1.0a1...13.2.0a1)
-
-**Merged pull requests:**
-
-- feat: pick the phonemizer for each language of a multi-language voice [\#1431](https://github.com/TigreGotico/phoonnx/pull/1431) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [13.1.0a1](https://github.com/TigreGotico/phoonnx/tree/13.1.0a1) (2026-12-11)
 
