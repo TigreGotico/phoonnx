@@ -388,19 +388,15 @@ class XVitsAdapter(BaseOnnxAdapter):
             alone = [voice.frontend.phonemize_flat(word, stages) for word in plain.split()]
             words_of = align_words([symbol for segment in segments for symbol in segment.phonemes], alone)
         tokenizer = voice.tokenizer
-        # The recordings of all styles have one level, so a whisper is as loud as a shout until
-        # this gain lowers it. The voice applies it after it levels the sentence.
-        gains = self.runtime["defaults"].get("style_gain_db", {}) if self.runtime else {}
-        gain_db = gains.get(config.extra.get("style"), 0.0)
         start = 0
         for segment in segments:
             symbols = list(segment.phonemes)
             ids = tokenizer.tokenize(symbols)
-            params: Dict[str, Any] = {"gain": 10 ** (gain_db / 20)} if gain_db else {}
+            params: Dict[str, Any] = {}
             if words_of is not None:
                 chunk_words = words_of[start:start + len(symbols)]
-                params.update(token_words=self._token_words(tokenizer, symbols, chunk_words, ids),
-                              word_flags=flags if marked else None)
+                params = {"token_words": self._token_words(tokenizer, symbols, chunk_words, ids),
+                          "word_flags": flags if marked else None}
             start += len(symbols)
             if ids:
                 yield Utterance(text=segment.text, symbols=tuple(symbols), ids=tuple(ids), params=params)
@@ -502,6 +498,12 @@ class XVitsAdapter(BaseOnnxAdapter):
                 template_offset(offsets, self.template, scale, style, "energy") * token_strength,
                 template_offset(offsets, self.template, scale, style, "tilt") * token_strength)
 
+    def output_gain(self, params: Mapping[str, Any]) -> float:
+        """The level of the style of the call: the recordings of all styles have one level, so
+        a whisper is as loud as a shout until this gain lowers it."""
+        gains = self.runtime["defaults"].get("style_gain_db", {}) if self.runtime else {}
+        return 10 ** (gains.get(params.get("style") or None, 0.0) / 20)
+
     def synthesize(self, request: AdapterSynthesisRequest,
                    session: onnxruntime.InferenceSession) -> AdapterSynthesisResult:
         if self.runtime is None or any(part is None for part in (self.durations, self.acoustic, self.predictor)):
@@ -513,7 +515,7 @@ class XVitsAdapter(BaseOnnxAdapter):
         stats = predictor["stats"]
         styles = predictor["styles"]
         n_targets = predictor.get("n_targets", N_TARGETS)
-        style = p.get("style")
+        style = p.get("style") or None
         if style is not None and style not in styles:
             raise ValueError(f"unknown x-vits style {style!r}; the valid styles are {styles}")
         mode = p.get("emphasis", "auto")
@@ -526,12 +528,15 @@ class XVitsAdapter(BaseOnnxAdapter):
         symbols = [self.symbols.get(int(i), "?") for i in ids[0]]
         x, mask = session.run(None, {"ids": ids, "lengths": np.asarray(request.phoneme_lengths, np.int64)})
         style_index = None if style is None else 1 + styles.index(style)
-        temperature = np.array(per_channel(
-            p.get("prosody_temperature") or defaults["style_temperature"].get(style, defaults["pp_temperature"]),
-            n_targets), np.float32).reshape(1, -1, 1)
+        temperature = p.get("prosody_temperature")
+        if temperature is None:
+            temperature = defaults["style_temperature"].get(style, defaults["pp_temperature"])
+        temperature = np.array(per_channel(temperature, n_targets), np.float32).reshape(1, -1, 1)
         strength = float(p.get("style_strength", 1.0))
-        guidance = [1.0 + strength * (weight - 1.0) for weight in per_channel(
-            p.get("guidance") or defaults.get("style_guidance", {}).get(style, defaults["pp_guidance"]), n_targets)]
+        guidance = p.get("guidance")
+        if guidance is None:
+            guidance = defaults.get("style_guidance", {}).get(style, defaults["pp_guidance"])
+        guidance = [1.0 + strength * (weight - 1.0) for weight in per_channel(guidance, n_targets)]
         steps = int(p.get("steps") or defaults["pp_steps"])
         y = self._sample_prosody(x, mask, style_index, temperature, guidance, steps, rng)
         prosody = self._decode(y, mask)

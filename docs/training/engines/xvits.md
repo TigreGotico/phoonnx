@@ -70,12 +70,11 @@ engine_params = {
 voice = TTSVoice.load(
     str(voice_dir / "encoder.onnx"),
     str(voice_dir / "config.json"),
-    lang_code="en",
     engine_params={key: str(path) for key, path in engine_params.items()},
 )
 ```
 
-Set `lang_code="en"` for `fdemelo/x-vits`. Its config names the espeak voice `en` and the language `en_US`. phoonnx reads the language, so without `lang_code` it phonemizes with `en-us`. The voice was trained on the IDs of the espeak `en` voice. The index entry sets this with `phonemizer_lang`.
+The config of `fdemelo/x-vits` names the espeak voice `en`, and the voice folder phonemizes with it. The voice was trained on the IDs of that espeak voice. The language of the index entry is `en-US`, so the entry names the espeak voice with `phonemizer_lang`.
 
 `durations_path`, `acoustic_path`, `predictor_path` and `runtime_path` are necessary. A voice without `prominence_path` stresses only marked words, and a voice without `emphasis_template_path` stresses no word. A voice of the x-vits 0.1 runtime has no `speakers.npz`.
 
@@ -83,11 +82,11 @@ A config with a `pronunciation` key names the word readings file of the voice, i
 
 ## Options
 
-Pass the options in `SynthesisConfig.extra`. `length_scale` is a normal `SynthesisConfig` field.
+Pass the options in `SynthesisConfig.extra`. `length_scale` is a normal `SynthesisConfig` field. An option in the `engine_params` of the voice config is the default of the voice, and the option of the call replaces it.
 
 | Option | Values | Effect |
 | --- | --- | --- |
-| `style` | a style of the voice, or none | The speaking style. A name that is not a style of the voice raises `ValueError`, and the message lists the valid names. With no style, the prosody model runs without a style and without guidance. |
+| `style` | a style of the voice, or none | The speaking style. A name that is not a style of the voice raises `ValueError`, and the message lists the valid names. With no style, or an empty string, the prosody model runs without a style and without guidance. |
 | `style_strength` | a number, 1 by default | How far the style goes. Each guidance weight moves to `1 + style_strength * (weight - 1)`: 0 gives the style without guidance, and a number above 1 exaggerates it. |
 | `guidance` | `"a"`, `"timing,rest"`, `"timing,pitch,energy"` or `"timing,pitch,energy,effort"` | The guidance weight of each prosody target. The default is the `style_guidance` of the style in `runtime.json`, or `pp_guidance`. |
 | `prosody_temperature` | the same form as `guidance` | The size of the prosody noise of each target. The default is the `style_temperature` of the style, or `pp_temperature`. More noise gives more variety between two seeds. |
@@ -113,7 +112,7 @@ The noise scales and the length scale default to the values in `runtime.json`, n
 | Key of `defaults` | Effect |
 | --- | --- |
 | `style_length_scale` | The pace of a style. A call's `length_scale` changes it in proportion: twice the default `length_scale` gives twice the frames of the style. |
-| `style_gain_db` | The level of a style, in dB. phoonnx applies it after it levels the sentence, so a whisper stays quieter than the other styles when `AudioPost.normalize` is on. The level applies to text input, not to input that is phonemes already (`SynthesisConfig.input_alphabet`). |
+| `style_gain_db` | The level of a style, in dB. phoonnx applies it after it levels the sentence, so a whisper stays quieter than the other styles when `AudioPost.normalize` is on. A level above 0 dB clips the peaks of a sentence when `AudioPost.normalize` is on. |
 | `unvoiced_styles` | The styles with no pitch and no voicing, such as `whisper`. |
 | `voicing_fix` | The phonemes give the voicing: a voiceless consonant gets no pitch, and a vowel or a sonorant is voiced. |
 | `pitch_ceiling` | A soft upper limit of the pitch of a style, in the standard units of the voice. |
@@ -145,12 +144,15 @@ A Piper config of an x-vits voice keeps each symbol of its `phoneme_id_map` as o
 
 ## Same audio as the x-vits runtime
 
-With one seed and the same options, the adapter gives the samples of the x-vits 0.4 runtime (commit `ae1afdf`) for the three voices, with `AudioPost.normalize` off. Two differences remain:
+With one seed and the same options, the adapter gives the samples of the x-vits 0.4 runtime (commit `ae1afdf`) for the three voices, with `AudioPost.normalize` off. These differences remain:
 
 - The option that x-vits names `temperature` is `prosody_temperature` here.
 - x-vits lets a call's `length_scale` replace the pace of a style. phoonnx scales the pace of the style.
+- phoonnx reads the text with its own front end. It writes numbers and other written forms as words before the phonemizer, so a text with digits can get other IDs. It speaks a text of several sentences as one utterance for each sentence.
+- An `emphasis` value that is not a mode raises `ValueError`.
+- phoonnx clips the audio to the range of -1 to 1.
 
-The Dutch voice was trained with orthography2ipa 10.3. A later orthography2ipa can put the stress of a word that is not in the voice's readings file on another syllable. Of 60 test sentences, 58 give the ids of the training front end with orthography2ipa 12.1; `vannacht` and `alstublieft` differ.
+The Dutch voice was trained with orthography2ipa 10.3. A later orthography2ipa can put the stress of a word that is not in the voice's readings file on another syllable. Of 60 test sentences, 58 give the ids of the training front end with orthography2ipa 12.1. Words that differ are `vannacht`, `alstublieft` and `hallo`.
 
 ## Index entry
 
