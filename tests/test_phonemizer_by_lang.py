@@ -7,7 +7,9 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+from scriptconv import frontend as scriptconv_frontend
 from scriptconv.phonemizers import get_phonemizer
+from scriptconv.phonemizers.base import BasePhonemizer
 
 from phoonnx.config import Alphabet, PhonemeType, SynthesisConfig, VoiceConfig
 from phoonnx.engines import get_adapter
@@ -35,6 +37,13 @@ BY_LANG = {
 
 # Every IPA symbol the test texts can give, except U+0361, which the model lacks.
 SYMBOLS = sorted(set("abcdefghijklmnopqrstuvwxyzɐɛɔəɾʃʒʎɲŋθβðɣʝçxʁɨũãõẽĩɫʧʤ ˈˌː.,") - {"͡"})
+
+
+class _Echo(BasePhonemizer):
+    """Reads each letter of a text as one symbol."""
+
+    def phonemize_string(self, text, lang):
+        return text
 
 
 class _Session:
@@ -279,3 +288,30 @@ def test_ssml_with_a_numeric_language_id_reads_through_its_entry():
     voice = _voice()
     list(voice.synthesize_ssml("<speak>casa</speak>", syn_config=SynthesisConfig(language=3)))
     assert int(voice.feeds[-1]["langid"][0]) == 3
+
+
+@pytest.mark.skipif(not hasattr(scriptconv_frontend, "espeak_corrections"),
+                    reason="needs a scriptconv with espeak_corrections")
+@pytest.mark.parametrize("first", [False, True])
+def test_correct_readings_reaches_a_language_already_read(first):
+    voice = _voice({"pt-PT": _entry("espeak", "fr-FR")})
+    config = SynthesisConfig(language="pt-PT")
+    seen = []
+    with patch("phoonnx.voice._voice_phonemizer", side_effect=lambda *a, **k: _Echo()):
+        for voice.correct_readings in (first, not first, first):
+            phonemes = "".join(map("".join, voice.phonemize("allez-y", "pt-PT")))
+            assert "".join(next(voice.prepare("allez-y", config)).symbols) == phonemes
+            seen.append((voice.correct_readings, phonemes))
+            built = voice._lang_encoders["pt-PT"]
+            list(voice.prepare("allez-y", config))
+            assert voice._lang_encoders["pt-PT"] is built
+    assert seen == [(on, "allez-zy" if on else "allez-y") for on in (first, not first, first)]
+
+
+def test_correct_readings_keeps_the_phonemizer_of_another_engine():
+    voice = _voice()
+    list(voice.prepare("O can corre", SynthesisConfig(language="gl")))
+    first = voice._lang_encoders["gl"]
+    voice.correct_readings = True
+    list(voice.prepare("O can corre", SynthesisConfig(language="gl")))
+    assert voice._lang_encoders["gl"] is first

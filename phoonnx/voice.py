@@ -993,13 +993,20 @@ class TTSVoice:
             raise ImportError("correct_readings needs a scriptconv with espeak_corrections") from e
         return espeak_corrections()
 
+    @staticmethod
+    def _corrects(frontend: TextFrontend) -> bool:
+        """True when *frontend* corrects the readings of its phonemizer."""
+        return getattr(frontend.config, "corrections", None) is not None
+
     def _lang_encoder(self, name: str) -> Encoder:
         """The encoder that reads language *name* through the phonemizer of its
-        ``phonemizer_identity_by_lang`` entry. One phonemizer serves each entry."""
+        ``phonemizer_identity_by_lang`` entry. One phonemizer serves each entry, until
+        :attr:`correct_readings` changes for an entry of eSpeak."""
         with self._lang_lock:
+            entry = self.config.phonemizer_identity_by_lang[name]
+            corrects = self.correct_readings and PhonemeType(entry["backend"]) == PhonemeType.ESPEAK
             encoder = self._lang_encoders.get(name)
-            if encoder is None:
-                entry = self.config.phonemizer_identity_by_lang[name]
+            if encoder is None or corrects != self._corrects(encoder.frontend):
                 phonemizer = _voice_phonemizer(PhonemeType(entry["backend"]), self.config.alphabet,
                                                self.config.phonemizer_model,
                                                keep_punctuation=self.config.keep_punctuation)
