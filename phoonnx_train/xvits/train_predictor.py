@@ -224,6 +224,9 @@ def main(**options):
 
     best, step, t0, acc = float("inf"), 0, time.time(), []
     pred.train()
+    if args.batch_size > len(train):
+        # the loop below would find no batch and never end
+        raise click.UsageError(f"--batch-size {args.batch_size} is more than the {len(train)} training utterances")
     while step < args.steps:
         random.shuffle(train)
         for i in range(0, len(train) - args.batch_size + 1, args.batch_size):

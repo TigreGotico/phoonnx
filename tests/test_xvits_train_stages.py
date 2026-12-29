@@ -178,6 +178,17 @@ class StagesTest(unittest.TestCase):
                       "--dataset", out / "dataset.jsonl", "--eval-set", held, "--config", config,
                       "--marked", marked, "--out-dir", root / "prominence", "--steps", 2,
                       "--batch-size", 4, "--device", "cpu")
+            # a batch larger than the training set is refused: the step loop would find no batch
+            for command, args in ((train_predictor.main, [*common, "--out-dir", root / "p2", "--steps", 1]),
+                                  (train_dp_style.main, [*common, "--out-dir", root / "d2", "--steps", 1,
+                                                         "--style-regex", r"^u(\d)"]),
+                                  (train_prominence.main, ["--checkpoint", checkpoint, "--prosody", prosody,
+                                                           "--dataset", out / "dataset.jsonl", "--eval-set", held,
+                                                           "--config", config, "--out-dir", root / "m2",
+                                                           "--steps", 1, "--device", "cpu"])):
+                result = CliRunner().invoke(command, [str(a) for a in [*args, "--batch-size", 9999]])
+                self.assertEqual(result.exit_code, 2, result.output)
+                self.assertRegex(result.output, r"--batch-size 9999 is more than the \d+ training utterances")
             template = root / "template.json"
             self._run(fit_template.main, "--prosody", prosody, "--dataset", out / "dataset.jsonl",
                       "--config", config, "--marked", marked, "--out", template)

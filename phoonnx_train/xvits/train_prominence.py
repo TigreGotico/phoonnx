@@ -138,6 +138,9 @@ def main(**options):
     v = evaluate()
     _LOG.info("untrained: AUC %.3f top1 %.2f | baselines: last word %.2f, random %.2f", *v)
     best, step = -1.0, 0
+    if a.batch_size > len(train):
+        # the loop below would find no batch and never end
+        raise click.UsageError(f"--batch-size {a.batch_size} is more than the {len(train)} training utterances")
     while step < a.steps:
         random.shuffle(train)
         for i in range(0, len(train) - a.batch_size + 1, a.batch_size):

@@ -189,6 +189,9 @@ def main(**options):
     v0 = validate()
     _LOG.info("step 0 val %.4f (original SDP)", v0)
     best, step, t0, acc = v0, 0, time.time(), []
+    if args.batch_size > len(train):
+        # the loop below would find no batch and never end
+        raise click.UsageError(f"--batch-size {args.batch_size} is more than the {len(train)} training utterances")
     while step < args.steps:
         random.shuffle(train)
         for i in range(0, len(train) - args.batch_size + 1, args.batch_size):
