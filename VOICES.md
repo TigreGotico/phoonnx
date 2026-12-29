@@ -1,6 +1,6 @@
 ## Supported Voices
 
-**Total Voices:** 3335
+**Total Voices:** 3338
 **Total Languages:** 1825
 
 > ⚠️ some languages are duplicated, either using a different script or less specific language code (eg. Kurdish is available in latin, cyrillic and arabic scripts)
@@ -584,6 +584,7 @@
 | `arktts/audio8-antton/de` | `de-DE` | `arktts` | `unicode` |
 | `arktts/audio8-maider/de` | `de-DE` | `arktts` | `unicode` |
 | `chatterbox/multilingual/de` | `de-DE` | `chatterbox` | `unicode` |
+| `fdemelo/x-vits-thorsten-emotional` | `de-DE` | `xvits` | `espeak` |
 | `larynx/de-de-eva_k-glow_tts` | `de-DE` | `glowtts` | `gruut` |
 | `larynx/de-de-hokuspokus-glow_tts` | `de-DE` | `glowtts` | `gruut` |
 | `larynx/de-de-karlsson-glow_tts` | `de-DE` | `glowtts` | `gruut` |
@@ -848,6 +849,7 @@
 | `coqui/en-vctk-fast_pitch` | `en-US` | `fastpitch` | `gruut` |
 | `coqui/en-vctk-vits` | `en-US` | `coqui` | `espeak` |
 | `ddatt/en-styletts2` | `en-US` | `styletts2` | `espeak` |
+| `fdemelo/x-vits` | `en-US` | `xvits` | `espeak` |
 | `hf_community/kakao-enterprise/vits-ljs` | `en-US` | `transformers` | `espeak` |
 | `hf_community/kakao-enterprise/vits-ljs-eng` | `en-US` | `transformers` | `graphemes` |
 | `hf_community/mush42/optispeech-convnext-en-us-emily` | `en-US` | `optispeech` | `espeak` |
@@ -2263,6 +2265,7 @@
 | `arktts/audio8-antton/nl` | `nl-NL` | `arktts` | `unicode` |
 | `arktts/audio8-maider/nl` | `nl-NL` | `arktts` | `unicode` |
 | `chatterbox/multilingual/nl` | `nl-NL` | `chatterbox` | `unicode` |
+| `fdemelo/x-vits-clone496-emotional` | `nl-NL` | `xvits` | `orthography2ipa` |
 | `outetts/0.6B/nl` | `nl-NL` | `outetts` | `unicode` |
 | `piper/nl_NL-alex-medium` | `nl-NL` | `piper` | `espeak` |
 | `piper/nl_NL-mls-medium` | `nl-NL` | `piper` | `espeak` |

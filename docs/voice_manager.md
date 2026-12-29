@@ -15,7 +15,7 @@ This page shows how to find, download and load voices from Python. It is for dev
 ## Where voices come from
 
 `merge_default_voices()` loads the bundled `phoonnx/voice_index/*.json` files, one file per
-source. It fetches nothing from the network. The package holds 39 sources:
+source. It fetches nothing from the network. The package holds 43 sources:
 
 ```python
 >>> from phoonnx.model_manager import TTSModelManager
@@ -25,7 +25,7 @@ source. It fetches nothing from the network. The package holds 39 sources:
  'MMS', 'mosstts', 'neurlang', 'neutts', 'omnivoice', 'optispeech', 'orpheus', 'outetts',
  'OVOS', 'parlertts', 'pawp', 'phonikud', 'piper', 'piper_community', 'pockettts', 'proxectonos',
  'qwen3tts', 'rapido', 'shami', 'sparktts', 'styletts2', 'supertonic', 'tinyvoca',
- 'transformers_community', 'vits2', 'vosk']
+ 'transformers_community', 'vits2', 'vosk', 'xvits']
 
 ```
 
@@ -102,7 +102,7 @@ download anything:
 ```python
 >>> by_source = manager.get_available_voice_ids_by_source()
 >>> len(by_source), "OpenVoiceOS/phoonnx_an_dii_unicode" in by_source["ovos"]
-(42, True)
+(43, True)
 
 ```
 
@@ -271,7 +271,7 @@ families. See [Engine architecture](engines.md), [Voice cloning](cloning.md) and
 | `vocoder_config_url` | `str` \| `None` | Vocoder `vocoder.json` parameters |
 | `vocoder_type` | `str` \| `None` | Vocoder implementation (`vocos`, `wavenext`, `hifigan`, `melgan`, `raw`, `griffinlim`) |
 | `style_url` | `str` \| `None` | Per-voice StyleTTS2/Kokoro style embedding |
-| `dictionary_url` | `str` \| `None` | Vosk pronunciation dictionary (word → phonemes), downloaded as the voice's `phonemizer_model` |
+| `dictionary_url` | `str` \| `None` | Pronunciation dictionary (word → phonemes) of a Vosk voice, or word readings file of an orthography2ipa voice, downloaded as the voice's `phonemizer_model` |
 | `speaker_encoder_url` / `speaker_encoder_type` | `str` \| `None` | Cloning speaker-encoder ONNX (reference audio → d-vector) |
 | `aux_model_urls` | `dict` \| `None` | The other graphs and files of a multi-graph engine, keyed by the engine parameter that receives the local path. Examples are the F5-TTS graphs, the SuperTonic graphs and `tts.json`, and the MOSS-TTS-Nano graphs with their `.data` weight files. |
 | `engine_options` | `dict` \| `None` | Per-voice engine settings that are not files, merged into `engine_params` as they are, for example the NeuTTS `voice` preset name |

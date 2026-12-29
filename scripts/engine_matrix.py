@@ -72,7 +72,6 @@ TRAINING_TASKS = {name: "R4.8" for name in (
     "shami", "vits_prior_split", "vosk", "vits_streaming")}
 VOICE_TASKS = {
     "vits_streaming": "R2.7",
-    "xvits": "R2.7",
     "yourtts": "R2.7",
     "zipvoice": "R2.7",
 }
