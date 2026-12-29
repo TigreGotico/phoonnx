@@ -112,6 +112,30 @@ def _gap(match: "re.Match[str]") -> str:
     return widest if "\n" in widest else " "
 
 
+_LINE_END = re.compile(r"(\w)([)\"'”’»]*)([^\S\n]*)\n(\s*)(?=(\S))")
+_WRAPPED_LINE = 50
+"""A line of this many characters or more can be a line that an editor or an e-mail wrapped."""
+
+
+def pause_at_line_breaks(text: str) -> str:
+    """End each line that has no mark at its end, so that a list or a title is not read in one breath.
+
+    ``Milk\\nEggs`` becomes ``Milk.\\nEggs``. A line takes a full stop, or a comma when it ends in a digit, because
+    ``1.`` is an ordinal in German, or when the next line starts in lower case, as in ``milk\\neggs``. A line of
+    ``_WRAPPED_LINE`` characters or more before a single line break can be wrapped prose, and it stays as it is, as
+    does a line whose last letter belongs to a script with no case, such as Chinese, whose marks are not these."""
+    def ended(match: "re.Match[str]") -> str:
+        last, closing, spaces, blank, following = match.groups()
+        line = match.start() - (text.rfind("\n", 0, match.start()) + 1)
+        paragraph = "\n" in blank
+        if not (last.isdigit() or last.lower() != last.upper()) or line >= _WRAPPED_LINE and not paragraph:
+            return match[0]
+        mark = "," if last.isdigit() or following.islower() and not paragraph else "."
+        return f"{last}{closing}{mark}{spaces}\n{blank}"
+
+    return _LINE_END.sub(ended, text)
+
+
 def _write_wav(path: str, audio: np.ndarray, sample_rate: int) -> str:
     """Write mono float32 ``audio`` to ``path`` as 16-bit PCM WAV.
 
@@ -1018,7 +1042,7 @@ class TTSVoice:
 
         src_alphabet = config.input_alphabet if config.input_alphabet is not None else Alphabet.GRAPHEMES
         if src_alphabet == Alphabet.GRAPHEMES:
-            spoken = self._inline_blocks(spoken, self.config.alphabet)
+            spoken = self._inline_blocks(pause_at_line_breaks(spoken), self.config.alphabet)
             if self.adapter.READS_TEXT is True:
                 yield from self.adapter.read_text(spoken, self, config, stages_of(config))
             else:

@@ -283,6 +283,14 @@ A skipped block leaves one space between the words around it, or the line break 
 when there is one. Before a punctuation mark, it leaves nothing. An SSML `<phoneme>` on such
 a voice reads its written word.
 
+## Line Breaks
+
+A line break ends a phrase. A line that has no mark at its end gets a full stop, so a list, a title
+and a poem have a pause at each line: `Milk`, `Eggs`, `Bread` on three lines is not one phrase. The
+line gets a comma when it ends in a digit or when the next line starts in lower case. A line of 50
+characters or more before a single line break can be wrapped prose, so it stays as it is. So does a
+script with no upper and lower case, such as Chinese. `phoonnx.voice.pause_at_line_breaks` is the function.
+
 ## Phonetic Spellings
 
 Phonetic spellings replace words in the text before phonemization. The
