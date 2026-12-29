@@ -68,7 +68,7 @@ EXPORT_TASKS: dict = {}
 # or an inference engine with no index voice.
 TRAINING_TASKS = {name: "R4.8" for name in (
     "arktts", "chatterbox", "f5tts", "indic_parler", "llasa", "magpie", "mosstts", "neutts",
-    "omnivoice", "orpheus", "outetts", "pockettts", "qwen3tts", "sparktts", "tinyvoca", "xvits",
+    "omnivoice", "orpheus", "outetts", "pockettts", "qwen3tts", "sparktts", "tinyvoca",
     "shami", "vits_prior_split", "vosk", "vits_streaming")}
 VOICE_TASKS = {
     "vits_streaming": "R2.7",
