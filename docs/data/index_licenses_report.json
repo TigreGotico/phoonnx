@@ -10631,6 +10631,30 @@
   "reason": null,
   "repo": "OpenVoiceOS-Model-Exports/vits-zza-mms-graphemes"
  },
+ "fdemelo/x-vits": {
+  "index_file": "xvits.json",
+  "license": "CC-BY-NC-4.0",
+  "license_source": "https://huggingface.co/fdemelo/x-vits",
+  "raw_tag": "cc-by-nc-4.0",
+  "reason": null,
+  "repo": "fdemelo/x-vits"
+ },
+ "fdemelo/x-vits-clone496-emotional": {
+  "index_file": "xvits.json",
+  "license": "CC-BY-NC-4.0",
+  "license_source": "https://huggingface.co/fdemelo/x-vits-clone496-emotional",
+  "raw_tag": "cc-by-nc-4.0",
+  "reason": null,
+  "repo": "fdemelo/x-vits-clone496-emotional"
+ },
+ "fdemelo/x-vits-thorsten-emotional": {
+  "index_file": "xvits.json",
+  "license": "CC0-1.0",
+  "license_source": "https://huggingface.co/fdemelo/x-vits-thorsten-emotional",
+  "raw_tag": "cc0-1.0",
+  "reason": null,
+  "repo": "fdemelo/x-vits-thorsten-emotional"
+ },
  "frappuccino/vits2-ru-natasha": {
   "index_file": "vits2.json",
   "license": "MIT",

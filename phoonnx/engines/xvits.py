@@ -1,24 +1,28 @@
 """x-vits inference adapter: a Piper/VITS voice with a flow-matching prosody model and word emphasis.
 
-The ODE sampler, the emphasis template and the graph contracts are ported from the MIT-licensed
-runtime of x-vits by Flavio De Melo (https://github.com/femelo/x-vits, commit
-91a1890dba50a164862755f25c2c2e8defdd78d1: ``src/xvits/runtime.py`` and
-``src/piper_train/prosody/emphasis.py``). The voice weights carry their own licence.
+The ODE sampler, the prosody limits, the emphasis template and the graph contracts are ported
+from the MIT-licensed runtime of x-vits 0.4 by Flavio De Melo (https://github.com/femelo/x-vits,
+commit ae1afdf6ef595489f58e2716d898b2c9ec5c4c3f: ``src/xvits/runtime.py``,
+``src/piper_train/prosody/emphasis.py`` and ``src/piper_train/prosody/features.py``). The voice
+weights carry their own licence.
 
-Five ONNX graphs per voice (the encoder is the voice's own ``session``)::
+Five ONNX graphs per voice (the encoder is the voice's own ``session``). ``N`` is the
+``n_targets`` of ``runtime.json``: 4, or 5 for a voice with vocal effort::
 
     encoder     : ids [1,T], lengths [1] -> x [1,C,T], x_mask [1,1,T]
-    predictor   : x_t [1,4,T], mask, cond, t [1], style [1] -> v [1,4,T]   (one OT-CFM step)
+    predictor   : x_t [1,N,T], mask, cond, t [1], style [1] -> v [1,N,T]   (one OT-CFM step)
     durations   : x, x_mask, z [1,2,T], h_add [1,C,T] -> logw [1,1,T]
-    acoustic    : x, x_mask, prosody [1,3,T], w_ceil [1,1,T], noise [1,D,F] -> audio
+    acoustic    : x, x_mask, prosody [1,N-1,T], w_ceil [1,1,T], noise [1,D,F] (, spk [1,G,1]) -> audio
     prominence  : x, x_mask -> logits [T]                                  (which words to stress)
 
 ``engine_params`` name the other files: ``durations_path``, ``acoustic_path``, ``predictor_path``,
-``prominence_path``, ``dp_cond_path`` (the per-style duration offsets), ``emphasis_template_path``
-and ``runtime_path`` (``runtime.json``: styles and default settings).
+``prominence_path``, ``dp_cond_path`` (the per-style duration offsets), ``speakers_path`` (the
+per-style voice embeddings), ``emphasis_template_path`` and ``runtime_path`` (``runtime.json``:
+styles and default settings).
 
-Per-call options go in ``SynthesisConfig.extra``: ``style``, ``emphasis`` (``auto``,
-``marked`` or ``none``), ``emphasis_scale``, ``steps`` and ``seed``. ``*word*`` marks a stressed word.
+Per-call options go in ``SynthesisConfig.extra``: ``style``, ``style_strength``, ``guidance``,
+``prosody_temperature``, ``emphasis`` (``auto``, ``marked`` or ``none``), ``emphasis_scale``,
+``steps`` and ``seed``. ``*word*`` marks a stressed word.
 """
 import difflib
 import json
@@ -40,8 +44,95 @@ _STRESS = ("ˈ", "ˌ")
 _IGNORED = frozenset(("ˈ", "ˌ", " "))
 _VOWELS = frozenset("aeiouyɑɐɒæəɘɚɛɜɝɞɨɪʊʌɔøœɯɤʏɵɶ")
 # sonorants besides vowels that can carry lengthening without distortion
-_SONORANTS = frozenset("mnŋɲɴlɫɹrɾɽʀʁjwʋɥʎʟː")
+_SONORANTS = frozenset("mnŋɲɴlɫɹrɾɽʀʁjwʋɥʎʟːᵊ")
 _OBSTRUENT_DURATION = 0.3
+_VOICED = _VOWELS | _SONORANTS
+_VOICELESS = frozenset("ptkqʔfθsʃçxχħhɸʂɕʍɬ") | {"ts", "tʃ", "tɕ", "ʈʂ"}
+
+
+def per_channel(value: Any, n_targets: int = N_TARGETS) -> List[float]:
+    """One weight for each prosody target: duration, pitch, voicing, energy and, for 5 targets, effort.
+
+    *value* is ``"a"``, ``"timing,rest"``, ``"timing,pitch,energy"`` or
+    ``"timing,pitch,energy,effort"``, as a string or as numbers. Voicing takes the pitch weight,
+    and effort takes the energy weight when it has none.
+    """
+    values = [float(v) for v in (value.split(",") if isinstance(value, str) else
+                                 value if isinstance(value, (list, tuple)) else [value])]
+    if len(values) == 1:
+        values = values * 3
+    elif len(values) == 2:
+        values = values + values[1:]
+    timing, pitch, energy = values[:3]
+    effort = values[3] if len(values) > 3 else energy
+    return ([timing, pitch, pitch, energy] + [effort] * (n_targets - 4))[:n_targets]
+
+
+def voiced_effort(effort: np.ndarray, voicing: np.ndarray) -> np.ndarray:
+    """The effort of the voiced tokens, interpolated across the other tokens.
+
+    Vocal effort is the brightness of a voiced sound, so it means nothing on a consonant or a
+    pause. With no voiced token (a whisper) every token takes the mean.
+    """
+    out = np.asarray(effort, np.float64).copy()
+    voiced = np.asarray(voicing) > 0.5
+    if not voiced.any():
+        return np.full_like(out, out.mean() if len(out) else 0.0)
+    index = np.arange(len(out))
+    out[~voiced] = np.interp(index[~voiced], index[voiced], out[voiced])
+    return out
+
+
+def fix_voicing(prosody: np.ndarray, symbols: Sequence[str], max_voicing: float = 0.4) -> np.ndarray:
+    """*prosody* [C, T] (pitch, voicing, ...) with the voicing that the phonemes give.
+
+    A voiceless consonant gets a voicing of at most *max_voicing* and no pitch. A vowel, a
+    sonorant or a pad between two of them becomes voiced, with a pitch interpolated from the
+    voiced tokens around it.
+    """
+    out = prosody.copy()
+    pitch, voicing = out[0], out[1]
+    last = len(symbols) - 1
+    forced = []
+    for i, symbol in enumerate(symbols):
+        if symbol in _VOICELESS:
+            voicing[i] = min(voicing[i], max_voicing)
+            pitch[i] = 0.0
+        elif symbol in _VOICED or (symbol == "_" and 0 < i < last and symbols[i - 1] in _VOICED
+                                   and symbols[i + 1] in _VOICED):
+            if voicing[i] <= 0.5:
+                forced.append(i)
+    voiced = [i for i in range(len(symbols)) if voicing[i] > 0.5 and i not in forced]
+    if voiced and forced:
+        pitch[forced] = np.interp(forced, voiced, pitch[voiced])
+        voicing[forced] = 1.0
+    return out
+
+
+def soft_pitch_ceiling(pitch: np.ndarray, voicing: np.ndarray, ceiling: float, knee: float = 0.25) -> np.ndarray:
+    """The standardised pitch of the voiced tokens, bent to stay within *knee* of *ceiling*."""
+    out = np.asarray(pitch, np.float64).copy()
+    high = (np.asarray(voicing) > 0.5) & (out > ceiling)
+    out[high] = ceiling + knee * np.tanh((out[high] - ceiling) / knee)
+    return out.astype(np.float32)
+
+
+def cap_stress_frames(frames: np.ndarray, symbols: Sequence[str], cap: float) -> np.ndarray:
+    """*frames* with each stress mark held to *cap* frames, the excess given to the next voiced symbol.
+
+    A stress mark has frames in the token grid but no sound, and a long one is heard as one more
+    vowel. The next voiced symbol is looked for within 10 tokens, because a mark stands before
+    the whole onset of its syllable.
+    """
+    out = np.asarray(frames, np.float32).copy()
+    for i, symbol in enumerate(symbols):
+        if symbol in _STRESS and out[i] > cap:
+            for j in range(i + 1, min(i + 11, len(symbols))):
+                if symbols[j] in _VOICED:
+                    out[j] += out[i] - cap
+                    out[i] = cap
+                    break
+    return out
 
 
 def parse_marked(text: str) -> Tuple[str, List[bool]]:
@@ -198,6 +289,22 @@ def apply_template(offsets: np.ndarray, template: Mapping[str, Any], scale: floa
     return pitch, np.where(off, 1.0, np.exp(log_duration * weight)).astype(np.float32)
 
 
+def template_offset(offsets: np.ndarray, template: Mapping[str, Any], scale: float,
+                    style: Optional[str], key: str) -> np.ndarray:
+    """Per-token offset of the ``energy`` or ``tilt`` (vocal effort) shape of an emphasis template.
+
+    The shape is a word-wide rise plus a bump, like the duration. A template without the shape
+    gives 0, and so does a token that is not emphasised.
+    """
+    params = template.get("styles", {}).get(style, template) if style else template
+    shape = params.get(key, template.get(key))
+    if shape is None:
+        return np.zeros(len(offsets), np.float32)
+    k = np.nan_to_num(offsets, nan=0.0)
+    value = scale * (shape["C"] + shape["B"] * _bump(k, shape["mu"], shape["s_l"], shape["s_r"]))
+    return np.where(np.isnan(offsets), 0.0, value).astype(np.float32)
+
+
 class XVitsAdapter(BaseOnnxAdapter):
     """Adapter for x-vits: prosody sampled by flow matching, then a VITS acoustic model."""
     VITS_GRAPH = True
@@ -207,6 +314,9 @@ class XVitsAdapter(BaseOnnxAdapter):
     def __init__(self):
         self.durations = self.acoustic = self.predictor = self.prominence = None
         self.style_offsets: Optional[np.ndarray] = None
+        # per-style embeddings of the acoustic model and of the duration predictor
+        self.speaker_g: Optional[np.ndarray] = None
+        self.speaker_dp_g: Optional[np.ndarray] = None
         self.template: Optional[Dict[str, Any]] = None
         self.runtime: Optional[Dict[str, Any]] = None
         self.symbols: Dict[int, str] = {}
@@ -231,6 +341,10 @@ class XVitsAdapter(BaseOnnxAdapter):
         if ep.get("dp_cond_path"):
             with np.load(ep["dp_cond_path"]) as archive:
                 self.style_offsets = archive["style"].astype(np.float32)
+        if ep.get("speakers_path"):
+            with np.load(ep["speakers_path"]) as archive:
+                self.speaker_g = archive["g"].astype(np.float32)
+                self.speaker_dp_g = archive["dp_g"].astype(np.float32)
         if ep.get("emphasis_template_path"):
             with open(ep["emphasis_template_path"], encoding="utf-8") as template:
                 self.template = json.load(template)
@@ -311,17 +425,17 @@ class XVitsAdapter(BaseOnnxAdapter):
                                          "style": np.array([style], np.int64)})[0]
 
     def _sample_prosody(self, x: np.ndarray, mask: np.ndarray, style: Optional[int],
-                        temperature: np.ndarray, guidance: Any, steps: int,
+                        temperature: np.ndarray, guidance: Sequence[float], steps: int,
                         rng: np.random.Generator) -> np.ndarray:
         """The OT-CFM ODE with a cosine time schedule, a midpoint step and style guidance.
 
         The velocity of the chosen style is pushed away from the unconditioned one by the
-        ``guidance`` weight of each target. Returns the prosody [1, 4, T].
+        ``guidance`` weight of each target. Returns the targets [1, N, T].
         """
         features = self.runtime["predictor"]["token_feats"]
         cond = x if not features else np.concatenate(
             [x, np.zeros((1, features, x.shape[2]), np.float32)], 1)
-        y = rng.standard_normal((1, N_TARGETS, x.shape[2])).astype(np.float32) * temperature * mask
+        y = rng.standard_normal((1, temperature.shape[1], x.shape[2])).astype(np.float32) * temperature * mask
         weight = np.asarray(guidance, np.float32).reshape(1, -1, 1)
         guided = style is not None and bool((weight != 1.0).any())
 
@@ -340,18 +454,25 @@ class XVitsAdapter(BaseOnnxAdapter):
             y = (y + h * flow(y + 0.5 * h * k1, t0 + 0.5 * h)) * mask
         return y
 
-    @staticmethod
-    def _decode(y: np.ndarray, mask: np.ndarray) -> np.ndarray:
-        """The model's [lf0, voicing, energy] input from the sampled targets."""
-        voicing = np.clip(y[:, 2:3], 0.0, 1.0)
-        lf0 = y[:, 1:2] * (voicing > 0.5)
-        return np.concatenate([lf0, voicing, y[:, 3:4]], 1) * mask
+    def _bridge_effort(self, prosody: np.ndarray) -> np.ndarray:
+        """*prosody* with the effort of a voice that measures it on voiced tokens bridged across the others."""
+        if prosody.shape[1] > 3 and self.runtime["predictor"]["stats"].get("tilt_voiced"):
+            prosody[0, 3] = voiced_effort(prosody[0, 3], prosody[0, 1])
+        return prosody
 
-    def _emphasis(self, request: AdapterSynthesisRequest, x: np.ndarray, mask: np.ndarray,
-                  style: Optional[str], scale: float, mode: str) -> Tuple[np.ndarray, np.ndarray]:
-        """Per-token (pitch shift in semitones, duration multiplier) from the marks or the prominence model."""
+    def _decode(self, y: np.ndarray, mask: np.ndarray) -> np.ndarray:
+        """The model's [pitch, voicing, energy(, effort)] input from the sampled targets."""
+        voicing = np.clip(y[:, 2:3], 0.0, 1.0)
+        pitch = y[:, 1:2] * (voicing > 0.5)
+        return self._bridge_effort(np.concatenate([pitch, voicing, y[:, 3:]], 1) * mask)
+
+    def _emphasis(self, request: AdapterSynthesisRequest, x: np.ndarray, mask: np.ndarray, style: Optional[str],
+                  scale: float, mode: str) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        """Per-token pitch shift in semitones, duration multiplier, log-energy offset and effort
+        offset, from the marks or the prominence model."""
         ids = request.phoneme_ids[0]
-        neutral = np.zeros(len(ids), np.float32), np.ones(len(ids), np.float32)
+        zeros = np.zeros(len(ids), np.float32)
+        neutral = zeros, np.ones(len(ids), np.float32), zeros, zeros
         if mode == "none" or self.template is None:
             return neutral
         words = request.params.get("token_words") or words_from_ids(ids, self.symbols, self.bos_id, self.eos_id)
@@ -373,57 +494,101 @@ class XVitsAdapter(BaseOnnxAdapter):
         pitch, stretch = apply_template(offsets, self.template, scale, style,
                                         [self.symbols.get(int(i), "?") for i in ids])
         token_strength = np.array([strength[w] if w >= 0 else 0.0 for w in words], np.float32)
-        return pitch * token_strength, np.power(stretch, token_strength).astype(np.float32)
+        return (pitch * token_strength, np.power(stretch, token_strength).astype(np.float32),
+                template_offset(offsets, self.template, scale, style, "energy") * token_strength,
+                template_offset(offsets, self.template, scale, style, "tilt") * token_strength)
+
+    def output_gain(self, params: Mapping[str, Any]) -> float:
+        """The level of the style of the call: the recordings of all styles have one level, so
+        a whisper is as loud as a shout until this gain lowers it."""
+        gains = self.runtime["defaults"].get("style_gain_db", {}) if self.runtime else {}
+        return 10 ** (gains.get(params.get("style") or None, 0.0) / 20)
 
     def synthesize(self, request: AdapterSynthesisRequest,
                    session: onnxruntime.InferenceSession) -> AdapterSynthesisResult:
-        if self.runtime is None or any(part is None for part in (
-                self.durations, self.acoustic, self.predictor, self.style_offsets)):
+        if self.runtime is None or any(part is None for part in (self.durations, self.acoustic, self.predictor)):
             raise RuntimeError("x-vits voice missing durations_path / acoustic_path / predictor_path / "
-                               "dp_cond_path / runtime_path in engine_params")
+                               "runtime_path in engine_params")
         p = request.params
         defaults = self.runtime["defaults"]
-        styles = self.runtime["predictor"]["styles"]
-        style = p.get("style")
+        predictor = self.runtime["predictor"]
+        stats = predictor["stats"]
+        styles = predictor["styles"]
+        n_targets = predictor.get("n_targets", N_TARGETS)
+        style = p.get("style") or None
         if style is not None and style not in styles:
             raise ValueError(f"unknown x-vits style {style!r}; the valid styles are {styles}")
         mode = p.get("emphasis", "auto")
         if mode not in EMPHASIS_MODES:
             raise ValueError(f"unknown x-vits emphasis mode {mode!r}; the valid modes are {list(EMPHASIS_MODES)}")
+        unvoiced = style in defaults.get("unvoiced_styles", [])
         rng = np.random.default_rng(p.get("seed"))
 
         ids = np.asarray(request.phoneme_ids, np.int64)
+        symbols = [self.symbols.get(int(i), "?") for i in ids[0]]
         x, mask = session.run(None, {"ids": ids, "lengths": np.asarray(request.phoneme_lengths, np.int64)})
         style_index = None if style is None else 1 + styles.index(style)
-        temperatures = [float(v) for v in defaults["style_temperature"].get(
-            style, defaults["pp_temperature"]).split(",")]
-        t_dur, t_pros = (temperatures[0], temperatures[0]) if len(temperatures) == 1 else temperatures
-        temperature = np.array([t_dur, t_pros, t_pros, t_pros], np.float32).reshape(1, 4, 1)
-        weights = [float(v) for v in defaults["pp_guidance"].split(",")]
-        guidance = weights[0] if len(weights) == 1 else [weights[0], weights[1], weights[1], weights[1]]
+        temperature = p.get("prosody_temperature")
+        if temperature is None:
+            temperature = defaults["style_temperature"].get(style, defaults["pp_temperature"])
+        temperature = np.array(per_channel(temperature, n_targets), np.float32).reshape(1, -1, 1)
+        strength = float(p.get("style_strength", 1.0))
+        guidance = p.get("guidance")
+        if guidance is None:
+            guidance = defaults.get("style_guidance", {}).get(style, defaults["pp_guidance"])
+        guidance = [1.0 + strength * (weight - 1.0) for weight in per_channel(guidance, n_targets)]
         steps = int(p.get("steps") or defaults["pp_steps"])
         y = self._sample_prosody(x, mask, style_index, temperature, guidance, steps, rng)
         prosody = self._decode(y, mask)
+        if defaults.get("voicing_fix") and not unvoiced:
+            prosody[0] = fix_voicing(prosody[0], symbols)
+            prosody = self._bridge_effort(prosody)
 
-        pitch, stretch = self._emphasis(request, x, mask, style,
-                                        float(p.get("emphasis_scale", defaults["template_scale"])), mode)
-        shift = pitch * (math.log(2) / 12) / self.runtime["predictor"]["stats"]["lf0_std"]
+        pitch, stretch, energy, effort = self._emphasis(
+            request, x, mask, style, float(p.get("emphasis_scale", defaults["template_scale"])), mode)
+        shift = pitch * (math.log(2) / 12) / stats["lf0_std"]
         prosody[:, 0] = np.where(prosody[:, 1] > 0.5, prosody[:, 0] + shift[None], prosody[:, 0])
+        prosody[:, 2] += energy[None] / stats["energy_std"]
+        if prosody.shape[1] > 3:
+            prosody[:, 3] += effort[None] / stats["tilt_std"]
+        if unvoiced:
+            prosody[:, :2] = 0.0
+        ceiling = defaults.get("pitch_ceiling", {}).get(style)
+        if ceiling is not None:
+            prosody[0, 0] = soft_pitch_ceiling(prosody[0, 0], prosody[0, 1], ceiling)
 
         length = ids.shape[1]
-        durations_style = self.runtime["durations_styles"]
-        offset = 1 + durations_style.index(style) if style in durations_style else 0
-        h_add = np.zeros((1, x.shape[1], length), np.float32) + self.style_offsets[offset][None, :, None]
+        h_add = np.zeros((1, x.shape[1], length), np.float32)
+        if self.style_offsets is not None:
+            durations_style = self.runtime["durations_styles"]
+            offset = 1 + durations_style.index(style) if style in durations_style else 0
+            h_add += self.style_offsets[offset][None, :, None]
+        speaker = None
+        if self.speaker_g is not None:
+            names = self.runtime["speakers"]
+            index = names.index(style) if style in names else names.index("neutral") if "neutral" in names else 0
+            h_add += self.speaker_dp_g[index][None, :, None]
+            speaker = self.speaker_g[index][None, :, None]
         z = (rng.standard_normal((1, 2, length)) * float(p.get("noise_w_scale", defaults["noise_scale_w"]))
              ).astype(np.float32)
         log_w = self.durations.run(None, {"x": x, "x_mask": mask, "z": z, "h_add": h_add})[0]
+        # a style with a pace of its own keeps it, and the call's length scale changes it in proportion
+        length_scale = float(p.get("length_scale", defaults["length_scale"]))
+        style_length = defaults.get("style_length_scale", {}).get(style)
+        if style_length is not None:
+            length_scale = style_length * (length_scale / defaults["length_scale"])
         w = np.exp(log_w) * mask * stretch.reshape(1, 1, -1)
-        w_ceil = (np.ceil(w * float(p.get("length_scale", defaults["length_scale"]))) * mask).astype(np.float32)
+        w_ceil = (np.ceil(w * length_scale) * mask).astype(np.float32)
+        stress_cap = defaults.get("stress_max_frames")
+        if stress_cap:
+            w_ceil[0, 0] = cap_stress_frames(w_ceil[0, 0], symbols, float(np.ceil(stress_cap * length_scale)))
         frames = int(w_ceil.sum())
         noise = (rng.standard_normal((1, self.runtime["inter_channels"], frames))
                  * float(p.get("noise_scale", defaults["noise_scale"]))).astype(np.float32)
-        audio = self.acoustic.run(None, {"x": x, "x_mask": mask, "prosody": prosody.astype(np.float32),
-                                         "w_ceil": w_ceil, "noise": noise})[0]
+        feeds = {"x": x, "x_mask": mask, "prosody": prosody.astype(np.float32), "w_ceil": w_ceil, "noise": noise}
+        if speaker is not None:
+            feeds["spk"] = speaker
+        audio = self.acoustic.run(None, feeds)[0]
         return AdapterSynthesisResult(audio=np.asarray(audio, np.float32).reshape(-1),
                                       extras={"phoneme_id_samples": w_ceil[0, 0]})
 
