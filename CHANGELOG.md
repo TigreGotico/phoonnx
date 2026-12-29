@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.2.0a1](https://github.com/TigreGotico/phoonnx/tree/15.2.0a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.1.2a1...15.2.0a1)
+
+**Merged pull requests:**
+
+- feat\(xvits\): the x-vits 0.4 runtime and the three published voices in the index [\#1606](https://github.com/TigreGotico/phoonnx/pull/1606) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.1.2a1](https://github.com/TigreGotico/phoonnx/tree/15.1.2a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.1.1a2...15.1.2a1)
@@ -333,10 +341,6 @@
 ## [13.2.1a1](https://github.com/TigreGotico/phoonnx/tree/13.2.1a1) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.2.0a1...13.2.1a1)
-
-**Merged pull requests:**
-
-- fix: route TTSVoice.phonemize and the provenance check by language [\#1433](https://github.com/TigreGotico/phoonnx/pull/1433) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [13.2.0a1](https://github.com/TigreGotico/phoonnx/tree/13.2.0a1) (2026-12-12)
 
