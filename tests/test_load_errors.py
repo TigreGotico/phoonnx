@@ -15,7 +15,7 @@ from phoonnx.voice import TTSVoice
 @pytest.fixture
 def fake_runtime():
     with patch("phoonnx.voice.make_session", return_value=MagicMock()) as session, \
-            patch("phoonnx.voice.detect_engine", return_value=MagicMock(CONFIG_ENGINE=None)):
+            patch("phoonnx.voice.detect_engine", return_value=MagicMock()):
         yield session
 
 
@@ -56,7 +56,6 @@ def _vits_voice(tmp_path, adapter_cls, num_symbols, id_map=None):
     (tmp_path / "model.onnx.json").write_text(json.dumps(config))
     adapter = MagicMock(spec=adapter_cls or VitsAdapter)
     adapter.VITS_GRAPH = (adapter_cls or VitsAdapter).VITS_GRAPH
-    adapter.CONFIG_ENGINE = (adapter_cls or VitsAdapter).CONFIG_ENGINE
     with patch("phoonnx.voice.detect_engine", return_value=adapter):
         return TTSVoice.load(tmp_path / "model.onnx")
 
