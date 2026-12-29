@@ -61,12 +61,16 @@ class StochasticDurationPredictor(nn.Module):
         if gin_channels != 0:
             self.cond = nn.Conv1d(gin_channels, filter_channels, 1)
 
-    def forward(self, x, x_mask, w=None, g=None, reverse=False, noise_scale=1.0):
+    def forward(self, x, x_mask, w=None, g=None, reverse=False, noise_scale=1.0, h_add=None):
+        """``h_add``: additive conditioning [b, filter_channels, 1 or t], applied
+        where the speaker embedding enters, such as a style embedding."""
         x = torch.detach(x)
         x = self.pre(x)
         if g is not None:
             g = torch.detach(g)
             x = x + self.cond(g)
+        if h_add is not None:
+            x = x + h_add
         x = self.convs(x, x_mask)
         x = self.proj(x) * x_mask
 
@@ -164,6 +168,36 @@ class DurationPredictor(nn.Module):
         x = self.drop(x)
         x = self.proj(x * x_mask)
         return x * x_mask
+
+
+def interp_prosody_frames(prosody, w, n_frames):
+    """Per-token prosody [b, C, t] and durations w [b, 1, t] (frames) -> frame-level
+    [b, C, n_frames], piecewise linear between token centres.
+
+    Channel 0 (log-F0) uses only the voiced tokens (channel 1 above 0.5) as knots,
+    so the contour runs through unvoiced stretches. The other channels use every
+    token that has frames.
+    """
+    b, c, t = prosody.shape
+    out = prosody.new_zeros(b, c, n_frames)
+    frames = torch.arange(n_frames, device=w.device, dtype=prosody.dtype) + 0.5
+    for i in range(b):
+        d = w[i, 0].to(prosody.dtype)
+        centres = torch.cumsum(d, 0) - d / 2
+        has = d > 0
+        for ch in range(c):
+            knots = has & (prosody[i, 1] > 0.5) if ch == 0 and c > 1 else has
+            if knots.sum() == 0:
+                continue
+            xs, ys = centres[knots], prosody[i, ch][knots]
+            if xs.numel() == 1:
+                out[i, ch] = ys[0]
+                continue
+            j = torch.searchsorted(xs, frames).clamp(1, xs.numel() - 1)
+            x0, x1, y0, y1 = xs[j - 1], xs[j], ys[j - 1], ys[j]
+            a = ((frames - x0) / (x1 - x0).clamp_min(1e-6)).clamp(0.0, 1.0)
+            out[i, ch] = y0 + a * (y1 - y0)
+    return out
 
 
 class TextEncoder(nn.Module):
@@ -614,6 +648,8 @@ class SynthesizerTrn(nn.Module):
         input_layer: str = "ids",
         input_features: typing.Optional[typing.Dict[str, typing.Any]] = None,
         encoder_lang: bool = False,
+        prosody_channels: int = 0,
+        prosody_frame: bool = False,
     ):
         """
         Parameters
@@ -643,6 +679,13 @@ class SynthesizerTrn(nn.Module):
         speaker_embedding_dim : int
             Dimensionality of the externally supplied speaker embedding
             (512 for the Coqui ResNet d-vector used by YourTTS).
+        prosody_channels : int
+            Channels of a per-token prosody input (log-F0, voicing, energy and
+            optionally vocal effort) added to the text encoder output before the
+            prior projection. ``0`` disables it.
+        prosody_frame : bool
+            Also add the prosody, interpolated between token centres, to the
+            prior mean of each frame. Needs ``prosody_channels`` above 0.
         """
 
         super().__init__()
@@ -725,6 +768,48 @@ class SynthesizerTrn(nn.Module):
 
         self.emb_l = nn.Embedding(n_langs, gin_channels) if n_langs > 1 and gin_channels != 0 else None
 
+        # The last layer of each prosody module starts at zero, so a checkpoint
+        # without the module gives the same output with it.
+        self.prosody_channels = prosody_channels
+        self.prosody_enc = None
+        if prosody_channels > 0:
+            self.prosody_enc = nn.Sequential(
+                nn.Conv1d(prosody_channels, hidden_channels, 3, padding=1),
+                nn.SiLU(),
+                nn.Conv1d(hidden_channels, hidden_channels, 3, padding=1),
+            )
+            nn.init.zeros_(self.prosody_enc[-1].weight)
+            nn.init.zeros_(self.prosody_enc[-1].bias)
+        self.prosody_frame = None
+        if prosody_channels > 0 and prosody_frame:
+            self.prosody_frame = nn.Sequential(
+                nn.Conv1d(prosody_channels, hidden_channels, 5, padding=2),
+                nn.SiLU(),
+                nn.Conv1d(hidden_channels, inter_channels, 1),
+            )
+            nn.init.zeros_(self.prosody_frame[-1].weight)
+            nn.init.zeros_(self.prosody_frame[-1].bias)
+
+    def _prosody_prior(self, x, m_p, logs_p, x_mask, prosody):
+        """The prior statistics with per-token prosody added to the text encoder
+        output. ``prosody=None`` is the all-zero "not given" input."""
+        if self.prosody_enc is None:
+            return m_p, logs_p
+        if prosody is None:
+            prosody = x.new_zeros(x.size(0), self.prosody_channels, x.size(2))
+        h = x + self.prosody_enc(prosody * x_mask) * x_mask
+        stats = self.enc_p.proj(h) * x_mask
+        return torch.split(stats, self.enc_p.out_channels, dim=1)
+
+    def _frame_prosody(self, m_p, prosody, w, y_mask):
+        """Add the frame-level prosody term to the expanded prior mean."""
+        if self.prosody_frame is None:
+            return m_p
+        if prosody is None:
+            prosody = m_p.new_zeros(w.size(0), self.prosody_channels, w.size(2))
+        frames = interp_prosody_frames(prosody, w, m_p.size(2))
+        return m_p + self.prosody_frame(frames * y_mask) * y_mask
+
     def _speaker_embedding_to_g(self, speaker_embedding):
         """Project an external [b, speaker_embedding_dim] embedding to [b, gin_channels, 1]."""
         g = speaker_embedding
@@ -753,11 +838,12 @@ class SynthesizerTrn(nn.Module):
         return g
 
     def forward(self, x, x_lengths, y, y_lengths, sid=None, speaker_embedding=None, lid=None,
-                prior_only=False, features=None, segment_index=None):
+                prior_only=False, features=None, segment_index=None, prosody=None):
         """Training pass. With ``prior_only``, the posterior encoder and the flow run
         with no gradient and the decoder does not run: ``o`` and ``ids_slice`` are None."""
 
         x, m_p, logs_p, x_mask = self.enc_p(x, x_lengths, lid, features, segment_index)
+        m_p, logs_p = self._prosody_prior(x, m_p, logs_p, x_mask, prosody)
         g = self._compute_g(sid=sid, speaker_embedding=speaker_embedding, lid=lid)
 
         with torch.set_grad_enabled(torch.is_grad_enabled() and not prior_only):
@@ -780,6 +866,7 @@ class SynthesizerTrn(nn.Module):
         # expand prior
         m_p = torch.matmul(attn.squeeze(1), m_p.transpose(1, 2)).transpose(1, 2)
         logs_p = torch.matmul(attn.squeeze(1), logs_p.transpose(1, 2)).transpose(1, 2)
+        m_p = self._frame_prosody(m_p, prosody, w, y_mask)
 
         if prior_only:
             o = ids_slice = None
@@ -811,16 +898,27 @@ class SynthesizerTrn(nn.Module):
         lid=None,
         features=None,
         segment_index=None,
+        prosody=None,
+        durations=None,
+        dp_cond=None,
     ):
+        """``prosody``: [b, prosody_channels, t_x] per-token features (None = not
+        given). ``durations``: [b, t_x] frames per token, in place of the duration
+        predictor (``length_scale`` still applies). ``dp_cond``: additive
+        conditioning of the stochastic duration predictor (its ``h_add``)."""
         x, m_p, logs_p, x_mask = self.enc_p(x, x_lengths, lid, features, segment_index)
+        m_p, logs_p = self._prosody_prior(x, m_p, logs_p, x_mask, prosody)
         g = self._compute_g(sid=sid, speaker_embedding=speaker_embedding, lid=lid)
 
-        if self.use_sdp:
-            logw = self.dp(x, x_mask, g=g, reverse=True, noise_scale=noise_scale_w)
+        if durations is not None:
+            w_ceil = torch.round(durations.unsqueeze(1).to(x.dtype) * length_scale) * x_mask
         else:
-            logw = self.dp(x, x_mask, g=g)
-        w = torch.exp(logw) * x_mask * length_scale
-        w_ceil = torch.ceil(w)
+            if self.use_sdp:
+                logw = self.dp(x, x_mask, g=g, reverse=True, noise_scale=noise_scale_w, h_add=dp_cond)
+            else:
+                logw = self.dp(x, x_mask, g=g)
+            w = torch.exp(logw) * x_mask * length_scale
+            w_ceil = torch.ceil(w)
         y_lengths = torch.clamp_min(torch.sum(w_ceil, [1, 2]), 1).long()
         y_mask = torch.unsqueeze(
             commons.sequence_mask(y_lengths, y_lengths.max()), 1
@@ -834,6 +932,7 @@ class SynthesizerTrn(nn.Module):
         logs_p = torch.matmul(attn.squeeze(1), logs_p.transpose(1, 2)).transpose(
             1, 2
         )  # [b, t', t], [b, t, d] -> [b, d, t']
+        m_p = self._frame_prosody(m_p, prosody, w_ceil, y_mask)
 
         z_p = m_p + torch.randn_like(m_p) * torch.exp(logs_p) * noise_scale
         z = self.flow(z_p, y_mask, g=g, reverse=True)

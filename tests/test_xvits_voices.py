@@ -162,6 +162,9 @@ def test_a_guidance_of_zero_is_a_weight_and_an_empty_style_is_no_style():
     assert energy() == pytest.approx(0.4, abs=1e-6)
     adapter.synthesize(_request(style="", emphasis="none"), _encoder())
     assert energy() == pytest.approx(0.4, abs=1e-6)  # the free prosody
+    # an empty string is an absent option
+    adapter.synthesize(_request(style="happy", emphasis="none", guidance="", prosody_temperature=""), _encoder())
+    assert energy() == pytest.approx(-0.2, abs=1e-6)
 
 
 def test_an_unvoiced_style_has_no_pitch_and_no_voicing():
@@ -383,6 +386,19 @@ def test_an_espeak_voice_ignores_a_word_readings_file(tmp_path):
         json.dumps({**PIPER_CONFIG, "pronunciation": "pronunciation.json"}), encoding="utf-8")
     voice = TTSVoice.load(tmp_path / "encoder.onnx", config_path=tmp_path / "config.json")
     assert not voice.config.phonemizer_model
+
+
+def test_the_phonemizer_of_the_load_decides_who_reads_the_word_readings_file(tmp_path):
+    _encoder_graph(tmp_path / "encoder.onnx")
+    (tmp_path / "pronunciation.json").write_text(
+        json.dumps({"language": "nl-NL", "lexicon": {"fiets": "ˈfiːts"}}), encoding="utf-8")
+    config = {**CONFIG, "engine": "xvits", "alphabet": "ipa", "lang_code": "nl-NL", "phonemizer_model": "",
+              "pronunciation": "pronunciation.json"}
+    for in_config, of_load, reads in (("espeak", "orthography2ipa", True), ("orthography2ipa", "espeak", False)):
+        (tmp_path / "config.json").write_text(json.dumps({**config, "phoneme_type": in_config}), encoding="utf-8")
+        voice = TTSVoice.load(tmp_path / "encoder.onnx", config_path=tmp_path / "config.json",
+                              phoneme_type_str=of_load)
+        assert voice.config.phonemizer_model == (str(tmp_path / "pronunciation.json") if reads else "")
 
 
 def test_a_piper_voice_still_reads_a_precomposed_symbol_as_two_ids(tmp_path):

@@ -689,7 +689,7 @@ class TTSVoice:
             config_dict = json.load(config_file)
         # an x-vits config names the word readings of its voice, a file in its own folder
         if (config_dict.get("pronunciation") and not config_dict.get("phonemizer_model")
-                and config_dict.get("phoneme_type") == PhonemeType.ORTHOGRAPHY2IPA.value):
+                and (phoneme_type_str or config_dict.get("phoneme_type")) == PhonemeType.ORTHOGRAPHY2IPA.value):
             config_dict["phonemizer_model"] = os.path.join(
                 os.path.dirname(os.path.abspath(config_path)), config_dict["pronunciation"])
 

@@ -529,12 +529,12 @@ class XVitsAdapter(BaseOnnxAdapter):
         x, mask = session.run(None, {"ids": ids, "lengths": np.asarray(request.phoneme_lengths, np.int64)})
         style_index = None if style is None else 1 + styles.index(style)
         temperature = p.get("prosody_temperature")
-        if temperature is None:
+        if temperature in (None, ""):
             temperature = defaults["style_temperature"].get(style, defaults["pp_temperature"])
         temperature = np.array(per_channel(temperature, n_targets), np.float32).reshape(1, -1, 1)
         strength = float(p.get("style_strength", 1.0))
         guidance = p.get("guidance")
-        if guidance is None:
+        if guidance in (None, ""):
             guidance = defaults.get("style_guidance", {}).get(style, defaults["pp_guidance"])
         guidance = [1.0 + strength * (weight - 1.0) for weight in per_channel(guidance, n_targets)]
         steps = int(p.get("steps") or defaults["pp_steps"])
