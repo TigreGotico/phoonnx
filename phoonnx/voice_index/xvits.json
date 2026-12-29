@@ -65,7 +65,6 @@
         "alphabet": "ipa",
         "engine": "xvits",
         "lang": "nl-NL",
-        "dictionary_url": "https://huggingface.co/fdemelo/x-vits-clone496-emotional/resolve/f114ae348702cf47c6095d3a55a34e3eff31a1bd/pronunciation.json",
         "aux_model_urls": {
             "durations_path": "https://huggingface.co/fdemelo/x-vits-clone496-emotional/resolve/f114ae348702cf47c6095d3a55a34e3eff31a1bd/durations.onnx",
             "acoustic_path": "https://huggingface.co/fdemelo/x-vits-clone496-emotional/resolve/f114ae348702cf47c6095d3a55a34e3eff31a1bd/acoustic.onnx",

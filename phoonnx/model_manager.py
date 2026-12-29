@@ -377,7 +377,7 @@ _VOICE_FILES: contextvars.ContextVar[Optional[Dict[Tuple[str, str], Set[str]]]] 
 def _voice_scope(info: "TTSModelInfo") -> Iterator[None]:
     """Fetch the files of ``info`` so that an offline fallback reads them all from one commit."""
     files: Dict[Tuple[str, str], Set[str]] = {}
-    # a load goes on without the pronunciation dictionary, so it does not bind the choice
+    # the vosk dictionary is optional: a load goes on without it, so it does not bind the choice
     urls = [getattr(info, f.name) for f in fields(info)
             if f.name.endswith("_url") and f.name != "dictionary_url"]
     urls += list((info.aux_model_urls or {}).values())
@@ -704,9 +704,7 @@ class TTSModelInfo:
     tokenizer_config_url: Optional[str] = None  # transformers provides tokenizer_config.json with metadata
     tokens_url: Optional[str] = None  # mimic3/sherpa provide phoneme_map in this format
     phoneme_map_url: Optional[str] = None  # json lookup table for phoneme replacement
-    # word -> phonemes: the pronunciation dictionary of a vosk voice, or the word readings of
-    # an orthography2ipa voice. Its local path is the voice's phonemizer_model.
-    dictionary_url: Optional[str] = None
+    dictionary_url: Optional[str] = None  # vosk: word -> phonemes pronunciation dictionary
     phoneme_type: Optional[PhonemeType] = None
     phonemizer_model: Optional[str] = None  # per-phonemizer variant (e.g. AhoTTS classic/modern/northern)
     alphabet: Optional[Alphabet] = None
@@ -821,7 +819,7 @@ class TTSModelInfo:
                 if self.phonemizer_model:
                     config["phonemizer_model"] = self.phonemizer_model
                 options.update(engine=self.engine, alphabet=self.alphabet, phoneme_type=self.phoneme_type)
-            # A pronunciation dictionary is a file of the index entry, and its
+            # A vosk pronunciation dictionary is a file of the index entry, and its
             # local path is the phonemizer_model. A failed fetch leaves it unset.
             if self.dictionary_url and not config.get("phonemizer_model"):
                 dict_path = self.download_dictionary()
@@ -959,17 +957,17 @@ class TTSModelInfo:
         return path.read_text(encoding="utf-8") if path else ""
 
     def download_dictionary(self) -> Optional[Path]:
-        """Give the path of the pronunciation dictionary, if any.
+        """Give the path of the vosk pronunciation dictionary, if any.
 
-        When the fetch fails, the voice loads and reads every word by the rules
-        of its phonemizer.
+        The dictionary is optional: when the fetch fails, the voice loads with
+        rule-based g2p for every word.
         """
         if not self.dictionary_url:
             return None
         try:
             return self.hub_path(self.dictionary_url)
         except Exception as exc:
-            LOG.warning(f"Could not fetch the pronunciation dictionary for "
+            LOG.warning(f"Could not fetch vosk pronunciation dictionary for "
                         f"{self.voice_id} ({exc}); falling back to "
                         f"rule-based g2p for every word")
             return None
