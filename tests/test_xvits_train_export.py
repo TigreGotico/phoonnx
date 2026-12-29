@@ -224,7 +224,7 @@ class RecipeExportTest(unittest.TestCase):
                       "--hidden", 32, "--wn-layers", 2, "--attn-layers", 1, "--device", "cpu")
             template = root / "template.json"
             marked = root / "marked.csv"
-            marked.write_text("".join(f"{Path(r['audio_path']).stem}|{re.sub(r'(\w+)', r'*\1*', s)}\n"
+            marked.write_text("".join(Path(r["audio_path"]).stem + "|" + re.sub(r"(\w+)", r"*\1*", s) + "\n"
                                       for r, s in zip(rows, sentences)), encoding="utf-8")
             self._run(fit_template.main, "--prosody", prosody, "--dataset", data / "dataset.jsonl",
                       "--config", config, "--marked", marked, "--out", template)
