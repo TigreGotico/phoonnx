@@ -165,7 +165,7 @@ train = [
     # diffusers.models.attention, so it needs torch>=2.6 (floor below). The
     # vendored decoder imports that internal module, which diffusers moves
     # between minor releases, so the range stays one minor wide.
-    "diffusers>=0.43,<0.44",
+    "diffusers>=0.44,<0.45",
     "einops",
     "huggingface_hub",
     # librosa 1.2 removes griffinlim(random_state=), used by engines/matcha.py.
