@@ -33,7 +33,7 @@ from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 
 from phoonnx.alignment import UNSET, alignment_model_path, ensure_alignment_session
 from phoonnx.audio import write_wav
-from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, PhonemeType, _voice_phonemizer, \
+from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, Engine, PhonemeType, _voice_phonemizer, \
     check_lang_supported, get_text_casing, spoken_lang_id, voice_frontend, without_normalizer
 from scriptconv.graph import DEFAULT_GRAPH
 from phoonnx.engines import detect_engine, get_adapter, list_engines
@@ -725,6 +725,7 @@ class TTSVoice:
                 lang_code=lang_code,
                 phonemizer_lang=phonemizer_lang,
                 phoneme_type=phoneme_type_str,
+                engine=Engine(adapter.CONFIG_ENGINE) if adapter.CONFIG_ENGINE else None,
                 engine_params=engine_params,
             )
         except (UnicodeDecodeError, json.JSONDecodeError):
@@ -1383,10 +1384,11 @@ class TTSVoice:
         if not np.isfinite(audio).all():
             raise NonFiniteAudioError(self.model_path or "<voice>")
         audio = level_audio(audio, syn_config, self.config.sample_rate)
-        if syn_config.audio.volume == 1.0:
+        volume = syn_config.audio.volume * self.adapter.output_gain(syn_config.extra)
+        if volume == 1.0:
             return np.clip(audio, -1.0, 1.0).astype(np.float32, copy=False)
         # A new array, so the clip writes into it. asarray: a 0-d audio times a float is a scalar.
-        scaled = np.asarray(audio * syn_config.audio.volume)
+        scaled = np.asarray(audio * volume)
         np.clip(scaled, -1.0, 1.0, out=scaled)
         return scaled.astype(np.float32, copy=False)
 

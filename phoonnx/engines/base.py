@@ -172,6 +172,11 @@ class BaseOnnxAdapter(ABC):
     # True for an adapter that runs a VITS graph, whose embedding has ``num_symbols`` rows.
     VITS_GRAPH: bool = False
 
+    # The engine name that the config loader gets for a voice whose config names no engine.
+    # An adapter sets it when its voices use the config format of another engine and read
+    # that format's symbols in another way.
+    CONFIG_ENGINE: Optional[str] = None
+
     # False for an adapter whose engine cannot change its pace: it reads neither
     # ``length_scale`` nor a speed key of its own. ``AudioPost.stretch_pace`` then
     # stretches its audio instead.
@@ -360,6 +365,14 @@ class BaseOnnxAdapter(ABC):
         if len(results) == 1:
             return results[0]
         return AdapterSynthesisResult(audio=np.concatenate([r.audio for r in results]))
+
+    def output_gain(self, params: Mapping[str, Any]) -> float:
+        """The multiplier for the levelled audio of a call with *params*.
+
+        ``TTSVoice`` scales each sentence to one level, so a level that is part of the voice,
+        such as a quiet whisper style, is applied after that step.
+        """
+        return 1.0
 
     def synthesize_stream(
         self,
