@@ -136,7 +136,7 @@ def _validate_engine(ctx, param, value):
 @click.option('--resume-from-checkpoint', default=None,
               help='Load an existing checkpoint and resume training')
 @click.option('--weights-only', 'load_weights_only', is_flag=True, default=False,
-              help='Take only the weights of --resume-from-checkpoint: the optimizer state, '
+              help='Take only the weights of the checkpoint to resume from: the optimizer state, '
                    'the epoch and the step count start again')
 @click.option('--resume-from-single-speaker-checkpoint', default=None,
               help='Convert a single-speaker checkpoint to multi-speaker')

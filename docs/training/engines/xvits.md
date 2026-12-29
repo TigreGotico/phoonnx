@@ -1,14 +1,14 @@
-# x-vits Engine (inference)
+# x-vits Engine (inference and training)
 
 <!-- agent-hint
-covers: the x-vits voices of the index, how to load one, choose a style, set its options and mark a stressed word
-source: phoonnx/engines/xvits.py, phoonnx/voice_index/xvits.json, phoonnx/model_manager.py:TTSModelInfo, phoonnx/compat.py:PiperLoader, phoonnx/ssml.py:parse_ssml
+covers: the x-vits voices of the index, how to load one, choose a style, set its options and mark a stressed word, and how to train and export a voice
+source: phoonnx/engines/xvits.py, phoonnx_train/xvits/recipe.py, phoonnx_train/xvits/export.py, phoonnx_train/engines/xvits.py, phoonnx/voice_index/xvits.json, phoonnx/model_manager.py:TTSModelInfo, phoonnx/compat.py:PiperLoader, phoonnx/ssml.py:parse_ssml
 generated: no
 verify: .venv/bin/python -c "import re,sys; from phoonnx.engines.xvits import XVitsAdapter as A, EMPHASIS_MODES as E; p=open('docs/training/engines/xvits.md').read().replace(chr(96),''); d={k:float(v) for k,v in re.findall(r'^\| ([a-z_]+) \| [a-z_]+ \| ([\d.]+) \|$',p,re.M)}; m=tuple(re.search(r'^\| emphasis \| ([^|]+) \|',p,re.M).group(1).replace(' ','').split(',')); sys.exit(0 if d==A().default_params() and m==E else 1)"
 see: ../../engines.md, ../../configuration.md
 -->
 
-This page shows how to run an x-vits voice, with its styles and its stressed words, for anyone who uses phoonnx from Python.
+This page shows how to run an x-vits voice, with its styles and its stressed words, and how to train one, for anyone who uses phoonnx from Python.
 
 x-vits is a Piper/VITS voice with a prosody model added. It speaks in several styles and stresses the words you mark.
 phoonnx runs it with the `xvits` adapter, which reads the voices of the x-vits 0.4 runtime.
@@ -181,9 +181,67 @@ An index entry names the encoder as the model and the other files as `aux_model_
 
 `phonemizer_lang` gives the espeak voice `en`. The adapter is found from the `engine` of the entry, or from the encoder's inputs (`ids`, `lengths`) and outputs (`x`, `x_mask`). An entry for a voice with a word readings file adds `dictionary_url`.
 
+## Train a voice
+
+Install the `train` extra. One command trains a voice from recordings, stage by stage:
+
+```bash
+python -m phoonnx_train.xvits.recipe \
+    --dataset my_recordings \
+    --base-ckpt base/voice.ckpt --base-config base/config.json \
+    --out runs/my_voice --style-regex '^([a-z]+)_' --emotion-speakers --export
+```
+
+- `--dataset` is a folder with `metadata.csv` (`id|text` lines) and `wavs/<id>.wav`.
+- `--base-ckpt` is a VITS checkpoint of phoonnx or of Piper, and `--base-config` is its `config.json`. The new voice reads text as the base voice does: same phonemizer, same symbols.
+- `--style-regex` gets the style of a recording from its id. With `'^([a-z]+)_'`, the recording `happy_012` has the style `happy`. Without the option the voice has one style.
+- `--emotion-speakers` also gives each style a speaker embedding, for styles that change the timbre, such as a whisper.
+- `--marked` names a file of `id|text` lines in which `*word*` marks the stressed words of a recording. Without it, the recipe finds the stressed words from the pitch, the length and the energy of each word.
+- `--style-gain "whisper=-8,sleepy=-4"` sets the level of a style, in dB.
+
+The run folder has one folder for each stage. A stage that has a `done.json` does not run again, so the same command continues a run that stopped. `--redo <stage>` runs a stage again and `--until <stage>` stops after one.
+
+| Stage | Folder | What it does |
+|---|---|---|
+| `data` | `00_data` | Splits the recordings into a training set and a held-out set, and preprocesses both with `phoonnx_train.preprocess`. |
+| `finetune` | `01_finetune` | Fine-tunes the base checkpoint on the recordings, with the `vits` engine. `--skip-finetune` leaves it out when the base checkpoint is the voice already. |
+| `prosody` | `02_prosody` | Measures pitch, voicing, energy and vocal effort for each token of each recording. |
+| `voice` | `03_voice` | Trains the voice with these values as an input of its prior, with the `xvits` engine. |
+| `predictor` | `04_predictor` | Trains the flow-matching model that predicts the prosody of a sentence in a style. |
+| `durations` | `05_durations` | Trains the style input of the duration predictor. |
+| `prominence` | `06_prominence` | Trains the model that finds the stressed words of a sentence with no marks. |
+| `template` | `07_template` | Fits the pitch, length and energy shape of a stressed word. |
+| `bundle` | `08_bundle` | Writes `xvits.json`, which names each model and holds the settings of the voice. |
+| `eval` | `09_eval` | Speaks the held-out sentences with the fine-tuned voice and with the x-vits voice, and writes `report.md`. |
+| `export` | `10_export` | Writes the voice folder to `10_export/onnx` and compares it with PyTorch. It runs with `--export`. |
+
+The defaults are 400 epochs for `finetune`, 200 epochs for `voice`, and 10000, 3000 and 4000 steps for `predictor`, `durations` and `prominence`. `--quick` runs each stage for a few steps, as a test of the data and the setup. `--cpu` trains with no GPU.
+
+The report compares the two voices with the recordings: the correlation of the pitch contour (`f0_corr`), the pitch error in semitones (`f0_rmse_st`), the ratio of the pitch ranges (`f0_std_ratio`), the correlation of the token lengths (`dur_corr`) and the ratio of the speaking rates (`rate_ratio`). With the `train-eval` extra it also has a UTMOS score and a word error rate. `--no-mos` leaves those two out.
+
+### Export
+
+The `export` stage, or this command, writes the voice folder from the bundle:
+
+```bash
+python -m phoonnx_train.xvits.export runs/my_voice/08_bundle/xvits.json --out my_voice_onnx --verify
+```
+
+The folder holds the five graphs, `dp_cond.npz`, `speakers.npz`, `emphasis_template.json`, `runtime.json` and `config.json`: the files of the [index entry](#index-entry) of a published voice. The `config.json` names the engine and each file, so the folder loads with no other argument:
+
+```python
+from phoonnx.voice import TTSVoice
+
+voice = TTSVoice.load("my_voice_onnx/encoder.onnx", "my_voice_onnx/config.json")
+```
+
+`--verify` speaks three sentences on the ONNX graphs and on the PyTorch models with the same seed, and fails when the audio differs.
+
+`python -m phoonnx_train.export_onnx --engine xvits` writes the same folder when it gets `--bundle xvits.json`. A voice of the `xvits` training engine has no export without its bundle, because the VITS checkpoint is one model of five.
+
 ## Licence
 
-The adapter code is a port of the runtime of x-vits by Flavio De Melo (MIT, <https://github.com/femelo/x-vits>).
+The adapter code and the training code in `phoonnx_train/xvits` are a port of x-vits by Flavio De Melo (MIT, <https://github.com/femelo/x-vits>).
 Each voice has the licence of its model card. `fdemelo/x-vits` (speaker ex02 of the Expresso dataset) and `fdemelo/x-vits-clone496-emotional` are CC BY-NC 4.0, so you may not use them commercially. `fdemelo/x-vits-thorsten-emotional` is CC0 1.0.
 
 ---
