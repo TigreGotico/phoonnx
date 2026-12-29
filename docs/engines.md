@@ -151,7 +151,6 @@ Each other registered adapter loads at least one voice of `phoonnx/voice_index/`
 | `vits_streaming` | It is a mode of a VITS voice, not a voice. A config with `"streaming": true` selects it, and phoonnx splits the model on the first load. See [streaming](streaming.md). |
 | `yourtts` | `OpenVoiceOS-Model-Exports/yourtts-multi-graphemes` holds the model and six fixed-speaker configs, in English and Portuguese. The index has no entry for them. |
 | `zipvoice` | It clones from a reference clip and its transcript on each request, and the Phoonnx organisation has no converted ZipVoice model. |
-| `xvits` | The weights of `fdemelo/x-vits` are CC BY-NC 4.0, and the Phoonnx organisation has no mirror of them. |
 
 `tests/test_engine_coverage.py` fails when an adapter has no voice and is not in this table.
 
@@ -355,7 +354,7 @@ The table has one row for each name in the inference registry (`phoonnx.engines.
 | `vits_prior_split` | `VitsPriorSplitAdapter` | R4.8 | none | 2 | no |  |
 | `vits_streaming` | `VitsStreamingAdapter` | R4.8 | `ensure_split_vits` on a `vits` export | 0 | no | R2.7 |
 | `vosk` | `VitsAdapter` | R4.8 | none | 3 | no |  |
-| `xvits` | `XVitsAdapter` | R4.8 | none | 0 | no | R2.7 |
+| `xvits` | `XVitsAdapter` | R4.8 | none | 3 | no |  |
 | `yourtts` | `YourTTSAdapter` | `yourtts` | `export_onnx`, `scripts/conversion/yourtts` | 0 | no | R2.7 |
 | `zipvoice` | `ZipVoiceAdapter` | `zipvoice` | `export_onnx` | 0 | no | R2.7 |
 <!-- engine-matrix:end -->

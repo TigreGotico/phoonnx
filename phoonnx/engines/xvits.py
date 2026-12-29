@@ -588,8 +588,8 @@ class XVitsAdapter(BaseOnnxAdapter):
     def output_gain(self, params: Mapping[str, Any]) -> float:
         """The level of the call's style: the recordings of all styles have one level, so a
         whisper is as loud as a shout until this gain lowers it."""
-        gain = self.runtime["defaults"].get("style_gain_db", {}).get(params.get("style"), 0.0)
-        return 10 ** (gain / 20)
+        defaults = self.runtime["defaults"] if self.runtime else {}
+        return 10 ** (defaults.get("style_gain_db", {}).get(params.get("style"), 0.0) / 20)
 
     # build_feed_dict / parse_outputs are required by the ABC but unused: synthesize() runs the
     # five graphs itself.
