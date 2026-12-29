@@ -232,33 +232,48 @@ def test_emphasis_raises_the_energy_of_the_marked_word():
 # ----------------------------------------------------------------------------- level of a style
 
 
-def test_output_gain_is_the_level_of_the_style():
-    adapter = XVitsAdapter()
-    assert adapter.output_gain({"style": "sad"}) == 1.0
-    adapter.runtime = _runtime(style_gain_db={"sad": -20.0, "happy": 6.0})
-    assert adapter.output_gain({"style": "sad"}) == pytest.approx(0.1)
-    assert adapter.output_gain({"style": "happy"}) == pytest.approx(10 ** 0.3)
-    assert adapter.output_gain({"style": "default"}) == 1.0 and adapter.output_gain({}) == 1.0
-
-
 class _LoudAdapter(XVitsAdapter):
     def synthesize(self, request, session):
         return AdapterSynthesisResult(audio=np.array([0.5, -0.25, 0.0, 0.25], np.float32))
 
 
-@pytest.mark.parametrize("normalize", [True, False])
-def test_the_voice_applies_the_level_of_the_style_after_it_levels_the_sentence(normalize):
+def _loud_voice():
     adapter = _LoudAdapter()
     voice = TTSVoice(config=VoiceConfig.from_dict(dict(CONFIG)), session=object(), adapter=adapter)
     adapter.configure(voice.config)
-    adapter.runtime = _runtime(style_gain_db={"sad": -20.0})
+    adapter.runtime = _runtime(style_gain_db={"sad": -20.0, "happy": 6.0})
+    return voice
+
+
+def test_each_utterance_of_a_style_with_a_level_carries_its_gain():
+    voice = _loud_voice()
+
+    def gains(**extra):
+        return [u.params.get("gain") for u in voice.prepare("hi. go now", SynthesisConfig(extra=extra))]
+
+    assert gains(style="sad") == pytest.approx([0.1, 0.1])  # -20 dB
+    assert gains(style="happy", emphasis="none") == pytest.approx([10 ** 0.3] * 2)  # 6 dB
+    assert gains(style="default") == [None, None] and gains() == [None, None]
+
+
+@pytest.mark.parametrize("normalize", [True, False])
+def test_the_voice_applies_the_level_of_the_style_after_it_levels_the_sentence(normalize):
+    voice = _loud_voice()
 
     def audio(style):
         config = SynthesisConfig(audio=AudioPost(normalize=normalize), extra={"style": style, "emphasis": "none"})
         return np.concatenate([chunk.audio_float_array for chunk in voice.synthesize("hi", config)])
 
-    np.testing.assert_allclose(audio("sad"), audio("happy") * 0.1, atol=1e-6)
-    assert np.abs(audio("happy")).max() > 0.2
+    np.testing.assert_allclose(audio("sad"), audio("default") * 0.1, atol=1e-6)
+    assert np.abs(audio("default")).max() == pytest.approx(1.0 if normalize else 0.5)
+
+
+def test_the_parts_of_a_stream_have_the_level_of_the_style():
+    voice = _loud_voice()
+    raw = AudioPost(normalize=False)
+    quiet = list(voice.stream("hi", SynthesisConfig(audio=raw, extra={"style": "sad"})))
+    plain = list(voice.stream("hi", SynthesisConfig(audio=raw, extra={"style": "default"})))
+    np.testing.assert_allclose(quiet[0].audio_float_array, plain[0].audio_float_array * 0.1, atol=1e-6)
 
 
 # ----------------------------------------------------------------------------- loading a voice folder

@@ -113,7 +113,7 @@ The noise scales and the length scale default to the values in `runtime.json`, n
 | Key of `defaults` | Effect |
 | --- | --- |
 | `style_length_scale` | The pace of a style. A call's `length_scale` changes it in proportion: twice the default `length_scale` gives twice the frames of the style. |
-| `style_gain_db` | The level of a style, in dB. phoonnx applies it after it levels the sentence, so a whisper stays quieter than the other styles when `AudioPost.normalize` is on. |
+| `style_gain_db` | The level of a style, in dB. phoonnx applies it after it levels the sentence, so a whisper stays quieter than the other styles when `AudioPost.normalize` is on. The level applies to text input, not to input that is phonemes already (`SynthesisConfig.input_alphabet`). |
 | `unvoiced_styles` | The styles with no pitch and no voicing, such as `whisper`. |
 | `voicing_fix` | The phonemes give the voicing: a voiceless consonant gets no pitch, and a vowel or a sonorant is voiced. |
 | `pitch_ceiling` | A soft upper limit of the pitch of a style, in the standard units of the voice. |

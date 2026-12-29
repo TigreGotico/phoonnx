@@ -311,8 +311,6 @@ class XVitsAdapter(BaseOnnxAdapter):
 
     READS_TEXT = True
 
-    CONFIG_ENGINE = "xvits"
-
     def __init__(self):
         self.durations = self.acoustic = self.predictor = self.prominence = None
         self.style_offsets: Optional[np.ndarray] = None
@@ -390,15 +388,19 @@ class XVitsAdapter(BaseOnnxAdapter):
             alone = [voice.frontend.phonemize_flat(word, stages) for word in plain.split()]
             words_of = align_words([symbol for segment in segments for symbol in segment.phonemes], alone)
         tokenizer = voice.tokenizer
+        # The recordings of all styles have one level, so a whisper is as loud as a shout until
+        # this gain lowers it. The voice applies it after it levels the sentence.
+        gains = self.runtime["defaults"].get("style_gain_db", {}) if self.runtime else {}
+        gain_db = gains.get(config.extra.get("style"), 0.0)
         start = 0
         for segment in segments:
             symbols = list(segment.phonemes)
             ids = tokenizer.tokenize(symbols)
-            params: Dict[str, Any] = {}
+            params: Dict[str, Any] = {"gain": 10 ** (gain_db / 20)} if gain_db else {}
             if words_of is not None:
                 chunk_words = words_of[start:start + len(symbols)]
-                params = {"token_words": self._token_words(tokenizer, symbols, chunk_words, ids),
-                          "word_flags": flags if marked else None}
+                params.update(token_words=self._token_words(tokenizer, symbols, chunk_words, ids),
+                              word_flags=flags if marked else None)
             start += len(symbols)
             if ids:
                 yield Utterance(text=segment.text, symbols=tuple(symbols), ids=tuple(ids), params=params)
@@ -584,12 +586,6 @@ class XVitsAdapter(BaseOnnxAdapter):
         audio = self.acoustic.run(None, feeds)[0]
         return AdapterSynthesisResult(audio=np.asarray(audio, np.float32).reshape(-1),
                                       extras={"phoneme_id_samples": w_ceil[0, 0]})
-
-    def output_gain(self, params: Mapping[str, Any]) -> float:
-        """The level of the call's style: the recordings of all styles have one level, so a
-        whisper is as loud as a shout until this gain lowers it."""
-        defaults = self.runtime["defaults"] if self.runtime else {}
-        return 10 ** (defaults.get("style_gain_db", {}).get(params.get("style"), 0.0) / 20)
 
     # build_feed_dict / parse_outputs are required by the ABC but unused: synthesize() runs the
     # five graphs itself.

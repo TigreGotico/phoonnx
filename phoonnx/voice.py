@@ -39,6 +39,7 @@ from scriptconv.graph import DEFAULT_GRAPH
 from phoonnx.engines import detect_engine, get_adapter, list_engines
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.engines.vits_streaming import VitsStreamingAdapter
+from phoonnx.engines.xvits import XVitsAdapter
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, stages_of
 from phoonnx.engines.base import (
     AdapterSynthesisRequest,
@@ -729,7 +730,8 @@ class TTSVoice:
                 lang_code=lang_code,
                 phonemizer_lang=phonemizer_lang,
                 phoneme_type=phoneme_type_str,
-                engine=Engine(adapter.CONFIG_ENGINE) if adapter.CONFIG_ENGINE else None,
+                # an x-vits voice has a Piper config that names no engine
+                engine=Engine.XVITS if isinstance(adapter, XVitsAdapter) else None,
                 engine_params=engine_params,
             )
         except (UnicodeDecodeError, json.JSONDecodeError):
@@ -1239,11 +1241,11 @@ class TTSVoice:
                 yield self._render(utterance, config, False, sr_run, vc)
                 continue
             phonemes, ids = list(utterance.symbols or []), list(utterance.ids)
-            request = self._request(utterance.ids, self._with_params(config, utterance),
-                                    utterance.streams, utterance.text)
+            merged = self._with_params(config, utterance)
+            request = self._request(utterance.ids, merged, utterance.streams, utterance.text)
             for part in self.adapter.synthesize_stream(request, self.session):
                 yield AudioChunk(sample_rate=self.config.sample_rate, sample_width=2,
-                                 sample_channels=1, audio_float_array=self._level(part.audio, config),
+                                 sample_channels=1, audio_float_array=self._level(part.audio, merged),
                                  phonemes=phonemes, phoneme_ids=ids)
                 phonemes, ids = [], []
 
@@ -1382,13 +1384,16 @@ class TTSVoice:
     def _level(self, audio: np.ndarray, syn_config: SynthesisConfig) -> np.ndarray:
         """The engine's *audio* levelled, scaled by ``syn_config.audio.volume`` and clipped to [-1, 1].
 
+        An utterance parameter ``gain`` also scales it: a level that is part of the voice,
+        such as a quiet whisper style, which the levelling of the sentence would remove.
+
         Raises :class:`NonFiniteAudioError` when the engine returned NaN or inf, which
         the int16 cast would write as silence.
         """
         if not np.isfinite(audio).all():
             raise NonFiniteAudioError(self.model_path or "<voice>")
         audio = level_audio(audio, syn_config, self.config.sample_rate)
-        volume = syn_config.audio.volume * self.adapter.output_gain(syn_config.extra)
+        volume = syn_config.audio.volume * syn_config.extra.get("gain", 1.0)
         if volume == 1.0:
             return np.clip(audio, -1.0, 1.0).astype(np.float32, copy=False)
         # A new array, so the clip writes into it. asarray: a 0-d audio times a float is a scalar.
