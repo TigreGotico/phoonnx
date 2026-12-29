@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.1.1a2](https://github.com/TigreGotico/phoonnx/tree/15.1.1a2) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.1.1a1...15.1.1a2)
+
+**Merged pull requests:**
+
+- docs: link three training pages to the checkpoint warning [\#1598](https://github.com/TigreGotico/phoonnx/pull/1598) ([saisindhuja-code](https://github.com/saisindhuja-code))
+
 ## [15.1.1a1](https://github.com/TigreGotico/phoonnx/tree/15.1.1a1) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.1.0a1...15.1.1a1)
@@ -333,10 +341,6 @@
 ## [13.1.0a1](https://github.com/TigreGotico/phoonnx/tree/13.1.0a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.0.3a1...13.1.0a1)
-
-**Merged pull requests:**
-
-- feat: Dii tugaphone pt-PT voice files [\#1429](https://github.com/TigreGotico/phoonnx/pull/1429) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [13.0.3a1](https://github.com/TigreGotico/phoonnx/tree/13.0.3a1) (2026-12-11)
 
