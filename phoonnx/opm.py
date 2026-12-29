@@ -104,7 +104,8 @@ class PhoonnxTTSPlugin(TTS):
         """Load the voice of *info* with the settings of the config."""
         voice = info.load(providers=self._providers(), precision=self.config.get("precision"),
                           threads=self.config.get("onnx_threads"))
-        voice.correct_readings = bool(self._cfg_opt(False, "correct_readings"))
+        if self._cfg_opt(False, "correct_readings"):
+            voice.correct_readings = True
         return voice
 
     def _pinned_catalog_ids(self, pinned) -> List[str]:
