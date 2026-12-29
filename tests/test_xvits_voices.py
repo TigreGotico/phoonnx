@@ -14,8 +14,9 @@ import onnxruntime as ort
 import pytest
 from onnx import TensorProto, helper
 
-from phoonnx.config import AudioPost, Engine, SynthesisConfig, VoiceConfig
+from phoonnx.config import Alphabet, AudioPost, Engine, SynthesisConfig, VoiceConfig
 from phoonnx.engines.base import AdapterSynthesisResult
+from phoonnx.engines.vits import VitsAdapter
 from phoonnx.engines.xvits import (XVitsAdapter, cap_stress_frames, fix_voicing, per_channel,
                                    soft_pitch_ceiling, template_offset, voiced_effort)
 from phoonnx.model_manager import TTSModelManager
@@ -141,6 +142,26 @@ def test_prosody_temperature_scales_the_noise_of_each_target():
     noise = np.random.default_rng(5).standard_normal((1, 4, 3)).astype(np.float32)
     np.testing.assert_array_equal(start[0, 0], noise[0, 0])
     assert not start[0, 1:].any()
+    # the number 0 is a temperature too, not an absent option
+    hot = _styled(pp_temperature="1.0")
+    hot.synthesize(_request(seed=5), _encoder())
+    np.testing.assert_array_equal(hot.predictor.feeds[0]["x_t"], noise)
+    hot.synthesize(_request(seed=5, prosody_temperature=0.0), _encoder())
+    assert not hot.predictor.feeds[len(hot.predictor.feeds) // 2]["x_t"].any()
+
+
+def test_a_guidance_of_zero_is_a_weight_and_an_empty_style_is_no_style():
+    adapter = _styled()
+    def energy():
+        return adapter.acoustic.feeds[-1]["prosody"][0, 2, 0]
+
+    # energy = free + w * (happy - free) = 0.4 - 0.3 w, and the runtime default is w = 2
+    adapter.synthesize(_request(style="happy", emphasis="none"), _encoder())
+    assert energy() == pytest.approx(-0.2, abs=1e-6)
+    adapter.synthesize(_request(style="happy", emphasis="none", guidance=0.0), _encoder())
+    assert energy() == pytest.approx(0.4, abs=1e-6)
+    adapter.synthesize(_request(style="", emphasis="none"), _encoder())
+    assert energy() == pytest.approx(0.4, abs=1e-6)  # the free prosody
 
 
 def test_an_unvoiced_style_has_no_pitch_and_no_voicing():
@@ -245,15 +266,41 @@ def _loud_voice():
     return voice
 
 
-def test_each_utterance_of_a_style_with_a_level_carries_its_gain():
+def test_output_gain_is_the_level_of_the_style_of_the_call():
+    adapter = _loud_voice().adapter
+    assert adapter.output_gain({"style": "sad"}) == pytest.approx(0.1)  # -20 dB
+    assert adapter.output_gain({"style": "happy"}) == pytest.approx(10 ** 0.3)  # 6 dB
+    assert adapter.output_gain({"style": "default"}) == adapter.output_gain({}) == adapter.output_gain({"style": ""}) == 1.0
+    assert XVitsAdapter().output_gain({"style": "sad"}) == 1.0  # no runtime, no level
+
+
+def _spoken(voice, text="hi", normalize=False, **extra):
+    config = SynthesisConfig(audio=AudioPost(normalize=normalize), extra={"emphasis": "none", **extra})
+    return np.concatenate([chunk.audio_float_array for chunk in voice.synthesize(text, config)])
+
+
+def test_a_style_of_the_voice_config_has_its_level_and_the_style_of_the_call_wins():
     voice = _loud_voice()
+    voice.config.engine_params["style"] = "sad"
+    assert np.abs(_spoken(voice)).max() == pytest.approx(0.05)
+    assert np.abs(_spoken(voice, style="default")).max() == pytest.approx(0.5)
 
-    def gains(**extra):
-        return [u.params.get("gain") for u in voice.prepare("hi. go now", SynthesisConfig(extra=extra))]
 
-    assert gains(style="sad") == pytest.approx([0.1, 0.1])  # -20 dB
-    assert gains(style="happy", emphasis="none") == pytest.approx([10 ** 0.3] * 2)  # 6 dB
-    assert gains(style="default") == [None, None] and gains() == [None, None]
+def test_the_level_is_of_the_style_that_renders_the_utterance():
+    voice = _loud_voice()
+    utterance = next(voice.prepare("hi", SynthesisConfig(extra={"style": "sad", "emphasis": "none"})))
+    raw = AudioPost(normalize=False)
+    plain = voice.render(utterance, SynthesisConfig(audio=raw, extra={"style": "default"}))
+    quiet = voice.render(utterance, SynthesisConfig(audio=raw, extra={"style": "sad"}))
+    assert np.abs(plain.audio_float_array).max() == pytest.approx(0.5)
+    assert np.abs(quiet.audio_float_array).max() == pytest.approx(0.05)
+
+
+def test_phonemic_input_has_the_level_of_the_style():
+    voice = _loud_voice()
+    config = SynthesisConfig(audio=AudioPost(normalize=False), input_alphabet=Alphabet.IPA, extra={"style": "sad"})
+    audio = np.concatenate([chunk.audio_float_array for chunk in voice.synthesize("haɪ", config)])
+    assert np.abs(audio).max() == pytest.approx(0.05)
 
 
 @pytest.mark.parametrize("normalize", [True, False])
@@ -322,6 +369,39 @@ def test_the_word_readings_file_of_a_config_is_the_phonemizer_model(tmp_path):
     (tmp_path / "config.json").write_text(json.dumps(config), encoding="utf-8")
     voice = TTSVoice.load(tmp_path / "encoder.onnx", config_path=tmp_path / "config.json")
     assert voice.config.phonemizer_model == str(tmp_path / "pronunciation.json")
+    # a phonemizer model that the config names wins
+    (tmp_path / "own.json").write_text(json.dumps(readings), encoding="utf-8")
+    (tmp_path / "config.json").write_text(
+        json.dumps({**config, "phonemizer_model": str(tmp_path / "own.json")}), encoding="utf-8")
+    voice = TTSVoice.load(tmp_path / "encoder.onnx", config_path=tmp_path / "config.json")
+    assert voice.config.phonemizer_model == str(tmp_path / "own.json")
+
+
+def test_an_espeak_voice_ignores_a_word_readings_file(tmp_path):
+    _encoder_graph(tmp_path / "encoder.onnx")
+    (tmp_path / "config.json").write_text(
+        json.dumps({**PIPER_CONFIG, "pronunciation": "pronunciation.json"}), encoding="utf-8")
+    voice = TTSVoice.load(tmp_path / "encoder.onnx", config_path=tmp_path / "config.json")
+    assert not voice.config.phonemizer_model
+
+
+def test_a_piper_voice_still_reads_a_precomposed_symbol_as_two_ids(tmp_path):
+    # a VITS graph: ``input``, ``input_lengths``, ``scales`` -> ``output``
+    inputs = [helper.make_tensor_value_info("input", TensorProto.INT64, [1, "T"]),
+              helper.make_tensor_value_info("input_lengths", TensorProto.INT64, [1]),
+              helper.make_tensor_value_info("scales", TensorProto.FLOAT, [3])]
+    output = helper.make_tensor_value_info("output", TensorProto.FLOAT, [1, "T"])
+    nodes = [helper.make_node("Cast", ["input"], ["output"], to=TensorProto.FLOAT),
+             helper.make_node("Identity", ["input_lengths"], ["unused"]),
+             helper.make_node("Identity", ["scales"], ["unused_scales"])]
+    model = helper.make_model(helper.make_graph(nodes, "vits", inputs, [output]),
+                              opset_imports=[helper.make_opsetid("", 11)])
+    model.ir_version = 9
+    (tmp_path / "voice.onnx").write_bytes(model.SerializeToString())
+    (tmp_path / "config.json").write_text(json.dumps(PIPER_CONFIG), encoding="utf-8")
+    voice = TTSVoice.load(tmp_path / "voice.onnx", config_path=tmp_path / "config.json")
+    assert type(voice.adapter) is VitsAdapter
+    assert voice.config.tokenizer.vocabulary.char2idx["ç"] == [5, 7]
 
 
 # ----------------------------------------------------------------------------- the voice index
