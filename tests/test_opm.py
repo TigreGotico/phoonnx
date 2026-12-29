@@ -469,6 +469,12 @@ class TestSuperResolutionConfigThreading(unittest.TestCase):
         self.assertIs(self._synthesize().audio.stretch_pace, False)
         self.assertIs(self._synthesize({"stretch_pace": True}).audio.stretch_pace, True)
 
+    def test_correct_readings_is_off_unless_the_config_turns_it_on(self):
+        for config, expected in ((None, False), ({"correct_readings": True}, True)):
+            info = _FakeVoiceInfo("OpenVoiceOS/v")
+            plugin, _ = _make_plugin(config=config, voices=[info])
+            self.assertIs(plugin._load(info).correct_readings, expected)
+
     def test_mycroft_conf_block_reaches_synthesis_config(self):
         """Exactly the keys a user would write under
         ``tts/ovos-tts-plugin-phoonnx`` in mycroft.conf."""

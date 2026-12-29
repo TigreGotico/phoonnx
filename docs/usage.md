@@ -103,6 +103,21 @@ voice = TTSVoice.load(
 
 Pass `warmup=True` to `TTSVoice.load` to run one inference during the load. The first
 `synthesize` call then does not pay the kernel selection cost of ONNX Runtime.
+
+### Correcting what eSpeak misreads
+
+A voice reads the phonemes that its phonemizer gives, because it learned them. eSpeak misreads
+some words and liaisons of French and English. To mend them, set `correct_readings` on a voice
+with an eSpeak phonemizer:
+
+```python
+voice.correct_readings = True
+```
+
+The corrections are in `scriptconv-copyleft`, and they use only the phonemes that eSpeak itself
+writes. The switch is off by default, and it changes nothing for a voice of another phonemizer.
+The OVOS plugin has the same key: see [the plugin options](ovos_plugin.md).
+
 ### Reading text through another frontend
 
 A voice reads text through the frontend that its config describes. To give it another

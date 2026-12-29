@@ -414,6 +414,10 @@ class TTSVoice:
     phonetic_spellings: Optional[PhoneticSpellings] = None
     phonemizer: Optional[BasePhonemizer] = None
     adapter: Optional[BaseOnnxAdapter] = None
+    # Mend the words and liaisons that eSpeak misreads in French and English (scriptconv's
+    # ``espeak_corrections``). Off, an eSpeak voice gets the phonemes of eSpeak, as in training.
+    # A voice of another phonemizer never reads it.
+    correct_readings: bool = False
 
     # Super-resolution engines by model name; the lock makes concurrent first requests load once.
     _sr_engines: Dict[str, Any] = field(default_factory=dict, init=False, repr=False)
@@ -809,11 +813,13 @@ class TTSVoice:
             return self._pinned_frontend
         phonemizer = self.phonemizer
         key = (self.config.phoneme_type, self.config.lang_code, self.config.phonemizer_lang,
-               self.config.text_casing, phonemizer.keep_punctuation, phonemizer.normalizer)
+               self.config.text_casing, phonemizer.keep_punctuation, phonemizer.normalizer,
+               self.correct_readings)
         if self._frontend is None or key != self._frontend_key:
             casing = None if self.config.text_casing == "ignore" else get_text_casing(self.config.text_casing)
             self._frontend = voice_frontend(phonemizer, self.config.lang_code, Stages(casing=casing),
-                                            phonemizer_lang=self.config.phonemizer_lang)
+                                            phonemizer_lang=self.config.phonemizer_lang,
+                                            corrections=self._corrections(self.config.phoneme_type))
             self._frontend_key = key
         elif phonemizer is not self._frontend_phonemizer:
             self._frontend = self._frontend.with_backend(without_normalizer(phonemizer))
@@ -977,6 +983,16 @@ class TTSVoice:
         ident = spoken_lang_id(self.config.lang_id_map, language) if isinstance(language, str) else language
         return next((code for code, i in self.config.lang_id_map.items() if i == ident and code in entries), None)
 
+    def _corrections(self, phoneme_type: PhonemeType) -> Any:
+        """The corrections of the readings of *phoneme_type*: those of eSpeak with :attr:`correct_readings`, else none."""
+        if not self.correct_readings or phoneme_type != PhonemeType.ESPEAK:
+            return None
+        try:
+            from scriptconv.frontend import espeak_corrections
+        except ImportError as e:
+            raise ImportError("correct_readings needs a scriptconv with espeak_corrections") from e
+        return espeak_corrections()
+
     def _lang_encoder(self, name: str) -> Encoder:
         """The encoder that reads language *name* through the phonemizer of its
         ``phonemizer_identity_by_lang`` entry. One phonemizer serves each entry."""
@@ -988,7 +1004,8 @@ class TTSVoice:
                                                self.config.phonemizer_model,
                                                keep_punctuation=self.config.keep_punctuation)
                 casing = None if self.config.text_casing == "ignore" else get_text_casing(self.config.text_casing)
-                frontend = voice_frontend(phonemizer, name, Stages(casing=casing), phonemizer_lang=entry["lang"])
+                frontend = voice_frontend(phonemizer, name, Stages(casing=casing), phonemizer_lang=entry["lang"],
+                                          corrections=self._corrections(PhonemeType(entry["backend"])))
                 encoder = self.adapter.make_encoder(self.config, frontend, self.tokenizer)
                 self._lang_encoders[name] = encoder
                 if name != self._lang_entry(self.config.lang_code) and name not in self._lang_checks:
