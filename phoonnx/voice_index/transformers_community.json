@@ -19,6 +19,7 @@
         "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-ljs-bricksdisplay-graphemes/resolve/4f37b9299cc4d80c6e9f7cf9e3a017212695a37c/model.onnx",
         "phoneme_type": "graphemes",
         "lang": "en-US",
+        "keep_punctuation": true,
         "tokens_url": null,
         "tokenizer_config_url": null,
         "vocab_url": null,

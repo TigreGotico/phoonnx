@@ -8,7 +8,7 @@ onnxruntime models) are mocked so these run without the optional extras.
 import subprocess
 import sys
 import unittest
-from unittest.mock import MagicMock, call, patch
+from unittest.mock import MagicMock, patch
 
 from phoonnx.config import Alphabet
 from scriptconv.phonemizers.mul import (
@@ -283,7 +283,8 @@ class TestMisakiDispatchTable(unittest.TestCase):
         """A fake misaki.en whose G2P returns one distinct backend per variety."""
         backends = {False: MagicMock(name="us"), True: MagicMock(name="gb")}
         fake_en_mod = MagicMock()
-        fake_en_mod.G2P.side_effect = lambda british=False: backends[british]
+        # scriptconv-copyleft may also pass a fallback for the words the lexicon lacks
+        fake_en_mod.G2P.side_effect = lambda british=False, **kwargs: backends[british]
         fake_misaki_pkg = MagicMock(en=fake_en_mod)
         modules = patch.dict(sys.modules, {"misaki": fake_misaki_pkg, "misaki.en": fake_en_mod})
         return fake_en_mod, backends, modules
@@ -293,7 +294,8 @@ class TestMisakiDispatchTable(unittest.TestCase):
         fake_en_mod, backends, modules = self._fake_misaki_en()
         with modules:
             result = inst._get_phonemizer("en-US")
-        fake_en_mod.G2P.assert_called_once_with(british=False)
+        fake_en_mod.G2P.assert_called_once()
+        self.assertIs(fake_en_mod.G2P.call_args.kwargs["british"], False)
         self.assertIs(result, backends[False])
 
     def test_en_gb_branch_builds_british_g2p(self):
@@ -301,7 +303,8 @@ class TestMisakiDispatchTable(unittest.TestCase):
         fake_en_mod, backends, modules = self._fake_misaki_en()
         with modules:
             result = inst._get_phonemizer("en-GB")
-        fake_en_mod.G2P.assert_called_once_with(british=True)
+        fake_en_mod.G2P.assert_called_once()
+        self.assertIs(fake_en_mod.G2P.call_args.kwargs["british"], True)
         self.assertIs(result, backends[True])
 
     def test_en_backend_is_cached_per_variety(self):
@@ -313,7 +316,7 @@ class TestMisakiDispatchTable(unittest.TestCase):
             self.assertIs(inst._get_phonemizer("en-US"), us)
             self.assertIs(inst._get_phonemizer("en-GB"), gb)
         self.assertIsNot(us, gb)
-        self.assertEqual(fake_en_mod.G2P.call_args_list, [call(british=False), call(british=True)])
+        self.assertEqual([c.kwargs["british"] for c in fake_en_mod.G2P.call_args_list], [False, True])
 
     def test_unsupported_lang_raises_valueerror_not_keyerror(self):
         inst = self._make_instance()
