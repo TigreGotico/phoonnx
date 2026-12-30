@@ -80,9 +80,7 @@ class PhoonnxTTSPlugin(TTS):
         # loads, so its memory accounting measures those files.
         self.voice_cache = VoiceCache(
             resolve=lambda voice_id: self._as_loaded(self.get_voice_info(voice_id)),
-            load=lambda info: info.load(providers=self._providers(),
-                                        precision=self.config.get("precision"),
-                                        threads=self.config.get("onnx_threads")),
+            load=self._load,
             max_loaded_voices=self.config.get("max_loaded_voices"),
             max_loaded_bytes=self.config.get("max_loaded_bytes"),
             pinned_voices=self._pinned_catalog_ids(self.config.get("pinned_voices")),
@@ -101,6 +99,14 @@ class PhoonnxTTSPlugin(TTS):
             self.voice_info = self.get_default_voice(self.lang)
 
         self.voice_cache.preload_pinned()
+
+    def _load(self, info: TTSModelInfo) -> TTSVoice:
+        """Load the voice of *info* with the settings of the config."""
+        voice = info.load(providers=self._providers(), precision=self.config.get("precision"),
+                          threads=self.config.get("onnx_threads"))
+        if self._cfg_opt(False, "correct_readings"):
+            voice.correct_readings = True
+        return voice
 
     def _pinned_catalog_ids(self, pinned) -> List[str]:
         """The catalog id of each pinned voice, resolved the way :meth:`get_tts` resolves a request.
