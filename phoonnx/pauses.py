@@ -2,9 +2,11 @@
 
 Most voices learned their pauses from single sentences, so they stop for about as
 long at a full stop as at a comma, and not at all between two paragraphs. A
-person who reads aloud stops for about 0.2 s at a comma, half a second at the
-end of a sentence and longer at the end of a paragraph (Campione and Véronis,
-"A Large-Scale Multilingual Study of Silent Pause Duration", Speech Prosody 2002).
+person who reads aloud stops longer at the end of a sentence than at a comma, and
+longer again at the end of a paragraph (Campione and Véronis, "A Large-Scale
+Multilingual Study of Silent Pause Duration", Speech Prosody 2002). The times here
+are longer than their averages: a listener follows a voice with no face, and one that
+stops for only 0.2 s at a comma sounds hurried.
 
 :class:`Pauses` holds one time for each mark. :meth:`phoonnx.voice.TTSVoice.synthesize`
 reads it from ``SynthesisConfig.audio.pauses``: this module splits the text into
@@ -22,22 +24,22 @@ import numpy as np
 class Pauses:
     """The silence at each mark, in milliseconds, with the pace and the breaths of a way of reading."""
 
-    comma: int = 180
-    semicolon: int = 320
-    colon: int = 300
-    dash: int = 260
+    comma: int = 300
+    semicolon: int = 550
+    colon: int = 500
+    dash: int = 420
     """A dash or a hyphen with spaces around it."""
-    bracket: int = 180
+    bracket: int = 300
     """Before "(" and after ")"."""
-    stop: int = 450
-    question: int = 480
-    exclamation: int = 450
-    ellipsis: int = 550
-    aside: int = 160
+    stop: int = 750
+    question: int = 800
+    exclamation: int = 750
+    ellipsis: int = 900
+    aside: int = 260
     """A closing mark that the sentence runs past: "« Qui est là ? » demanda le loup."."""
-    line: int = 300
+    line: int = 500
     """The end of a line of verse or of a list that has no mark."""
-    paragraph: int = 750
+    paragraph: int = 1200
     pace: float = 1.0
     """The speaking rate against the voice's own: 0.9 is slower."""
     breath: float = 0.0
@@ -53,8 +55,8 @@ class Pauses:
 
 STYLES: Dict[str, Pauses] = {
     "natural": Pauses(),
-    "story": Pauses(comma=280, semicolon=550, colon=500, dash=420, bracket=280, stop=850, question=900,
-                    exclamation=850, ellipsis=1000, aside=260, line=500, paragraph=1400, pace=0.8),
+    "story": Pauses(comma=420, semicolon=800, colon=700, dash=600, bracket=420, stop=1100, question=1150,
+                    exclamation=1100, ellipsis=1300, aside=380, line=700, paragraph=1800, pace=0.8),
 }
 """``natural`` answers a question, and ``story`` reads a tale or a chapter to somebody."""
 
@@ -280,12 +282,75 @@ def edges(audio: np.ndarray, rate: int) -> Tuple[int, int]:
 
 def _scaled(target_ms: float, spoken_s: float, kind: str) -> float:
     """*target_ms* for a phrase of *spoken_s* seconds: "Oui," takes a shorter stop than a long clause."""
-    low = 0.85 if kind in SENTENCE_ENDS else 0.65
+    low = 0.9 if kind in SENTENCE_ENDS else 0.75
     return target_ms * min(1.15, max(low, 0.6 + 0.22 * spoken_s))
 
 
 _TOO_LONG = 1.5
 """A voice varies: one comma in ten can last twice what it should. Its silence is cut above this many times the pause."""
+
+
+_SHORTEST_SILENCE_S = 0.08
+"""A shorter silence is a consonant: the lips are closed for up to about this long in a "p"."""
+
+
+def _places(text: str) -> Tuple[List[Tuple[str, float]], float]:
+    """The kind of each mark inside *text* with the letters before it, and all the letters. Marks side by side are one."""
+    places: List[Tuple[str, float]] = []
+    letters, at = 0, 0
+    for match, kind in zip(_MARKS.finditer(text), marks_of(text)):
+        letters += sum(map(str.isalnum, text[at:match.start()]))
+        at = match.end()
+        if places and places[-1][1] == letters:
+            if getattr(Pauses, kind) > getattr(Pauses, places[-1][0]):
+                places[-1] = (kind, letters)
+        elif letters:
+            places.append((kind, letters))
+    total = letters + sum(map(str.isalnum, text[at:]))
+    return [place for place in places if place[1] < total], total
+
+
+def heard(audio: np.ndarray, rate: int, text: str) -> List[Tuple[str, int, int]]:
+    """The spans that :func:`widen` takes, for a voice that gives no duration of its sounds.
+
+    Speech goes on at an even pace, so the letters before a mark say about when it comes. The mark takes a silence that
+    the voice left near there, a long one rather than a short one, and the marks keep their order. A mark with no
+    silence near it is left out: a stop there could cut a word."""
+    marks, letters = _places(text)
+    levels, size = _levels(audio, rate)
+    if not marks or not len(levels) or not levels.max():
+        return []
+    quiet = np.concatenate([[0], (levels <= levels.max() * _QUIET).astype(np.int8), [0]])
+    turns = np.flatnonzero(np.diff(quiet))
+    runs = [(int(a), int(b)) for a, b in zip(turns[::2], turns[1::2])]
+    spoken = len(levels) - sum(b - a for a, b in runs)
+    silences, before, last = [], 0, 0  # (start, end, speech before it), in frames
+    for a, b in runs:
+        before, last = before + a - last, b
+        if a and b < len(levels) and (b - a) * size >= _SHORTEST_SILENCE_S * rate:
+            silences.append((a, b, before))
+    if len(marks) * len(silences) > _MOST_PAIRS:
+        return []
+    reach = max(0.35 * rate / size, 0.12 * spoken)
+    # best[i][j]: the most that the marks from i on can get from the silences from j on.
+    best = np.zeros((len(marks) + 1, len(silences) + 1))
+    gain = np.zeros((len(marks), len(silences)))
+    for i in range(len(marks) - 1, -1, -1):
+        for j in range(len(silences) - 1, -1, -1):
+            a, b, place = silences[j]
+            away = abs(place - spoken * marks[i][1] / letters) / reach
+            gain[i, j] = 1 - away + min(1.0, (b - a) * size / rate / 0.3) if away < 1 else 0.0
+            best[i, j] = max(best[i + 1, j], best[i, j + 1], (gain[i, j] + best[i + 1, j + 1]) if gain[i, j] else 0.0)
+    spans, i, j = [], 0, 0
+    while i < len(marks) and j < len(silences):
+        if gain[i, j] and best[i, j] == gain[i, j] + best[i + 1, j + 1]:
+            spans.append((marks[i][0], silences[j][0] * size, silences[j][1] * size))
+            i, j = i + 1, j + 1
+        elif best[i, j] == best[i + 1, j]:
+            i += 1
+        else:
+            j += 1
+    return spans
 
 
 def widen(audio: np.ndarray, rate: int, spans: Sequence[Tuple[str, int, int]],
