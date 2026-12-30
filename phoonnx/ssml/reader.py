@@ -11,7 +11,7 @@ from scriptconv.frontend import TextFrontend
 
 from phoonnx.ssml import values
 from phoonnx.ssml.lenient import build, repair, strip_ssml
-from phoonnx.ssml.pieces import Piece
+from phoonnx.ssml.pieces import Breaths, Mark, Piece, Sound
 from phoonnx.xsampa import xsampa_to_ipa
 
 LOG = logging.getLogger("phoonnx.ssml")
@@ -76,19 +76,19 @@ class _Reader:
         # an opening <p> or <s>, which has nothing before it to pause from.
         self.lead_break = 0
         # <mark> events wait here, with the pending pause that came before each, for the next piece.
-        self.marks: list[tuple[str, int]] = []
+        self.marks: list[Mark] = []
 
     def _carried(self) -> dict:
         """The pause and marks pending, as the fields of the piece that takes them."""
-        fields = {"pause_ms": self.pause, "marks": tuple(name for name, _ in self.marks),
-                  "mark_pauses": tuple(min(at, self.pause) for _, at in self.marks)}
+        fields = {"pause_ms": self.pause,
+                  "marks": tuple(Mark(mark.name, min(mark.at_ms, self.pause)) for mark in self.marks)}
         self.pause, self.marks = 0, []
         return fields
 
     def sound(self, kind: str, ms: int, volume: float = 1.0) -> None:
         """A piece that is only a sound: a breath, or a bleep over an expletive."""
         self.flush()
-        self.pieces.append(Piece("", self.style.lang, sound=(kind, ms, volume), **self._carried()))
+        self.pieces.append(Piece("", self.style.lang, sound=Sound(kind, ms, volume), **self._carried()))
 
     def flush(self) -> None:
         text = " ".join(" ".join(self.text).split())
@@ -137,7 +137,7 @@ class _Reader:
         if not spoken:
             return
         away = sum(piece.pause_ms for piece in inside[1:]) + sum(
-            piece.sound[1] for piece in inside if piece.sound)
+            piece.sound.ms for piece in inside if piece.sound)
         for limit, key in ((duration_ms, "duration_ms"), (longest_ms, "max_duration_ms")):
             if not limit:  # none, or 0: nothing was asked
                 continue
@@ -244,7 +244,7 @@ class _Reader:
             self.flush()
             name = element.get("name")
             if name:
-                self.marks.append((name, self.pause))
+                self.marks.append(Mark(name, self.pause))
             self.read(element)
         elif tag == "amazon:effect":
             effects = self.style.effects
@@ -268,7 +268,7 @@ class _Reader:
             ms = values.BREATH_MS.get((element.get("duration") or "medium").lower(), 350)
             every = values.BREATH_EVERY.get((element.get("frequency") or "medium").lower(), 3)
             off = (element.get("frequency") or "").lower() == "off"
-            self.styled(element, replace(self.style, breaths=None if off else (volume, ms, every)))
+            self.styled(element, replace(self.style, breaths=None if off else Breaths(volume, ms, every)))
         elif tag == "amazon:breath":
             ms = values.BREATH_MS.get((element.get("duration") or "medium").lower(), 350)
             self.sound("breath", ms, values.volume(element.get("volume"), 1.0))
@@ -287,13 +287,13 @@ def _within_budget(pieces: list[Piece]) -> list[Piece]:
         left -= pause
         sound = piece.sound
         if sound is not None:
-            if sound[1] > left:
+            if sound.ms > left:
                 sound = None
             else:
-                left -= sound[1]
+                left -= sound.ms
         if pause != piece.pause_ms or sound is not piece.sound:
             piece = replace(piece, pause_ms=pause, sound=sound,
-                            mark_pauses=tuple(min(at, pause) for at in piece.mark_pauses))
+                            marks=tuple(Mark(mark.name, min(mark.at_ms, pause)) for mark in piece.marks))
         if piece.text or piece.sound is not None or piece.marks:
             kept.append(piece)
     return kept
@@ -341,5 +341,5 @@ def parse_ssml(ssml: str, lang: str | None = None,
         first = reader.pieces[0]
         lead = reader.lead_break
         reader.pieces[0] = replace(first, pause_ms=lead,
-                                   mark_pauses=tuple(min(at, lead) for at in first.mark_pauses))
+                                   marks=tuple(Mark(mark.name, min(mark.at_ms, lead)) for mark in first.marks))
     return _within_budget(reader.pieces)

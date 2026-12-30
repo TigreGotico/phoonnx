@@ -253,8 +253,17 @@ class RampVoice(TTSVoice):
 
 
 def plain(pieces) -> list[dict]:
-    """The pieces as the JSON file holds them."""
-    return json.loads(json.dumps([asdict(piece) for piece in pieces]))
+    """The pieces as the JSON file holds them: a sound and breaths as lists of their values, the
+    marks as one list of names and one of their times."""
+    out = []
+    for piece in pieces:
+        fields = asdict(piece)
+        fields["sound"] = piece.sound and list(fields["sound"].values())
+        fields["breaths"] = piece.breaths and list(fields["breaths"].values())
+        fields["marks"] = [mark.name for mark in piece.marks]
+        fields["mark_pauses"] = [mark.at_ms for mark in piece.marks]
+        out.append(fields)
+    return json.loads(json.dumps(out))
 
 
 def read_documents() -> dict[str, list[dict]]:
