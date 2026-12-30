@@ -13,7 +13,7 @@ from scipy.signal.windows import tukey
 from phoonnx import audio, audio_fx
 from phoonnx.engines import sparktts
 from phoonnx.engines.speaker_encoders.base import BaseSpeakerEncoder
-from phoonnx.thirdparty.omnivoice import audio as omnivoice_audio
+from phoonnx.engines.omnivoice import audio as omnivoice_audio
 
 RESAMPLERS = {
     # takes a speed ratio, not two rates
