@@ -207,13 +207,22 @@ def _without_end(counts: Sequence[int], cut: int) -> np.ndarray:
     return np.diff(np.minimum(ends, max(0, int(ends[-1]) - cut)), prepend=0)
 
 
+def _is_known(utterance: Utterance) -> bool:
+    """Whether *utterance* says which words are in it. An engine that cuts a long text itself does not."""
+    return bool(utterance.text or utterance.symbols)
+
+
 def _with_last(utterances: Iterable[Utterance]) -> Iterator[Tuple[Utterance, bool]]:
-    """Each of *utterances*, and whether it is the last one."""
+    """Each of *utterances*, and whether it is a last one that does not say which words are in it.
+
+    Only such an utterance waits for the next one: any other is rendered before the next is prepared."""
     held: Optional[Utterance] = None
     for utterance in utterances:
         if held is not None:
             yield held, False
-        held = utterance
+        held = None if _is_known(utterance) else utterance
+        if held is None:
+            yield utterance, False
     if held is not None:
         yield held, True
 
@@ -1350,11 +1359,9 @@ class TTSVoice:
                 chunk = self._render(utterance, config, True, sr_run, vc)
                 chunk = self._with_pauses(chunk, utterance, pauses, include_alignments)
                 kind = end_of(utterance.text, chunk.phonemes)
-                # An engine that cuts a long text itself does not say which words are in each part.
-                unknown = not utterance.text and not chunk.phonemes
-                if unknown and last:
+                if last:
                     kind = end_of(passage.text, ())
-                chunk = self._joined(chunk, join, trailing=not kind and join.shared and (last or not unknown))
+                chunk = self._joined(chunk, join, trailing=not kind and join.shared and (last or _is_known(utterance)))
                 yield chunk
                 audio, rate = np.asarray(chunk.audio_float_array), chunk.sample_rate
                 join.owed, join.trailing = 0.0, edges(audio, rate)[1] / rate

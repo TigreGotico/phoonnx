@@ -379,3 +379,18 @@ def test_the_alignments_show_the_mark_of_the_text():
         assert len(chunk.phoneme_ids) > len(chunk.phonemes)
         assert [alignment.phoneme for alignment in chunk.phoneme_alignments] == chunk.phonemes
         assert sum(alignment.num_samples for alignment in chunk.phoneme_alignments) == len(chunk.audio_float_array)
+
+
+def test_a_sentence_is_rendered_before_the_next_is_prepared(voice):
+    """The first sound does not wait for the text of the second sentence."""
+    done, read, render = [], voice.prepare, voice._render
+
+    def prepare(text, config=None):
+        for utterance in read(text, config):
+            done.append("prepare")
+            yield utterance
+
+    voice.prepare = prepare
+    voice._render = lambda *args: done.append("render") or render(*args)
+    list(voice.synthesize("un. Deux.", _config(FLAT)))
+    assert done == ["prepare", "render"] * 2
