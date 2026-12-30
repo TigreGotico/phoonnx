@@ -40,7 +40,7 @@ from phoonnx.engines import detect_engine, get_adapter, list_engines
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.engines.vits_streaming import VitsStreamingAdapter
 from phoonnx.engines.xvits import XVitsAdapter
-from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, stages_of
+from phoonnx.encoders import Encoder, SIDE_STREAMS, SymbolEncoder, Utterance, final_marks_of, stages_of
 from phoonnx.engines.base import (
     AdapterSynthesisRequest,
     BaseOnnxAdapter,
@@ -881,7 +881,7 @@ class TTSVoice:
             tokenizer.not_found_characters = set()
             encoder = (self.adapter.make_encoder(self.config, frontend, tokenizer)
                        if isinstance(self.adapter, BaseOnnxAdapter)
-                       else SymbolEncoder(frontend, tokenizer, self.config.final_marks))
+                       else SymbolEncoder(frontend, tokenizer, final_marks_of(self.config)))
             for _ in encoder.encode(probe_text, SynthesisConfig()):
                 pass
             if tokenizer.not_found_characters:
@@ -945,7 +945,7 @@ class TTSVoice:
             if isinstance(adapter, BaseOnnxAdapter):
                 self._encoder = adapter.make_encoder(self.config, frontend, tokenizer)
             else:
-                self._encoder = SymbolEncoder(frontend, tokenizer, self.config.final_marks)
+                self._encoder = SymbolEncoder(frontend, tokenizer, final_marks_of(self.config))
             self._encoder_parts = parts
         return self._encoder
 
@@ -1721,7 +1721,7 @@ class TTSVoice:
                     utterance: Utterance) -> Optional[List[PhonemeAlignment]]:
         """*alignments* with the marks that ``final_marks`` gave the voice as the one mark of the text."""
         mark = utterance.symbols[-1] if utterance.symbols else ""
-        given = (getattr(self.config, "final_marks", None) or {}).get(mark)
+        given = final_marks_of(self.config).get(mark)
         if not given or not alignments or utterance.streams:  # a chunk with streams keeps its mark
             return alignments
         written, samples = list(alignments), None

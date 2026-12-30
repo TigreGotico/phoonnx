@@ -22,7 +22,7 @@ import onnxruntime
 from quebra_frases import span_indexed_sentence_tokenize
 from scriptconv.frontend import Stages, TextFrontend
 
-from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, TextEncoder
+from phoonnx.encoders import Encoder, SIDE_STREAMS, SymbolEncoder, TextEncoder, final_marks_of
 
 _GRAPH_INPUTS: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
 
@@ -330,7 +330,7 @@ class BaseOnnxAdapter(ABC):
         a ``TextEncoder`` of its own.
         """
         if type(self).encode_text is BaseOnnxAdapter.encode_text:
-            return SymbolEncoder(frontend, tokenizer, getattr(voice_config, "final_marks", None) or {})
+            return SymbolEncoder(frontend, tokenizer, final_marks_of(voice_config))
         voice = SimpleNamespace(config=voice_config, frontend=frontend, tokenizer=tokenizer)
         return TextEncoder(frontend, lambda text, config: self.encode_text(text, voice, config),
                            whole_text=True)

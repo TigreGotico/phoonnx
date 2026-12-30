@@ -66,6 +66,11 @@ def stages_of(config: SynthesisConfig) -> Stages:
     return config.stages
 
 
+def final_marks_of(voice_config: Any) -> Mapping[str, str]:
+    """:attr:`phoonnx.config.VoiceConfig.final_marks` of *voice_config*, or none for an object without it."""
+    return getattr(voice_config, "final_marks", None) or {}
+
+
 @dataclass(frozen=True)
 class SymbolEncoder:
     """Frontend symbol chunks, tokenized by the voice's vocabulary tokenizer."""
