@@ -193,3 +193,18 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+------------------------------------------------------------------------------
+OmniVoice
+https://github.com/k2-fsa/OmniVoice
+
+phoonnx/engines/omnivoice/audio.py
+phoonnx/engines/omnivoice/duration.py
+phoonnx/engines/omnivoice/lang_map.py
+phoonnx/engines/omnivoice/text.py
+------------------------------------------------------------------------------
+
+Copyright 2026 Xiaomi Corp. (authors: Han Zhu)
+
+Licensed under the Apache License, Version 2.0. The text of the licence is in
+LICENSE. The files are changed: numpy replaces torch, torchaudio and pydub.

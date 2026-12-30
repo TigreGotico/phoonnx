@@ -131,7 +131,7 @@ Each row is a name in the inference registry. A voice selects the adapter when i
 | `outetts` | `OuteTTSAdapter` | `phoonnx/engines/outetts.py` | only the engine name. See [OuteTTS](training/engines/outetts.md). |
 | `arktts` | `ArkTTSAdapter` | `phoonnx/engines/arktts.py` | only the engine name. See [ArkTTS](training/engines/arktts.md). |
 | `llasa` | `LlasaAdapter` | `phoonnx/engines/llasa.py` | only the engine name. Llasa-1B with the XCodec2 decoder, 16 kHz. |
-| `omnivoice` | `OmniVoiceAdapter` | `phoonnx/engines/omnivoice.py` | only the engine name. See [OmniVoice](training/engines/omnivoice.md). |
+| `omnivoice` | `OmniVoiceAdapter` | `phoonnx/engines/omnivoice/adapter.py` | only the engine name. See [OmniVoice](training/engines/omnivoice.md). |
 | `indic_parler` | `IndicParlerAdapter` | `phoonnx/engines/indic_parler.py` | the inputs `codec_input_ids`, `prompt_input_ids` and `encoder_hidden_states`. See [Indic Parler-TTS](training/engines/indic_parler.md). |
 | `orpheus` | `OrpheusAdapter` | `phoonnx/engines/orpheus.py` | only the engine name. It needs a GPU for real-time speech. See [Orpheus](orpheus.md). |
 | `magpie` | `MagpieAdapter` | `phoonnx/engines/magpie.py` | `model_type` set to `magpie-tts`, or the inputs `attn_prior`, `cross_k`, `self_k` and `cond_mask`. Five fixed voices and no cloning. See [Magpie sub-tokenizers](#magpie-sub-tokenizers). |
