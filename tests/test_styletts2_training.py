@@ -140,7 +140,8 @@ def test_finetune_enables_joint_training_from_epoch_zero():
 
 
 def test_monotonic_maximum_path():
-    from phoonnx_train.styletts2.monotonic import mask_from_lens, maximum_path
+    from phoonnx_train.alignment_search import maximum_path
+    from phoonnx_train.styletts2.monotonic import mask_from_lens
     torch.manual_seed(0)
     value = torch.randn(2, 5, 9)
     in_lens = torch.tensor([5, 4])
