@@ -11,14 +11,15 @@ import tempfile
 import unittest
 from contextlib import contextmanager
 from pathlib import Path
-from unittest.mock import MagicMock, PropertyMock, patch
+from unittest.mock import DEFAULT, MagicMock, PropertyMock, patch
 
 from click.testing import CliRunner
 
 import phoonnx.opm as opm
-from phoonnx import model_manager
+from phoonnx import model_manager, precision
 from phoonnx.cli import cli
 from phoonnx.index_schema import validate_entry
+from phoonnx.log import LOG
 from phoonnx.model_manager import TTSModelInfo, TTSModelManager
 
 BASE = "https://huggingface.co/Phoonnx/demo/resolve/0123456789abcdef0123456789abcdef01234567"
@@ -192,10 +193,12 @@ class TestAuto(unittest.TestCase):
 
     def test_auto_without_a_variant_picks_full_and_logs_nothing(self):
         info = _entry()
-        with patch.object(model_manager, "LOG") as log, \
-                patch.object(model_manager, "resolve_providers") as providers:
+        # The modules share one LOG object, so all its methods are patched, not the name in one module.
+        methods = [name for name in dir(LOG) if not name.startswith("_") and callable(getattr(LOG, name))]
+        with patch.multiple(LOG, **dict.fromkeys(methods, DEFAULT)) as log, \
+                patch.object(precision, "resolve_providers") as providers:
             self.assertIs(info.with_precision("auto", CPU), info)
-        self.assertEqual(log.method_calls, [])
+        self.assertEqual([name for name, method in log.items() if method.called], [])
         providers.assert_not_called()
 
 
@@ -322,10 +325,10 @@ class TestCacheKeys(unittest.TestCase):
     def test_the_two_precisions_have_different_plugin_cache_ids(self):
         info = _entry(INT8)
         voices = {}
-        for precision in ("int8", "full"):
-            ctxt = _plugin(info, precision=precision)._get_ctxt(
+        for name in ("int8", "full"):
+            ctxt = _plugin(info, precision=name)._get_ctxt(
                 {"voice": info.voice_id, "lang": "pt-BR"})
-            voices[precision] = ctxt.voice
+            voices[name] = ctxt.voice
         self.assertEqual(voices, {"int8": "demo/voice#int8", "full": "demo/voice"})
 
     def test_the_default_voice_gets_int8_in_its_plugin_cache_id(self):
