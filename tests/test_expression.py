@@ -386,3 +386,26 @@ def test_the_language_with_the_id_zero_is_kept(voice):
     assert voice.takes_language(0)
     assert voice._text_lang(replace(_config(None), language=0)) == "en-US"
     assert voice._text_lang(replace(_config(None), language=None)) == "fr-FR"
+
+
+@pytest.mark.parametrize("ssml, lang, name, level", [
+    ('<prosody volume="-6dB">« Ha ha ha ! » dit-il.</prosody>', "fr", "laugh", 1.0),
+    ('<prosody volume="-6dB">What do you call a deer with no eyes? No idea!</prosody>', "en", "giggle", 0.8)])
+def test_a_sound_is_as_loud_as_the_words_around_it(ssml, lang, name, level):
+    pieces = dramatized(parse_ssml(f"<speak>{ssml}</speak>", lang), lang, LENGTHS.get)
+    (kind, _, volume), = [piece.sound for piece in pieces if piece.sound]
+    assert (kind, volume) == (name, pytest.approx(level * 10 ** (-6 / 20), rel=0.01))
+
+
+def test_a_language_that_the_voice_does_not_speak_is_refused():
+    voice = _make()
+    voice.config = replace(voice.config, lang_code="fr-FR", lang_id_map={"en-US": 0, "fr-FR": 1})
+    config = replace(_config(None, expression=True), language="ja-JP")
+    with pytest.raises(ValueError, match="ja-JP"):
+        list(voice.synthesize("« Chut », murmura-t-elle.", config))
+
+
+def test_a_long_run_of_marks_is_read_fast():
+    start = time.perf_counter()
+    dramatized([Piece("Il cria " + "!" * 60_000 + "x", "fr")], "fr", LENGTHS.get)
+    assert time.perf_counter() - start < 2

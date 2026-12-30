@@ -191,7 +191,7 @@ _QUOTATION = re.compile(r"«[^«»]{1,1500}»|“[^“”]{1,1500}”|(?<!\w)\"[
                         r"|(?:^|(?<=\n))[ \t]*[—–][ \t][^\n]{1,1500}")
 _CLAUSE_END = re.compile(r"[.!?;:…\n«“\"»”‘]")
 _LONGEST_CLAUSE = 300
-_SENTENCE_END = re.compile(r"[.!?…]+[»”\"]?(?=\s|$)|\n\s*\n|$")
+_SENTENCE_END = re.compile(r"(?<![.!?…])[.!?…]+[»”\"]?(?=\s|$)|\n\s*\n|$")
 _SAME_SPEAKER = re.compile(r"[^.!?…\n]{0,120}[.,;]?\s*")
 """What stands between two quotations of one speaker: "« Viens », murmura-t-elle. « Approche. »"."""
 _EMPTY = " \t\n\u00a0\u202f,.;:!?…«»“”‘’\"—–"
@@ -342,7 +342,7 @@ def dramatized(pieces: Sequence[Piece], lang: Optional[str], length_of: Callable
     done.extend(_performed(run, lang, length_of))
     if joke and length_of("giggle") and not any(piece.sound for piece in done):
         last = max(index for index, piece in enumerate(done) if piece.text)
-        giggle = Piece("", done[last].lang, sound=("giggle", length_of("giggle"), 0.8), reading="joke")
+        giggle = Piece("", done[last].lang, sound=("giggle", length_of("giggle"), 0.8 * done[last].volume), reading="joke")
         done.insert(last + 1, giggle)
     return done
 
@@ -439,7 +439,7 @@ def _parts(piece: Piece, cuts: Sequence[Tuple[int, int, str, object]]) -> Iterat
 
     def noise(sound: Optional[Tuple[str, int]]) -> Iterator[Piece]:
         if sound:
-            yield from part("", sound=(sound[0], sound[1], 1.0))
+            yield from part("", sound=(sound[0], sound[1], piece.volume))
 
     at = number = 0
     while number < len(cuts):

@@ -1354,6 +1354,7 @@ class TTSVoice:
         syn_config = self._resolve_reference(syn_config or SynthesisConfig())
         # Loaded before the text is read, so a missing extra or reference fails first.
         if syn_config.audio.expression and _join is None and syn_config.input_alphabet in (None, Alphabet.GRAPHEMES):
+            self._language_id(syn_config.language)  # a language that the voice does not speak is refused as without expression
             whole = [Piece(text, self._text_lang(syn_config))]
             pieces = dramatized(whole, whole[0].lang, self._sound_length(syn_config))
             if pieces != whole:
