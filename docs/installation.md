@@ -5,7 +5,7 @@ covers: the base install, the version to install, every optional extra, GPU runt
 source: pyproject.toml, phoonnx/providers.py:resolve_providers, phoonnx/errors.py, phoonnx/model_manager.py:_VoiceRegistry, phoonnx/opm.py:PhoonnxTTSPlugin.get_voice_info
 generated: no
 verify: .venv/bin/python -c "import re, sys, tomllib; q = chr(96); x = tomllib.load(open('pyproject.toml', 'rb'))['project']['optional-dependencies']; n = lambda r: re.split('[<>=; ]', r.strip().split(chr(91))[0])[0].lower().replace('_', '-'); names = lambda s: re.findall(q + '([^' + q + ']+)' + q, s); rows = re.findall('^[|] (' + q + '[a-z0-9-]+' + q + '(?:, ' + q + '[a-z0-9-]+' + q + ')*) [|][^|\\n]*[|]?([^|\\n]*)[|]?$', open('docs/installation.md').read(), re.M); bad = [(e, p) for a, c in rows for e in names(a) for p in ([None] if e not in x else [] if 'pyproject' in c else names(c)) if p is None or n(p) not in {n(r) for r in x[e]}]; print(len(rows), bad); sys.exit(1 if bad or len(rows) < 45 else 0)"
-see: quickstart.md, choose_voice.md, offline.md, docker.md
+see: usage.md, voice_manager.md, offline.md, deployment.md
 -->
 
 This page shows how to install phoonnx and the extras that your voices need. It is for anyone who sets up phoonnx on a machine.
@@ -89,7 +89,7 @@ $ phoonnx-voices list-voices --verbose | grep -A4 'ID:          OpenVoiceOS/phoo
   Model URL:   https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/1c5c4006b20d2e84edfbca42c8fb4bfbddcf6693/model.onnx
 ```
 
-[Choose a voice](choose_voice.md#2-read-what-the-voice-needs) maps each phoneme type to its extra.
+[Voice manager](voice_manager.md#2-read-what-the-voice-needs) maps each phoneme type to its extra.
 For example, `ESPEAK` needs `espeak` and `TUGAPHONE` needs `pt`. `UNICODE` and `GRAPHEMES` need no
 extra.
 
@@ -159,11 +159,123 @@ code, for example `fi`, `hi`, `pl`, `tr` or `uk`. The full list is in `pyproject
 
 ### Training extras
 
+The `train` extra needs PyTorch 2.10 or later. Older releases have
+[CVE-2026-24747](https://github.com/advisories/GHSA-63cw-57p8-fm3p): a crafted `.pt` or
+checkpoint file can corrupt memory and may run code, even when PyTorch loads it with
+`weights_only=True`.
+
+Also with PyTorch 2.10 or later, train, resume and fine-tune only with datasets and checkpoints
+from a source that you trust. phoonnx loads some checkpoints with `weights_only=False`, for
+example the checkpoint of a resumed run, and a crafted one can run code.
+
+To upgrade, make a new virtual environment and install phoonnx in it. Do not upgrade PyTorch in the
+old environment. The CUDA 12 and CUDA 13 packages of PyTorch write some NVIDIA libraries to the same
+files, so pip and uv can leave a library there that does not fit your GPU.
+
+Use Python 3.12. The `train` extra also installs on Python 3.11, 3.13 and 3.14, but PyTorch and
+`torchaudio` do not have all builds for Python 3.15. If you add a language extra or `all`, use only
+Python 3.12. On Python 3.11, `fa` and `train` need different NumPy versions, and uv then installs an
+old phoonnx release without an error. On Python 3.13 and later, most of these extras contain a package
+that has no ready build, and the install stops if the machine does not have the tools to compile it.
+
+If `python --version` shows a version that fits your extras, make the environment with it. On Linux and
+macOS, the command can be `python3` in place of `python`:
+
+```bash
+python -m venv phoonnx-train
+```
+
+If it shows a version that does not fit, [install uv](https://docs.astral.sh/uv/getting-started/installation/)
+and make the environment with uv. It downloads Python 3.12 if the machine does not have it. This
+environment has no pip, so use only the uv commands in the steps below:
+
+```bash
+uv venv --python 3.12 phoonnx-train
+```
+
+Activate it before you install. On Linux and macOS:
+
+```bash
+source phoonnx-train/bin/activate
+```
+
+In PowerShell on Windows:
+
+```powershell
+phoonnx-train\Scripts\Activate.ps1
+```
+
+If PowerShell refuses to run the script, run `Set-ExecutionPolicy -Scope Process RemoteSigned` first.
+
+Then use the commands for your GPU. If you use more extras, add them to the brackets, for example
+`"phoonnx[train,pt]"`. The `en`, `vi` and `all` extras need a PyTorch older than 2.16.
+If you use one of them, write `"torch<2.16"` in place of `torch` in the command for a PyTorch index.
+
+**NVIDIA GPU on Linux**, Turing (GTX 16 and RTX 20 series) or later, or a **Mac with Apple Silicon**
+and macOS 15 or later. The PyPI build of PyTorch is for these machines:
+
+```bash
+pip install --pre "phoonnx[train]" torchaudio
+# or, with uv:
+uv pip install --prerelease=allow "phoonnx[train]" torchaudio
+```
+
+On macOS 14, PyTorch 2.15 and later cannot use the GPU. Add `"torch<2.14"` to the end of the command.
+
+**AMD GPUs and all other NVIDIA GPUs** need a build from a PyTorch index, and you install PyTorch from
+that index before phoonnx. Find the index for your GPU:
+
+| GPU | Index |
+|---|---|
+| AMD, on Linux | `rocm7.1` |
+| NVIDIA Turing or later (GTX 16, RTX 20 and later series), on Windows | `cu132` |
+| NVIDIA Maxwell, Pascal or Volta (for example GTX 900 and GTX 10 series) | `cu126` |
+
+The `rocm6.4` index stops at PyTorch 2.9.1. The PyTorch page
+[Previous versions](https://pytorch.org/get-started/previous-versions/) lists more indexes.
+
+In these commands, replace `INDEX` with the index from the table:
+
+```bash
+pip install torch torchaudio --index-url https://download.pytorch.org/whl/INDEX
+pip install --pre "phoonnx[train]"
+```
+
+With uv, the two commands are:
+
+```bash
+uv pip install torch torchaudio --index-url https://download.pytorch.org/whl/INDEX
+uv pip install --prerelease=allow "phoonnx[train]"
+```
+
+Do not add `-U` to the last command, because uv then replaces PyTorch with the PyPI build.
+
+To check the result, run this command in the new environment. It prints a version of 2.10 or later and
+a tensor on `cuda:0`, also for an AMD GPU. On a Mac, replace `.cuda()` with `.to('mps')`, and the
+tensor is on `mps:0`:
+
+```bash
+python -c "import torch, torchaudio; print(torch.__version__, torch.ones(1).cuda() + 1)"
+```
+
+If the command gives an error, these are the usual causes:
+
+- **NVIDIA:** the build does not fit the GPU, or the driver is too old. A CUDA 13 build, which is the
+  PyPI build or `cu132`, needs driver 580 or later. Update the driver, or check the index for your GPU.
+- **AMD:** the GPU or the driver does not work with ROCm 7.1. The
+  [compatibility matrix of ROCm 7.1.1](https://rocm.docs.amd.com/en/docs-7.1.1/compatibility/compatibility-matrix.html)
+  lists the ones that work. Your user also needs access to the GPU, usually through the `render` and
+  `video` groups: see the [AMD prerequisites](https://rocm.docs.amd.com/projects/install-on-linux/en/docs-7.1.1/install/prerequisites.html).
+- **Mac:** `mps` needs Apple Silicon, and macOS 15 or later for PyTorch 2.15 and later.
+
+To install another build, run `deactivate`, delete the `phoonnx-train` folder and do the steps again from
+the one that makes the environment.
+
 | Extra | For |
 |---|---|
-| `train` | The core training pipeline (PyTorch Lightning, librosa, torch) |
+| `train` | The core training pipeline (PyTorch Lightning, librosa, torch). It needs PyTorch Lightning 2.6.6 or later. In older releases, [CVE-2026-58659](https://nvd.nist.gov/vuln/detail/CVE-2026-58659) lets a checkpoint run code. No release makes an untrusted checkpoint safe: see [Resuming and fine-tuning](training/training.md#resuming-and-fine-tuning) |
 | `train-eval` | Checkpoint evaluation loop (UTMOS, speaker similarity, quality filters) |
-| `train-pyworld` | The `pyworld` F0 extractor, which the FastPitch, Mixer-TTS, OptiSpeech and StyleTTS2 pitch code can use |
+| `train-pyworld` | The `pyworld` F0 extractor, which the FastPitch, Mixer-TTS, OptiSpeech and StyleTTS2 pitch code can use. Its install needs a C++ compiler, except on Windows with Python 3.11 to 3.13 |
 | `train-fastpitch` | The FastPitch/SpeedySpeech training engine (no extra deps beyond `[train]`) |
 | `train-mixer` | The Mixer-TTS training engine (no extra deps beyond `[train]`) |
 | `train-styletts2` | The StyleTTS2 training engine |
@@ -250,7 +362,7 @@ The published Docker image carries it.
 ## Docker
 
 The published Docker image installs `phoonnx[all]` and runs a TTS server. See
-[Docker / TTS server](docker.md).
+[Docker / TTS server](deployment.md).
 
 ## Installing from source
 
@@ -280,6 +392,14 @@ ImportError: phonemizer 'espeak' needs a missing backing package — install wit
 ```
 
 Fix: `pip install --pre "phoonnx[espeak]"`.
+
+**A voice config with no sample rate.** The message names the config file or the voice id:
+
+```
+ValueError: voices/me.onnx.json: config has no audio.sample_rate
+```
+
+Fix: add the rate to the config, as [The Sample Rate](configuration.md#the-sample-rate) shows.
 
 **An unknown voice id.** The id is not in the catalog. Python raises `UnknownVoice`, a
 `KeyError` that names the id:
@@ -324,4 +444,4 @@ voice loads offline. See [Use phoonnx offline](offline.md).
 
 ---
 
-[Home](index.md) · [Quickstart →](quickstart.md)
+[Home](index.md) · [Usage guide →](usage.md)

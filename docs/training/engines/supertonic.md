@@ -149,18 +149,6 @@ voice = TTSVoice.load(model_path="vector_estimator.onnx", config_path="phoonnx.j
                       lang_code="da", engine_params={"style_path": "F1.json"})
 ```
 
-The `phoonnx.json` of the published `OpenVoiceOS-Model-Exports/supertonic-multi-unicode` has an empty `engine_params` block. With only the model and the config, that voice fails at synthesis with `SuperTonic voice missing unicode_indexer_path in engine_params`. Load it from the voice index (`TTSModelInfo.load`), or give all the paths:
-
-```python
-voice = TTSVoice.load(model_path="vector_estimator.onnx", config_path="phoonnx.json", lang_code="da",
-                      engine_params={"duration_predictor_path": "duration_predictor.onnx",
-                                     "text_encoder_path": "text_encoder.onnx",
-                                     "vocoder_path": "vocoder.onnx",
-                                     "unicode_indexer_path": "unicode_indexer.json",
-                                     "tts_config_path": "tts.json",
-                                     "style_path": "F1.json"})
-```
-
 ### Seed
 
 The call parameter `seed` fixes the start noise of the Euler loop. The same seed and the same text give the same audio. Each chunk of a long text draws its own noise, because the engine joins the seed with the ids of the chunk. Without a seed the noise is random and no default seed exists.

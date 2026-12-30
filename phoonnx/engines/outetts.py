@@ -73,9 +73,10 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import onnxruntime
 
-from phoonnx.engines._sampling import ranked, softmax
+from phoonnx.engines._sampling import softmax
 from phoonnx.audio_fx import normalize_loudness
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
+from phoonnx.engines.token_loop import decode, filter_top_k_top_p, read_kv_shape
 from phoonnx.providers import make_session
 from phoonnx.util import LOG
 
@@ -285,18 +286,7 @@ def _sample(scores: np.ndarray, temperature: float, top_k: int, top_p: float,
     if temperature <= 0:
         return int(np.argmax(s))
     s = s / float(temperature)
-    if 0 < top_k < s.shape[0]:
-        threshold = float(np.partition(s, -top_k)[-top_k])
-        s = np.where(s < threshold, -np.inf, s)
-    if 0 < top_p < 1:
-        order = ranked(s, top_k)
-        cumulative = np.cumsum(softmax(s[order]))
-        keep = np.ones(order.shape[0], bool)
-        # keep every token up to and including the one that crosses top_p
-        keep[1:] = cumulative[:-1] < top_p
-        masked = np.full_like(s, -np.inf)
-        masked[order[keep]] = s[order[keep]]
-        s = masked
+    s = filter_top_k_top_p(s, top_k, top_p)
     if 0 < min_p < 1:
         probs = softmax(s)
         s = np.where(probs < min_p * probs.max(), -np.inf, s)
@@ -396,12 +386,8 @@ class OuteTTSAdapter(BaseOnnxAdapter):
         self.word_start_id = self.tokenizer.token_to_id(WORD_START)
 
     def _read_kv_shape(self, session: onnxruntime.InferenceSession) -> None:
-        for spec in session.get_inputs():
-            if spec.name.startswith("past_key_values.") and spec.name.endswith(".key"):
-                self.num_layers += 1
-                if self.num_kv_heads == 0:
-                    self.num_kv_heads = int(spec.shape[1])
-                    self.head_dim = int(spec.shape[3])
+        names, self.num_kv_heads, self.head_dim = read_kv_shape(session, "past_key_values.", ".key")
+        self.num_layers = len(names)
 
     # ------------------------------------------------------------------
     # prompt
@@ -549,23 +535,9 @@ class OuteTTSAdapter(BaseOnnxAdapter):
         """Prefill the prompt, then sample codec tokens until the model stops."""
         if not self.num_layers:
             self._read_kv_shape(session)
-        out_names = [o.name for o in session.get_outputs()]
-        past_names = [f"past_key_values.{i}.{k}"
-                      for i in range(self.num_layers) for k in ("key", "value")]
-        present_names = [f"present.{i}.{k}"
-                         for i in range(self.num_layers) for k in ("key", "value")]
-
-        ids = np.asarray(prompt_ids, np.int64).reshape(1, -1)
-        length = ids.shape[1]
-        feed = {
-            "input_ids": ids,
-            "attention_mask": np.ones((1, length), np.int64),
-            "position_ids": np.arange(length, dtype=np.int64)[None, :],
-        }
+        cache = {f"past_key_values.{i}.{k}": f"present.{i}.{k}"
+                 for i in range(self.num_layers) for k in ("key", "value")}
         empty = np.zeros((1, self.num_kv_heads, 0, self.head_dim), np.float32)
-        feed.update({n: empty for n in past_names})
-        named = dict(zip(out_names, session.run(None, feed)))
-
         temperature = float(p.get("temperature", 0.4))
         top_p = float(p.get("top_p", 0.9))
         top_k = int(p.get("top_k", 40))
@@ -573,31 +545,19 @@ class OuteTTSAdapter(BaseOnnxAdapter):
         penalty = float(p.get("repetition_penalty", 1.1))
         max_new = max(1, int(p.get("max_new_tokens", self.MAX_NEW_TOKENS)))
 
-        generated: List[int] = []
-        history = list(prompt_ids)
-        for step in range(max_new):
+        def pick(outputs, generated):
+            history = [*prompt_ids, *generated][-REPETITION_WINDOW:]
             # the export returns logits for every position, so the next-token
             # distribution is the last row — not the whole tensor as in NeuTTS
-            logits = np.asarray(named["logits"], np.float32)[0, -1]
-            logits = _apply_repetition_penalty(
-                logits, np.asarray(history[-REPETITION_WINDOW:], np.int64), penalty)
+            logits = np.asarray(outputs["logits"], np.float32)[0, -1]
+            logits = _apply_repetition_penalty(logits, np.asarray(history, np.int64), penalty)
             token = _sample(logits, temperature, top_k, top_p, min_p, rng)
-            if token == self.audio_end_id or token == self.eos_id:
-                break
-            generated.append(token)
-            history.append(token)
-            if step == max_new - 1:
-                LOG.warning("OuteTTS hit the %d-token cap (~%.1fs) without an end token",
-                            max_new, max_new / (2 * FRAMES_PER_SECOND))
-                break
-            position = length + step
-            feed = {
-                "input_ids": np.asarray([[token]], np.int64),
-                "attention_mask": np.ones((1, position + 1), np.int64),
-                "position_ids": np.asarray([[position]], np.int64),
-                **{name: named[q] for name, q in zip(past_names, present_names)},
-            }
-            named = dict(zip(out_names, session.run(None, feed)))
+            return None if token in (self.audio_end_id, self.eos_id) else token
+
+        generated = decode(session, prompt_ids, cache, empty, pick, max_new)
+        if len(generated) == max_new:
+            LOG.warning("OuteTTS hit the %d-token cap (~%.1fs) without an end token",
+                        max_new, max_new / (2 * FRAMES_PER_SECOND))
         return generated
 
     # ------------------------------------------------------------------

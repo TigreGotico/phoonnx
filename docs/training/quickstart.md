@@ -145,7 +145,7 @@ The full list of flags is in the [Training reference](training.md).
 
 ## 4. Export to ONNX
 
-Convert the checkpoint to an ONNX voice:
+Convert the checkpoint to an ONNX voice. Use only a checkpoint that you trust (see [Export to ONNX](export.md)):
 
 ```bash
 python -m phoonnx_train.export_onnx \
@@ -197,4 +197,4 @@ the LJSpeech layout that [step 1](#1-prepare-a-dataset) uses.
 
 ---
 
-[← Voice QA](../voices.md) · [Home](../index.md) · [Datasets →](datasets.md)
+[← Voice QA](../voice_qa.md) · [Home](../index.md) · [Datasets →](datasets.md)

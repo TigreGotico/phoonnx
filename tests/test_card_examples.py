@@ -857,7 +857,7 @@ def test_onnx_io_sends_the_hub_token_and_waits_out_the_rate_limit(monkeypatch):
 
     monkeypatch.setenv("HF_TOKEN", "hf_card_test")
     monkeypatch.setattr(requests, "get", get)
-    monkeypatch.setattr(card_examples.time, "sleep", waits.append)
+    monkeypatch.setattr(card_examples.voice_files.time, "sleep", waits.append)
     assert card_examples.onnx_io("Phoonnx/x", "model.onnx") == {"inputs": {"input": 2}, "outputs": {"output": 2}}
     assert [h["authorization"] for h in calls] == ["Bearer hf_card_test"] * 3
     assert {h["Range"] for h in calls} == {"bytes=-1048576"}
@@ -879,7 +879,7 @@ def test_onnx_io_doubles_its_wait_when_the_hub_names_none(monkeypatch):
         return response
 
     monkeypatch.setattr(requests, "get", get)
-    monkeypatch.setattr(card_examples.time, "sleep", waits.append)
+    monkeypatch.setattr(card_examples.voice_files.time, "sleep", waits.append)
     with pytest.raises(requests.HTTPError):
         card_examples.onnx_io("Phoonnx/x", "model.onnx", tries=4)
     assert waits == [10, 20, 40]
@@ -906,7 +906,7 @@ def not_run_against_phoonnx(entry):
     language = entry["lang"].split("-")[0]
     return entry["engine"] in card_examples.REFUSED_ENGINES or (
         entry["engine"] == "chatterbox" and entry["voice_id"].split("/")[1] in ("multilingual", "lahgtna")
-        and (language in ("ar", "he", "ja", "ru", "zh") or card_examples._is_arabic(entry["lang"])))
+        and (language in ("ar", "he", "ja", "ru", "zh") or card_examples.frontend.is_arabic(entry["lang"])))
 
 
 @pytest.mark.parametrize("entry", INDEX_ENTRIES, ids=[entry["voice_id"] for entry in INDEX_ENTRIES])
@@ -942,7 +942,7 @@ def test_a_chatterbox_voice_with_an_arabic_dialect_tag_gets_no_example():
             files = {key[:-4]: {"repo": "R", "url": url, "file": url.rsplit("/", 1)[1]}
                      for key, url in entry.items() if key.endswith("_url") and url}
             with pytest.raises(card_examples.UnsupportedExample, match="vowel marks"):
-                card_examples._chatterbox(dict(entry), files, repo_id="R", text="مرحبا")
+                card_examples.chatterbox.chatterbox(dict(entry), files, repo_id="R", text="مرحبا")
 
 def test_the_rawi_model_is_the_one_phoonnx_diacritizes_with():
     import inspect
@@ -1016,8 +1016,8 @@ def test_a_brazilian_voice_needs_the_letters_of_its_own_marks():
 def test_a_phonemizer_that_owns_the_diacritize_stage_gets_no_bifonia_even_when_it_reads_the_marks(monkeypatch):
     # tugaphone runs bifonia itself; a second run would mark the text twice. tugaphone also owns normalize,
     # which drops the whole preparation, so the backend here owns only diacritize
-    monkeypatch.setattr(card_examples, "READS_PT_MARKS", ("espeak", "tugaphone"))
-    monkeypatch.setattr(card_examples, "_owned_stages", lambda phoneme_type: frozenset({"diacritize"}))
+    monkeypatch.setattr(card_examples.card_text, "READS_PT_MARKS", ("espeak", "tugaphone"))
+    monkeypatch.setattr(card_examples.frontend, "owned_stages", lambda phoneme_type: frozenset({"diacritize"}))
     text = card_examples.without_phoonnx({**NATIVE, "phoneme_type": "tugaphone", "lang_code": "pt-PT"})
     assert 'text = normalize(text, "pt-PT")' in text
     assert "add_extra_diacritics" not in text
@@ -1091,3 +1091,57 @@ def test_an_unset_scale_in_the_example_is_the_engine_default(inference):
     # VitsAdapter.default_params(): noise 0.667, length 1.0, noise_w 0.8
     code = example({**NATIVE, "inference": inference}, VITS_FILES)
     assert "noise_scale, length_scale, noise_w = 0.667, 1.0, 0.8" in code
+
+
+INDEX = [entry for path in sorted((Path(card_examples.__file__).resolve().parents[2] / "phoonnx" / "voice_index").glob("*.json"))
+         for entry in json.loads(path.read_text("utf-8")).values()]
+
+
+class StubTokenizer:
+    """The Tokenizer of tokenizers 1.0: only the object that compile() returns encodes."""
+
+    def __init__(self, model=None):
+        pass
+
+    @classmethod
+    def from_file(cls, path):
+        return cls()
+
+    def compile(self):
+        return types.SimpleNamespace(encode=lambda text: types.SimpleNamespace(ids=[1]))
+
+
+def tokenizer_examples():
+    """The first voice of the bundled index, by engine, whose example uses the tokenizers package."""
+    found = {}
+    for entry in INDEX:
+        if entry.get("engine") in card_examples.INDEX_TEMPLATES and entry["engine"] not in found:
+            try:
+                files = card_examples.index_files(entry)
+                code = standalone_example(entry, files, repo_id=files["model"]["repo"], text="a")
+            except UnsupportedExample:
+                continue
+            if "from tokenizers import" in code:
+                found[entry["engine"]] = code
+    return found
+
+
+TOKENIZER_EXAMPLES = tokenizer_examples()
+
+
+def test_the_examples_that_use_the_tokenizers_package():
+    assert set(TOKENIZER_EXAMPLES) == {"arktts", "chatterbox", "indic_parler", "llasa", "neutts", "omnivoice",
+                                       "orpheus", "outetts", "pockettts", "qwen3tts", "sparktts"}
+
+
+@pytest.mark.parametrize("engine", TOKENIZER_EXAMPLES)
+def test_the_tokenizer_of_an_example_encodes(engine):
+    code = TOKENIZER_EXAMPLES[engine]
+    names = {"Tokenizer": StubTokenizer, "models": types.SimpleNamespace(Unigram=lambda vocab, unk: None),
+             "hf_hub_download": lambda *args, **kwargs: "", "repo": "", "pieces": [], "unk": 0}
+    lines = [line for line in code.splitlines() if "tokenizer = " in line]
+    exec("\n".join(lines), names)
+    assert lines
+    for line in lines:
+        assert names[line.split(" = ")[0]].encode("b").ids == [1]
+    assert '"tokenizers>=1.0"' in code.splitlines()[1]

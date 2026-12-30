@@ -5,7 +5,7 @@ covers: how to configure ovos-tts-plugin-phoonnx in mycroft.conf, every config k
 source: phoonnx/opm.py:PhoonnxTTSPlugin, phoonnx/voice_cache.py:VoiceCache, pyproject.toml [project.entry-points."opm.tts"]
 generated: no
 verify: HF_HUB_OFFLINE=1 .venv/bin/python -m doctest -o ELLIPSIS -o NORMALIZE_WHITESPACE docs/ovos_plugin.md && .venv/bin/python -c "import re,sys; p=open('docs/ovos_plugin.md').read(); src=open('phoonnx/opm.py').read(); q=chr(96); t=p.split(chr(10)+'### Synthesis and cloning config keys',1)[1].split(chr(10)+'## ',1)[0]+p.split(chr(10)+'### Voice caching',1)[1].split(chr(10)+'### ',1)[0]; keys=[k for line in t.splitlines() if line.startswith('| ') for k in re.findall(q+'([a-z_-]+)'+q, line.split('|')[2] if line.count('|')>3 else line.split('|')[1])]; bad=[k for k in keys if chr(34)+k+chr(34) not in src]; print(len(keys), bad); sys.exit(1 if bad or not keys else 0)"
-see: docker.md, deployment.md, precision.md, cloning.md
+see: deployment.md, precision.md, cloning.md
 -->
 
 This page shows how to use phoonnx as the text-to-speech engine of OpenVoiceOS. It is for OpenVoiceOS users and integrators who configure the `ovos-tts-plugin-phoonnx` plugin.
@@ -173,6 +173,7 @@ The plugin reads these synthesis options from its config. Each option has an und
 | Phoneme length | `length_scale`, `length-scale` | VITS length scale |
 | Phoneme width noise | `noise_w_scale`, `noise_w`, `noise-w` | VITS noise W scale |
 | Speaker | `speaker_id`, `speaker` | Multi-speaker selection, see above |
+| Style | `style` | Speaking style of a voice that has styles, such as an [x-vits](training/engines/xvits.md) voice. Other voices ignore it |
 | Reference clip | `speaker_reference`, `ref_wav`, `clone_voice` | Cloning reference audio |
 | Reference text | `speaker_reference_text`, `ref_text` | In-context reference transcription |
 | Reference lang | `speaker_reference_lang`, `ref_lang` | In-context reference language |
@@ -247,7 +248,7 @@ en-US None
 
 `en-US` has no key, so the default voice of the voice index for `en-US` speaks it.
 
-When no `lang2voice` key and no environment variable matches, the plugin reads the bundled table `phoonnx/default_voices.json`. Each key is a BCP-47 tag, and each entry gives a `voice_id` and a `source`. The `source` names the QA record that selected the voice, `docs/data/voice_qa.json` (see [voices.md](voices.md)). A key matches a request at language distance 0, the same match that the voice index uses, so the `da-DK` key also serves `da`. When no key matches, the first voice of the voice index for the language speaks it.
+When no `lang2voice` key and no environment variable matches, the plugin reads the bundled table `phoonnx/default_voices.json`. Each key is a BCP-47 tag, and each entry gives a `voice_id` and a `source`. The `source` names the QA record that selected the voice, `docs/data/voice_qa.json` (see [voice_qa.md](voice_qa.md)). A key matches a request at language distance 0, the same match that the voice index uses, so the `da-DK` key also serves `da`. When no key matches, the first voice of the voice index for the language speaks it.
 
 The same table can come from the environment. This is often easier for a container whose `mycroft.conf` has no `lang2voice` entry for a language. Set `PHOONNX_DEFAULT_VOICE_<LANG>`, with underscores in place of dashes:
 
@@ -310,7 +311,7 @@ plugin = PhoonnxTTSPlugin(config={
 
 | Method | Description |
 |--------|-------------|
-| `get_tts(sentence, wav_file, lang=None, voice=None, ...)` | Synthesize `sentence`, write it to the WAV file path, and return `(wav_file, None)`. `lang` and `voice` select the voice for one call. Without `voice`, a call in the language of the plugin speaks the configured `voice`, and a call in another language uses the default voice of that language. The other keyword arguments set cloning (`speaker_reference`, `ref_wav` and the others), the speaker (`speaker_id`, `speaker`) and the scales (`length_scale`, `noise_scale`, `noise_w_scale`) for one call |
+| `get_tts(sentence, wav_file, lang=None, voice=None, ...)` | Synthesize `sentence`, write it to the WAV file path, and return `(wav_file, None)`. `lang` and `voice` select the voice for one call. Without `voice`, a call in the language of the plugin speaks the configured `voice`, and a call in another language uses the default voice of that language. The other keyword arguments set cloning (`speaker_reference`, `ref_wav` and the others), the speaker (`speaker_id`, `speaker`), the scales (`length_scale`, `noise_scale`, `noise_w_scale`) and the `style` for one call |
 | `get_default_voice(lang)` | Return the default `TTSModelInfo` for a language, from `lang2voice`, the environment or the voice index |
 | `refresh_voices(force=False)` | Merge the bundled voice index into the voice list, when the list is empty or `force` is set |
 
@@ -325,4 +326,4 @@ phoonnx-voices list-voices --lang en-US
 
 ---
 
-[← Alphabet conversion model](alphabet_model.md) · [Home](index.md) · [Docker TTS server →](docker.md)
+[← Alphabet conversion model](alphabet_model.md) · [Home](index.md) · [Deployment →](deployment.md)

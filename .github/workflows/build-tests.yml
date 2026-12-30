@@ -24,6 +24,12 @@ jobs:
     with:
       python_versions: '["3.11", "3.12", "3.13", "3.14"]'
       install_extras: 'test,train,train-styletts2,train-eval,train-data,train-optispeech,train-pyworld,train-features'
+      # The job installs the built wheel, which does not carry [tool.uv.sources], so torch would
+      # come from PyPI with 3 GB of CUDA packages. These are the same extras, read from
+      # pyproject.toml, which takes torch from the CPU index.
+      pre_install_pip: >-
+        -r pyproject.toml --extra test --extra train --extra train-styletts2 --extra train-eval
+        --extra train-data --extra train-optispeech --extra train-pyworld --extra train-features
       test_path: 'tests'
       system_deps: 'espeak-ng'
       # Two workers: with four, the training tests ran at once and the runner was shut down.

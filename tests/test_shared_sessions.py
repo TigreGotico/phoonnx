@@ -55,7 +55,8 @@ class TestOneModelOneSession(unittest.TestCase):
         self.addCleanup(self.tmpdir.cleanup)
         self.model_path = Path(self.tmpdir.name) / "backbone.onnx"
         _build_tiny_onnx_model(self.model_path)
-        Path(f"{self.model_path}.json").write_text(json.dumps({"phoneme_type": "unicode", "alphabet": "unicode"}))
+        Path(f"{self.model_path}.json").write_text(json.dumps(
+            {"phoneme_type": "unicode", "alphabet": "unicode", "audio": {"sample_rate": 22050}}))
         env = patch.dict(os.environ, {}, clear=False)
         env.start()
         self.addCleanup(env.stop)
@@ -323,7 +324,8 @@ class TestBuildLocksDoNotGrowForever(unittest.TestCase):
         self.addCleanup(self.tmpdir.cleanup)
         self.model_path = Path(self.tmpdir.name) / "backbone.onnx"
         _build_tiny_onnx_model(self.model_path)
-        Path(f"{self.model_path}.json").write_text(json.dumps({"phoneme_type": "unicode", "alphabet": "unicode"}))
+        Path(f"{self.model_path}.json").write_text(json.dumps(
+            {"phoneme_type": "unicode", "alphabet": "unicode", "audio": {"sample_rate": 22050}}))
         env = patch.dict(os.environ, {}, clear=False)
         env.start()
         self.addCleanup(env.stop)
