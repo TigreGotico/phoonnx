@@ -1361,7 +1361,7 @@ class TTSVoice:
     def sounds(self) -> Optional[Sounds]:
         """The laughs, sobs and other sounds of the voice, from the folder that its config names."""
         folder = getattr(self.config, "sounds", None)
-        return Sounds(folder) if folder and isinstance(folder, (str, os.PathLike)) else None
+        return Sounds(folder) if folder and isinstance(folder, str) else None
 
     def _sound_length(self, config: SynthesisConfig) -> Callable[[str], Optional[int]]:
         """The length in milliseconds of each sound that a call can play. A cloned or converted voice has none:
