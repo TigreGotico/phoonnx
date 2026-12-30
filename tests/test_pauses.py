@@ -10,12 +10,14 @@ import numpy as np
 import pytest
 
 from phoonnx.config import AudioPost, SynthesisConfig, VoiceConfig
-from phoonnx.encoders import SymbolEncoder
+from phoonnx.encoders import SymbolEncoder, Utterance
 from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.pauses import (heard, STYLES, VERSE_LINE_END, Passage, Pauses, end_of, kinds_of, marks_of, passages, pauses_for,
                             widen)
-from phoonnx.voice import TTSVoice, Utterance, _changed, _without_end, pause_at_line_breaks
+from phoonnx.line_breaks import pause_at_line_breaks
+from phoonnx.pacing import changed_counts, without_end
+from phoonnx.voice import TTSVoice
 
 RATE = 16000
 SOUND = RATE // 10
@@ -363,8 +365,8 @@ def test_the_silence_that_was_cut_is_not_counted(voice):
 
 
 def test_a_cut_longer_than_the_last_sound_keeps_the_sum():
-    assert _without_end([1050, 50, 0], 70).tolist() == [1030, 0, 0]
-    assert _without_end([5, 5], 20).tolist() == [0, 0]
+    assert without_end([1050, 50, 0], 70).tolist() == [1030, 0, 0]
+    assert without_end([5, 5], 20).tolist() == [0, 0]
 
 
 def test_the_stop_of_a_story_comes_before_the_plain_words(voice):
@@ -499,10 +501,10 @@ def test_a_cut_leaves_the_sounds_beside_it_whole():
 
 def test_a_cut_comes_off_the_sounds_that_held_it():
     counts = np.array([1536, 256, 256, 256, 256, 9472, 1536])  # a, blank, comma, blank, space, blank, a
-    changed = _changed(counts, 1.0, [(3000, -7000)], [2])
+    changed = changed_counts(counts, 1.0, [(3000, -7000)], [2])
     assert changed.tolist() == [1536, 256, 256, 256, 256, 9472 - 7000, 1536]
-    assert _changed(counts, 2.0, [(6000, -14000)], [2]).tolist() == changed.tolist()
-    assert _changed(counts, 1.0, [(1700, 800)], [2]).tolist() == [1536, 256, 1056, 256, 256, 9472, 1536]
+    assert changed_counts(counts, 2.0, [(6000, -14000)], [2]).tolist() == changed.tolist()
+    assert changed_counts(counts, 1.0, [(1700, 800)], [2]).tolist() == [1536, 256, 1056, 256, 256, 9472, 1536]
 
 
 def test_two_marks_in_one_silence_cut_it_once():
@@ -521,7 +523,7 @@ class _Tripled:
 
 @pytest.mark.parametrize("pauses", ["off", FLAT])
 def test_the_durations_are_samples_of_the_upscaled_audio(voice, pauses):
-    voice._load_super_resolution = lambda config: _Tripled()
+    voice._post.super_resolution = lambda config: _Tripled()
     voice.adapter.tail = GAP
     chunks = list(voice.synthesize_ssml("<speak>un, <emphasis level='none'>deux</emphasis> trois. Quatre</speak>",
                                         _config(pauses), include_alignments=True))

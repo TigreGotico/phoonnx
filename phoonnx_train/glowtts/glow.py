@@ -3,7 +3,7 @@ GlowTTS top-level generator.
 
 Combines the text encoder (:mod:`phoonnx_train.glowtts.encoder`), the
 invertible flow decoder (:mod:`phoonnx_train.glowtts.decoder`), and
-Monotonic Alignment Search (:mod:`phoonnx_train.glowtts.monotonic_align`)
+Monotonic Alignment Search (:mod:`phoonnx_train.vits.monotonic_align`)
 into the full GlowTTS generative model, reconstructed from the GlowTTS paper
 (Kim et al. 2020).
 
@@ -27,10 +27,11 @@ from typing import Optional, Tuple
 import torch
 from torch import nn
 
+from phoonnx_train.alignment_search import sequence_mask
 from phoonnx_train.vits import commons
 from phoonnx_train.glowtts.encoder import TextEncoder
 from phoonnx_train.glowtts.decoder import FlowDecoder
-from phoonnx_train.glowtts.monotonic_align import maximum_path
+from phoonnx_train.vits.monotonic_align import maximum_path
 
 
 class GlowTTSGenerator(nn.Module):
@@ -103,7 +104,7 @@ class GlowTTSGenerator(nn.Module):
         y_max_length = (y.size(2) // self.n_sqz) * self.n_sqz
         y = y[:, :, :y_max_length]
         y_lengths = torch.clamp_max(y_lengths, y_max_length)
-        y_mask = torch.unsqueeze(commons.sequence_mask(y_lengths, y_max_length), 1).type_as(x_enc)
+        y_mask = torch.unsqueeze(sequence_mask(y_lengths, y_max_length), 1).type_as(x_enc)
 
         z, logdet = self.decoder(y, y_mask, g=g, reverse=False)
 
@@ -152,7 +153,7 @@ class GlowTTSGenerator(nn.Module):
         y_lengths = ((y_lengths + self.n_sqz - 1) // self.n_sqz) * self.n_sqz
         y_max_length = torch.max(y_lengths)
 
-        y_mask = torch.unsqueeze(commons.sequence_mask(y_lengths, y_max_length), 1).type_as(x_enc)
+        y_mask = torch.unsqueeze(sequence_mask(y_lengths, y_max_length), 1).type_as(x_enc)
         attn_mask = torch.unsqueeze(x_mask, 2) * torch.unsqueeze(y_mask, -1)  # [b,1,t_mel,t_text]
         attn = commons.generate_path(w_ceil, attn_mask)  # [b,1,t_mel,t_text]
 

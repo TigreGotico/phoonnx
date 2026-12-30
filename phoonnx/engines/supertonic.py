@@ -429,16 +429,6 @@ class SuperTonicAdapter(BaseOnnxAdapter):
             audio = audio[:frames * self.base_chunk_size * self.chunk_compress_factor]
         return AdapterSynthesisResult(audio=audio, extras={"duration": float(np.asarray(duration).reshape(-1)[0])})
 
-    # build_feed_dict / parse_outputs are required by the ABC but unused — synthesize()
-    # drives the multi-ONNX pipeline directly.
-    def build_feed_dict(self, request: AdapterSynthesisRequest,
-                        session: onnxruntime.InferenceSession) -> Dict[str, np.ndarray]:
-        raise NotImplementedError("SuperTonic is multi-graph — use synthesize()")
-
-    def parse_outputs(self, outputs: List[np.ndarray], request: AdapterSynthesisRequest,
-                      output_names: Optional[List[str]] = None) -> AdapterSynthesisResult:
-        raise NotImplementedError("SuperTonic is multi-graph — use synthesize()")
-
     @staticmethod
     def detect(config: Optional[Dict[str, Any]] = None,
                session: Optional[onnxruntime.InferenceSession] = None) -> bool:

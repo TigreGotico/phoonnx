@@ -42,12 +42,12 @@ EMPHASIS_MODES = ("auto", "marked", "none")
 _MARK = re.compile(r"\*([^*]+)\*")
 _STRESS = ("ˈ", "ˌ")
 _IGNORED = frozenset(("ˈ", "ˌ", " "))
-_VOWELS = frozenset("aeiouyɑɐɒæəɘɚɛɜɝɞɨɪʊʌɔøœɯɤʏɵɶ")
+VOWELS = frozenset("aeiouyɑɐɒæəɘɚɛɜɝɞɨɪʊʌɔøœɯɤʏɵɶ")
 # sonorants besides vowels that can carry lengthening without distortion
 _SONORANTS = frozenset("mnŋɲɴlɫɹrɾɽʀʁjwʋɥʎʟːᵊ")
 _OBSTRUENT_DURATION = 0.3
-_VOICED = _VOWELS | _SONORANTS
-_VOICELESS = frozenset("ptkqʔfθsʃçxχħhɸʂɕʍɬ") | {"ts", "tʃ", "tɕ", "ʈʂ"}
+_VOICED = VOWELS | _SONORANTS
+VOICELESS = frozenset("ptkqʔfθsʃçxχħhɸʂɕʍɬ") | {"ts", "tʃ", "tɕ", "ʈʂ"}
 
 
 def per_channel(value: Any, n_targets: int = N_TARGETS) -> List[float]:
@@ -95,7 +95,7 @@ def fix_voicing(prosody: np.ndarray, symbols: Sequence[str], max_voicing: float 
     last = len(symbols) - 1
     forced = []
     for i, symbol in enumerate(symbols):
-        if symbol in _VOICELESS:
+        if symbol in VOICELESS:
             voicing[i] = min(voicing[i], max_voicing)
             pitch[i] = 0.0
         elif symbol in _VOICED or (symbol == "_" and 0 < i < last and symbols[i - 1] in _VOICED
@@ -249,9 +249,9 @@ def tonic_offsets(ids: Sequence[int], words: Sequence[int], symbols: Mapping[int
         names = [symbols.get(int(ids[i]), "?") for i in where]
         marks = [k for k, s in enumerate(names) if s == "ˈ"] or [k for k, s in enumerate(names) if s == "ˌ"]
         start = marks[0] if marks else 0
-        centre = next((k for k in range(start, len(names)) if names[k] in _VOWELS), None)
+        centre = next((k for k in range(start, len(names)) if names[k] in VOWELS), None)
         if centre is None:
-            centre = next((k for k, s in enumerate(names) if s in _VOWELS), 0)
+            centre = next((k for k, s in enumerate(names) if s in VOWELS), 0)
         offsets[where] = np.arange(len(where)) - centre
     return offsets
 
@@ -282,7 +282,7 @@ def apply_template(offsets: np.ndarray, template: Mapping[str, Any], scale: floa
     previous: Optional[str] = None
     for i, symbol in enumerate(symbols):
         kind = symbol if symbol != "_" else previous
-        if kind is not None and kind not in _VOWELS and kind not in _SONORANTS and kind not in _STRESS:
+        if kind is not None and kind not in VOWELS and kind not in _SONORANTS and kind not in _STRESS:
             weight[i] = _OBSTRUENT_DURATION
         if symbol != "_":
             previous = symbol
@@ -591,16 +591,6 @@ class XVitsAdapter(BaseOnnxAdapter):
         audio = self.acoustic.run(None, feeds)[0]
         return AdapterSynthesisResult(audio=np.asarray(audio, np.float32).reshape(-1),
                                       extras={"phoneme_id_samples": w_ceil[0, 0]})
-
-    # build_feed_dict / parse_outputs are required by the ABC but unused: synthesize() runs the
-    # five graphs itself.
-    def build_feed_dict(self, request: AdapterSynthesisRequest,
-                        session: onnxruntime.InferenceSession) -> Dict[str, np.ndarray]:
-        raise NotImplementedError("x-vits runs five graphs, use synthesize()")
-
-    def parse_outputs(self, outputs: List[np.ndarray], request: AdapterSynthesisRequest,
-                      output_names: Optional[List[str]] = None) -> AdapterSynthesisResult:
-        raise NotImplementedError("x-vits runs five graphs, use synthesize()")
 
     @staticmethod
     def detect(config: Optional[Dict[str, Any]] = None,
