@@ -1,4 +1,4 @@
-from phoonnx_train.styletts2.monotonic import maximum_path
+from phoonnx_train.alignment_search import maximum_path
 from phoonnx_train.styletts2.monotonic import mask_from_lens
 import numpy as np
 import torch

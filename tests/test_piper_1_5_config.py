@@ -193,6 +193,6 @@ def test_the_native_config_keeps_the_ids_and_the_default_speaker():
 
 
 def test_the_piper_export_writes_the_phonemizer_language_as_the_espeak_voice():
-    from phoonnx.compat import to_piper_config
+    from phoonnx.formats import to_piper_config
     piper = to_piper_config(load({**TUGAO, "espeak": {"voice": "en"}, "language": {"code": "en_US"}}).to_dict())
     assert (piper["language"], piper["espeak"]) == ({"code": "en-US"}, {"voice": "en"})

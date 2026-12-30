@@ -14,6 +14,7 @@ import pytorch_lightning as pl
 import torch
 from torch.utils.data import DataLoader, random_split
 
+from phoonnx_train.alignment_search import generate_path, maximum_path, sequence_mask
 from phoonnx_train.matcha.dataset import MatchaDataset, collate_matcha
 from phoonnx_train.matcha.flow_matching import CFM
 from phoonnx_train.matcha.text_encoder import TextEncoder
@@ -21,10 +22,7 @@ from phoonnx_train.matcha.utils import (
     denormalize,
     duration_loss,
     fix_len_compatibility,
-    generate_path,
-    sequence_mask,
 )
-from phoonnx_train.matcha.mas import maximum_path
 
 
 class MatchaTTS(pl.LightningModule):  # 🍵
