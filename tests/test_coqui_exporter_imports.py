@@ -125,6 +125,18 @@ def test_no_script_puts_a_tmp_folder_on_the_path():
     assert {name: found for name, found in entries.items() if found} == {}
 
 
+def test_a_fixed_tmp_name_is_only_a_default_output():
+    """A script that reads back a file of a fixed ``/tmp`` name reads what another user put there."""
+    found = {}
+    for path in CONVERSION.rglob("*.py"):
+        names = [c.value for c in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+                 if isinstance(c, ast.Constant) and isinstance(c.value, str) and c.value.startswith("/tmp/")]
+        if names:
+            found[str(path.relative_to(CONVERSION))] = names
+    assert found == {"styletts2/export_style_encoder.py": ["/tmp/styletts2_se.onnx"],
+                     "zipvoice/export_mel.py": ["/tmp/zipvoice_mel.onnx"]}
+
+
 def test_each_local_import_of_the_yourtts_exporter_names_a_file():
     script = CONVERSION / "yourtts" / "export_vits_dvector.py"
     result = _probe(script, [])
