@@ -1,0 +1,345 @@
+"""The walk of the tree into pieces."""
+from __future__ import annotations
+
+import logging
+import re
+import xml.etree.ElementTree as ET
+from dataclasses import replace
+from xml.parsers import expat
+
+from scriptconv.frontend import TextFrontend
+
+from phoonnx.ssml import values
+from phoonnx.ssml.lenient import build, repair, strip_ssml
+from phoonnx.ssml.pieces import Piece
+from phoonnx.xsampa import xsampa_to_ipa
+
+LOG = logging.getLogger("phoonnx.ssml")
+
+# What a paragraph or sentence edge adds.
+_PARAGRAPH_MS = 750
+_SENTENCE_MS = 150
+# A thousand breaks of ten seconds is asking for a hang too: the silence and the sounds of one document
+# (pauses, breaths, bleeps) share this budget; what does not fit is dropped, marks are kept.
+_MAX_NONSPEECH_MS = 120_000
+# Tags only SSML has. <p>, <s>, <sub>, <audio> and <mark> are HTML's too, and
+# an answer about HTML ("a paragraph goes between <p> and </p>") is words:
+# those count as markup only inside a <speak>, which this finds.
+# A complete tag: '<' straight onto the name (so "1 < w and w > 0" is not one), then
+# optional attributes and the closing '>'.
+_TAG = re.compile(r"</?(?:ssml:)?(?:speak|break|prosody|emphasis|say-as|phoneme|lang|voice|w|"
+                  r"(?:amazon|alexa):[a-z-]+)(?:\s[^<>]*)?/?>", re.IGNORECASE)
+# Elements whose content is about the document, not for the listener.
+_SILENT_TAGS = frozenset({"desc", "metadata", "meta", "lexicon"})
+
+
+#: The tags :func:`parse_ssml` reads. Everything else in a document is read as its text.
+SUPPORTED_TAGS = ("speak", "break", "prosody", "emphasis", "say-as", "phoneme", "lang", "voice",
+                  "p", "s", "sub", "w", "token", "lookup", "mark", "audio", "seq", "par", "media",
+                  "desc", "metadata", "meta", "lexicon", "amazon:effect", "amazon:auto-breaths",
+                  "amazon:breath", "amazon:domain", "amazon:emotion", "alexa:name")
+
+
+def looks_like_ssml(text: str | None) -> bool:
+    """Whether `text` carries SSML markup rather than just a '<' in a sentence."""
+    return bool(text) and bool(_TAG.search(text))
+
+
+def _language(element: ET.Element) -> str | None:
+    """The language an element says its content is in: ``xml:lang`` anywhere, ``lang`` on <lang>."""
+    value = element.get("xml:lang")
+    if not value and element.tag == "lang":
+        value = element.get("lang")
+    return value.strip() or None if value else None
+
+
+def _voice_language(element: ET.Element) -> str | None:
+    """The first language of ``languages`` on <voice>, without its ``:accent``."""
+    if element.tag != "voice":
+        return None
+    first = (element.get("languages") or "").split()
+    return first[0].split(":")[0] or None if first else None
+
+
+class _Reader:
+    """Walks the tree once, gathering text into pieces."""
+
+    def __init__(self, lang: str | None, frontend: TextFrontend | None = None,
+                 symbols: bool = True) -> None:
+        self.frontend = frontend
+        self.symbols = symbols
+        self.pieces: list[Piece] = []
+        self.text: list[str] = []
+        self.style = Piece("", lang)
+        self.pause = 0
+        # A <break> written before the first words: kept, unlike the edge of
+        # an opening <p> or <s>, which has nothing before it to pause from.
+        self.lead_break = 0
+        # <mark> events wait here, with the pending pause that came before each, for the next piece.
+        self.marks: list[tuple[str, int]] = []
+
+    def _carried(self) -> dict:
+        """The pause and marks pending, as the fields of the piece that takes them."""
+        fields = {"pause_ms": self.pause, "marks": tuple(name for name, _ in self.marks),
+                  "mark_pauses": tuple(min(at, self.pause) for _, at in self.marks)}
+        self.pause, self.marks = 0, []
+        return fields
+
+    def sound(self, kind: str, ms: int, volume: float = 1.0) -> None:
+        """A piece that is only a sound: a breath, or a bleep over an expletive."""
+        self.flush()
+        self.pieces.append(Piece("", self.style.lang, sound=(kind, ms, volume), **self._carried()))
+
+    def flush(self) -> None:
+        text = " ".join(" ".join(self.text).split())
+        # A tag between a word and its full stop leaves a space nobody wrote.
+        text = re.sub(r"\s+([.,;:!?])", r"\1", text)
+        self.text = []
+        if not text or self.style.volume <= 0:
+            return
+        if not any(ch.isalnum() for ch in text):
+            # A lone "." left behind by a language switch: nothing to say, and
+            # a synthesiser asked to say it anyway answers with a click.
+            return
+        self.pieces.append(replace(self.style, text=text, **self._carried()))
+
+    def silence(self, ms: int, *, boundary: bool = False) -> None:
+        """Pause before whatever comes next. A <break> adds to what is pending;
+        a paragraph or sentence edge only makes sure there is at least `ms`,
+        so the end of one paragraph and the start of the next pause once."""
+        self.flush()
+        ms = max(0, ms)
+        self.pause = min(values.MAX_BREAK_MS, max(self.pause, ms) if boundary else self.pause + ms)
+        if not self.pieces and not boundary:
+            self.lead_break = min(values.MAX_BREAK_MS, self.lead_break + ms)
+
+    def styled(self, element, style: Piece) -> None:
+        """Read `element`'s children in `style`, then carry on as before."""
+        self.flush()
+        before, self.style = self.style, style
+        self.read(element)
+        self.flush()
+        self.style = before
+
+    def read(self, element) -> None:
+        if element.text:
+            self.text.append(element.text)
+        for child in element:
+            self.visit(child)
+            if child.tail:
+                self.text.append(child.tail)
+
+    def fit(self, start: int, duration_ms: int | None, longest_ms: int | None) -> None:
+        """Ask the text pieces from `start` on to take `duration_ms` between them (and at most
+        `longest_ms`), the time of the pauses and sounds among them taken out, shared by length."""
+        inside = self.pieces[start:]
+        spoken = [i for i, piece in enumerate(inside, start) if piece.text]
+        if not spoken:
+            return
+        away = sum(piece.pause_ms for piece in inside[1:]) + sum(
+            piece.sound[1] for piece in inside if piece.sound)
+        for limit, key in ((duration_ms, "duration_ms"), (longest_ms, "max_duration_ms")):
+            if not limit:  # none, or 0: nothing was asked
+                continue
+            open_ = [i for i in spoken if getattr(self.pieces[i], key) is None]  # the inner one wins
+            is_open = set(open_)  # a list here made `not in` quadratic in the number of pieces
+            taken = sum(getattr(self.pieces[i], key) or 0 for i in spoken if i not in is_open)
+            budget = limit - away - taken
+            weight = sum(len(self.pieces[i].text) for i in open_)
+            if not open_ or not weight:
+                continue
+            for i in open_:  # pauses longer than the time asked leave the least: the speech is squeezed
+                share = int(max(budget, 0) * len(self.pieces[i].text) / weight)
+                self.pieces[i] = replace(self.pieces[i], **{key: max(1, share)})
+
+    def visit(self, element) -> None:
+        changes = {}
+        lang = _language(element)
+        if lang and lang != self.style.lang:
+            changes["lang"] = lang
+        voice_lang = _voice_language(element)
+        if voice_lang and voice_lang != self.style.voice_lang:
+            changes["voice_lang"] = voice_lang
+        if not changes:
+            self.visit_tag(element)
+            return
+        self.flush()
+        before, self.style = self.style, replace(self.style, **changes)
+        try:
+            self.visit_tag(element)
+            self.flush()
+        finally:
+            self.style = before
+
+    def visit_tag(self, element) -> None:
+        tag = element.tag
+        if tag in _SILENT_TAGS:
+            return  # about the document, not for the listener
+        if tag == "break":
+            ms = values.duration_ms(element.get("time"))
+            if ms is None:
+                ms = values.STRENGTH_MS.get((element.get("strength") or "medium").strip().lower(), 500)
+            self.silence(ms)
+        elif tag in ("p", "s", "media"):
+            edge = _PARAGRAPH_MS if tag == "p" else _SENTENCE_MS
+            self.silence(edge, boundary=True)
+            self.read(element)
+            self.silence(edge, boundary=True)
+        elif tag == "prosody":
+            style = replace(
+                self.style,
+                rate=values.clamp(values.rate(element.get("rate"), self.style.rate), 0.5, 2.0),
+                volume=values.clamp(values.volume(element.get("volume"), self.style.volume), 0.0, 2.0),
+                pitch=values.pitch(element.get("pitch"), self.style.pitch),
+                pitch_range=values.range(element.get("range"), self.style.pitch_range),
+            )
+            duration = values.duration_ms(element.get("duration"), values.MAX_DURATION_MS)
+            longest = values.duration_ms(element.get("amazon:max-duration"), values.MAX_DURATION_MS)
+            self.flush()
+            start = len(self.pieces)
+            self.styled(element, style)
+            if duration is not None or longest is not None:
+                self.fit(start, duration, longest)
+        elif tag == "emphasis":
+            rate, volume = values.EMPHASIS.get((element.get("level") or "moderate").strip().lower(),
+                                         values.EMPHASIS["moderate"])
+            self.styled(element, replace(
+                self.style, rate=values.clamp(self.style.rate * rate, 0.5, 2.0),
+                volume=values.clamp(self.style.volume * volume, 0.0, 2.0),
+            ))
+        elif tag in ("lang", "voice"):
+            self.styled(element, self.style)  # the language, if it said one, is read by visit()
+        elif tag == "say-as":
+            kind = (element.get("interpret-as") or "").lower()
+            written = "".join(element.itertext())
+            if kind == "expletive":
+                self.sound("beep", 350)
+            elif self.frontend is None:
+                LOG.warning("ssml: say-as %r needs a text frontend; reading %.60r as written", kind, written)
+                self.text.append(written)
+            else:
+                self.text.append(self.frontend.say_as(written, kind, element.get("format"),
+                                                      element.get("detail"), self.style.lang))
+        elif tag == "sub":
+            alias = element.get("alias")
+            self.text.append(alias if alias is not None else "".join(element.itertext()))
+        elif tag == "phoneme":
+            # phoonnx reads [[ ... ]] as phonemes in the voice's own (espeak, IPA) alphabet;
+            # an alphabet it cannot convert is read as the written word.
+            ph = re.sub(r"[\[\]]", "", element.get("ph") or "").strip()
+            alphabet = (element.get("alphabet") or "ipa").lower()
+            written = "".join(element.itertext())
+            if ph and not self.symbols:
+                LOG.warning("ssml: <phoneme ph=%r> needs a voice that takes symbol input; "
+                            "reading %.60r as written", ph, written)
+                self.text.append(written)
+            elif ph and alphabet == "ipa":
+                self.text.append(f"[[ {ph} ]]")
+            elif ph and alphabet in ("x-sampa", "xsampa", "sampa"):
+                self.text.append(f"[[ {xsampa_to_ipa(ph)} ]]")
+            else:
+                self.text.append(written)
+        elif tag == "mark":
+            # A <mark> splits the piece so the event lands where the author put it.
+            self.flush()
+            name = element.get("name")
+            if name:
+                self.marks.append((name, self.pause))
+            self.read(element)
+        elif tag == "amazon:effect":
+            effects = self.style.effects
+            name = (element.get("name") or "").lower()
+            if name in ("whispered", "whisper") and "whisper" not in effects:
+                effects += ("whisper",)
+            if name == "drc" and "drc" not in effects:
+                effects += ("drc",)
+            phonation = element.get("phonation") or (element.get("value") if name == "phonation" else "")
+            if (phonation or "").lower() == "soft" and "soft" not in effects:
+                effects += ("soft",)
+            tract = element.get("vocal-tract-length") or (
+                element.get("value") if name == "vocal-tract-length" else None)
+            shift = values.tract_semitones(tract)
+            self.styled(element, replace(
+                self.style, effects=effects,
+                pitch=values.clamp(self.style.pitch + shift, -values.MAX_SEMITONES, values.MAX_SEMITONES),
+                tract=values.clamp(self.style.tract + shift, -values.MAX_SEMITONES, values.MAX_SEMITONES)))
+        elif tag == "amazon:auto-breaths":
+            volume = values.volume(element.get("volume"), 1.0)
+            ms = values.BREATH_MS.get((element.get("duration") or "medium").lower(), 350)
+            every = values.BREATH_EVERY.get((element.get("frequency") or "medium").lower(), 3)
+            off = (element.get("frequency") or "").lower() == "off"
+            self.styled(element, replace(self.style, breaths=None if off else (volume, ms, every)))
+        elif tag == "amazon:breath":
+            ms = values.BREATH_MS.get((element.get("duration") or "medium").lower(), 350)
+            self.sound("breath", ms, values.volume(element.get("volume"), 1.0))
+        else:
+            # speak, audio (an <audio src> is not fetched: its fallback text is read), w, token,
+            # lookup, seq, par, amazon:domain, amazon:emotion and anything unknown: the words.
+            self.read(element)
+
+
+def _within_budget(pieces: list[Piece]) -> list[Piece]:
+    """`pieces` with the silence and sounds that do not fit :data:`_MAX_NONSPEECH_MS` cut (marks stay)."""
+    left = _MAX_NONSPEECH_MS
+    kept: list[Piece] = []
+    for piece in pieces:
+        pause = min(piece.pause_ms, left)
+        left -= pause
+        sound = piece.sound
+        if sound is not None:
+            if sound[1] > left:
+                sound = None
+            else:
+                left -= sound[1]
+        if pause != piece.pause_ms or sound is not piece.sound:
+            piece = replace(piece, pause_ms=pause, sound=sound,
+                            mark_pauses=tuple(min(at, pause) for at in piece.mark_pauses))
+        if piece.text or piece.sound is not None or piece.marks:
+            kept.append(piece)
+    return kept
+
+
+def _plain(ssml: str, lang: str | None) -> list[Piece]:
+    text = strip_ssml(ssml)
+    return [Piece(text, lang)] if text else []
+
+
+def parse_ssml(ssml: str, lang: str | None = None,
+               frontend: TextFrontend | None = None, symbols: bool = True) -> list[Piece]:
+    """Read `ssml` into pieces to synthesise one after another.
+
+    `frontend` reads each ``<say-as>`` with :meth:`scriptconv.frontend.TextFrontend.say_as`, in
+    the language in force at the element. Without a frontend, a ``<say-as>`` reads as written.
+    A voice with no symbol input sets `symbols` to False, and a ``<phoneme>`` then reads its written word.
+
+    Silence after the last piece is dropped, and so is the pause an opening
+    <p> or <s> implies. A <break> before the first words is kept: a story
+    read a sentence at a time puts the pause between two paragraphs at the
+    start of the second one's sentence.
+    """
+    source = (ssml or "").strip()
+    if not source:
+        return []
+    try:
+        # Always inside a <speak> of its own: a nested <speak> is only its words, and a document
+        # with two roots or text after the root still reads.
+        root = build(f"<speak>{repair(source)}</speak>")
+    except (expat.ExpatError, ET.ParseError, ValueError) as error:
+        LOG.info("ssml: not well-formed (%s); reading the text without it", error)
+        return _plain(ssml, lang)
+    reader = _Reader(lang, frontend, symbols)
+    try:
+        reader.visit(root)
+        reader.flush()
+        if reader.marks:  # marks after the last words: an event with nothing to say
+            reader.pieces.append(Piece("", lang, **reader._carried()))
+    except Exception as error:  # noqa: BLE001 - a value nothing above foresaw
+        LOG.info("ssml: could not be read (%s); reading the text without it",
+                 type(error).__name__)
+        return _plain(ssml, lang)
+    if reader.pieces:
+        first = reader.pieces[0]
+        lead = reader.lead_break
+        reader.pieces[0] = replace(first, pause_ms=lead,
+                                   mark_pauses=tuple(min(at, lead) for at in first.mark_pauses))
+    return _within_budget(reader.pieces)
