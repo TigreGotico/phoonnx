@@ -54,7 +54,8 @@ class Renderer:
         self.waiting: deque = deque()  # sounds and marks ahead of the first speech, made once rate is known
         self.written = 0  # samples yielded so far
         self.noises = 0  # whispers and breaths made so far: each gets its own seed
-        self.lead: list = [0, ()]  # pause and marks still owed ahead of the current piece's audio
+        # pause and marks still owed ahead of the current piece's audio
+        self.owed: Tuple[int, Sequence[Mark]] = (0, ())
 
     def chunks(self, pieces: Iterable[Piece]) -> Iterator[AudioChunk]:
         """The audio of *pieces*, as it is made."""
@@ -71,7 +72,7 @@ class Renderer:
 
     def _speech(self, piece: Piece) -> Iterator[AudioChunk]:
         """A piece with words, behind everything owed ahead of it."""
-        self.lead = [piece.pause_ms, piece.marks]
+        self.owed = (piece.pause_ms, piece.marks)
         piece_config, effects_piece = self._configure(piece)
         if self.rate is not None:
             # The silence and the marks ahead of this speech do not wait for it to be made: a
@@ -123,8 +124,8 @@ class Renderer:
         """The sounds still waiting, then the pause and the marks, ahead of a piece's audio."""
         while self.waiting:
             yield from self._sound(self.waiting.popleft(), at_rate)
-        pause_ms, marks = self.lead
-        self.lead[:] = [0, ()]
+        pause_ms, marks = self.owed
+        self.owed = (0, ())
         yield from self._lead_in(pause_ms, marks, at_rate)
 
     def _sound(self, piece: Piece, at_rate: int) -> Iterable[AudioChunk]:
@@ -205,6 +206,7 @@ def _fitted(chunks: list, piece: Piece) -> list:
                               _audio_int16_array=None, _audio_int16_bytes=None))
     return fitted
 
+
 def _declicked(chunk: AudioChunk) -> AudioChunk:
     """`chunk`, faded in or out where it would start or stop on a loud sample (else itself)."""
     samples = np.asarray(chunk.audio_float_array, dtype=np.float32)
@@ -212,6 +214,7 @@ def _declicked(chunk: AudioChunk) -> AudioChunk:
     if smoothed is samples or len(samples) < 2:
         return chunk
     return replace(chunk, audio_float_array=smoothed, _audio_int16_array=None, _audio_int16_bytes=None)
+
 
 def _with_effects(chunk: AudioChunk, piece: Piece, seed: Optional[int] = None) -> AudioChunk:
     """`chunk` with the piece's pitch shift and effects applied (the chunk itself if none)."""
