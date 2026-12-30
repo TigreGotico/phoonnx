@@ -1,15 +1,24 @@
 import json
 import os
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import glob  # noqa: E402
 
-from index_licenses import proposal, remap  # noqa: E402
+import index_licenses  # noqa: E402
+from index_licenses import REPO, proposal, remap  # noqa: E402
 from phoonnx.index_schema import LICENSES  # noqa: E402
+
+#: Index entries whose licence source is not the model card of their repo.
+OTHER_SOURCES = {
+    "TigreGotico/phoonnx_kab_male_matoub":
+        "https://huggingface.co/agbalu/Matoub-82M/blob/3d00056f3663d4d1d364e9b12c21230685a0ba9a/README.md",
+}
 
 
 class TestProposal(unittest.TestCase):
@@ -55,19 +64,56 @@ class TestRemap(unittest.TestCase):
 
 
 class TestIndexMatchesReport(unittest.TestCase):
-    def test_each_index_licence_equals_its_report_record(self):
+    def setUp(self):
         with open(os.path.join(ROOT, "docs", "data", "index_licenses_report.json")) as f:
-            report = json.load(f)
-        compared = 0
+            self.report = json.load(f)
+        self.entries = {}
         for path in glob.glob(os.path.join(ROOT, "phoonnx", "voice_index", "*.json")):
             with open(path, encoding="utf-8") as f:
-                for voice_id, entry in json.load(f).items():
-                    record = report[voice_id]
-                    with self.subTest(voice_id=voice_id):
-                        self.assertEqual((entry.get("license"), entry.get("license_source")),
-                                         (record["license"], record["license_source"]))
-                    compared += 1
-        self.assertEqual(compared, len(report))
+                self.entries.update(json.load(f))
+        self.repos = {v: REPO.match(e["model_url"]).group(1) for v, e in self.entries.items()}
+
+    def test_the_report_has_one_record_for_each_index_repo(self):
+        self.assertEqual(sorted(self.report), sorted(set(self.repos.values())))
+
+    def test_each_index_licence_equals_the_record_of_its_repo(self):
+        self.assertTrue(self.entries)
+        for voice_id, entry in self.entries.items():
+            repo = self.repos[voice_id]
+            license = self.report[repo]["license"]
+            source = OTHER_SOURCES.get(voice_id, f"https://huggingface.co/{repo}" if license else None)
+            with self.subTest(voice_id=voice_id):
+                self.assertEqual((entry.get("license"), entry.get("license_source")), (license, source))
+
+
+class TestReportAndApply(unittest.TestCase):
+    def test_a_report_by_repo_gives_each_entry_its_licence(self):
+        def entry(repo):
+            return {"model_url": f"https://huggingface.co/{repo}/resolve/main/model.onnx"}
+
+        answers = {"org/a": ({"cardData": {"license": "mit"}}, None), "org/b": (None, "HTTP 404")}
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "phoonnx", "voice_index"))
+            index = os.path.join(root, "phoonnx", "voice_index", "x.json")
+            report = os.path.join(root, "report.json")
+            with open(index, "w", encoding="utf-8") as f:
+                json.dump({"v1": entry("org/a"), "v2": entry("org/a"), "v3": entry("org/b")}, f, indent=2)
+            with patch.object(index_licenses, "ROOT", root), \
+                    patch.object(index_licenses, "REPORT", report), \
+                    patch.object(index_licenses, "fetch", answers.__getitem__):
+                index_licenses.main()
+                with open(report) as f:
+                    self.assertEqual(json.load(f), {
+                        "org/a": {"license": "MIT", "raw_tag": "mit", "reason": None},
+                        "org/b": {"license": None, "raw_tag": None, "reason": "HTTP 404"},
+                    })
+                index_licenses.apply()
+            with open(index, encoding="utf-8") as f:
+                applied = json.load(f)
+        self.assertEqual({v: (e.get("license"), e.get("license_source")) for v, e in applied.items()},
+                         {"v1": ("MIT", "https://huggingface.co/org/a"),
+                          "v2": ("MIT", "https://huggingface.co/org/a"),
+                          "v3": (None, None)})
 
 
 if __name__ == "__main__":
