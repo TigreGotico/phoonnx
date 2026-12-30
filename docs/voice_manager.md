@@ -509,8 +509,8 @@ The file `docs/data/index_licenses_report.json` has one record for each Hub repo
 
 - `license` is the allowed value for the Hub tag. A tag that has no SPDX id in the list gives `other`.
 - `raw_tag` is the Hub tag as the model card states it.
-- `license_source` is the model card URL.
-- An entry gets no proposal when its repo has no tag, when the Hub refuses the request, or when the request fails twice. Then `reason` holds `no tag`, the HTTP status or the network error.
+- A record does not store `license_source`. The source of a proposal is the model card URL, `https://huggingface.co/<repo>`. An entry of the index can name a different source.
+- A repo gets no proposal when it has no tag, when the Hub refuses the request, or when the request fails twice. Then `reason` holds `no tag`, the HTTP status or the network error.
 
 To make the report again, run this command from the repo root:
 
