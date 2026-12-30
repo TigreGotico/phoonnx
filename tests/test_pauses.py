@@ -148,6 +148,15 @@ def test_a_paragraph_ends_when_the_engine_does_not_name_its_words(voice):
     assert paragraph == pytest.approx(900, abs=10)
 
 
+def test_a_question_that_the_sentence_runs_past_is_an_aside(voice):
+    """"Qui ?" demanda le loup: the engine reads two sentences, and the words after the mark belong to the first."""
+    pauses = {**FLAT, "question": 900, "exclamation": 900, "aside": 300}
+    for text in ("un? deux.", "un! deux."):
+        goes_on, = _silences(voice.synthesize(text, _config(pauses)))
+        ends, = _silences(voice.synthesize(text.replace("deux", "Deux"), _config(pauses)))
+        assert goes_on < 350 and ends > 700
+
+
 def test_the_last_sentence_adds_no_silence(voice):
     chunks = list(voice.synthesize("un.", _config(FLAT)))
     assert len(chunks[-1].audio_float_array) == SOUND + GAP
