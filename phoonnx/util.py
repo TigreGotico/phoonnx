@@ -1,4 +1,6 @@
 """Language-tag identity helpers."""
+import functools
+import itertools
 import re
 import unicodedata
 from typing import List, Tuple, Union
@@ -85,3 +87,30 @@ def match_lang(target_lang: str, valid_langs: Union[str, List[str]]) -> Tuple[st
     if best_distance <= 10:
         return best_lang, best_distance
     return "und", 10000
+
+
+_is_arabic = functools.lru_cache(maxsize=4096)(is_arabic)
+
+
+def lookup_distance(voice_lang: str, lang: str) -> int:
+    """How well a voice in ``voice_lang`` serves a request for ``lang``; above 10 it does not.
+
+    A voice in a regional form of the language is under 10. A voice in an
+    Arabic dialect serves an Arabic request in its own region: an Egyptian
+    Arabic voice (``arz-EG``) serves ``ar-EG`` at 0, as an ``ar-EG`` voice does,
+    but not ``ar-MA``, and not ``ar``, which asks for Standard Arabic. A
+    dialect voice with no region (``arz``) comes after the other Arabic
+    voices, at 10. text2spoken reads colloquial numbers only for the
+    dialect tag. linguatag measures the pair from the dialect
+    side only, at 10 for ``ar-EG`` (the other way 80), 14 for ``ar-MA`` and
+    5 for ``ar``, so the lookup asks it that way round.
+    """
+    distance = match_lang(voice_lang, lang)[-1]
+    if distance < 10:
+        return distance
+    if _is_arabic(lang) and lang_distance(voice_lang, lang) == 10:
+        # A one-letter subtag (x, u, t) starts private use or an extension
+        subtags = itertools.takewhile(lambda t: len(t) > 1, voice_lang.replace("_", "-").split("-")[1:])
+        has_region = any(len(t) == 2 or len(t) == 3 and t.isdigit() for t in subtags)
+        return 0 if has_region else 10
+    return 10000

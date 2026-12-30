@@ -1,8 +1,9 @@
 """Standalone coqui VITS -> ONNX exporter (no coqui-tts package dependency).
 Vendors the pure-torch layers + replicates Vits.inference. Output ONNX matches
 phoonnx's existing VitsAdapter (input/input_lengths/scales -> waveform)."""
-import sys, json, argparse
+import os, sys, json, argparse
 sys.path.insert(0, "/tmp/vitsexport")
+sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "coqui_common"))
 import torch
 from networks import TextEncoder, ResidualCouplingBlocks
 from sdp import StochasticDurationPredictor

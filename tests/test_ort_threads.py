@@ -24,6 +24,7 @@ from phoonnx.providers import THREADS_ENV_VAR, make_session, resolve_threads
 from phoonnx.voice import TTSVoice
 
 CPU = ["CPUExecutionProvider"]
+CONFIG = {"phoneme_type": "unicode", "alphabet": "unicode", "audio": {"sample_rate": 22050}}
 
 
 def tiny_model(path):
@@ -110,7 +111,7 @@ def test_the_thread_count_is_part_of_the_session_key(tmp_path):
 
 def test_a_loaded_voice_and_its_engine_params_get_the_thread_count(tmp_path):
     path = tiny_model(tmp_path / "voice.onnx")
-    (tmp_path / "voice.onnx.json").write_text(json.dumps({"phoneme_type": "unicode", "alphabet": "unicode"}))
+    (tmp_path / "voice.onnx.json").write_text(json.dumps(CONFIG))
     voice = TTSVoice.load(path, providers=CPU, threads=2)
     assert threads_of(voice.session) == 2
     assert voice.config.engine_params["threads"] == 2
@@ -120,7 +121,7 @@ def test_a_loaded_voice_and_its_engine_params_get_the_thread_count(tmp_path):
 
 def test_a_voice_with_no_thread_count_leaves_the_engine_params_alone(tmp_path):
     path = tiny_model(tmp_path / "voice.onnx")
-    (tmp_path / "voice.onnx.json").write_text(json.dumps({"phoneme_type": "unicode", "alphabet": "unicode"}))
+    (tmp_path / "voice.onnx.json").write_text(json.dumps(CONFIG))
     voice = TTSVoice.load(path, providers=CPU)
     assert threads_of(voice.session) == 0
     assert "threads" not in voice.config.engine_params
@@ -129,7 +130,7 @@ def test_a_voice_with_no_thread_count_leaves_the_engine_params_alone(tmp_path):
 def test_the_environment_reaches_a_loaded_voice(tmp_path, monkeypatch):
     monkeypatch.setenv(THREADS_ENV_VAR, "3")
     path = tiny_model(tmp_path / "voice.onnx")
-    (tmp_path / "voice.onnx.json").write_text(json.dumps({"phoneme_type": "unicode", "alphabet": "unicode"}))
+    (tmp_path / "voice.onnx.json").write_text(json.dumps(CONFIG))
     voice = TTSVoice.load(path, providers=CPU)
     assert threads_of(voice.session) == 3
     assert voice.config.engine_params["threads"] == 3
@@ -162,7 +163,7 @@ def test_a_new_alignment_copy_runs_on_the_thread_count_of_the_voice(tmp_path, mo
 def test_threads_zero_keeps_the_default_over_the_environment(tmp_path, monkeypatch):
     monkeypatch.setenv(THREADS_ENV_VAR, "3")
     path = tiny_model(tmp_path / "voice.onnx")
-    (tmp_path / "voice.onnx.json").write_text(json.dumps({"phoneme_type": "unicode", "alphabet": "unicode"}))
+    (tmp_path / "voice.onnx.json").write_text(json.dumps(CONFIG))
     voice = TTSVoice.load(path, providers=CPU, threads=0)
     assert threads_of(voice.session) == 0
     # the auxiliary graphs read 0 too, not the environment
@@ -181,7 +182,7 @@ def test_a_mel_engine_builds_its_vocoder_on_the_threads_of_the_voice(tmp_path, a
 def test_the_alignment_copy_of_a_threads_zero_voice_keeps_the_default(tmp_path, monkeypatch):
     monkeypatch.setenv(THREADS_ENV_VAR, "3")
     path = tiny_model(tmp_path / "voice.onnx")
-    (tmp_path / "voice.onnx.json").write_text(json.dumps({"phoneme_type": "unicode", "alphabet": "unicode"}))
+    (tmp_path / "voice.onnx.json").write_text(json.dumps(CONFIG))
     voice = TTSVoice.load(path, providers=CPU, threads=0)
     monkeypatch.setattr(alignment, "export_alignment_model", lambda source, destination: tiny_model(destination))
     assert threads_of(voice._ensure_alignment_session()) == 0

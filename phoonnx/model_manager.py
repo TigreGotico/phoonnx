@@ -3,7 +3,6 @@ import contextvars
 import copy
 import functools
 import hashlib
-import itertools
 import json
 import os
 import posixpath
@@ -22,11 +21,10 @@ from huggingface_hub.errors import (EntryNotFoundError, LocalEntryNotFoundError,
                                     OfflineModeIsEnabled, RepositoryNotFoundError,
                                     RevisionNotFoundError)
 from json_database import JsonStorageXDG, JsonStorage, load_commented_json
-from linguatag import lang_distance
 
 from phoonnx.config import (PhonemeType, VoiceConfig, Engine,
                             Alphabet, check_lang_supported)
-from phoonnx.util import is_arabic, match_lang, normalize_lang, LOG
+from phoonnx.util import lookup_distance, normalize_lang, LOG
 from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads, uses_gpu
 from phoonnx.engines import get_adapter
 from phoonnx.voice import TTSVoice, check_num_symbols, config_files, splits_to_stream, streaming_graphs
@@ -701,7 +699,7 @@ class TTSModelInfo:
     voice_id: str
     lang: str  # not always present in config.json and often wrong if present
     model_url: str
-    config_url: Optional[str] = None  # some models only provide tokens.txt
+    config_url: Optional[str] = None
     vocab_url: Optional[str] = None  # transformers provides vocab.json with tokens
     tokenizer_config_url: Optional[str] = None  # transformers provides tokenizer_config.json with metadata
     tokens_url: Optional[str] = None  # mimic3/sherpa provide phoneme_map in this format
@@ -771,6 +769,10 @@ class TTSModelInfo:
     # phonemizer voice (Portuguese espeak).
     phonemizer_lang: Optional[str] = None
 
+    # Every language a multi-language voice speaks, ``lang`` included; unset for a
+    # voice that speaks only ``lang``. A lookup finds the voice under each of them.
+    langs: Optional[List[str]] = None
+
     # The precision of the files this entry names: "int8" for an entry that has
     # only int8 files, unset for full files.
     precision: Optional[str] = None
@@ -836,7 +838,12 @@ class TTSModelInfo:
             elif self.tokens_url:
                 self.download_tokens_txt()
                 options["tokens_txt"] = str(self.hub_path(self.tokens_url))
-            self._config = VoiceConfig.from_dict(config, **options)
+            try:
+                self._config = VoiceConfig.from_dict(config, **options)
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                raise  # an unreadable tokens file, not a fault of the config
+            except ValueError as e:
+                raise ValueError(f"{self.voice_id}: {e}") from e
             if self.config_url:
                 loaded_engine = config.get("engine")
                 if (loaded_engine and self.engine and loaded_engine != self.engine.value
@@ -1197,31 +1204,17 @@ class _VoiceRegistry(dict):
         raise UnknownVoice(voice_id)
 
 
-def _lookup_distance(voice_lang: str, lang: str) -> int:
-    """How well a voice in ``voice_lang`` serves a request for ``lang``; above 10 it does not.
+def _voice_distance(voice_info: "TTSModelInfo", lang: str) -> Tuple[int, bool]:
+    """How well ``voice_info`` serves ``lang``, as a sort key: the nearest of its languages,
+    and at an equal distance its main ``lang`` before the other languages of ``langs``.
 
-    A voice in a regional form of the language is under 10. A voice in an
-    Arabic dialect serves an Arabic request in its own region: an Egyptian
-    Arabic voice (``arz-EG``) serves ``ar-EG`` at 0, as an ``ar-EG`` voice does,
-    but not ``ar-MA``, and not ``ar``, which asks for Standard Arabic. A
-    dialect voice with no region (``arz``) comes after the other Arabic
-    voices, at 10. text2spoken reads colloquial numbers only for the
-    dialect tag. linguatag measures the pair from the dialect
-    side only, at 10 for ``ar-EG`` (the other way 80), 14 for ``ar-MA`` and
-    5 for ``ar``, so the lookup asks it that way round.
+    A multi-language voice so comes after the voices made for the language, and before
+    the voices of a more distant form of it.
     """
-    distance = match_lang(voice_lang, lang)[-1]
-    if distance < 10:
-        return distance
-    if _is_arabic(lang) and lang_distance(voice_lang, lang) == 10:
-        # A one-letter subtag (x, u, t) starts private use or an extension
-        subtags = itertools.takewhile(lambda t: len(t) > 1, voice_lang.replace("_", "-").split("-")[1:])
-        has_region = any(len(t) == 2 or len(t) == 3 and t.isdigit() for t in subtags)
-        return 0 if has_region else 10
-    return 10000
-
-
-_is_arabic = functools.lru_cache(maxsize=4096)(is_arabic)
+    best = (lookup_distance(voice_info.lang, lang), False)
+    for other in voice_info.langs or ():
+        best = min(best, (lookup_distance(other, lang), other != voice_info.lang))
+    return best
 
 
 class TTSModelManager:
@@ -1303,7 +1296,7 @@ class TTSModelManager:
 
     @property
     def supported_langs(self) -> List[str]:
-        return sorted(set(voice.lang for voice in self.all_voices))
+        return sorted({tag for voice in self.all_voices for tag in (voice.langs or [voice.lang])})
 
     def clear(self):
         with self._registry_lock:
@@ -1348,9 +1341,9 @@ class TTSModelManager:
         if voices is None:
             # checked before the scan: a voice gets its lang when its config loads
             complete = all(voice_info.lang for voice_info in registry.values())
-            ranked = sorted(((voice_info, _lookup_distance(voice_info.lang, lang))
+            ranked = sorted(((voice_info, _voice_distance(voice_info, lang))
                              for voice_info in registry.values()), key=lambda k: k[1])
-            voices = [v[0] for v in ranked if v[1] <= 10]
+            voices = [v[0] for v in ranked if v[1][0] <= 10]
             if complete:
                 answers[lang] = voices
         return list(voices)

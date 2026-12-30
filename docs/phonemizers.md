@@ -121,7 +121,8 @@ The `phoneme_type` and `alphabet` keys of the voice config select the phonemizer
 >>> from phoonnx.voice import TTSVoice
 >>> config = VoiceConfig.from_dict({
 ...     "phoonnx_version": "1.0", "lang_code": "pt-PT", "phoneme_type": "unicode",
-...     "alphabet": "unicode", "keep_punctuation": True, "phoneme_id_map": {"_": [0]}})
+...     "alphabet": "unicode", "keep_punctuation": True, "phoneme_id_map": {"_": [0]},
+...     "audio": {"sample_rate": 22050}})
 >>> voice = TTSVoice(session=None, config=config)
 >>> voice.frontend.phonemize("Olá mundo. Como estás?")
 [['O', 'l', 'a', '́', ' ', 'm', 'u', 'n', 'd', 'o', '.'], ['C', 'o', 'm', 'o', ' ', 'e', 's', 't', 'a', '́', 's', '?']]
@@ -183,7 +184,8 @@ phoonnx does not read the key at the top level of the config. When the config ha
 ```python
 >>> def diacritics(lang, **keys):
 ...     return VoiceConfig.from_dict({"phoonnx_version": "1.0", "lang_code": lang, "phoneme_type": "unicode",
-...                                   "alphabet": "unicode", "phoneme_id_map": {"_": [0]}, **keys}).add_diacritics
+...                                   "alphabet": "unicode", "phoneme_id_map": {"_": [0]},
+...                                   "audio": {"sample_rate": 22050}, **keys}).add_diacritics
 >>> [diacritics(lang) for lang in ("ar", "apc", "arz", "he", "pt-PT")]
 [True, True, True, False, False]
 >>> diacritics("ar", add_diacritics=False), diacritics("ar", inference={"add_diacritics": False})

@@ -7,10 +7,13 @@ by ``agbalu/Matoub-82M`` at revision 3d00056f.
 """
 import importlib.util
 import inspect
+import io
 import json
 import pathlib
 import tempfile
 import unittest
+
+import pytest
 
 _ROOT = pathlib.Path(__file__).resolve().parent.parent
 _SPEC = importlib.util.spec_from_file_location(
@@ -21,6 +24,11 @@ _SPEC.loader.exec_module(export_matoub)
 
 _VOCAB = json.loads(
     (_ROOT / "tests" / "fixtures" / "matoub_vocab.json").read_text(encoding="utf-8"))
+
+
+def _index_row():
+    index = json.loads((_ROOT / "phoonnx" / "voice_index" / "styletts2.json").read_text(encoding="utf-8"))
+    return index["TigreGotico/phoonnx_kab_male_matoub"]
 
 
 class TestMatoubConfig(unittest.TestCase):
@@ -68,20 +76,78 @@ class TestMatoubConfig(unittest.TestCase):
         with self.assertRaises(ValueError):
             export_matoub.build_config(broken)
 
-    def test_the_voice_index_row_is_not_committed_to_the_index(self):
-        # It names an unpublished mirror. The row lives in the recipe until the
-        # mirror exists, so the shipped index never offers a voice that cannot
-        # load.
-        from phoonnx.model_manager import TTSModelManager  # noqa: F401
+    def test_the_index_row_agrees_with_the_config(self):
+        for key in ("phoneme_type", "alphabet", "engine", "license", "license_source"):
+            self.assertEqual(_index_row()[key], self.cfg[key], key)
+        self.assertEqual(_index_row()["lang"], self.cfg["lang_code"])
 
-        entry = export_matoub.VOICE_INDEX_ENTRY
-        (voice_id,) = entry
-        self.assertEqual(entry[voice_id]["phoneme_type"], "matoub_kab")
-        self.assertEqual(entry[voice_id]["lang"], "kab")
-        index = json.loads(
-            (_ROOT / "phoonnx" / "voice_index" / "styletts2.json").read_text(
-                encoding="utf-8"))
-        self.assertNotIn(voice_id, index)
+    def test_the_index_row_names_the_files_of_one_commit(self):
+        # The graph takes the style vector as an input, so the voice cannot speak without style.bin.
+        folder = _index_row()["model_url"].rsplit("/", 1)[0]
+        self.assertEqual(_index_row()["config_url"], f"{folder}/config.json")
+        self.assertEqual(_index_row()["style_url"], f"{folder}/style.bin")
+        self.assertEqual(self.cfg["engine_params"]["style_path"], "style.bin")
+
+
+class TestTheLicence(unittest.TestCase):
+    SOURCE = ("https://huggingface.co/agbalu/Matoub-82M/blob/"
+              "3d00056f3663d4d1d364e9b12c21230685a0ba9a/README.md")
+
+    def test_the_config_and_the_index_row_state_it(self):
+        for stated in (export_matoub.build_config(_VOCAB), _index_row()):
+            self.assertEqual(stated["license"], "Apache-2.0")
+            self.assertEqual(stated["license_source"], self.SOURCE)
+
+    def test_a_model_directory_under_another_licence_is_refused(self):
+        card = "---\nlanguage:\n- kab\nlicense: {}\n---\n\nlicense: apache-2.0\n"
+        with tempfile.TemporaryDirectory() as d:
+            source = pathlib.Path(d)
+            (source / "README.md").write_text(card.format("apache-2.0"), encoding="utf-8")
+            export_matoub.check_license(source)
+            (source / "README.md").write_text(card.format("other"), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "does not state"):
+                export_matoub.check_license(source)
+
+
+class TestTheStftReplacement(unittest.TestCase):
+    """The decoder reads the raw phase, so +pi and -pi are different inputs."""
+
+    def setUp(self):
+        self.torch = torch = pytest.importorskip("torch")
+
+        class Stft(torch.nn.Module):
+            filter_length, hop_length = 20, 5
+
+            def _window(self, like):
+                return torch.hann_window(20, periodic=True)
+
+            def forward(self, waveform):
+                return export_matoub._stft_transform(self, waveform)
+
+        self.stft = Stft()
+        self.wave = torch.randn(1, 2400, generator=torch.Generator().manual_seed(0))
+        self.expected = torch.stft(
+            self.wave, 20, 5, window=torch.hann_window(20), center=True,
+            pad_mode="reflect", return_complex=True).angle()
+        # The case exists in the input: DC and Nyquist bins at +pi.
+        self.assertGreater(int((self.expected[:, [0, -1]] > 3.14).sum()), 100)
+
+    def test_the_phase_in_torch(self):
+        phase = self.stft(self.wave)[1]
+        self.assertLess(float((phase - self.expected)[:, [0, -1]].abs().max()), 1e-5)
+
+    def test_the_phase_in_the_exported_graph(self):
+        pytest.importorskip("onnx")
+        import onnxruntime
+
+        buffer = io.BytesIO()
+        self.torch.onnx.export(self.stft, (self.wave,), buffer, input_names=["wave"],
+                               opset_version=17, dynamo=False)
+        session = onnxruntime.InferenceSession(
+            buffer.getvalue(), providers=["CPUExecutionProvider"])
+        phase = session.run(None, {"wave": self.wave.numpy()})[1]
+        error = abs(phase - self.expected.numpy())[:, [0, -1]]
+        self.assertLess(float(error.max()), 1e-5)
 
 
 class TestArgumentFailsBeforeAnythingIsWritten(unittest.TestCase):
