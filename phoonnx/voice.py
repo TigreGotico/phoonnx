@@ -8,17 +8,12 @@ any future architecture without code changes here.
 """
 import copy
 import dataclasses
-import hashlib
 import json
 import os.path
 import re
-import shutil
-import tempfile
 import threading
 import wave
-import weakref
 from collections import deque
-from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from functools import cached_property
@@ -51,6 +46,7 @@ from phoonnx.ssml import parse_ssml
 from scriptconv.phonemizers.base import PhonemizedChunks
 from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError, VoiceLoadError
 from phoonnx.loading import adapter_name, check_num_symbols, streaming_graphs
+from phoonnx.postprocess import PostProcessing, PostRun
 from phoonnx.spellings import PhoneticSpellings
 from phoonnx.tokenizer import TTSTokenizer
 from phoonnx.util import LOG
@@ -111,56 +107,6 @@ def _gap(match: "re.Match[str]") -> str:
     return widest if "\n" in widest else " "
 
 
-def _write_wav(path: str, audio: np.ndarray, sample_rate: int) -> str:
-    """Write mono float32 ``audio`` to ``path`` as 16-bit PCM WAV.
-
-    voiceclonnx is a file-in/file-out API, so the in-memory chunks have to land on
-    disk for the conversion hop.
-    """
-    pcm = np.clip(np.asarray(audio, dtype=np.float32).reshape(-1), -1.0, 1.0)
-    with wave.open(path, "wb") as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(int(sample_rate))
-        w.writeframes((pcm * 32767.0).astype("<i2").tobytes())
-    return path
-
-
-def _unlink(path: str) -> None:
-    with suppress(OSError):
-        os.unlink(path)
-
-
-@dataclass
-class _SuperResolutionRun:
-    """The super-resolution engine of one call and what it did so far.
-
-    A call writes one stream at one rate: once one chunk is upscaled, a later
-    failure is an error, and a failure before any upscale turns the stage off
-    for the rest of the call.
-    """
-    engine: Any
-    upscaled: bool = False
-    failed: bool = False
-
-
-class _VoiceConversion:
-    """A loaded voiceclonnx cloner together with the reference WAV it reads.
-
-    The two are one resource. voiceclonnx re-reads the reference file on every
-    ``clone_voice`` call, so the file has to outlive every request still holding
-    this object — and no longer. Tying its lifetime to the object rather than to
-    the voice's cache slot means a later call for a different speaker can replace
-    the cache without pulling the file out from under a synthesis already
-    streaming, and the file still goes away once nobody is converting to it.
-    """
-
-    def __init__(self, cloner, ref_path: str):
-        self.cloner = cloner
-        self.ref_path = ref_path
-        weakref.finalize(self, _unlink, ref_path)
-
-
 @dataclass
 class TTSVoice:
     session: onnxruntime.InferenceSession
@@ -169,17 +115,6 @@ class TTSVoice:
     phonemizer: Optional[BasePhonemizer] = None
     adapter: Optional[BaseOnnxAdapter] = None
 
-    # Super-resolution engines by model name; the lock makes concurrent first requests load once.
-    _sr_engines: Dict[str, Any] = field(default_factory=dict, init=False, repr=False)
-    _sr_lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False,
-                                     compare=False)
-    # Post-synthesis voice-conversion state (``SynthesisConfig.audio.voice_conversion``).
-    # ``(key, conversion)`` in one attribute, where ``key`` is the (engine,
-    # reference content) the ``_VoiceConversion`` was built for. A later call naming
-    # a different engine or target speaker, or the same path holding a different
-    # recording, rebuilds instead of silently reusing the wrong voice. One attribute
-    # means a reader never sees one request's key next to another request's conversion.
-    _vc: Optional[Tuple[tuple, _VoiceConversion]] = field(default=None, init=False, repr=False)
     # Path to the ONNX model file backing ``session``, kept so a later
     # ``include_alignments=True`` call can locate-and-patch a model that was
     # exported without the alignment output (see ``_ensure_alignment_session``).
@@ -214,6 +149,10 @@ class TTSVoice:
                                                       compare=False)
     _lang_lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False, compare=False)
 
+    @cached_property
+    def _post(self) -> PostProcessing:
+        return PostProcessing()
+
     def __post_init__(self):
         """
         Initialize optional phonetic resources after dataclass construction.
@@ -232,6 +171,9 @@ class TTSVoice:
         # full HF snapshot path -- ``model_path`` is a cache path, not a
         # human-facing identifier.
         voice_name = Path(self.model_path).stem if self.model_path else "<voice>"
+
+        # Made at load, so that concurrent first requests share one.
+        self._post = PostProcessing()
 
         # Phonemizer
         if self.phonemizer is None:
@@ -540,6 +482,8 @@ class TTSVoice:
         voice.phonemizer = frontend.backend
         voice._pinned_frontend = frontend
         voice._encoder = None
+        # The copy shares the loaded engines and keeps its own conversion slot.
+        voice._post = copy.copy(self._post)
         return voice
 
     @property
@@ -783,178 +727,13 @@ class TTSVoice:
                 if utterance.ids:
                     yield utterance
 
-    def _load_super_resolution(self, syn_config: SynthesisConfig):
-        """
-        Lazily load the audio super-resolution engine when enabled in ``syn_config``.
-
-        Reads ``syn_config.audio.super_resolution`` (a bool) and
-        ``syn_config.audio.super_resolution_model`` (the ``audiosronnx`` engine name).
-        Disabled — the default — is a strict no-op: ``audiosronnx`` is never imported
-        and synthesis is untouched. When explicitly enabled, ``audiosronnx`` is
-        imported lazily and each named engine is loaded once and cached on the
-        instance; a missing install raises a clear ImportError naming the extra rather
-        than silently downgrading a feature the caller asked for.
-
-        Returns:
-            The loaded SR engine, or None when disabled.
-        """
-        if not syn_config.audio.super_resolution:
-            return None
-        name = syn_config.audio.super_resolution_model or "novasr"
-        engine = self._sr_engines.get(name)
-        if engine is not None:
-            return engine
-        try:
-            from audiosronnx import load_sr
-        except ImportError as e:
-            raise ImportError(
-                "audio.super_resolution is enabled but 'audiosronnx' is not installed; "
-                "install it with `pip install phoonnx[audiosr]` (or set "
-                "audio.super_resolution=False)") from e
-
-        with self._sr_lock:
-            engine = self._sr_engines.get(name)
-            if engine is None:
-                engine = self._sr_engines[name] = load_sr(engine=name)
-                LOG.info(f"Audio super-resolution enabled (engine={name}); "
-                         "output will be upscaled to 48 kHz")
-        return engine
-
-    @staticmethod
-    def _maybe_upscale(audio: np.ndarray, run: Optional[_SuperResolutionRun], in_sr: int):
-        """
-        Upscale ``audio`` via the super-resolution engine of ``run``, if one is loaded.
-
-        Returns ``(audio, sample_rate)`` — untouched when ``run`` is None or has been
-        turned off, and the upscaled audio together with the rate the engine reports
-        otherwise, so the caller always emits a sample rate that matches the samples
-        it got. When the engine raises before any chunk of the call was upscaled, the
-        stage is off for the rest of the call and the whole stream keeps the native
-        rate. When it raises after an upscaled chunk, the error propagates: the
-        stream would otherwise hold two rates.
-        """
-        if run is None or run.engine is None or run.failed:
-            return audio, in_sr
-        try:
-            up, out_sr = run.engine.upscale(audio, in_sr)
-        except Exception as exc:
-            if run.upscaled:
-                LOG.error(f"Super-resolution failed ({exc}) after an upscaled chunk")
-                raise
-            run.failed = True
-            LOG.warning(f"Super-resolution failed ({exc}); this call keeps the native "
-                        f"{in_sr} Hz rate")
-            return audio, in_sr
-        run.upscaled = True
-        return up.astype(np.float32), out_sr
-
-    def _load_voice_conversion(
-            self, syn_config: SynthesisConfig) -> Optional[_VoiceConversion]:
-        """
-        Lazily build the ``voiceclonnx`` cloner for ``syn_config.audio.voice_conversion``.
-
-        Disabled — no reference, the default — is a strict no-op:
-        ``voiceclonnx`` is never imported and synthesis is untouched. When enabled,
-        the cloner and its materialized reference WAV are cached as one
-        :class:`_VoiceConversion`, so repeated calls naming the same target speaker
-        do not reload the ONNX sessions. The object is handed to the caller, which
-        holds it for the whole of its synthesis; a later call for a different
-        speaker replaces the cache slot without disturbing it.
-
-        The reference is normalised by
-        :func:`phoonnx.reference_audio.load_reference_audio`, the same guarded
-        loader ``reference`` uses, so URLs are fetched under its address and
-        size limits and non-WAV clips are decoded rather than handed to voiceclonnx
-        raw. The cache is keyed on the resulting *samples*, not on the path or URL
-        that produced them, because a path is not a stable identity for a
-        recording: a reference rewritten in place under the same name is a
-        different speaker, and serving the previous one would be a wrong answer.
-        The cost of that is reading, and for a URL fetching, the reference once per
-        call. :meth:`synthesize_ssml` calls this once and hands the result to each piece.
-
-        A missing install raises an ImportError naming the extra. A missing or
-        unreadable reference raises rather than degrading: skipping the conversion
-        would emit the *source* speaker, which is a wrong answer, not a
-        reduced-quality one.
-
-        Returns:
-            The :class:`_VoiceConversion` to convert with, or None when disabled.
-        """
-        target = syn_config.audio.voice_conversion
-        ref = None if target is None else target.audio
-        if ref is None:
-            return None
-
-        engine = syn_config.audio.voice_conversion_engine or "openvoice"
-        if isinstance(ref, (str, Path)) and not str(ref).lower().startswith(
-                ("http://", "https://")) and not os.path.isfile(str(ref)):
-            raise FileNotFoundError(
-                f"audio.voice_conversion points at no readable file: {str(ref)!r}")
-
-        audio, sr = load_reference_audio(ref)
-        key = (engine, hashlib.sha1(audio.tobytes()).hexdigest(), int(sr))
-        cached = self._vc
-        if cached is not None and cached[0] == key:
-            return cached[1]
-
-        try:
-            from voiceclonnx import VoiceCloner
-        except ImportError as e:
-            raise ImportError(
-                "audio.voice_conversion is set but 'voiceclonnx' is not installed; "
-                "install it with `pip install phoonnx[vc]` (or set "
-                "audio.voice_conversion=None)") from e
-
-        cloner = VoiceCloner(engine=engine)
-        fd, ref_path = tempfile.mkstemp(prefix="phoonnx_vc_ref_", suffix=".wav")
-        os.close(fd)
-        try:
-            _write_wav(ref_path, audio, sr)
-        except BaseException:
-            _unlink(ref_path)
-            raise
-
-        conversion = _VoiceConversion(cloner, ref_path)
-        self._vc = (key, conversion)
-        LOG.info(f"Voice conversion enabled (engine={engine}); output will be "
-                 f"converted to the reference speaker at {cloner.sample_rate} Hz")
-        return conversion
-
-    @staticmethod
-    def _maybe_convert(audio: np.ndarray, vc: Optional[_VoiceConversion],
-                       in_sr: int) -> Tuple[np.ndarray, int]:
-        """``(audio, sample_rate)`` converted to the target speaker, or as given when *vc* is None.
-
-        Per chunk, which is safe because voiceclonnx engines keep no state across calls.
-        A chunk under 0.3 s is too short for the content encoders: it is only resampled
-        to the cloner rate, so the stream keeps one rate. A conversion failure raises,
-        because the source speaker is a wrong answer, not a degraded one.
-        """
-        if vc is None:
-            return audio, in_sr
-        if audio.size < int(0.3 * in_sr):
-            LOG.debug("chunk too short for voice conversion; resampling to the cloner rate")
-            target = vc.cloner.sample_rate
-            return audio_fx.resample_rate(audio, in_sr, target), target
-
-        tmpdir = tempfile.mkdtemp(prefix="phoonnx_vc_")
-        try:
-            src = os.path.join(tmpdir, "src.wav")
-            dst = os.path.join(tmpdir, "out.wav")
-            _write_wav(src, audio, in_sr)
-            vc.cloner.clone_voice(src, vc.ref_path, dst)
-            return load_reference_audio(dst)
-        finally:
-            shutil.rmtree(tmpdir, ignore_errors=True)
-
     def synthesize(
             self,
             text: str,
             syn_config: Optional[SynthesisConfig] = None,
             include_alignments: bool = False,
             *,
-            _sr_run: Optional[_SuperResolutionRun] = None,
-            _vc: Optional[_VoiceConversion] = None,
+            _post_run: Optional[PostRun] = None,
     ) -> Iterable[AudioChunk]:
         """One float32 mono AudioChunk per sentence: :meth:`render` over :meth:`prepare`.
 
@@ -965,10 +744,9 @@ class TTSVoice:
         """
         syn_config = self._resolve_reference(syn_config or SynthesisConfig())
         # Loaded before the text is read, so a missing extra or reference fails first.
-        sr_run = _sr_run or _SuperResolutionRun(self._load_super_resolution(syn_config))
-        vc = _vc or self._load_voice_conversion(syn_config)
+        post = _post_run or self._post.start(syn_config)
         for utterance in self.prepare(text, syn_config):
-            yield self._render(utterance, syn_config, include_alignments, sr_run, vc)
+            yield self._render(utterance, syn_config, include_alignments, post)
 
     def stream(self, text: str, config: Optional[SynthesisConfig] = None) -> Iterator[AudioChunk]:
         """Synthesize *text* and yield its audio as the engine makes it.
@@ -980,14 +758,12 @@ class TTSVoice:
         part of a sentence carries its phonemes and ids.
         """
         config = self._resolve_reference(config or SynthesisConfig())
-        sr_run = _SuperResolutionRun(self._load_super_resolution(config))
-        vc = self._load_voice_conversion(config)
+        post = self._post.start(config)
         whole_sentence = (config.audio.normalize or config.audio.target_loudness is not None
-                          or sr_run.engine is not None or vc is not None
-                          or self._pace_stretch(config) != 1.0)
+                          or post.active or self._pace_stretch(config) != 1.0)
         for utterance in self.prepare(text, config):
             if whole_sentence:
-                yield self._render(utterance, config, False, sr_run, vc)
+                yield self._render(utterance, config, False, post)
                 continue
             phonemes, ids = list(utterance.symbols or []), list(utterance.ids)
             request = self._request(utterance.ids, self._with_params(config, utterance),
@@ -1015,13 +791,11 @@ class TTSVoice:
         :return: One chunk, also when the model gives no durations.
         """
         config = self._resolve_reference(config or SynthesisConfig())
-        return self._render(utterance, config, alignments,
-                            _SuperResolutionRun(self._load_super_resolution(config)),
-                            self._load_voice_conversion(config))
+        return self._render(utterance, config, alignments, self._post.start(config))
 
     def _render(self, utterance: Utterance, syn_config: SynthesisConfig, include_alignments: bool,
-                sr_run: _SuperResolutionRun, vc: Optional[_VoiceConversion]) -> AudioChunk:
-        """:meth:`render` with the super-resolution engine and the voice conversion already loaded."""
+                post: PostRun) -> AudioChunk:
+        """:meth:`render` with the post-processing already loaded."""
         # Special-token ids for alignment reconstruction, read only when alignments are requested.
         _idx2char: dict = {}
         _blank_id = _bos_id = _eos_id = None
@@ -1066,9 +840,7 @@ class TTSVoice:
 
         # VC and SR each change the rate of the samples, so the chunk must
         # report the rate that came back with them, not the voice's native one
-        audio, chunk_sr = self._maybe_convert(
-            audio, vc, self.config.sample_rate)
-        audio, chunk_sr = self._maybe_upscale(audio, sr_run, chunk_sr)
+        audio, chunk_sr = post.apply(audio, self.config.sample_rate)
 
         return AudioChunk(
             sample_rate=chunk_sr,
@@ -1288,8 +1060,7 @@ class TTSVoice:
             same samples. Without it they use the defaults of :mod:`phoonnx.audio_fx`.
         """
         base = self._resolve_reference(syn_config or SynthesisConfig())
-        sr_run = _SuperResolutionRun(self._load_super_resolution(base))  # one for all pieces: one rate
-        vc = self._load_voice_conversion(base)
+        post = self._post.start(base)  # one for all pieces: one rate
         base_length = base.length_scale
         if base_length is None:
             # the voice's own length scale, in the order _request merges it
@@ -1402,7 +1173,7 @@ class TTSVoice:
                 # listener should not wait for the model to hear the pause they asked for.
                 yield from before_audio(rate)
             spoken = self.synthesize(piece.text, syn_config=piece_config,
-                                     include_alignments=include_alignments, _sr_run=sr_run, _vc=vc)
+                                     include_alignments=include_alignments, _post_run=post)
             if piece.duration_ms is not None or piece.max_duration_ms is not None:
                 spoken = self._fitted(list(spoken), piece)
             for index, chunk in enumerate(spoken):
