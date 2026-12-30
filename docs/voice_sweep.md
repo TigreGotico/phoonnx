@@ -5,7 +5,7 @@ covers: how to load and synthesise every index voice, check the audio and the AS
 source: scripts/voice_sweep.py, .github/workflows/voice-sweep.yml
 generated: no
 verify: ! comm -23 <(sed '/<!-- agent-hint/,/-->/d;/^uv /d;/^VIRTUAL_ENV/d' docs/voice_sweep.md | grep -oP -- '(?<![\w-])--[a-z][a-z-]*' | sort -u) <(for c in run floor diff; do .venv/bin/python -I scripts/voice_sweep.py $c --help; done | grep -oP -- '(?<![\w-])--[a-z][a-z-]*' | sort -u) | grep . && .venv/bin/python -c "import re,sys; sys.path.insert(0,'scripts'); import voice_sweep as v; p=open('docs/voice_sweep.md').read(); rows=re.findall('^[|] '+chr(96)+'([a-z_]+)'+chr(96)+' [|] (.*) [|]$', p, re.M)[:7]; nums=[float(x) for r in rows for x in re.findall('[0-9]+[.][0-9]+', r[1])]; pct=[float(x)/100 for r in rows for x in re.findall('([0-9]+)%', r[1])]; ok=[r[0] for r in rows]==list(v.PROBLEMS) and nums==[v.SILENCE_RMS, v.MIN_SECONDS_PER_CHAR, v.MAX_SECONDS_PER_CHAR, v.DC_LIMIT, v.FULL_SCALE, v.NOISE_FLATNESS] and pct==[v.CLIP_FRACTION]; print(rows); sys.exit(0 if ok else 1)"
-see: benchmarking.md, choose_voice.md
+see: benchmarking.md, voice_manager.md
 -->
 
 This page shows how to check every voice in the bundled index with `scripts/voice_sweep.py`. It is for maintainers who change the index or the synthesis code.
@@ -161,4 +161,4 @@ python scripts/voice_sweep.py diff base.jsonl head.jsonl --wer-margin 0.15
 
 ---
 
-[← Benchmarking](benchmarking.md) · [Home](index.md) · [Voice QA →](voices.md)
+[← Benchmarking](benchmarking.md) · [Home](index.md) · [Voice QA →](voice_qa.md)
