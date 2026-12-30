@@ -1754,18 +1754,17 @@ class TTSVoice:
         given = final_marks_of(self.config).get(mark)
         if not given or not alignments or utterance.streams:  # a chunk with streams keeps its mark
             return alignments
-        # A tokenizer can end the text with a word blank, which stands after the mark and stays there.
-        vocabulary = getattr(self.config.tokenizer, "vocabulary", None)
-        blank_id = getattr(vocabulary, "blank_word_id", None)
-        blank = vocabulary.idx2char.get(blank_id) if blank_id is not None else None
-        end = len(alignments)
-        while end and blank is not None and alignments[end - 1].phoneme == blank:
-            end -= 1
-        written, after, samples = list(alignments[:end]), alignments[end:], None
-        for symbol in reversed(given):
-            if written and written[-1].phoneme == symbol:
-                samples = (samples or 0) + written.pop().num_samples
-        return alignments if samples is None else [*written, PhonemeAlignment(mark, samples), *after]
+        # The symbol behind each id, counted from 1: a mark can have several ids, and an id that the tokenizer adds has 0.
+        tokenizer = self.config.tokenizer
+        symbols = [*utterance.symbols[:-1], *given]
+        ids, streams = tokenizer.tokenize_with_streams(symbols, {"symbol": range(1, len(symbols) + 1)})
+        silent = (tokenizer.blank_id, tokenizer.vocabulary.bos_id, tokenizer.vocabulary.eos_id)
+        behind = [symbol for i, symbol in zip(ids, streams["symbol"]) if i not in silent]
+        marks = [k for k, symbol in enumerate(behind) if symbol >= len(utterance.symbols)]
+        if len(behind) != len(alignments) or not marks:
+            return alignments
+        samples = sum(alignment.num_samples for alignment in alignments[marks[0]:marks[-1] + 1])
+        return [*alignments[:marks[0]], PhonemeAlignment(mark, samples), *alignments[marks[-1] + 1:]]
 
     def synthesize_wav(
             self,
