@@ -219,10 +219,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.2.0a2...14.3.0a1)
 
-**Merged pull requests:**
-
-- feat\(index\): list every language of a multi-language voice \(IberianVITS speaks mwl\) [\#1464](https://github.com/TigreGotico/phoonnx/pull/1464) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [14.2.0a2](https://github.com/TigreGotico/phoonnx/tree/14.2.0a2) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.2.0a1...14.2.0a2)
@@ -287,15 +283,10 @@
 
 - fix: read each relative file of a voice config from the config folder [\#1477](https://github.com/TigreGotico/phoonnx/pull/1477) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(index\): pin IberianVITS\_dii\_o2i to 7c51e360 \(trimmed o2i revision\) [\#1467](https://github.com/TigreGotico/phoonnx/pull/1467) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: check the provenance of each language of a multi-language voice at its first read [\#1465](https://github.com/TigreGotico/phoonnx/pull/1465) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [14.0.2a1](https://github.com/TigreGotico/phoonnx/tree/14.0.2a1) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.1a1...14.0.2a1)
-
-**Merged pull requests:**
-
-- fix\(train\): stop calling the TorchScript API that torch 2.16 removes [\#1463](https://github.com/TigreGotico/phoonnx/pull/1463) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [14.0.1a1](https://github.com/TigreGotico/phoonnx/tree/14.0.1a1) (2026-12-20)
 
