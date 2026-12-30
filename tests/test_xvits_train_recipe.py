@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import numpy as np
@@ -18,7 +19,7 @@ from phoonnx_train import quality_filter, train  # noqa: E402
 from phoonnx_train.engines import get_engine  # noqa: E402
 from phoonnx_train.engines.base import TrainingEngineConfig  # noqa: E402
 from phoonnx_train.vits import wavfile  # noqa: E402
-from phoonnx_train.xvits import recipe  # noqa: E402
+from phoonnx_train.xvits import fit_template, recipe  # noqa: E402
 from phoonnx_train.xvits.score_prosody import compare  # noqa: E402
 from tests.test_xvits_train_stages import SMALL  # noqa: E402
 
@@ -52,7 +53,7 @@ class ScoreTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, \
                 mock.patch("importlib.util.find_spec", return_value=object()), \
                 mock.patch.object(quality_filter, "utmos_score", lambda *a: next(mos)), \
-                mock.patch.object(quality_filter, "_get_asr_model",
+                mock.patch.object(quality_filter, "get_asr_model",
                                   lambda: mock.Mock(recognize=lambda *a, **k: next(heard))):
             self._wavs(d)
             scores = recipe.score_quality(Path(d), {"a": "the cat sat down", "b": "No."})
@@ -101,6 +102,111 @@ class RecipeTest(unittest.TestCase):
             self.assertEqual(recipe.unvoiced_styles(str(Path(d) / "p.pt"), r"^([a-z]+)_"), ["whisper"])
 
 
+class SharedNamesTest(unittest.TestCase):
+    def test_the_names_that_modules_share_are_public(self):
+        from phoonnx.engines.xvits import VOICELESS, VOWELS
+        from phoonnx_train.engines.vits import VitsTrainingEngine, read_config_beside
+
+        self.assertIn("a", VOWELS)
+        self.assertIn("p", VOICELESS)
+        for shared in (read_config_beside, VitsTrainingEngine.checkpoint_model, quality_filter.get_asr_model,
+                       quality_filter.word_error_rate):
+            self.assertFalse(shared.__name__.startswith("_"), shared.__name__)
+
+
+class DataStageTest(unittest.TestCase):
+    def _data_stage(self, d, lines, *options):
+        """The recipe's data stage on a dataset of empty clips; returns the result and the processes it ran."""
+        root = Path(d)
+        (root / "dataset" / "wavs").mkdir(parents=True)
+        for i in range(len(lines)):
+            (root / "dataset" / "wavs" / f"u{i:02d}.wav").touch()
+        (root / "dataset" / "metadata.csv").write_text("".join(f"u{i:02d}|{t}\n" for i, t in enumerate(lines)))
+        (root / "base.ckpt").touch()
+        (root / "config.json").write_text(json.dumps({"audio": {"sample_rate": 16000}, "espeak": {"voice": "en-us"}}))
+
+        def preprocess(stage, module, *args):
+            out = args[args.index("--output-dir") + 1]
+            out.mkdir()
+            (out / "dataset.jsonl").write_text("")
+            (out / "config.json").write_text("{}")
+
+        with mock.patch.object(recipe.Run, "sh", side_effect=preprocess) as sh:
+            result = CliRunner().invoke(recipe.main, [
+                "--dataset", str(root / "dataset"), "--base-ckpt", str(root / "base.ckpt"),
+                "--out", str(root / "run"), "--until", "data", *options])
+        return result, sh
+
+    def test_a_dataset_smaller_than_the_held_out_set_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            result, sh = self._data_stage(d, ["a word"] * 19)
+        self.assertEqual(result.exit_code, 2, result.output)
+        self.assertIn("19 clips and the recipe holds out 20", result.output)
+        sh.assert_not_called()
+
+    def test_too_few_marked_words_are_refused_before_any_training(self):
+        # 2 of the 6 training clips and the held-out clip have marks: 14 marked words to train on
+        lines = ["*a a a a a a a*"] * 2 + ["a"] * 4 + ["*a a a*"]
+        with tempfile.TemporaryDirectory() as d:
+            dev = Path(d) / "dev.txt"
+            dev.write_text("u06\n")
+            result, sh = self._data_stage(d, lines, "--dev-list", str(dev))
+        self.assertEqual(result.exit_code, 2, result.output)
+        self.assertIn("14 marked words", result.output)
+        self.assertIn("mark more words, or train with no marks: no --marked file, and no *word* marks "
+                      "in metadata.csv", result.output)
+        sh.assert_not_called()
+
+    def test_a_dataset_as_large_as_the_held_out_set_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            result, sh = self._data_stage(d, ["a word"] * 20)
+        self.assertEqual(result.exit_code, 2, result.output)
+        self.assertIn("20 clips and the recipe holds out 20", result.output)
+        sh.assert_not_called()
+
+    def test_the_marked_word_limit_is_min_count(self):
+        self.assertEqual(fit_template.MIN_COUNT, 15)
+        for n_words, exit_code in ((fit_template.MIN_COUNT - 1, 2), (fit_template.MIN_COUNT, 0)):
+            with self.subTest(n_words), tempfile.TemporaryDirectory() as d:
+                dev = Path(d) / "dev.txt"
+                dev.write_text("u01\n")
+                marked = "*" + " ".join(["a"] * n_words) + "*"
+                result, sh = self._data_stage(d, [marked, "a"], "--dev-list", str(dev))
+                self.assertEqual(result.exit_code, exit_code, f"{result.output}{result.exception!r}")
+                self.assertEqual(sh.called, exit_code == 0)
+
+
+class StageInputTest(unittest.TestCase):
+    def test_the_emphasis_features_follow_a_change_of_the_marks(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for split, name in (("train", "a"), ("dev", "b")):
+                (root / split).mkdir()
+                (root / split / "dataset.jsonl").write_text(
+                    json.dumps({"audio_path": f"/x/{name}.wav", "phoneme_ids": [1, 2]}) + "\n")
+            data = {"marks": str(root / "marks.csv"), "config": "config.json",
+                    "train": str(root / "train"), "dev": str(root / "dev")}
+            run = mock.Mock(d=lambda stage: root)
+            features = lambda text, voice: ([1, 2], np.full((3, 2), text.count("*"), np.float32))
+            with mock.patch.object(recipe, "VoiceText"), mock.patch.object(recipe, "tonic_features", features):
+                for marked, expected in (("*one* two", 2), ("*one* *two*", 4)):
+                    (root / "marks.csv").write_text(f"a|{marked}\n")
+                    saved = torch.load(recipe.build_emphasis_db(run, data), weights_only=False)
+                    self.assertEqual(saved["emphasis"]["a"][0, 0], expected)
+
+    def test_the_voice_stage_writes_the_frame_prosody_choice_into_the_dataset_config(self):
+        for flag in (True, False):
+            with self.subTest(flag), tempfile.TemporaryDirectory() as d:
+                (Path(d) / "config.json").write_text("{}")
+                run = mock.Mock()
+                run.done.return_value = None
+                run.a = SimpleNamespace(emotion_speakers=False, frame_prosody=flag, voice_epochs=1)
+                with mock.patch.object(recipe, "last_ckpt", return_value="voice.ckpt"):
+                    recipe.stage_voice(run, {"train_dataset": d}, {"ckpt": "base.ckpt"})
+                config = json.loads((Path(d) / "config.json").read_text())
+                self.assertIs(config["engine_params"]["prosody_frame"], flag)
+
+
 def _dataset(d, **config):
     (Path(d) / "config.json").write_text(json.dumps(config))
     (Path(d) / "dataset.jsonl").write_text(json.dumps(
@@ -144,6 +250,15 @@ class EngineTest(unittest.TestCase):
 
 
 class WeightsOnlyTest(unittest.TestCase):
+    def test_weights_only_without_a_checkpoint_says_that_it_has_no_effect(self):
+        with tempfile.TemporaryDirectory() as d:
+            _dataset(d, num_symbols=10, engine_params={k: v for k, v in SMALL.items() if k != "batch_size"})
+            with mock.patch.object(train, "Trainer"), self.assertLogs("phoonnx_train", "WARNING") as logs:
+                result = CliRunner().invoke(train.main, ["--dataset-dir", d, "--default-root-dir", d,
+                                                         "--weights-only"], catch_exceptions=False)
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertIn("--weights-only has no effect without --resume-from-checkpoint", "\n".join(logs.output))
+
     def test_weights_only_starts_the_training_state_again(self):
         with tempfile.TemporaryDirectory() as d:
             _dataset(d, num_symbols=10, engine_params={k: v for k, v in SMALL.items() if k != "batch_size"})
@@ -151,10 +266,12 @@ class WeightsOnlyTest(unittest.TestCase):
             _save(get_engine("vits").create_model(TrainingEngineConfig(num_symbols=10, extra=dict(SMALL)),
                                                   [Path(d)]), checkpoint)
             for flags, resumed in (([], checkpoint), (["--weights-only"], None)):
-                with mock.patch.object(train, "Trainer") as trainer:
+                with mock.patch.object(train, "Trainer") as trainer, \
+                        self.assertLogs("phoonnx_train", "INFO") as logs:
                     result = CliRunner().invoke(train.main, ["--dataset-dir", d, "--default-root-dir", d,
                                                              "--resume-from-checkpoint", checkpoint, *flags],
                                                 catch_exceptions=False)
+                self.assertNotIn("has no effect", "\n".join(logs.output))
                 self.assertEqual(result.exit_code, 0, result.output)
                 self.assertEqual(trainer.return_value.fit.call_args.kwargs["ckpt_path"], resumed)
 

@@ -209,12 +209,6 @@ class ChatterboxAdapter(BaseOnnxAdapter):
                                            "speaker_features": prompt_feat})[0]
         return AdapterSynthesisResult(audio=np.asarray(wav, np.float32).reshape(-1))
 
-    def build_feed_dict(self, request, session):
-        raise NotImplementedError("Chatterbox is autoregressive — use synthesize()")
-
-    def parse_outputs(self, outputs, request, output_names=None):
-        raise NotImplementedError("Chatterbox is autoregressive — use synthesize()")
-
     @staticmethod
     def detect(config: Optional[Dict[str, Any]] = None,
                session: Optional[onnxruntime.InferenceSession] = None) -> bool:

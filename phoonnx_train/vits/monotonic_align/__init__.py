@@ -1,7 +1,4 @@
-import numpy as np
-import torch
-
-from .core_numpy import maximum_path_numpy
+from phoonnx_train import alignment_search
 
 
 def maximum_path(neg_cent, mask):
@@ -10,10 +7,7 @@ def maximum_path(neg_cent, mask):
     neg_cent: [b, t_t, t_s]
     mask: [b, t_t, t_s]
     """
-    device = neg_cent.device
-    dtype = neg_cent.dtype
-    # core works on [b, t_s, t_t]: rows = text positions, columns = frames
-    value = neg_cent.detach().cpu().numpy().astype(np.float32).transpose(0, 2, 1)
-    mask_np = mask.detach().cpu().numpy().astype(bool).transpose(0, 2, 1)
-    path = maximum_path_numpy(value, mask_np)
-    return torch.from_numpy(path.transpose(0, 2, 1)).to(device=device, dtype=dtype)
+    # frames before tokens; the shared search takes [b, t_s, t_t]
+    return alignment_search.maximum_path(
+        neg_cent.transpose(1, 2), mask.transpose(1, 2)
+    ).transpose(1, 2)

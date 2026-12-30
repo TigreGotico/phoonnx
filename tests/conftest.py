@@ -63,7 +63,7 @@ def _join_provenance_threads():
     """Wait for the provenance checks that a test's voices started, before the next test runs.
 
     A voice load checks its recorded phonemizer in a daemon thread that logs through
-    ``phoonnx.voice.LOG``. Left running, it logs into whatever mock a later test installs.
+    ``phoonnx.provenance.LOG``. Left running, it logs into whatever mock a later test installs.
     """
     yield
     for thread in threading.enumerate():
