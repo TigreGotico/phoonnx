@@ -196,11 +196,31 @@ def soft(audio: np.ndarray, sample_rate: int) -> np.ndarray:
     return np.clip(mixed * 0.6, -1.0, 1.0).astype(np.float32)
 
 
+def _limited(audio: np.ndarray, sample_rate: int, top: float = 0.97, window_ms: float = 12.0) -> np.ndarray:
+    """`audio` with its peaks under `top`, by a gain that goes down before each peak and comes back after it.
+
+    The gain is the least one that any sample within `window_ms` needs, averaged over that same time: the average is
+    never above what the peak in its middle needs, and it moves too slowly to change the shape of a wave.
+    """
+    half = max(1, int(sample_rate * window_ms / 2000))
+    need = np.minimum(1.0, top / np.maximum(np.abs(audio), _EPS))
+    # The minimum over a sliding window, from the running minimum of blocks in both directions.
+    size = 2 * half + 1
+    padded = np.pad(need, (half, half + size - (audio.size + 2 * half) % size), constant_values=1.0)
+    blocks = padded.reshape(-1, size)
+    ahead = np.minimum.accumulate(blocks, axis=1).reshape(-1)
+    behind = np.minimum.accumulate(blocks[:, ::-1], axis=1)[:, ::-1].reshape(-1)
+    least = np.minimum(behind[: audio.size], ahead[size - 1: size - 1 + audio.size])
+    total = np.cumsum(np.pad(least, (half + 1, half), mode="edge"))
+    gain = (total[size:] - total[:-size]) / size
+    return np.clip(audio * gain, -top, top).astype(np.float32)
+
+
 def shout(audio: np.ndarray, sample_rate: int, gain_db: float = 5.0, bright_db: float = 7.0) -> np.ndarray:
     """A raised voice: louder, with more of it above 1 kHz, as the throat of a person who shouts makes it.
 
-    The peaks above 0.6 of full scale are rounded and stay under 0.97, so the gain adds no clicks. Louder audio alone
-    is only a voice that is closer.
+    A gain that moves smoothly holds the peaks under 0.97 (:func:`_limited`), so the voice is louder and not distorted.
+    Louder audio alone is only a voice that is closer.
     """
     audio = _as_float(audio)
     if audio.size < 512:
@@ -211,11 +231,7 @@ def shout(audio: np.ndarray, sample_rate: int, gain_db: float = 5.0, bright_db: 
     # A shelf that rises from 500 Hz to 2 kHz, and comes back down above 6 kHz: an "s" is not shouted.
     rise = _smoothstep(np.log2(np.maximum(freqs, 1.0) / 500.0) / 2.0) * (1.0 - _smoothstep((freqs - 4500.0) / 2500.0))
     out = np.fft.irfft(spectrum * 10.0 ** ((bright_db * rise - 2.0) / 20.0), audio.size + 2 * pad)[pad:-pad]
-    out *= 10.0 ** (gain_db / 20.0)
-    knee, top = 0.6, 0.97
-    over = np.abs(out) > knee
-    out[over] = np.sign(out[over]) * (knee + (top - knee) * np.tanh((np.abs(out[over]) - knee) / (top - knee)))
-    return out.astype(np.float32)
+    return _limited(out * 10.0 ** (gain_db / 20.0), sample_rate)
 
 
 def tremble(audio: np.ndarray, sample_rate: int, rate_hz: float = 5.5, depth: float = 0.02) -> np.ndarray:

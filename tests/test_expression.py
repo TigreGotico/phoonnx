@@ -271,6 +271,13 @@ def test_a_shout_is_louder_and_brighter_and_stays_in_range():
     assert len(loud) == len(speech)
 
 
+def test_the_loudest_shout_is_not_distorted():
+    time_ = np.arange(RATE) / RATE
+    tone = (np.sin(2 * np.pi * 200 * time_) * np.where((time_ > 0.4) & (time_ < 0.6), 1.0, 0.4)).astype(np.float32)
+    spectrum = np.abs(np.fft.rfft(audio_fx.shout(tone, RATE) * np.hanning(RATE)))
+    assert spectrum[600] < 0.001 * spectrum[200]  # flattened peaks are a third harmonic, at 0.1
+
+
 def test_a_trembling_voice_keeps_its_length_and_wavers():
     speech = _speechlike()
     moved = audio_fx.tremble(speech, RATE)
