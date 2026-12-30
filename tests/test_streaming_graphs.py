@@ -2,7 +2,7 @@
 import unittest
 
 from phoonnx.config import Engine
-from phoonnx.voice import streaming_graphs
+from phoonnx.loading import streaming_graphs
 
 # shami, yourtts and xvits are VITS-family graphs, but their inputs (language ids,
 # a speaker embedding, five graphs) are not the ones the vits_streaming encoder takes.

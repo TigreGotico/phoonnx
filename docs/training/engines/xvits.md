@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: the x-vits voices of the index, how to load one, choose a style, set its options and mark a stressed word, and how to train and export a voice
-source: phoonnx/engines/xvits.py, phoonnx_train/xvits/recipe.py, phoonnx_train/xvits/export.py, phoonnx_train/engines/xvits.py, phoonnx/voice_index/xvits.json, phoonnx/model_manager.py:TTSModelInfo, phoonnx/compat.py:PiperLoader, phoonnx/ssml.py:parse_ssml
+source: phoonnx/engines/xvits.py, phoonnx_train/xvits/recipe.py, phoonnx_train/xvits/export.py, phoonnx_train/xvits/extract.py, phoonnx_train/xvits/make_dataset.py, phoonnx_train/xvits/train_predictor.py, phoonnx_train/xvits/train_dp_style.py, phoonnx_train/xvits/train_prominence.py, phoonnx_train/xvits/fit_template.py, phoonnx_train/xvits/synthesize.py, phoonnx_train/xvits/score_prosody.py, phoonnx_train/engines/xvits.py, phoonnx/voice_index/xvits.json, phoonnx/model_manager.py:TTSModelInfo, phoonnx/formats/piper.py:PiperLoader, phoonnx/ssml/reader.py:parse_ssml
 generated: no
 verify: .venv/bin/python -c "import re,sys; from phoonnx.engines.xvits import XVitsAdapter as A, EMPHASIS_MODES as E; p=open('docs/training/engines/xvits.md').read().replace(chr(96),''); d={k:float(v) for k,v in re.findall(r'^\| ([a-z_]+) \| [a-z_]+ \| ([\d.]+) \|$',p,re.M)}; m=tuple(re.search(r'^\| emphasis \| ([^|]+) \|',p,re.M).group(1).replace(' ','').split(',')); sys.exit(0 if d==A().default_params() and m==E else 1)"
 see: ../../engines.md, ../../configuration.md
@@ -199,6 +199,8 @@ python -m phoonnx_train.xvits.recipe \
 - `--marked` names a file of `id|text` lines in which `*word*` marks the stressed words of a recording. Without it, the recipe finds the stressed words from the pitch, the length and the energy of each word.
 - `--style-gain "whisper=-8,sleepy=-4"` sets the level of a style, in dB.
 
+The `data` stage holds out about 5% of the clips, and at least 20. `--dev-size` sets the number, and `--dev-list` names the clips. The stage stops when the dataset is not larger than the held-out set. With marks, it also stops when the training clips have fewer than 15 marked words, because the emphasis template cannot be fitted.
+
 The run folder has one folder for each stage. A stage that has a `done.json` does not run again, so the same command continues a run that stopped. `--redo <stage>` runs a stage again and `--until <stage>` stops after one.
 
 | Stage | Folder | What it does |
@@ -219,6 +221,104 @@ The defaults are 400 epochs for `finetune`, 200 epochs for `voice`, and 10000, 3
 
 The report compares the two voices with the recordings: the correlation of the pitch contour (`f0_corr`), the pitch error in semitones (`f0_rmse_st`), the ratio of the pitch ranges (`f0_std_ratio`), the correlation of the token lengths (`dur_corr`) and the ratio of the speaking rates (`rate_ratio`). With the `train-eval` extra it also has a UTMOS score and a word error rate. `--no-mos` leaves those two out.
 
+### The stage scripts
+
+The recipe runs each script below as `python -m`. You can also run a script alone, for example to repeat one stage with other options. `--help` lists all the options of a script.
+
+In the commands, `RUN` is the run folder. `FINETUNED` is the checkpoint of the `finetune` stage, and `VOICE` is the checkpoint of the `voice` stage. Each is in `lightning_logs/version_*/checkpoints/` of its stage folder.
+
+A dataset folder is a folder that `phoonnx_train.preprocess` writes: `config.json` and `dataset.jsonl`.
+
+#### extract
+
+Reads the `config.json` and `dataset.jsonl` of a dataset folder, the audio and spectrogram files that the rows name, and a VITS checkpoint. Writes one `.pt` file with the duration, pitch, voicing, energy and vocal effort of each token, and the statistics of these values. Each row needs an audio file with its own name.
+
+```bash
+python -m phoonnx_train.xvits.extract --dataset-dir RUN/00_data/train --checkpoint FINETUNED \
+    --max-workers 4 --out RUN/02_prosody/train.pt
+```
+
+The recipe also runs it on `00_data/dev`, and joins the two files into `02_prosody/prosody_all.pt`.
+
+#### make_dataset
+
+Reads a dataset folder and the `.pt` file of `extract`. Writes a dataset folder with the prosody values in each row, and `prosody` in its `config.json`. The audio files stay in their place. `--exclude` names a jsonl file of `utt` ids to leave out.
+
+```bash
+python -m phoonnx_train.xvits.make_dataset --dataset-dir RUN/00_data/train \
+    --prosody RUN/02_prosody/train.pt --out-dir RUN/02_prosody/train_prosody
+```
+
+The `voice` stage runs `python -m phoonnx_train.train --engine xvits`. Without `--emotion-speakers`, it trains on this folder. With `--emotion-speakers`, it trains on `RUN/03_voice/dataset_speakers`, which the stage writes from this folder. That folder has each row of `dataset.jsonl` with the speaker id of its style, and a `config.json` that names these speakers.
+
+#### train_predictor
+
+Reads the voice checkpoint, the prosody file, the training `dataset.jsonl` and the held-out set. Writes `best.pt` and `last.pt`: the flow-matching prosody predictor.
+
+```bash
+python -m phoonnx_train.xvits.train_predictor --checkpoint VOICE \
+    --prosody RUN/02_prosody/prosody_all.pt --dataset RUN/02_prosody/train_prosody/dataset.jsonl \
+    --eval-set RUN/00_data/dev_set.jsonl --out-dir RUN/04_predictor \
+    --style-regex '^([a-z]+)_' --steps 10000
+```
+
+With marks, the recipe also gives `--emphasis RUN/04_predictor/emphasis_tonic.pt`, a file that it writes, to this script and to `train_dp_style`. The script has a default of 30000 steps and `--device cuda`.
+
+#### train_dp_style
+
+Reads the same files as `train_predictor`. Writes `best.pt` and `last.pt`: the duration predictor of the voice with a style input. `best.pt` exists only when a validation is better than the voice alone. `--style-regex` is necessary.
+
+```bash
+python -m phoonnx_train.xvits.train_dp_style --checkpoint VOICE \
+    --prosody RUN/02_prosody/prosody_all.pt --dataset RUN/02_prosody/train_prosody/dataset.jsonl \
+    --eval-set RUN/00_data/dev_set.jsonl --style-regex '^([a-z]+)_' --out-dir RUN/05_durations --steps 3000
+```
+
+For a voice with style speakers, add `--style-speakers`, with the styles in the order of the speaker ids, such as `happy,neutral,sad`. The script has a default of 6000 steps and `--device cuda`.
+
+#### train_prominence
+
+Reads the voice checkpoint, the prosody file, the training `dataset.jsonl`, the held-out set and `config.json`. Writes `best.pt`: the word-prominence model. `--marked` names a file of `id|text` lines with `*marks*`.
+
+```bash
+python -m phoonnx_train.xvits.train_prominence --checkpoint VOICE \
+    --prosody RUN/02_prosody/prosody_all.pt --dataset RUN/02_prosody/train_prosody/dataset.jsonl \
+    --eval-set RUN/00_data/dev_set.jsonl --config RUN/00_data/config.json \
+    --out-dir RUN/06_prominence --steps 4000
+```
+
+The script has a default of `--device cuda`.
+
+#### fit_template
+
+Reads the prosody file, the training `dataset.jsonl` and `config.json`. Writes the emphasis template, a JSON file. With `--marked`, the marked words are the stressed words. Without it, the script finds them in the recordings.
+
+```bash
+python -m phoonnx_train.xvits.fit_template --prosody RUN/02_prosody/prosody_all.pt \
+    --dataset RUN/02_prosody/train_prosody/dataset.jsonl --config RUN/00_data/config.json \
+    --style-regex '^([a-z]+)_' --out RUN/07_template/emphasis_template.json
+```
+
+#### synthesize
+
+Reads a VITS checkpoint, an eval set such as `dev_set.jsonl` and the `config.json` beside it. Writes `<id>.wav` for each row, and `manifest.jsonl`.
+
+```bash
+python -m phoonnx_train.xvits.synthesize --checkpoint FINETUNED \
+    --eval-set RUN/00_data/dev_set.jsonl --out-dir RUN/09_eval/baseline
+```
+
+For an x-vits voice, the `eval` stage gives the models and settings of the bundle as more options: `--prosody-predictor`, `--dp-style-ckpt`, `--emphasis-template`, `--prominence-student` and others. It runs on the CPU unless you give `--device cuda`.
+
+#### score_prosody
+
+Reads a folder of wav files, an eval set, the prosody file of the recordings, a VITS checkpoint as the aligner, and the `config.json` beside the eval set. Writes `prosody.json` in the wav folder, and prints the mean of each score.
+
+```bash
+python -m phoonnx_train.xvits.score_prosody --wav-dir RUN/09_eval/baseline \
+    --eval-set RUN/00_data/dev_set.jsonl --prosody RUN/02_prosody/prosody_all.pt --checkpoint FINETUNED
+```
+
 ### Export
 
 The `export` stage, or this command, writes the voice folder from the bundle:
@@ -227,7 +327,7 @@ The `export` stage, or this command, writes the voice folder from the bundle:
 python -m phoonnx_train.xvits.export runs/my_voice/08_bundle/xvits.json --out my_voice_onnx --verify
 ```
 
-The folder holds the five graphs, `dp_cond.npz`, `speakers.npz`, `emphasis_template.json`, `runtime.json` and `config.json`: the files of the [index entry](#index-entry) of a published voice. The `config.json` names the engine and each file, so the folder loads with no other argument:
+The folder of a recipe run holds the five graphs, `emphasis_template.json`, `runtime.json` and `config.json`. A voice with styles also has `dp_cond.npz` when the `durations` stage wrote a predictor. A voice with style speakers (`--emotion-speakers`, two styles or more) also has `speakers.npz`. A voice with no styles has neither file. A published voice has all the files of the [index entry](#index-entry). The `config.json` names the engine and each file, so the folder loads with no other argument:
 
 ```python
 from phoonnx.voice import TTSVoice
@@ -235,7 +335,7 @@ from phoonnx.voice import TTSVoice
 voice = TTSVoice.load("my_voice_onnx/encoder.onnx", "my_voice_onnx/config.json")
 ```
 
-`--verify` speaks three sentences on the ONNX graphs and on the PyTorch models with the same seed, and fails when the audio differs.
+`--verify` compares `dp_cond.npz` and `speakers.npz` with the checkpoints. It also speaks three sentences on the ONNX graphs and on the PyTorch models with the same seed. It fails when an array or the audio differs.
 
 `python -m phoonnx_train.export_onnx --engine xvits` writes the same folder when it gets `--bundle xvits.json`. A voice of the `xvits` training engine has no export without its bundle, because the VITS checkpoint is one model of five.
 

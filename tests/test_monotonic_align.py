@@ -1,7 +1,6 @@
 """Tests for the numpy monotonic alignment search used in VITS training.
 
-The numpy core is loaded by file path: the monotonic_align package wraps it in
-torch tensors for training, and torch is not part of the test environment.
+The kernel is loaded by file path, without the phoonnx_train package.
 """
 import importlib.util
 import unittest
@@ -9,12 +8,11 @@ from pathlib import Path
 
 import numpy as np
 
-_CORE = (Path(__file__).parent.parent / "phoonnx_train" / "vits" /
-         "monotonic_align" / "core_numpy.py")
-spec = importlib.util.spec_from_file_location("core_numpy", _CORE)
-core_numpy = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(core_numpy)
-maximum_path_numpy = core_numpy.maximum_path_numpy
+_CORE = Path(__file__).parent.parent / "phoonnx_train" / "alignment_search.py"
+spec = importlib.util.spec_from_file_location("alignment_search", _CORE)
+alignment_search = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(alignment_search)
+maximum_path_numpy = alignment_search.maximum_path_numpy
 
 
 def reference_maximum_path(value: np.ndarray, t_s: int, t_t: int) -> np.ndarray:
