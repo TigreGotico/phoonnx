@@ -122,7 +122,7 @@ def test_extra_preprocess_missing_deps_returns_empty(monkeypatch, tmp_path):
     real_import = builtins.__import__
 
     def fake_import(name, *a, **k):
-        if name in ("librosa", "phoonnx_train.vendor.f0"):
+        if name in ("librosa", "phoonnx_train.f0"):
             raise ImportError(name)
         return real_import(name, *a, **k)
 
@@ -180,7 +180,7 @@ def _write_f0(path: Path, voiced_value=200.0, n=50, voiced=slice(10, 40)):
 
 
 def test_f0_cache_path_strips_double_suffix(tmp_path):
-    from phoonnx_train.vendor.f0 import EXTRACTOR_TAG
+    from phoonnx_train.f0 import EXTRACTOR_TAG
 
     spec_path = tmp_path / "utt0.spec.pt"
     assert (pitch_stats.f0_cache_path(spec_path)
@@ -192,7 +192,7 @@ def test_f0_cache_path_keys_by_extraction_method(tmp_path):
     clean miss under the current key — it must not be silently reused with
     the new extractor — while a cache written under the current key round-
     trips (write, then read hits the same path)."""
-    from phoonnx_train.vendor.f0 import EXTRACTOR_TAG
+    from phoonnx_train.f0 import EXTRACTOR_TAG
 
     spec_path = tmp_path / "utt0.spec.pt"
     legacy_path = tmp_path / "utt0.f0.npy"  # pre-tag (pyworld-era) filename
