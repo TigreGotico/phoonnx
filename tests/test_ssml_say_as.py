@@ -23,6 +23,7 @@ from text2spoken import SayAs
 import phoonnx.voice
 from phoonnx.config import Alphabet, PhonemeType, SynthesisConfig, VoiceConfig, AudioPost
 from phoonnx.ssml import parse_ssml
+from phoonnx.ssml.pieces import Sound
 from phoonnx.voice import TTSVoice
 
 
@@ -148,7 +149,7 @@ def test_an_expletive_is_a_bleep_and_does_not_call_the_hook():
     voice.phonemizer.normalizer = lambda text, lang, say_as=None: calls.append(text) or text
     got = parse_ssml('<speak>oh <say-as interpret-as="expletive">darn</say-as> well</speak>', "en-US",
                      voice.frontend)
-    assert [(p.text, p.sound) for p in got] == [("oh", None), ("", ("beep", 350, 1.0)), ("well", None)]
+    assert [(p.text, p.sound) for p in got] == [("oh", None), ("", Sound("beep", 350, 1.0)), ("well", None)]
     assert calls == []
 
 

@@ -15,6 +15,7 @@ from dataclasses import dataclass, replace
 from typing import Callable, Dict, Iterator, List, NamedTuple, Optional, Sequence, Tuple
 
 from phoonnx.ssml import Piece
+from phoonnx.ssml.pieces import Sound
 
 
 @dataclass(frozen=True)
@@ -342,7 +343,7 @@ def dramatized(pieces: Sequence[Piece], lang: Optional[str], length_of: Callable
     done.extend(_performed(run, lang, length_of))
     if joke and length_of("giggle") and not any(piece.sound for piece in done):
         last = max(index for index, piece in enumerate(done) if piece.text)
-        giggle = Piece("", done[last].lang, sound=("giggle", length_of("giggle"), 0.8 * done[last].volume), reading="joke")
+        giggle = Piece("", done[last].lang, sound=Sound("giggle", length_of("giggle"), 0.8 * done[last].volume), reading="joke")
         done.insert(last + 1, giggle)
     return done
 
@@ -433,13 +434,13 @@ def _parts(piece: Piece, cuts: Sequence[Tuple[int, int, str, object]]) -> Iterat
         if not written.strip() and "sound" not in changes:
             return
         # The pause and the marks of the piece come before its first part only.
-        base = piece if first else replace(piece, pause_ms=0, marks=(), mark_pauses=(), broke=False, edge="")
+        base = piece if first else replace(piece, pause_ms=0, marks=(), broke=False, edge="")
         first = False
         yield replace(base, text=written, **changes)
 
     def noise(sound: Optional[Tuple[str, int]]) -> Iterator[Piece]:
         if sound:
-            yield from part("", sound=(sound[0], sound[1], piece.volume))
+            yield from part("", sound=Sound(sound[0], sound[1], piece.volume))
 
     at = number = 0
     while number < len(cuts):

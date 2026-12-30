@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: install phoonnx, download one voice, speak a WAV from Python, tune it, and add an extra for a voice that needs one; loading a voice, synthesis to WAV or a stream, SynthesisConfig, inline phonemes, phonetic spellings, SSML, multi-speaker voices and the low-level prepare, render, phonemize and tokenize calls
-source: phoonnx/voice.py:TTSVoice, phoonnx/voice.py:AudioChunk, phoonnx/voice.py:PhoneticSpellings, phoonnx/encoders.py:Utterance, phoonnx/config.py:SynthesisConfig, phoonnx/ssml.py, phoonnx/providers.py, phoonnx/cli.py, phoonnx/model_manager.py:TTSModelManager, phoonnx/voice.py:TTSVoice.load, phoonnx/voice.py:TTSVoice.synthesize_wav, phoonnx/audio.py:write_wav
+source: phoonnx/voice.py:TTSVoice, phoonnx/audio.py:AudioChunk, phoonnx/spellings.py:PhoneticSpellings, phoonnx/encoders.py:Utterance, phoonnx/config.py:SynthesisConfig, phoonnx/ssml/, phoonnx/providers.py, phoonnx/cli.py, phoonnx/model_manager.py:TTSModelManager, phoonnx/voice.py:TTSVoice.load, phoonnx/voice.py:TTSVoice.synthesize_wav, phoonnx/audio.py:write_wav, pyproject.toml, phoonnx/voice_index/*.json, phoonnx/tokenizer.py, phoonnx/engines/vocoders/griffinlim.py
 generated: no
 verify: diff <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices update-cache | sed -E 's/: [0-9]+$/: .../') <(sed -n '/^\$ phoonnx-voices update-cache$/,/^\x60\x60\x60$/{//!p}' docs/usage.md) && [ $(sed -n '/^\$ phoonnx-voices list-voices --lang pt-PT$/,/^\x60\x60\x60$/{//!p}' docs/usage.md | wc -l) -gt 3 ] && ! grep -vxF -e '...' -f <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices list-voices --lang pt-PT | sed -E 's/^Found [0-9]+ /Found ... /') <(sed -n '/^\$ phoonnx-voices list-voices --lang pt-PT$/,/^\x60\x60\x60$/{//!p}' docs/usage.md) && .venv/bin/python -I -c "import re, sys, json, glob, tomllib; t = open('docs/usage.md').read().split(chr(10) + '-' + '->', 1)[1]; ids = set(); [ids.update(json.load(open(f))) for f in glob.glob('phoonnx/voice_index/*.json')]; x = tomllib.load(open('pyproject.toml', 'rb'))['project']['optional-dependencies']; used = set(re.findall(r'phoonnx-voices download (\S+)', t) + re.findall(r'voices\[\"([^\"]+)\"\]', t)); named = set(re.findall(r'phoonnx\[([a-z0-9-]+)\]', t)); bad = sorted(used - ids) + sorted(named - set(x)); print(bad); sys.exit(bool(bad) or not used)" && .venv/bin/python -m doctest -o NORMALIZE_WHITESPACE docs/usage.md
 see: installation.md, voice_manager.md, configuration.md, streaming.md, offline.md
@@ -25,9 +25,11 @@ an old stable release whose voice commands fail (see
 [Which version to install](installation.md#which-version-to-install)). With uv, use
 `uv pip install --prerelease=allow phoonnx`.
 
-The base install runs voices that use grapheme or unicode tokenization, and it gives the
-`phoonnx-voices` command line. A voice that needs a language-specific phonemizer needs an
-extra, as step 5 shows.
+The base install gives the `phoonnx-voices` command line. It runs voices of the phoneme types
+`unicode`, `graphemes`, `f5tts_char`, `f5tts_pinyin`, `vosk`, `shami` and `matoub_kab`. Some
+voices of these types need a package for their engine.
+[Voice manager](voice_manager.md#2-read-what-the-voice-needs) lists them. A voice of another
+phoneme type needs an extra, as step 5 shows.
 
 ## 2. Find and download a voice
 
@@ -69,6 +71,8 @@ Attempting to download files for: OpenVoiceOS/phoonnx_pt-PT_miro_unicode (pt-PT)
 
 Download complete. Files saved to: ~/.cache/huggingface/hub/models--OpenVoiceOS--phoonnx_pt-PT_miro_unicode/snapshots/aec14a0428e6b67a47eb54b2baa4a604d42c0063
 ```
+
+The command prints the full path of your home folder in place of `~`.
 
 The download is 63 MB. The Hugging Face client can also print a warning about
 unauthenticated requests. You can ignore it.
@@ -229,8 +233,8 @@ voice = TTSVoice.load(
 Without `config_path`, `TTSVoice.load` looks for `<model_path>.json`, for example
 `model.onnx.json`. If that file is missing, it raises `phoonnx.errors.VoiceLoadError`. Use this call for
 your own files only. Do not load a downloaded voice this way. In the Hugging Face cache, the
-file names change from voice to voice: one voice holds `miro_pt-PT.onnx` and
-`miro_pt-PT.json`, another holds `miro_en-US.onnx` and `miro_en-US.onnx.json`.
+file names change from voice to voice: one voice holds `miro_pt-PT.onnx`, another holds
+`miro_en-US.onnx`. The config of both voices has the name `phoonnx.json`.
 `manager.voices[voice_id].load()` finds the right files.
 
 `TTSVoice.load` also takes overrides for the phonemizer and the language:
@@ -448,7 +452,7 @@ A line break ends a phrase. A line that has no mark at its end gets a full stop,
 and a poem have a pause at each line: `Milk`, `Eggs`, `Bread` on three lines is not one phrase. The
 line gets a comma when it ends in a digit or when the next line starts in lower case. A line of 50
 characters or more before a single line break can be wrapped prose, so it stays as it is. So does a
-script with no upper and lower case, such as Chinese. `phoonnx.voice.pause_at_line_breaks` is the function.
+script with no upper and lower case, such as Chinese. `phoonnx.line_breaks.pause_at_line_breaks` is the function.
 
 ## Expression
 
@@ -649,7 +653,7 @@ dataclasses.FrozenInstanceError: cannot assign to field 'ids'
 
 ```
 
-It has five fields:
+It has six fields:
 
 | Field | Value |
 |-------|-------|
@@ -658,6 +662,7 @@ It has five fields:
 | `ids` | The token IDs |
 | `streams` | Values that some phonemizers give for each ID, such as `language_ids` from Shami |
 | `params` | Values that the engine adapter learned from the text of this utterance. They join the request parameters of the engine call |
+| `language_id` | The language ID that `prepare()` chose for the text. A call that names a language overrides it. `None` for an utterance that you build yourself, for a voice with no language map, and for phonemic input with no `config.language` |
 
 `render()` runs the engine and then does the same audio steps as `synthesize()`: level,
 volume, clip, voice conversion and super-resolution. It always returns one `AudioChunk`.

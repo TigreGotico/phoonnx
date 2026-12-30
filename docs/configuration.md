@@ -2,9 +2,9 @@
 
 <!-- agent-hint
 covers: every VoiceConfig and SynthesisConfig field, the native config.json schema, phonemizer provenance, the Engine enum, execution providers and precision
-source: phoonnx/config.py:VoiceConfig, phoonnx/config.py:SynthesisConfig, phoonnx/config.py:Engine, phoonnx/compat.py:LOADERS, phoonnx/providers.py, phoonnx/precision.py:PRECISIONS
+source: phoonnx/config.py:VoiceConfig, phoonnx/config.py:SynthesisConfig, phoonnx/config.py:Engine, phoonnx/formats/registry.py:LOADERS, phoonnx/providers.py, phoonnx/precision.py:PRECISIONS
 generated: no
-verify: .venv/bin/python -W ignore -c "import re,sys,dataclasses as d; from phoonnx.config import VoiceConfig,SynthesisConfig,Engine,AudioPost,SpeakerReference; from scriptconv.frontend import Stages; from phoonnx.compat import LOADERS; p=open('docs/configuration.md').read(); q=chr(96); n=chr(10); rows=lambda h: [[re.findall(q+'([^'+q+']*)'+q,c) for c in re.split('(?<!'+chr(92)*2+')[|]',l)[1:4]] for l in p.split(n+h,1)[1].split(n+'#',1)[0].splitlines() if l.startswith('| '+q)]; vc=VoiceConfig.from_dict({'phoonnx_version':'1.0','audio':{'sample_rate':22050},'phoneme_type':'graphemes','alphabet':'unicode','phoneme_id_map':{'_':[0],'^':[1],'$':[2],' ':[3]}}); sc=SynthesisConfig(); T=[('### VoiceConfig fields',vc,VoiceConfig),('### SynthesisConfig fields',sc,SynthesisConfig),('### stages fields',Stages(),Stages),('### reference fields',SpeakerReference(),SpeakerReference),('### audio fields',AudioPost(),AudioPost)]; same=lambda t,v: t.strip(chr(34))==str(v) or t==getattr(v,'name',None); bad=[]; [bad.append(h) for h,o,C in T if sorted(r[0][0] for r in rows(h))!=sorted(f.name for f in d.fields(C))]; [bad.append(h+' '+r[0][0]) for h,o,C in T for r in rows(h) if r[2] and not same(r[2][0],getattr(o,r[0][0]))]; eng=[r[0][0] for r in rows('## Engine Enum') if r[0][0]!='Engine']; bad+=[] if sorted(eng)==sorted(e.value for e in Engine) else ['engine table']; ld=[l.__name__ for l in LOADERS]; bad+=[x for x in re.findall(q+'([A-Za-z0-9]+Loader)'+q,p) if x not in ld]; print(bad); sys.exit(1 if bad else 0)"
+verify: .venv/bin/python -W ignore -c "import re,sys,dataclasses as d; from phoonnx.config import VoiceConfig,SynthesisConfig,Engine,AudioPost,SpeakerReference; from scriptconv.frontend import Stages; from phoonnx.formats import LOADERS; p=open('docs/configuration.md').read(); q=chr(96); n=chr(10); rows=lambda h: [[re.findall(q+'([^'+q+']*)'+q,c) for c in re.split('(?<!'+chr(92)*2+')[|]',l)[1:4]] for l in p.split(n+h,1)[1].split(n+'#',1)[0].splitlines() if l.startswith('| '+q)]; vc=VoiceConfig.from_dict({'phoonnx_version':'1.0','audio':{'sample_rate':22050},'phoneme_type':'graphemes','alphabet':'unicode','phoneme_id_map':{'_':[0],'^':[1],'$':[2],' ':[3]}}); sc=SynthesisConfig(); T=[('### VoiceConfig fields',vc,VoiceConfig),('### SynthesisConfig fields',sc,SynthesisConfig),('### stages fields',Stages(),Stages),('### reference fields',SpeakerReference(),SpeakerReference),('### audio fields',AudioPost(),AudioPost)]; same=lambda t,v: t.strip(chr(34))==str(v) or t==getattr(v,'name',None); bad=[]; [bad.append(h) for h,o,C in T if sorted(r[0][0] for r in rows(h))!=sorted(f.name for f in d.fields(C))]; [bad.append(h+' '+r[0][0]) for h,o,C in T for r in rows(h) if r[2] and not same(r[2][0],getattr(o,r[0][0]))]; eng=[r[0][0] for r in rows('## Engine Enum') if r[0][0]!='Engine']; bad+=[] if sorted(eng)==sorted(e.value for e in Engine) else ['engine table']; ld=[l.__name__ for l in LOADERS]; bad+=[x for x in re.findall(q+'([A-Za-z0-9]+Loader)'+q,p) if x not in ld]; print(bad); sys.exit(1 if bad else 0)"
 see: usage.md, phonemizers.md, precision.md
 -->
 
@@ -109,7 +109,7 @@ A Tiny Vanya config is an exception. Its other keys give `audio.sample_rate`, `n
 
 ### Engine Auto-Detection
 
-`VoiceConfig.from_dict()` gives the config to the loaders of `phoonnx.compat.LOADERS`, in this order, and uses the first loader that accepts it:
+`VoiceConfig.from_dict()` gives the config to the loaders of `phoonnx.formats.LOADERS`, in this order, and uses the first loader that accepts it:
 
 1. `ChatterboxLoader` and the raw-text loaders accept a config whose `engine` is `chatterbox`, `llasa`, `neutts`, `orpheus`, `mosstts`, `supertonic`, `pockettts`, `sparktts`, `indic_parler`, `omnivoice`, `magpie`, `arktts`, `qwen3tts`, `libratts` or `outetts`. These engines read text with their own tokenizer, and use no phonemizer. Chatterbox needs a BPE `tokenizer.json`.
 2. `PhoonnxLoader` accepts a config with `phoonnx_version`.
@@ -123,7 +123,7 @@ A Tiny Vanya config is an exception. Its other keys give `audio.sample_rate`, `n
 
 When no loader accepts a config, `from_dict()` raises `ValueError`, and the message names up to 10 keys of the config.
 
-A config that names its `engine` is not given to the loader of another engine. A config without `phoonnx_version` loads through the reader of its format. `phoonnx.compat.convert_config` writes the native config one time.
+A config that names its `engine` is not given to the loader of another engine. A config without `phoonnx_version` loads through the reader of its format. `phoonnx.formats.convert_config` writes the native config one time.
 
 ## SynthesisConfig
 

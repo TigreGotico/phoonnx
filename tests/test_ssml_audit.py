@@ -20,6 +20,7 @@ from typing import Callable
 import pytest
 
 from phoonnx.ssml import Piece, parse_ssml
+from phoonnx.ssml.pieces import Breaths, Mark, Sound
 
 SUPPORTED, EXTENSION, DEGRADED, UNSUPPORTED = "supported", "extension", "degraded", "unsupported"
 WORDS = {"en": "Hello world", "fr": "Bonjour le monde"}
@@ -120,7 +121,7 @@ MATRIX: list[Row] = [
     Row("say-as detail on a type other than cardinal", DEGRADED, '<speak><say-as interpret-as="digits" detail="2">12</say-as></speak>',
         handed("12", "digits", detail="2")),
     Row("say-as expletive", SUPPORTED, "<speak>{t} <say-as interpret-as=\"expletive\">damn</say-as> {t}</speak>",
-        lambda ps, t, lang: [(p.text, p.sound) for p in ps] == [(t, None), ("", ("beep", 350, 1.0)), (t, None)]),
+        lambda ps, t, lang: [(p.text, p.sound) for p in ps] == [(t, None), ("", Sound("beep", 350, 1.0)), (t, None)]),
     # -- pronunciation -----------------------------------------------------------------------
     Row("phoneme ipa", SUPPORTED, '<speak><phoneme alphabet="ipa" ph="bɔ̃ʒuʁ">bonjour</phoneme></speak>',
         only("[[ bɔ̃ʒuʁ ]]")),
@@ -185,7 +186,7 @@ MATRIX: list[Row] = [
         only("{t} after")),
     Row("audio src without fallback", DEGRADED, '<speak><audio src="https://x/y.mp3"/>{t}</speak>', only("{t}")),
     Row("mark", SUPPORTED, '<speak>{t}<mark name="m"/> x</speak>',
-        lambda ps, t, lang: [p.marks for p in ps] == [(), ("m",)]),
+        lambda ps, t, lang: [p.marks for p in ps] == [(), (Mark("m", 0),)]),
     Row("desc", DEGRADED, '<speak><desc>a picture of a cat</desc>{t}</speak>', only("{t}")),
     Row("metadata", DEGRADED, '<speak><metadata><rdf:RDF xmlns:rdf="u">secret</rdf:RDF></metadata>{t}</speak>', only("{t}")),
     Row("meta", DEGRADED, '<speak><meta name="seeAlso" content="x"/>{t}</speak>', only("{t}")),
@@ -207,9 +208,9 @@ MATRIX: list[Row] = [
         lambda ps, t, lang: 3.0 < ps[0].pitch < 4.0),
     Row("amazon:auto-breaths", EXTENSION,
         '<speak><amazon:auto-breaths volume="soft" frequency="high" duration="short">{t}</amazon:auto-breaths></speak>',
-        lambda ps, t, lang: ps[0].breaths == (0.65, 250, 2)),
+        lambda ps, t, lang: ps[0].breaths == Breaths(0.65, 250, 2)),
     Row("amazon:breath", EXTENSION, '<speak>{t}<amazon:breath duration="long" volume="x-soft"/>x</speak>',
-        lambda ps, t, lang: [p.sound for p in ps] == [None, ("breath", 500, 0.4), None]),
+        lambda ps, t, lang: [p.sound for p in ps] == [None, Sound("breath", 500, 0.4), None]),
     Row("amazon:domain name=long-form", EXTENSION, '<speak><amazon:domain name="long-form">{t}</amazon:domain></speak>',
         field("reading", "story")),
     Row("amazon:domain", DEGRADED, '<speak><amazon:domain name="news">{t}</amazon:domain></speak>', only("{t}")),

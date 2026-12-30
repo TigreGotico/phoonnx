@@ -14,7 +14,8 @@ from phoonnx.config import PhonemeType, VoiceConfig, Engine, Alphabet, check_lan
 from phoonnx.util import lookup_distance, normalize_lang, LOG
 from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads
 from phoonnx.engines import get_adapter
-from phoonnx.voice import TTSVoice, check_num_symbols, config_files, splits_to_stream, streaming_graphs
+from phoonnx.loading import check_num_symbols, config_files, splits_to_stream, streaming_graphs
+from phoonnx.voice import TTSVoice
 from phoonnx.errors import PrecisionUnavailable as PrecisionUnavailable, UnknownVoice
 from phoonnx.precision import (PRECISIONS as PRECISIONS, DEFAULT_PRECISION as DEFAULT_PRECISION,
                                PRECISION_ENV_VAR as PRECISION_ENV_VAR, choose_precision, resolve_precision)

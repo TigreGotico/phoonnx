@@ -10,7 +10,9 @@ from phoonnx import audio_fx
 from phoonnx.config import SpeakerReference
 from phoonnx.expression import MANNERS, dramatized, is_joke
 from phoonnx.sounds import Sounds
-from phoonnx.ssml import Piece, parse_ssml, within_budget
+from phoonnx.ssml import Piece, parse_ssml
+from phoonnx.ssml.pieces import Mark
+from phoonnx.ssml.reader import within_budget
 from tests.test_pauses import RATE, _config, _make
 
 LENGTHS = {"laugh": 1500, "giggle": 900, "sob": 1500, "cry": 1800, "scream": 1200, "sigh": 900, "gasp": 500}
@@ -22,7 +24,7 @@ def acted(text, lang="fr", length_of=LENGTHS.get):
     out = []
     for piece in dramatized([Piece(text, lang)], lang, length_of):
         if piece.sound:
-            out.append((piece.sound[0], None))
+            out.append((piece.sound.kind, None))
         else:
             out.append((piece.text.strip(), names.get((piece.effects, piece.pitch, piece.rate, piece.volume), "")))
     return out
@@ -154,7 +156,7 @@ def test_a_joke_waits_before_its_answer_and_ends_on_a_laugh(text, lang, joke):
     assert is_joke(text, lang) is joke
     pieces = dramatized([Piece(text, lang)], lang, LENGTHS.get)
     assert [p.reading for p in pieces if p.text] == ["joke" if joke else ""]
-    assert [p.sound[0] for p in pieces if p.sound] == (["giggle"] if joke else [])
+    assert [p.sound.kind for p in pieces if p.sound] == (["giggle"] if joke else [])
 
 
 def test_the_markup_of_the_author_comes_first():
@@ -186,7 +188,7 @@ def test_a_joke_with_a_beat_before_its_end_laughs_once_and_last():
     ssml = "<speak>Quel est le comble pour un électricien ?<break time=\"800ms\"/>De ne pas être au courant.</speak>"
     pieces = dramatized(parse_ssml(ssml, "fr"), "fr", LENGTHS.get)
     assert [p.reading for p in pieces] == ["joke"] * 3
-    assert [p.sound and p.sound[0] for p in pieces] == [None, None, "giggle"]
+    assert [p.sound and p.sound.kind for p in pieces] == [None, None, "giggle"]
 
 
 @pytest.mark.parametrize("ssml", [
@@ -195,7 +197,7 @@ def test_a_joke_with_a_beat_before_its_end_laughs_once_and_last():
 ])
 def test_a_sound_at_the_edge_of_a_part_is_heard_once(ssml):
     pieces = dramatized(parse_ssml(ssml, "fr"), "fr", LENGTHS.get)
-    assert [p.sound[0] if p.sound else p.text.strip() for p in pieces] == ["Elle éclata de rire.", "laugh", "Puis elle partit."]
+    assert [p.sound.kind if p.sound else p.text.strip() for p in pieces] == ["Elle éclata de rire.", "laugh", "Puis elle partit."]
 
 
 def test_many_parts_take_no_time():
@@ -207,9 +209,9 @@ def test_many_parts_take_no_time():
 
 def test_no_word_is_lost_and_the_pause_stays_first():
     text = "« Viens », murmura-t-il. Elle éclata de rire. « Non ! » cria-t-elle, et elle partit."
-    pieces = dramatized([Piece(text, "fr", pause_ms=700, marks=("m",), mark_pauses=(0,))], "fr", LENGTHS.get)
+    pieces = dramatized([Piece(text, "fr", pause_ms=700, marks=(Mark("m", 0),))], "fr", LENGTHS.get)
     assert "".join(p.text for p in pieces).replace(" ", "") == text.replace(" ", "")
-    assert [(p.pause_ms, p.marks) for p in pieces if p.pause_ms or p.marks] == [(700, ("m",))]
+    assert [(p.pause_ms, p.marks) for p in pieces if p.pause_ms or p.marks] == [(700, (Mark("m", 0),))]
 
 
 def test_a_wide_space_hides_no_denial():
@@ -228,20 +230,20 @@ def test_a_wide_space_hides_no_words_of_the_narrator():
 @pytest.mark.parametrize("between, kept", [('<mark name="m"/>', ("m", 0)), ('<mark name="m"/><break time="300ms"/>', ("m", 300))])
 def test_a_laugh_cut_by_a_mark_is_made_once(between, kept):
     pieces = dramatized(parse_ssml(f"<speak>ha{between}ha!</speak>", "en"), "en", LENGTHS.get)
-    assert [p.sound[0] for p in pieces if p.sound] == ["laugh"]
+    assert [p.sound.kind for p in pieces if p.sound] == ["laugh"]
     assert "ha" not in "".join(p.text for p in pieces)
-    assert ("".join(name for p in pieces for name in p.marks), sum(p.pause_ms for p in pieces)) == kept
+    assert ("".join(mark.name for p in pieces for mark in p.marks), sum(p.pause_ms for p in pieces)) == kept
     after = dramatized(parse_ssml(f"<speak>ha{between}ha! Come in.</speak>", "en"), "en", LENGTHS.get)
-    assert [bool(p.sound) for p in after] == [True, False] and after[1].text.strip() == "Come in." and after[1].marks == ("m",)
+    assert [bool(p.sound) for p in after] == [True, False] and after[1].text.strip() == "Come in." and [mark.name for mark in after[1].marks] == ["m"]
 
 
 def test_a_pause_inside_a_laugh_is_kept():
     """The words around the pause became the laugh. The pause goes to the next words, before their mark."""
     asked = parse_ssml('<speak>ha<break time="300ms"/>ha!<mark name="m"/>Come in.</speak>', "en")
     pieces = within_budget(dramatized(asked, "en", LENGTHS.get))
-    assert [p.sound[0] for p in pieces if p.sound] == ["laugh"]
+    assert [p.sound.kind for p in pieces if p.sound] == ["laugh"]
     assert sum(p.pause_ms for p in pieces) == 300
-    assert (pieces[-1].marks, pieces[-1].mark_pauses) == (("m",), (300,))
+    assert pieces[-1].marks == (Mark("m", 300),)
 
 
 @pytest.mark.parametrize("text", ["« " * 20000, "« a » cria " * 5000, "ha " * 20000, "— a, dit-il " * 5000, "," * 50000,
@@ -393,7 +395,7 @@ def test_the_language_with_the_id_zero_is_kept(voice):
     ('<prosody volume="-6dB">What do you call a deer with no eyes? No idea!</prosody>', "en", "giggle", 0.8)])
 def test_a_sound_is_as_loud_as_the_words_around_it(ssml, lang, name, level):
     pieces = dramatized(parse_ssml(f"<speak>{ssml}</speak>", lang), lang, LENGTHS.get)
-    (kind, _, volume), = [piece.sound for piece in pieces if piece.sound]
+    (kind, volume), = [(piece.sound.kind, piece.sound.volume) for piece in pieces if piece.sound]
     assert (kind, volume) == (name, pytest.approx(level * 10 ** (-6 / 20), rel=0.01))
 
 
@@ -420,14 +422,14 @@ def test_a_pitch_that_the_author_sets_is_kept_also_when_it_is_the_voice_s_own():
 
 def test_a_laugh_that_ends_after_its_quotation_is_not_read_again():
     pieces = dramatized([Piece("He shouted:\n\u2014 Ha ha!\nHa ha! Run.", "en")], "en", LENGTHS.get)
-    assert [p.sound[0] for p in pieces if p.sound] == ["laugh"]
+    assert [p.sound.kind for p in pieces if p.sound] == ["laugh"]
     assert "ha" not in " ".join(p.text for p in pieces).lower().split("run")[0].replace("shouted", "")
 
 
 def test_a_sound_in_a_quiet_passage_is_quiet():
     for volume, gain in (("silent", 0.0), ("-6dB", 10 ** (-6 / 20))):
         ssml = f'<speak><prosody volume="{volume}"><audio src="sound:laugh">ha</audio></prosody></speak>'
-        (_, _, heard), = [p.sound for p in parse_ssml(ssml, "en", length_of=LENGTHS.get) if p.sound]
+        heard, = [p.sound.volume for p in parse_ssml(ssml, "en", length_of=LENGTHS.get) if p.sound]
         assert heard == pytest.approx(gain, abs=0.01)
 
 
