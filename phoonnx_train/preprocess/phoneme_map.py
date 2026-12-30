@@ -6,7 +6,9 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 from phoonnx.config import Alphabet
 from phoonnx.tokenizer import DEFAULT_BLANK_WORD_TOKEN, DEFAULT_BOS_TOKEN, DEFAULT_EOS_TOKEN, DEFAULT_PAD_TOKEN, \
     TTSTokenizer, phoneme_map_seed, untrained_map_symbols
-from phoonnx_train.dataset_loaders import Utterance
+from phoonnx.version import VERSION_STR
+from phoonnx_train.dataset_loaders import PreprocessorConfig, Utterance
+from phoonnx_train.preprocess.dataset import Speakers
 from phoonnx_train.preprocess.settings import Settings
 from phoonnx_train.preprocess.workers import Processed
 
@@ -119,3 +121,48 @@ def build_phoneme_map(settings: Settings, phonemizer: Any, processed: Processed)
 
     _check_precomputed_symbols(precomputed_symbols, final_phoneme_id_map, settings.phonemes_column)
     return final_phoneme_id_map, prev_num_symbols
+
+
+def dataset_config(settings: Settings, config: PreprocessorConfig, num_langs: int, keep_punctuation: bool,
+                   phonemizer: Any, speakers: Speakers, final_phoneme_id_map: Dict[str, int],
+                   prev_num_symbols: int) -> Dict[str, Any]:
+    """The config.json of the dataset, without the fields of the written rows."""
+    speaker_counts, is_multispeaker, speaker_ids = speakers
+    _LOGGER.info("Writing dataset config...")
+    audio_quality = config.audio_quality or config.output_dir.name
+    dataset_name = config.dataset_name or config.output_dir.parent.name
+
+    # Phonemes taken from a dataset column were not produced here, so nothing
+    # about this environment reconstructs them. Naming a registry over them
+    # would be worse than naming nothing: a reader would believe the column is
+    # reproducible from a version that never touched it.
+    config_data: Dict[str, Any] = {
+        "dataset": dataset_name,
+        "audio": {
+            "sample_rate": config.sample_rate,
+            "quality": audio_quality,
+        },
+        "lang_code": config.language,
+        "inference": {"noise_scale": 0.667,
+                      "length_scale": 1,
+                      "noise_w": 0.8,
+                      "add_diacritics": config.add_diacritics},
+        "alphabet": phonemizer.alphabet.value,
+        "phoneme_type": config.phoneme_type.value,
+        "phonemizer_model": config.phonemizer_model,
+        "keep_punctuation": keep_punctuation,
+        "text_casing": config.text_casing,
+        "phoneme_id_map": final_phoneme_id_map,
+        "num_symbols": prev_num_symbols if settings.prev_config else len(final_phoneme_id_map),
+        "num_speakers": len(speaker_counts) if is_multispeaker else 1,
+        "speaker_id_map": speaker_ids,
+        "phoonnx_version": VERSION_STR,
+    }
+    if settings.segment_map:
+        # the tokenizer finds a segment by its longest key first
+        config_data["fold_compounds"] = True
+    if settings.lang_id_map:
+        config_data["num_langs"] = num_langs
+        config_data["lang_id_map"] = settings.lang_id_map
+
+    return config_data

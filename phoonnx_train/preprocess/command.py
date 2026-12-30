@@ -10,7 +10,6 @@ import torch
 
 from phoonnx.config import PhonemeType, Alphabet, lang_id_for, lang_key
 from phoonnx.tokenizer import TTSTokenizer
-from phoonnx.version import VERSION_STR
 from phoonnx_train.leak_check import describe
 from phoonnx_train.preprocess.phonevits_rows import check_unreadable, phonevits_fields, phonevits_symbols
 from phoonnx_train.preprocess.settings import Settings
@@ -22,7 +21,7 @@ from phoonnx_train.preprocess.checks import check_options
 from phoonnx_train.preprocess.dataset import assign_speakers, check_leaks, load_sources
 from phoonnx_train.preprocess.resume import read_prior_config, resume_manifest, resumed_options
 from phoonnx_train.preprocess.filtering import filter_utterances
-from phoonnx_train.preprocess.phoneme_map import build_phoneme_map
+from phoonnx_train.preprocess.phoneme_map import build_phoneme_map, dataset_config
 
 _LOGGER = logging.getLogger("preprocess")
 
@@ -575,43 +574,8 @@ def cli(
 
     final_phoneme_id_map, prev_num_symbols = build_phoneme_map(settings, phonemizer, processed)
 
-    # --- Write the final config.json ---
-    _LOGGER.info("Writing dataset config...")
-    audio_quality = config.audio_quality or config.output_dir.name
-    dataset_name = config.dataset_name or config.output_dir.parent.name
-
-    # Phonemes taken from a dataset column were not produced here, so nothing
-    # about this environment reconstructs them. Naming a registry over them
-    # would be worse than naming nothing: a reader would believe the column is
-    # reproducible from a version that never touched it.
-    config_data: Dict[str, Any] = {
-        "dataset": dataset_name,
-        "audio": {
-            "sample_rate": config.sample_rate,
-            "quality": audio_quality,
-        },
-        "lang_code": config.language,
-        "inference": {"noise_scale": 0.667,
-                      "length_scale": 1,
-                      "noise_w": 0.8,
-                      "add_diacritics": config.add_diacritics},
-        "alphabet": phonemizer.alphabet.value,
-        "phoneme_type": config.phoneme_type.value,
-        "phonemizer_model": config.phonemizer_model,
-        "keep_punctuation": keep_punctuation,
-        "text_casing": config.text_casing,
-        "phoneme_id_map": final_phoneme_id_map,
-        "num_symbols": prev_num_symbols if prev_config else len(final_phoneme_id_map),
-        "num_speakers": len(speaker_counts) if is_multispeaker else 1,
-        "speaker_id_map": speaker_ids,
-        "phoonnx_version": VERSION_STR,
-    }
-    if segment_map:
-        # the tokenizer finds a segment by its longest key first
-        config_data["fold_compounds"] = True
-    if lang_id_map:
-        config_data["num_langs"] = num_langs
-        config_data["lang_id_map"] = lang_id_map
+    config_data = dataset_config(settings, config, num_langs, keep_punctuation, phonemizer, speakers,
+                                 final_phoneme_id_map, prev_num_symbols)
 
     prior_config = read_prior_config(config, resume_rows)
 
