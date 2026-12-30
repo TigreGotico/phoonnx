@@ -14,6 +14,7 @@ import voice_sweep as vs
 WORKFLOW = yaml.safe_load((ROOT / ".github/workflows/voice-sweep.yml").read_text(encoding="utf-8"))
 # YAML 1.1 reads the key `on` as true.
 INPUTS = WORKFLOW[True]["workflow_dispatch"]["inputs"]
+STEPS = WORKFLOW["jobs"]["sweep"]["steps"]
 
 
 @pytest.fixture(scope="module")
@@ -40,3 +41,13 @@ def test_each_default_voice_gets_a_sentence_without_the_floor(index, voices):
 def test_the_default_sentences_are_long_enough_for_the_duration_checks():
     rows = vs.read_sentences(str(ROOT / INPUTS["sentences"]["default"]), ["plain", "digits"])
     assert min(sum(c.isalnum() for c in s["text"]) for texts in rows.values() for s in texts) >= 20
+
+
+def test_no_script_holds_an_expression():
+    # An input pasted into a script runs as shell code. It goes through `env`.
+    assert not [step["name"] for step in STEPS if "${{" in step.get("run", "")]
+
+
+def test_the_checkout_leaves_no_token_for_the_later_steps():
+    [checkout] = [step for step in STEPS if step.get("uses", "").startswith("actions/checkout@")]
+    assert checkout["with"]["persist-credentials"] is False

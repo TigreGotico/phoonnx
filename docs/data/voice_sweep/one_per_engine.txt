@@ -25,3 +25,4 @@ sparktts/male/en
 kittentts/nano-0.2-expr-voice-2-f
 tiny-vanya/F1/ru
 vosk/tamara
+fdemelo/x-vits

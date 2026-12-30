@@ -49,6 +49,8 @@ jobs:
       TIMEOUT: ${{ inputs.timeout || '1200' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false  # later steps run packages and model files from outside
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'  # misaki declares Python <3.13
