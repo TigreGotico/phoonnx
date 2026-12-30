@@ -179,7 +179,7 @@ An index entry names the encoder as the model and the other files as `aux_model_
 }
 ```
 
-`phonemizer_lang` gives the espeak voice `en`. The adapter is found from the `engine` of the entry, or from the encoder's inputs (`ids`, `lengths`) and outputs (`x`, `x_mask`). An entry for a voice with a word readings file adds `dictionary_url`.
+`phonemizer_lang` gives the espeak voice `en`. The adapter is found from the `engine` of the entry, or from the encoder's inputs (`ids`, `lengths`) and outputs (`x`, `x_mask`).
 
 ## Train a voice
 
