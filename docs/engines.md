@@ -1,10 +1,10 @@
 # Engine Architecture
 
 <!-- agent-hint
-covers: how inference adapters and training engines register, detect and run, and how to add one
-source: phoonnx/engines/__init__.py, phoonnx/engines/base.py:BaseOnnxAdapter, phoonnx_train/engines/__init__.py, phoonnx_train/engines/base.py:BaseTrainingEngine, phoonnx_train/train.py, phoonnx_train/export_onnx.py, scripts/engine_matrix.py
+covers: how inference adapters and training engines register, detect and run, the two kinds of inference adapter and their shared modules, and how to add one
+source: phoonnx/engines/__init__.py, phoonnx/engines/base.py:BaseOnnxAdapter, phoonnx_train/engines/__init__.py, phoonnx_train/engines/base.py:BaseTrainingEngine, phoonnx_train/train.py, phoonnx_train/export_onnx.py, scripts/engine_matrix.py, phoonnx/engines/token_loop.py, phoonnx/engines/text_chunks.py, phoonnx/engines/vocoders/__init__.py, tests/test_adapter_contract.py
 generated: yes, by scripts/engine_matrix.py for the table between the engine-matrix markers; edit the generator, not that table
-verify: .venv/bin/python -c "import re,sys,inspect; from phoonnx.engines import list_engines, get_adapter; p=open('docs/engines.md').read(); t=p.split(chr(10)+'### Existing adapters',1)[1].split('####',1)[0]; q=chr(96); rows=[[c.strip().strip(q) for c in r.split('|')[1:4]] for r in t.splitlines() if r.startswith('| '+q)]; got={n: (type(get_adapter(n)).__name__, inspect.getfile(type(get_adapter(n))).split('phoonnx/engines/')[1]) for n in list_engines()}; doc={n.strip(q): (a, f) for ns,a,f in rows for n in ns.split(q+', '+q)}; bad=sorted(n for n in set(got)|set(doc) if got.get(n)!=tuple(x.replace('phoonnx/engines/','') for x in doc.get(n,('',''))) ); print(bad); sys.exit(1 if bad else 0)" && .venv/bin/python -m pytest -q tests/test_engine_matrix.py tests/test_engine_coverage.py
+verify: .venv/bin/python -c "import ast,pathlib,importlib,sys; p=open('docs/engines.md').read(); q=chr(96); s=p.split(chr(10)+'#### Shared modules',1)[1].split('####',1)[0]; rows=[r.split('|') for r in s.splitlines() if r.startswith('| '+q)]; E=pathlib.Path('phoonnx/engines'); imp=[(n.module,a.name,f.stem) for f in E.rglob('*.py') if 'vocoders' not in f.parts for n in ast.walk(ast.parse(f.read_text())) if isinstance(n,ast.ImportFrom) for a in n.names]; bad=[]; [bad.append((m,x)) for r in rows for m,x in [(('phoonnx.engines.'+r[1].strip(' '+q)[:-3].replace('/','.')).replace('.__init__',''), r[2].strip(' '+q))] if not hasattr(importlib.import_module(m),x) or set(r[4].split(q)[1::2])!={u for k,a,u in imp if (k,a)==(m,x)}]; print(len(rows),bad); sys.exit(1 if bad or not rows else 0)" && .venv/bin/python -c "import re,sys,inspect; from phoonnx.engines import list_engines, get_adapter; p=open('docs/engines.md').read(); t=p.split(chr(10)+'### Existing adapters',1)[1].split('####',1)[0]; q=chr(96); rows=[[c.strip().strip(q) for c in r.split('|')[1:4]] for r in t.splitlines() if r.startswith('| '+q)]; got={n: (type(get_adapter(n)).__name__, inspect.getfile(type(get_adapter(n))).split('phoonnx/engines/')[1]) for n in list_engines()}; doc={n.strip(q): (a, f) for ns,a,f in rows for n in ns.split(q+', '+q)}; bad=sorted(n for n in set(got)|set(doc) if got.get(n)!=tuple(x.replace('phoonnx/engines/','') for x in doc.get(n,('',''))) ); print(bad); sys.exit(1 if bad else 0)" && .venv/bin/python -m pytest -q tests/test_engine_matrix.py tests/test_engine_coverage.py tests/test_adapter_contract.py
 see: architecture.md, vocoders.md, streaming.md, training/training.md
 -->
 
@@ -26,9 +26,69 @@ An inference adapter is a subclass of `BaseOnnxAdapter` in `phoonnx/engines/`. I
 
 A subclass must write `default_params`. An engine of one graph also writes `build_feed_dict` and `parse_outputs`. An engine of more than one graph, or with a sampling loop, writes `synthesize`.
 
+### Two kinds of engine
+
+`TTSVoice` asks an adapter for audio through `synthesize` or `synthesize_stream`. An adapter gets that audio in one of two ways.
+
+**An adapter of one graph** overrides two methods and uses the `synthesize` of the base class:
+
+```python
+def build_feed_dict(self, request: AdapterSynthesisRequest,
+                    session: onnxruntime.InferenceSession) -> Dict[str, np.ndarray]: ...
+
+def parse_outputs(self, outputs: List[np.ndarray], request: AdapterSynthesisRequest,
+                  output_names: Optional[List[str]] = None) -> AdapterSynthesisResult: ...
+```
+
+The base `synthesize` cuts a request that is longer than `max_input_tokens`. For each piece, it calls `build_feed_dict`, runs `session.run` and calls `parse_outputs` with the `output_names` of the session. `parse_outputs` can run a vocoder on a mel output.
+
+**An adapter with its own loop** runs several graphs or a sampling loop. It overrides one method and needs neither of the two above:
+
+```python
+def synthesize(self, request: AdapterSynthesisRequest,
+               session: onnxruntime.InferenceSession) -> AdapterSynthesisResult: ...
+```
+
+On such an adapter, the base `build_feed_dict` and `parse_outputs` raise `NotImplementedError` with the class name. An adapter that makes audio in parts also overrides `synthesize_stream`.
+
+No class attribute marks the kind. The methods that the class overrides set it. Some adapters override `synthesize` and also keep a graph method for their own use:
+
+* `MixerTTSAdapter` pads a short input and runs the graph again. `FastPitchAdapter` inherits this.
+* `TinyVocaAdapter` changes the request and then calls the base `synthesize`.
+* `VitsStreamingAdapter` and `PawpAdapter` call their own `build_feed_dict` from their loop.
+* `VitsPriorSplitAdapter` is a subclass of `VitsAdapter`. It overrides `synthesize` and the two graph methods, and the two graph methods raise `NotImplementedError`.
+
+#### Shared modules
+
+Use these modules before you write a loop, a text cut or a vocoder of your own. The paths are relative to `phoonnx/engines/`. The last column names the adapter files that import each name. `fastpitch` gets the vocoder code of `mixertts` by inheritance.
+
+| Module | Name | What it gives | Imported by |
+|---|---|---|---|
+| `token_loop.py` | `read_kv_shape` | The KV-cache input names of a graph, with the head count and head size | `chatterbox`, `llasa`, `neutts`, `orpheus`, `outetts`, `sparktts` |
+| `token_loop.py` | `decode` | A prefill and then one token for each step. The graph takes `input_ids`, `attention_mask` and `position_ids`. | `llasa`, `neutts`, `outetts`, `sparktts` |
+| `token_loop.py` | `filter_top_k_top_p` | The top-k and then the nucleus filter of the scores | `neutts`, `outetts` |
+| `text_chunks.py` | `paragraph_chunker` | A chunker of whole sentences up to a length. A blank line ends a chunk. | `arktts`, `qwen3tts`, `sparktts`, `supertonic` |
+| `text_chunks.py` | `word_split_chunks` | Whole sentences up to a length. A longer sentence is cut between words. | `llasa`, `neutts`, `orpheus` |
+| `text_chunks.py` | `phoneme_span_chunker` | A chunker of one sentence for each chunk. A sentence over the length is cut at white space. It can keep a phoneme span between pipe marks whole. | `magpie` |
+| `text_chunks.py` | `word_count_chunks` | Chunks of at most 30 words by default. A chunk under 10 words can take the first words of the next sentence. Chinese and Japanese text is counted by character. | `outetts` |
+| `vocoders/__init__.py` | `vocoder_from_params` | The vocoder that the `engine_params` of a voice name, or `None` | `glowtts`, `matcha`, `mixertts` |
+| `vocoders/__init__.py` | `build_vocoder` | A vocoder by its type, or by detection from the ONNX outputs. The same file holds the vocoder registry. | `f5tts`, `zipvoice` |
+| `vocoders/base.py` | `BaseVocoder` | The `mel_to_audio` interface, the lazy session and the `stats_norm` mel scaling | `glowtts`, `matcha`, `mixertts` |
+| `vocoders/vocos.py` | `VocosVocoder` | The inverse STFT of Vocos and alVoCat outputs, with optional denoise | the registry only |
+| `vocoders/raw.py` | `RawWaveformVocoder` | A graph that gives the waveform. `WavenextVocoder` and `HiFiGANVocoder` are subclasses. | the registry only |
+| `vocoders/griffinlim.py` | `GriffinLimVocoder` | Griffin-Lim, which needs `librosa` and no model file | the registry only |
+
+`paragraph_chunker` packs its sentences with `pack_sentences` of `base.py`. See [Vocoders](vocoders.md) for the vocoder registry.
+
+`_sampling.py` gives `softmax`, `ranked` and `apply_repetition_penalty` to the sampler of an engine. A sampler follows the order of its upstream runtime, and thus `arktts.py` has a `filter_top_k_top_p` of its own.
+
+#### The contract test
+
+`tests/test_adapter_contract.py` fails when a registered adapter overrides neither `synthesize` nor both `build_feed_dict` and `parse_outputs`. When an adapter does not override `build_feed_dict`, the test also checks that the two graph methods raise `NotImplementedError` with the class name.
+
 ### Adapter lifecycle
 
-In this sketch, `cfg` is the voice config dict, `sess` is the `onnxruntime.InferenceSession` of the voice, and `ids` and `lengths` are int64 arrays of shape `(1, T)` and `(1,)`.
+This sketch is for an adapter of one graph. For any adapter, `adapter.synthesize(request, sess)` does steps 3 and 4. In this sketch, `cfg` is the voice config dict, `sess` is the `onnxruntime.InferenceSession` of the voice, and `ids` and `lengths` are int64 arrays of shape `(1, T)` and `(1,)`.
 
 ```python
 from phoonnx.engines import detect_engine, get_adapter
@@ -66,7 +126,7 @@ class MyEngineAdapter(BaseOnnxAdapter):
     def build_feed_dict(self, request, session):
         ...
 
-    def parse_outputs(self, outputs, request):
+    def parse_outputs(self, outputs, request, output_names=None):
         ...
 
     def default_params(self):
@@ -449,11 +509,18 @@ syn = SynthesisConfig(
 ## Add an engine
 
 1. Inference:
-   - Make a subclass of `BaseOnnxAdapter`.
+   - Make a subclass of `BaseOnnxAdapter` in `phoonnx/engines/`.
    - Write `default_params`.
-   - For an engine of one graph, write `build_feed_dict` and `parse_outputs`. For an engine of more than one graph, or with a sampling loop, write `synthesize`.
+   - Select one of the [two kinds of engine](#two-kinds-of-engine). Write `build_feed_dict` and `parse_outputs`, or write `synthesize`.
+   - Use the [shared modules](#shared-modules) where they fit.
    - Write `detect()`, so that voices that do not name the engine find it.
-   - Call `register_engine()` in your module.
+   - Call `register_engine()` in your module, and import the module in `_register_builtins()` of `phoonnx/engines/__init__.py`. The steps below need a registered adapter.
+   - Add the name to `Engine` in `phoonnx/config.py` and to the `engine` enum of `phoonnx/config.schema.json`, in the same position. `tests/test_engine_registry.py` and `tests/test_voice_config_to_dict.py` check the two lists.
+   - Keep the data of one request off `self`. `tests/test_adapter_statelessness.py` checks this.
+   - Add a row to [Existing adapters](#existing-adapters).
+   - Add a voice to `phoonnx/voice_index/`. For an adapter with no voice, add a row to [Engines with no index voice](#engines-with-no-index-voice), to `NO_INDEX_VOICE` in `tests/test_engine_coverage.py` and to `VOICE_TASKS` in `scripts/engine_matrix.py`.
+   - For a new folder in `scripts/conversion/`, add it to `CONVERSION_DIRS` in `scripts/engine_matrix.py`.
+   - Run `python scripts/engine_matrix.py` to write the [architecture matrix](#architecture-matrix).
 
 2. Training:
    - Make a subclass of `BaseTrainingEngine`.
