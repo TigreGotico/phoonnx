@@ -332,6 +332,15 @@ def test_a_duration_is_that_of_the_words(voice):
 # -- a voice that gives no durations ------------------------------------------------------------------------------------
 
 
+@pytest.mark.parametrize("duration", ("400ms", "1500ms"))
+def test_the_stop_after_a_fitted_sentence_is_the_one_asked_for(voice, duration):
+    """The fitting stretches the silence at the end of the sentence, and it still counts in the stop."""
+    plain = _silences(list(voice.synthesize_ssml("Un deux trois. <emphasis>Quatre</emphasis> cinq", _config(FLAT))))
+    fitted = _silences(list(voice.synthesize_ssml(
+        f'<prosody duration="{duration}">Un deux trois.</prosody> <emphasis>Quatre</emphasis> cinq', _config(FLAT))))
+    assert max(fitted) == pytest.approx(max(plain), abs=25)
+
+
 def _speech(*parts):
     """A tone for each number of seconds above zero, and a silence for each one below."""
     return np.concatenate([_tone(int(part * RATE)) if part > 0 else np.zeros(int(-part * RATE), np.float32) for part in parts])
