@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from contextlib import contextmanager
 from pathlib import Path
-from unittest.mock import MagicMock, PropertyMock, patch
+from unittest.mock import DEFAULT, MagicMock, PropertyMock, patch
 
 from click.testing import CliRunner
 
@@ -192,10 +192,11 @@ class TestAuto(unittest.TestCase):
 
     def test_auto_without_a_variant_picks_full_and_logs_nothing(self):
         info = _entry()
-        with patch.object(model_manager, "LOG") as log, \
+        # The modules share one LOG object, so its methods are patched, not the name in one module.
+        with patch.multiple(model_manager.LOG, debug=DEFAULT, info=DEFAULT, warning=DEFAULT, error=DEFAULT) as log, \
                 patch.object(precision, "resolve_providers") as providers:
             self.assertIs(info.with_precision("auto", CPU), info)
-        self.assertEqual(log.method_calls, [])
+        self.assertEqual([name for name, method in log.items() if method.called], [])
         providers.assert_not_called()
 
 
