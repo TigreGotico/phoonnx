@@ -265,7 +265,7 @@ These engines train the Coqui ForwardTTS family, a text-to-mel model that is not
 | Pitch predictor | on | off |
 | Size | larger | smaller |
 
-Both names use the same engine class, `ForwardTTSTrainingEngine`. The `--engine` name only changes the default `variant`. You can also set `variant: speedyspeech` in `engine_params`.
+`speedyspeech` has the class `SpeedySpeechTrainingEngine`, a subclass of `ForwardTTSTrainingEngine` that changes only the default `variant`. You can also set `variant: speedyspeech` in `engine_params`.
 
 The FastPitch pitch predictor needs an F0 target for each frame. The `extra_preprocess` of the engine extracts F0 and caches it, aligned with the mel frames. The preprocess flag `--f0-method` selects the extractor. The default, `pyin`, uses `librosa.pyin`, which the `train` extra installs. `dio` and `harvest` use WORLD through `pyworld`, from the `train-pyworld` extra, and are faster. When `pyworld` is missing for `dio` or `harvest`, preprocess logs a warning and skips the F0 extraction. Training then runs, but the pitch predictor trains without its target loss. SpeedySpeech uses no pitch.
 

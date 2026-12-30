@@ -44,7 +44,7 @@ for chunk in voice.synthesize("Hello world."):
 24000 float32 1
 ```
 
-[Choose a voice](choose_voice.md) shows the download size of each voice.
+[Voice manager](voice_manager.md#3-check-the-download-size) shows the download size of each voice.
 
 Voice ids follow `pockettts/<language>/<speaker>`. The languages are `en`, `fr`, `de`, `it`, `pt` and `es`.
 
