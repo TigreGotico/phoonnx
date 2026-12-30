@@ -1,4 +1,4 @@
-"""Write the download size of each example voice of docs/choose_voice.md to docs/data/download_sizes.json.
+"""Write the download size of each example voice of docs/voice_manager.md to docs/data/download_sizes.json.
 
     python scripts/download_sizes.py
 
@@ -16,7 +16,7 @@ from huggingface_hub import HfApi
 from phoonnx.model_manager import TTSModelManager
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGE = ROOT / "docs" / "choose_voice.md"
+PAGE = ROOT / "docs" / "voice_manager.md"
 OUT = ROOT / "docs" / "data" / "download_sizes.json"
 HF_URL = re.compile(r"https://huggingface\.co/(?P<repo>[^/]+/[^/]+)/resolve/(?P<rev>[0-9a-f]{40})/(?P<path>[^?]+)")
 

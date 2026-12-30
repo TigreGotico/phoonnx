@@ -1,5 +1,6 @@
 import sys, glob, json5
 import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(1, os.path.join(sys.path[0], "..", "coqui_common"))
 import torch
 from types import SimpleNamespace
 import onnx

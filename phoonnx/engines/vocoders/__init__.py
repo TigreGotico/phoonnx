@@ -99,6 +99,23 @@ def build_vocoder(
     return _REGISTRY["vocos"](model_path=model_path, config=config, session=session)
 
 
+def vocoder_from_params(engine_params: Dict[str, Any]) -> Optional[BaseVocoder]:
+    """The vocoder that a voice's *engine_params* name, or ``None`` when they name none.
+
+    A parametric vocoder such as Griffin-Lim has no model file: ``vocoder_type`` alone builds it.
+    """
+    if not (engine_params.get("vocoder_path") or engine_params.get("vocoder_type")):
+        return None
+    return build_vocoder(
+        model_path=engine_params.get("vocoder_path"),
+        vocoder_type=engine_params.get("vocoder_type"),
+        # the vocoder runs on the providers and threads of the voice
+        config={"providers": engine_params.get("providers"),
+                "threads": engine_params.get("threads"),
+                **(engine_params.get("vocoder_config") or {})},
+    )
+
+
 def _register_builtins() -> None:
     from phoonnx.engines.vocoders.vocos import VocosVocoder
     from phoonnx.engines.vocoders.griffinlim import GriffinLimVocoder
