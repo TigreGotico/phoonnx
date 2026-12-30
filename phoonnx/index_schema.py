@@ -206,7 +206,26 @@ def validate_entry(voice_id: str, entry: Dict[str, Any]) -> List[str]:
                 Language.get(tag)
             except Exception as exc:
                 problems.append(f"{voice_id}: field {name!r} is not a usable language tag: {tag!r} ({exc})")
+    problems += _langs_problems(voice_id, entry)
 
+    return problems
+
+
+def _langs_problems(voice_id: str, entry: Dict[str, Any]) -> List[str]:
+    """How the ``langs`` list of ``entry`` is wrong: it names every language, ``lang`` first."""
+    langs = entry.get("langs")
+    if not isinstance(langs, list) or not all(isinstance(tag, str) for tag in langs):
+        return []
+    problems = []
+    if not langs or langs[0] != entry.get("lang"):
+        problems.append(f"{voice_id}: langs must start with lang {entry.get('lang')!r}, got {langs!r}")
+    for tag in sorted({tag for tag in langs if langs.count(tag) > 1}):
+        problems.append(f"{voice_id}: langs names {tag!r} more than once")
+    for tag in langs:
+        try:
+            Language.get(tag)
+        except Exception as exc:
+            problems.append(f"{voice_id}: langs holds {tag!r}, which is not a usable language tag ({exc})")
     return problems
 
 

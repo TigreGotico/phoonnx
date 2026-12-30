@@ -78,8 +78,8 @@ $ phoonnx-voices list-voices --verbose | grep -A6 'ID:          OpenVoiceOS/phoo
   Language:    pt-PT
   Engine:      phoonnx
   Phoneme Type: Phonemizer.TUGAPHONE
-  Model URL:   https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/69f92573e486a4dfa2240e25ed07a1b4edaf0ab4/model.onnx
-  Config URL:  https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/69f92573e486a4dfa2240e25ed07a1b4edaf0ab4/config.json
+  Model URL:   https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/1c5c4006b20d2e84edfbca42c8fb4bfbddcf6693/model.onnx
+  Config URL:  https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/1c5c4006b20d2e84edfbca42c8fb4bfbddcf6693/config.json
 ----------------------------------------
 ```
 
@@ -103,6 +103,7 @@ The `Phoneme Type` line tells you which extra to install. The table lists each p
 | `ORTHOGRAPHY2IPA` | `o2i` |
 | `PHONIKUD` | `he` |
 | `SHAMI` | none |
+| `MATOUB_KAB` | none |
 | `PAWP` | `espeak` |
 | `TINY_VANYA` | `espeak` |
 
@@ -152,6 +153,7 @@ The engine of a voice sets the size of its download. The table gives the downloa
 | `rapido` | `edwixx/pt-BR-rapido` | 267 MB |
 | `pawp` | `pawp-tts-300k/en` | 1 MB |
 | `tinyvoca` | `tiny-vanya/M1/ru` | 154 MB |
+| `xvits` | `fdemelo/x-vits` | 113 MB |
 
 `scripts/download_sizes.py` writes these sizes to `docs/data/download_sizes.json` from the pinned files of each voice, and `tests/test_docs_verify.py` compares the table with that file.
 

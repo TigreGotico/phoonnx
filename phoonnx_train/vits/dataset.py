@@ -33,6 +33,7 @@ class Utterance:
     segment_index: Optional[List[int]] = None
     word_spans: Optional[List[Dict[str, List[int]]]] = None
     teacher_ids: Optional[List[int]] = None
+    prosody: Optional[List[List[float]]] = None  # [n_tok, channels]
 
 
 @dataclass
@@ -49,6 +50,7 @@ class UtteranceTensors:
     segment_index: Optional[LongTensor] = None
     word_spans: Optional[List[Dict[str, List[int]]]] = None
     teacher_ids: Optional[LongTensor] = None
+    prosody: Optional[FloatTensor] = None  # [channels, n_tok]
 
     @property
     def spec_length(self) -> int:
@@ -75,6 +77,7 @@ class Batch:
     word_spans: Optional[List[Optional[List[Dict[str, List[int]]]]]] = None
     teacher_ids: Optional[LongTensor] = None
     teacher_lengths: Optional[LongTensor] = None
+    prosody: Optional[FloatTensor] = None  # [b, channels, max_tok]
 
 
 class PhoonnxDataset(Dataset):
@@ -87,6 +90,7 @@ class PhoonnxDataset(Dataset):
     * text (optional)
     * phonemes (optional)
     * audio_path (optional)
+    * prosody (optional): one list of channel values per phoneme id
     """
 
     def __init__(
@@ -128,7 +132,7 @@ class PhoonnxDataset(Dataset):
             if utt.speaker_id is not None
             else None,
             text=utt.text,
-            d_vector=torch.load(utt.d_vector_path).reshape(-1).float()
+            d_vector=torch.load(utt.d_vector_path, weights_only=True).reshape(-1).float()
             if utt.d_vector_path is not None
             else None,
             language_id=LongTensor([utt.language_id])
@@ -139,6 +143,7 @@ class PhoonnxDataset(Dataset):
             segment_index=LongTensor(utt.segment_index) if utt.segment_index is not None else None,
             word_spans=utt.word_spans,
             teacher_ids=LongTensor(utt.teacher_ids) if utt.teacher_ids is not None else None,
+            prosody=FloatTensor(utt.prosody).t().contiguous() if utt.prosody is not None else None,
         )
 
     @staticmethod
@@ -206,6 +211,7 @@ class PhoonnxDataset(Dataset):
             segment_index=utt_dict.get("segment_index"),
             word_spans=utt_dict.get("word_spans"),
             teacher_ids=utt_dict.get("teacher_ids"),
+            prosody=utt_dict.get("prosody"),
         )
 
 
@@ -280,6 +286,10 @@ class UtteranceCollate:
         if self.has_language_id:
             language_ids = LongTensor(num_utterances)
 
+        prosody: Optional[FloatTensor] = None
+        if all(u.prosody is not None for u in utterances):
+            prosody = torch.zeros(num_utterances, utterances[0].prosody.size(0), max_phonemes_length)
+
         # Sort by decreasing spectrogram length
         sorted_utterances = sorted(
             utterances, key=lambda u: u.spectrogram.size(1), reverse=True
@@ -298,8 +308,8 @@ class UtteranceCollate:
             audio_padded[utt_idx, :, :audio_length] = utt.audio_norm
             audio_lengths[utt_idx] = audio_length
 
-            if utt.speaker_id is not None:
-                assert speaker_ids is not None
+            # a dataset row can hold a speaker id that the model has no table for
+            if speaker_ids is not None:
                 speaker_ids[utt_idx] = utt.speaker_id
 
             if self.has_d_vector:
@@ -309,6 +319,9 @@ class UtteranceCollate:
             if self.has_language_id:
                 assert utt.language_id is not None, "Missing language_id"
                 language_ids[utt_idx] = utt.language_id
+
+            if prosody is not None:
+                prosody[utt_idx, :, :phoneme_length] = utt.prosody
 
         text_ids, text_lengths = _pad([u.text_ids for u in sorted_utterances])
         phone_ids, phone_lengths = _pad([u.phone_ids for u in sorted_utterances])
@@ -332,6 +345,7 @@ class UtteranceCollate:
             teacher_ids=teacher_ids,
             teacher_lengths=teacher_lengths,
             word_spans=[u.word_spans for u in sorted_utterances] if text_ids is not None else None,
+            prosody=prosody,
         )
 
 

@@ -1,0 +1,209 @@
+"""The x-vits stages on a dataset that phoonnx preprocessing wrote.
+
+The text and ids are those of ``phoonnx_train.preprocess``; the audio is a synthetic tone.
+"""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+torch = pytest.importorskip("torch")
+pl = pytest.importorskip("pytorch_lightning")
+pytest.importorskip("librosa")
+
+from click.testing import CliRunner  # noqa: E402
+
+from phoonnx_train import preprocess  # noqa: E402
+from phoonnx_train.vits.lightning import VitsModel  # noqa: E402
+from phoonnx_train.vits.mel_processing import spectrogram_torch  # noqa: E402
+from phoonnx_train.xvits import (extract, fit_template, make_dataset, synthesize, train_dp_style,  # noqa: E402
+                                 train_predictor, train_prominence)
+from phoonnx_train.xvits.emphasis import emphasis_features, emphasis_vector, tonic_features  # noqa: E402
+from phoonnx_train.xvits.text import VoiceText  # noqa: E402
+
+SENTENCES = ["Hello there, how are you in the morning?", "We walked to the market in the city."]
+
+
+def _preprocess(root, sentences, *options):
+    """``phoonnx_train.preprocess`` over an LJSpeech folder, without audio."""
+    source = root / "source"
+    (source / "wavs").mkdir(parents=True)
+    lines = []
+    for i, text in enumerate(sentences):
+        (source / "wavs" / f"u{i:02d}.wav").touch()
+        lines.append(f"u{i:02d}|{text}")
+    (source / "metadata.csv").write_text("\n".join(lines), encoding="utf-8")
+    result = CliRunner().invoke(preprocess.cli, [
+        "-i", str(source), "-o", str(root / "data"), "-l", "en-us", "--phoneme-type", "espeak",
+        "--sample-rate", "22050", "--single-speaker", "--skip-audio", "--max-workers", "1", *options])
+    assert result.exit_code == 0, result.output
+    rows = [json.loads(line) for line in (root / "data" / "dataset.jsonl").read_text(encoding="utf-8").splitlines()]
+    return root / "data", sorted(rows, key=lambda r: Path(r["audio_path"]).stem)
+
+
+class TextTest(unittest.TestCase):
+    def test_ids_are_those_of_preprocessing(self):
+        for casing in ("ignore", "upper"):
+            with self.subTest(casing), tempfile.TemporaryDirectory() as d:
+                data, rows = _preprocess(Path(d), SENTENCES, "--text-casing", casing)
+                voice = VoiceText(data / "config.json")
+                for row in rows:
+                    self.assertEqual(voice.ids(row["text"]), row["phoneme_ids"])
+                    self.assertEqual(voice.read(row["text"])[0], row["phoneme_ids"])
+
+    def test_each_token_has_the_word_it_came_from(self):
+        with tempfile.TemporaryDirectory() as d:
+            data, _ = _preprocess(Path(d), SENTENCES)
+            voice = VoiceText(data / "config.json")
+        ids, words = voice.read("go in the car")
+        self.assertEqual(len(ids), len(words))
+        self.assertEqual((words[0], words[-1]), (-1, -1))  # BOS and EOS
+        self.assertEqual(sorted(set(words) - {-1}), [0, 1, 2, 3])
+        symbols_of = [[voice.id_to_symbol[i] for i, w in zip(ids, words) if w == word and i != voice.pad_id]
+                      for word in range(4)]
+        self.assertEqual(symbols_of[3][0], "k")  # "car", after the merged "in the"
+        self.assertEqual(symbols_of[0][0], "ɡ")
+
+    def test_emphasis_features_cover_the_marked_word(self):
+        with tempfile.TemporaryDirectory() as d:
+            data, _ = _preprocess(Path(d), SENTENCES)
+            voice = VoiceText(data / "config.json")
+        text = "go *to* the car"
+        ids, words = voice.read("go to the car")
+        inside = np.array(words) == 1
+        for features in (emphasis_vector, emphasis_features, tonic_features):
+            got_ids, f = features(text, voice)
+            self.assertEqual(got_ids, ids)
+            on = np.atleast_2d(f)[0]
+            np.testing.assert_array_equal(on, inside.astype(np.float32))
+
+
+def _tone(frames):
+    t = np.arange(frames * 256) / 22050
+    phase = 2 * np.pi * np.cumsum(150 + 30 * np.sin(2 * np.pi * 1.3 * t)) / 22050
+    wave = sum(np.sin(k * phase) / k for k in range(1, 20))
+    return torch.from_numpy((0.2 * wave).astype(np.float32)).unsqueeze(0)
+
+
+def _add_audio(rows):
+    for i, row in enumerate(rows):
+        frames = 4 * len(row["phoneme_ids"]) + i
+        norm = Path(row["audio_path"]).with_suffix(".pt")
+        spec = norm.with_suffix(".spec.pt")
+        audio = _tone(frames)
+        torch.save(audio, norm)
+        torch.save(spectrogram_torch(audio, 1024, 22050, 256, 1024, center=False).squeeze(0), spec)
+        row.update(audio_norm_path=str(norm), audio_spec_path=str(spec))
+
+
+SMALL = dict(hidden_channels=32, inter_channels=32, filter_channels=64, n_layers=1, upsample_initial_channel=32,
+             segment_size=8192, batch_size=2, num_workers=0, validation_split=0.0, num_test_examples=1)
+
+
+def _voice(dataset, num_symbols, path, **kwargs):
+    """A tiny voice trained for one step, saved as Lightning saves it."""
+    torch.manual_seed(0)
+    model = VitsModel(num_symbols=num_symbols, num_speakers=1, dataset=[dataset], sample_rate=22050,
+                      **SMALL, **kwargs)
+    trainer = pl.Trainer(max_steps=2, accelerator="cpu", logger=False, enable_checkpointing=False,
+                         enable_progress_bar=False, limit_train_batches=1)
+    trainer.fit(model)
+    trainer.save_checkpoint(path)
+    return path
+
+
+class StagesTest(unittest.TestCase):
+    def _run(self, command, *args):
+        result = CliRunner().invoke(command, [str(a) for a in args], catch_exceptions=False)
+        self.assertEqual(result.exit_code, 0, result.output)
+
+    def test_extract_to_synthesis(self):
+        words = ["banana", "tomato", "computer", "tomorrow"]
+        sentences = [f"We saw a {words[i % 4]} near the house today." for i in range(24)]
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            data, rows = _preprocess(root, sentences)
+            _add_audio(rows)
+            (data / "dataset.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+            config = data / "config.json"
+            num_symbols = json.loads(config.read_text(encoding="utf-8"))["num_symbols"]
+            voice = VoiceText(config)
+
+            base = _voice(data / "dataset.jsonl", num_symbols, root / "base.ckpt")
+            self._run(extract.main, "--dataset-dir", data, "--checkpoint", base, "--max-workers", 2)
+            prosody = data / "prosody.pt"
+            loaded = torch.load(prosody, weights_only=False)
+            self.assertEqual(len(loaded["utts"]), 24)
+            for row in rows:
+                utt = loaded["utts"][Path(row["audio_path"]).stem]
+                self.assertEqual(len(utt["dur"]), len(row["phoneme_ids"]))
+                self.assertEqual(int(utt["dur"].sum()), torch.load(row["audio_spec_path"]).size(1))
+            # the tone moves between 120 and 180 Hz
+            self.assertTrue(120 < np.exp(loaded["stats"]["lf0_mean"]) < 180)
+
+            held = root / "eval.jsonl"
+            held.write_text("".join(json.dumps(
+                {"id": f"{i}", "utt": f"u{i:02d}", "category": "0", "text": rows[i]["text"],
+                 "phoneme_ids": rows[i]["phoneme_ids"],
+                 "marked": rows[i]["text"].replace("house", "*house*")}) + "\n" for i in (0, 1)), encoding="utf-8")
+            out = root / "prosody_data"
+            self._run(make_dataset.main, "--dataset-dir", data, "--exclude", held, "--out-dir", out)
+            built = [json.loads(line) for line in (out / "dataset.jsonl").read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(len(built), 22)
+            channels = json.loads((out / "config.json").read_text(encoding="utf-8"))["prosody"]["channels"]
+            self.assertEqual((channels, len(built[0]["prosody"][0])), (4, 4))
+
+            checkpoint = _voice(out / "dataset.jsonl", num_symbols, root / "voice.ckpt",
+                                prosody_channels=4, prosody_frame=True)
+
+            marked = root / "marked.csv"
+            stems = [Path(r["audio_path"]).stem for r in rows]
+            texts = [r["text"].replace(words[i % 4], f"*{words[i % 4]}*") for i, r in enumerate(rows)]
+            marked.write_text("".join(f"{s}|{t}\n" for s, t in zip(stems, texts)), encoding="utf-8")
+            emphasis = root / "emphasis.pt"
+            torch.save({"emphasis": {s: tonic_features(t, voice)[1] for s, t in zip(stems, texts)}}, emphasis)
+            # styles come from the utterance name: u00 -> 0, u10 -> 1
+            common = ["--checkpoint", checkpoint, "--prosody", prosody, "--dataset", out / "dataset.jsonl",
+                      "--eval-set", held, "--device", "cpu", "--batch-size", 4]
+            self._run(train_predictor.main, *common, "--out-dir", root / "predictor", "--steps", 3,
+                      "--val-every", 3, "--hidden", 32, "--wn-layers", 2, "--attn-layers", 1,
+                      "--style-regex", r"^u(\d)", "--emphasis", emphasis, "--question-final-weight", 2.0,
+                      "--emphasis-weight", 2.0)
+            self._run(train_dp_style.main, *common, "--out-dir", root / "durations", "--steps", 2,
+                      "--val-every", 2, "--style-regex", r"^u(\d)", "--emphasis", emphasis)
+            self._run(train_prominence.main, "--checkpoint", checkpoint, "--prosody", prosody,
+                      "--dataset", out / "dataset.jsonl", "--eval-set", held, "--config", config,
+                      "--marked", marked, "--out-dir", root / "prominence", "--steps", 2,
+                      "--batch-size", 4, "--device", "cpu")
+            # a batch larger than the training set is refused: the step loop would find no batch
+            for command, args in ((train_predictor.main, [*common, "--out-dir", root / "p2", "--steps", 1]),
+                                  (train_dp_style.main, [*common, "--out-dir", root / "d2", "--steps", 1,
+                                                         "--style-regex", r"^u(\d)"]),
+                                  (train_prominence.main, ["--checkpoint", checkpoint, "--prosody", prosody,
+                                                           "--dataset", out / "dataset.jsonl", "--eval-set", held,
+                                                           "--config", config, "--out-dir", root / "m2",
+                                                           "--steps", 1, "--device", "cpu"])):
+                result = CliRunner().invoke(command, [str(a) for a in [*args, "--batch-size", 9999]])
+                self.assertEqual(result.exit_code, 2, result.output)
+                self.assertRegex(result.output, r"--batch-size 9999 is more than the \d+ training utterances")
+            template = root / "template.json"
+            self._run(fit_template.main, "--prosody", prosody, "--dataset", out / "dataset.jsonl",
+                      "--config", config, "--marked", marked, "--out", template)
+            self.assertEqual(json.loads(template.read_text())["n_words"], 22)
+
+            self._run(synthesize.main, "--checkpoint", checkpoint, "--eval-set", held, "--config", config,
+                      "--out-dir", root / "wavs", "--prosody-predictor", root / "predictor" / "best.pt",
+                      "--dp-style-ckpt", root / "durations" / "last.pt", "--pp-style", "label",
+                      "--pp-steps", 2, "--pp-durations", "sdp", "--pp-voicing-fix",
+                      "--emphasis-template", template, "--prominence-student", root / "prominence" / "best.pt",
+                      "--prominence-threshold", 0.0, "--stress-max-frames", 6, "--pitch-ceiling", "0=2.0")
+            manifest = [json.loads(line) for line in (root / "wavs" / "manifest.jsonl").read_text().splitlines()]
+            self.assertEqual([m["wav"] for m in manifest], ["0.wav", "1.wav"])
+            self.assertTrue(all((root / "wavs" / m["wav"]).stat().st_size > 44 for m in manifest))
+
+
+if __name__ == "__main__":
+    unittest.main()
