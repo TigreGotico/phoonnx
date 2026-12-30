@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Write docs/voices.md from the three voice sweep results in docs/data.
+"""Write docs/voice_qa.md from the three voice sweep results in docs/data.
 
 ``scripts/voice_sweep.py run --default-voices <LANGS> --path <path>`` writes one result
 file per load path: docs/data/voice_qa_index.jsonl, voice_qa_manual.jsonl and
-voice_qa_plugin.jsonl (docs/voices.md gives the command). Run
+voice_qa_plugin.jsonl (docs/voice_qa.md gives the command). Run
 ``python tools/build_voice_table.py`` after them. With ``--check`` it exits 1 while
-docs/voices.md differs from ``render()``, and ``tests/test_voice_table.py`` fails then.
+docs/voice_qa.md differs from ``render()``, and ``tests/test_voice_table.py`` fails then.
 """
 import json
 import sys
@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs/data"
-PAGE = ROOT / "docs/voices.md"
+PAGE = ROOT / "docs/voice_qa.md"
 PATHS = ("manual", "index", "plugin")
 #: The leader languages, in the order of the page.
 LANGS = ["pt-PT", "pt-BR", "es-CO", "fr-FR", "it-IT", "de-DE", "nl-NL", "da-DK",
@@ -120,7 +120,7 @@ def render(results: dict) -> str:
         "docs/data/voice_qa_plugin.jsonl, tools/build_voice_table.py",
         "generated: yes, by tools/build_voice_table.py from the three docs/data/voice_qa_<path>.jsonl files",
         "verify: .venv/bin/python -I tools/build_voice_table.py --check",
-        "see: voice_sweep.md, choose_voice.md",
+        "see: voice_sweep.md, voice_manager.md",
         "-->",
         "",
         "This table shows how well the default voice of each leader language speaks. "
@@ -176,7 +176,7 @@ def main() -> int:
     text = render(read_results())
     if "--check" in sys.argv:
         current = PAGE.read_text(encoding="utf-8") == text
-        print("docs/voices.md is current" if current else "docs/voices.md differs from the result files")
+        print("docs/voice_qa.md is current" if current else "docs/voice_qa.md differs from the result files")
         return 0 if current else 1
     PAGE.write_text(text, encoding="utf-8")
     return 0

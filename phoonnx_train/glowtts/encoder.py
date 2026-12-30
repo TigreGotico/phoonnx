@@ -13,7 +13,7 @@ import math
 import torch
 from torch import nn
 
-from phoonnx_train.vits import commons
+from phoonnx_train.alignment_search import sequence_mask
 from phoonnx_train.vits.attentions import Encoder as TransformerEncoder
 from phoonnx_train.vits.modules import ConvReluNorm
 
@@ -64,7 +64,7 @@ class TextEncoder(nn.Module):
     def forward(self, x: torch.Tensor, x_lengths: torch.Tensor, g: torch.Tensor = None):
         x = self.emb(x) * math.sqrt(self.hidden_channels)  # [b, t, h]
         x = torch.transpose(x, 1, -1)  # [b, h, t]
-        x_mask = torch.unsqueeze(commons.sequence_mask(x_lengths, x.size(2)), 1).type_as(x)
+        x_mask = torch.unsqueeze(sequence_mask(x_lengths, x.size(2)), 1).type_as(x)
 
         x = self.prenet(x, x_mask)
         x = self.encoder(x * x_mask, x_mask)

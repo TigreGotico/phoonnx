@@ -55,7 +55,7 @@ def _load_warnings(tmp_path, **config):
     _write_model(model)
     (tmp_path / "pt_PT-provenance.onnx.json").write_text(
         json.dumps({**copy.deepcopy(CONFIG), **config}), encoding="utf-8")
-    with patch("phoonnx.voice.LOG") as log:
+    with patch("phoonnx.provenance.LOG") as log:
         voice = TTSVoice.load(model)
         if voice._provenance_thread is not None:
             voice._provenance_thread.join(timeout=30)
@@ -249,7 +249,7 @@ def test_load_returns_before_the_check_finishes(tmp_path):
         time.sleep(2)
         return original_identity(self)
 
-    with patch.object(TextFrontend, "identity", slow_identity), patch("phoonnx.voice.LOG") as log:
+    with patch.object(TextFrontend, "identity", slow_identity), patch("phoonnx.provenance.LOG") as log:
         started = time.monotonic()
         voice = TTSVoice.load(model)
         elapsed = time.monotonic() - started

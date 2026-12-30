@@ -1,4 +1,4 @@
-"""docs/voices.md is what tools/build_voice_table.py writes from the three voice sweep results."""
+"""docs/voice_qa.md is what tools/build_voice_table.py writes from the three voice sweep results."""
 import subprocess
 import sys
 from pathlib import Path

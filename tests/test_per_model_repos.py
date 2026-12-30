@@ -9,8 +9,8 @@ from unittest.mock import MagicMock, patch
 
 from huggingface_hub.errors import LocalEntryNotFoundError, RemoteEntryNotFoundError, RepositoryNotFoundError
 
-from phoonnx import model_manager
-from phoonnx.model_manager import _HF_URL, _hf_fetch
+from phoonnx import downloads, model_manager
+from phoonnx.downloads import HF_URL, _hf_fetch
 from tests.test_model_manager import _external_data_graph
 from tests.test_offline_pinned_cache import _Cache
 
@@ -35,7 +35,7 @@ def index_urls():
 
 
 def index_url(repo, path):
-    [url] = {u for u in index_urls() if _HF_URL.match(u)["repo"] == repo and _HF_URL.match(u)["path"] == path}
+    [url] = {u for u in index_urls() if HF_URL.match(u)["repo"] == repo and HF_URL.match(u)["path"] == path}
     return url
 
 
@@ -83,7 +83,7 @@ class TestCacheFromTheMirror(_Cache):
         info = model_manager.TTSModelInfo(voice_id="mms/abi", lang="abi",
                                           model_url=index_url(MMS, "model.onnx"),
                                           config_url=index_url(MMS, "config.json"))
-        with model_manager._voice_scope(info):
+        with downloads._voice_scope(info):
             paths = [_hf_fetch(info.model_url), _hf_fetch(info.config_url)]
         self.assertEqual([p.read_bytes() for p in paths], [b"graph", b"{}"])
         for path in paths:
@@ -98,18 +98,18 @@ class TestCacheFromTheMirror(_Cache):
 class TestFetchWithoutTheMirrorCache(unittest.TestCase):
 
     def test_the_fetch_goes_to_the_model_repo_at_its_own_commit(self):
-        with patch.object(model_manager, "HF_HUB_CACHE", "/nonexistent-cache"), \
-                patch.object(model_manager, "hf_hub_download", return_value="/got") as download:
+        with patch.object(downloads, "HF_HUB_CACHE", "/nonexistent-cache"), \
+                patch.object(downloads, "hf_hub_download", return_value="/got") as download:
             _hf_fetch(index_url(MMS, "model.onnx"))
         [call] = download.call_args_list
-        match = _HF_URL.match(index_url(MMS, "model.onnx"))
+        match = HF_URL.match(index_url(MMS, "model.onnx"))
         self.assertEqual((call.kwargs["repo_id"], call.kwargs["revision"], call.kwargs["filename"]),
                          (MMS, match["rev"], "model.onnx"))
         self.assertNotEqual(match["rev"], SPLIT[MMS]["rev"])
 
     def test_a_404_from_the_model_repo_is_not_hidden(self):
-        with patch.object(model_manager, "HF_HUB_CACHE", "/nonexistent-cache"), \
-                patch.object(model_manager, "hf_hub_download",
+        with patch.object(downloads, "HF_HUB_CACHE", "/nonexistent-cache"), \
+                patch.object(downloads, "hf_hub_download",
                              side_effect=RemoteEntryNotFoundError("404", response=MagicMock(status_code=404))):
             with self.assertRaises(RemoteEntryNotFoundError):
                 _hf_fetch(index_url(MMS, "model.onnx"))
@@ -138,7 +138,7 @@ class TestAVoiceTheMirrorServedFromAnotherFolder(_Cache):
         self.snapshot(PINNED, {f"edwixx__rapido-tts-int8/{name}": name.encode() for name in
                                ("model.onnx", *RAPIDO_INT8[1:])}, mtime=1000, repo=mirror)
         info = _rapido_int8()
-        with model_manager._voice_scope(info):
+        with downloads._voice_scope(info):
             graph = _hf_fetch(info.model_url)
             aux = [_hf_fetch(url) for url in info.aux_model_urls.values()]
         self.assertEqual(graph.read_bytes(), b"model.onnx")
@@ -150,8 +150,8 @@ class TestAVoiceTheMirrorServedFromAnotherFolder(_Cache):
         self.snapshot(PINNED, {f"edwixx__rapido-tts/{name}": b"fp32" for name in
                                ("model.onnx", *RAPIDO_INT8[1:])}, mtime=1000, repo=mirror)
         info = _rapido_int8()
-        with patch.object(model_manager, "hf_hub_download", side_effect=_gone) as download, \
-                model_manager._voice_scope(info):
+        with patch.object(downloads, "hf_hub_download", side_effect=_gone) as download, \
+                downloads._voice_scope(info):
             _hf_fetch(info.model_url)
         [call] = download.call_args_list
         self.assertEqual((call.kwargs["repo_id"], call.kwargs["filename"]), (RAPIDO, "model_int8.onnx"))
@@ -169,19 +169,19 @@ class TestAfterTheMirrorIsDeleted(_Cache):
 
     def setUp(self):
         super().setUp()
-        patch.object(model_manager.hub_constants, "HF_HUB_OFFLINE", False).start()
+        patch.object(downloads.hub_constants, "HF_HUB_OFFLINE", False).start()
 
     def test_a_voice_the_cache_never_held_comes_from_its_own_repo(self):
         self.snapshot(PINNED, {f"{SPLIT['OpenVoiceOS-Model-Exports/vits-ace-mms-graphemes']['folder']}/model.onnx": b"x"},
                       mtime=1000, repo=MIRROR_MMS)
-        with patch.object(model_manager, "hf_hub_download", side_effect=_gone) as download:
+        with patch.object(downloads, "hf_hub_download", side_effect=_gone) as download:
             _hf_fetch(index_url(MMS, "model.onnx"))
         [call] = download.call_args_list
         self.assertEqual(call.kwargs["repo_id"], MMS)
 
     def test_a_voice_cached_at_an_older_mirror_commit_loads_from_the_cache(self):
         self.snapshot(PINNED, {f"{FOLDER}/model.onnx": b"graph"}, mtime=1000, repo=MIRROR_MMS)
-        with patch.object(model_manager, "hf_hub_download", side_effect=_gone):
+        with patch.object(downloads, "hf_hub_download", side_effect=_gone):
             path = _hf_fetch(index_url(MMS, "model.onnx"))
         self.assertEqual(path.read_bytes(), b"graph")
 
@@ -191,15 +191,15 @@ class TestAGraphWhoseWeightsWereCutOff(_Cache):
 
     def setUp(self):
         super().setUp()
-        patch.object(model_manager.hub_constants, "HF_HUB_OFFLINE", False).start()
+        patch.object(downloads.hub_constants, "HF_HUB_OFFLINE", False).start()
         self.graph, self.data, _ = _external_data_graph(["model.onnx_data"])
         self.folder = SPLIT[OUTETTS]["folder"]
         self.mirror = SPLIT[OUTETTS]["from"]
 
     def test_the_voice_does_not_route_through_the_mirror(self):
         self.snapshot(PINNED, {f"{self.folder}/model.onnx": self.graph}, mtime=1000, repo=self.mirror)
-        self.assertIsNone(model_manager._mirror_route(OUTETTS, {"model.onnx"}))
-        with patch.object(model_manager, "hf_hub_download", side_effect=_gone) as download:
+        self.assertIsNone(downloads._mirror_route(OUTETTS, {"model.onnx"}))
+        with patch.object(downloads, "hf_hub_download", side_effect=_gone) as download:
             _hf_fetch(index_url(OUTETTS, "model.onnx"))
         [call] = download.call_args_list
         self.assertEqual((call.kwargs["repo_id"], call.kwargs["filename"]), (OUTETTS, "model.onnx"))
@@ -208,9 +208,9 @@ class TestAGraphWhoseWeightsWereCutOff(_Cache):
         self.snapshot(PINNED, {f"{self.folder}/model.onnx": self.graph,
                                f"{self.folder}/model.onnx_data": self.data["model.onnx_data"]},
                       mtime=1000, repo=self.mirror)
-        route = model_manager._mirror_route(OUTETTS, {"model.onnx"})
+        route = downloads._mirror_route(OUTETTS, {"model.onnx"})
         self.assertEqual(route[:3], (self.mirror, SPLIT[OUTETTS]["rev"], self.folder))
-        with patch.object(model_manager, "hf_hub_download", side_effect=_gone):
+        with patch.object(downloads, "hf_hub_download", side_effect=_gone):
             self.assertEqual(_hf_fetch(index_url(OUTETTS, "model.onnx")).read_bytes(), self.graph)
 
     def test_a_partial_snapshot_at_the_table_commit_is_not_rescued_by_an_older_one(self):
@@ -219,8 +219,8 @@ class TestAGraphWhoseWeightsWereCutOff(_Cache):
         self.snapshot(PINNED, {f"{self.folder}/model.onnx": self.graph,
                                f"{self.folder}/model.onnx_data": self.data["model.onnx_data"]},
                       mtime=1000, repo=self.mirror)
-        self.assertIsNone(model_manager._mirror_route(OUTETTS, {"model.onnx"}))
-        with patch.object(model_manager, "hf_hub_download", side_effect=_gone) as download:
+        self.assertIsNone(downloads._mirror_route(OUTETTS, {"model.onnx"}))
+        with patch.object(downloads, "hf_hub_download", side_effect=_gone) as download:
             _hf_fetch(index_url(OUTETTS, "model.onnx"))
         [call] = download.call_args_list
         self.assertEqual((call.kwargs["repo_id"], call.kwargs["filename"]), (OUTETTS, "model.onnx"))
@@ -230,7 +230,7 @@ class TestAGraphWhoseWeightsWereCutOff(_Cache):
                  f"{self.folder}/model.onnx_data": self.data["model.onnx_data"]}
         self.snapshot(SPLIT[OUTETTS]["rev"], files, mtime=2000, repo=self.mirror)
         self.snapshot(PINNED, {**files, f"{self.folder}/tokenizer.json": b"{}"}, mtime=1000, repo=self.mirror)
-        self.assertIsNone(model_manager._mirror_route(OUTETTS, {"model.onnx", "tokenizer.json"}))
+        self.assertIsNone(downloads._mirror_route(OUTETTS, {"model.onnx", "tokenizer.json"}))
 
     def test_download_model_fetches_the_graph_and_its_data_from_one_repo(self):
         """Outside a load, the data file must not take the older snapshot's route while its graph does not."""
@@ -249,7 +249,7 @@ class TestAGraphWhoseWeightsWereCutOff(_Cache):
 
         info = model_manager.TTSModelInfo(voice_id="outetts/0.6b", lang="en",
                                           model_url=index_url(OUTETTS, "model.onnx"))
-        with patch.object(model_manager, "hf_hub_download", side_effect=download):
+        with patch.object(downloads, "hf_hub_download", side_effect=download):
             info.download_model()
         self.assertEqual(repos, [OUTETTS, OUTETTS])
 
@@ -258,26 +258,26 @@ class TestAGraphWhoseWeightsWereCutOff(_Cache):
         self.snapshot(PINNED, {f"{self.folder}/model.onnx": self.graph,
                                f"{self.folder}/model.onnx_data": self.data["model.onnx_data"]},
                       mtime=1000, repo=self.mirror)
-        self.assertEqual(model_manager._mirror_route(OUTETTS, {"model.onnx"})[:2],
+        self.assertEqual(downloads._mirror_route(OUTETTS, {"model.onnx"})[:2],
                          (self.mirror, SPLIT[OUTETTS]["rev"]))
 
     def test_a_download_inside_an_open_voice_scope_keeps_its_routes(self):
         info = model_manager.TTSModelInfo(voice_id="outetts/0.6b", lang="en",
                                           model_url=index_url(OUTETTS, "model.onnx"))
-        with model_manager._voice_scope(info), \
-                patch.object(model_manager, "_voice_scope", side_effect=AssertionError("second scope")), \
+        with downloads._voice_scope(info), \
+                patch.object(downloads, "_voice_scope", side_effect=AssertionError("second scope")), \
                 patch.object(model_manager.TTSModelInfo, "_fetch_onnx", return_value=Path("model.onnx")):
             info.download_model()
 
     def test_a_scope_that_fails_to_open_leaves_no_voice_behind(self):
         info = model_manager.TTSModelInfo(voice_id="outetts/0.6b", lang="en",
                                           model_url=index_url(OUTETTS, "model.onnx"))
-        with patch.object(model_manager, "_fetch_source", side_effect=OSError("disk")), \
+        with patch.object(downloads, "fetch_source", side_effect=OSError("disk")), \
                 self.assertRaises(OSError):
-            with model_manager._voice_scope(info):
+            with downloads._voice_scope(info):
                 pass
-        self.assertIsNone(model_manager._VOICE_INFO.get())
-        self.assertIsNone(model_manager._VOICE_ROUTES.get())
+        self.assertIsNone(downloads._VOICE_INFO.get())
+        self.assertIsNone(downloads._VOICE_ROUTES.get())
 
 
 class TestTheIndexNamesTheModelRepos(unittest.TestCase):
@@ -292,7 +292,7 @@ class TestTheIndexNamesTheModelRepos(unittest.TestCase):
     def test_every_url_of_a_model_repo_is_pinned_to_one_commit(self):
         commits = {}
         for url in index_urls():
-            match = _HF_URL.match(url)
+            match = HF_URL.match(url)
             if match["repo"] in SPLIT:
                 commits.setdefault(match["repo"], set()).add(match["rev"])
         self.assertEqual(set(commits), set(SPLIT))
@@ -304,7 +304,7 @@ class TestTheIndexNamesTheModelRepos(unittest.TestCase):
     def test_no_url_is_left_on_a_mirror_folder_that_has_a_repo(self):
         folders = {(entry["from"], entry["folder"]) for entry in SPLIT.values()}
         left = [url for url in index_urls()
-                if (_HF_URL.match(url)["repo"], _HF_URL.match(url)["path"].split("/", 1)[0]) in folders]
+                if (HF_URL.match(url)["repo"], HF_URL.match(url)["path"].split("/", 1)[0]) in folders]
         self.assertEqual(left, [])
 
 

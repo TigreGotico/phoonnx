@@ -6,7 +6,7 @@ import torch
 import torch.nn as nn
 from einops import rearrange
 
-from phoonnx_train.matcha.utils import sequence_mask
+from phoonnx_train.alignment_search import sequence_mask
 
 import logging
 
