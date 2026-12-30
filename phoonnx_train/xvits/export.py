@@ -34,6 +34,7 @@ from torch import nn
 from phoonnx.config import AudioPost, SynthesisConfig
 from phoonnx.voice import TTSVoice
 
+from ..alignment_search import sequence_mask
 from ..torch_compat import onnx_export_kwargs, trusting_torch_load
 from ..vits import commons
 from ..vits import models as vits_models
@@ -101,7 +102,7 @@ class Acoustic(nn.Module):
         m_p, logs_p = g._prosody_prior(x, x, x, x_mask, prosody)
         n_frames = noise.size(2)
         y_lengths = torch.sum(w_ceil, [1, 2]).long()
-        y_mask = commons.sequence_mask(y_lengths, n_frames).unsqueeze(1).to(x.dtype)
+        y_mask = sequence_mask(y_lengths, n_frames).unsqueeze(1).to(x.dtype)
         attn_mask = x_mask.unsqueeze(2) * y_mask.unsqueeze(-1)
         attn = commons.generate_path(w_ceil, attn_mask)
         m_p = torch.matmul(attn.squeeze(1), m_p.transpose(1, 2)).transpose(1, 2)
