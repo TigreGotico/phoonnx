@@ -12,7 +12,9 @@ for real, in seconds.
 import importlib.metadata
 import io
 import json
+import os
 import queue
+import signal
 import sys
 import unittest
 from functools import partial
@@ -944,8 +946,8 @@ class TestSpectrogramTooShortSkip(unittest.TestCase):
             def _fake_cache_norm_audio(audio_path, cache_dir, detector, sample_rate):
                 return norm_path, spec_path, 1
 
-            # Pinned to fork so the worker inherits the patch. Under the 3.14
-            # default the child re-imports, the real function runs, and this
+            # Pinned to fork so the worker inherits the patch. A spawned
+            # child re-imports, the real function runs, and this
             # clip trips the guard on its own -- the assertion would hold while
             # testing nothing the fake set up.
             import multiprocessing
@@ -1141,7 +1143,7 @@ class TestFrameCountComesFromTheWorker(unittest.TestCase):
 
     Two of these drive the real audio path rather than a fake, because the
     workers are separate processes and only inherit a patch under the `fork`
-    start method. Python 3.14 defaults to `forkserver` on Linux, where a child
+    start method. Preprocess spawns them, so a child
     re-imports the module and sees the unpatched function; a test that patches
     across that boundary passes or fails for reasons that have nothing to do
     with the change.
@@ -1184,7 +1186,7 @@ class TestFrameCountComesFromTheWorker(unittest.TestCase):
         # guard must still fire rather than pass the utterance through.
         #
         # This one does need the worker to see the fake, so it pins the fork
-        # start method for the duration. Under forkserver the child re-imports
+        # start method for the duration. A spawned child re-imports
         # and the real function runs, which would leave the fallback branch
         # untested while the assertion still passed.
         import multiprocessing
@@ -1227,15 +1229,14 @@ class TestFrameCountComesFromTheWorker(unittest.TestCase):
             self.assertNotIn("spec_frames", json.loads(lines[0]))
 
 
-class TestTheWorkerStartsUnderWhateverTheDefaultIs(unittest.TestCase):
+class TestTheWorkerStartsAsPreprocessStartsIt(unittest.TestCase):
     """The pickling question, asked by the suite rather than by a reader.
 
-    `phonemize_worker` is started with the live phonemizer in `args`, so it is
-    inherited under `fork` and pickled under `forkserver` -- which is Python
-    3.14's default on Linux. Two other classes in this file pin `fork` so a
+    Preprocess spawns its workers, so the `args` of `phonemize_worker` are
+    pickled. Other classes in this file pin `fork` so a
     patch applied in the parent reaches the child; that pin is what makes those
     tests mean anything, and it is also what would stop the suite noticing if
-    `proc.start()` began failing on the default. These do not pin anything.
+    `proc.start()` began failing. These do not pin anything.
 
     See TigreGotico/phoonnx#467 for what to do about the transfer itself. This
     only ensures the suite finds out.
@@ -1257,12 +1258,9 @@ class TestTheWorkerStartsUnderWhateverTheDefaultIs(unittest.TestCase):
         self.assertIn(multiprocessing.get_start_method(),
                       multiprocessing.get_all_start_methods())
 
-    def test_a_real_run_completes_on_the_default_start_method(self):
-        # End to end with no patching of `Process` and no fake phonemizer, so
-        # the workers start however this interpreter starts them. On 3.13 that
-        # is fork and on 3.14 forkserver; either way a failure here is the
-        # transfer failing, which is the thing worth learning from a suite.
-        import multiprocessing
+    def test_a_real_run_completes(self):
+        # End to end with no patching of `Process` and no fake phonemizer: a
+        # failure here is the transfer to the spawned workers failing.
         import click.testing
 
         with TemporaryDirectory() as tmp:
@@ -1277,14 +1275,9 @@ class TestTheWorkerStartsUnderWhateverTheDefaultIs(unittest.TestCase):
                 "--max-workers", "2",
             ], catch_exceptions=False)
 
-            self.assertEqual(
-                result.exit_code, 0,
-                f"start method {multiprocessing.get_start_method()!r}: {result.output}")
+            self.assertEqual(result.exit_code, 0, result.output)
             lines = [x for x in (out / "dataset.jsonl").read_text().splitlines() if x]
-            self.assertEqual(
-                len(lines), 2,
-                f"workers produced {len(lines)} rows under "
-                f"{multiprocessing.get_start_method()!r}")
+            self.assertEqual(len(lines), 2)
 
 
 class TestWorkersBuildTheirOwnPhonemizer(unittest.TestCase):
@@ -1419,6 +1412,46 @@ class TestAFailedRunExitsWithQueuedWork(unittest.TestCase):
                 self.fail("preprocess did not exit after its workers died")
         self.assertIn("EXIT 1", done.stdout, done.stderr[-2000:])
         self.assertIn("exit code 1", done.stdout)
+
+
+class TestARunAfterTorchStartedItsThreads(unittest.TestCase):
+    """A caller that already used torch in parallel can run preprocess. A forked worker
+    would inherit the thread pool without its threads, and wait for them without end."""
+
+    def test_the_run_ends_and_writes_the_row(self):
+        import subprocess
+        import textwrap
+
+        script = textwrap.dedent("""
+            import sys
+            import torch
+            import click.testing
+            from phoonnx_train import preprocess
+
+            if __name__ == "__main__":
+                torch.set_num_threads(4)
+                torch.rand(2000, 2000).exp().sum()
+                result = click.testing.CliRunner().invoke(preprocess.cli, [
+                    "-i", sys.argv[1], "-o", sys.argv[2], "-l", "en",
+                    "--phoneme-type", "graphemes", "--alphabet", "unicode", "--max-workers", "1"])
+                print("EXIT", result.exit_code, result.exception)
+        """)
+        with TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            wav = tmp / "a.wav"
+            wav.write_bytes(_wav_bytes(seconds=20.0))
+            _jsonl(tmp / "a.jsonl", [{"text": "hi", "audio": str(wav)}])
+            proc = subprocess.Popen([sys.executable, "-c", script, str(tmp / "a.jsonl"), str(tmp / "out")],
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                    start_new_session=True)
+            try:
+                output, _ = proc.communicate(timeout=120)
+            except subprocess.TimeoutExpired:
+                os.killpg(proc.pid, signal.SIGKILL)  # the hung worker too
+                self.fail("preprocess still waits for its worker: " + proc.communicate()[0][-2000:])
+            self.assertIn("EXIT 0", output)
+            rows = (tmp / "out" / "dataset.jsonl").read_text(encoding="utf-8").splitlines()
+            self.assertEqual([json.loads(row)["text"] for row in rows], ["hi"])
 
 
 class TestConfigIsWrittenAfterTheManifest(unittest.TestCase):

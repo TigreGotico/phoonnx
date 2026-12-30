@@ -19,13 +19,13 @@ def render() -> str:
     for path in TTSModelManager.voice_index_files():
         entries.update(json.loads(path.read_text(encoding="utf-8")))
     rows = sorted((entry["lang"], voice_id, entry.get("engine") or "",
-                   entry.get("phoneme_type") or "")
+                   entry.get("phoneme_type") or "", entry.get("langs") or [entry["lang"]])
                   for voice_id, entry in entries.items())
     lines = [
         "## Supported Voices",
         "",
         f"**Total Voices:** {len(rows)}",
-        f"**Total Languages:** {len({lang for lang, *_ in rows})}",
+        f"**Total Languages:** {len({tag for *_, langs in rows for tag in langs})}",
         "",
         "> ⚠️ some languages are duplicated, either using a different script or less specific "
         "language code (eg. Kurdish is available in latin, cyrillic and arabic scripts)",
@@ -34,8 +34,8 @@ def render() -> str:
         "| :--- | :--- | :--- | :--- |",
     ]
     lines += ["| " + " | ".join(f"`{cell}`" if cell else "" for cell in
-                                (voice_id, lang, engine, phoneme_type)) + " |"
-              for lang, voice_id, engine, phoneme_type in rows]
+                                (voice_id, "`, `".join(langs), engine, phoneme_type)) + " |"
+              for lang, voice_id, engine, phoneme_type, langs in rows]
     return "\n".join(lines) + "\n"
 
 

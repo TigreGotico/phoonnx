@@ -140,6 +140,8 @@ Each row is a name in the inference registry. A voice selects the adapter when i
 | `rapido` | `RapidoAdapter` | `phoonnx/engines/rapido.py` | only the engine name. See [Rápido](training/engines/rapido.md). |
 | `pawp` | `PawpAdapter` | `phoonnx/engines/pawp.py` | the inputs `phoneme_ids`, `lang_ids`, `stress_ids` and `boundary_flags`. See [PAWP-TTS](#pawp-tts). |
 
+The Kabyle voice `TigreGotico/phoonnx_kab_male_matoub` comes from `scripts/conversion/styletts2/export_matoub.py`. The recipe pins `agbalu/Matoub-82M` at revision `3d00056f`, because that revision is Apache-2.0 and a later one puts the same weights under a licence that bars commercial use.
+
 #### Engines with no index voice
 
 Each other registered adapter loads at least one voice of `phoonnx/voice_index/`. The voices in the `phoonnx`, `piper`, `mimic3`, `coqui` and `transformers` formats load with the VITS adapter, and the Inflect entries load with the prior-split VITS adapter. Four adapters have no voice of their own:
@@ -149,7 +151,6 @@ Each other registered adapter loads at least one voice of `phoonnx/voice_index/`
 | `vits_streaming` | It is a mode of a VITS voice, not a voice. A config with `"streaming": true` selects it, and phoonnx splits the model on the first load. See [streaming](streaming.md). |
 | `yourtts` | `OpenVoiceOS-Model-Exports/yourtts-multi-graphemes` holds the model and six fixed-speaker configs, in English and Portuguese. The index has no entry for them. |
 | `zipvoice` | It clones from a reference clip and its transcript on each request, and the Phoonnx organisation has no converted ZipVoice model. |
-| `xvits` | The weights of `fdemelo/x-vits` are CC BY-NC 4.0, and the Phoonnx organisation has no mirror of them. |
 
 `tests/test_engine_coverage.py` fails when an adapter has no voice and is not in this table.
 
@@ -346,14 +347,14 @@ The table has one row for each name in the inference registry (`phoonnx.engines.
 | `rapido` | `RapidoAdapter` | `rapido` | `export_onnx` | 1 | no |  |
 | `shami` | `ShamiAdapter` | R4.8 | `scripts/conversion/shami_tts` | 1 | no |  |
 | `sparktts` | `SparkTTSAdapter` | R4.8 | none | 4 | no |  |
-| `styletts2` | `StyleTTS2Adapter` | `styletts2`, `styletts2-aligner`, `styletts2-plbert`, `styletts2-pitch` | `export_onnx`, `scripts/conversion/styletts2` | 228 | no |  |
+| `styletts2` | `StyleTTS2Adapter` | `styletts2`, `styletts2-aligner`, `styletts2-plbert`, `styletts2-pitch` | `export_onnx`, `scripts/conversion/styletts2` | 229 | no |  |
 | `supertonic` | `SuperTonicAdapter` | `supertonic` | `export_onnx` | 310 | no |  |
 | `tinyvoca` | `TinyVocaAdapter` | R4.8 | none | 2 | no |  |
-| `vits` | `VitsAdapter` | `vits` | `export_onnx`, `export_piper`, `export_sherpa`, `scripts/conversion/coqui_vits_export`, `scripts/conversion/inflect` | 1602 | yes |  |
+| `vits` | `VitsAdapter` | `vits` | `export_onnx`, `export_piper`, `export_sherpa`, `scripts/conversion/coqui_vits_export`, `scripts/conversion/inflect` | 1603 | yes |  |
 | `vits_prior_split` | `VitsPriorSplitAdapter` | R4.8 | none | 2 | no |  |
 | `vits_streaming` | `VitsStreamingAdapter` | R4.8 | `ensure_split_vits` on a `vits` export | 0 | no | R2.7 |
 | `vosk` | `VitsAdapter` | R4.8 | none | 3 | no |  |
-| `xvits` | `XVitsAdapter` | R4.8 | none | 0 | no | R2.7 |
+| `xvits` | `XVitsAdapter` | `xvits` | `export_onnx` | 3 | no |  |
 | `yourtts` | `YourTTSAdapter` | `yourtts` | `export_onnx`, `scripts/conversion/yourtts` | 0 | no | R2.7 |
 | `zipvoice` | `ZipVoiceAdapter` | `zipvoice` | `export_onnx` | 0 | no | R2.7 |
 <!-- engine-matrix:end -->
@@ -403,6 +404,8 @@ from phoonnx.config import VoiceConfig
 
 cfg = VoiceConfig.from_dict(config, engine_params={"noise_scale": 0.5})
 ```
+
+An engine with more than one file names the others in `*_path` keys, such as `vocoder_path`. A relative path in the JSON config is relative to the folder of the config, so the voice loads from any working directory. A path in the `engine_params` option of `TTSVoice.load` is used as written.
 
 At synthesis time, phoonnx merges them into `request.params` of the adapter, after the adapter defaults and the voice scales.
 

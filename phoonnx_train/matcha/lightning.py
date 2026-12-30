@@ -201,8 +201,8 @@ class MatchaTTS(pl.LightningModule):  # 🍵
 
     def forward(self, x, x_lengths, y, y_lengths, spks=None, out_size=None, cond=None, durations=None):
         """Duration, prior and flow-matching losses (MAS alignment)."""
-        if self.n_spks > 1:
-            spks = self.spk_emb(spks)
+        # a one-speaker model has no speaker input; its dataset can still hold ids
+        spks = self.spk_emb(spks) if self.n_spks > 1 else None
 
         mu_x, logw, x_mask = self.encoder(x, x_lengths, spks)
         y_max_length = y.shape[-1]
