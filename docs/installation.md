@@ -172,8 +172,8 @@ refused releases have a security defect, also when PyTorch loads a file with `we
   ([GHSA-v32g-mr63-3j83](https://github.com/pytorch/pytorch/security/advisories/GHSA-v32g-mr63-3j83)).
 
 On a Mac with an Intel processor, the `train`, `en`, `vi` and `all` extras do not install, because PyTorch has
-no build of 2.10 or later for it. uv does not give an error there. It installs an old phoonnx release with a
-PyTorch that has the first defect.
+no build of 2.10 or later for it. pip and uv do not give an error there. They select an old phoonnx release
+with a PyTorch that has the first defect.
 
 Also with a PyTorch that has neither defect, train, resume and fine-tune only with datasets and checkpoints
 from a source that you trust. phoonnx loads some checkpoints with `weights_only=False`, for
