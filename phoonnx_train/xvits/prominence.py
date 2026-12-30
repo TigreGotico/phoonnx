@@ -24,7 +24,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from phoonnx.engines.xvits import _VOWELS as VOWELS
+from phoonnx.engines.xvits import VOWELS
 
 
 def vowel_duration_means(utts: Dict[str, dict], rows, id_to_symbol) -> Dict[str, float]:

@@ -447,17 +447,6 @@ class SparkTTSAdapter(BaseOnnxAdapter):
         return AdapterSynthesisResult(
             audio=audio, extras={"semantic_token_count": len(semantic)})
 
-    # build_feed_dict / parse_outputs are required by the ABC but unused — synthesize()
-    # drives the autoregressive pipeline directly.
-    def build_feed_dict(self, request: AdapterSynthesisRequest,
-                        session: onnxruntime.InferenceSession) -> Dict[str, np.ndarray]:
-        raise NotImplementedError("Spark-TTS is autoregressive — use synthesize()")
-
-    def parse_outputs(self, outputs: List[np.ndarray],
-                      request: AdapterSynthesisRequest,
-                      output_names: Optional[List[str]] = None) -> AdapterSynthesisResult:
-        raise NotImplementedError("Spark-TTS is autoregressive — use synthesize()")
-
     @staticmethod
     def detect(config: Optional[Dict[str, Any]] = None,
                session: Optional[onnxruntime.InferenceSession] = None) -> bool:
