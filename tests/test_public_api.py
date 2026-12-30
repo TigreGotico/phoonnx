@@ -32,26 +32,30 @@ VOICE_MEMBERS = ["adapter", "encoder", "frontend", "load", "model_path", "phonem
                  "synthesize_ssml_wav", "synthesize_wav", "takes_language", "tokenizer", "warmup",
                  "with_frontend"]
 
+# The public parameters of each method, written as in a ``def`` line. A private
+# parameter (leading underscore) is not part of the API.
 SIGNATURES = {
-    "load": ["model_path", "config_path", "vocab_path", "tokenizer_config_path", "phonemes_txt",
-             "phoneme_map", "lang_code", "phoneme_type_str", "alphabet_str", "engine_params",
-             "providers", "warmup", "phonemizer_lang", "threads", "frontend"],
-    "phonemize": ["self", "text", "lang"],
-    "prepare": ["self", "text", "config"],
-    "render": ["self", "utterance", "config", "alignments"],
-    "stream": ["self", "text", "config"],
-    "synthesize": ["self", "text", "syn_config", "include_alignments"],
-    "synthesize_ssml": ["self", "ssml", "syn_config", "lang", "include_alignments", "on_mark", "seed"],
-    "synthesize_ssml_wav": ["self", "ssml", "wav_file", "syn_config", "set_wav_format", "lang",
-                            "on_mark", "seed"],
-    "synthesize_wav": ["self", "text", "wav_file", "syn_config", "set_wav_format"],
-    "takes_language": ["self", "code"],
-    "warmup": ["self"],
-    "with_frontend": ["self", "frontend", "probe_text"],
+    "load": "(model_path, config_path=None, vocab_path=None, tokenizer_config_path=None, phonemes_txt=None, "
+            "phoneme_map=None, lang_code=None, phoneme_type_str=None, alphabet_str=None, engine_params=None, "
+            "providers=None, warmup=False, phonemizer_lang=None, threads=None, frontend=None)",
+    "phonemize": "(self, text, lang=None)",
+    "prepare": "(self, text, config=None)",
+    "render": "(self, utterance, config=None, *, alignments=False)",
+    "stream": "(self, text, config=None)",
+    "synthesize": "(self, text, syn_config=None, include_alignments=False)",
+    "synthesize_ssml": "(self, ssml, syn_config=None, lang=None, include_alignments=False, on_mark=None, seed=None)",
+    "synthesize_ssml_wav": "(self, ssml, wav_file, syn_config=None, set_wav_format=True, lang=None, on_mark=None, "
+                           "seed=None)",
+    "synthesize_wav": "(self, text, wav_file, syn_config=None, set_wav_format=True)",
+    "takes_language": "(self, code)",
+    "warmup": "(self)",
+    "with_frontend": "(self, frontend, probe_text=None)",
 }
 
 CHUNK_FIELDS = ["sample_rate", "sample_width", "sample_channels", "audio_float_array", "phonemes",
                 "phoneme_ids", "phoneme_id_samples", "phoneme_alignments"]
+
+CHUNK_PROPERTIES = ["audio_int16_array", "audio_int16_bytes"]
 
 
 def test_the_root_package_exports_these_names():
@@ -63,7 +67,7 @@ def test_the_root_package_exports_these_names():
 @pytest.mark.parametrize("module", sorted(MODULE_NAMES))
 def test_a_module_gives_the_names_that_callers_import(module):
     loaded = importlib.import_module(module)
-    assert [name for name in MODULE_NAMES[module] if not hasattr(loaded, name)] == []
+    assert [name for name in MODULE_NAMES[module] if getattr(loaded, name, None) is None] == []
 
 
 def test_the_root_names_are_the_objects_of_their_modules():
@@ -76,10 +80,16 @@ def test_a_voice_has_these_public_members():
     assert sorted(name for name in vars(TTSVoice) if not name.startswith("_")) == VOICE_MEMBERS
 
 
+def _public_signature(function) -> str:
+    """The signature of *function* without its private parameters and its annotations."""
+    public = [parameter.replace(annotation=inspect.Parameter.empty)
+              for name, parameter in inspect.signature(function).parameters.items() if not name.startswith("_")]
+    return str(inspect.Signature(public))
+
+
 @pytest.mark.parametrize("method", sorted(SIGNATURES))
 def test_a_voice_method_takes_these_parameters(method):
-    parameters = inspect.signature(getattr(TTSVoice, method)).parameters
-    assert [name for name in parameters if not name.startswith("_")] == SIGNATURES[method]
+    assert _public_signature(getattr(TTSVoice, method)) == SIGNATURES[method]
 
 
 def test_a_voice_is_built_from_these_fields():
@@ -90,3 +100,8 @@ def test_a_voice_is_built_from_these_fields():
 def test_an_audio_chunk_has_these_fields():
     chunk = importlib.import_module("phoonnx.voice").AudioChunk
     assert [field.name for field in dataclasses.fields(chunk) if not field.name.startswith("_")] == CHUNK_FIELDS
+
+
+def test_an_audio_chunk_gives_its_audio_as_16_bit_samples():
+    chunk = importlib.import_module("phoonnx.voice").AudioChunk
+    assert [name for name, member in vars(chunk).items() if isinstance(member, property)] == CHUNK_PROPERTIES
