@@ -90,11 +90,13 @@ Upstream samples by default (`do_sample: true`), and so does the adapter. Each d
 | Parameter | Default | Meaning |
 |---|---|---|
 | `temperature` | 1.0 | Sampling temperature |
-| `top_k` | 50 | Top-k cutoff. 0 turns it off. |
+| `top_k` | 50 | Each draw takes one of this many most probable tokens. 0 turns the limit off. |
 | `do_sample` | 1 | Set 0 for greedy decoding |
 | `max_new_tokens` | 1500 | Frame ceiling, under the upstream hard limit of 2610 positions |
 
 `seed` (no default) fixes the sampler, and `description` (default: the description of the voice) overrides the voice for one call.
+
+To set a parameter for one call, use `SynthesisConfig(extra={"top_k": 20})`. To set it for one voice, put it in the `engine_options` of the [index entry](../../voice_manager.md#fields) of that voice. A `top_k` of `None` in a call uses the value of the voice.
 
 ### Indexed voices
 

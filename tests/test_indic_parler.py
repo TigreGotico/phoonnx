@@ -422,21 +422,26 @@ def test_an_explicit_top_k_of_zero_turns_the_limit_off():
     assert token == EOS_TOKEN_ID
 
 
-@pytest.mark.parametrize("extra, expected", [({}, 50), ({"top_k": 0}, 0), ({"top_k": None}, 50)])
-def test_the_top_k_of_a_call_reaches_the_sampler(extra, expected):
-    ad = _wired()
-    generate = ad.generate_codes
+@pytest.mark.parametrize("engine_params, extra, expected", [
+    ({}, {}, 50),
+    ({}, {"top_k": 0}, 0),
+    ({}, {"top_k": None}, 50),
+    ({"top_k": 7}, {}, 7),
+    ({"top_k": 7}, {"top_k": None}, 7),
+    ({"top_k": 7}, {"top_k": 0}, 0),
+])
+def test_the_top_k_of_a_voice_or_call_reaches_the_sampler(monkeypatch, engine_params, extra, expected):
     seen = []
 
-    def capture(prompt_ids, hidden, mask, session, max_new_tokens, do_sample, temperature, top_k, rng):
+    def capture(logits, temperature, top_k, rng):
         seen.append(top_k)
-        return generate(prompt_ids, hidden, mask, session, max_new_tokens, do_sample, temperature, top_k, rng)
+        return sample_logits(logits, temperature, top_k, rng)
 
-    ad.generate_codes = capture
-    config = VoiceConfig.from_dict({"engine": "indic_parler"}, lang_code="hi")
-    voice = TTSVoice(session=_FakePrefill(), config=config, adapter=ad)
+    monkeypatch.setattr("phoonnx.engines.indic_parler.sample_logits", capture)
+    config = VoiceConfig.from_dict({"engine": "indic_parler", "engine_params": engine_params}, lang_code="hi")
+    voice = TTSVoice(session=_FakePrefill(), config=config, adapter=_wired())
     list(voice.synthesize("Hello there.", SynthesisConfig(extra=extra)))
-    assert seen == [expected]
+    assert set(seen) == {expected}
 
 
 # ---------------------------------------------------------------------------
