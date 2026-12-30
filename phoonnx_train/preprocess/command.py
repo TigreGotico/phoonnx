@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 import dataclasses
 import functools
 import importlib.util
@@ -1681,7 +1680,3 @@ def batched(iterable: Iterable[Any], n: int) -> Iterable[List[Any]]:
     while batch:
         yield batch
         batch = list(itertools.islice(it, n))
-
-
-if __name__ == "__main__":
-    cli()

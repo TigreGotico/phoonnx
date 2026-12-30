@@ -34,7 +34,7 @@ MODULE_EXTRAS = {
     "vocos/lightning.py": [],
     "engines/yourtts.py": [],
     "engines/zipvoice.py": [],
-    "preprocess.py": ["train-data"],
+    "preprocess/command.py": ["train-data"],
     "matcha/audio.py": [],
     "optispeech/model/generator/modules/attentions/s4d.py": ["train-optispeech"],
 }

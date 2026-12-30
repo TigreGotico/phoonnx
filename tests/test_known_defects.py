@@ -135,7 +135,7 @@ def _run_preprocess(args):
         def identity(self, lang):
             return PhonemizerIdentity("dummy", "dummy", "0", lang)
 
-    with patch.object(preprocess, "_voice_phonemizer", return_value=Phonemizer()):
+    with patch.object(preprocess.command, "_voice_phonemizer", return_value=Phonemizer()):
         result = click.testing.CliRunner().invoke(
             preprocess.cli, [*args, "--max-workers", "1"], catch_exceptions=False)
     return SimpleNamespace(exit_code=result.exit_code, output=result.output)

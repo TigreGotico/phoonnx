@@ -42,7 +42,7 @@ class TestRowLanguage(unittest.TestCase):
         task_q.put(list(utterances))
         task_q.put(None)
         # the diacritizer marks the language it runs in
-        with patch.object(preprocess, "make_silence_detector", return_value=_Detector()), \
+        with patch.object(preprocess.command, "make_silence_detector", return_value=_Detector()), \
                 patch.object(scriptconv_frontend, "diacritize", side_effect=lambda text, lang, **_: f"D{lang}{text}"):
             preprocess.phonemize_worker(config, task_q, result_q, make_frontend)
         return [result_q.get()[0] for _ in utterances]
@@ -80,7 +80,7 @@ class TestRowLanguage(unittest.TestCase):
             task_q.put(rows)
             task_q.put(None)
             make = partial(preprocess.build_row_frontend, PhonemeType.ESPEAK, Alphabet.IPA, "", True, False, "es")
-            with patch.object(preprocess, "make_silence_detector", return_value=_Detector()):
+            with patch.object(preprocess.command, "make_silence_detector", return_value=_Detector()):
                 preprocess.phonemize_worker(config, task_q, result_q, make)
             done = [result_q.get()[0] for _ in rows]
         self.assertEqual([u.prepared_text for u in done], ["Tengo vinte e unha casas", "Tengo ventiún casas"])
@@ -91,7 +91,7 @@ class TestRowLanguage(unittest.TestCase):
         self.assertEqual(preprocess.row_language(Utterance("x", Path("a"), extras={"lang": "fa"}), config), "fa")
 
     def test_the_row_frontend_builder_takes_the_row_language(self):
-        with patch.object(preprocess, "build_frontend", return_value="built") as build:
+        with patch.object(preprocess.command, "build_frontend", return_value="built") as build:
             preprocess.build_row_frontend(PhonemeType.ESPEAK, Alphabet.IPA, "", True, False, "pt", "ca")
             preprocess.build_row_frontend(PhonemeType.ESPEAK, Alphabet.IPA, "", True, False, "pt")
         self.assertEqual([c.args[4] for c in build.call_args_list], ["ca", "pt"])

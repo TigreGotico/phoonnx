@@ -122,7 +122,7 @@ class TestPreprocessEndToEnd(unittest.TestCase):
                     "--alphabet", "unicode", "--skip-audio", "--max-workers", "1", "--phonevits",
                     "--phonemes-column", "phon", "--lang-column", "lang", "--prev-config", str(tmp / "prev.json"),
                     "--lang-id-map", "pt-PT=0,es=14,ca=15"]
-            with patch.object(preprocess, "Process", multiprocessing.get_context("fork").Process):
+            with patch.object(preprocess.command, "Process", multiprocessing.get_context("fork").Process):
                 result = click.testing.CliRunner().invoke(preprocess.cli, args)
             self.assertEqual(result.exit_code, 0, result.output)
             out = [json.loads(line) for line in (tmp / "out" / "dataset.jsonl").read_text(encoding="utf-8").splitlines()]
@@ -144,7 +144,7 @@ class TestCorpusOnlyMap(unittest.TestCase):
             args = ["-i", str(src), "-o", str(tmp / "out"), "-l", "pt-PT", "--phoneme-type", "graphemes",
                     "--alphabet", "unicode", "--skip-audio", "--max-workers", "1", "--corpus-only-map",
                     "--phonevits", "--phonemes-column", "phon"]
-            with patch.object(preprocess, "Process", multiprocessing.get_context("fork").Process):
+            with patch.object(preprocess.command, "Process", multiprocessing.get_context("fork").Process):
                 result = click.testing.CliRunner().invoke(preprocess.cli, args)
             self.assertEqual(result.exit_code, 0, result.output)
             config_out = json.loads((tmp / "out" / "config.json").read_text(encoding="utf-8"))
@@ -166,7 +166,7 @@ class TestNumLangs(unittest.TestCase):
             symbols = ["_", "^", "$", " ", "o", "l", "a", "\u0301", "m", "u", "n", "d"]
             (tmp / "prev.json").write_text(json.dumps({"phoneme_id_map": {s: [i] for i, s in enumerate(symbols)},
                                                        "num_symbols": len(symbols)}), encoding="utf-8")
-            with patch.object(preprocess, "Process", multiprocessing.get_context("fork").Process):
+            with patch.object(preprocess.command, "Process", multiprocessing.get_context("fork").Process):
                 result = click.testing.CliRunner().invoke(preprocess.cli, args)
             cfg = None
             if result.exit_code == 0:
