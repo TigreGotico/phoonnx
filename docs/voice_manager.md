@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how to find the voices for a language, which extra each voice needs, how large its download is, how to hear it first, and how to list, look up, download and load voices from Python with TTSModelManager and TTSModelInfo
-source: phoonnx/model_manager.py:TTSModelManager, phoonnx/model_manager.py:TTSModelInfo, phoonnx/voice_index/*.json, phoonnx/cli.py:voices_for_lang, phoonnx/model_manager.py:TTSModelManager.get_lang_voices, phoonnx/model_manager.py:TTSModelInfo.disk_size, pyproject.toml, phoonnx/tokenizer.py, phoonnx/engines/vocoders/griffinlim.py, tools/index_licenses.py
+source: phoonnx/model_manager.py:TTSModelManager, phoonnx/model_manager.py:TTSModelInfo, phoonnx/voice_index/*.json, phoonnx/cli.py:voices_for_lang, phoonnx/model_manager.py:TTSModelManager.get_lang_voices, phoonnx/model_manager.py:TTSModelInfo.disk_size, pyproject.toml, phoonnx/tokenizer.py, phoonnx/engines/vocoders/griffinlim.py, scripts/index_licenses.py
 generated: no
 verify: XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/python -c "import re, sys, tomllib; from phoonnx.model_manager import TTSModelManager; m = TTSModelManager(); m.merge_default_voices(); q = chr(96); names = lambda s: re.findall(q + '([^' + q + ']+)' + q, s); x = tomllib.load(open('pyproject.toml', 'rb'))['project']['optional-dependencies']; p = open('docs/voice_manager.md').read().split(chr(10) + '-' + '->', 1)[1]; sec = lambda a, b: [l.split('|')[1:-1] for l in p.split(a, 1)[1].split(b, 1)[0].splitlines() if l.startswith('| ' + q)]; prow = sec('## 2.', '## 3.'); erow = sec('## 3.', '## 4.'); ptypes = {n for r in prow for n in names(r[0])}; extras = [e for r in prow for e in names(r[1]) if e not in x]; engines = {names(r[0])[0] for r in erow}; wrong = [names(r[1])[0] for r in erow if m.voices.get(names(r[1])[0]) is None or m.voices[names(r[1])[0]].engine.value != names(r[0])[0]]; pt = {v.phoneme_type.name for v in m.all_voices if v.phoneme_type}; en = {v.engine.value for v in m.all_voices}; bad = [ptypes ^ pt, engines ^ en, extras, wrong]; print(bad); sys.exit(1 if any(bad) else 0)" && diff <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices update-cache | sed -E 's/(: |^Found )[0-9]+/\1.../') <(sed -n '/^\$ phoonnx-voices update-cache$/,/^\x60\x60\x60$/{//!p}' docs/voice_manager.md) && [ $(sed -n '/^\$ phoonnx-voices list-voices --lang pt-PT$/,/^\x60\x60\x60$/{//!p}' docs/voice_manager.md | wc -l) -gt 3 ] && ! grep -vxF -e '...' -f <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices list-voices --lang pt-PT | sed -E 's/(: |^Found )[0-9]+/\1.../') <(sed -n '/^\$ phoonnx-voices list-voices --lang pt-PT$/,/^\x60\x60\x60$/{//!p}' docs/voice_manager.md) && [ $(sed -n '/^\$ phoonnx-voices list-voices --lang en-AU$/,/^\x60\x60\x60$/{//!p}' docs/voice_manager.md | wc -l) -gt 3 ] && ! grep -vxF -e '...' -f <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices list-voices --lang en-AU | sed -E 's/(: |^Found )[0-9]+/\1.../') <(sed -n '/^\$ phoonnx-voices list-voices --lang en-AU$/,/^\x60\x60\x60$/{//!p}' docs/voice_manager.md) && XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/python -m doctest -o ELLIPSIS -o NORMALIZE_WHITESPACE docs/voice_manager.md
 see: installation.md, precision.md, offline.md, cli.md
@@ -515,12 +515,12 @@ The file `docs/data/index_licenses_report.json` has one record for each Hub repo
 To make the report again, run this command from the repo root:
 
 ```bash
-python tools/index_licenses.py
+python scripts/index_licenses.py
 ```
 
 The script sends one anonymous request for each Hub repo and reads no model file. It waits when the Hub rate limit stops it.
 
-`python tools/index_licenses.py --remap` computes each `license` in the report again from its `raw_tag`, with no Hub request. `python tools/index_licenses.py --apply` writes the `license` of the report, and the model card URL as `license_source`, into each index entry that has a proposal and no `license`. The value is the tag of the Hub model card, as the uploader states it. It is not a legal review.
+`python scripts/index_licenses.py --remap` computes each `license` in the report again from its `raw_tag`, with no Hub request. `python scripts/index_licenses.py --apply` writes the `license` of the report, and the model card URL as `license_source`, into each index entry that has a proposal and no `license`. The value is the tag of the Hub model card, as the uploader states it. It is not a legal review.
 
 ---
 
