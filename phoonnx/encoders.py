@@ -109,22 +109,25 @@ class TextEncoder:
     ``tokenize(text, config)`` returns one id list per engine call that the text needs.
 
     With ``whole_text`` the encoder gives ``tokenize`` the whole staged text in one call, as the
-    ``encode_text`` of an adapter expects, and that adapter cuts the text itself.
+    ``encode_text`` of an adapter expects, and that adapter cuts the text itself. An adapter that can
+    say where it cuts gives ``split``, and each utterance then has the text of its own part.
     """
 
     frontend: TextFrontend
     tokenize: Callable[[str, SynthesisConfig], List[List[int]]]
     whole_text: bool = False
+    split: Optional[Callable[[str, SynthesisConfig], List[str]]] = None
 
     def encode(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
         stages = stages_of(config)
         if self.whole_text:
             prepared = self.frontend.prepare(text, stages)
-            id_lists = self.tokenize(prepared, config)
-            chunk_text = prepared if len(id_lists) == 1 else None
-            for ids in id_lists:
-                if ids:
-                    yield Utterance(text=chunk_text, symbols=None, ids=tuple(ids))
+            for part in self.split(prepared, config) if self.split else [prepared]:
+                id_lists = self.tokenize(part, config)
+                chunk_text = part if len(id_lists) == 1 else None
+                for ids in id_lists:
+                    if ids:
+                        yield Utterance(text=chunk_text, symbols=None, ids=tuple(ids))
             return
         for segment in self.frontend.segments(text, stages):
             for ids in self.tokenize(segment.text, config):

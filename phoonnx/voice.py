@@ -207,6 +207,17 @@ def _without_end(counts: Sequence[int], cut: int) -> np.ndarray:
     return np.diff(np.minimum(ends, max(0, int(ends[-1]) - cut)), prepend=0)
 
 
+def _with_last(utterances: Iterable[Utterance]) -> Iterator[Tuple[Utterance, bool]]:
+    """Each of *utterances*, and whether it is the last one."""
+    held: Optional[Utterance] = None
+    for utterance in utterances:
+        if held is not None:
+            yield held, False
+        held = utterance
+    if held is not None:
+        yield held, True
+
+
 class _VoiceConversion:
     """A loaded voiceclonnx cloner together with the reference WAV it reads.
 
@@ -1335,11 +1346,15 @@ class TTSVoice:
             kind = ""
             # Only the corrections of the readings know the mark of a line of verse.
             words = passage.text if self.correct_readings else passage.text.replace(VERSE_LINE_END, "")
-            for utterance in self.prepare(words, config):
+            for utterance, last in _with_last(self.prepare(words, config)):
                 chunk = self._render(utterance, config, True, sr_run, vc)
                 chunk = self._with_pauses(chunk, utterance, pauses, include_alignments)
                 kind = end_of(utterance.text, chunk.phonemes)
-                chunk = self._joined(chunk, join, trailing=not kind and join.shared)
+                # An engine that cuts a long text itself does not say which words are in each part.
+                unknown = not utterance.text and not chunk.phonemes
+                if unknown and last:
+                    kind = end_of(passage.text, ())
+                chunk = self._joined(chunk, join, trailing=not kind and join.shared and (last or not unknown))
                 yield chunk
                 audio, rate = np.asarray(chunk.audio_float_array), chunk.sample_rate
                 join.owed, join.trailing = 0.0, edges(audio, rate)[1] / rate
@@ -1418,9 +1433,10 @@ class TTSVoice:
             samples = np.asarray(samples).copy()
             for index, extra in zip(owners, added):
                 samples[index] += extra
-            dropped = {"phoneme_id_samples": samples, "phoneme_alignments": self._reconstruct_alignments(
-                list(chunk.phoneme_ids), samples, vocabulary.idx2char, tokenizer.blank_id, vocabulary.bos_id,
-                vocabulary.eos_id)}
+            dropped = {"phoneme_id_samples": samples, "phoneme_alignments": self._as_written(
+                self._reconstruct_alignments(
+                    list(chunk.phoneme_ids), samples, vocabulary.idx2char, tokenizer.blank_id, vocabulary.bos_id,
+                    vocabulary.eos_id), utterance)}
         return replace(chunk, audio_float_array=audio, _audio_int16_array=None, _audio_int16_bytes=None, **dropped)
 
     def stream(self, text: str, config: Optional[SynthesisConfig] = None) -> Iterator[AudioChunk]:
@@ -1515,10 +1531,10 @@ class TTSVoice:
         audio = self._level(audio, syn_config)
 
         ids = list(utterance.ids)
-        phoneme_alignments = self._reconstruct_alignments(
+        phoneme_alignments = self._as_written(self._reconstruct_alignments(
             ids, phoneme_id_samples,
             _idx2char, _blank_id, _bos_id, _eos_id,
-        ) if phoneme_id_samples is not None else None
+        ), utterance) if phoneme_id_samples is not None else None
 
         # VC and SR each change the rate of the samples, so the chunk must
         # report the rate that came back with them, not the voice's native one
@@ -1681,6 +1697,19 @@ class TTSVoice:
             alignments[-1] = PhonemeAlignment(prev.phoneme, prev.num_samples + pending)
         return alignments or None
 
+    def _as_written(self, alignments: Optional[List[PhonemeAlignment]],
+                    utterance: Utterance) -> Optional[List[PhonemeAlignment]]:
+        """*alignments* with the marks that ``final_marks`` gave the voice as the one mark of the text."""
+        mark = utterance.symbols[-1] if utterance.symbols else ""
+        given = (getattr(self.config, "final_marks", None) or {}).get(mark)
+        if not given or not alignments or utterance.streams:  # a chunk with streams keeps its mark
+            return alignments
+        written, samples = list(alignments), None
+        for symbol in reversed(given):
+            if written and written[-1].phoneme == symbol:
+                samples = (samples or 0) + written.pop().num_samples
+        return alignments if samples is None else [*written, PhonemeAlignment(mark, samples)]
+
     def synthesize_wav(
             self,
             text: str,
@@ -1826,9 +1855,10 @@ class TTSVoice:
             elif piece.edge == "p" and join.pauses is not None and rate is not None:
                 join.at_least(join.pauses.paragraph)
             join.paid(piece.pause_ms / 1000)
-            if piece.text and rate is not None and (join.pauses is None or piece.duration_ms is not None
-                                                    or piece.max_duration_ms is not None):
-                # The voice's own pauses add nothing to what is owed, and a duration is that of the words alone.
+            if rate is not None and (piece.sound is not None or piece.text and (
+                    join.pauses is None or piece.duration_ms is not None or piece.max_duration_ms is not None)):
+                # The stop of a sentence comes before a breath or a bleep. The voice's own pauses add nothing to
+                # what is owed, and a duration is that of the words alone.
                 if join.owed:
                     yield passed(silence(int(join.owed * rate), rate))
                 join.owed = join.trailing = 0.0

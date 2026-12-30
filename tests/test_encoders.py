@@ -100,6 +100,12 @@ def test_text_encoder_whole_text_hands_the_prepared_text_over_once():
     assert [(u.text, u.ids) for u in utterances] == [(None, (1,)), (None, (2,))]
 
 
+def test_text_encoder_gives_each_part_of_a_split_text_its_own_words():
+    encoder = TextEncoder(_frontend([], prepared="One! Two."), lambda text, config: [[len(text)]], whole_text=True,
+                          split=lambda text, config: text.split(" "))
+    assert [(u.text, u.ids) for u in encoder.encode("x", SynthesisConfig())] == [("One!", (4,)), ("Two.", (4,))]
+
+
 def test_text_encoder_reads_symbols_as_the_text_they_spell():
     encoder = TextEncoder(_frontend([]), lambda text, config: [[ord(c) for c in text]])
     assert encoder.encode_symbols(["h", "i"], SynthesisConfig()).ids == (104, 105)

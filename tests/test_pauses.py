@@ -4,11 +4,13 @@ The engine is a fake that makes a tone for each sound and the short silence of a
 gives the samples of each id, so no model runs.
 """
 import time
+from dataclasses import replace
 
 import numpy as np
 import pytest
 
 from phoonnx.config import AudioPost, SynthesisConfig, VoiceConfig
+from phoonnx.encoders import SymbolEncoder
 from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.pauses import (STYLES, VERSE_LINE_END, Passage, Pauses, end_of, kinds_of, marks_of, passages, pauses_for,
@@ -327,3 +329,53 @@ def test_a_duration_is_that_of_the_words(voice):
     audio = np.concatenate([chunk.audio_float_array for chunk in chunks])
     first = int(np.argmax(np.abs(audio[RATE // 4:]) > 0.02)) + RATE // 4
     assert (len(audio) - first) / RATE == pytest.approx(0.3, abs=0.06)
+
+
+@pytest.mark.parametrize("body", ['un.\n\n<emphasis level="none">Deux</emphasis>', '<emphasis level="none">un.</emphasis>\n\nDeux',
+                                  '<emphasis level="none">un.</emphasis>\n \n<emphasis level="none">Deux</emphasis>'])
+def test_a_blank_line_beside_a_tag_is_a_paragraph(voice, body):
+    assert _ssml(voice, body)[0] == pytest.approx(900, abs=10)
+    assert _ssml(voice, body, "off")[0] == pytest.approx(50, abs=10)
+
+
+def test_a_break_beside_a_blank_line_says_its_own_time(voice):
+    assert _ssml(voice, 'un.\n\n<break time="300ms"/>\n\n<emphasis level="none">Deux</emphasis>')[0] == pytest.approx(350, abs=10)
+
+
+@pytest.mark.parametrize("sound", ['<amazon:breath duration="short" volume="x-loud"/>',
+                                   '<say-as interpret-as="expletive">mot</say-as>'])
+def test_the_stop_of_a_sentence_comes_before_a_sound(voice, sound):
+    before, *after = _ssml(voice, f"un. {sound} Deux")
+    assert before >= 0.85 * 500 - 10
+    assert sum(after) < 100
+    assert _ssml(voice, f'un. <break time="100ms"/>{sound} Deux')[0] == pytest.approx(150, abs=20)  # a breath starts softly
+
+
+def _cut_by_the_engine(voice):
+    """*voice* as an engine that cuts a long text into parts and does not say which words are in each."""
+    read = type(voice).prepare
+    voice.prepare = lambda text, config=None: (
+        replace(part, text=None, symbols=None) for part in read(voice, text, config))
+    voice.adapter.durations = False
+    return voice
+
+
+@pytest.mark.parametrize("mark, least", [(".", 500), ("?", 600), ("\u2026", 700)])
+def test_the_last_part_of_a_cut_passage_keeps_its_mark(voice, mark, least):
+    text = f"un. deux{mark}\nTrois."
+    assert _silences(_cut_by_the_engine(voice).synthesize(text.replace("\n", "\n\n"), _config(FLAT)))[-1] == pytest.approx(
+        900, abs=10)
+    assert _ssml(voice, f'un. deux{mark} <emphasis level="none">Trois</emphasis>')[-1] >= 0.85 * least - 10
+
+
+def test_the_alignments_show_the_mark_of_the_text():
+    """A voice that is given ".!" for "!" still says "!" in its alignments, and no sample is lost."""
+    voice = _make()
+    voice.config = VoiceConfig.from_dict({**CONFIG, "final_marks": {"!": ".!"}})
+    encoder = SymbolEncoder(None, voice.config.tokenizer, voice.config.final_marks)
+    voice.prepare = lambda text, config=None: iter([replace(encoder.encode_symbols(["a", ",", "a", "!"], None), text=text)])
+    for pauses in ("off", FLAT):
+        chunk, = voice.synthesize("un, deux!", _config(pauses), include_alignments=True)
+        assert len(chunk.phoneme_ids) > len(chunk.phonemes)
+        assert [alignment.phoneme for alignment in chunk.phoneme_alignments] == chunk.phonemes
+        assert sum(alignment.num_samples for alignment in chunk.phoneme_alignments) == len(chunk.audio_float_array)

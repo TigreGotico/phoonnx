@@ -463,7 +463,18 @@ class _Reader:
         self.pieces.append(Piece("", self.style.lang, sound=(kind, ms, volume), **self._carried()))
 
     def flush(self) -> None:
-        paragraphs = _BLANK_LINE.split(" ".join(self.text))
+        written = " ".join(self.text)
+        self._blank_line(written[:len(written) - len(written.lstrip())])
+        self._flush(written)
+        self._blank_line(written[len(written.rstrip()):] if written.strip() else "")
+
+    def _blank_line(self, space: str) -> None:
+        """A blank line beside a tag ends a paragraph as one between two words does."""
+        if self.pieces and _BLANK_LINE.search(space):
+            self.edge = "p"
+
+    def _flush(self, written: str) -> None:
+        paragraphs = _BLANK_LINE.split(written)
         text = "\n\n".join(" ".join(paragraph.split()) for paragraph in paragraphs if paragraph.strip())
         # A tag between a word and its full stop leaves a space nobody wrote.
         text = re.sub(r"\s+([.,;:!?])", r"\1", text)
