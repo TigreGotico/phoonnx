@@ -197,4 +197,4 @@ the LJSpeech layout that [step 1](#1-prepare-a-dataset) uses.
 
 ---
 
-[← Voice QA](../voices.md) · [Home](../index.md) · [Datasets →](datasets.md)
+[← Voice QA](../voice_qa.md) · [Home](../index.md) · [Datasets →](datasets.md)

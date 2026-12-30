@@ -585,19 +585,19 @@ class TestSpeakerConsistencyScore(unittest.TestCase):
 
 class TestWerScore(unittest.TestCase):
     def test_word_error_rate_arithmetic(self):
-        from phoonnx_train.quality_filter import _word_error_rate
-        self.assertEqual(_word_error_rate("hello world", "hello world"), 0.0)
+        from phoonnx_train.quality_filter import word_error_rate
+        self.assertEqual(word_error_rate("hello world", "hello world"), 0.0)
         # one substitution out of two reference words
-        self.assertAlmostEqual(_word_error_rate("hello world", "hello there"), 0.5)
+        self.assertAlmostEqual(word_error_rate("hello world", "hello there"), 0.5)
         # one deletion out of two reference words
-        self.assertAlmostEqual(_word_error_rate("hello world", "hello"), 0.5)
+        self.assertAlmostEqual(word_error_rate("hello world", "hello"), 0.5)
         # one insertion: reference has 2 words, hypothesis adds one
-        self.assertAlmostEqual(_word_error_rate("hello world", "hello big world"), 0.5)
+        self.assertAlmostEqual(word_error_rate("hello world", "hello big world"), 0.5)
 
     def test_empty_reference_edge_cases(self):
-        from phoonnx_train.quality_filter import _word_error_rate
-        self.assertEqual(_word_error_rate("", ""), 0.0)
-        self.assertEqual(_word_error_rate("", "unexpected words"), 1.0)
+        from phoonnx_train.quality_filter import word_error_rate
+        self.assertEqual(word_error_rate("", ""), 0.0)
+        self.assertEqual(word_error_rate("", "unexpected words"), 1.0)
 
     def test_wer_score_uses_mocked_asr_model(self):
         import numpy as np
@@ -608,7 +608,7 @@ class TestWerScore(unittest.TestCase):
         fake_model.recognize.return_value = "hello world"
 
         configure_asr_model("fake-asr-model")
-        with patch("phoonnx_train.quality_filter._get_asr_model", return_value=fake_model):
+        with patch("phoonnx_train.quality_filter.get_asr_model", return_value=fake_model):
             score = wer_score(np.zeros(16000), 16000, "hello world", 1.0)
         self.assertEqual(score, 0.0)
 
@@ -616,17 +616,17 @@ class TestWerScore(unittest.TestCase):
         # onnx_asr is a real dependency here; a model name it does not
         # recognize must raise, not silently fall back to another backend
         # or let the 'wer' filter behave as if it were skipped.
-        from phoonnx_train.quality_filter import _get_asr_model, configure_asr_model
+        from phoonnx_train.quality_filter import get_asr_model, configure_asr_model
         configure_asr_model("definitely-not-a-real-onnx-asr-model-xyz")
         with self.assertRaises(RuntimeError) as ctx:
-            _get_asr_model()
+            get_asr_model()
         self.assertIn("onnx_asr", str(ctx.exception))
 
     def test_wer_requires_asr_model_to_be_configured(self):
-        from phoonnx_train.quality_filter import _get_asr_model, configure_asr_model
+        from phoonnx_train.quality_filter import get_asr_model, configure_asr_model
         configure_asr_model(None)
         with self.assertRaises(RuntimeError):
-            _get_asr_model()
+            get_asr_model()
 
 
 class TestScorerOrdering(unittest.TestCase):
