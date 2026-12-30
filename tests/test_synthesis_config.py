@@ -85,7 +85,7 @@ def test_an_unknown_speaker_name_fails_before_the_engine_request():
 
 
 def test_an_unknown_language_code_fails_before_the_text_is_read():
-    with patch.object(TTSVoice, "_inline_blocks") as read:
+    with patch("phoonnx.voice.inline_blocks") as read:
         with pytest.raises(ValueError, match=r"no language 'Jason'.*\['en', 'pt'\]"):
             list(_voice().prepare("a", SynthesisConfig(language="Jason")))
     read.assert_not_called()
