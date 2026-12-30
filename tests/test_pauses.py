@@ -11,7 +11,7 @@ import pytest
 from phoonnx.config import AudioPost, SynthesisConfig, VoiceConfig
 from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.engines.vits import VitsAdapter
-from phoonnx.pauses import (STYLES, VERSE_LINE_END, Passage, Pauses, end_of, kinds_of, marks_of, passages, pauses_for,
+from phoonnx.pauses import (heard, STYLES, VERSE_LINE_END, Passage, Pauses, end_of, kinds_of, marks_of, passages, pauses_for,
                             widen)
 from phoonnx.voice import TTSVoice, Utterance, _without_end, pause_at_line_breaks
 
@@ -327,3 +327,49 @@ def test_a_duration_is_that_of_the_words(voice):
     audio = np.concatenate([chunk.audio_float_array for chunk in chunks])
     first = int(np.argmax(np.abs(audio[RATE // 4:]) > 0.02)) + RATE // 4
     assert (len(audio) - first) / RATE == pytest.approx(0.3, abs=0.06)
+
+
+# -- a voice that gives no durations ------------------------------------------------------------------------------------
+
+
+def _speech(*parts):
+    """A tone for each number of seconds above zero, and a silence for each one below."""
+    return np.concatenate([_tone(int(part * RATE)) if part > 0 else np.zeros(int(-part * RATE), np.float32) for part in parts])
+
+
+def test_a_mark_takes_the_silence_near_it():
+    # "abcde, fghij; klmno." at five letters a second, with the closed lips of a "p" in the second part
+    audio = _speech(1.0, -0.12, 0.5, -0.05, 0.5, -0.2, 1.0, -0.3)
+    spans = heard(audio, RATE, "abcde, fghij; klmno.")
+    assert [(kind, round(start / RATE, 2), round((end - start) / RATE, 2)) for kind, start, end in spans] == [
+        ("comma", 1.0, 0.12), ("semicolon", 2.17, 0.2)]
+
+
+def test_a_mark_with_no_silence_near_it_is_left_out():
+    assert heard(_speech(4.0), RATE, "abcde, fghij.") == []
+    assert heard(_speech(0.4, -0.3, 5.0), RATE, "abcdefghijklmnopqrstuvwxyz, abc.") == []
+    assert heard(np.zeros(RATE, np.float32), RATE, "a, b.") == heard(np.zeros(0, np.float32), RATE, "a, b.") == []
+
+
+def test_marks_side_by_side_are_one():
+    spans = heard(_speech(1.0, -0.2, 1.0), RATE, "« abcde ! », fghij.")
+    assert [kind for kind, _, _ in spans] == ["exclamation"]
+
+
+def test_a_voice_with_no_durations_stops_at_its_marks():
+    voice = _make(durations=False)
+    text = "a a a a, a a a a; a a a a."
+    plain = _silences(voice.synthesize(text, _config(None)))
+    assert plain == [50, 50]
+    assert _silences(voice.synthesize(text, _config(FLAT))) == plain  # 0.05 s can be a consonant
+    voice.adapter.synthesize = lambda request, session: AdapterSynthesisResult(
+        audio=_speech(1.0, -0.1, 1.0, -0.1, 1.0), extras={"counts": None})
+    comma, semicolon = _silences(voice.synthesize(text, _config({**FLAT, "comma": 300, "semicolon": 500})))
+    assert 220 <= comma <= 345 and 370 <= semicolon <= 575
+
+
+def test_a_long_text_with_many_marks_takes_no_time():
+    start = time.perf_counter()
+    heard(_speech(*[0.1, -0.1] * 2000), RATE, "ab, " * 5000)
+    heard(_speech(*[0.1, -0.1] * 200), RATE, "ab, " * 400)
+    assert time.perf_counter() - start < 3
