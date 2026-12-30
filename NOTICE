@@ -406,7 +406,7 @@ Coqui TTS
 https://github.com/coqui-ai/TTS (TTS/encoder/models and TTS/tts)
 
 phoonnx_train/vits/speaker_encoder.py
-phoonnx_train/alignment_search.py
+parts of phoonnx_train/alignment_search.py
 phoonnx_train/fastpitch/__init__.py
 phoonnx_train/fastpitch/aligner.py
 parts of phoonnx_train/fastpitch/helpers.py
@@ -414,8 +414,8 @@ parts of phoonnx_train/fastpitch/layers.py
 phoonnx_train/fastpitch/losses.py
 phoonnx_train/fastpitch/model.py
 
-maximum_path_numpy of alignment_search.py is maximum_path_numpy of Coqui TTS and
-maximum_path of Glow-TTS.
+maximum_path_numpy of alignment_search.py has the name of the Coqui TTS function.
+Each line that it shares with Coqui TTS is also in maximum_path of Glow-TTS.
 ------------------------------------------------------------------------------
 
 Copyright 2021 Coqui GmbH, 2020 TTS authors

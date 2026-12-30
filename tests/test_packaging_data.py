@@ -181,6 +181,12 @@ def test_notice_entry_has_the_files_and_the_licence_of_the_project(project):
     assert [part for part in licence if part not in words] == []
 
 
+def test_the_alignment_file_is_named_as_parts_of_each_project():
+    """The file holds code of four projects, so no entry may claim all of it."""
+    lines = [line for header, _ in notice_entries().values() for line in header.splitlines() if line.endswith(ALIGNMENT)]
+    assert lines == [f"parts of {ALIGNMENT}"] * 4
+
+
 def test_the_files_of_the_notice_exist():
     files = set().union(*(files for _, _, files in NOTICE_ENTRIES.values()))
     def exists(name: str) -> bool:
