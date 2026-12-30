@@ -1,0 +1,58 @@
+"""The languages of ``phonemizer_identity_by_lang``: each one has its own phonemizer and encoder."""
+import threading
+from typing import TYPE_CHECKING, Dict, Optional, Union
+
+from scriptconv.frontend import Stages
+
+from phoonnx.config import PhonemeType, _voice_phonemizer, get_text_casing, spoken_lang_id, voice_frontend
+from phoonnx.encoders import Encoder
+from phoonnx.provenance import check_provenance
+
+if TYPE_CHECKING:
+    from phoonnx.voice import TTSVoice
+
+
+class LanguageReaders:
+    """The encoder of each language of the map that a voice has read, by language code."""
+
+    def __init__(self, voice: "TTSVoice"):
+        self.voice = voice
+        self.encoders: Dict[str, Encoder] = {}
+        # The provenance check of each language other than the voice's own, started at its first read.
+        self.checks: Dict[str, threading.Thread] = {}
+        self._lock = threading.Lock()
+
+    def entry(self, language: Optional[Union[int, str]]) -> Optional[str]:
+        """The key of the ``phonemizer_identity_by_lang`` entry that reads *language*, an id or
+        a code. None when the phonemizer of the voice reads it."""
+        entries = self.voice.config.phonemizer_identity_by_lang
+        if not entries or self.voice.adapter.READS_TEXT is True:
+            return None
+        ident = spoken_lang_id(self.voice.config.lang_id_map, language) if isinstance(language, str) else language
+        return next((code for code, i in self.voice.config.lang_id_map.items()
+                     if i == ident and code in entries), None)
+
+    def encoder(self, name: str) -> Encoder:
+        """The encoder that reads language *name* through the phonemizer of its
+        ``phonemizer_identity_by_lang`` entry. One phonemizer serves each entry."""
+        with self._lock:
+            encoder = self.encoders.get(name)
+            if encoder is None:
+                entry = self.voice.config.phonemizer_identity_by_lang[name]
+                phonemizer = _voice_phonemizer(PhonemeType(entry["backend"]), self.voice.config.alphabet,
+                                               self.voice.config.phonemizer_model,
+                                               keep_punctuation=self.voice.config.keep_punctuation)
+                text_casing = self.voice.config.text_casing
+                casing = None if text_casing == "ignore" else get_text_casing(text_casing)
+                frontend = voice_frontend(phonemizer, name, Stages(casing=casing), phonemizer_lang=entry["lang"])
+                encoder = self.voice.adapter.make_encoder(self.voice.config, frontend, self.voice.tokenizer)
+                self.encoders[name] = encoder
+                if name != self.entry(self.voice.config.lang_code) and name not in self.checks:
+                    # The load checks the voice's own language; another language is checked at its first read.
+                    thread = threading.Thread(target=check_provenance,
+                                              args=(self.voice, self.voice._voice_name, None, name),
+                                              name=f"phoonnx-provenance-{self.voice._voice_name}-{name}",
+                                              daemon=True)
+                    self.checks[name] = thread
+                    thread.start()
+            return encoder

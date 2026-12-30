@@ -7,7 +7,6 @@ which means the same TTSVoice class works for VITS or
 any future architecture without code changes here.
 """
 import copy
-import dataclasses
 import json
 import os.path
 import re
@@ -38,15 +37,17 @@ from phoonnx.engines.base import (
     BaseOnnxAdapter,
     INLINE_BLOCK,
 )
-from scriptconv.phonemizers.base import BasePhonemizer, PhonemizerIdentity
+from scriptconv.phonemizers.base import BasePhonemizer
 from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads
 from phoonnx.reference_audio import load_reference_audio
 from phoonnx import audio_fx
 from phoonnx.ssml import parse_ssml
 from scriptconv.phonemizers.base import PhonemizedChunks
 from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError, VoiceLoadError
+from phoonnx.language_readers import LanguageReaders
 from phoonnx.loading import adapter_name, check_num_symbols, streaming_graphs
 from phoonnx.postprocess import PostProcessing, PostRun
+from phoonnx.provenance import check_provenance, has_provenance_block
 from phoonnx.spellings import PhoneticSpellings
 from phoonnx.tokenizer import TTSTokenizer
 from phoonnx.util import LOG
@@ -134,16 +135,14 @@ class TTSVoice:
     # The thread of the provenance check; None when the voice has nothing to check.
     _provenance_thread: Optional[threading.Thread] = field(default=None, init=False, repr=False,
                                                            compare=False)
-    # The encoder of each language that phonemizer_identity_by_lang names, by language code.
-    _lang_encoders: Dict[str, Encoder] = field(default_factory=dict, init=False, repr=False, compare=False)
-    # The provenance check of each language other than the voice's own, started at its first read.
-    _lang_checks: Dict[str, threading.Thread] = field(default_factory=dict, init=False, repr=False,
-                                                      compare=False)
-    _lang_lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False, compare=False)
 
     @cached_property
     def _post(self) -> PostProcessing:
         return PostProcessing()
+
+    @cached_property
+    def _languages(self) -> LanguageReaders:
+        return LanguageReaders(self)
 
     def __post_init__(self):
         """
@@ -166,6 +165,7 @@ class TTSVoice:
 
         # Made at load, so that concurrent first requests share one.
         self._post = PostProcessing()
+        self._languages = LanguageReaders(self)
 
         # Phonemizer
         if self.phonemizer is None:
@@ -198,85 +198,23 @@ class TTSVoice:
         self._provenance_thread = self._start_provenance_check(voice_name)
 
     def _start_provenance_check(self, voice_name: str) -> Optional[threading.Thread]:
-        """Start :meth:`_check_provenance` in a daemon thread, or return None when there is nothing to check.
+        """Start :func:`check_provenance` in a daemon thread, or return None when there is nothing to check.
 
         The frontend is built here, on the load path as before. Only its
         ``identity()``, which can take seconds, runs in the thread, so the
         thread and a first synthesis never build the frontend twice. A frontend
         that fails to build is built again in the thread, which reports it.
         """
-        if not self._has_provenance_block():
+        if not has_provenance_block(self):
             return None
         try:
             frontend = self.frontend
         except Exception:
             frontend = None
-        thread = threading.Thread(target=self._check_provenance, args=(voice_name, frontend),
+        thread = threading.Thread(target=check_provenance, args=(self, voice_name, frontend),
                                   name=f"phoonnx-provenance-{voice_name}", daemon=True)
         thread.start()
         return thread
-
-    def _provenance_block(self, name: Optional[str] = None) -> Tuple[Any, Optional[str]]:
-        """The recorded identity of language *name* (default: the voice's language), and
-        that language when the map holds it."""
-        name = self._lang_entry(name or self.config.lang_code)
-        if name is not None:
-            return self.config.phonemizer_identity_by_lang[name], name
-        return self.config.phonemizer_identity, None
-
-    def _has_provenance_block(self, name: Optional[str] = None) -> bool:
-        recorded = self._provenance_block(name)[0]
-        return not (recorded is None or recorded == {} or self.config.alphabet == Alphabet.GRAPHEMES)
-
-    def _check_provenance(self, voice_name: str, frontend: Optional[TextFrontend] = None,
-                          lang: Optional[str] = None) -> None:
-        """Warn when the running phonemizer differs from the one the voice was trained with.
-
-        A load runs it in a background thread (:meth:`_start_provenance_check`)
-        and never waits for it, so the warning comes when the thread ends. The
-        first read of another language of the map runs it for that language
-        (*lang*). A language of the map is compared with its entry and the
-        frontend of that entry. The config's
-        ``phonemizer_identity`` names the phonemizer of training. A field that
-        differs from the running identity, by
-        :meth:`PhonemizerIdentity.differs_from`, gives one warning. A block that
-        cannot be read, or a running phonemizer that cannot name itself, gives
-        one warning too. The voice loads in every case. A voice with no block
-        (``phonemizer_identity`` ``None`` or ``{}``), or one whose engine reads
-        text, is not checked.
-
-        A block with no ``frontend`` was trained through the backend alone, so
-        it is compared with the backend's identity. A block with a ``frontend``
-        is compared with :meth:`TextFrontend.identity`.
-        """
-        if not self._has_provenance_block(lang):
-            return
-        recorded, name = self._provenance_block(lang)
-        try:
-            known = {field.name for field in dataclasses.fields(PhonemizerIdentity)}
-            trained = PhonemizerIdentity(**{key: value for key, value in recorded.items() if key in known})
-            if name is not None:
-                frontend = self._lang_encoder(name).frontend
-            elif frontend is None:
-                frontend = self.frontend
-            # identity() leaves the engine cache alone. An engine that runs for it, as
-            # the tugaphone probe, runs in a child process, so it needs no lock against a synthesis.
-            running = frontend.identity()
-            if trained.frontend is None:
-                # Preprocessing calls the backend directly and records no frontend version.
-                running = frontend.backend.identity(running.lang)
-        except Exception as err:
-            key = "phonemizer_identity" if name is None else f"phonemizer_identity_by_lang[{name!r}]"
-            LOG.warning(f"Voice {voice_name}: cannot compare {key} {recorded!r} "
-                        f"with the running phonemizer ({err}). The voice loads without the check.")
-            return
-        differing = "; ".join(
-            f"{name}: trained {getattr(trained, name)!r}, running {getattr(running, name)!r}"
-            for name in trained.differs_from(running))
-        if differing:
-            of_lang = "" if name is None else f" for {name}"
-            LOG.warning(f"Voice {voice_name} was trained with another phonemizer{of_lang}: {differing}. "
-                        "The voice loads, but its pronunciation can differ from training.")
 
     def warmup(self) -> None:
         """
@@ -553,10 +491,10 @@ class TTSVoice:
             *its* language (which may differ from the target's).
         :return: List of phonemes for each sentence.
         """
-        name = self._lang_entry(lang or self.config.lang_code)
+        name = self._languages.entry(lang or self.config.lang_code)
         if name is None:
             return self.frontend.phonemize(text, Stages(diacritize=False, lang=lang))
-        return self._lang_encoder(name).frontend.phonemize(text, Stages(diacritize=False, lang=name))
+        return self._languages.encoder(name).frontend.phonemize(text, Stages(diacritize=False, lang=name))
 
     def _iter_phonemes(
             self, text: str, src_alphabet: Alphabet, tgt_alphabet: Alphabet, stages: Stages,
@@ -654,44 +592,11 @@ class TTSVoice:
                 and config.input_alphabet in (None, Alphabet.GRAPHEMES)):
             # id 0 of a multi-language model reads IPA: no phonemizer
             config = replace(config, input_alphabet=Alphabet.IPA)
-        elif (name := self._lang_entry(language_id)) is not None:
-            encoder = self._lang_encoder(name)
+        elif (name := self._languages.entry(language_id)) is not None:
+            encoder = self._languages.encoder(name)
             config = replace(config, stages=replace(stages_of(config), lang=name))
         for utterance in self._read(text, config, encoder):
             yield replace(utterance, language_id=language_id)
-
-    def _lang_entry(self, language: Optional[Union[int, str]]) -> Optional[str]:
-        """The key of the ``phonemizer_identity_by_lang`` entry that reads *language*, an id or
-        a code. None when the phonemizer of the voice reads it."""
-        entries = self.config.phonemizer_identity_by_lang
-        if not entries or self.adapter.READS_TEXT is True:
-            return None
-        ident = spoken_lang_id(self.config.lang_id_map, language) if isinstance(language, str) else language
-        return next((code for code, i in self.config.lang_id_map.items() if i == ident and code in entries), None)
-
-    def _lang_encoder(self, name: str) -> Encoder:
-        """The encoder that reads language *name* through the phonemizer of its
-        ``phonemizer_identity_by_lang`` entry. One phonemizer serves each entry."""
-        with self._lang_lock:
-            encoder = self._lang_encoders.get(name)
-            if encoder is None:
-                entry = self.config.phonemizer_identity_by_lang[name]
-                phonemizer = _voice_phonemizer(PhonemeType(entry["backend"]), self.config.alphabet,
-                                               self.config.phonemizer_model,
-                                               keep_punctuation=self.config.keep_punctuation)
-                casing = None if self.config.text_casing == "ignore" else get_text_casing(self.config.text_casing)
-                frontend = voice_frontend(phonemizer, name, Stages(casing=casing), phonemizer_lang=entry["lang"])
-                encoder = self.adapter.make_encoder(self.config, frontend, self.tokenizer)
-                self._lang_encoders[name] = encoder
-                if name != self._lang_entry(self.config.lang_code) and name not in self._lang_checks:
-                    # The load checks the voice's own language; another language is checked at its first read.
-                    thread = threading.Thread(target=self._check_provenance,
-                                              args=(self._voice_name, None, name),
-                                              name=f"phoonnx-provenance-{self._voice_name}-{name}",
-                                              daemon=True)
-                    self._lang_checks[name] = thread
-                    thread.start()
-            return encoder
 
     def _read(self, text: str, config: SynthesisConfig, encoder: Encoder) -> Iterator[Utterance]:
         """The utterances of :meth:`prepare`, with no language id."""
