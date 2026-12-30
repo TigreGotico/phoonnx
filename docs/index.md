@@ -5,7 +5,7 @@ covers: every hand-written docs page in reading order, grouped by reader task
 source: docs/*.md, docs/training/*.md, docs/training/engines/*.md
 generated: no
 verify: .venv/bin/python -I -c "import re, sys, glob, os; os.chdir('docs'); order = [l for l in re.findall(r'^- \[[^]]+\]\(([^)#]+)\)', open('index.md').read(), re.M) if not l.startswith('..')]; pages = [p for p in glob.glob('*.md') + glob.glob('training/*.md') + glob.glob('training/engines/*.md') if p != 'index.md']; bad = sorted(set(pages) ^ set(order)) + [p for p in set(order) if order.count(p) > 1]; seq = ['index.md'] + order + [None]; rel = lambda q, p: os.path.relpath(q, os.path.dirname(p) or '.'); want = lambda i, p: ' · '.join(([re.escape('[← ') + '[^]]+' + re.escape('](' + rel(seq[i], p) + ')')] if i else []) + [re.escape('[Home](' + rel('index.md', p) + ')')] + ([r'\[[^]]+ →' + re.escape('](' + rel(seq[i + 2], p) + ')')] if seq[i + 2] else [])); bad += [p for i, p in enumerate(order) if os.path.exists(p) and not re.fullmatch(want(i, p), open(p).read().rstrip().splitlines()[-1])]; print(bad); sys.exit(bool(bad))"
-see: ../README.md, quickstart.md, ../AGENTS.md
+see: ../README.md, usage.md, ../AGENTS.md
 -->
 
 This page lists every page of the phoonnx documentation in reading order. Start at the top for a first install, or jump to the group that matches your task.
@@ -15,7 +15,7 @@ phoonnx runs text-to-speech voices from many ecosystems through ONNX Runtime, an
 ## Start
 
 - [Installation](installation.md): install phoonnx, pick the extras your voices need, and set up a GPU runtime.
-- [Quickstart](quickstart.md): download a voice and speak a WAV file from Python in about five minutes.
+- [Usage guide](usage.md): download a voice and speak a WAV file from Python, then load voices, synthesize to a file or a stream, and tune each call.
 
 ## Voices
 
@@ -31,7 +31,6 @@ phoonnx runs text-to-speech voices from many ecosystems through ONNX Runtime, an
 
 ## Use
 
-- [Usage guide](usage.md): load a voice, synthesize to a file or a stream, and tune each call from Python.
 - [SSML](ssml.md): what each SSML element and attribute does, with the time rules, the bounds and the cost.
 - [Voice cloning](cloning.md): clone a speaker from a reference clip.
 - [Voice conversion](voice_conversion.md): convert the output of any voice to a target speaker.

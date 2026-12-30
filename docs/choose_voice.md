@@ -10,7 +10,7 @@ see: installation.md, voice_manager.md, precision.md, offline.md
 
 This page helps you pick a voice for your language. It shows how to list the voices, what each voice needs installed, how large its download is, and how to hear it before you decide.
 
-The steps use the `phoonnx-voices` command and the base install from the [Quickstart](quickstart.md).
+The steps use the `phoonnx-voices` command and the base install from the [Usage guide](usage.md#1-install).
 
 ## 1. List the voices for your language
 
@@ -206,4 +206,4 @@ reads the catalog only, so it downloads nothing:
 
 ---
 
-[← Quickstart](quickstart.md) · [Home](index.md) · [Voice manager →](voice_manager.md)
+[← Usage guide](usage.md) · [Home](index.md) · [Voice manager →](voice_manager.md)

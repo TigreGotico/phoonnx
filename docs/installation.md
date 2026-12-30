@@ -5,7 +5,7 @@ covers: the base install, the version to install, every optional extra, GPU runt
 source: pyproject.toml, phoonnx/providers.py:resolve_providers, phoonnx/errors.py, phoonnx/model_manager.py:_VoiceRegistry, phoonnx/opm.py:PhoonnxTTSPlugin.get_voice_info
 generated: no
 verify: .venv/bin/python -c "import re, sys, tomllib; q = chr(96); x = tomllib.load(open('pyproject.toml', 'rb'))['project']['optional-dependencies']; n = lambda r: re.split('[<>=; ]', r.strip().split(chr(91))[0])[0].lower().replace('_', '-'); names = lambda s: re.findall(q + '([^' + q + ']+)' + q, s); rows = re.findall('^[|] (' + q + '[a-z0-9-]+' + q + '(?:, ' + q + '[a-z0-9-]+' + q + ')*) [|][^|\\n]*[|]?([^|\\n]*)[|]?$', open('docs/installation.md').read(), re.M); bad = [(e, p) for a, c in rows for e in names(a) for p in ([None] if e not in x else [] if 'pyproject' in c else names(c)) if p is None or n(p) not in {n(r) for r in x[e]}]; print(len(rows), bad); sys.exit(1 if bad or len(rows) < 45 else 0)"
-see: quickstart.md, choose_voice.md, offline.md, docker.md
+see: usage.md, choose_voice.md, offline.md, docker.md
 -->
 
 This page shows how to install phoonnx and the extras that your voices need. It is for anyone who sets up phoonnx on a machine.
@@ -444,4 +444,4 @@ voice loads offline. See [Use phoonnx offline](offline.md).
 
 ---
 
-[Home](index.md) · [Quickstart →](quickstart.md)
+[Home](index.md) · [Usage guide →](usage.md)

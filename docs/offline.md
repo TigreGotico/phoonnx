@@ -5,7 +5,7 @@ covers: how to prepare voices online and then run phoonnx with no network, what 
 source: phoonnx/model_manager.py:_hf_fetch, phoonnx/model_manager.py:_offline_snapshot, phoonnx/model_manager.py:_voice_snapshot, phoonnx/model_manager.py:TTSModelManager.merge_default_voices, phoonnx/cli.py:download_voice, phoonnx/opm.py:PhoonnxTTSPlugin.get_tts
 generated: no
 verify: diff <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices update-cache | sed -E 's/: [0-9]+$/: .../') <(sed -n '/^\$ HF_HUB_OFFLINE=1 phoonnx-voices update-cache$/,/^\x60\x60\x60$/{//!p}' docs/offline.md) && diff <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_CACHE=.venv/verify-empty-hub HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices download piper/en_US-danny-low 2>&1 | grep -v 'W:onnxruntime') <(sed -n '/^\$ HF_HUB_OFFLINE=1 phoonnx-voices download piper\/en_US-danny-low$/,/^\x60\x60\x60$/{//!p}' docs/offline.md)
-see: quickstart.md, deployment.md, voice_manager.md, docker.md
+see: usage.md, deployment.md, voice_manager.md, docker.md
 -->
 
 This page shows how to download voices while a machine is online and then speak with no network. It is for anyone who runs phoonnx on a device or server without internet access.
@@ -42,7 +42,7 @@ Without this variable, phoonnx also works offline. The client then tries the net
 
 ## 3. Speak
 
-Run the `hello.py` script from the [Quickstart](quickstart.md):
+Run the `hello.py` script from the [Usage guide](usage.md#3-synthesize-from-python):
 
 ```
 $ HF_HUB_OFFLINE=1 python hello.py
