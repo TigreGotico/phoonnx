@@ -395,6 +395,21 @@ def test_a_word_blank_after_the_mark_hides_no_mark():
     assert sum(alignment.num_samples for alignment in chunk.phoneme_alignments) == len(chunk.audio_float_array)
 
 
+def test_a_mark_with_several_ids_is_one_mark():
+    """A vocabulary can spell a mark with more than one id: all of them are the one mark of the text."""
+    voice = _make()
+    more = len(IDS)
+    voice.config = VoiceConfig.from_dict({
+        **CONFIG, "final_marks": {"!": ".!"}, "num_symbols": more + 2,
+        "phoneme_id_map": {**IDS, ".": [more, more + 1]}})
+    encoder = SymbolEncoder(None, voice.config.tokenizer, voice.config.final_marks)
+    voice.prepare = lambda text, config=None: iter([replace(encoder.encode_symbols(["a", ",", "a", "!"], None), text=text)])
+    chunk, = voice.synthesize("un, deux!", _config("off"), include_alignments=True)
+    assert set(voice.config.tokenizer.tokenize(["."])) >= {more, more + 1}
+    assert [alignment.phoneme for alignment in chunk.phoneme_alignments] == ["a", ",", "a", "!"]
+    assert sum(alignment.num_samples for alignment in chunk.phoneme_alignments) == len(chunk.audio_float_array)
+
+
 def test_a_sentence_is_rendered_before_the_next_is_prepared(voice):
     """The first sound does not wait for the text of the second sentence."""
     done, read, render = [], voice.prepare, voice._render
