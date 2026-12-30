@@ -75,12 +75,11 @@ def check_options(settings: Settings) -> Checked:
     config = settings.preprocessor_config(sources)
     _setup_logging(config.debug)
 
-    num_langs, language_id = _language_ids(settings)
-
-    # Validation
     if config.single_speaker and (config.speaker_id is not None):
         _LOGGER.fatal("--single-speaker and --speaker-id cannot both be provided")
         raise click.Abort()
+
+    num_langs, language_id = _language_ids(settings)
 
     if settings.segment_map and importlib.util.find_spec("phonematcher") is None:
         raise click.UsageError("--segment-map needs phonematcher: install phoonnx[train-features]")

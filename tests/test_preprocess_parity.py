@@ -6,6 +6,9 @@ network and no espeak binary is used. One worker keeps the row order stable.
 ``tests/fixtures/preprocess_parity/<run>/`` holds the files of each run. To write them
 again, run this file with ``PHOONNX_WRITE_GOLDEN=1``. The numbers in the sentences are
 small, so that their reading does not depend on the release of text2spoken.
+The silence detector decides which clips are too short to keep, so the stored rows also
+follow its scores: ``clip04`` is dropped with a score of 0.22 against the limit 0.2, and
+no kept clip scores above 0.14 where it is cut.
 
 Three kinds of value differ between machines and are not in the stored files:
 
@@ -160,6 +163,25 @@ def test_output_files(tmp_path, run):
             (stored / name).write_text(text, encoding="utf-8")
     for name, text in got.items():
         assert text == (stored / name).read_text(encoding="utf-8"), name
+
+
+def test_a_resume_of_a_complete_manifest_writes_no_file(tmp_path):
+    folder = tmp_path / "toy"
+    _single(folder)
+    out = folder / "out"
+    # A clip that the first run dropped is new to a resume: the manifest is complete without it.
+    written = (out / "dataset.jsonl").read_text(encoding="utf-8")
+    metadata = folder / "data" / "metadata.csv"
+    kept = [line for line in metadata.read_text(encoding="utf-8").splitlines() if line.split("|")[0] in written]
+    assert 0 < len(kept) < len(SENTENCES)
+    metadata.write_text("\n".join(kept) + "\n", encoding="utf-8")
+
+    def state():
+        return {p.relative_to(out): (p.stat().st_mtime_ns, p.read_bytes()) for p in out.rglob("*") if p.is_file()}
+
+    before = state()
+    _preprocess(folder, "--resume")
+    assert state() == before
 
 
 def test_help_text():
