@@ -8,11 +8,13 @@ For a new language, train replacements with the ``styletts2-aligner`` /
 ``styletts2-plbert`` / ``styletts2-pitch`` engines and point
 ``asr_path``/``asr_config``, ``plbert_dir`` and ``f0_path`` at the outputs.
 """
+import hashlib
+import io
 import logging
 import os
 import urllib.request
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Any, Dict, Optional
 
 LOG = logging.getLogger(__name__)
 
@@ -26,6 +28,20 @@ _AUX_FILES = {
     "Utils/PLBERT/step_1000000.t7": 25185187,
     "Utils/PLBERT/config.yml": 915,
 }
+
+# Utils/ASR/epoch_00080.pth pickles its optimizer and its scheduler as objects
+ALIGNER_SHA256 = "fedd55a1234b0c56e1e8b509c74edf3a5e2f27106a66038a4a946047a775bd6c"
+
+
+def load_aligner_checkpoint(path: str) -> Dict[str, Any]:
+    """The text-aligner checkpoint at ``path``. Only the upstream file, known
+    by its hash, can hold pickled objects; any other file holds tensors and
+    plain values, or ``torch.load`` refuses it."""
+    import torch
+
+    data = Path(path).read_bytes()
+    upstream = hashlib.sha256(data).hexdigest() == ALIGNER_SHA256
+    return torch.load(io.BytesIO(data), map_location="cpu", weights_only=not upstream)
 
 
 def default_cache_dir() -> Path:

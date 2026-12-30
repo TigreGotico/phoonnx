@@ -112,17 +112,18 @@ class StyleTTS2Module(pl.LightningModule):
     def setup(self, stage: Optional[str] = None) -> None:
         if (self.cfg.stage in ("second", "finetune")
                 and self.cfg.first_stage_path and not self._loaded_first_stage):
-            self._load_net_checkpoint(Path(self.cfg.first_stage_path))
+            self._load_net_checkpoint(Path(self.cfg.first_stage_path), weights_only=True)
             if self.cfg.stage == "second":
                 # stage-1 checkpoints have no trained prosodic style encoder
                 self.model.predictor_encoder = _copy.deepcopy(self.model.style_encoder)
                 self.nets["predictor_encoder"] = self.model.predictor_encoder
             self._loaded_first_stage = True
 
-    def _load_net_checkpoint(self, path: Path) -> None:
+    def _load_net_checkpoint(self, path: Path, weights_only: bool = False) -> None:
         """Load an upstream-layout ('net' dict of per-module state_dicts,
-        possibly DataParallel 'module.'-prefixed) or Lightning checkpoint."""
-        state = torch.load(path, map_location="cpu", weights_only=False)
+        possibly DataParallel 'module.'-prefixed) or Lightning checkpoint.
+        A path that the dataset config names needs ``weights_only=True``."""
+        state = torch.load(path, map_location="cpu", weights_only=weights_only)
         if "net" in state:
             params = state["net"]
             for key in self.model:
@@ -135,7 +136,7 @@ class StyleTTS2Module(pl.LightningModule):
         elif "state_dict" in state:
             self.load_state_dict(state["state_dict"], strict=False)
         else:
-            _LOG.warning("Unrecognised checkpoint layout at %s", path)
+            raise KeyError(f"{path} has no 'net' or 'state_dict' with the weights")
 
     # -- optimizers ----------------------------------------------------
 

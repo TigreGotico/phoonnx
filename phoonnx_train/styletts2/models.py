@@ -584,11 +584,8 @@ class DurationEncoder(nn.Module):
 def load_F0_models(path):
     # load F0 model
 
-    from phoonnx_train.torch_compat import trusting_torch_load
-
     F0_model = JDCNet(num_class=1, seq_len=192)
-    with trusting_torch_load():
-        params = torch.load(path, map_location='cpu')['net']
+    params = torch.load(path, map_location='cpu', weights_only=True)['net']
     F0_model.load_state_dict(params)
     _ = F0_model.train()
     
@@ -603,11 +600,10 @@ def load_ASR_models(ASR_MODEL_PATH, ASR_MODEL_CONFIG):
         return model_config
 
     def _load_model(model_config, model_path):
-        from phoonnx_train.torch_compat import trusting_torch_load
+        from phoonnx_train.styletts2.downloads import load_aligner_checkpoint
 
         model = ASRCNN(**model_config)
-        with trusting_torch_load():
-            params = torch.load(model_path, map_location='cpu')['model']
+        params = load_aligner_checkpoint(model_path)['model']
         model.load_state_dict(params)
         return model
 

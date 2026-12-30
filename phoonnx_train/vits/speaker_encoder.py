@@ -232,7 +232,7 @@ def load_hasp_speaker_encoder(checkpoint_path: str) -> ResNetSpeakerEncoder:
     """Build the H/ASP encoder and load a ``model_se.pth.tar``-style
     checkpoint (the released YourTTS speaker encoder)."""
     encoder = ResNetSpeakerEncoder()
-    ckpt = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    ckpt = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
     state = ckpt.get("model", ckpt)
     # the released checkpoint carries the (unused here) torch_spec buffers
     # and criterion weights — tolerate them

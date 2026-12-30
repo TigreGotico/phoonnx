@@ -12,7 +12,7 @@
 """
 import logging
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Set
 
 try:  # pytorch_lightning is a heavy optional dep at import time
     from pytorch_lightning.callbacks import Callback
@@ -64,11 +64,15 @@ class EvalScoreboardCallback(Callback):
             (``None``/0 disables stopping; scoring still runs).
         checkpoint_dir: where to look for ``epoch=*.ckpt`` (defaults to the
             trainer's checkpoint dir / default_root_dir).
+        ignore_earlier: do not score a checkpoint that exists when the training
+            starts. Scoring runs the code in a checkpoint, so set this when the
+            checkpoint dir can hold files of another person.
     """
 
     def __init__(self, scorer, tracker: MetricsTracker, selection: SelectionPolicy,
                  output_dir: Path, every_n_epochs: int = 1,
-                 patience: Optional[int] = None, checkpoint_dir: Optional[Path] = None):
+                 patience: Optional[int] = None, checkpoint_dir: Optional[Path] = None,
+                 ignore_earlier: bool = False):
         super().__init__()
         self.scorer = scorer
         self.tracker = tracker
@@ -77,6 +81,16 @@ class EvalScoreboardCallback(Callback):
         self.every_n_epochs = max(1, int(every_n_epochs))
         self.patience = patience
         self.checkpoint_dir = Path(checkpoint_dir) if checkpoint_dir else None
+        self.ignore_earlier = ignore_earlier
+        self._earlier: Set[Path] = set()
+
+    def on_fit_start(self, trainer, pl_module) -> None:
+        ckpt_dir = self._resolve_checkpoint_dir(trainer)
+        if self.ignore_earlier and ckpt_dir is not None:
+            self._earlier = set(ckpt_dir.rglob("epoch=*.ckpt"))
+            if self._earlier:
+                _LOGGER.warning("%s holds %d checkpoint(s) from before this training: "
+                                "the evaluation does not score them", ckpt_dir, len(self._earlier))
 
     def on_train_epoch_end(self, trainer, pl_module) -> None:
         try:
@@ -104,7 +118,7 @@ class EvalScoreboardCallback(Callback):
         if ckpt_dir is None or not Path(ckpt_dir).exists():
             _LOGGER.warning("no checkpoint dir resolved yet; skipping scoreboard")
             return
-        ckpts = find_checkpoints(ckpt_dir)
+        ckpts = find_checkpoints(ckpt_dir, ignore=self._earlier)
         skip = self.tracker.skip_epochs()
         # Score EVERY unscored checkpoint on disk, oldest first — not only the
         # newest. With --checkpoint-epochs > 1 the gate ``(epoch+1) %

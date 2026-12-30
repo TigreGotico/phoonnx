@@ -212,7 +212,7 @@ def test_plain_resume_passes_ckpt_path_to_fit(tmp_path, monkeypatch):
         def __init__(self, *a, **k):
             pass
 
-        def fit(self, model, ckpt_path=None):
+        def fit(self, model, ckpt_path=None, weights_only=None):
             captured["ckpt_path"] = ckpt_path
 
     class FakeEngine:
@@ -267,7 +267,7 @@ def test_discard_encoder_resume_is_weight_only(tmp_path, monkeypatch):
         def __init__(self, *a, **k):
             pass
 
-        def fit(self, model, ckpt_path=None):
+        def fit(self, model, ckpt_path=None, weights_only=None):
             captured["ckpt_path"] = ckpt_path
 
     class FakeEngine:

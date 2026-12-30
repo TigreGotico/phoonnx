@@ -194,7 +194,7 @@ class WavLMLoss(torch.nn.Module):
 
     def __init__(self, model, wd, model_sr, slm_sr=16000):
         super(WavLMLoss, self).__init__()
-        self.wavlm = AutoModel.from_pretrained(model)
+        self.wavlm = AutoModel.from_pretrained(model, trust_remote_code=False)
         self.wd = wd
         self.resample = torchaudio.transforms.Resample(model_sr, slm_sr)
      

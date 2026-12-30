@@ -525,7 +525,7 @@ class RecordingTrainer:
     def __init__(self, *args, **kwargs):
         pass
 
-    def fit(self, model, ckpt_path=None):
+    def fit(self, model, ckpt_path=None, weights_only=None):
         RecordingTrainer.fits.append((model, ckpt_path))
 
 
