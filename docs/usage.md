@@ -5,7 +5,7 @@ covers: install phoonnx, download one voice and speak a WAV from Python; loading
 source: phoonnx/voice.py:TTSVoice, phoonnx/voice.py:AudioChunk, phoonnx/voice.py:PhoneticSpellings, phoonnx/encoders.py:Utterance, phoonnx/config.py:SynthesisConfig, phoonnx/ssml.py, phoonnx/providers.py, phoonnx/cli.py, phoonnx/model_manager.py:TTSModelManager, phoonnx/voice.py:TTSVoice.load, phoonnx/voice.py:TTSVoice.synthesize_wav, phoonnx/audio.py:write_wav
 generated: no
 verify: diff <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices update-cache | sed -E 's/: [0-9]+$/: .../') <(sed -n '/^\$ phoonnx-voices update-cache$/,/^\x60\x60\x60$/{//!p}' docs/usage.md) && [ $(sed -n '/^\$ phoonnx-voices list-voices --lang pt-PT$/,/^\x60\x60\x60$/{//!p}' docs/usage.md | wc -l) -gt 3 ] && ! grep -vxF -e '...' -f <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices list-voices --lang pt-PT | sed -E 's/^Found [0-9]+ /Found ... /') <(sed -n '/^\$ phoonnx-voices list-voices --lang pt-PT$/,/^\x60\x60\x60$/{//!p}' docs/usage.md) && .venv/bin/python -I -c "import re, sys, json, glob, tomllib; t = open('docs/usage.md').read().split(chr(10) + '-' + '->', 1)[1]; ids = set(); [ids.update(json.load(open(f))) for f in glob.glob('phoonnx/voice_index/*.json')]; x = tomllib.load(open('pyproject.toml', 'rb'))['project']['optional-dependencies']; used = set(re.findall(r'phoonnx-voices download (\S+)', t) + re.findall(r'voices\[\"([^\"]+)\"\]', t)); named = set(re.findall(r'phoonnx\[([a-z0-9-]+)\]', t)); bad = sorted(used - ids) + sorted(named - set(x)); print(bad); sys.exit(bool(bad) or not used)" && .venv/bin/python -m doctest -o NORMALIZE_WHITESPACE docs/usage.md
-see: installation.md, choose_voice.md, configuration.md, streaming.md, offline.md
+see: installation.md, voice_manager.md, configuration.md, streaming.md, offline.md
 -->
 
 This page takes you from an empty Python environment to a spoken WAV file. It is for anyone who wants speech out of phoonnx quickly.
@@ -152,7 +152,7 @@ Then change the voice id in `hello.py` and run it again:
 voice = manager.voices["OpenVoiceOS/phoonnx_pt-PT_dii_tugaphone"].load()
 ```
 
-To find the extra for another voice, see [Choose a voice](choose_voice.md#2-read-what-the-voice-needs).
+To find the extra for another voice, see [Voice manager](voice_manager.md#2-read-what-the-voice-needs).
 
 ## Loading a Voice
 
@@ -588,4 +588,4 @@ extra, an unknown voice id, a language with no voice, and a voice that is not do
 
 ---
 
-[← Installation](installation.md) · [Home](index.md) · [Choose a voice →](choose_voice.md)
+[← Installation](installation.md) · [Home](index.md) · [Voice manager →](voice_manager.md)

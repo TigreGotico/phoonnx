@@ -5,7 +5,7 @@ covers: the ASR round trip of the default voice of each leader language, through
 source: tools/voice_qa.py, docs/data/voice_qa.json, tools/build_voice_table.py
 generated: yes, by tools/build_voice_table.py from docs/data/voice_qa.json
 verify: .venv/bin/python -I tools/build_voice_table.py --check
-see: voice_sweep.md, choose_voice.md
+see: voice_sweep.md, voice_manager.md
 -->
 
 This table shows how well the default voice of each leader language speaks. `tools/voice_qa.py` measured it with phoonnx 11.0.0a2 and wrote `docs/data/voice_qa.json`. The plugin picks each voice from the language tag alone. Each voice speaks two fixed sentences with a digit and punctuation through three load paths, except mwr, which has no sentence. A path cell gives the class and the mean WER of the two sentences. The result file holds the WER of each sentence.

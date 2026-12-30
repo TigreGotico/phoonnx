@@ -5,7 +5,7 @@ covers: every phoonnx-voices subcommand, its options, its output and its exit st
 source: phoonnx/cli.py, pyproject.toml [project.scripts]
 generated: no
 verify: diff <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices --help) <(sed -n '/^\$ phoonnx-voices --help$/,/^\x60\x60\x60$/{//!p}' docs/cli.md) && diff <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices update-cache | sed -E 's/(: |Languages \(|Voices \(|^Found )[0-9]+/\1.../') <(sed -n '/^\$ phoonnx-voices update-cache$/,/^\x60\x60\x60$/{//!p}' docs/cli.md) && [ $(sed -n '/^\$ phoonnx-voices list-langs | head -5$/,/^\x60\x60\x60$/{//!p}' docs/cli.md | wc -l) -gt 3 ] && ! grep -vxF -e '...' -f <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices list-langs | sed -E 's/(: |Languages \(|Voices \(|^Found )[0-9]+/\1.../') <(sed -n '/^\$ phoonnx-voices list-langs | head -5$/,/^\x60\x60\x60$/{//!p}' docs/cli.md) && [ $(sed -n '/^\$ phoonnx-voices list-voices --lang pt-PT | head -4$/,/^\x60\x60\x60$/{//!p}' docs/cli.md | wc -l) -gt 3 ] && ! grep -vxF -e '...' -f <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices list-voices --lang pt-PT | sed -E 's/(: |Languages \(|Voices \(|^Found )[0-9]+/\1.../') <(sed -n '/^\$ phoonnx-voices list-voices --lang pt-PT | head -4$/,/^\x60\x60\x60$/{//!p}' docs/cli.md) && [ $(sed -n '/^\$ phoonnx-voices list-available | head -6$/,/^\x60\x60\x60$/{//!p}' docs/cli.md | wc -l) -gt 3 ] && ! grep -vxF -e '...' -f <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices list-available | sed -E 's/(: |Languages \(|Voices \(|^Found )[0-9]+/\1.../') <(sed -n '/^\$ phoonnx-voices list-available | head -6$/,/^\x60\x60\x60$/{//!p}' docs/cli.md) && ! comm -3 <(sed '/<!-- agent-hint/,/-->/d' docs/cli.md | grep -oP -- '(?<![\w-])--[a-z][a-z-]*' | sort -u) <(for c in update-cache list-langs list-voices list-available download add-alignment export; do .venv/bin/phoonnx-voices $c --help; done | grep -oP -- '(?<![\w-])--[a-z][a-z-]*' | sort -u) | grep .
-see: usage.md, choose_voice.md, voice_manager.md, offline.md
+see: usage.md, voice_manager.md, offline.md
 -->
 
 This page shows how to manage voices from the shell with the `phoonnx-voices` command. It is for anyone who finds, downloads or prepares voices without Python code.
@@ -108,7 +108,7 @@ Lists the voices in the local catalog. When the catalog is empty, it prints `No 
 
 | Option | Effect |
 |---|---|
-| `--lang LANG` | List the voices for a language. A tag with a region (`pt-PT`) keeps the voices of that region. A tag with no region (`pt`), or a region with no voice (`en-AU`), lists the nearest voices first. [Choose a voice](choose_voice.md) shows the output of each case. |
+| `--lang LANG` | List the voices for a language. A tag with a region (`pt-PT`) keeps the voices of that region. A tag with no region (`pt`), or a region with no voice (`en-AU`), lists the nearest voices first. [Voice manager](voice_manager.md#1-list-the-voices-for-your-language) shows the output of each case. |
 | `-v`, `--verbose` | Print the id, name, language, engine, phoneme type, model URL and config URL of each voice. A voice that needs a reference clip also gets the line `Requires reference: yes (needs a SynthesisConfig.reference / a style path)`. |
 
 Each line starts with the voice id. A voice with a display name shows that name after the language, for example `* pockettts/it/alba (it) - Pocket TTS Alba`.

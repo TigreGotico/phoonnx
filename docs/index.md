@@ -19,8 +19,7 @@ phoonnx runs text-to-speech voices from many ecosystems through ONNX Runtime, an
 
 ## Voices
 
-- [Choose a voice](choose_voice.md): list the voices for a language, see which extra each one needs and how large it is, and hear it first.
-- [Voice manager](voice_manager.md): find, download and load voices from Python with `TTSModelManager`.
+- [Voice manager](voice_manager.md): list the voices for a language, see which extra each one needs and how large it is, hear it first, and find, download and load voices from Python with `TTSModelManager`.
 - [CLI reference](cli.md): every `phoonnx-voices` command, with its output and exit status.
 - [Precision variants](precision.md): load the smaller int8 files of a voice, and see how phoonnx picks full or int8 files.
 - [Use phoonnx offline](offline.md): download voices while online, then speak with no network.

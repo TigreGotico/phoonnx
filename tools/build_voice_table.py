@@ -70,7 +70,7 @@ def render(records: list) -> str:
         "source: tools/voice_qa.py, docs/data/voice_qa.json, tools/build_voice_table.py",
         "generated: yes, by tools/build_voice_table.py from docs/data/voice_qa.json",
         "verify: .venv/bin/python -I tools/build_voice_table.py --check",
-        "see: voice_sweep.md, choose_voice.md",
+        "see: voice_sweep.md, voice_manager.md",
         "-->",
         "",
         f"This table shows how well the default voice of each leader language speaks. "
