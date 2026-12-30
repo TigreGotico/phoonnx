@@ -35,6 +35,12 @@ MODULE_EXTRAS = {
     "engines/yourtts.py": [],
     "engines/zipvoice.py": [],
     "preprocess/command.py": ["train-data"],
+    "preprocess/filtering.py": ["train-data"],
+    "preprocess/phoneme_map.py": ["train-data"],
+    "preprocess/phonevits_rows.py": ["train-data"],
+    "preprocess/resume.py": ["train-data"],
+    "preprocess/workers.py": ["train-data"],
+    "preprocess/writer.py": ["train-data"],
     "matcha/audio.py": [],
     "optispeech/model/generator/modules/attentions/s4d.py": ["train-optispeech"],
 }

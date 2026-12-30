@@ -1,65 +1,36 @@
 import dataclasses
 import functools
 import importlib.util
-import itertools
 import json
 import logging
-import multiprocessing
 import os
-import queue
-import re
-import unicodedata
 from collections import Counter
-from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, packages_distributions, version
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Tuple, Any, Set, Union, Callable
+from typing import Dict, List, Optional, Tuple, Any, Set
 
 import click
 import torch
-from tqdm import tqdm
 
-from phoonnx.config import PhonemeType, _voice_phonemizer, get_text_casing, Alphabet, lang_id_for, lang_key, \
-    voice_frontend
+from phoonnx.config import PhonemeType, _voice_phonemizer, Alphabet, lang_id_for, lang_key, voice_frontend
 from scriptconv.diacritics import diacritize
-from scriptconv.frontend import Chunk, Stages, TextFrontend
-from phoonnx.tokenizer import TTSTokenizer, DEFAULT_IPA_PHONEME_ID_MAP, DEFAULT_PAD_TOKEN, DEFAULT_BOS_TOKEN, \
-    phoneme_map_seed, untrained_map_symbols, \
-    DEFAULT_EOS_TOKEN, DEFAULT_BLANK_WORD_TOKEN
+from scriptconv.frontend import Stages, TextFrontend
+from phoonnx.tokenizer import TTSTokenizer, phoneme_map_seed, untrained_map_symbols
 from phoonnx.version import VERSION_STR
-from phoonnx_train.dataset_loaders import (PreprocessorConfig, Utterance,
-                                           ensure_audio_path,
-                                           known_loaders, load_source)
+from phoonnx_train.dataset_loaders import PreprocessorConfig, Utterance, ensure_audio_path, load_source
 from phoonnx_train.leak_check import HashList, describe
-from phoonnx_train.norm_audio import cache_norm_audio, make_silence_detector
-from phoonnx_train.segments import segment_phonemes
-from phoonnx_train.quality_filter import (FilterSpec, apply_quality_filters,
-                                          configure_asr_model,
-                                          configure_speaker_model,
-                                          configure_vad_model, known_scorers,
-                                          log_filter_summary, parse_filter_spec)
+from phoonnx_train.quality_filter import (FilterSpec, apply_quality_filters, configure_asr_model,
+                                          configure_speaker_model, configure_vad_model, log_filter_summary,
+                                          parse_filter_spec)
+from phoonnx_train.preprocess.filtering import _read_metrics_sidecar, _write_metrics_sidecar
+from phoonnx_train.preprocess.phoneme_map import DEFAULT_SPECIAL_PHONEME_ID_MAP, MAX_PHONEMES, tokenizer_reading
+from phoonnx_train.preprocess.phonevits_rows import check_unreadable, phonevits_fields, phonevits_symbols
+from phoonnx_train.preprocess.resume import (_has_rewritten_audio_path, _read_jsonl, _row_key, _utt_key,
+                                             _written_audio_base)
+from phoonnx_train.preprocess.workers import process_utterances
+from phoonnx_train.preprocess.writer import _CACHE_PATH_FIELDS, PathEncoder
 
 _LOGGER = logging.getLogger("preprocess")
-
-# Spawned workers: a forked child has the parent's thread pools but not their threads,
-# and its first parallel torch call waits for them without end.
-_WORKERS = multiprocessing.get_context("spawn")
-Process, Queue, JoinableQueue = _WORKERS.Process, _WORKERS.Queue, _WORKERS.JoinableQueue
-
-# Base phoneme map
-DEFAULT_SPECIAL_PHONEME_ID_MAP: Dict[str, int] = {
-    DEFAULT_PAD_TOKEN: 0,
-    DEFAULT_BOS_TOKEN: 1,
-    DEFAULT_EOS_TOKEN: 2,
-    DEFAULT_BLANK_WORD_TOKEN: 3,
-}
-MAX_PHONEMES = 256
-# Path fields of a dataset.jsonl row that hold cache files, such as an engine
-# step's d-vector. audio_path has its own override.
-_CACHE_PATH_FIELDS: Tuple[str, ...] = tuple(
-    field.name for field in dataclasses.fields(Utterance)
-    if field.type == Optional[Path] and field.name != "audio_path")
-# -----------------------------------------------------------------------------
 
 def phonemizer_registry(phonemizer: Any) -> Tuple[str, str]:
     """Name the distribution the phonemizer class came from, and its version.
@@ -94,24 +65,6 @@ def phonemizer_identity(phonemizer: Any, lang: str) -> Dict[str, Optional[str]]:
     return dataclasses.asdict(phonemizer.identity(lang))
 
 
-class PathEncoder(json.JSONEncoder):
-    """JSON encoder for Path objects."""
-
-    def default(self, o: Any) -> Union[str, Any]:
-        """
-        Converts Path objects to strings for serialization.
-
-        Args:
-            o: The object to serialize.
-
-        Returns:
-            The serialized string representation or the default JSON serialization.
-        """
-        if isinstance(o, Path):
-            return str(o)
-        return super().default(o)
-
-
 def build_row_frontend(phoneme_type: PhonemeType, alphabet: Alphabet, model: Optional[str],
                        keep_punctuation: bool, add_diacritics: bool, default_language: str,
                        language: Optional[str] = None, text_only: bool = False) -> TextFrontend:
@@ -140,12 +93,6 @@ def build_frontend(phoneme_type: PhonemeType, alphabet: Alphabet, model: Optiona
     return voice_frontend(phonemizer, language, Stages(diacritize=add_diacritics), strict=True)
 
 
-def row_language(utt: Utterance, config: PreprocessorConfig) -> Optional[str]:
-    """The language code of the ``--lang-column`` of *utt*, or None when the row has none or has the default language."""
-    code = utt.extras.get(config.lang_column) if config.lang_column else None
-    return code if code and code != config.language else None
-
-
 def _parse_lang_id_map(ctx: click.Context, param: click.Parameter, text: Optional[str]) -> Dict[str, int]:
     """The map of ``--lang-id-map``: ``'pt=0,pt-PT=1'`` gives ``{"pt": 0, "pt-PT": 1}``."""
     if not text:
@@ -164,125 +111,6 @@ def _parse_lang_id_map(ctx: click.Context, param: click.Parameter, text: Optiona
         raise click.BadParameter(f"has one language more than once: {', '.join(repeated)}",
                                  param_hint="--lang-id-map")
     return dict(pairs)
-
-
-def phonemize_worker(
-        config: PreprocessorConfig,
-        task_queue: JoinableQueue,
-        result_queue: Queue,
-        make_frontend: Callable[..., TextFrontend],
-) -> None:
-    """
-    Worker process for phonemization and audio processing.
-
-    Args:
-        config: The configuration object containing runtime parameters.
-        task_queue: Queue for receiving batches of Utterance objects.
-        result_queue: Queue for sending processed results (Utterance, set of phonemes).
-        make_frontend: Builds this worker's text frontend; called with the language
-            code of a row that has another language than ``config.language``
-            (``--lang-column``), and with no argument for the rest. The worker
-            keeps one frontend for each language, and builds its
-            own because a loaded phonemizer may hold native handles that do not
-            pickle, and a spawned process pickles every argument.
-    """
-    # A spawned process has no log setup of its parent.
-    logging.basicConfig(level=logging.DEBUG if config.debug else logging.INFO)
-    logging.getLogger("numba").setLevel(logging.WARNING)
-    try:
-        # Built on the first row that needs it: a run of precomputed phonemes
-        # never reads text, so a backend that rejects the language must not stop it.
-        frontends: Dict[Tuple[Optional[str], bool], TextFrontend] = {}
-
-        def frontend_for(language: Optional[str], text_only: bool = False) -> TextFrontend:
-            key = (language, text_only)
-            if key not in frontends:
-                frontends[key] = make_frontend(language, True) if text_only else (
-                    make_frontend(language) if language else make_frontend())
-            return frontends[key]
-
-        casing: Callable[[str], str] = get_text_casing(config.text_casing)
-        silence_detector = make_silence_detector()
-
-        while True:
-            # Get a batch of utterances to process
-            utterance_batch: Union[List[Utterance], None] = task_queue.get()
-            if utterance_batch is None:
-                # Signal to exit
-                task_queue.task_done()
-                break
-
-            for utt in utterance_batch:
-                try:
-                    language = row_language(utt, config)
-                    if utt.phonemes_precomputed:
-                        # Phonemes come verbatim from a dataset column: use them
-                        # as-is, never normalized or case-mangled.
-                        if not utt.phonemes:
-                            raise RuntimeError("empty precomputed phonemes")
-                    else:
-                        # Normalize, case, diacritize and phonemize as synthesis does
-                        utt.phonemes = frontend_for(language).phonemize_flat(
-                            utt.text, Stages(diacritize=config.add_diacritics, casing=casing))
-                        if not utt.phonemes:
-                            raise RuntimeError(f"Phonemes not found for '{utt.text}'")
-                    if config.phonevits:
-                        # NFC: a combining mark must not take a grapheme id of its own
-                        utt.prepared_text = unicodedata.normalize("NFC", frontend_for(
-                            language, utt.phonemes_precomputed).prepare(
-                            utt.text, Stages(diacritize=config.add_diacritics, casing=casing,
-                                             chunk=Chunk.SENTENCE)))
-
-                    # Process audio if not skipping
-                    if not config.skip_audio:
-                        audio_path = ensure_audio_path(utt, config.cache_dir)
-                        utt.audio_norm_path, utt.audio_spec_path, utt.spec_frames = cache_norm_audio(
-                            audio_path,
-                            config.cache_dir,
-                            silence_detector,
-                            config.sample_rate,
-                        )
-
-                    # Put the processed utterance and its phonemes into the result queue
-                    # The result is a tuple of (Utterance, set of unique phonemes in that utterance)
-                    symbols = utt.phonemes
-                    if config.segment_map and all(len(p) == 1 for p in utt.phonemes):
-                        # the tokenizer reads a longer item whole, so only single code points are cut
-                        symbols = segment_phonemes("".join(utt.phonemes))
-                    result_queue.put((utt, set(symbols)))
-                except Exception:
-                    _LOGGER.exception("Failed to process utterance: %s", utt.audio_path)
-                    result_queue.put((None, set()))
-
-            task_queue.task_done()
-
-    except Exception:
-        _LOGGER.exception("Worker process failed")
-        # A non-zero exit code is how the parent learns the worker is gone.
-        raise SystemExit(1)
-
-
-def next_result(result_queue: Queue, task_queue: JoinableQueue,
-                processes: List[Process]) -> Tuple[Optional[Utterance], Set[str]]:
-    """Wait for the next worker result; stop every worker when one has failed.
-
-    A worker that dies sends no result for the batch it held, and its stop
-    signal stays in the task queue, so waiting longer would never end. The
-    batches nobody will read stay in the pipe, so the queues' feeder threads
-    are not joined at exit.
-    """
-    while True:
-        try:
-            return result_queue.get(timeout=1.0)
-        except queue.Empty:
-            failed = [proc for proc in processes if proc.exitcode not in (None, 0)]
-            if failed:
-                for proc in processes:
-                    proc.terminate()
-                task_queue.cancel_join_thread()
-                result_queue.cancel_join_thread()
-                raise RuntimeError(f"{len(failed)} preprocessing worker(s) stopped, the first with "
-                                   f"exit code {failed[0].exitcode}; see the worker log above")
 
 
 @click.command(context_settings={"help_option_names": ["-h", "--help"]})
@@ -1074,63 +902,9 @@ def cli(
         # drop every row and still exit 0.
         diacritize("a", config.language)
 
-    batch_size: int = max(1, int(num_utterances / (config.max_workers * 2)))
-
-    task_queue: "JoinableQueue[Optional[List[Utterance]]]" = JoinableQueue()
-    # The result queue will hold tuples of (Utterance, set(phonemes))
-    result_queue: "Queue[Tuple[Optional[Utterance], Set[str]]]" = Queue()
-
-    # Start workers
-    processes: List[Process] = [
-        Process(
-            target=phonemize_worker,
-            args=(config, task_queue, result_queue, make_frontend)
-        )
-        for _ in range(config.max_workers)
-    ]
-
-    for proc in processes:
-        proc.start()
-
-    # Populate the task queue with batches
-    task_count: int = 0
-    for utt_batch in batched(utterances, batch_size):
-        task_queue.put(utt_batch)
-        task_count += len(utt_batch)
-
-    # Signal workers to stop
-    for _ in range(config.max_workers):
-        task_queue.put(None)
-
-    # Collect results from the queue with a progress bar. Phonemes read from a
-    # dataset column (precomputed) never expand the phoneme map: they are kept
-    # aside and validated against the final map so a mismatched inventory fails
-    # loudly instead of silently growing the vocab.
-    processed_utterances: List[Utterance] = []
-    all_phonemes: Set[str] = set()
-    precomputed_symbols: Set[str] = set()
-    num_from_column: int = 0
-    num_phonemized: int = 0
-    for _ in tqdm(range(task_count), desc="Processing utterances"):
-        result: Tuple[Optional[Utterance], Set[str]] = next_result(result_queue, task_queue, processes)
-        utt, unique_phonemes = result
-        if utt is not None:
-            processed_utterances.append(utt)
-            if utt.phonemes_precomputed:
-                precomputed_symbols.update(unique_phonemes)
-                num_from_column += 1
-            else:
-                all_phonemes.update(unique_phonemes)
-                num_phonemized += 1
-
-    # Wait for workers to finish
-    task_queue.join()
-    for proc in processes:
-        proc.join()
-
-    if phonemes_column:
-        _LOGGER.info("Phoneme source split: %d rows from column %r, %d phonemized.",
-                     num_from_column, phonemes_column, num_phonemized)
+    processed = process_utterances(config, utterances, make_frontend)
+    processed_utterances = processed.utterances
+    all_phonemes, precomputed_symbols = processed.phonemes, processed.precomputed_symbols
 
     # --- Build the final phoneme map from the collected phonemes ---
     _LOGGER.info("Building a phoneme map from collected dataset phonemes...")
@@ -1280,7 +1054,7 @@ def cli(
         unit_lists = {id(utt): phone_units(utt.phonemes or (), joined=not utt.phonemes_precomputed,
                                            dropped=unreadable)
                       for utt in processed_utterances}
-        _check_unreadable(unreadable, "phonematcher cannot read", allow_unreadable, "--allow-unreadable")
+        check_unreadable(unreadable, "phonematcher cannot read", allow_unreadable, "--allow-unreadable")
         grapheme_id_map, segment_ids = phonevits_symbols(config_data, processed_utterances, unit_lists)
         if teacher_config:
             teacher_tokenizer = TTSTokenizer.from_phoonnx_config(json.loads(teacher_config.read_text(encoding="utf-8")))
@@ -1383,7 +1157,7 @@ def cli(
 
     if teacher_missing:
         try:
-            _check_unreadable(teacher_missing, "the teacher has no symbol for", allow_teacher_gaps,
+            check_unreadable(teacher_missing, "the teacher has no symbol for", allow_teacher_gaps,
                               "--allow-teacher-gaps")
         except click.ClickException:
             dataset_tmp.unlink()
@@ -1481,202 +1255,3 @@ def cli(
 
 
 # -----------------------------------------------------------------------------
-
-def phonevits_symbols(config_data: Dict[str, Any], utterances: List[Utterance],
-                      units: Dict[int, List[Tuple[int, Optional[str]]]]) -> Tuple[Dict[str, int], Dict[str, int]]:
-    """Write the PhoneVITS symbols into *config_data*; return the grapheme map and the segment index map.
-
-    The grapheme ids start at 13, after the special ids. The segment inventory
-    (``ctc_segments``) lists the segments of all rows in sorted order, with the
-    feature vector of each. The VITS ``phoneme_id_map`` is dropped: a phone is
-    its feature vector. ``phoneme_type`` keeps the phonemizer that labelled the phones.
-    The equal-vector pairs of the inventory are logged.
-    """
-    from phoonnx_train.phonevits.units import (FIRST_GRAPHEME_ID, SPECIAL_IDS, equal_vector_pairs, feature_names,
-                                               phonematcher_version, segment_vector)
-
-    graphemes = sorted({c for utt in utterances for c in utt.prepared_text or "" if not c.isspace()})
-    grapheme_map = {c: FIRST_GRAPHEME_ID + i for i, c in enumerate(graphemes)}
-    inventory = sorted({segment for row in units.values() for _, segment in row if segment})
-    names = feature_names()
-    config_data.pop("phoneme_id_map")
-    config_data.update(
-        engine="phonevits", special_ids=SPECIAL_IDS, grapheme_id_map=grapheme_map, feature_names=names,
-        phonematcher_version=phonematcher_version(), ctc_segments=inventory,
-        segment_features=[segment_vector(segment, names) for segment in inventory],
-        num_symbols=FIRST_GRAPHEME_ID + len(grapheme_map))
-    groups = equal_vector_pairs(inventory, names)
-    for group in groups:
-        _LOGGER.warning("The segments %s have one feature vector: only their residual rows keep them apart, "
-                        "and an unseen segment cannot use the contrast", " ".join(group))
-    click.echo(f"PhoneVITS segments with an equal feature vector: {len(groups)} groups"
-               + (": " + "; ".join(" ".join(group) for group in groups) if groups else ": none"))
-    return grapheme_map, {segment: i for i, segment in enumerate(inventory)}
-
-
-def phonevits_fields(utt: Utterance, units: List[Tuple[int, Optional[str]]], grapheme_map: Dict[str, int],
-                     segment_ids: Dict[str, int], teacher_tokenizer: Optional[TTSTokenizer] = None,
-                     teacher_missing: Optional[Counter] = None) -> Dict[str, Any]:
-    """The ``text_ids``, ``phone_ids``, ``segment_index``, ``word_spans`` and ``teacher_ids`` of one utterance.
-
-    ``phone_ids`` and ``segment_index`` have BOS and EOS around the units, and
-    ``segment_index`` is -1 at every position that is not a phone. A word span holds the
-    [start, end) range of the word in ``text_ids`` and in ``phone_ids``. Text words split on
-    whitespace, phone words on the word blank. ``word_spans`` is None when the word counts
-    differ. ``teacher_ids`` is the ``phoneme_ids`` column of the row, or the phones in the
-    tokenization of *teacher_tokenizer* (a code point that it lacks is counted in
-    *teacher_missing*), or absent.
-    """
-    from phoonnx_train.phonevits.units import BOS, EOS, WORD, teacher_tokens
-
-    text = utt.prepared_text or ""
-    text_ids = [BOS] + [WORD if c.isspace() else grapheme_map[c] for c in text] + [EOS]
-    text_words = [(m.start() + 1, m.end() + 1) for m in re.finditer(r"\S+", text)]
-
-    phone_ids = [BOS] + [unit_id for unit_id, _ in units] + [EOS]
-    segment_index = [-1] + [segment_ids[segment] if segment else -1 for _, segment in units] + [-1]
-    phone_words: List[Tuple[int, int]] = []
-    for position, (unit_id, _) in enumerate(units, 1):
-        if unit_id == WORD:
-            continue
-        if phone_words and phone_words[-1][1] == position:
-            phone_words[-1] = (phone_words[-1][0], position + 1)
-        else:
-            phone_words.append((position, position + 1))
-
-    spans: Optional[List[Dict[str, List[int]]]] = None
-    if len(text_words) == len(phone_words):
-        spans = [{"text": [ts, te], "phone": [ps, pe]} for (ts, te), (ps, pe) in zip(text_words, phone_words)]
-    fields: Dict[str, Any] = {"text_ids": text_ids, "phone_ids": phone_ids, "segment_index": segment_index,
-                              "word_spans": spans}
-    if utt.extras.get("phoneme_ids"):
-        fields["teacher_ids"] = [int(i) for i in utt.extras["phoneme_ids"]]
-    elif teacher_tokenizer is not None:
-        # a teacher with an unknown id keeps every symbol, so nothing is missing
-        lacking = teacher_missing if teacher_tokenizer.unknown_id is None else None
-        fields["teacher_ids"] = teacher_tokenizer.tokenize(
-            teacher_tokens(utt.phonemes, teacher_tokenizer.vocabulary.char2idx, lacking,
-                           teacher_tokenizer.fold_compounds))
-    return fields
-
-
-def _check_unreadable(counts: Counter, what: str, allowed: bool, flag: str) -> None:
-    """Warn about each symbol in *counts*; fail unless *allowed*."""
-    if not counts:
-        return
-    listing = ", ".join(f"{symbol!r} x{count}" for symbol, count in counts.most_common())
-    if allowed:
-        _LOGGER.warning("%s %d symbols, which are dropped: %s", what, sum(counts.values()), listing)
-        return
-    raise click.ClickException(f"{what} {sum(counts.values())} symbols: {listing}. "
-                               f"Fix the data, or pass {flag} to drop them.")
-
-
-def _row_key(row: Dict[str, Any]) -> str:
-    """Resume identity for an existing dataset.jsonl row: row_id or audio path."""
-    return str(row.get("row_id") or row.get("audio_path") or "")
-
-
-def _utt_key(utt: Utterance) -> str:
-    """Resume identity for a freshly loaded utterance: row_id or audio path."""
-    return str(utt.row_id or utt.audio_path or "")
-
-
-def _written_audio_base(rows: List[Dict[str, Any]], jsonl_audio_path: Path, cache_dir: Path) -> Optional[Path]:
-    """The local audio base that *rows* were written with under *jsonl_audio_path*, or None.
-
-    A row of an audio file keeps its local path in ``row_id``. A row of embedded
-    audio was decoded to ``<cache_dir>/audio`` under the same file name.
-    """
-    for row in rows:
-        written = Path(row.get("audio_path") or "")
-        if written == jsonl_audio_path or not written.is_relative_to(jsonl_audio_path):
-            continue
-        tail = written.relative_to(jsonl_audio_path).parts
-        for local in (Path(row.get("row_id") or ""), cache_dir / "audio" / tail[-1]):
-            local = local.absolute()
-            if local.parts[-len(tail):] == tail:
-                return Path(*local.parts[:-len(tail)])
-    return None
-
-
-def _has_rewritten_audio_path(row: Dict[str, Any]) -> bool:
-    """Whether *row* was written with --jsonl-audio-path.
-
-    A row of an audio file keeps its local path in ``row_id``. A row of embedded
-    audio does not, so it never counts: its decoded file name is the hash of its
-    ``row_id`` under either base.
-    """
-    row_id = row.get("row_id")
-    audio_path = Path(row.get("audio_path") or "")
-    return (bool(row_id) and audio_path != Path("") and audio_path != Path(row_id)
-            and audio_path.name != f"{sha256(row_id.encode('utf-8')).hexdigest()}.wav")
-
-
-def _read_jsonl(path: Path) -> List[Dict[str, Any]]:
-    """Read existing dataset.jsonl rows, tolerating a truncated final line."""
-    rows: List[Dict[str, Any]] = []
-    with open(path, "r", encoding="utf-8") as handle:
-        for line in handle:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                rows.append(json.loads(line))
-            except json.JSONDecodeError:
-                _LOGGER.warning("Ignoring truncated/malformed row while resuming: %.60s", line)
-    return rows
-
-
-def _read_metrics_sidecar(path: Path) -> Dict[str, Dict[str, float]]:
-    """Load a metrics parquet sidecar into {row_id: {column: value}}."""
-    import pandas as pd
-    frame = pd.read_parquet(path)
-    out: Dict[str, Dict[str, float]] = {}
-    for record in frame.to_dict(orient="records"):
-        row_id = str(record.get("row_id", ""))
-        out[row_id] = {k: float(v) for k, v in record.items()
-                       if k != "row_id" and v is not None and not pd.isna(v)}
-    return out
-
-
-def _write_metrics_sidecar(path: Path, recorded: Dict[str, Dict[str, float]]) -> None:
-    """Write per-row computed metric values to a parquet sidecar (atomic)."""
-    import pandas as pd
-    rows = [{"row_id": row_id, **values} for row_id, values in recorded.items()]
-    tmp = Path(str(path) + ".tmp")
-    pd.DataFrame(rows).to_parquet(tmp)
-    tmp.rename(path)
-
-
-def tokenizer_reading(cfg: Dict[str, Any], utterances: List[Utterance]) -> Tuple[Set[str], Set[str], Set[str]]:
-    """How the tokenizer of *cfg* reads *utterances*: the symbols it cannot read
-    in phonemized rows and in dataset-column rows, and the map keys it uses."""
-    phonemized, from_column = TTSTokenizer.from_phoonnx_config(cfg), TTSTokenizer.from_phoonnx_config(cfg)
-    used: Set[int] = set()
-    for utt in utterances:
-        tokenizer = from_column if utt.phonemes_precomputed else phonemized
-        used.update(tokenizer.encode(utt.phonemes))
-    keys = {k for k, v in cfg["phoneme_id_map"].items()
-            if any(i in used for i in (v if isinstance(v, list) else [v]))}
-    return set(phonemized.not_found_characters), set(from_column.not_found_characters), keys
-
-
-def batched(iterable: Iterable[Any], n: int) -> Iterable[List[Any]]:
-    """
-    Batch data from an iterable into lists of length n. The last batch may be shorter.
-
-    Args:
-        iterable: The input iterable to be batched.
-        n: The desired size of each batch.
-
-    Yields:
-        List[Any]: A list representing a batch of items.
-    """
-    if n < 1:
-        raise ValueError("n must be at least one")
-    it = iter(iterable)
-    batch = list(itertools.islice(it, n))
-    while batch:
-        yield batch
-        batch = list(itertools.islice(it, n))

@@ -60,7 +60,7 @@ def _training_symbols(lang, texts, add_diacritics=False, text_casing="ignore"):
     tasks.put(None)
     make_frontend = partial(preprocess.build_frontend, config.phoneme_type, config.alphabet,
                             None, False, lang, add_diacritics)
-    with patch.object(preprocess.command, "make_silence_detector", return_value=MagicMock()):
+    with patch.object(preprocess.workers, "make_silence_detector", return_value=MagicMock()):
         preprocess.phonemize_worker(config, tasks, results, make_frontend)
     rows = []
     while not results.empty():

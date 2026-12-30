@@ -951,9 +951,9 @@ class TestSpectrogramTooShortSkip(unittest.TestCase):
             # clip trips the guard on its own -- the assertion would hold while
             # testing nothing the fake set up.
             import multiprocessing
-            with patch.object(preprocess.command, "Process",
+            with patch.object(preprocess.workers, "Process",
                               multiprocessing.get_context("fork").Process), \
-                    patch.object(preprocess.command, "cache_norm_audio", _fake_cache_norm_audio):
+                    patch.object(preprocess.workers, "cache_norm_audio", _fake_cache_norm_audio):
                 with self.assertLogs("preprocess", level="WARNING") as logs:
                     result = _invoke([
                         "-i", str(src), "-o", str(out), "-l", "en", "--phonemes-column", "phon",
@@ -1006,7 +1006,7 @@ class TestPhonemizeWorkerDirect(unittest.TestCase):
         task_q.put(list(utterances))
         task_q.put(None)
 
-        with patch.object(preprocess.command, "make_silence_detector",
+        with patch.object(preprocess.workers, "make_silence_detector",
                            return_value=_FakeSilenceDetector()):
             preprocess.phonemize_worker(config, task_q, result_q, partial(
                 voice_frontend, GraphemePhonemizer(), config.language))
@@ -1046,7 +1046,7 @@ class TestPhonemizeWorkerDirect(unittest.TestCase):
             config = self._config(tmp, skip_audio=True, add_diacritics=True, language="ar")
             task_q.put([Utterance(text="hi", audio_path=tmp / "a.wav")])
             task_q.put(None)
-            with patch.object(preprocess.command, "make_silence_detector", return_value=_FakeSilenceDetector()), \
+            with patch.object(preprocess.workers, "make_silence_detector", return_value=_FakeSilenceDetector()), \
                     patch.object(scriptconv_frontend, "diacritize",
                                  side_effect=lambda text, lang, **_: text + "a"):
                 preprocess.phonemize_worker(config, task_q, result_q, partial(
@@ -1123,7 +1123,7 @@ class TestPhonemizeWorkerDirect(unittest.TestCase):
             task_q.put([Utterance(text="hi", audio_path=tmp / "a.wav")])
             task_q.put(None)
 
-            with patch.object(preprocess.command, "make_silence_detector",
+            with patch.object(preprocess.workers, "make_silence_detector",
                                side_effect=RuntimeError("boom")):
                 with self.assertLogs("preprocess", level="ERROR") as logs, \
                         self.assertRaises(SystemExit) as exit_:
@@ -1171,7 +1171,7 @@ class TestFrameCountComesFromTheWorker(unittest.TestCase):
             def _refuse(*args, **kwargs):
                 raise AssertionError("the spectrogram was read back off disk")
 
-            with patch.object(preprocess.command, "cache_norm_audio", _fake), \
+            with patch.object(preprocess.workers, "cache_norm_audio", _fake), \
                     patch.object(torch, "load", _refuse):
                 with self.assertLogs("preprocess", level="WARNING") as logs:
                     result = _invoke([
@@ -1198,9 +1198,9 @@ class TestFrameCountComesFromTheWorker(unittest.TestCase):
             def _fake(audio_path, cache_dir, detector, sample_rate):
                 return norm_path, spec_path, None
 
-            with patch.object(preprocess.command, "Process",
+            with patch.object(preprocess.workers, "Process",
                               multiprocessing.get_context("fork").Process), \
-                    patch.object(preprocess.command, "cache_norm_audio", _fake):
+                    patch.object(preprocess.workers, "cache_norm_audio", _fake):
                 with self.assertLogs("preprocess", level="WARNING") as logs:
                     result = _invoke([
                         "-i", str(src), "-o", str(tmp / "out"), "-l", "en",
@@ -1309,9 +1309,9 @@ class TestWorkersBuildTheirOwnPhonemizer(unittest.TestCase):
             # The queues must come from the same context as the processes.
             forkserver = multiprocessing.get_context("forkserver")
             with patch.object(preprocess.command, "_voice_phonemizer", side_effect=with_native_handle), \
-                    patch.object(preprocess.command, "Process", forkserver.Process), \
-                    patch.object(preprocess.command, "Queue", forkserver.Queue), \
-                    patch.object(preprocess.command, "JoinableQueue", forkserver.JoinableQueue):
+                    patch.object(preprocess.workers, "Process", forkserver.Process), \
+                    patch.object(preprocess.workers, "Queue", forkserver.Queue), \
+                    patch.object(preprocess.workers, "JoinableQueue", forkserver.JoinableQueue):
                 result = click.testing.CliRunner().invoke(preprocess.cli, [
                     "-i", str(src), "-o", str(out), "-l", "en", "--skip-audio",
                     "--phoneme-type", "graphemes", "--alphabet", "unicode",
@@ -1354,10 +1354,10 @@ class TestAWorkerThatCannotStartStopsTheRun(unittest.TestCase):
                     "--max-workers", "2",
                 ])
 
-            with patch.object(preprocess.command, "make_silence_detector", broken_detector), \
-                    patch.object(preprocess.command, "Process", fork.Process), \
-                    patch.object(preprocess.command, "Queue", fork.Queue), \
-                    patch.object(preprocess.command, "JoinableQueue", fork.JoinableQueue):
+            with patch.object(preprocess.workers, "make_silence_detector", broken_detector), \
+                    patch.object(preprocess.workers, "Process", fork.Process), \
+                    patch.object(preprocess.workers, "Queue", fork.Queue), \
+                    patch.object(preprocess.workers, "JoinableQueue", fork.JoinableQueue):
                 runner = threading.Thread(target=run, daemon=True)
                 runner.start()
                 runner.join(timeout=60)
@@ -1393,10 +1393,10 @@ class TestAFailedRunExitsWithQueuedWork(unittest.TestCase):
                 for i in range(400):
                     f.write(json.dumps({"text": "word " * 500, "audio": f"{i}.wav"}) + "\\n")
             fork = multiprocessing.get_context("fork")
-            with patch.object(preprocess.command, "make_silence_detector", broken_detector), \\
-                    patch.object(preprocess.command, "Process", fork.Process), \\
-                    patch.object(preprocess.command, "Queue", fork.Queue), \\
-                    patch.object(preprocess.command, "JoinableQueue", fork.JoinableQueue):
+            with patch.object(preprocess.workers, "make_silence_detector", broken_detector), \\
+                    patch.object(preprocess.workers, "Process", fork.Process), \\
+                    patch.object(preprocess.workers, "Queue", fork.Queue), \\
+                    patch.object(preprocess.workers, "JoinableQueue", fork.JoinableQueue):
                 result = click.testing.CliRunner().invoke(preprocess.cli, [
                     "-i", str(src), "-o", str(out), "-l", "en", "--skip-audio",
                     "--phoneme-type", "graphemes", "--alphabet", "unicode",
