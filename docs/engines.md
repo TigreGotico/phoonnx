@@ -354,7 +354,7 @@ The table has one row for each name in the inference registry (`phoonnx.engines.
 | `vits_prior_split` | `VitsPriorSplitAdapter` | R4.8 | none | 2 | no |  |
 | `vits_streaming` | `VitsStreamingAdapter` | R4.8 | `ensure_split_vits` on a `vits` export | 0 | no | R2.7 |
 | `vosk` | `VitsAdapter` | R4.8 | none | 3 | no |  |
-| `xvits` | `XVitsAdapter` | R4.8 | none | 3 | no |  |
+| `xvits` | `XVitsAdapter` | `xvits` | `export_onnx` | 3 | no |  |
 | `yourtts` | `YourTTSAdapter` | `yourtts` | `export_onnx`, `scripts/conversion/yourtts` | 0 | no | R2.7 |
 | `zipvoice` | `ZipVoiceAdapter` | `zipvoice` | `export_onnx` | 0 | no | R2.7 |
 <!-- engine-matrix:end -->

@@ -1,5 +1,21 @@
 # Changelog
 
+## [15.3.0a1](https://github.com/TigreGotico/phoonnx/tree/15.3.0a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.2.0a1...15.3.0a1)
+
+**Merged pull requests:**
+
+- feat\(train\): train and export an x-vits voice [\#1607](https://github.com/TigreGotico/phoonnx/pull/1607) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.2.0a1](https://github.com/TigreGotico/phoonnx/tree/15.2.0a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.1.2a1...15.2.0a1)
+
+**Merged pull requests:**
+
+- feat\(xvits\): the x-vits 0.4 runtime and the three published voices in the index [\#1606](https://github.com/TigreGotico/phoonnx/pull/1606) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.1.2a1](https://github.com/TigreGotico/phoonnx/tree/15.1.2a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.1.1a2...15.1.2a1)
@@ -326,17 +342,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.2.1a1...13.3.0a1)
 
-**Merged pull requests:**
-
-- feat: index the Iberian Dii o2i voice [\#1434](https://github.com/TigreGotico/phoonnx/pull/1434) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [13.2.1a1](https://github.com/TigreGotico/phoonnx/tree/13.2.1a1) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.2.0a1...13.2.1a1)
-
-**Merged pull requests:**
-
-- fix: route TTSVoice.phonemize and the provenance check by language [\#1433](https://github.com/TigreGotico/phoonnx/pull/1433) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [13.2.0a1](https://github.com/TigreGotico/phoonnx/tree/13.2.0a1) (2026-12-12)
 
