@@ -3,16 +3,15 @@ import logging
 import os
 from collections import Counter
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple, Any, Set
+from typing import Dict, List, Optional, Tuple, Any
 
 import click
 import torch
 
 from phoonnx.config import PhonemeType, Alphabet, lang_id_for, lang_key
-from phoonnx.tokenizer import TTSTokenizer, phoneme_map_seed, untrained_map_symbols
+from phoonnx.tokenizer import TTSTokenizer
 from phoonnx.version import VERSION_STR
 from phoonnx_train.leak_check import describe
-from phoonnx_train.preprocess.phoneme_map import DEFAULT_SPECIAL_PHONEME_ID_MAP, MAX_PHONEMES, tokenizer_reading
 from phoonnx_train.preprocess.phonevits_rows import check_unreadable, phonevits_fields, phonevits_symbols
 from phoonnx_train.preprocess.settings import Settings
 from phoonnx_train.preprocess.workers import process_utterances
@@ -23,6 +22,7 @@ from phoonnx_train.preprocess.checks import check_options
 from phoonnx_train.preprocess.dataset import assign_speakers, check_leaks, load_sources
 from phoonnx_train.preprocess.resume import read_prior_config, resume_manifest, resumed_options
 from phoonnx_train.preprocess.filtering import filter_utterances
+from phoonnx_train.preprocess.phoneme_map import build_phoneme_map
 
 _LOGGER = logging.getLogger("preprocess")
 
@@ -572,82 +572,8 @@ def cli(
     make_frontend, phonemizer = prepare_text(config, utterances, keep_punctuation, lang_column, lang_id_map)
     processed = process_utterances(config, utterances, make_frontend)
     processed_utterances = processed.utterances
-    all_phonemes, precomputed_symbols = processed.phonemes, processed.precomputed_symbols
 
-    # --- Build the final phoneme map from the collected phonemes ---
-    _LOGGER.info("Building a phoneme map from collected dataset phonemes...")
-    corpus_phonemes: Set[str] = set(all_phonemes) | precomputed_symbols
-
-    if prev_config:
-        with open(prev_config) as f:
-            cfg = json.load(f)
-        # flatten list, same models (eg. piper) use a list of ids
-        prev_phoneme_id_map = {k: v if not isinstance(v, list) else v[0]
-                               for k, v in cfg["phoneme_id_map"].items()}
-
-        prev_num_symbols = cfg.get("num_symbols", MAX_PHONEMES)
-        _LOGGER.info(f"Loaded phoneme map from previous config: '{prev_config}'")
-        # The previous voice's tokenizer reads the corpus as the fine-tuned voice
-        # will, whether its map holds code points or whole segments.
-        all_phonemes, precomputed_symbols, corpus_phonemes = tokenizer_reading(cfg, processed_utterances)
-        all_phonemes.update(prev_phoneme_id_map.keys())
-        final_phoneme_id_map = prev_phoneme_id_map
-        _LOGGER.info("previous phoneme map contains %d phonemes.", len(final_phoneme_id_map))
-    else:
-        prev_num_symbols = MAX_PHONEMES
-        final_phoneme_id_map: Dict[str, int] = DEFAULT_SPECIAL_PHONEME_ID_MAP.copy()
-        if phonevits:
-            # the VITS phoneme map is not used by PhoneVITS; it must cover the column
-            all_phonemes = all_phonemes | precomputed_symbols
-        all_phonemes = phoneme_map_seed(all_phonemes,
-                                        ipa=phonemizer.alphabet == Alphabet.IPA,
-                                        include_defaults=not corpus_only_map)
-
-    # Filter out tokens that are already in the map
-    existing_keys: Set[str] = set(final_phoneme_id_map.keys())
-    new_phonemes: List[str] = sorted([p for p in all_phonemes
-                                      if p not in existing_keys]
-                                     )
-
-    _LOGGER.info("Collected %d new phonemes.", len(new_phonemes))
-
-    finetune_error = prev_config and len(new_phonemes)
-    if finetune_error:
-        if not drop_extra_phonemes:
-            raise ValueError("training data contains different phonemes than previous phoneme map! Can not finetune model")
-        else:
-            _LOGGER.error("training data contains different phonemes than previous phoneme map! "
-                          "Discarding new phonemes to still allow model finetuning")
-
-    current_id: int = len(final_phoneme_id_map)
-    for pho in new_phonemes:
-        if finetune_error:
-            _LOGGER.info(f"Discarded phoneme: {pho}")
-        else:
-            final_phoneme_id_map[pho] = current_id
-            current_id += 1
-            _LOGGER.debug(f"New phoneme: {pho}")
-
-    unused = [] if phonevits else untrained_map_symbols(final_phoneme_id_map, corpus_phonemes)
-    if unused:
-        _LOGGER.warning(
-            "%d phoneme map symbols never occur in the corpus and their embeddings will "
-            "not be trained; feeding them at inference produces undefined audio: %s",
-            len(unused), " ".join(unused))
-
-    if new_phonemes:
-        _LOGGER.info("Final phoneme map contains %d phonemes.", len(final_phoneme_id_map))
-
-    # Precomputed (column) phonemes must already be representable in the final
-    # map; a mismatched inventory fails loudly instead of expanding the vocab.
-    if precomputed_symbols:
-        missing = sorted(precomputed_symbols - set(final_phoneme_id_map))
-        if missing:
-            raise ValueError(
-                f"precomputed phonemes from column {phonemes_column!r} contain "
-                f"{len(missing)} symbol(s) absent from the final phoneme map: "
-                f"{' '.join(missing)}"
-            )
+    final_phoneme_id_map, prev_num_symbols = build_phoneme_map(settings, phonemizer, processed)
 
     # --- Write the final config.json ---
     _LOGGER.info("Writing dataset config...")
