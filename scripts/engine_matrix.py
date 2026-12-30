@@ -40,9 +40,10 @@ CONVERTERS = {
 }
 
 # The folders of scripts/conversion by the architecture whose upstream checkpoint they
-# export. None: the folder holds tools around an export, not a model exporter.
+# export. None: the folder holds shared code or tools around an export, not a model exporter.
 CONVERSION_DIRS = {
     "arktts": "arktts",
+    "coqui_common": None,  # the code that the three Coqui exporters share
     "coqui_fastpitch_export": "fastpitch",
     "coqui_glowtts_export": "glowtts",
     "coqui_vits_export": "vits",

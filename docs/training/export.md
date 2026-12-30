@@ -184,4 +184,4 @@ The same voice exports for Piper, because Piper joins `a` and `ɪ` into `aɪ` th
 
 ---
 
-[← PhoneVITS](phonevits.md) · [Home](../index.md) · [Matcha-TTS →](engines/matcha.md)
+[← PhoneVITS](phonevits.md) · [Home](../index.md) · [Training engine contract →](engine_contract.md)
