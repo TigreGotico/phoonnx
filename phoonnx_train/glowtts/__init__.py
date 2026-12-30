@@ -27,11 +27,11 @@ repository:
     encoder block, shared verbatim by GlowTTS's own text encoder).
   - ``phoonnx_train/vits/modules.py``     (``LayerNorm``, ``ConvReluNorm``,
     ``WN`` — WaveNet-style affine-coupling conditioner).
-  - ``phoonnx_train/vits/commons.py``     (``sequence_mask``,
-    ``generate_path``, ``init_weights``).
-  - ``phoonnx_train/vits/monotonic_align``  (compiled Cython
-    ``maximum_path`` — Monotonic Alignment Search dynamic-programming
-    kernel), reused unmodified rather than re-vendored.
+  - ``phoonnx_train/vits/commons.py``     (``generate_path``,
+    ``init_weights``).
+  - ``phoonnx_train/alignment_search.py``   (``sequence_mask``, and the
+    numpy Monotonic Alignment Search, through
+    ``phoonnx_train/vits/monotonic_align``).
   - ``phoonnx_train/vits/dataset.py`` + ``mel_processing.py``  (dataset /
     collation / mel-spectrogram extraction pipeline), reused unmodified —
     GlowTTS only needs mel features, no waveform.

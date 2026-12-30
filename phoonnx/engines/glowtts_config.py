@@ -16,8 +16,8 @@ here for backwards compatibility.
 from typing import Any, Dict
 
 from phoonnx.config import Alphabet, Engine, PhonemeType, VoiceConfig
-from phoonnx.compat import from_tokens_txt
-from phoonnx.tokenizer import BlankBetween
+from phoonnx.formats import from_tokens_txt
+from phoonnx.tokenizer import BlankBetween, TTSTokenizer, Vocabulary
 from phoonnx.engines.coqui_config import voice_config_from_coqui  # noqa: F401  (re-export)
 
 _PAD = "_"

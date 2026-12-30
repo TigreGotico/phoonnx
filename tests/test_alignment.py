@@ -12,7 +12,6 @@ Run everything (requires network on first run to download the voice):
 """
 import os
 import shutil
-import tempfile
 import unittest
 from dataclasses import fields, is_dataclass
 from pathlib import Path
@@ -541,7 +540,7 @@ class TestTwoStageEngineAlignment(unittest.TestCase):
 class TestSingleTokenZeroDimDuration(unittest.TestCase):
     """A single-token sentence makes every adapter's
     ``np.asarray(durations).squeeze()`` collapse a (1,1,1) tensor to a 0-d
-    array. Before the fix this made ``_reconstruct_alignments`` raise
+    array. Before the fix this made ``fold_alignments`` raise
     ``TypeError: object of type 'numpy.int64' has no len()`` instead of
     degrading to "alignments unavailable" like a length mismatch does.
     """

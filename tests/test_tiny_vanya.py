@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 from huggingface_hub import get_hf_file_metadata
 
-from phoonnx import compat
+from phoonnx import formats
 from phoonnx.config import (AudioPost, Engine, PhonemeType, Stages, SynthesisConfig,
                             VoiceConfig)
 from phoonnx.engines.base import AdapterSynthesisRequest
@@ -27,13 +27,13 @@ UPSTREAM = json.loads((Path(__file__).parent / "fixtures" / "tiny_vanya_m1.json"
 
 
 def _config(**engine_params):
-    config = VoiceConfig.from_dict(compat.convert_config(UPSTREAM))
+    config = VoiceConfig.from_dict(formats.convert_config(UPSTREAM))
     config.engine_params = engine_params
     return config
 
 
 def test_upstream_config_converts():
-    native = compat.convert_config(UPSTREAM)
+    native = formats.convert_config(UPSTREAM)
     assert native["engine"] == Engine.TINYVOCA.value
     assert native["phoneme_type"] == PhonemeType.TINY_VANYA.value
     assert native["lang_code"] == "ru-RU"
