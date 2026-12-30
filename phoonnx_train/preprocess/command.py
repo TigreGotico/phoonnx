@@ -11,12 +11,7 @@ import torch
 from phoonnx.config import PhonemeType, Alphabet, lang_id_for, lang_key
 from phoonnx.tokenizer import TTSTokenizer, phoneme_map_seed, untrained_map_symbols
 from phoonnx.version import VERSION_STR
-from phoonnx_train.dataset_loaders import Utterance, ensure_audio_path
 from phoonnx_train.leak_check import describe
-from phoonnx_train.quality_filter import (FilterSpec, apply_quality_filters, configure_asr_model,
-                                          configure_speaker_model, configure_vad_model, log_filter_summary,
-                                          parse_filter_spec)
-from phoonnx_train.preprocess.filtering import _read_metrics_sidecar, _write_metrics_sidecar
 from phoonnx_train.preprocess.phoneme_map import DEFAULT_SPECIAL_PHONEME_ID_MAP, MAX_PHONEMES, tokenizer_reading
 from phoonnx_train.preprocess.phonevits_rows import check_unreadable, phonevits_fields, phonevits_symbols
 from phoonnx_train.preprocess.settings import Settings
@@ -27,6 +22,7 @@ from phoonnx_train.preprocess.identity import (phonemizer_identity, phonemizer_r
 from phoonnx_train.preprocess.checks import check_options
 from phoonnx_train.preprocess.dataset import check_leaks, load_sources
 from phoonnx_train.preprocess.resume import read_prior_config, resume_manifest, resumed_options
+from phoonnx_train.preprocess.filtering import filter_utterances
 
 _LOGGER = logging.getLogger("preprocess")
 
@@ -553,45 +549,7 @@ def cli(
         return
 
     if quality_filters:
-        configure_vad_model(vad_model)
-        configure_speaker_model(speaker_model)
-        configure_asr_model(asr_model)
-        specs: List[FilterSpec] = [parse_filter_spec(f) for f in quality_filters]
-        total_before = len(utterances)
-
-        sidecar: Dict[str, Dict[str, float]] = {}
-        if metrics_in:
-            sidecar = _read_metrics_sidecar(metrics_in)
-
-        value_source = None
-        if filter_from_columns:
-            def value_source(utt: Utterance, column: str) -> Optional[float]:
-                if column in utt.extras and utt.extras[column] is not None:
-                    try:
-                        return float(utt.extras[column])
-                    except (TypeError, ValueError):
-                        return None
-                return sidecar.get(utt.row_id or "", {}).get(column)
-
-        recorded: Dict[str, Dict[str, float]] = {}
-        metrics_sink = None
-        if metrics_out:
-            def metrics_sink(row_id: str, column: str, value: float) -> None:
-                recorded.setdefault(row_id, {})[column] = value
-
-        utterances, dropped_counts = apply_quality_filters(
-            utterances,
-            specs,
-            audio_path_fn=lambda u: ensure_audio_path(u, config.cache_dir),
-            text_fn=lambda u: u.text,
-            id_fn=lambda u: u.row_id or str(u.audio_path),
-            value_source=value_source,
-            metrics_sink=metrics_sink,
-        )
-        log_filter_summary(total_before, dropped_counts, len(utterances))
-        if metrics_out and recorded:
-            _write_metrics_sidecar(metrics_out, recorded)
-            _LOGGER.info("Wrote metrics sidecar for %d rows to %s", len(recorded), metrics_out)
+        utterances = filter_utterances(settings, config, utterances)
         if not utterances:
             # A row the filter dropped never reaches dataset.jsonl, so a resume
             # meets it again as new; the manifest it resumes stays as it is.
