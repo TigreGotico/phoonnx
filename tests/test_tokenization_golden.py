@@ -243,6 +243,19 @@ def test_coqui_symbols_that_training_never_read(characters):
     assert len({ids[s] for s in "ˈˌ,:;"}) == 5 and espeak.keep_punctuation is True
 
 
+@pytest.mark.parametrize("cleaner", ["english_cleaners", "phoneme_cleaners", "multilingual_cleaners",
+                                     "french_cleaners", "portuguese_cleaners"])
+def test_coqui_cleaners_that_write_the_comma(cleaner):
+    from phoonnx.engines.coqui_config import voice_config_from_coqui
+    config = voice_config_from_coqui({"text_cleaner": cleaner, "characters": {
+        "characters": "ab", "punctuations": ";:,. ", "characters_class": "TTS.tts.models.vits.VitsCharacters"}},
+        lang_code="en")
+    vocabulary = config.tokenizer.vocabulary
+    ids = vocabulary.char2idx
+    assert ids[";"] == ids[":"] == ids[","]
+    assert vocabulary.idx2char[ids[","]] == ","
+
+
 def test_tokenization_coqui_vocab_order():
     from phoonnx.engines.glowtts_config import voice_config_from_coqui
     cfg = {"use_phonemes": False, "add_blank": True, "audio": {"sample_rate": 22050},

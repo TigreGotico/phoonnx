@@ -33,15 +33,22 @@ _COMMA_CLEANERS = {"english_cleaners", "phoneme_cleaners", "multilingual_cleaner
 
 
 def _as_trained(char2idx: Dict[str, Union[int, List[int]]], gruut: bool, text_cleaner: Any) -> None:
-    """Give each symbol of *char2idx* the ids that Coqui's text frontend gives it."""
+    """Give each symbol of *char2idx* the ids that Coqui's text frontend gives it.
+
+    A symbol that takes the id of another goes to the end of the map, so that the
+    other one names the id.
+    """
     if gruut:
         # gruut_wrapper.py: keep_stress is False and no config sets it, and
         # GRUUT_TRANS_TABLE writes the ASCII "g" as the IPA letter
         char2idx.update({mark: [] for mark in "ˈˌ" if mark in char2idx})
         if "ɡ" in char2idx:
+            char2idx.pop("g", None)
             char2idx["g"] = char2idx["ɡ"]
     if text_cleaner in _COMMA_CLEANERS and "," in char2idx:
-        char2idx[";"] = char2idx[":"] = char2idx[","]
+        for mark in ";:":
+            char2idx.pop(mark, None)
+            char2idx[mark] = char2idx[","]
 
 
 def voice_config_from_coqui(config: Dict[str, Any], *, lang_code: str,
