@@ -72,6 +72,15 @@ class SymbolEncoder:
 
     frontend: TextFrontend
     tokenizer: Any
+    final_marks: Mapping[str, str] = field(default_factory=dict)
+    """:attr:`phoonnx.config.VoiceConfig.final_marks` of the voice."""
+
+    def _given(self, symbols: Sequence[str]) -> List[str]:
+        """*symbols* with the mark that ends them as the voice reads it best."""
+        given = list(symbols)
+        if given and given[-1] in self.final_marks:
+            given[-1:] = self.final_marks[given[-1]]
+        return given
 
     def encode(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
         stages = stages_of(config)
@@ -84,13 +93,13 @@ class SymbolEncoder:
             if streams:
                 ids, streams = self.tokenizer.tokenize_with_streams(list(segment.phonemes), streams)
             else:
-                ids = self.tokenizer.tokenize(list(segment.phonemes))
+                ids = self.tokenizer.tokenize(self._given(segment.phonemes))
             if ids:
                 yield Utterance(text=segment.text, symbols=tuple(segment.phonemes), ids=tuple(ids),
                                 streams=streams)
 
     def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Utterance:
-        return Utterance(text=None, symbols=tuple(symbols), ids=tuple(self.tokenizer.tokenize(list(symbols))))
+        return Utterance(text=None, symbols=tuple(symbols), ids=tuple(self.tokenizer.tokenize(self._given(symbols))))
 
 
 @dataclass(frozen=True)

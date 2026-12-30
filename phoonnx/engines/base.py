@@ -330,7 +330,7 @@ class BaseOnnxAdapter(ABC):
         a ``TextEncoder`` of its own.
         """
         if type(self).encode_text is BaseOnnxAdapter.encode_text:
-            return SymbolEncoder(frontend, tokenizer)
+            return SymbolEncoder(frontend, tokenizer, getattr(voice_config, "final_marks", None) or {})
         voice = SimpleNamespace(config=voice_config, frontend=frontend, tokenizer=tokenizer)
         return TextEncoder(frontend, lambda text, config: self.encode_text(text, voice, config),
                            whole_text=True)

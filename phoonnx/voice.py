@@ -847,7 +847,8 @@ class TTSVoice:
             tokenizer = copy.copy(self.tokenizer)
             tokenizer.not_found_characters = set()
             encoder = (self.adapter.make_encoder(self.config, frontend, tokenizer)
-                       if isinstance(self.adapter, BaseOnnxAdapter) else SymbolEncoder(frontend, tokenizer))
+                       if isinstance(self.adapter, BaseOnnxAdapter)
+                       else SymbolEncoder(frontend, tokenizer, self.config.final_marks))
             for _ in encoder.encode(probe_text, SynthesisConfig()):
                 pass
             if tokenizer.not_found_characters:
@@ -911,7 +912,7 @@ class TTSVoice:
             if isinstance(adapter, BaseOnnxAdapter):
                 self._encoder = adapter.make_encoder(self.config, frontend, tokenizer)
             else:
-                self._encoder = SymbolEncoder(frontend, tokenizer)
+                self._encoder = SymbolEncoder(frontend, tokenizer, self.config.final_marks)
             self._encoder_parts = parts
         return self._encoder
 
