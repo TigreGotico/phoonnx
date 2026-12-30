@@ -708,10 +708,21 @@ class _Reader:
 
 
 def within_budget(pieces: list[Piece]) -> list[Piece]:
-    """`pieces` with the silence and sounds that do not fit :data:`_MAX_NONSPEECH_MS` cut (marks stay)."""
+    """`pieces` with the silence and sounds that do not fit :data:`_MAX_NONSPEECH_MS` cut (marks stay).
+
+    A piece with nothing to say or to report goes, and the piece after it takes its pause."""
     left = _MAX_NONSPEECH_MS
     kept: list[Piece] = []
+    empty: Piece | None = None
     for piece in pieces:
+        if empty is not None:
+            piece = replace(piece, pause_ms=piece.pause_ms + empty.pause_ms, broke=piece.broke or empty.broke,
+                            edge=piece.edge or empty.edge,
+                            mark_pauses=tuple(at + empty.pause_ms for at in piece.mark_pauses))
+            empty = None
+        if not (piece.text or piece.sound is not None or piece.marks):
+            empty = piece
+            continue
         pause = min(piece.pause_ms, left)
         left -= pause
         sound = piece.sound

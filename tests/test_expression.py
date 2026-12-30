@@ -10,7 +10,7 @@ from phoonnx import audio_fx
 from phoonnx.config import SpeakerReference
 from phoonnx.expression import MANNERS, dramatized, is_joke
 from phoonnx.sounds import Sounds
-from phoonnx.ssml import Piece, parse_ssml
+from phoonnx.ssml import Piece, parse_ssml, within_budget
 from tests.test_pauses import RATE, _config, _make
 
 LENGTHS = {"laugh": 1500, "giggle": 900, "sob": 1500, "cry": 1800, "scream": 1200, "sigh": 900, "gasp": 500}
@@ -233,6 +233,15 @@ def test_a_laugh_cut_by_a_mark_is_made_once(between, kept):
     assert ("".join(name for p in pieces for name in p.marks), sum(p.pause_ms for p in pieces)) == kept
     after = dramatized(parse_ssml(f"<speak>ha{between}ha! Come in.</speak>", "en"), "en", LENGTHS.get)
     assert [bool(p.sound) for p in after] == [True, False] and after[1].text.strip() == "Come in." and after[1].marks == ("m",)
+
+
+def test_a_pause_inside_a_laugh_is_kept():
+    """The words around the pause became the laugh. The pause goes to the next words, before their mark."""
+    asked = parse_ssml('<speak>ha<break time="300ms"/>ha!<mark name="m"/>Come in.</speak>', "en")
+    pieces = within_budget(dramatized(asked, "en", LENGTHS.get))
+    assert [p.sound[0] for p in pieces if p.sound] == ["laugh"]
+    assert sum(p.pause_ms for p in pieces) == 300
+    assert (pieces[-1].marks, pieces[-1].mark_pauses) == (("m",), (300,))
 
 
 @pytest.mark.parametrize("text", ["« " * 20000, "« a » cria " * 5000, "ha " * 20000, "— a, dit-il " * 5000, "," * 50000,
