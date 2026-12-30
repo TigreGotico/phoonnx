@@ -32,7 +32,8 @@ from scriptconv.phonemizers.base import BasePhonemizer, PhonemizedChunks
 from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads
 from phoonnx.reference_audio import load_reference_audio
 from phoonnx import audio_fx
-from phoonnx.ssml import parse_ssml
+from phoonnx.ssml import Piece, parse_ssml
+from phoonnx.ssml.pieces import Mark
 from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError, VoiceLoadError
 from phoonnx.language_readers import LanguageReaders
 from phoonnx.loading import adapter_name, check_num_symbols, streaming_graphs
@@ -792,27 +793,24 @@ class TTSVoice:
             return AudioChunk(sample_rate=at_rate, sample_width=2, sample_channels=1,
                               audio_float_array=samples)
 
-        def lead_in(pause_ms: int, marks: Sequence[str], offsets: Sequence[int],
-                    at_rate: int) -> Iterable[AudioChunk]:
+        def lead_in(pause_ms: int, marks: Sequence[Mark], at_rate: int) -> Iterable[AudioChunk]:
             """A pause with its marks inside it, each at the millisecond it was written at."""
-            offsets = list(offsets) + [pause_ms] * (len(marks) - len(offsets))
             done_ms = 0
-            for name, at in zip(marks, offsets):
-                at = min(max(at, done_ms), pause_ms)
+            for mark in marks:
+                at = min(max(mark.at_ms, done_ms), pause_ms)
                 if at > done_ms:
                     yield passed(silence(at_rate * at // 1000 - at_rate * done_ms // 1000, at_rate))
                     done_ms = at
                 if on_mark is not None:
-                    on_mark(name, elapsed())
+                    on_mark(mark.name, elapsed())
             if pause_ms > done_ms:
                 yield passed(silence(at_rate * pause_ms // 1000 - at_rate * done_ms // 1000, at_rate))
 
-        def sound(piece: Any, at_rate: int) -> Iterable[AudioChunk]:
+        def sound(piece: Piece, at_rate: int) -> Iterable[AudioChunk]:
             """A piece with no words: its pause and marks, then its sound if it has one."""
-            yield from lead_in(piece.pause_ms, piece.marks, piece.mark_pauses, at_rate)
+            yield from lead_in(piece.pause_ms, piece.marks, at_rate)
             if piece.sound is not None:
-                kind, ms, volume = piece.sound
-                yield passed(tone(kind, ms, volume, at_rate))
+                yield passed(tone(piece.sound.kind, piece.sound.ms, piece.sound.volume, at_rate))
 
         for piece in parse_ssml(ssml, voice_lang, self.frontend, self.adapter.takes_symbols):
             if piece.sound is not None or not piece.text:
@@ -821,15 +819,15 @@ class TTSVoice:
                 else:
                     yield from sound(piece, rate)
                 continue
-            lead = [piece.pause_ms, list(piece.marks), list(piece.mark_pauses)]
+            lead = [piece.pause_ms, piece.marks]
 
             def before_audio(at_rate: int) -> Iterable[AudioChunk]:
                 """The sounds still waiting, then the pause and the marks, ahead of a piece's audio."""
                 while waiting:
                     yield from sound(waiting.popleft(), at_rate)
-                pause_ms, marks, offsets = lead
-                lead[:] = [0, [], []]
-                yield from lead_in(pause_ms, marks, offsets, at_rate)
+                pause_ms, marks = lead
+                lead[:] = [0, ()]
+                yield from lead_in(pause_ms, marks, at_rate)
 
             settings: Dict[str, Any] = {}
             if piece.rate != 1.0:
@@ -863,8 +861,8 @@ class TTSVoice:
                 # Silence is made at the rate of the speech that follows it, which post-processing
                 # (e.g. super-resolution) may have moved off the model's native rate.
                 yield from before_audio(chunk.sample_rate)
-                if piece.breaths and index and index % piece.breaths[2] == 0:
-                    yield passed(tone("breath", piece.breaths[1], piece.breaths[0], chunk.sample_rate))
+                if piece.breaths and index and index % piece.breaths.every == 0:
+                    yield passed(tone("breath", piece.breaths.ms, piece.breaths.volume, chunk.sample_rate))
                 chunk = self._with_effects(chunk, effects_piece,
                                            seed=None if seed is None else seed + 1000 + index)
                 yield passed(self._declicked(chunk))
@@ -873,7 +871,7 @@ class TTSVoice:
         for piece in waiting:  # no words at all: the model's own rate
             yield from sound(piece, self.config.sample_rate)
 
-    def _native_pitch(self, piece: Any, base: SynthesisConfig) -> Tuple[Dict[str, Any], bool]:
+    def _native_pitch(self, piece: Piece, base: SynthesisConfig) -> Tuple[Dict[str, Any], bool]:
         """The engine's own pitch keys for a piece's ``<prosody pitch>`` and ``range``, and
         whether they make the pitch shift (else it is left to the finished audio).
 
@@ -924,7 +922,7 @@ class TTSVoice:
             return None
 
     @staticmethod
-    def _fitted(chunks: list, piece: Any) -> list:
+    def _fitted(chunks: list, piece: Piece) -> list:
         """`chunks` stretched or squeezed together to the piece's ``duration`` (or under its maximum).
 
         The factor is the same for every chunk and stays within 0.5 to 2: past that the speech is
@@ -966,7 +964,7 @@ class TTSVoice:
         return replace(chunk, audio_float_array=smoothed, _audio_int16_array=None, _audio_int16_bytes=None)
 
     @staticmethod
-    def _with_effects(chunk: AudioChunk, piece: Any, seed: Optional[int] = None) -> AudioChunk:
+    def _with_effects(chunk: AudioChunk, piece: Piece, seed: Optional[int] = None) -> AudioChunk:
         """`chunk` with the piece's pitch shift and effects applied (the chunk itself if none)."""
         if not piece.pitch and not piece.effects:
             return chunk
