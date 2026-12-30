@@ -207,6 +207,8 @@ phoonnx/engines/omnivoice/text.py
 Copyright 2026 Xiaomi Corp. (authors: Han Zhu)
 
 Licensed under the Apache License, Version 2.0. The text of the licence is in
-LICENSE. Changes: audio.py and text.py are written again without torch and
-torchaudio, on numpy. audio.py uses pydub when it is installed. duration.py
-lacks the example at the end of the file. lang_map.py is not changed.
+LICENSE. Changes: audio.py is written again on numpy, without torch and
+torchaudio, and uses pydub when it is installed. text.py holds three functions
+of two upstream files, and its tokenizer returns a list, not a torch tensor.
+duration.py lacks the example at the end of the file. lang_map.py is not
+changed.
