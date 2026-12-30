@@ -80,7 +80,7 @@ class VitsTrainingEngine(BaseTrainingEngine):
         ]
 
         extra = dict(config.extra)
-        num_langs = _dataset_config(dataset_files).get("num_langs")
+        num_langs = read_config_beside(dataset_files).get("num_langs")
         if isinstance(num_langs, int) and num_langs > 1:
             extra.setdefault("n_langs", num_langs)
         # the language embedding has the size of the conditioning vector
@@ -381,7 +381,7 @@ class VitsTrainingEngine(BaseTrainingEngine):
         # ------------------------------------------------------------------
         # Normal checkpoint loading
         # ------------------------------------------------------------------
-        ckpt = self._checkpoint_model(checkpoint_path)
+        ckpt = self.checkpoint_model(checkpoint_path)
         if model.model_g.enc_p.input_layer is None and ckpt.model_g.enc_p.input_layer is not None:
             _LOG.info("Baking the checkpoint's feature input layer into an id embedding")
             ckpt.model_g.enc_p.bake_input()
@@ -424,7 +424,7 @@ class VitsTrainingEngine(BaseTrainingEngine):
         return not (_adds_language_embedding(model, state_dict) or _adds_prosody(model, state_dict))
 
     @staticmethod
-    def _checkpoint_model(checkpoint_path: Path) -> "pl.LightningModule":
+    def checkpoint_model(checkpoint_path: Path) -> "pl.LightningModule":
         """The model of a checkpoint. A file that Lightning did not write holds
         ``hyper_parameters`` and ``state_dict``, as a Lightning checkpoint does."""
         from phoonnx_train.torch_compat import read_checkpoint, trusting_torch_load
@@ -515,7 +515,7 @@ def _adds_language_embedding(model: "pl.LightningModule", state_dict: Dict[str, 
     return model.model_g.emb_l is not None and "model_g.emb_l.weight" not in state_dict
 
 
-def _dataset_config(dataset_files: List[Path]) -> Dict[str, Any]:
+def read_config_beside(dataset_files: List[Path]) -> Dict[str, Any]:
     """The ``config.json`` beside the first dataset file that has one."""
     for path in dataset_files:
         config_path = path.parent / "config.json"

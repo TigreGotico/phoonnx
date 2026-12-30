@@ -53,7 +53,7 @@ class ScoreTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, \
                 mock.patch("importlib.util.find_spec", return_value=object()), \
                 mock.patch.object(quality_filter, "utmos_score", lambda *a: next(mos)), \
-                mock.patch.object(quality_filter, "_get_asr_model",
+                mock.patch.object(quality_filter, "get_asr_model",
                                   lambda: mock.Mock(recognize=lambda *a, **k: next(heard))):
             self._wavs(d)
             scores = recipe.score_quality(Path(d), {"a": "the cat sat down", "b": "No."})
@@ -100,6 +100,18 @@ class RecipeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             torch.save({"utts": utts}, Path(d) / "p.pt")
             self.assertEqual(recipe.unvoiced_styles(str(Path(d) / "p.pt"), r"^([a-z]+)_"), ["whisper"])
+
+
+class SharedNamesTest(unittest.TestCase):
+    def test_the_names_that_modules_share_are_public(self):
+        from phoonnx.engines.xvits import VOICELESS, VOWELS
+        from phoonnx_train.engines.vits import VitsTrainingEngine, read_config_beside
+
+        self.assertIn("a", VOWELS)
+        self.assertIn("p", VOICELESS)
+        for shared in (read_config_beside, VitsTrainingEngine.checkpoint_model, quality_filter.get_asr_model,
+                       quality_filter.word_error_rate):
+            self.assertFalse(shared.__name__.startswith("_"), shared.__name__)
 
 
 class DataStageTest(unittest.TestCase):

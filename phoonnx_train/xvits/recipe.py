@@ -455,9 +455,9 @@ def score_quality(wav_dir: Path, texts: Dict[str, str]) -> Dict[str, float]:
         if "onnx_asr" not in missing:
             # the scorer compares words as written: drop case and punctuation on both sides
             plain = lambda s: " ".join(re.sub(r"[^\w\s']", " ", s.lower()).split())
-            hypothesis = quality_filter._get_asr_model().recognize(audio, sample_rate=sr)
+            hypothesis = quality_filter.get_asr_model().recognize(audio, sample_rate=sr)
             n = len(plain(text).split())
-            errors += quality_filter._word_error_rate(plain(text), plain(str(hypothesis))) * n
+            errors += quality_filter.word_error_rate(plain(text), plain(str(hypothesis))) * n
             words += n
     out = {}
     if mos:
