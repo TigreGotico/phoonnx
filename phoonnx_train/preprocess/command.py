@@ -20,7 +20,7 @@ from phoonnx_train.preprocess.writer import _CACHE_PATH_FIELDS, PathEncoder
 from phoonnx_train.preprocess.identity import (phonemizer_identity, phonemizer_registry,
                                               prepare_text)
 from phoonnx_train.preprocess.checks import check_options
-from phoonnx_train.preprocess.dataset import check_leaks, load_sources
+from phoonnx_train.preprocess.dataset import assign_speakers, check_leaks, load_sources
 from phoonnx_train.preprocess.resume import read_prior_config, resume_manifest, resumed_options
 from phoonnx_train.preprocess.filtering import filter_utterances
 
@@ -561,17 +561,8 @@ def cli(
     num_utterances: int = len(utterances)
     _LOGGER.info("Found %d utterances.", num_utterances)
 
-    # Count speakers and assign IDs
-    speaker_counts: Counter[str] = Counter(u.speaker for u in utterances if u.speaker)
-    is_multispeaker: bool = len(speaker_counts) > 1
-    speaker_ids: Dict[str, int] = {}
-    if is_multispeaker:
-        _LOGGER.info("%s speakers detected", len(speaker_counts))
-        # Assign speaker ids by most number of utterances first
-        for speaker_id, (speaker, _) in enumerate(speaker_counts.most_common()):
-            speaker_ids[speaker] = speaker_id
-    else:
-        _LOGGER.info("Single speaker dataset")
+    speakers = assign_speakers(utterances)
+    speaker_counts, is_multispeaker, speaker_ids = speakers
 
     # --- Single Pass: Process audio/phonemes and collect results ---
     _LOGGER.info("Starting single pass processing with %d workers...", config.max_workers)

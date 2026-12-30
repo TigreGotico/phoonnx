@@ -1,8 +1,9 @@
 """Load the utterances of every source."""
 import logging
 import os
+from collections import Counter
 from pathlib import Path
-from typing import List, Optional, Set, Tuple
+from typing import Dict, List, NamedTuple, Optional, Set, Tuple
 
 import click
 
@@ -81,3 +82,26 @@ def check_leaks(settings: Settings, utterances: List[Utterance],
                 raise click.ClickException("No utterances left after the leak check.")
 
     return utterances, leaks_dropped
+
+
+class Speakers(NamedTuple):
+    """The speakers of a corpus; *ids* is empty for a single speaker."""
+    counts: Counter
+    is_multispeaker: bool
+    ids: Dict[str, int]
+
+
+def assign_speakers(utterances: List[Utterance]) -> Speakers:
+    """Count the speakers of *utterances* and give each an id."""
+    speaker_counts: Counter[str] = Counter(u.speaker for u in utterances if u.speaker)
+    is_multispeaker: bool = len(speaker_counts) > 1
+    speaker_ids: Dict[str, int] = {}
+    if is_multispeaker:
+        _LOGGER.info("%s speakers detected", len(speaker_counts))
+        # Assign speaker ids by most number of utterances first
+        for speaker_id, (speaker, _) in enumerate(speaker_counts.most_common()):
+            speaker_ids[speaker] = speaker_id
+    else:
+        _LOGGER.info("Single speaker dataset")
+
+    return Speakers(speaker_counts, is_multispeaker, speaker_ids)
