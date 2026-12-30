@@ -1140,8 +1140,9 @@ def cli(
     if prev_config:
         with open(prev_config) as f:
             cfg = json.load(f)
-        # flatten list, same models (eg. piper) use a list of ids
-        prev_phoneme_id_map = {k: v if not isinstance(v, list) else v[0]
+        # a one-id list, as piper writes, is that id. A symbol with no id or
+        # several keeps its list
+        prev_phoneme_id_map = {k: v[0] if isinstance(v, list) and len(v) == 1 else v
                                for k, v in cfg["phoneme_id_map"].items()}
 
         prev_num_symbols = cfg.get("num_symbols", MAX_PHONEMES)
