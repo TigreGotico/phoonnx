@@ -66,7 +66,7 @@ each command.
 | Speak with no network | [Use phoonnx offline](docs/offline.md) |
 | Train and export your own voice | [Training quickstart](docs/training/quickstart.md) |
 | Use phoonnx as the OpenVoiceOS text-to-speech plugin | [OVOS plugin](docs/ovos_plugin.md) |
-| Run the `ghcr.io/tigregotico/phoonnx:dev` image as an HTTP server | [Docker TTS server](docs/docker.md), [Deployment](docs/deployment.md) |
+| Run the `ghcr.io/tigregotico/phoonnx:dev` image as an HTTP server | [Deployment](docs/deployment.md) |
 
 The [documentation index](docs/index.md) lists every page in reading order.
 

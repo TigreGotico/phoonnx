@@ -5,7 +5,7 @@ covers: how to configure ovos-tts-plugin-phoonnx in mycroft.conf, every config k
 source: phoonnx/opm.py:PhoonnxTTSPlugin, phoonnx/voice_cache.py:VoiceCache, pyproject.toml [project.entry-points."opm.tts"]
 generated: no
 verify: HF_HUB_OFFLINE=1 .venv/bin/python -m doctest -o ELLIPSIS -o NORMALIZE_WHITESPACE docs/ovos_plugin.md && .venv/bin/python -c "import re,sys; p=open('docs/ovos_plugin.md').read(); src=open('phoonnx/opm.py').read(); q=chr(96); t=p.split(chr(10)+'### Synthesis and cloning config keys',1)[1].split(chr(10)+'## ',1)[0]+p.split(chr(10)+'### Voice caching',1)[1].split(chr(10)+'### ',1)[0]; keys=[k for line in t.splitlines() if line.startswith('| ') for k in re.findall(q+'([a-z_-]+)'+q, line.split('|')[2] if line.count('|')>3 else line.split('|')[1])]; bad=[k for k in keys if chr(34)+k+chr(34) not in src]; print(len(keys), bad); sys.exit(1 if bad or not keys else 0)"
-see: docker.md, deployment.md, precision.md, cloning.md
+see: deployment.md, precision.md, cloning.md
 -->
 
 This page shows how to use phoonnx as the text-to-speech engine of OpenVoiceOS. It is for OpenVoiceOS users and integrators who configure the `ovos-tts-plugin-phoonnx` plugin.
@@ -326,4 +326,4 @@ phoonnx-voices list-voices --lang en-US
 
 ---
 
-[← Alphabet conversion model](alphabet_model.md) · [Home](index.md) · [Docker TTS server →](docker.md)
+[← Alphabet conversion model](alphabet_model.md) · [Home](index.md) · [Deployment →](deployment.md)
