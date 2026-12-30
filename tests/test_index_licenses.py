@@ -68,9 +68,12 @@ class TestIndexMatchesReport(unittest.TestCase):
         with open(os.path.join(ROOT, "docs", "data", "index_licenses_report.json")) as f:
             self.report = json.load(f)
         self.entries = {}
-        for path in glob.glob(os.path.join(ROOT, "phoonnx", "voice_index", "*.json")):
+        for path in sorted(glob.glob(os.path.join(ROOT, "phoonnx", "voice_index", "*.json"))):
             with open(path, encoding="utf-8") as f:
-                self.entries.update(json.load(f))
+                entries = json.load(f)
+            # A voice id in two files would hide one of its entries from the checks.
+            self.assertEqual(sorted(set(entries) & set(self.entries)), [], path)
+            self.entries.update(entries)
         self.repos = {v: REPO.match(e["model_url"]).group(1) for v, e in self.entries.items()}
 
     def test_the_report_has_one_record_for_each_index_repo(self):

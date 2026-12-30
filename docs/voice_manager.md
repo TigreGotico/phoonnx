@@ -309,7 +309,7 @@ python tools/index_licenses.py
 
 The script sends one anonymous request for each Hub repo and reads no model file. It waits when the Hub rate limit stops it.
 
-`python tools/index_licenses.py --remap` computes each `license` in the report again from its `raw_tag`, with no Hub request. `python tools/index_licenses.py --apply` writes `license` and `license_source` from the report into each index entry that has a proposal. The value is the tag of the Hub model card, as the uploader states it. It is not a legal review.
+`python tools/index_licenses.py --remap` computes each `license` in the report again from its `raw_tag`, with no Hub request. `python tools/index_licenses.py --apply` writes the `license` of the report, and the model card URL as `license_source`, into each index entry that has a proposal. The value is the tag of the Hub model card, as the uploader states it. It is not a legal review.
 
 ---
 
