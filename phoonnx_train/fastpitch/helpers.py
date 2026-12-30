@@ -1,41 +1,12 @@
 # average_over_durations is changed code of NVIDIA NeMo (Apache-2.0 and BSD-3-Clause): see NOTICE.
 """
-Alignment / masking helpers for the vendored ForwardTTS.
+Alignment helpers for the vendored ForwardTTS.
 
 Adapted from coqui-ai/TTS ``TTS/tts/utils/helpers.py`` (© Coqui GmbH,
-Mozilla Public License 2.0). Pure torch + numpy — the monotonic alignment
-search (MAS) uses the numpy fallback implementation, so no cython/numba
-build step is required.
+Mozilla Public License 2.0). Pure torch + numpy.
 """
-from typing import Optional
-
 import numpy as np
 import torch
-
-
-def sequence_mask(sequence_length: torch.Tensor, max_len: Optional[int] = None) -> torch.Tensor:
-    """[B] lengths -> [B, T_max] boolean mask."""
-    if max_len is None:
-        max_len = int(sequence_length.max().item())
-    seq_range = torch.arange(max_len, dtype=sequence_length.dtype, device=sequence_length.device)
-    return seq_range.unsqueeze(0) < sequence_length.unsqueeze(1)
-
-
-def generate_path(duration: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
-    """
-    Expand per-token durations to a hard alignment path.
-
-    duration: [B, T_en]
-    mask:     [B, T_en, T_de]
-    returns:  [B, T_en, T_de]
-    """
-    b, t_x, t_y = mask.shape
-    cum_duration = torch.cumsum(duration, dim=1)
-    cum_duration_flat = cum_duration.view(b * t_x)
-    path = sequence_mask(cum_duration_flat, t_y).to(mask.dtype)
-    path = path.view(b, t_x, t_y)
-    path = path - torch.nn.functional.pad(path, (0, 0, 1, 0, 0, 0))[:, :-1]
-    return path * mask
 
 
 def average_over_durations(values: torch.Tensor, durs: torch.Tensor) -> torch.Tensor:
@@ -73,6 +44,7 @@ def maximum_path(log_p: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
     mask:  [B, T_en, T_de]
     returns hard path [B, T_en, T_de]
     """
+    # not alignment_search.maximum_path: on a tie this one moves to the next token, that one stays
     max_neg_val = -np.inf
     value = (log_p * mask).detach().cpu().numpy().astype(np.float32)
     mask_np = mask.detach().cpu().numpy().astype(bool)

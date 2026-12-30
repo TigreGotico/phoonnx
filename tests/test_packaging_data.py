@@ -112,7 +112,8 @@ MPL = [
 
 VITS = "phoonnx_train/vits/"
 NORM_AUDIO = "phoonnx_train/norm_audio/"
-OPTISPEECH_NORM_AUDIO = "phoonnx_train/optispeech/dataset/feature_extractors/norm_audio/"
+OPTISPEECH_EXTRACTORS = "phoonnx_train/optispeech/dataset/feature_extractors/__init__.py"
+ALIGNMENT = "phoonnx_train/alignment_search.py"
 FASTPITCH = "phoonnx_train/fastpitch/"
 
 # Project: copyright line, parts of the licence text, files with its code.
@@ -121,18 +122,16 @@ NOTICE_ENTRIES = {
         *(VITS + name for name in (
             "attentions.py", "commons.py", "dataset.py", "lightning.py", "losses.py", "mel_processing.py",
             "models.py", "modules.py", "monotonic_align/__init__.py", "transforms.py", "wavfile.py")),
-        *(folder + name for folder in (NORM_AUDIO, OPTISPEECH_NORM_AUDIO)
-          for name in ("__init__.py", "trim.py", "vad.py")),
+        *(NORM_AUDIO + name for name in ("__init__.py", "trim.py", "vad.py")),
+        OPTISPEECH_EXTRACTORS, ALIGNMENT,
         "phoonnx_train/dataset_loaders.py", "phoonnx_train/engines/vits.py", "phoonnx_train/engines/yourtts.py",
         "phoonnx_train/fastpitch/lightning.py", "phoonnx_train/preprocess.py"}),
     "VITS": ("Copyright (c) 2021 Jaehyeon Kim", MIT, {
-        VITS + name for name in (
+        ALIGNMENT, *(VITS + name for name in (
             "attentions.py", "commons.py", "lightning.py", "losses.py", "mel_processing.py", "models.py",
-            "modules.py", "monotonic_align/__init__.py", "transforms.py")}),
+            "modules.py", "monotonic_align/__init__.py", "transforms.py"))}),
     "Glow-TTS": ("Copyright (c) 2020 Jaehyeon Kim", MIT, {
-        FASTPITCH + "helpers.py",
-        *(VITS + name for name in (
-            "attentions.py", "commons.py", "models.py", "modules.py", "monotonic_align/core_numpy.py"))}),
+        ALIGNMENT, *(VITS + name for name in ("attentions.py", "commons.py", "models.py", "modules.py"))}),
     "HiFi-GAN": ("Copyright (c) 2020 Jungil Kong", MIT, {
         VITS + name for name in ("commons.py", "losses.py", "mel_processing.py", "models.py", "modules.py")}),
     "WaveGlow": ("Copyright (c) 2018, NVIDIA Corporation", BSD, {VITS + "commons.py", VITS + "modules.py"}),
@@ -144,9 +143,9 @@ NOTICE_ENTRIES = {
         MIT, {VITS + "transforms.py"}),
     "SciPy": ("Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.", BSD, {VITS + "wavfile.py"}),
     "Silero VAD": ("Copyright (c) 2020-present Silero Team", MIT, {
-        NORM_AUDIO + "models/silero_vad.onnx", NORM_AUDIO + "vad.py", OPTISPEECH_NORM_AUDIO + "vad.py"}),
+        NORM_AUDIO + "models/silero_vad.onnx", NORM_AUDIO + "vad.py"}),
     "Coqui TTS": ("Copyright 2021 Coqui GmbH, 2020 TTS authors", MPL, {
-        VITS + "speaker_encoder.py", VITS + "monotonic_align/core_numpy.py",
+        VITS + "speaker_encoder.py", ALIGNMENT,
         *(FASTPITCH + name for name in (
             "__init__.py", "aligner.py", "helpers.py", "layers.py", "losses.py", "model.py"))}),
     "voxceleb_trainer": ("Copyright (c) 2020-present NAVER Corp.", MIT, {VITS + "speaker_encoder.py"}),

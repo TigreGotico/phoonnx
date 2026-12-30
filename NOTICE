@@ -32,9 +32,8 @@ phoonnx_train/vits/wavfile.py
 phoonnx_train/norm_audio/__init__.py
 phoonnx_train/norm_audio/trim.py
 phoonnx_train/norm_audio/vad.py
-phoonnx_train/optispeech/dataset/feature_extractors/norm_audio/__init__.py
-phoonnx_train/optispeech/dataset/feature_extractors/norm_audio/trim.py
-phoonnx_train/optispeech/dataset/feature_extractors/norm_audio/vad.py
+parts of phoonnx_train/optispeech/dataset/feature_extractors/__init__.py
+parts of phoonnx_train/alignment_search.py
 parts of phoonnx_train/dataset_loaders.py
 parts of phoonnx_train/engines/vits.py
 parts of phoonnx_train/engines/yourtts.py
@@ -77,6 +76,7 @@ parts of phoonnx_train/vits/models.py
 phoonnx_train/vits/modules.py
 parts of phoonnx_train/vits/monotonic_align/__init__.py
 phoonnx_train/vits/transforms.py
+parts of phoonnx_train/alignment_search.py
 
 Piper took this code from VITS. VITS contains code of Glow-TTS, HiFi-GAN,
 WaveGlow, Tacotron 2, Tensor2Tensor and Neural Spline Flows.
@@ -112,8 +112,7 @@ parts of phoonnx_train/vits/attentions.py
 parts of phoonnx_train/vits/commons.py
 parts of phoonnx_train/vits/models.py
 parts of phoonnx_train/vits/modules.py
-phoonnx_train/vits/monotonic_align/core_numpy.py
-parts of phoonnx_train/fastpitch/helpers.py
+parts of phoonnx_train/alignment_search.py
 ------------------------------------------------------------------------------
 
 MIT License
@@ -378,7 +377,6 @@ https://github.com/snakers4/silero-vad
 
 phoonnx_train/norm_audio/models/silero_vad.onnx
 parts of phoonnx_train/norm_audio/vad.py
-parts of phoonnx_train/optispeech/dataset/feature_extractors/norm_audio/vad.py
 ------------------------------------------------------------------------------
 
 MIT License
@@ -408,7 +406,7 @@ Coqui TTS
 https://github.com/coqui-ai/TTS (TTS/encoder/models and TTS/tts)
 
 phoonnx_train/vits/speaker_encoder.py
-phoonnx_train/vits/monotonic_align/core_numpy.py
+phoonnx_train/alignment_search.py
 phoonnx_train/fastpitch/__init__.py
 phoonnx_train/fastpitch/aligner.py
 parts of phoonnx_train/fastpitch/helpers.py
@@ -416,8 +414,8 @@ parts of phoonnx_train/fastpitch/layers.py
 phoonnx_train/fastpitch/losses.py
 phoonnx_train/fastpitch/model.py
 
-The function in core_numpy.py is maximum_path_numpy of Coqui TTS and maximum_path
-of Glow-TTS.
+maximum_path_numpy of alignment_search.py is maximum_path_numpy of Coqui TTS and
+maximum_path of Glow-TTS.
 ------------------------------------------------------------------------------
 
 Copyright 2021 Coqui GmbH, 2020 TTS authors

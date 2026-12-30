@@ -1,10 +1,11 @@
 # The timing signal is changed code of Tensor2Tensor (Apache-2.0), ported to PyTorch: see NOTICE.
 import logging
 import math
-from typing import Optional
 
 import torch
 from torch.nn import functional as F
+
+from phoonnx_train.alignment_search import duration_path
 
 _LOGGER = logging.getLogger("vits.commons")
 
@@ -106,27 +107,15 @@ def fused_add_tanh_sigmoid_multiply(input_a, input_b, n_channels):
     return acts
 
 
-def sequence_mask(length, max_length: Optional[int] = None):
-    if max_length is None:
-        max_length = length.max()
-    x = torch.arange(max_length, dtype=length.dtype, device=length.device)
-    return x.unsqueeze(0) < length.unsqueeze(1)
-
-
 def generate_path(duration, mask):
     """
     duration: [b, 1, t_x]
     mask: [b, 1, t_y, t_x]
     """
+    # a channel axis, and frames before tokens
     b, _, t_y, t_x = mask.shape
-    cum_duration = torch.cumsum(duration, -1)
-
-    cum_duration_flat = cum_duration.view(b * t_x)
-    path = sequence_mask(cum_duration_flat, t_y).type_as(mask)
-    path = path.view(b, t_x, t_y)
-    path = path - F.pad(path, (0, 0, 1, 0, 0, 0))[:, :-1]
-    path = path.unsqueeze(1).transpose(2, 3) * mask
-    return path
+    path = duration_path(duration, b, t_x, t_y, mask.dtype)
+    return path.unsqueeze(1).transpose(2, 3) * mask
 
 
 def clip_grad_value_(parameters, clip_value, norm_type=2):

@@ -31,7 +31,7 @@ from .text import VoiceText
 
 def load_model(checkpoint: Path, device: str = "cpu"):
     """The VitsModel of a checkpoint, ready for synthesis."""
-    return VitsTrainingEngine._checkpoint_model(checkpoint).eval().to(device)
+    return VitsTrainingEngine.checkpoint_model(checkpoint).eval().to(device)
 
 
 @click.command()
