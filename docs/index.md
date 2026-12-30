@@ -15,7 +15,7 @@ phoonnx runs text-to-speech voices from many ecosystems through ONNX Runtime, an
 ## Start
 
 - [Installation](installation.md): install phoonnx, pick the extras your voices need, and set up a GPU runtime.
-- [Usage guide](usage.md): download a voice and speak a WAV file from Python, then load voices, synthesize to a file or a stream, and tune each call.
+- [Usage guide](usage.md): download a voice and speak a WAV file from Python in about five minutes, then load voices, synthesize to a file or a stream, and tune each call.
 
 ## Voices
 
