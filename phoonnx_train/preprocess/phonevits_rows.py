@@ -128,5 +128,6 @@ def prepare_phonevits(settings: Settings, config_data: Dict[str, Any], utterance
     check_unreadable(unreadable, "phonematcher cannot read", settings.allow_unreadable, "--allow-unreadable")
     grapheme_id_map, segment_ids = phonevits_symbols(config_data, utterances, unit_lists)
     if settings.teacher_config:
-        teacher_tokenizer = TTSTokenizer.from_phoonnx_config(json.loads(settings.teacher_config.read_text(encoding="utf-8")))
+        teacher_config = json.loads(settings.teacher_config.read_text(encoding="utf-8"))
+        teacher_tokenizer = TTSTokenizer.from_phoonnx_config(teacher_config)
     return PhoneVITSRows(unit_lists, grapheme_id_map, segment_ids, teacher_tokenizer, unreadable, teacher_missing)

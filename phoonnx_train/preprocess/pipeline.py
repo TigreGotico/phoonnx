@@ -3,14 +3,13 @@ import logging
 
 import click
 
-from phoonnx_train.preprocess.settings import Settings
-
 from phoonnx_train.preprocess.checks import check_options
 from phoonnx_train.preprocess.dataset import assign_speakers, check_leaks, load_sources
 from phoonnx_train.preprocess.filtering import filter_utterances
 from phoonnx_train.preprocess.identity import prepare_text, record_phonemizer
 from phoonnx_train.preprocess.phoneme_map import build_phoneme_map, dataset_config
 from phoonnx_train.preprocess.resume import read_prior_config, resume_manifest, resumed_options
+from phoonnx_train.preprocess.settings import Settings
 from phoonnx_train.preprocess.workers import process_utterances
 from phoonnx_train.preprocess.writer import log_summary, publish_dataset, write_config, write_dataset
 
@@ -57,7 +56,7 @@ def run(settings: Settings) -> None:
     keep_punctuation = resumed_options(config, resume_rows, settings.keep_punctuation)
 
     make_frontend, phonemizer = prepare_text(config, utterances, keep_punctuation, settings.lang_column,
-                                           settings.lang_id_map)
+                                             settings.lang_id_map)
     processed = process_utterances(config, utterances, make_frontend)
 
     final_phoneme_id_map, prev_num_symbols = build_phoneme_map(settings, phonemizer, processed)
