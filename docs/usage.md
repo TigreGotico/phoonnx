@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: loading a voice, synthesis to WAV or a stream, SynthesisConfig, inline phonemes, phonetic spellings, SSML, multi-speaker voices and the low-level prepare, render, phonemize and tokenize calls
-source: phoonnx/voice.py:TTSVoice, phoonnx/voice.py:AudioChunk, phoonnx/voice.py:PhoneticSpellings, phoonnx/encoders.py:Utterance, phoonnx/config.py:SynthesisConfig, phoonnx/ssml.py, phoonnx/providers.py
+source: phoonnx/voice.py:TTSVoice, phoonnx/audio.py:AudioChunk, phoonnx/spellings.py:PhoneticSpellings, phoonnx/encoders.py:Utterance, phoonnx/config.py:SynthesisConfig, phoonnx/ssml.py, phoonnx/providers.py
 generated: no
 verify: .venv/bin/python -m doctest -o NORMALIZE_WHITESPACE docs/usage.md
 see: quickstart.md, configuration.md, streaming.md

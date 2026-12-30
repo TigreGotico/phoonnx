@@ -1,10 +1,6 @@
-"""
-TTSVoice — architecture-agnostic TTS voice.
+"""``TTSVoice``: load a voice, turn text into utterances, turn each utterance into audio.
 
-This module is the main user-facing synthesis interface.  It delegates
-all ONNX-specific I/O to an engine adapter (``phoonnx.engines``),
-which means the same TTSVoice class works for VITS or
-any future architecture without code changes here.
+The engine adapters of ``phoonnx.engines`` do the ONNX input and output, so one class serves every engine.
 """
 import copy
 import json
@@ -32,12 +28,11 @@ from phoonnx.engines import detect_engine, get_adapter
 from phoonnx.engines.xvits import XVitsAdapter
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, stages_of
 from phoonnx.engines.base import AdapterSynthesisRequest, BaseOnnxAdapter
-from scriptconv.phonemizers.base import BasePhonemizer
+from scriptconv.phonemizers.base import BasePhonemizer, PhonemizedChunks
 from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads
 from phoonnx.reference_audio import load_reference_audio
 from phoonnx import audio_fx
 from phoonnx.ssml import parse_ssml
-from scriptconv.phonemizers.base import PhonemizedChunks
 from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError, VoiceLoadError
 from phoonnx.language_readers import LanguageReaders
 from phoonnx.loading import adapter_name, check_num_symbols, streaming_graphs
@@ -48,6 +43,7 @@ from phoonnx.spellings import PhoneticSpellings
 from phoonnx.tokenizer import TTSTokenizer
 from phoonnx.util import LOG
 
+
 @dataclass
 class TTSVoice:
     session: onnxruntime.InferenceSession
@@ -56,27 +52,21 @@ class TTSVoice:
     phonemizer: Optional[BasePhonemizer] = None
     adapter: Optional[BaseOnnxAdapter] = None
 
-    # Path to the ONNX model file backing ``session``, kept so a later
-    # ``include_alignments=True`` call can locate-and-patch a model that was
-    # exported without the alignment output (see ``_ensure_alignment_session``).
-    # ``None`` for voices constructed directly from a session (e.g. tests),
-    # which simply skip the on-demand-surgery path.
+    # The file behind ``session``; None for a voice made from a session, which gets no alignment retrofit.
     model_path: Optional[str] = None
-    # UNSET until a call first asks for alignments, so that other voices never import
-    # ``onnx``; then the patched session, or None when the model cannot give one.
+    # UNSET until the first request for alignments; then the patched session, or None if there is none.
     _alignment_session: Any = field(default=UNSET, repr=False, compare=False)
-    # The text frontend, the phonemizer it was built for, and the values it was
-    # built from. ``frontend`` rebuilds it when one of them changes.
+    # The built frontend, with the phonemizer and config values it was built from.
     _frontend: Optional[TextFrontend] = field(default=None, init=False, repr=False, compare=False)
     _frontend_phonemizer: Optional[BasePhonemizer] = field(default=None, init=False, repr=False,
                                                            compare=False)
     _frontend_key: Any = field(default=None, init=False, repr=False, compare=False)
-    # The frontend that with_frontend gave this voice; it replaces the one built from the phonemizer.
+    # Set by with_frontend; it replaces the frontend built from the phonemizer.
     _pinned_frontend: Optional[TextFrontend] = field(default=None, init=False, repr=False, compare=False)
     # The encoder, with the frontend, tokenizer and adapter it was built from.
     _encoder: Optional[Encoder] = field(default=None, init=False, repr=False, compare=False)
     _encoder_parts: Tuple[Any, ...] = field(default=(), init=False, repr=False, compare=False)
-    # The thread of the provenance check; None when the voice has nothing to check.
+    # None when the voice has nothing to check.
     _provenance_thread: Optional[threading.Thread] = field(default=None, init=False, repr=False,
                                                            compare=False)
 
@@ -89,22 +79,12 @@ class TTSVoice:
         return LanguageReaders(self)
 
     def __post_init__(self):
-        """
-        Initialize optional phonetic resources after dataclass construction.
-        
-        Attempts to load phonetic spellings for the voice's language and, if a phonemizer was not provided, selects and assigns one based on the voice configuration.
-        
-        Notes:
-        - If no phonetic spellings file is found for the configured language, the absence is ignored.
-        """
         try:
             self.phonetic_spellings = PhoneticSpellings.from_lang(self.config.lang_code)
         except FileNotFoundError:
             pass
 
-        # Name the voice by its model filename (e.g. "tdt-TL_joao"), not the
-        # full HF snapshot path -- ``model_path`` is a cache path, not a
-        # human-facing identifier.
+        # The model file name, e.g. "tdt-TL_joao": the full path is a cache path.
         voice_name = Path(self.model_path).stem if self.model_path else "<voice>"
 
         # Made at load, so that concurrent first requests share one.
@@ -113,9 +93,7 @@ class TTSVoice:
 
         # Phonemizer
         if self.phonemizer is None:
-            # Fail fast (typed) if no scriptconv backend serves this voice's
-            # language, instead of the voice loading fine and crashing mid
-            # synthesis with an opaque ValueError once text is sent.
+            # A language with no backend fails here with a typed error, not at the first synthesis.
             check_lang_supported(
                 voice_name,
                 self.config.phonemizer_lang or self.config.lang_code,
@@ -136,17 +114,15 @@ class TTSVoice:
                 # A training-only engine is refused here; any other name probes the session.
                 self.adapter = detect_engine(config={"engine": self.config.engine.value}, session=self.session)
 
-        # Let the adapter set up engine-specific runtime state (e.g. Matcha
-        # building its vocoder from config.engine_params).
+        # Engine runtime state, e.g. the vocoder of Matcha.
         self.adapter.configure(self.config)
         self._provenance_thread = self._start_provenance_check(voice_name)
 
     def _start_provenance_check(self, voice_name: str) -> Optional[threading.Thread]:
         """Start :func:`check_provenance` in a daemon thread, or return None when there is nothing to check.
 
-        The frontend is built here, on the load path as before. Only its
-        ``identity()``, which can take seconds, runs in the thread, so the
-        thread and a first synthesis never build the frontend twice. A frontend
+        The frontend is built here, so that the thread and a first synthesis never build it
+        twice. Only its ``identity()``, which can take seconds, runs in the thread. A frontend
         that fails to build is built again in the thread, which reports it.
         """
         if not has_provenance_block(self):
@@ -161,18 +137,9 @@ class TTSVoice:
         return thread
 
     def warmup(self) -> None:
-        """
-        Run one throwaway inference to pay ONNX Runtime's first-call kernel
-        selection / graph optimization cost outside the first real request.
+        """Run one inference of a single id, to pay ONNX Runtime's first-call cost before a request.
 
-        Builds the smallest valid synthesis request (a single phoneme id)
-        and routes it through the adapter's own ``synthesize`` (which calls
-        ``build_feed_dict`` → ``session.run`` → ``parse_outputs``), so it
-        exercises the exact same code path as a real call rather than
-        hand-rolled input names. Adapters that cannot make sense of a
-        minimal input (or that need extra state ``configure`` didn't set
-        up) fail this quietly: warmup is an optimization, not a
-        requirement, so any error is logged at debug level and swallowed.
+        An engine that cannot read such a request is skipped with a debug log.
         """
         try:
             request = AdapterSynthesisRequest(
@@ -190,12 +157,7 @@ class TTSVoice:
 
     @property
     def tokenizer(self) -> TTSTokenizer:
-        """
-        Return the tokenizer configured for this voice.
-        
-        Returns:
-            TTSTokenizer: The TTSTokenizer instance from the voice configuration.
-        """
+        """The tokenizer of the voice config."""
         return self.config.tokenizer
 
     @staticmethod
@@ -216,38 +178,27 @@ class TTSVoice:
             threads: Optional[int] = None,
             frontend: Optional[Union[FrontendConfig, TextFrontend]] = None,
     ) -> "TTSVoice":
-        """
-        Load a TTS voice ONNX model and its configuration into a TTSVoice instance.
-        
-        Parameters:
-            model_path (str | Path): Path to the ONNX voice model file.
-            config_path (str | Path, optional): Path to the JSON voice configuration. If omitted, defaults to model_path + ".json".
-                A voice with no config file raises :class:`~phoonnx.errors.VoiceLoadError`.
-            phonemes_txt (str, optional): Path to a tokens file (``.txt`` or ``.json``) to override the config's phoneme list.
-            phoneme_map (str, optional): Optional phoneme mapping specification or file path used to map phonemes (may be None).
-            lang_code (str, optional): Language code to override or set in the loaded voice configuration.
-            phonemizer_lang (str, optional): The language the phonemizer reads when it differs from
-                ``lang_code``. Overrides the configuration's own.
-            phoneme_type_str (str, optional): Phoneme type identifier to override the configuration (for example, "arpabet" or "ipa").
-            alphabet_str (str, optional): Alphabet override to pass into the VoiceConfig during load.
-            engine_params (dict, optional): Engine settings that win over the ``engine_params`` of the config.
-                A path given here is used as written; a relative ``*_path`` in the config is relative
-                to the config folder.
-            providers (Sequence, optional): Ordered ONNX Runtime execution providers, e.g.
-                ``["ROCMExecutionProvider", "CPUExecutionProvider"]``. When omitted, the
-                ``PHOONNX_ONNX_PROVIDERS`` environment variable is used, falling back to
-                auto-detecting the best provider the installed runtime offers. The resolved
-                list also drives the auxiliary graphs an engine loads (vocoders, speaker
-                encoders, ...).
-            warmup (bool): Run a throwaway inference (see :meth:`TTSVoice.warmup`)
-                before returning, so the first real ``synthesize`` call does not
-                pay ONNX Runtime's first-call kernel-selection cost.
-            threads (int, optional): Threads per graph operator in every session of the voice
-                (``intra_op_num_threads``). When omitted, the ``PHOONNX_ORT_THREADS`` environment
-                variable is used, falling back to ONNX Runtime's one thread per core.
+        """Load the ONNX model at *model_path* with its config into a voice.
 
-        Returns:
-            TTSVoice: A TTSVoice instance prepared with the loaded ONNX session and merged configuration.
+        :param model_path: The ONNX voice model.
+        :param config_path: The JSON voice config, by default ``model_path + ".json"``.
+            A voice with no config file raises :class:`~phoonnx.errors.VoiceLoadError`.
+        :param vocab_path: A JSON vocabulary file.
+        :param tokenizer_config_path: A JSON tokenizer config, read together with *vocab_path*.
+        :param phonemes_txt: A tokens file (``.txt`` or ``.json``) that replaces the config's phoneme list.
+        :param phoneme_map: Not read.
+        :param lang_code: Language code that replaces the config's.
+        :param phoneme_type_str: Phoneme type that replaces the config's, e.g. "ipa".
+        :param alphabet_str: Alphabet that replaces the config's.
+        :param engine_params: Engine settings that win over the config's. A path here is used as
+            written; a relative ``*_path`` in the config is relative to the config folder.
+        :param providers: Ordered ONNX Runtime providers for every graph of the voice. By default
+            ``PHOONNX_ONNX_PROVIDERS``, else the best one the runtime offers.
+        :param warmup: Run :meth:`warmup` before returning.
+        :param phonemizer_lang: The language the phonemizer reads when it differs from *lang_code*.
+        :param threads: Threads per graph operator in every session of the voice. By default
+            ``PHOONNX_ORT_THREADS``, else ONNX Runtime's one per core.
+        :param frontend: A text frontend for :meth:`with_frontend`.
         """
         if config_path is None:
             config_path = f"{model_path}.json"
@@ -364,20 +315,11 @@ class TTSVoice:
     def frontend(self) -> TextFrontend:
         """The text frontend that takes this voice's text to phonemes.
 
-        It reads :attr:`phonemizer`. The phonemizer's ``normalizer`` becomes the
-        frontend's normalisation hook, so it runs before diacritization, and the
-        frontend reads a copy of the phonemizer without it. Every voice runs the
-        hook. The frontend skips it for a backend that names ``normalize`` in its
-        ``owned_stages``, because that backend normalises the text itself. Such a
-        phonemizer has no ``normalizer``, so its frontend gets
-        :func:`scriptconv.frontend.spoken_normalizer`, which reads only a ``<say-as>``.
-
-        Assigning another phonemizer to :attr:`phonemizer`, as the Vosk voices
-        do once their dictionary is known, reaches the frontend through
-        :meth:`TextFrontend.with_backend`. A change to the phoneme type, the
-        language, the text casing, or the phonemizer's ``keep_punctuation`` or
-        ``normalizer`` builds a new frontend. The frontend applies the voice's
-        ``text_casing`` after normalisation, as training did.
+        It reads :attr:`phonemizer`, whose ``normalizer`` becomes the normalisation hook, so it
+        runs before diacritization. A backend that owns ``normalize`` normalises itself. A
+        change to the phoneme type, language, text casing, ``keep_punctuation`` or
+        ``normalizer`` builds a new frontend. Another :attr:`phonemizer` object, as the Vosk
+        voices assign, replaces the backend only.
         """
         if self._pinned_frontend is not None:
             return self._pinned_frontend
@@ -424,8 +366,7 @@ class TTSVoice:
             diacritizer_model=stages.diacritizer_model or self.config.diacritizer_model))
 
     def phonemize(self, text: str, lang: Optional[str] = None) -> PhonemizedChunks:
-        """
-        Text to phonemes grouped by sentence, with no diacritizer.
+        """Text to phonemes grouped by sentence, with no diacritizer.
 
         Inline ``[[phoneme]]`` blocks reach the output as written.
 
@@ -443,14 +384,11 @@ class TTSVoice:
     def _iter_phonemes(
             self, text: str, src_alphabet: Alphabet, tgt_alphabet: Alphabet, stages: Stages,
     ) -> Iterable[Tuple[List[str], Dict[str, List[int]], Optional[str]]]:
-        """Yield ``(phonemes, streams, text)`` per chunk of *text*, by whichever
-        conversion its alphabet calls for. One job: getting phonemes.
+        """Yield ``(phonemes, streams, text)`` per chunk of *text*, converted as its alphabet asks.
 
-        ``streams`` holds the per-symbol values a phonemizer gives beside its
-        symbols, keyed by ``AdapterSynthesisRequest`` field, such as Shami's
-        ``language_ids`` and dizione's ``stress``. Phonemic input carries none.
-        The third element is the chunk's staged source text from
-        ``Segment.text``; phonemic input has none, so it is None."""
+        ``streams`` holds the per-symbol values a phonemizer gives beside its symbols, keyed by
+        ``AdapterSynthesisRequest`` field. Phonemic input has no streams, and its text is None.
+        """
         # Already-phonemic input: transcode to the model's alphabet through
         # scriptconv's graph (a no-op when src == tgt), then split.
         if src_alphabet != Alphabet.GRAPHEMES:
@@ -462,7 +400,7 @@ class TTSVoice:
             if (src_alphabet == Alphabet.ARPA and tgt_alphabet == Alphabet.IPA
                     and isinstance(self.tokenizer, TTSTokenizer)):
                 text = respell_rhotics(text, self.tokenizer.vocabulary.char2idx,
-                                        self.config.phoneme_type)
+                                       self.config.phoneme_type)
             for phonemes in phonemic_chunks(text, tgt_alphabet):
                 yield phonemes, {}, None
             return
@@ -754,15 +692,10 @@ class TTSVoice:
             syn_config: Optional[SynthesisConfig] = None,
             set_wav_format: bool = True,
     ) -> None:
-        """
-        Synthesize and write WAV audio from text.
+        """Synthesize *text* and write it to *wav_file*.
 
-        :param text: Text to synthesize.
-        :param wav_file: WAV file writer.
-        :param syn_config: Synthesis configuration.
-        :param set_wav_format: True if the WAV format should be set automatically.
+        :param set_wav_format: Set the WAV format of *wav_file* from the audio.
         """
-
         # The voice's rate is set first, so text that gives no audio still leaves a valid WAV.
         write_wav(self.synthesize(text, syn_config=syn_config), wav_file,
                   sample_rate=self.config.sample_rate, set_wav_format=set_wav_format)
