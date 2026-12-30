@@ -152,6 +152,11 @@ def _validate_engine(ctx, param, value):
     is_flag=True,
     help="PhoneVITS only: also export the text encoder and the IPA head as <stem>.g2p.onnx.",
 )
+@click.option(
+    "--bundle",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    help="x-vits only: the xvits.json that names the models of the voice.",
+)
 def cli(
     checkpoint: Path,
     config: Path,
@@ -161,6 +166,7 @@ def cli(
     piper: bool,
     add_phoneme_alignment: bool,
     g2p: bool,
+    bundle: Optional[Path],
 ) -> None:
     torch.manual_seed(1234)
 
@@ -179,6 +185,7 @@ def cli(
             generate_tokens=generate_tokens,
             piper=piper,
             g2p=g2p,
+            bundle=bundle,
         )
     except ExportNotSupported as e:
         raise click.ClickException(str(e))

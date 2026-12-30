@@ -753,11 +753,6 @@ class TTSVoice:
             raise VoiceLoadError(f"No voice config at {config_path}; pass config_path to TTSVoice.load")
         with open(config_path, "r", encoding="utf-8") as config_file:
             config_dict = json.load(config_file)
-        # an x-vits config names the word readings of its voice, a file in its own folder
-        if (config_dict.get("pronunciation") and not config_dict.get("phonemizer_model")
-                and config_dict.get("phoneme_type") == PhonemeType.ORTHOGRAPHY2IPA.value):
-            config_dict["phonemizer_model"] = os.path.join(
-                os.path.dirname(os.path.abspath(config_path)), config_dict["pronunciation"])
 
         vocab_dict = {}
         tokenizer_dict = {}
