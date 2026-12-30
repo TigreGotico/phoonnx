@@ -27,6 +27,12 @@ def _clip(path, extra_samples=0):
     return len(audio)
 
 
+def _kept_the_voiced_second(audio):
+    """The clip starts in the voiced second, and the silent seconds are gone."""
+    assert 1.0 <= len(audio) / SR <= 1.45
+    assert np.abs(audio[:SR // 10]).max() > 0.05
+
+
 def test_detector_builds_with_the_shipped_model():
     assert make_silence_detector().session is not None
 
@@ -35,19 +41,19 @@ def test_detector_builds_with_the_shipped_model():
 @pytest.mark.parametrize("extra_samples", [0, 40])
 def test_trim_audio_cuts_the_silence(tmp_path, extra_samples):
     path = tmp_path / "clip.wav"
-    length = _clip(path, extra_samples)
+    _clip(path, extra_samples)
 
     audio, sample_rate = trim_audio(path, make_silence_detector(), SR)
 
     assert sample_rate == SR
-    assert SR / 2 < len(audio) < length
+    _kept_the_voiced_second(audio)
 
 
 def test_the_feature_extractor_trims_with_no_trim_arguments(tmp_path):
     from phoonnx_train.optispeech.dataset.feature_extractors import CommonFeatureExtractor
 
     path = tmp_path / "clip.wav"
-    length = _clip(path)
+    _clip(path)
     extractor = CommonFeatureExtractor(
         sample_rate=SR, n_feats=80, n_fft=1024, hop_length=256, win_length=1024, f_min=0, f_max=8000,
         center=False, pitch_extractor=lambda **_: lambda wav, mel_length: np.zeros(mel_length),
@@ -56,5 +62,21 @@ def test_the_feature_extractor_trims_with_no_trim_arguments(tmp_path):
 
     wav, mel, energy, pitch = extractor(path)
 
-    assert SR / 2 < len(wav) < length
+    _kept_the_voiced_second(wav)
     assert mel.shape == (80, len(pitch)) and len(energy) == len(pitch)
+
+
+def test_two_extractors_with_different_windows_keep_their_own_window(tmp_path):
+    from phoonnx_train.optispeech.dataset.feature_extractors import CommonFeatureExtractor
+
+    path = tmp_path / "clip.wav"
+    _clip(path)
+    frames = {}
+    for n_fft in (1024, 256):
+        extractor = CommonFeatureExtractor(
+            sample_rate=SR, n_feats=80, n_fft=n_fft, hop_length=n_fft // 4, win_length=n_fft, f_min=0, f_max=8000,
+            center=False, pitch_extractor=lambda **_: lambda wav, mel_length: np.zeros(mel_length))
+        extractor.initialize_components()
+        wav, mel, energy, pitch = extractor(path)
+        frames[n_fft] = mel.shape
+    assert frames == {1024: (80, 3 * SR // 256), 256: (80, 3 * SR // 64)}

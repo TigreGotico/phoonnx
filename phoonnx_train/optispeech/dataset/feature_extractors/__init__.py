@@ -107,9 +107,6 @@ class FeatureExtractor:
             f_max=self.f_max,
             batch_size=self.batch_size,
         )
-        # The Silero VAD is only needed for silence trimming; building it
-        # unconditionally forces every dataset (trim_silence=False) to ship a
-        # silero_vad.onnx it never uses.
         if self.trim_silence:
             self._silence_detector = make_silence_detector()
     
@@ -159,7 +156,7 @@ class FeatureExtractor:
     def get_energy(self, wav, mel_length):
         y = torch.from_numpy(wav).unsqueeze(0)
 
-        hann_win_key = str(y.device)
+        hann_win_key = (self.win_length, str(y.device))
         if hann_win_key not in self.hann_window:
             self.hann_window[hann_win_key] = torch.hann_window(self.win_length).to(y.device)
 
@@ -209,14 +206,15 @@ class CommonFeatureExtractor(FeatureExtractor):
         if torch.max(y) > 1.0:
             log.warning(f"max value is {torch.max(y)}")
 
-        mel_basis_key = str(self.f_max) + "_" + str(y.device)
-        hann_win_key = str(y.device)
+        mel_basis_key = (self.sample_rate, self.n_fft, self.n_feats, self.f_min, self.f_max, str(y.device))
+        hann_win_key = (self.win_length, str(y.device))
 
         if mel_basis_key not in self.mel_basis:
             mel = librosa_mel_fn(
                 sr=self.sample_rate, n_fft=self.n_fft, n_mels=self.n_feats, fmin=self.f_min, fmax=self.f_max
             )
             self.mel_basis[mel_basis_key] = torch.from_numpy(mel).float().to(y.device)
+        if hann_win_key not in self.hann_window:
             self.hann_window[hann_win_key] = torch.hann_window(self.win_length).to(y.device)
 
         y = torch.nn.functional.pad(
