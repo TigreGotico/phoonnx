@@ -30,7 +30,7 @@ tensorboard --logdir <default-root-dir>/lightning_logs
 >
 > This warning applies to every training, evaluation and export command on this page. It covers every option, argument and `engine_params` key that takes a checkpoint or a pretrained model. Some examples are `--resume-from-checkpoint`, `--consistency-teacher`, `--warm-start`, `--warm-start-from`, `f0_path`, `plbert_dir` and the checkpoint that you give to `export_onnx`. It also covers a preprocessed dataset from another person, because its `.pt` files can contain code too.
 >
-> These commands need PyTorch Lightning 2.6.6 or later (see [Training extras](../installation.md#training-extras)). To upgrade an older release, run `pip install --pre -U "phoonnx[train]"`. No version makes an untrusted file safe. When a checkpoint loads as "weights only", the run does not restore the optimizer. This does not mean that the file is safe.
+> These commands need PyTorch Lightning 2.6.6 or later and PyTorch 2.10 or later. To upgrade an older release, follow [Training extras](../installation.md#training-extras). No version makes an untrusted file safe. When a checkpoint loads as "weights only", the run does not restore the optimizer. This does not mean that the file is safe.
 >
 > Use only a file that you made, or one from a person or publisher that you know and trust. A file on the Hugging Face Hub is not safe by default. Load any other file only in an isolated container or virtual machine that holds no passwords, keys or private data. A Python virtual environment gives no protection.
 
@@ -127,6 +127,7 @@ chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 | `--default-root-dir DIR` | none | The folder for logs and checkpoints |
 | `--seed INT` | `1234` | The random seed |
 | `--resume-from-checkpoint PATH` | none | Resume the run of a Lightning checkpoint, a URL or a remote path. The [warning about checkpoints](#resuming-and-fine-tuning) applies. A local file that Lightning did not write loads as weights only, and the log gives a warning. For `vits`, such a file holds `state_dict` and `hyper_parameters`, the keys of a Lightning checkpoint. A `vits` checkpoint with no language embedding also loads as weights only when the model has one (see [A voice with a language input](#a-voice-with-a-language-input)) |
+| `--weights-only` | off | Take only the weights of `--resume-from-checkpoint`. The optimizer state, the epoch and the step count start again, so `--max-epochs` counts from zero |
 | `--resume-from-single-speaker-checkpoint PATH` | none | Change a single-speaker checkpoint into a multi-speaker model and continue. The [warning about checkpoints](#resuming-and-fine-tuning) applies |
 | `--discard-encoder` | off | Do not load the encoder weights of the base checkpoint. Not every engine supports it |
 | `--input-layer ids\|residual\|composition` | `ids` | The input of the VITS text encoder. `ids` learns one vector per id. `residual` and `composition` read `--input-features` (see [Training with a feature table](#training-with-a-feature-table)) |
@@ -179,12 +180,13 @@ There is no `--learning-rate` flag. The engine and its quality preset set the op
 | `styletts2-plbert` | StyleTTS2 prosodic text encoder (PL-BERT) | An auxiliary model |
 | `styletts2-pitch` | StyleTTS2 JDC pitch extractor | An auxiliary model |
 | `rapido` | Rápido | See the [Rápido guide](engines/rapido.md) |
+| `xvits` | x-vits, VITS with a prosody input, styles and stressed words | One stage of a recipe. See the [x-vits guide](engines/xvits.md#train-a-voice) |
 
 `--quality` selects a preset that the engine defines:
 
 | Presets | Engines |
 |---|---|
-| `x-low`, `medium`, `high` | `vits`, `phonevits`, `glowtts`, `matcha`, `fastpitch`, `speedyspeech`, `mixer`, `mixertts`, `optispeech`, `yourtts` |
+| `x-low`, `medium`, `high` | `vits`, `phonevits`, `glowtts`, `matcha`, `fastpitch`, `speedyspeech`, `mixer`, `mixertts`, `optispeech`, `yourtts`, `xvits` |
 | `low`, `medium`, `high` | `styletts2` |
 | `base`, `low` | `zipvoice`, `supertonic`, `rapido` |
 | `low`, `medium` | `styletts2-aligner`, `styletts2-plbert` |
@@ -263,7 +265,7 @@ These engines train the Coqui ForwardTTS family, a text-to-mel model that is not
 | Pitch predictor | on | off |
 | Size | larger | smaller |
 
-Both names use the same engine class, `ForwardTTSTrainingEngine`. The `--engine` name only changes the default `variant`. You can also set `variant: speedyspeech` in `engine_params`.
+`speedyspeech` has the class `SpeedySpeechTrainingEngine`, a subclass of `ForwardTTSTrainingEngine` that changes only the default `variant`. You can also set `variant: speedyspeech` in `engine_params`.
 
 The FastPitch pitch predictor needs an F0 target for each frame. The `extra_preprocess` of the engine extracts F0 and caches it, aligned with the mel frames. The preprocess flag `--f0-method` selects the extractor. The default, `pyin`, uses `librosa.pyin`, which the `train` extra installs. `dio` and `harvest` use WORLD through `pyworld`, from the `train-pyworld` extra, and are faster. When `pyworld` is missing for `dio` or `harvest`, preprocess logs a warning and skips the F0 extraction. Training then runs, but the pitch predictor trains without its target loss. SpeedySpeech uses no pitch.
 

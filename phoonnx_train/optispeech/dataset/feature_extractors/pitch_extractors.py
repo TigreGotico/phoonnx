@@ -10,8 +10,8 @@ import torch
 import torchaudio
 from scipy.interpolate import interp1d
 
+from phoonnx_train.f0 import extract_f0, extract_f0_world
 from phoonnx_train.optispeech.utils import pylogger, trim_or_pad_to_target_length
-from phoonnx_train.vendor.f0 import extract_f0, extract_f0_world
 
 log = pylogger.get_pylogger(__name__)
 

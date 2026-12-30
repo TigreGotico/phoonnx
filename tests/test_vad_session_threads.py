@@ -8,7 +8,6 @@ from onnx import TensorProto, helper
 ROOT = Path(__file__).resolve().parent.parent
 VAD_FILES = {
     "norm_audio": ROOT / "phoonnx_train/norm_audio/vad.py",
-    "optispeech": ROOT / "phoonnx_train/optispeech/dataset/feature_extractors/norm_audio/vad.py",
 }
 
 

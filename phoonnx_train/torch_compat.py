@@ -68,7 +68,7 @@ def disable_compile_on_transforms() -> None:
     Call this ONLY when a training run has torch.compile enabled and it
     succeeded — never at import time, or ONNX export's torch.jit.trace of the
     flow module would hit the wrapped functions and raise."""
-    from phoonnx_train.vits import modules, transforms
+    from phoonnx_train.vits import models, modules, transforms
 
     for name in (
         "piecewise_rational_quadratic_transform",
@@ -83,6 +83,8 @@ def disable_compile_on_transforms() -> None:
     modules.piecewise_rational_quadratic_transform = compiler_disable(
         modules.piecewise_rational_quadratic_transform
     )
+    # data-dependent knots
+    models.interp_prosody_frames = compiler_disable(models.interp_prosody_frames)
 
 
 def onnx_export_kwargs() -> Dict[str, Any]:

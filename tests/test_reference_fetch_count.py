@@ -1,6 +1,5 @@
 """A URL reference clip is fetched once per request, not once per sentence or SSML piece."""
 import os
-import threading
 import sys
 import tempfile
 import types
@@ -10,7 +9,8 @@ from unittest.mock import MagicMock, patch
 import numpy as np
 
 from phoonnx.config import AudioPost, SpeakerReference, SynthesisConfig
-from phoonnx.voice import TTSVoice, Utterance, _write_wav
+from phoonnx.postprocess import PostProcessing, write_wav_file
+from phoonnx.voice import TTSVoice, Utterance
 
 URL = "https://example.org/ref.wav"
 
@@ -25,7 +25,7 @@ class _Fetches:
         self.urls.append(url)
         fd, path = tempfile.mkstemp(suffix=".wav")
         os.close(fd)
-        return _write_wav(path, np.full(16000, 0.1, dtype=np.float32), 16000)
+        return write_wav_file(path, np.full(16000, 0.1, dtype=np.float32), 16000)
 
 
 def _voice():
@@ -36,9 +36,6 @@ def _voice():
     v.adapter.default_params.return_value = {}
     v.adapter.length_scale_params.return_value = {}
     v.phonetic_spellings = None
-    v._sr_engines = {}
-    v._sr_lock = threading.Lock()
-    v._vc = None
     return v
 
 
@@ -56,7 +53,7 @@ def _run(call, **patches):
                 Utterance(f"s{i}", ("a",), (1, 2, 3)) for i in range(5))), \
             patch.object(TTSVoice, "_infer", infer), \
             patch.object(TTSVoice, "frontend", None), \
-            patch.object(TTSVoice, "_load_super_resolution", return_value=None):
+            patch.object(PostProcessing, "super_resolution", return_value=None):
         call(_voice())
     return fetches.urls, requests
 
@@ -70,7 +67,7 @@ class TestReferenceFetchCount(unittest.TestCase):
 
     def test_an_ssml_document_with_a_vc_reference_fetches_once(self):
         cloner = MagicMock(sample_rate=16000)
-        cloner.clone_voice.side_effect = lambda src, ref, dst: _write_wav(
+        cloner.clone_voice.side_effect = lambda src, ref, dst: write_wav_file(
             dst, np.zeros(16000, dtype=np.float32), 16000)
         module = types.ModuleType("voiceclonnx")
         module.VoiceCloner = MagicMock(return_value=cloner)
