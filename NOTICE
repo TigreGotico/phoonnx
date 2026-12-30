@@ -207,4 +207,6 @@ phoonnx/engines/omnivoice/text.py
 Copyright 2026 Xiaomi Corp. (authors: Han Zhu)
 
 Licensed under the Apache License, Version 2.0. The text of the licence is in
-LICENSE. The files are changed: numpy replaces torch, torchaudio and pydub.
+LICENSE. Changes: audio.py and text.py are written again without torch and
+torchaudio, on numpy. audio.py uses pydub when it is installed. duration.py
+lacks the example at the end of the file. lang_map.py is not changed.
