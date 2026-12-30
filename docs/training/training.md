@@ -92,7 +92,7 @@ Some Piper checkpoints hold a second discriminator, which phoonnx does not have.
 A dataset with the real count of the checkpoint fits. For another count:
 
 - **One speaker in the checkpoint, more in the dataset:** give the checkpoint to `--resume-from-single-speaker-checkpoint`, not to `--resume-from-checkpoint`. This option always takes only the weights, and the log says `Loaded single-speaker checkpoint`.
-- **More speakers in the checkpoint, one in the dataset:** give the checkpoint to `--resume-from-checkpoint`. This works only when the run takes only the weights. When the log shows a full resume, repeat the steps with a single-speaker voice.
+- **More speakers in the checkpoint, one in the dataset:** give the checkpoint to `--resume-from-checkpoint`. This works only when the run takes only the weights. When the log shows a full resume, add `--weights-only`.
 - **Two different counts above one:** the run stops with the `size mismatch` error. No option changes the count. Repeat the steps with a single-speaker voice, and give its checkpoint to `--resume-from-single-speaker-checkpoint`.
 
 ## A voice with a language input
