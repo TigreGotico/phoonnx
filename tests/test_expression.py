@@ -218,11 +218,29 @@ def test_a_wide_space_hides_no_denial():
     assert any(piece.sound for piece in dramatized([Piece("She laughed out loud.", "en")], "en", LENGTHS.get))
 
 
+def test_a_wide_space_hides_no_words_of_the_narrator():
+    for wide in (" ", " " * 61, "\n" + " " * 200):
+        quote = f"« Viens,{wide}murmura-t-elle,{wide}approche-toi. »"
+        said = [(p.text.strip(" «»,\n"), p.effects) for p in dramatized([Piece(quote, "fr")], "fr", LENGTHS.get) if p.text.strip(" «»,\n")]
+        assert said == [("Viens", ("whisper",)), ("murmura-t-elle", ()), ("approche-toi.", ("whisper",))]
+
+
+@pytest.mark.parametrize("between, kept", [('<mark name="m"/>', ("m", 0)), ('<mark name="m"/><break time="300ms"/>', ("m", 300))])
+def test_a_laugh_cut_by_a_mark_is_made_once(between, kept):
+    pieces = dramatized(parse_ssml(f"<speak>ha{between}ha!</speak>", "en"), "en", LENGTHS.get)
+    assert [p.sound[0] for p in pieces if p.sound] == ["laugh"]
+    assert "ha" not in "".join(p.text for p in pieces)
+    assert ("".join(name for p in pieces for name in p.marks), sum(p.pause_ms for p in pieces)) == kept
+    after = dramatized(parse_ssml(f"<speak>ha{between}ha! Come in.</speak>", "en"), "en", LENGTHS.get)
+    assert [bool(p.sound) for p in after] == [True, False] and after[1].text.strip() == "Come in." and after[1].marks == ("m",)
+
+
 @pytest.mark.parametrize("text", ["« " * 20000, "« a » cria " * 5000, "ha " * 20000, "— a, dit-il " * 5000, "," * 50000,
                                   "« a, dit-il " * 5000, "“a” " * 10000,
                                   "not laughed out loud " * 5000, "« " + "a, dit le roi " * 5000 + "»", "ha ha ! x " * 10000,
                                   "ha ha ! x Aaaa ! x " * 10000, "not " + " " * 100000 + "laughed out loud. " * 2000,
-                                  "« ha ha ! x » cria-t-il. " * 3000])
+                                  "« ha ha ! x » cria-t-il. " * 3000,
+                                  "« a,  dit-il,  " * 5000, "« " + "a,   dit le roi " * 90 + "»"])
 def test_hostile_text_takes_no_time(text):
     start = time.perf_counter()
     for lang in ("fr", "en"):
@@ -337,7 +355,8 @@ def test_a_trembling_voice_keeps_its_length_and_wavers():
 
 
 def test_the_sounds_of_a_tale_stay_in_the_budget_of_a_document(voice, tmp_path):
-    _write(tmp_path / "laugh-1.wav", np.full(10 * RATE, 0.1))
+    for take in (1, 2):  # each take is long, or the short one keeps the sounds in the budget by itself
+        _write(tmp_path / f"laugh-{take}.wav", np.full(10 * RATE, 0.1))
     acting = _config(None, expression=True)
     for speak in (voice.synthesize, voice.synthesize_ssml):
         text = "ha ha ! x " * 14
