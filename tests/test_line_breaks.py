@@ -39,3 +39,15 @@ def test_a_long_line_before_a_blank_line_is_a_paragraph():
 def test_a_second_pass_changes_nothing():
     once = pause_at_line_breaks("Milk\neggs\nBread\n\n12\nEnd")
     assert pause_at_line_breaks(once) == once
+
+
+@pytest.mark.parametrize("last", ["caf\u00e9", "cafe\u0301"])
+def test_an_accent_of_its_own_character_ends_a_line_as_the_whole_letter_does(last):
+    assert pause_at_line_breaks(f"{last}\nNext") == f"{last}.\nNext"
+
+
+@pytest.mark.parametrize("end", ["a", "a)"])
+@pytest.mark.parametrize("length", [49, 50, 51])
+def test_a_line_is_wrapped_from_fifty_characters_on(length, end):
+    line = "a" * (length - len(end)) + end
+    assert pause_at_line_breaks(f"{line}\nNext") == (f"{line}.\nNext" if length < 50 else f"{line}\nNext")
