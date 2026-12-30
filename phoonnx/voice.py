@@ -237,6 +237,16 @@ def _is_known(utterance: Utterance) -> bool:
     return bool(utterance.text or utterance.symbols)
 
 
+def _stop_ms(audio: np.ndarray, rate: int, kind: str, pauses: Pauses, following: str = "") -> float:
+    """The milliseconds of silence after a sentence with the mark *kind*, when *following* is what is said next.
+
+    In "Who is there?" asked the wolf, the sentence goes on: its mark is an ``aside``, as inside one utterance."""
+    first = next((char for char in following if char.isalnum()), "")
+    if kind in ("question", "exclamation") and first.islower():
+        kind = "aside"
+    return between(audio, rate, kind, pauses) * 1000 / rate
+
+
 def _with_last(utterances: Iterable[Utterance]) -> Iterator[Tuple[Utterance, bool]]:
     """Each of *utterances*, and whether it is a last one that does not say which words are in it.
 
@@ -1375,7 +1385,10 @@ class TTSVoice:
             kind = ""
             # Only the corrections of the readings know the mark of a line of verse.
             words = passage.text if self.correct_readings else passage.text.replace(VERSE_LINE_END, "")
+            ended: Optional[Tuple[np.ndarray, int, str]] = None
             for utterance, last in _with_last(self.prepare(words, config)):
+                if ended:
+                    join.at_least(_stop_ms(*ended, pauses, utterance.text))
                 chunk = self._render(utterance, config, True, sr_run, vc)
                 chunk = self._with_pauses(chunk, utterance, pauses, include_alignments)
                 kind = end_of(utterance.text, chunk.phonemes)
@@ -1385,12 +1398,12 @@ class TTSVoice:
                 yield chunk
                 audio, rate = np.asarray(chunk.audio_float_array), chunk.sample_rate
                 join.follows(edges(audio, rate)[1] / rate)
-                if kind:
-                    join.at_least(between(audio, rate, kind, pauses) * 1000 / rate)
+                ended = (audio, rate, kind) if kind else None
+            if ended:
+                join.at_least(_stop_ms(*ended, pauses))
             if passage.after:
                 # A blank line after "langage :" sets the words apart, and the sentence goes on.
-                ended = kind in SENTENCE_ENDS
-                join.at_least(getattr(pauses, passage.after if ended else "line"))
+                join.at_least(getattr(pauses, passage.after if kind in SENTENCE_ENDS else "line"))
 
     def _joined(self, chunk: AudioChunk, join: _Join, trailing: bool = False) -> AudioChunk:
         """*chunk* with the silence that *join* owes at its start, and a breath in it when the pauses have one.
