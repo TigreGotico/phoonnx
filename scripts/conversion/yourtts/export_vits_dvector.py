@@ -2,8 +2,8 @@
 Vendors the pure-torch layers + replicates Vits.inference. Output ONNX matches
 phoonnx's existing VitsAdapter (input/input_lengths/scales -> waveform)."""
 import os, sys, json, argparse
-sys.path.insert(0, "/tmp/vitsexport")
-sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "coqui_common"))
+here = os.path.dirname(os.path.abspath(__file__))
+sys.path[1:1] = [os.path.join(here, "..", "coqui_vits_export"), os.path.join(here, "..", "coqui_common")]
 import torch
 from networks import TextEncoder, ResidualCouplingBlocks
 from sdp import StochasticDurationPredictor

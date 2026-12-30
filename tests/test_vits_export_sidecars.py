@@ -49,7 +49,7 @@ def test_tokens_are_named_after_the_model(tmp_path):
 
 
 def test_piper_config_bytes_are_those_of_the_training_export(tmp_path):
-    # the bytes that write_sidecars wrote for TRAIN_CONFIG before the writer moved to phoonnx.compat
+    # the expected bytes of write_sidecars for TRAIN_CONFIG
     write_sidecars(dict(TRAIN_CONFIG), tmp_path, "voice", piper=True)
     expected = {
         "audio": {"sample_rate": 22050, "quality": "medium"},

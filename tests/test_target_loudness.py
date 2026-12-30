@@ -7,7 +7,7 @@ import numpy as np
 
 from phoonnx.config import SynthesisConfig, AudioPost
 from phoonnx.audio_fx import integrated_loudness
-from phoonnx.voice import level_audio
+from phoonnx.audio import level_audio
 
 RATE = 22050
 
@@ -62,11 +62,11 @@ class TestTargetLoudness(unittest.TestCase):
         self.assertEqual(float(np.max(np.abs(out))), 0.0)
 
     def test_without_scipy_it_warns_once_and_normalizes_the_peak(self):
-        import phoonnx.voice as voice
-        voice._LOUDNESS_WARNED = False
+        import phoonnx.audio as audio
+        audio._LOUDNESS_WARNED = False
         blocked = {"scipy": None, "scipy.signal": None}
         with mock.patch.dict(sys.modules, blocked), \
-                mock.patch.object(voice.LOG, "warning") as warning:
+                mock.patch.object(audio.LOG, "warning") as warning:
             out = level_audio(speechlike(0.2), SynthesisConfig(audio=AudioPost(target_loudness=-16.0)), RATE)
             level_audio(speechlike(0.2), SynthesisConfig(audio=AudioPost(target_loudness=-16.0)), RATE)
         self.assertAlmostEqual(float(np.max(np.abs(out))), 1.0, places=5)
