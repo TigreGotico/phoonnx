@@ -119,9 +119,8 @@ FASTPITCH = "phoonnx_train/fastpitch/"
 NOTICE_ENTRIES = {
     "Piper": ("Copyright (c) 2022 Michael Hansen", MIT, {
         *(VITS + name for name in (
-            "attentions.py", "commons.py", "config.py", "dataset.py", "lightning.py", "losses.py",
-            "mel_processing.py", "models.py", "modules.py", "monotonic_align/__init__.py",
-            "transforms.py", "utils.py", "wavfile.py")),
+            "attentions.py", "commons.py", "dataset.py", "lightning.py", "losses.py", "mel_processing.py",
+            "models.py", "modules.py", "monotonic_align/__init__.py", "transforms.py", "wavfile.py")),
         *(folder + name for folder in (NORM_AUDIO, OPTISPEECH_NORM_AUDIO)
           for name in ("__init__.py", "trim.py", "vad.py")),
         "phoonnx_train/dataset_loaders.py", "phoonnx_train/engines/vits.py", "phoonnx_train/engines/yourtts.py",
@@ -152,6 +151,13 @@ NOTICE_ENTRIES = {
             "__init__.py", "aligner.py", "helpers.py", "layers.py", "losses.py", "model.py"))}),
     "voxceleb_trainer": ("Copyright (c) 2020-present NAVER Corp.", MIT, {VITS + "speaker_encoder.py"}),
     "pytorch/vision": ("Copyright (c) Soumith Chintala 2016,", BSD, {VITS + "speaker_encoder.py"}),
+    "x-vits": ("Copyright (c) 2026 The x-vits authors", MIT, {
+        "phoonnx/engines/xvits.py", "phoonnx_train/xvits/", "phoonnx_train/engines/xvits.py", VITS + "models.py"}),
+    "NVIDIA NeMo": ("Copyright (c) 2021, NVIDIA CORPORATION.  All rights reserved.", APACHE + BSD, {
+        FASTPITCH + name for name in ("aligner.py", "helpers.py", "losses.py")}),
+    "OmniVoice": ("Copyright 2026 Xiaomi Corp. (authors: Han Zhu)",
+                  ["Licensed under the Apache License, Version 2.0. The text of the licence is in LICENSE."], {
+        f"phoonnx/engines/omnivoice/{name}.py" for name in ("audio", "duration", "lang_map", "text")}),
 }
 
 
@@ -170,7 +176,7 @@ def test_notice_entry_has_the_files_and_the_licence_of_the_project(project):
     copyright_line, licence, files = NOTICE_ENTRIES[project]
     header, text = notice_entries()[project]
 
-    assert set(re.findall(r"phoonnx_train/[\w/]+(?:\.\w+)?", header)) == files
+    assert set(re.findall(r"phoonnx(?:_train)?/[\w/]+(?:\.\w+)?", header)) == files
     assert copyright_line in [line.strip() for line in text.splitlines()]
     words = " ".join(text.split())
     assert [part for part in licence if part not in words] == []
@@ -178,7 +184,11 @@ def test_notice_entry_has_the_files_and_the_licence_of_the_project(project):
 
 def test_the_files_of_the_notice_exist():
     files = set().union(*(files for _, _, files in NOTICE_ENTRIES.values()))
-    assert [name for name in sorted(files) if not (REPO_ROOT / name).is_file()] == []
+    def exists(name: str) -> bool:
+        path = REPO_ROOT / name
+        return path.is_dir() if name.endswith("/") else path.is_file()
+
+    assert [name for name in sorted(files) if not exists(name)] == []
 
 
 @pytest.mark.parametrize("name", ["LICENSE", "NOTICE"])

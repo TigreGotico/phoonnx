@@ -1,3 +1,4 @@
+# The alignment losses are changed code of NVIDIA NeMo (Apache-2.0): see NOTICE.
 """
 Losses for the vendored ForwardTTS.
 
