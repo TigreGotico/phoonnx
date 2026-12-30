@@ -53,7 +53,7 @@ from phoonnx import audio_fx
 from phoonnx.pauses import MARK_SYMBOLS, SENTENCE_ENDS, VERSE_LINE_END, Pauses, between, edges, end_of, kinds_of, marks_of, passages, pauses_for, widen
 from phoonnx.expression import dramatized
 from phoonnx.sounds import Sounds
-from phoonnx.ssml import Piece, parse_ssml, strip_ssml
+from phoonnx.ssml import Piece, parse_ssml, strip_ssml, within_budget
 from scriptconv.phonemizers.base import PhonemizedChunks
 from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError, VoiceLoadError
 from phoonnx.tokenizer import TTSTokenizer
@@ -1859,6 +1859,7 @@ class TTSVoice:
             if base.audio.expression:
                 pieces = dramatized(pieces, voice_lang, length_of)
         if base.audio.expression:  # acted already: a piece is said as it is
+            pieces = within_budget(pieces)  # with the sounds that the acting added
             base = replace(base, audio=replace(base.audio, expression=False))
 
         def elapsed() -> float:
@@ -1916,6 +1917,8 @@ class TTSVoice:
         voice_pauses = join.pauses
         for piece in pieces:
             join.pauses = pauses_for(piece.reading) if piece.reading else voice_pauses
+            if join.pauses is None and not any(letter.isalnum() for letter in piece.text):
+                piece = replace(piece, text="")  # the mark after a quotation: with no words, a model makes a noise of it
             if piece.broke:
                 join.owed = 0.0
             elif piece.edge == "p" and join.pauses is not None and rate is not None:
@@ -2137,7 +2140,7 @@ class TTSVoice:
         """Whether this voice speaks the language *code* when a call asks for it as
         ``SynthesisConfig.language``, through an engine that is told the tag itself
         (SuperTonic). A voice with a ``lang_id_map`` takes the codes that :func:`spoken_lang_id` finds in it."""
-        if not code:
+        if code is None or code == "":  # 0 is the id of a language
             return False
         if self.config.lang_id_map:
             if isinstance(code, int):

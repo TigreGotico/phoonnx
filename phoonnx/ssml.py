@@ -707,7 +707,7 @@ class _Reader:
             self.read(element)
 
 
-def _within_budget(pieces: list[Piece]) -> list[Piece]:
+def within_budget(pieces: list[Piece]) -> list[Piece]:
     """`pieces` with the silence and sounds that do not fit :data:`_MAX_NONSPEECH_MS` cut (marks stay)."""
     left = _MAX_NONSPEECH_MS
     kept: list[Piece] = []
@@ -774,4 +774,4 @@ def parse_ssml(ssml: str, lang: str | None = None,
         lead = reader.lead_break
         reader.pieces[0] = replace(first, pause_ms=lead,
                                    mark_pauses=tuple(min(at, lead) for at in first.mark_pauses))
-    return _within_budget(reader.pieces)
+    return within_budget(reader.pieces)

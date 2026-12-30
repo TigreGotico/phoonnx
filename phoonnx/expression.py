@@ -8,6 +8,7 @@ French and English are read. Any other language, and any text without such words
 """
 from __future__ import annotations
 
+import bisect
 import itertools
 import re
 from dataclasses import dataclass, replace
@@ -200,6 +201,14 @@ _SAME_SOUND_APART = 200
 """Characters between two times the same sound is made: a storyteller does not laugh at each sentence."""
 
 
+_DENIAL = 60
+"""Characters before a word in which another one can deny it, or lead to it."""
+_LED_TO = re.compile(r"[,!?…]\s*(?:lui |leur |me |te |se |s['’])?$")
+_ITS_PRONOUN = re.compile(r"(?:(?:lui|leur|me|te|se) |s['’])?$")
+_ITS_SUBJECT = re.compile(r"(?:-t)?-(?:il|elle|on|ils|elles|je)\b|\s+(?:le|la|les|un|une|son|sa|mon|ma|the|a|his|her)\s|\s+l['’]|\s+[A-ZÀ-Ý]")
+_ASIDE_END = re.compile(r"[,.!?;:…»”\"]|\s+[—–]")
+
+
 def language_of(lang: Optional[str]) -> Optional[_Language]:
     """The words that :func:`dramatized` looks for in *lang*, or ``None`` for a language it does not read."""
     return _LANGUAGES.get(re.split(r"[-_]", (lang or "").lower())[0])
@@ -208,7 +217,7 @@ def language_of(lang: Optional[str]) -> Optional[_Language]:
 def _found(pattern: "re.Pattern[str]", clause: str, words: _Language) -> Optional["re.Match[str]"]:
     """The first match of *pattern* in *clause* that the words before it do not deny."""
     for match in pattern.finditer(clause):
-        if not words.negated.search(clause[:match.start()]):
+        if not words.negated.search(clause, max(0, match.start() - _DENIAL), match.start()):
             return match
     return None
 
@@ -236,16 +245,14 @@ def _manner_of(clause: str, words: _Language, *, before: bool = False) -> str:
 def _asides(quote: str, words: _Language) -> Iterator[Tuple[int, int]]:
     """Where the narrator speaks inside *quote*: "« Viens, murmura-t-elle, approche-toi. »"."""
     for verb in words.says.finditer(quote):
-        if not re.search(r"[,!?…]\s*(?:lui |leur |me |te |se |s['’])?$", quote[:verb.start()]):
+        near = max(0, verb.start() - _DENIAL)
+        if not _LED_TO.search(quote, near, verb.start()):
             continue
-        after = quote[verb.end():]
         # The verb comes before its subject, as it does nowhere in the speech itself.
-        if not re.match(r"(?:-t)?-(?:il|elle|on|ils|elles|je)\b|\s+(?:le|la|les|un|une|son|sa|mon|ma|the|a|his|her)\s|\s+l['’]|\s+[A-ZÀ-Ý]",
-                        after):
+        if not _ITS_SUBJECT.match(quote, verb.end()):
             continue
-        end = re.search(r"[,.!?;:…»”\"]|\s+[—–]", after)
-        start = verb.start() - len(re.search(r"(?:(?:lui|leur|me|te|se) |s['’])?$", quote[:verb.start()])[0])
-        yield start, verb.end() + (end.start() if end else len(after))
+        end = _ASIDE_END.search(quote, verb.end())
+        yield _ITS_PRONOUN.search(quote, near, verb.start()).start(), end.start() if end else len(quote)
 
 
 def _acted(text: str, words: _Language) -> Tuple[List[Tuple[int, int, str]], List[Tuple[int, int]]]:
@@ -380,8 +387,11 @@ def _cuts(text: str, words: _Language, length_of: Callable[[str], Optional[int]]
     for name, pattern in words.calls:
         if length_of(name):
             for match in pattern.finditer(text):
-                if not any(a < match.end() and match.start() < b for a, b, _ in sounds):
-                    sounds.append((match.start(), match.end(), name))
+                written = (match.start(), match.end(), name)
+                place = bisect.bisect_left(sounds, written)  # none of *sounds* overlap, so only two can meet this one
+                if not (place and sounds[place - 1][1] > written[0]) \
+                        and not (place < len(sounds) and sounds[place][0] < written[1]):
+                    sounds.insert(place, written)
     if any(length_of(name) for name, _ in words.sounds):
         for start, end in _narrated(text, quotes):
             sentence = text[start:end]
@@ -420,10 +430,10 @@ def _parts(piece: Piece, cuts: Sequence[Tuple[int, int, str, object]]) -> Iterat
     def noise(sound: Tuple[str, int]) -> Iterator[Piece]:
         yield from part("", sound=(sound[0], sound[1], 1.0))
 
-    at = 0
-    pending = list(cuts)
-    while pending:
-        start, end, what, name = pending.pop(0)
+    at = number = 0
+    while number < len(cuts):
+        start, end, what, name = cuts[number]
+        number += 1
         if start < at:
             continue
         yield from part(text[at:start])
@@ -433,8 +443,10 @@ def _parts(piece: Piece, cuts: Sequence[Tuple[int, int, str, object]]) -> Iterat
             at = end
             continue
         manner = MANNERS[name]
-        inside = [cut for cut in pending if cut[0] < end and cut[2] == "sound"]
-        pending = [cut for cut in pending if cut not in inside]
+        inside = []
+        while number < len(cuts) and cuts[number][0] < end:
+            inside.append(cuts[number])
+            number += 1
         for a, b, _, sound in inside + [(end, end, "", None)]:
             yield from part(text[at:a], effects=manner.effects, pitch=manner.pitch, rate=piece.rate * manner.rate,
                             volume=piece.volume * manner.volume)

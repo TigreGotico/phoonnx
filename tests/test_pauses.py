@@ -457,3 +457,11 @@ def test_the_durations_are_samples_of_the_upscaled_audio(voice, pauses):
 
 def test_no_style_adds_a_sound():
     assert [name for name, style in STYLES.items() if style.breath] == []
+
+
+def test_one_silence_between_two_marks_grows_once():
+    """A soft sound between two marks can leave them in one silence."""
+    audio = np.concatenate([_tone(RATE), np.zeros(RATE // 10, np.float32), _tone(RATE)])
+    one = [("comma", RATE, RATE + RATE // 10)]
+    two = [("comma", RATE, RATE + RATE // 20), ("comma", RATE + RATE // 20, RATE + RATE // 10)]
+    assert len(widen(audio, RATE, two, Pauses(comma=400))[0]) == len(widen(audio, RATE, one, Pauses(comma=400))[0])

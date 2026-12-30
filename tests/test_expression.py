@@ -213,7 +213,9 @@ def test_no_word_is_lost_and_the_pause_stays_first():
 
 
 @pytest.mark.parametrize("text", ["« " * 20000, "« a » cria " * 5000, "ha " * 20000, "— a, dit-il " * 5000, "," * 50000,
-                                  "« a, dit-il " * 5000, "“a” " * 10000])
+                                  "« a, dit-il " * 5000, "“a” " * 10000,
+                                  "not laughed out loud " * 5000, "« " + "a, dit le roi " * 5000 + "»", "ha ha ! x " * 10000,
+                                  "« ha ha ! x » cria-t-il. " * 3000])
 def test_hostile_text_takes_no_time(text):
     start = time.perf_counter()
     for lang in ("fr", "en"):
@@ -325,3 +327,27 @@ def test_a_trembling_voice_keeps_its_length_and_wavers():
     assert len(moved) == len(speech) and np.isfinite(moved).all()
     level = [np.sqrt(np.mean(moved[i:i + 800] ** 2)) for i in range(1600, len(moved) - 1600, 400)]
     assert max(level) > 1.1 * min(level)
+
+
+def test_the_sounds_of_a_tale_stay_in_the_budget_of_a_document(voice, tmp_path):
+    _write(tmp_path / "laugh-1.wav", np.full(10 * RATE, 0.1))
+    acting = _config(None, expression=True)
+    for speak in (voice.synthesize, voice.synthesize_ssml):
+        text = "ha ha ! x " * 14
+        audio = np.concatenate([c.audio_float_array for c in speak(text, acting)])
+        assert len(audio) / RATE < 122
+
+
+def test_a_mark_left_alone_after_a_quotation_is_not_said(voice):
+    asked = []
+    prepare = voice.prepare
+    voice.prepare = lambda text, config=None: asked.append(text) or prepare(text, config)
+    list(voice.synthesize('He whispered: "Come here".', _config(None, expression=True)))
+    assert [text for text in asked if not any(letter.isalnum() for letter in text)] == []
+
+
+def test_the_language_with_the_id_zero_is_kept(voice):
+    voice.config = replace(voice.config, lang_code="fr-FR", lang_id_map={"en-US": 0, "fr-FR": 1})
+    assert voice.takes_language(0)
+    assert voice._text_lang(replace(_config(None), language=0)) == "en-US"
+    assert voice._text_lang(replace(_config(None), language=None)) == "fr-FR"
