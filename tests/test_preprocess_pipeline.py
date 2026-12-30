@@ -72,7 +72,7 @@ def _invoke(args, catch_exceptions=True):
     # -w 1: these fixtures are 1-2 rows; the CLI's os.cpu_count() worker
     # default would fork a full pool of processes per test for no benefit.
     args = [*args, "--max-workers", "1"]
-    with patch.object(preprocess.command, "_voice_phonemizer", return_value=_DummyPhonemizer()):
+    with patch.object(preprocess.identity, "_voice_phonemizer", return_value=_DummyPhonemizer()):
         return click.testing.CliRunner().invoke(preprocess.cli, args, catch_exceptions=catch_exceptions)
 
 
@@ -316,7 +316,7 @@ class TestFinetunePhonemeMap(unittest.TestCase):
     def test_missing_diacritizer_stops_the_run(self):
         with TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            with patch.object(preprocess.command, "diacritize", side_effect=ImportError("install the extra")):
+            with patch.object(preprocess.identity, "diacritize", side_effect=ImportError("install the extra")):
                 with self.assertRaisesRegex(ImportError, "install the extra"):
                     self._invoke_real_phonemizer(self._diacritics_args(tmp, "ar"))
             self.assertFalse((tmp / "out" / "config.json").exists())
@@ -324,7 +324,7 @@ class TestFinetunePhonemeMap(unittest.TestCase):
     def test_a_frontend_that_cannot_be_built_stops_the_run(self):
         with TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            with patch.object(preprocess.command, "build_frontend", side_effect=ValueError("unsupported language xx")):
+            with patch.object(preprocess.identity, "build_frontend", side_effect=ValueError("unsupported language xx")):
                 with self.assertRaisesRegex(ValueError, "unsupported language xx"):
                     self._invoke_real_phonemizer(self._diacritics_args(tmp, "en"))
             self.assertFalse((tmp / "out" / "config.json").exists())
@@ -349,7 +349,7 @@ class TestFinetunePhonemeMap(unittest.TestCase):
             _jsonl(src, [{"text": "hi", "audio": "a.wav", "phonemes": "h i"}])
             args = ["-i", str(src), "-o", str(tmp / "out"), "-l", "ar", "--skip-audio",
                     "--add-diacritics", "--phonemes-column", "phonemes"]
-            with patch.object(preprocess.command, "diacritize", side_effect=ImportError("install the extra")):
+            with patch.object(preprocess.identity, "diacritize", side_effect=ImportError("install the extra")):
                 result = _invoke(args)
             self.assertEqual(result.exit_code, 0, result.output)
             config = json.loads((tmp / "out" / "config.json").read_text())
@@ -1308,7 +1308,7 @@ class TestWorkersBuildTheirOwnPhonemizer(unittest.TestCase):
             out = tmp / "out"
             # The queues must come from the same context as the processes.
             forkserver = multiprocessing.get_context("forkserver")
-            with patch.object(preprocess.command, "_voice_phonemizer", side_effect=with_native_handle), \
+            with patch.object(preprocess.identity, "_voice_phonemizer", side_effect=with_native_handle), \
                     patch.object(preprocess.workers, "Process", forkserver.Process), \
                     patch.object(preprocess.workers, "Queue", forkserver.Queue), \
                     patch.object(preprocess.workers, "JoinableQueue", forkserver.JoinableQueue):

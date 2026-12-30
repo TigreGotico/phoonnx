@@ -91,7 +91,7 @@ class TestRowLanguage(unittest.TestCase):
         self.assertEqual(preprocess.row_language(Utterance("x", Path("a"), extras={"lang": "fa"}), config), "fa")
 
     def test_the_row_frontend_builder_takes_the_row_language(self):
-        with patch.object(preprocess.command, "build_frontend", return_value="built") as build:
+        with patch.object(preprocess.identity, "build_frontend", return_value="built") as build:
             preprocess.build_row_frontend(PhonemeType.ESPEAK, Alphabet.IPA, "", True, False, "pt", "ca")
             preprocess.build_row_frontend(PhonemeType.ESPEAK, Alphabet.IPA, "", True, False, "pt")
         self.assertEqual([c.args[4] for c in build.call_args_list], ["ca", "pt"])

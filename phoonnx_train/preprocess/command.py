@@ -1,20 +1,15 @@
-import dataclasses
-import functools
 import importlib.util
 import json
 import logging
 import os
 from collections import Counter
-from importlib.metadata import PackageNotFoundError, packages_distributions, version
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Any, Set
 
 import click
 import torch
 
-from phoonnx.config import PhonemeType, _voice_phonemizer, Alphabet, lang_id_for, lang_key, voice_frontend
-from scriptconv.diacritics import diacritize
-from scriptconv.frontend import Stages, TextFrontend
+from phoonnx.config import PhonemeType, Alphabet, lang_id_for, lang_key
 from phoonnx.tokenizer import TTSTokenizer, phoneme_map_seed, untrained_map_symbols
 from phoonnx.version import VERSION_STR
 from phoonnx_train.dataset_loaders import PreprocessorConfig, Utterance, ensure_audio_path, load_source
@@ -29,69 +24,10 @@ from phoonnx_train.preprocess.resume import (_has_rewritten_audio_path, _read_js
                                              _written_audio_base)
 from phoonnx_train.preprocess.workers import process_utterances
 from phoonnx_train.preprocess.writer import _CACHE_PATH_FIELDS, PathEncoder
+from phoonnx_train.preprocess.identity import (phonemizer_identity, phonemizer_registry,
+                                              prepare_text)
 
 _LOGGER = logging.getLogger("preprocess")
-
-def phonemizer_registry(phonemizer: Any) -> Tuple[str, str]:
-    """Name the distribution the phonemizer class came from, and its version.
-
-    This is the registry that resolved the phonemizer, not the grapheme-to-
-    phoneme backend. For a phoneme type that shells out — espeak runs the system
-    ``espeak-ng`` binary — the backend and its version are not captured here and
-    nothing in the config identifies them.
-
-    Returns the distribution name and version, or the top-level module and an
-    empty version when the class comes from no installed distribution. Where
-    several distributions provide the same top-level module the lowest name
-    wins, so the field does not vary between machines with the same install.
-    """
-    module = type(phonemizer).__module__.split(".")[0]
-    dist = sorted(packages_distributions().get(module, [module]))[0]
-    try:
-        return dist, version(dist)
-    except PackageNotFoundError:
-        return dist, ""
-
-
-def phonemizer_identity(phonemizer: Any, lang: str) -> Dict[str, Optional[str]]:
-    """Name the engine that phonemized the rows, as scriptconv reports it.
-
-    The keys are ``backend``, ``distribution``, ``version`` (for espeak-ng, the
-    version of the binary), ``lang`` (the resolved lect) and ``revision`` (a
-    hash of the spec, code and data that make the phonemes, or None) and ``frontend`` (None, because the
-    backend is called directly). Unlike :func:`phonemizer_registry`,
-    this names the grapheme-to-phoneme engine itself.
-    """
-    return dataclasses.asdict(phonemizer.identity(lang))
-
-
-def build_row_frontend(phoneme_type: PhonemeType, alphabet: Alphabet, model: Optional[str],
-                       keep_punctuation: bool, add_diacritics: bool, default_language: str,
-                       language: Optional[str] = None, text_only: bool = False) -> TextFrontend:
-    """:func:`build_frontend` for the language of a row, or for the default language. Module level, so a partial of it pickles.
-
-    With *text_only*, the backend is the grapheme one, which serves every language: the frontend
-    runs its text stages (normalization, casing, diacritics) and the row has its own phonemes.
-    """
-    if text_only:
-        phone_type, phone_alphabet, model = PhonemeType.GRAPHEMES, Alphabet.UNICODE, None
-    else:
-        phone_type, phone_alphabet = phoneme_type, alphabet
-    return build_frontend(phone_type, phone_alphabet, model, keep_punctuation, language or default_language,
-                          add_diacritics)
-
-
-def build_frontend(phoneme_type: PhonemeType, alphabet: Alphabet, model: Optional[str],
-                   keep_punctuation: bool, language: str, add_diacritics: bool) -> TextFrontend:
-    """Build the text frontend a worker uses, the one a voice builds at inference.
-
-    It is strict, so a row whose diacritizer or normaliser fails is dropped
-    rather than trained on text without that stage. Module level, so a partial
-    of it pickles.
-    """
-    phonemizer = _voice_phonemizer(phoneme_type, alphabet, model, keep_punctuation=keep_punctuation)
-    return voice_frontend(phonemizer, language, Stages(diacritize=add_diacritics), strict=True)
-
 
 def _parse_lang_id_map(ctx: click.Context, param: click.Parameter, text: Optional[str]) -> Dict[str, int]:
     """The map of ``--lang-id-map``: ``'pt=0,pt-PT=1'`` gives ``{"pt": 0, "pt-PT": 1}``."""
@@ -874,34 +810,7 @@ def cli(
                             resumed_casing)
         config.text_casing = resumed_casing
 
-    make_frontend = functools.partial(build_row_frontend, config.phoneme_type, config.alphabet,
-                                      config.phonemizer_model, keep_punctuation, config.add_diacritics,
-                                      config.language)
-    if lang_column and lang_id_map:
-        codes = {str(u.extras[lang_column]) for u in utterances if u.extras.get(lang_column)}
-        unknown = sorted(c for c in codes if lang_id_for(lang_id_map, c) is None)
-        if unknown:
-            raise click.UsageError(f"--lang-id-map has no id for the languages {unknown} of the "
-                                   f"column {lang_column!r}")
-    # The parent keeps its own phonemizer for the alphabet and the provenance record.
-    phonemizer = _voice_phonemizer(config.phoneme_type,
-                                   config.alphabet,
-                                   config.phonemizer_model,
-                                   keep_punctuation=keep_punctuation)
-
-    if phonevits and all(utt.phonemes_precomputed for utt in utterances):
-        make_frontend(None, True)
-    elif phonevits or any(not utt.phonemes_precomputed for utt in utterances):
-        # A worker that cannot build its frontend (an unsupported language, a
-        # missing backend) dies before it reads a task, and the run would wait
-        # for its results forever.
-        make_frontend()
-
-    if config.add_diacritics and any(not utt.phonemes_precomputed for utt in utterances):
-        # In a worker this failure is per utterance, so a missing backend would
-        # drop every row and still exit 0.
-        diacritize("a", config.language)
-
+    make_frontend, phonemizer = prepare_text(config, utterances, keep_punctuation, lang_column, lang_id_map)
     processed = process_utterances(config, utterances, make_frontend)
     processed_utterances = processed.utterances
     all_phonemes, precomputed_symbols = processed.phonemes, processed.precomputed_symbols
