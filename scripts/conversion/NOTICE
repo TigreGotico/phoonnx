@@ -1,7 +1,7 @@
-The vendored model code in coqui_fastpitch_export/ and coqui_glowtts_export/
-(forward_tts.py, hifigan_generator.py, helpers.py, coqui_characters.py,
-feed_forward/, generic/, glow_tts/) is derived from idiap/coqui-ai-TTS,
-licensed under the Mozilla Public License 2.0 (MPL-2.0):
+The vendored model code in coqui_fastpitch_export/, coqui_glowtts_export/ and
+coqui_common/ (forward_tts.py, hifigan_generator.py, helpers.py,
+coqui_characters.py, feed_forward/, generic/, glow_tts/) is derived from
+idiap/coqui-ai-TTS, licensed under the Mozilla Public License 2.0 (MPL-2.0):
   https://github.com/idiap/coqui-ai-TTS  (LICENSE.txt: MPL-2.0)
 
 These files are modified for standalone ONNX inference/export (see README.md).

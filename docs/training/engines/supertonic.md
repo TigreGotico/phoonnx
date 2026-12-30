@@ -130,16 +130,23 @@ The two text graphs take the pooled style tokens (`style_dp` and `style_ttl`) as
 
 Put the four graphs, `tts.json` and `unicode_indexer.json` in one voice folder. The phoonnx `supertonic` inference engine loads them. The [engine architecture](../../engines.md) page describes the adapters.
 
-The `phoonnx.json` of a SuperTonic voice has an empty `engine_params` block. It does not name the auxiliary graphs, `tts.json`, `unicode_indexer.json` or the style JSON. Thus `TTSVoice.load` with only the model and the config fails with `SuperTonic voice missing unicode_indexer_path in engine_params`. Load a voice from the voice index (`TTSModelInfo.load`), or give the local paths to `TTSVoice.load` in `engine_params`:
+Name the files in the `engine_params` of `phoonnx.json`, relative to the folder of the config:
+
+```json
+"engine_params": {
+  "duration_predictor_path": "duration_predictor.onnx",
+  "text_encoder_path": "text_encoder.onnx",
+  "vocoder_path": "vocoder.onnx",
+  "unicode_indexer_path": "unicode_indexer.json",
+  "tts_config_path": "tts.json"
+}
+```
+
+Each speaker has its own style JSON, so the caller gives `style_path`. One config serves all the languages of the model and its `lang_code` is `und`, so the caller also gives the language:
 
 ```python
 voice = TTSVoice.load(model_path="vector_estimator.onnx", config_path="phoonnx.json",
-                      engine_params={"duration_predictor_path": "duration_predictor.onnx",
-                                     "text_encoder_path": "text_encoder.onnx",
-                                     "vocoder_path": "vocoder.onnx",
-                                     "unicode_indexer_path": "unicode_indexer.json",
-                                     "tts_config_path": "tts.json",
-                                     "style_path": "F1.json"})
+                      lang_code="da", engine_params={"style_path": "F1.json"})
 ```
 
 ### Seed

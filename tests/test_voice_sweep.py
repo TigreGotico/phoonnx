@@ -38,7 +38,7 @@ def speechlike(seconds: float) -> np.ndarray:
 
 
 def synthesise(monkeypatch, audio_for, sentences=SENTENCES, entry=ENTRY, seed=0, calls=None,
-               reference_dir=None) -> dict:
+               reference_dir=None, max_seconds_per_char=1.0) -> dict:
     """Run synthesise_voice on a fake voice whose n-th sentence is `audio_for(n)`."""
     import phoonnx.model_manager
 
@@ -67,7 +67,8 @@ def synthesise(monkeypatch, audio_for, sentences=SENTENCES, entry=ENTRY, seed=0,
     monkeypatch.setattr(phoonnx.model_manager, "TTSModelInfo", FakeInfo)
     record = {"voice": "fake"}
     vs.synthesise_voice(record, entry, sentences,
-                        SimpleNamespace(reference_dir=reference_dir, audio_dir=None, seed=seed))
+                        SimpleNamespace(reference_dir=reference_dir, audio_dir=None, seed=seed,
+                                        max_seconds_per_char=max_seconds_per_char))
     return record
 
 
@@ -97,6 +98,35 @@ class TestAudioStatus:
         # 10 ms for 41 characters is 0.0002 s per character.
         record = synthesise(monkeypatch, lambda n: speechlike(0.01))
         assert record["status"] == "too_short"
+
+    def test_too_long_for_the_text(self, monkeypatch):
+        # 50 s for 41 and for 22 characters is 1.22 and 2.27 s per character.
+        record = synthesise(monkeypatch, lambda n: speechlike(50))
+        assert record["status"] == "too_long"
+        assert [s["problems"] for s in record["sentences"]] == [["too_long"], ["too_long"]]
+
+    def test_too_long_limit_is_per_character(self, monkeypatch):
+        # 42 s for 41 characters is over 1.0 s per character; 40 s is under it.
+        record = synthesise(monkeypatch, lambda n: speechlike(42), sentences=SENTENCES[:1])
+        assert record["status"] == "too_long"
+        record = synthesise(monkeypatch, lambda n: speechlike(40), sentences=SENTENCES[:1])
+        assert record["status"] == "ok"
+
+    def test_too_long_limit_is_an_option(self, monkeypatch):
+        # 3 s for 22 characters is 0.136 s per character: ok at 1.0, too long at 0.1.
+        record = synthesise(monkeypatch, lambda n: speechlike(3), sentences=SENTENCES[1:])
+        assert record["status"] == "ok"
+        record = synthesise(monkeypatch, lambda n: speechlike(3), sentences=SENTENCES[1:], max_seconds_per_char=0.1)
+        assert record["status"] == "too_long"
+        assert record["sentences"][0]["problems"] == ["too_long"]
+
+    def test_text_without_letters_is_not_too_long(self):
+        assert vs.measure(speechlike(3), RATE, "?!")["problems"] == []
+
+    def test_one_looping_sentence_among_speech_is_partial(self, monkeypatch):
+        record = synthesise(monkeypatch, lambda n: speechlike(3) if n == 0 else speechlike(30))
+        assert record["status"] == "partial"
+        assert record["error"] == "digits: too_long"
 
     def test_dc_offset(self, monkeypatch):
         record = synthesise(monkeypatch, lambda n: speechlike(3) + 0.4)
@@ -210,7 +240,13 @@ class TestFloorPooling:
         monkeypatch.setattr(huggingface_hub, "hf_hub_download", lambda *a, **k: "unused.parquet")
         monkeypatch.setattr(vs, "fleurs_codes", lambda: {"en": "en_us"})
         heard = iter(["one three", "a b c d e f g h"])
-        monkeypatch.setattr(vs.Recognisers, "transcribe", lambda self, name, lang, audio, rate: next(heard))
+
+        def transcribe(self, name, lang, audio, rate):
+            self.loaded[name] = {"repo": "an-org/asr", "commit": "b" * 40, "precision": "full"}
+            return next(heard)
+
+        monkeypatch.setattr(vs.Recognisers, "transcribe", transcribe)
+        monkeypatch.setattr(vs, "package_versions", lambda: {"onnx-asr": "0.13.0"})
         out = tmp_path / "floor.json"
         args = SimpleNamespace(threads=1, lang=["en"], out=str(out), clips=2, reference_dir=None,
                                max_wer=0.30, max_cer=0.20)
@@ -220,6 +256,11 @@ class TestFloorPooling:
         # characters: "onetwo" (6) against "onethree" is 4 edits; "abcdefgh" (8) has 0; 4 / 14.
         assert result["wer"] == 0.1
         assert result["cer"] == pytest.approx(4 / 14)
+        assert (result["model"], result["repo"], result["commit"], result["precision"]) == \
+            (vs.ASR_CANDIDATES.get("en", [vs.WHISPER])[0], "an-org/asr", "b" * 40, "full")
+        assert {k: result["tried"][0][k] for k in ("repo", "commit", "precision")} == \
+            {"repo": "an-org/asr", "commit": "b" * 40, "precision": "full"}
+        assert result["versions"] == {"onnx-asr": "0.13.0"}
 
     def test_pooled_of_no_sentence_is_zero(self):
         assert vs.pooled([]) == (0.0, 0.0)
@@ -279,6 +320,14 @@ class TestRunPassesTheSeed:
     def test_run_passes_seed_zero_to_the_worker(self, tmp_path, run_files):
         argv = self.worker_command(tmp_path, run_files, "--seed", "0")
         assert argv[argv.index("--seed") + 1] == "0"
+
+    def test_run_passes_the_too_long_limit_to_the_worker(self, tmp_path, run_files):
+        argv = self.worker_command(tmp_path, run_files, "--max-seconds-per-char", "0.7")
+        assert argv[argv.index("--max-seconds-per-char") + 1] == "0.7"
+
+    def test_default_too_long_limit_is_one_second(self, tmp_path, run_files):
+        argv = self.worker_command(tmp_path, run_files)
+        assert argv[argv.index("--max-seconds-per-char") + 1] == "1.0"
 
 
 class TestSeed:
@@ -343,6 +392,216 @@ class TestDiff:
                               [{"voice": "v", "status": "no_sentences"}])
         assert code == 0
         assert "regressions: 0" in out
+
+
+class TestDiffVersions:
+    def diff(self, tmp_path, capsys, a, b):
+        for name, rows in (("a", a), ("b", b)):
+            (tmp_path / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+        code = vs.diff(SimpleNamespace(a=str(tmp_path / "a.jsonl"), b=str(tmp_path / "b.jsonl"), wer_margin=0.15))
+        return code, capsys.readouterr().out.splitlines()
+
+    def test_versions_that_differ_come_before_the_voices(self, tmp_path, capsys):
+        same = {"onnxruntime": "1.22.0"}
+        code, out = self.diff(tmp_path, capsys,
+                              [{"voice": "v", "status": "ok", "versions": {"phoonnx": "14.0.0a1", **same}}],
+                              [{"voice": "v", "status": "partial", "error": "digits: silent",
+                                "versions": {"phoonnx": "14.0.1a1", **same}}])
+        assert out[0] == "version  phoonnx: 14.0.0a1 -> 14.0.1a1"
+        assert out[1].startswith("REGRESSION status v:")
+        assert code == 1
+
+    def test_same_versions(self, tmp_path, capsys):
+        rows = [{"voice": "v", "status": "ok", "versions": {"phoonnx": "14.0.1a1", "scriptconv": None}}]
+        code, out = self.diff(tmp_path, capsys, rows, rows)
+        assert out[0] == "versions: the same"
+        assert code == 0
+
+    def test_file_without_versions_against_one_with_them(self, tmp_path, capsys):
+        code, out = self.diff(tmp_path, capsys, [{"voice": "v", "status": "ok"}],
+                              [{"voice": "v", "status": "ok", "versions": {"phoonnx": "14.0.1a1", "scriptconv": None}}])
+        assert out[:2] == ["version  phoonnx: not recorded -> 14.0.1a1",
+                           "version  scriptconv: not recorded -> None"]
+        assert code == 0
+
+    def test_resumed_run_with_two_versions(self, tmp_path, capsys):
+        _, out = self.diff(tmp_path, capsys,
+                              [{"voice": "v", "status": "ok", "versions": {"phoonnx": "1"}}],
+                              [{"voice": "v", "status": "ok", "versions": {"phoonnx": "1"}},
+                               {"voice": "w", "status": "ok", "versions": {"phoonnx": "2"}}])
+        assert out[0] == "version  phoonnx: 1 -> 1, 2"
+
+
+class TestVersions:
+    def test_the_five_packages(self, monkeypatch):
+        installed = {"phoonnx": "14.0.1a1", "onnx-asr": "0.13.0", "onnxruntime": "1.22.0", "text2spoken": "0.0.2a317"}
+
+        def fake_version(name):
+            if name not in installed:
+                raise vs.PackageNotFoundError(name)
+            return installed[name]
+
+        monkeypatch.setattr(vs, "version", fake_version)
+        assert vs.package_versions() == {**installed, "scriptconv": None}
+
+    def test_worker_record_holds_the_versions(self, monkeypatch, capsys):
+        monkeypatch.setattr(vs, "package_versions", lambda: {"phoonnx": "14.0.1a1"})
+        _, record = TestSeed().worker(monkeypatch, capsys, 0)
+        assert record["versions"] == {"phoonnx": "14.0.1a1"}
+
+
+# The snapshot folder of a cached Hugging Face repo, as snapshot_download returns it.
+def snapshot(repo: str, commit: str) -> str:
+    return f"/cache/hub/models--{repo.replace('/', '--')}/snapshots/{commit}"
+
+
+class FakeFileNotFound(Exception):
+    pass
+
+
+def fake_onnx_asr(monkeypatch, int8: bool, commit: str = "c" * 40):
+    """onnx_asr whose load_model gets its files through huggingface_hub.snapshot_download."""
+    import huggingface_hub
+    loads = []
+    monkeypatch.setattr(huggingface_hub, "snapshot_download",
+                        lambda repo, **kwargs: snapshot("istupakov/parakeet-onnx", commit))
+
+    def load_model(name, path=None, quantization=None, sess_options=None):
+        from huggingface_hub import snapshot_download
+        loads.append(quantization)
+        snapshot_download("istupakov/parakeet-onnx")
+        if quantization == "int8" and not int8:
+            raise FakeFileNotFound("encoder-model.int8.onnx")
+        return SimpleNamespace(name=name)
+
+    utils = SimpleNamespace(ModelFileNotFoundError=FakeFileNotFound)
+    monkeypatch.setitem(sys.modules, "onnx_asr", SimpleNamespace(load_model=load_model, utils=utils))
+    monkeypatch.setitem(sys.modules, "onnx_asr.utils", utils)
+    return loads
+
+
+class TestAsrProvenance:
+    def test_int8_graphs(self, monkeypatch):
+        loads = fake_onnx_asr(monkeypatch, int8=True)
+        asr = vs.Recognisers(1)
+        asr.get("nemo-parakeet-tdt-0.6b-v3")
+        assert loads == ["int8"]
+        assert asr.provenance("nemo-parakeet-tdt-0.6b-v3") == {
+            "model": "nemo-parakeet-tdt-0.6b-v3", "repo": "istupakov/parakeet-onnx", "commit": "c" * 40,
+            "precision": "int8"}
+
+    def test_fall_back_to_full_precision_is_recorded(self, monkeypatch):
+        loads = fake_onnx_asr(monkeypatch, int8=False)
+        asr = vs.Recognisers(1)
+        asr.get("an-org/fp32-only")
+        assert loads == ["int8", None]
+        assert asr.provenance("an-org/fp32-only")["precision"] == "full"
+        assert asr.provenance("an-org/fp32-only")["commit"] == "c" * 40
+
+    def test_commit_is_the_one_of_the_loaded_files(self, monkeypatch):
+        # The cache says that main is at another commit: the record names the snapshot that loaded.
+        fake_onnx_asr(monkeypatch, int8=True, commit="a" * 40)
+        asr = vs.Recognisers(1)
+        asr.get("nemo-parakeet-tdt-0.6b-v3")
+        assert asr.provenance("nemo-parakeet-tdt-0.6b-v3")["commit"] == "a" * 40
+
+    def test_snapshot_download_is_restored(self, monkeypatch):
+        import huggingface_hub
+        fake_onnx_asr(monkeypatch, int8=True)
+        before = huggingface_hub.snapshot_download
+        vs.Recognisers(1).get("nemo-parakeet-tdt-0.6b-v3")
+        assert huggingface_hub.snapshot_download is before
+
+    def test_model_not_loaded_has_only_its_id(self):
+        assert vs.Recognisers(1).provenance("x") == {"model": "x"}
+
+    def test_snapshot_of_a_path_outside_the_cache(self):
+        assert vs.snapshot_of("/models/parakeet") == {}
+
+
+def loading_transcribe(transcript: str):
+    """A Recognisers.transcribe stand-in that records a load as `get` does."""
+    def transcribe(self, name, lang, audio, rate):
+        self.loaded[name] = {"repo": "an-org/asr", "commit": "b" * 40, "precision": "int8"}
+        return transcript
+    return transcribe
+
+
+class TestRecordAsrProvenance:
+    def test_record_names_the_asr_commit_and_precision(self, tmp_path, monkeypatch):
+        wav = tmp_path / "plain.wav"
+        sf.write(wav, speechlike(3), RATE)
+        floor = tmp_path / "floor.json"
+        floor.write_text(json.dumps({"en": {"verified": True, "model": "fake", "sentences": []}}))
+        monkeypatch.setattr(vs, "spoken", lambda text, lang: text)
+        monkeypatch.setattr(vs.Recognisers, "transcribe", loading_transcribe("the weather is nice today"))
+        done = {"v": {"voice": "v", "lang": "en-US", "status": "ok",
+                      "sentences": [{"id": "plain", "text": "the weather is nice today", "native": True,
+                                     "wav": str(wav)}]}}
+        out = tmp_path / "run.jsonl"
+        args = SimpleNamespace(asr_floor=str(floor), threads=1, jobs=1, out=str(out), keep_audio=True,
+                               max_wer=0.5, max_cer=0.35)
+        vs.score_run(args, {"v": ("x.json", {"lang": "en-US"})}, {"v": None}, done)
+        record = json.loads(out.read_text().splitlines()[0])
+        assert record["asr"] == {"lang": "en", "model": "fake", "verified": True, "repo": "an-org/asr",
+                                 "commit": "b" * 40, "precision": "int8"}
+
+
+DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
+
+
+class TestFloorFile:
+    @pytest.mark.parametrize("path", sorted(DATA.glob("asr_floor_*.json")), ids=lambda p: p.name)
+    def test_committed_floor_file_loads(self, path):
+        measured = json.loads(path.read_text(encoding="utf-8"))
+        lang = vs.asr_lang(path.stem[len("asr_floor_"):])
+        floor = vs.read_floor(str(path))
+        assert list(floor) == [lang]
+        assert floor[lang]["model"] == measured["model"]
+        assert floor[lang]["wer"] == measured["corpus_wer"]
+        assert floor[lang]["verified"] is (measured["corpus_wer"] <= vs.FLOOR_MAX_WER)
+
+    def test_committed_floor_files_exist(self):
+        assert [p.name for p in DATA.glob("asr_floor_*.json")] == ["asr_floor_pt-PT.json"]
+
+    def test_pt_pt_file_gives_the_pt_entry(self):
+        floor = vs.read_floor(str(DATA / "asr_floor_pt-PT.json"))
+        assert floor["pt"]["model"] == "OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-pt-onnx"
+        assert floor["pt"]["verified"] is True
+        assert floor["pt"]["sentences"] == []
+
+    def test_file_of_floor_passes_as_it_is(self, tmp_path):
+        data = {"en": {"verified": True, "model": "fake", "sentences": ["Hello."]}}
+        (tmp_path / "floor.json").write_text(json.dumps(data))
+        assert vs.read_floor(str(tmp_path / "floor.json")) == data
+
+    def test_measurement_file_needs_the_language_in_its_name(self, tmp_path):
+        (tmp_path / "floor.json").write_text((DATA / "asr_floor_pt-PT.json").read_text())
+        with pytest.raises(ValueError, match="asr_floor_<lang>.json"):
+            vs.read_floor(str(tmp_path / "floor.json"))
+
+    def test_measurement_over_the_floor_rule_is_not_verified(self, tmp_path):
+        data = json.loads((DATA / "asr_floor_pt-PT.json").read_text())
+        (tmp_path / "asr_floor_pt-PT.json").write_text(json.dumps({**data, "corpus_wer": 0.31}))
+        assert vs.read_floor(str(tmp_path / "asr_floor_pt-PT.json"))["pt"]["verified"] is False
+
+    def test_run_scores_a_pt_pt_voice_with_the_committed_file(self, tmp_path, monkeypatch):
+        wav = tmp_path / "plain.wav"
+        sf.write(wav, speechlike(3), RATE)
+        monkeypatch.setattr(vs, "spoken", lambda text, lang: text)
+        heard = []
+        monkeypatch.setattr(vs.Recognisers, "transcribe",
+                            lambda self, name, lang, audio, rate: heard.append(name) or "o comboio parte")
+        done = {"v": {"voice": "v", "lang": "pt-PT", "status": "ok",
+                      "sentences": [{"id": "plain", "text": "o comboio parte", "native": True, "wav": str(wav)}]}}
+        out = tmp_path / "run.jsonl"
+        args = SimpleNamespace(asr_floor=str(DATA / "asr_floor_pt-PT.json"), threads=1, jobs=1, out=str(out),
+                               keep_audio=True, max_wer=0.5, max_cer=0.35)
+        vs.score_run(args, {"v": ("x.json", {"lang": "pt-PT"})}, {"v": None}, done)
+        record = json.loads(out.read_text().splitlines()[0])
+        assert heard == ["OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-pt-onnx"]
+        assert record["wer"] == 0.0
+        assert record["asr"]["verified"] is True
 
 
 # ---------------------------------------------------------------- run
@@ -417,6 +676,21 @@ def test_normalise_removes_urdu_marks():
     # damma U+064F and fatha U+064E go.
     assert vs.normalise("\u0627\u064f\u0631\u062f\u064f\u0648 \u0632\u064e\u0628\u0627\u0646", "ur") == \
         "\u0627\u0631\u062f\u0648 \u0632\u0628\u0627\u0646"
+
+
+@pytest.mark.parametrize("mark", [
+    "\u0898",
+    pytest.param("\U00010efd", marks=pytest.mark.skipif(
+        unicodedata.category("\U00010efd") != "Mn", reason="U+10EFD needs the Unicode 15 data of Python 3.12")),
+])
+def test_normalise_removes_marks_of_arabic_extended_b_and_c(mark):
+    # U+0628 U+0627 U+0628 with the mark on the first letter.
+    assert vs.normalise("\u0628" + mark + "\u0627\u0628", "fa") == "\u0628\u0627\u0628"
+
+
+def test_normalise_removes_marks_of_arabic_extended_a():
+    # U+08F0 is the open fathatan.
+    assert vs.normalise("\u0628\u08f0\u0627\u0628", "fa") == "\u0628\u0627\u0628"
 
 
 def test_normalise_keeps_the_cyrillic_stress_mark():
@@ -515,6 +789,23 @@ class TestRun:
         assert result.returncode != 0
         assert "not in the index: OpenVoiceOS/pipertts_en-US_mira" in result.stderr
         assert not Path(run_files["out"] + ".worker.log").exists()
+
+    def test_too_long_limit_under_the_too_short_one_is_an_error(self, tmp_path, run_files):
+        run_files["voices"].write_text(voices_with_own_repo(1)[0] + "\n")
+        result = sweep(tmp_path, "--sentences", run_files["sentences"], "--voices", str(run_files["voices"]),
+                       "--out", run_files["out"], "--nice", "0", "--max-seconds-per-char", "0.01", timeout=60)
+        assert result.returncode == 2
+        assert "--max-seconds-per-char must be above 0.02" in result.stderr
+        assert not Path(run_files["out"] + ".worker.log").exists()
+
+    def test_misnamed_measurement_floor_file_is_an_error(self, tmp_path, run_files):
+        run_files["voices"].write_text(voices_with_own_repo(1)[0] + "\n")
+        floor = tmp_path / "floor.json"
+        floor.write_text((DATA / "asr_floor_pt-PT.json").read_text())
+        result = sweep(tmp_path, "--sentences", run_files["sentences"], "--voices", str(run_files["voices"]),
+                       "--out", run_files["out"], "--nice", "0", "--asr-floor", str(floor), timeout=60)
+        assert result.returncode == 2
+        assert "asr_floor_<lang>.json" in result.stderr
 
     def test_missing_sentence_file_stops_before_any_worker(self, tmp_path, run_files):
         run_files["voices"].write_text(voices_with_own_repo(1)[0] + "\n")

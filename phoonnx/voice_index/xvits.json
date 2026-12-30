@@ -1,0 +1,82 @@
+{
+    "fdemelo/x-vits": {
+        "voice_id": "fdemelo/x-vits",
+        "model_url": "https://huggingface.co/fdemelo/x-vits/resolve/7cf2db52d10a061bfd9958a78f682781908f6d45/encoder.onnx",
+        "config_url": "https://huggingface.co/fdemelo/x-vits/resolve/7cf2db52d10a061bfd9958a78f682781908f6d45/config.json",
+        "vocab_url": null,
+        "tokenizer_config_url": null,
+        "tokens_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "espeak",
+        "alphabet": "ipa",
+        "engine": "xvits",
+        "lang": "en-US",
+        "phonemizer_lang": "en",
+        "aux_model_urls": {
+            "durations_path": "https://huggingface.co/fdemelo/x-vits/resolve/7cf2db52d10a061bfd9958a78f682781908f6d45/durations.onnx",
+            "acoustic_path": "https://huggingface.co/fdemelo/x-vits/resolve/7cf2db52d10a061bfd9958a78f682781908f6d45/acoustic.onnx",
+            "predictor_path": "https://huggingface.co/fdemelo/x-vits/resolve/7cf2db52d10a061bfd9958a78f682781908f6d45/predictor.onnx",
+            "prominence_path": "https://huggingface.co/fdemelo/x-vits/resolve/7cf2db52d10a061bfd9958a78f682781908f6d45/prominence.onnx",
+            "dp_cond_path": "https://huggingface.co/fdemelo/x-vits/resolve/7cf2db52d10a061bfd9958a78f682781908f6d45/dp_cond.npz",
+            "speakers_path": "https://huggingface.co/fdemelo/x-vits/resolve/7cf2db52d10a061bfd9958a78f682781908f6d45/speakers.npz",
+            "emphasis_template_path": "https://huggingface.co/fdemelo/x-vits/resolve/7cf2db52d10a061bfd9958a78f682781908f6d45/emphasis_template.json",
+            "runtime_path": "https://huggingface.co/fdemelo/x-vits/resolve/7cf2db52d10a061bfd9958a78f682781908f6d45/runtime.json"
+        },
+        "display_name": "x-vits Expresso ex02 (6 styles)",
+        "license": "CC-BY-NC-4.0",
+        "license_source": "https://huggingface.co/fdemelo/x-vits"
+    },
+    "fdemelo/x-vits-thorsten-emotional": {
+        "voice_id": "fdemelo/x-vits-thorsten-emotional",
+        "model_url": "https://huggingface.co/fdemelo/x-vits-thorsten-emotional/resolve/0e1c9533dd5fc728da62223cf62eff3f0f55e319/encoder.onnx",
+        "config_url": "https://huggingface.co/fdemelo/x-vits-thorsten-emotional/resolve/0e1c9533dd5fc728da62223cf62eff3f0f55e319/config.json",
+        "vocab_url": null,
+        "tokenizer_config_url": null,
+        "tokens_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "espeak",
+        "alphabet": "ipa",
+        "engine": "xvits",
+        "lang": "de-DE",
+        "phonemizer_lang": "de",
+        "aux_model_urls": {
+            "durations_path": "https://huggingface.co/fdemelo/x-vits-thorsten-emotional/resolve/0e1c9533dd5fc728da62223cf62eff3f0f55e319/durations.onnx",
+            "acoustic_path": "https://huggingface.co/fdemelo/x-vits-thorsten-emotional/resolve/0e1c9533dd5fc728da62223cf62eff3f0f55e319/acoustic.onnx",
+            "predictor_path": "https://huggingface.co/fdemelo/x-vits-thorsten-emotional/resolve/0e1c9533dd5fc728da62223cf62eff3f0f55e319/predictor.onnx",
+            "prominence_path": "https://huggingface.co/fdemelo/x-vits-thorsten-emotional/resolve/0e1c9533dd5fc728da62223cf62eff3f0f55e319/prominence.onnx",
+            "dp_cond_path": "https://huggingface.co/fdemelo/x-vits-thorsten-emotional/resolve/0e1c9533dd5fc728da62223cf62eff3f0f55e319/dp_cond.npz",
+            "speakers_path": "https://huggingface.co/fdemelo/x-vits-thorsten-emotional/resolve/0e1c9533dd5fc728da62223cf62eff3f0f55e319/speakers.npz",
+            "emphasis_template_path": "https://huggingface.co/fdemelo/x-vits-thorsten-emotional/resolve/0e1c9533dd5fc728da62223cf62eff3f0f55e319/emphasis_template.json",
+            "runtime_path": "https://huggingface.co/fdemelo/x-vits-thorsten-emotional/resolve/0e1c9533dd5fc728da62223cf62eff3f0f55e319/runtime.json"
+        },
+        "display_name": "x-vits Thorsten emotional (8 styles)",
+        "license": "CC0-1.0",
+        "license_source": "https://huggingface.co/fdemelo/x-vits-thorsten-emotional"
+    },
+    "fdemelo/x-vits-clone496-emotional": {
+        "voice_id": "fdemelo/x-vits-clone496-emotional",
+        "model_url": "https://huggingface.co/fdemelo/x-vits-clone496-emotional/resolve/f114ae348702cf47c6095d3a55a34e3eff31a1bd/encoder.onnx",
+        "config_url": "https://huggingface.co/fdemelo/x-vits-clone496-emotional/resolve/f114ae348702cf47c6095d3a55a34e3eff31a1bd/config.json",
+        "vocab_url": null,
+        "tokenizer_config_url": null,
+        "tokens_url": null,
+        "phoneme_map_url": null,
+        "phoneme_type": "orthography2ipa",
+        "alphabet": "ipa",
+        "engine": "xvits",
+        "lang": "nl-NL",
+        "aux_model_urls": {
+            "durations_path": "https://huggingface.co/fdemelo/x-vits-clone496-emotional/resolve/f114ae348702cf47c6095d3a55a34e3eff31a1bd/durations.onnx",
+            "acoustic_path": "https://huggingface.co/fdemelo/x-vits-clone496-emotional/resolve/f114ae348702cf47c6095d3a55a34e3eff31a1bd/acoustic.onnx",
+            "predictor_path": "https://huggingface.co/fdemelo/x-vits-clone496-emotional/resolve/f114ae348702cf47c6095d3a55a34e3eff31a1bd/predictor.onnx",
+            "prominence_path": "https://huggingface.co/fdemelo/x-vits-clone496-emotional/resolve/f114ae348702cf47c6095d3a55a34e3eff31a1bd/prominence.onnx",
+            "dp_cond_path": "https://huggingface.co/fdemelo/x-vits-clone496-emotional/resolve/f114ae348702cf47c6095d3a55a34e3eff31a1bd/dp_cond.npz",
+            "speakers_path": "https://huggingface.co/fdemelo/x-vits-clone496-emotional/resolve/f114ae348702cf47c6095d3a55a34e3eff31a1bd/speakers.npz",
+            "emphasis_template_path": "https://huggingface.co/fdemelo/x-vits-clone496-emotional/resolve/f114ae348702cf47c6095d3a55a34e3eff31a1bd/emphasis_template.json",
+            "runtime_path": "https://huggingface.co/fdemelo/x-vits-clone496-emotional/resolve/f114ae348702cf47c6095d3a55a34e3eff31a1bd/runtime.json"
+        },
+        "display_name": "x-vits Clone 496 emotional (4 styles)",
+        "license": "CC-BY-NC-4.0",
+        "license_source": "https://huggingface.co/fdemelo/x-vits-clone496-emotional"
+    }
+}
