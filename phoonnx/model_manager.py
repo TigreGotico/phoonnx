@@ -27,7 +27,8 @@ from phoonnx.config import (PhonemeType, VoiceConfig, Engine,
 from phoonnx.util import lookup_distance, normalize_lang, LOG
 from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads, uses_gpu
 from phoonnx.engines import get_adapter
-from phoonnx.voice import TTSVoice, check_num_symbols, config_files, splits_to_stream, streaming_graphs
+from phoonnx.loading import check_num_symbols, config_files, splits_to_stream, streaming_graphs
+from phoonnx.voice import TTSVoice
 from phoonnx._onnx_external import external_data_locations
 from phoonnx.errors import PrecisionUnavailable, UnknownVoice
 

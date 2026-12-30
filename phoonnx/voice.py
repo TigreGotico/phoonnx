@@ -28,17 +28,14 @@ from typing import (Any, Callable, Iterable, Iterator, List, Mapping, Optional, 
 
 import numpy as np
 import onnxruntime
-from linguatag import closest_lang
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 
 from phoonnx.alignment import UNSET, alignment_model_path, ensure_alignment_session
-from phoonnx.audio import write_wav
+from phoonnx.audio import AudioChunk, PhonemeAlignment, level_audio, stretched_counts, write_wav
 from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, Engine, PhonemeType, _voice_phonemizer, \
     check_lang_supported, get_text_casing, spoken_lang_id, voice_frontend, without_normalizer
 from scriptconv.graph import DEFAULT_GRAPH
-from phoonnx.engines import detect_engine, get_adapter, list_engines
-from phoonnx.engines.vits import VitsAdapter
-from phoonnx.engines.vits_streaming import VitsStreamingAdapter
+from phoonnx.engines import detect_engine, get_adapter
 from phoonnx.engines.xvits import XVitsAdapter
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, stages_of
 from phoonnx.engines.base import (
@@ -53,6 +50,8 @@ from phoonnx import audio_fx
 from phoonnx.ssml import parse_ssml
 from scriptconv.phonemizers.base import PhonemizedChunks
 from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError, VoiceLoadError
+from phoonnx.loading import adapter_name, check_num_symbols, streaming_graphs
+from phoonnx.spellings import PhoneticSpellings
 from phoonnx.tokenizer import TTSTokenizer
 from phoonnx.util import LOG
 
@@ -160,252 +159,6 @@ class _VoiceConversion:
         self.cloner = cloner
         self.ref_path = ref_path
         weakref.finalize(self, _unlink, ref_path)
-
-
-# Directory of user phonetic spellings (``<lang>.txt``) applied over the packaged ones.
-USER_SPELLINGS_DIR_ENV = "PHOONNX_PHONETIC_SPELLINGS_DIR"
-
-
-@dataclass
-class PhoneticSpellings:
-    replacements: Dict[str, str] = field(default_factory=dict)
-
-    @staticmethod
-    def from_lang(lang: str, locale_path: str = f"{os.path.dirname(__file__)}/locale",
-                  user_dir: Optional[str] = None):
-        """The spellings for *lang*: the packaged file, then the user's.
-
-        A user directory (``user_dir``, or ``$PHOONNX_PHONETIC_SPELLINGS_DIR``) may hold
-        ``<lang>.txt`` files in the same ``word: spelling`` format, named by primary language
-        (``fr.txt``) and/or full tag (``fr-CA.txt``). They are applied over the packaged file,
-        the full tag over the primary language, so a name, a brand or a place the voice gets
-        wrong can be respelled without touching the package."""
-        replacements: Dict[str, str] = {}
-        found = False
-        lang2 = closest_lang(lang, os.listdir(locale_path))
-        if lang2 is not None:
-            replacements.update(
-                PhoneticSpellings.from_path(f"{locale_path}/{lang2}/phonetic_spellings.txt").replacements)
-            found = True
-        user_dir = user_dir if user_dir is not None else os.environ.get(USER_SPELLINGS_DIR_ENV)
-        if user_dir:
-            tag = lang.replace("_", "-")
-            for name in dict.fromkeys((tag.split("-")[0], tag)):
-                for candidate in dict.fromkeys((name, name.lower())):
-                    path = os.path.join(user_dir, f"{candidate}.txt")
-                    if not os.path.isfile(path):
-                        continue
-                    try:
-                        user = PhoneticSpellings.from_path(path).replacements
-                    except UnicodeDecodeError as e:
-                        LOG.warning(f"Skipping phonetic spellings file that is not UTF-8: {path} ({e})")
-                        break
-                    # apply() matches ignoring case, so a user word replaces every packaged
-                    # word that differs from it only in case
-                    for word, spelling in user.items():
-                        for key in [k for k in replacements if k.lower() == word.lower()]:
-                            del replacements[key]
-                        replacements[word] = spelling
-                    found = True
-                    break
-        if not found:
-            raise FileNotFoundError(f"Spellings file for '{lang}' not found")
-        return PhoneticSpellings(replacements)
-
-    @staticmethod
-    def from_path(spellings_file: str):
-        replacements = {}
-        with open(spellings_file, encoding="utf-8-sig") as f:
-            lines = f.read().split("\n")
-            for l in lines:
-                l = l.strip()
-                if not l or l.startswith("#"):
-                    continue
-                if ":" not in l:
-                    LOG.warning(f"Skipping malformed phonetic spelling line: {l!r}")
-                    continue
-                word, spelling = l.split(":", 1)
-                replacements[word.strip()] = spelling.strip()
-        return PhoneticSpellings(replacements)
-
-    def apply(self, text: str) -> str:
-        for k, v in self.replacements.items():
-            # Use regex to ensure word boundaries
-            pattern = r'\b' + re.escape(k) + r'\b'
-            # Replace using regex with case insensitivity
-            text = re.sub(pattern, v, text, flags=re.IGNORECASE)
-        return text
-
-
-_LOUDNESS_WARNED = False
-
-
-def level_audio(audio: np.ndarray, syn_config: "SynthesisConfig", sample_rate: int) -> np.ndarray:
-    """Set a synthesized sentence's level: a loudness target if asked for, else the peak."""
-    global _LOUDNESS_WARNED
-    if not audio.size:
-        return audio
-    if syn_config.audio.target_loudness is not None:
-        try:
-            from phoonnx.audio_fx import normalize_loudness
-            return normalize_loudness(audio, float(syn_config.audio.target_loudness), rate=sample_rate)
-        except ImportError:
-            if not _LOUDNESS_WARNED:
-                _LOUDNESS_WARNED = True
-                LOG.warning("target_loudness needs scipy, which is not installed: "
-                            "using peak normalization")
-    if syn_config.audio.normalize:
-        max_val = np.max(np.abs(audio))
-        if max_val < 1e-8:
-            # Prevent division by zero
-            return np.zeros_like(audio)
-        return audio / max_val
-    return audio
-
-
-@dataclass
-class PhonemeAlignment:
-    """A single phoneme paired with the number of audio samples it spans."""
-
-    phoneme: str
-    num_samples: int
-
-
-def _stretched_counts(counts: Sequence[int], ratio: float) -> np.ndarray:
-    """Sample counts scaled by `ratio`, rounded at the running total so they sum to the scaled total."""
-    edges = np.rint(np.cumsum(counts, dtype=np.float64) * ratio).astype(np.int64)
-    return np.diff(edges, prepend=0)
-
-
-@dataclass
-class AudioChunk:
-    """Chunk of raw audio."""
-
-    sample_rate: int
-    """Rate of chunk samples in Hertz."""
-
-    sample_width: int
-    """Width of chunk samples in bytes."""
-
-    sample_channels: int
-    """Number of channels in chunk samples."""
-
-    audio_float_array: np.ndarray
-    """Audio data as float numpy array in [-1, 1]."""
-
-    phonemes: List[str] = field(default_factory=list)
-    """Phonemes that produced this audio chunk (empty for text-token models)."""
-
-    phoneme_ids: List[int] = field(default_factory=list)
-    """Phoneme/token ids that produced this audio chunk."""
-
-    phoneme_id_samples: Optional[np.ndarray] = None
-    """Number of audio samples for each phoneme id — only populated when
-    ``synthesize(include_alignments=True)`` and the model exposes durations."""
-
-    phoneme_alignments: Optional[List[PhonemeAlignment]] = None
-    """Per-phoneme (phoneme, num_samples) alignments — only populated when
-    ``synthesize(include_alignments=True)`` and the model exposes durations."""
-
-    _audio_int16_array: Optional[np.ndarray] = None
-    _audio_int16_bytes: Optional[bytes] = None
-    _MAX_WAV_VALUE: float = 32767.0
-
-    @property
-    def audio_int16_array(self) -> np.ndarray:
-        """
-        Get audio as an int16 numpy array.
-
-        :return: Audio data as int16 numpy array.
-        """
-        if self._audio_int16_array is None:
-            self._audio_int16_array = np.clip(
-                self.audio_float_array * self._MAX_WAV_VALUE, -self._MAX_WAV_VALUE, self._MAX_WAV_VALUE
-            ).astype(np.int16)
-
-        return self._audio_int16_array
-
-    @property
-    def audio_int16_bytes(self) -> bytes:
-        """
-        Get audio as 16-bit PCM bytes.
-
-        :return: Audio data as signed 16-bit sample bytes.
-        """
-        return self.audio_int16_array.tobytes()
-
-
-# config formats whose voices are single VITS graphs, read by the vits adapter
-_VITS_FORMATS = ("piper", "mimic3", "coqui", "phoonnx", "transformers")
-
-
-def adapter_name(engine) -> str:
-    """Give the registered adapter name for the ``engine`` value of a voice config.
-
-    The VITS config formats and an unset engine give ``"vits"``.
-    """
-    name = (engine or "vits").lower()  # an Engine member is a str
-    return "vits" if name in _VITS_FORMATS else name
-
-
-def splits_to_stream(engine) -> bool:
-    """Whether a voice of *engine* streams through the ``vits_streaming`` adapter once its graph is split.
-
-    Only a plain VITS graph splits at the flow/HiFiGAN boundary. Other VITS-family
-    adapters (shami, yourtts, xvits) take inputs the streaming encoder does not, and a
-    VitsAdapter subclass such as vits_prior_split reads other graphs, so it does not qualify.
-    """
-    name = adapter_name(engine)
-    return name in list_engines() and type(get_adapter(name)) in (VitsAdapter, VitsStreamingAdapter)
-
-
-def config_files(engine_params: dict) -> Dict[str, str]:
-    """The ``*_path`` values of a config's ``engine_params`` that are relative to the config folder."""
-    return {key: value for key, value in engine_params.items()
-            if key.endswith("_path") and isinstance(value, str) and value and not os.path.isabs(value)}
-
-
-def streaming_graphs(model_path, config_dict: dict, config_dir: str,
-                     engine_params: Optional[dict] = None) -> Tuple[Any, dict, bool]:
-    """Give the graph to open, the config ``engine_params`` of a voice, and whether it streams.
-
-    A config names its files (each ``*_path``) relative to its own folder. A voice whose
-    config sets ``"streaming": true`` and names no decoder graph gets one: its
-    single VITS graph is split into an encoder and a decoder, cached next to
-    it, so it can stream with no re-export. A graph that does not split loads
-    as a normal voice. The voice streams when its config sets ``"streaming": true``,
-    it has a decoder graph, and :func:`splits_to_stream` accepts its engine; it then reads
-    the encoder graph through the ``vits_streaming`` adapter.
-    """
-    params = config_dict.get("engine_params") or {}
-    params = {**params, **{key: os.path.join(config_dir, name) for key, name in config_files(params).items()}}
-    has_decoder = bool(params.get("decoder_path") or (engine_params or {}).get("decoder_path"))
-    if config_dict.get("streaming") and not has_decoder:
-        try:
-            from phoonnx.engines.vits_split import ensure_split_vits
-            model_path, decoder_path = ensure_split_vits(str(model_path))
-            params = {**params, "decoder_path": decoder_path}
-            has_decoder = True
-        except Exception as e:
-            LOG.warning(f"Streaming requested but auto-split of '{model_path}' failed ({e}); "
-                        f"loading as a normal single-graph voice.")
-    streams = bool(config_dict.get("streaming")) and has_decoder and splits_to_stream(config_dict.get("engine"))
-    return model_path, params, streams
-
-
-def check_num_symbols(config: VoiceConfig, adapter: BaseOnnxAdapter, source: object) -> None:
-    """Raise VoiceLoadError when a VITS-family vocabulary uses an id the embedding does not have.
-
-    num_symbols sizes the embedding of a VITS-family graph only; other engines
-    carry the field without using it.
-    """
-    if not adapter.VITS_GRAPH or not isinstance(config.tokenizer, TTSTokenizer):
-        return
-    ids = [i for value in config.tokenizer.vocabulary.char2idx.values()
-           for i in (value if isinstance(value, list) else [value])]
-    if ids and max(ids) >= config.num_symbols:
-        raise VoiceLoadError(f"{source}: the vocabulary uses id {max(ids)}, but the model "
-                             f"has num_symbols={config.num_symbols}")
 
 
 @dataclass
@@ -1299,7 +1052,7 @@ class TTSVoice:
             mono = mono.reshape(-1)
             stretched = audio_fx.time_stretch(mono, factor, self.config.sample_rate)
             if phoneme_id_samples is not None:
-                phoneme_id_samples = _stretched_counts(phoneme_id_samples,
+                phoneme_id_samples = stretched_counts(phoneme_id_samples,
                                                        len(stretched) / max(1, mono.size))
             audio = stretched
 
@@ -1740,9 +1493,9 @@ class TTSVoice:
             ratio = len(audio) / max(1, len(chunk.audio_float_array))
             samples, alignments = chunk.phoneme_id_samples, chunk.phoneme_alignments
             if samples is not None:
-                samples = _stretched_counts(samples, ratio)
+                samples = stretched_counts(samples, ratio)
             if alignments is not None:
-                counts = _stretched_counts([a.num_samples for a in alignments], ratio)
+                counts = stretched_counts([a.num_samples for a in alignments], ratio)
                 alignments = [PhonemeAlignment(a.phoneme, int(n)) for a, n in zip(alignments, counts)]
             fitted.append(replace(chunk, audio_float_array=audio, phoneme_id_samples=samples,
                                   phoneme_alignments=alignments,
