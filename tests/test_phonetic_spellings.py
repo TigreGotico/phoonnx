@@ -25,7 +25,7 @@ def test_from_path_skips_malformed_line_and_warns(tmp_path):
         "this line has no colon\n"
         "bar:bahr\n"
     )
-    with patch("phoonnx.voice.LOG") as mock_log:
+    with patch("phoonnx.spellings.LOG") as mock_log:
         ps = PhoneticSpellings.from_path(str(spellings_file))
     assert ps.replacements == {"foo": "fuh", "bar": "bahr"}
     assert mock_log.warning.called
@@ -87,7 +87,7 @@ def test_an_undecodable_user_file_is_skipped_and_the_packaged_spellings_stay(tmp
     from unittest.mock import patch
 
     (tmp_path / "en.txt").write_bytes(b"caf\xe9: kafay\n")
-    with patch("phoonnx.voice.LOG") as mock_log:
+    with patch("phoonnx.spellings.LOG") as mock_log:
         ps = PhoneticSpellings.from_lang("en-US", user_dir=str(tmp_path))
     assert ps.replacements == PhoneticSpellings.from_lang("en-US").replacements
     assert mock_log.warning.called

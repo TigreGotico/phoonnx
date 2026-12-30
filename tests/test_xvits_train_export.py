@@ -29,7 +29,7 @@ from phoonnx.voice import TTSVoice  # noqa: E402
 from phoonnx_train import export_onnx  # noqa: E402
 from phoonnx_train.vits import wavfile  # noqa: E402
 from phoonnx_train.vits.models import interp_prosody_frames  # noqa: E402
-from phoonnx_train.xvits import fit_template, recipe, train_predictor  # noqa: E402
+from phoonnx_train.xvits import fit_template, recipe, train_dp_style, train_predictor  # noqa: E402
 from phoonnx_train.xvits.bundle import Bundle  # noqa: E402
 from phoonnx_train.xvits.export import interp_prosody_frames_onnx, verify_export  # noqa: E402
 from tests.test_xvits_train_stages import SMALL, _add_audio, _preprocess, _tone, _voice  # noqa: E402
@@ -240,6 +240,104 @@ class RecipeExportTest(unittest.TestCase):
             audio = _audio(voice, "We saw a *tomato* today.", seed=1)
             self.assertTrue(len(audio) > 0 and np.isfinite(audio).all())
             verify_export(folder, Bundle.load(bundle), "Hello there, this is a test.")
+
+    def _styled_export(self, root, speakers, emphasis=False):
+        """A voice with eight styles, one for each clip, exported; *speakers* gives each style an embedding
+        and *emphasis* gives the duration predictor its emphasis input."""
+        data, rows = _preprocess(root, [s.replace("*", "") for s in SENTENCES[:8]])
+        _add_audio(rows)
+        utts = {}
+        for i, row in enumerate(rows):
+            n = len(row["phoneme_ids"])
+            row["prosody"] = [[0.0, 1.0, 0.0, 0.0]] * n
+            if speakers:
+                row["speaker_id"] = i
+            ramp = np.linspace(-0.1, 0.1, n).astype(np.float32)
+            utts[Path(row["audio_path"]).stem] = {
+                "dur": np.full(n, 4, np.int16), "lf0": 5.0 + ramp, "vfrac": np.ones(n, np.float32),
+                "energy": ramp, "tilt": ramp}
+        (data / "dataset.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+        config = data / "config.json"
+        num_symbols = json.loads(config.read_text(encoding="utf-8"))["num_symbols"]
+        checkpoint = _voice(data / "dataset.jsonl", num_symbols, root / "voice.ckpt", prosody_channels=4,
+                            prosody_frame=True, **(dict(num_speakers=8, gin_channels=16) if speakers else {}))
+        prosody = root / "prosody.pt"
+        torch.save({"utts": utts, "stats": {
+            "lf0_mean": 5.0, "lf0_std": 0.2, "energy_mean": 0.0, "energy_std": 1.0, "tilt_mean": 0.0,
+            "tilt_std": 1.0, "tilt_voiced": True, "sample_rate": 22050, "hop": 256}}, prosody)
+        held = root / "eval.jsonl"
+        held.write_text(json.dumps({"utt": "u00", "phoneme_ids": rows[0]["phoneme_ids"]}) + "\n")
+        train = root / "train.jsonl"
+        train.write_text("".join(json.dumps(r) + "\n" for r in rows[1:]), encoding="utf-8")
+        names = ",".join(str(i) for i in range(8))
+        common = ["--checkpoint", checkpoint, "--prosody", prosody, "--dataset", train, "--eval-set", held,
+                  "--batch-size", 4, "--device", "cpu", "--style-regex", r"(\d)$", "--steps", 1]
+        self._run(train_predictor.main, *common, "--out-dir", root / "predictor", "--hidden", 32,
+                  "--wn-layers", 2, "--attn-layers", 1)
+        extra = []
+        if emphasis:
+            torch.save({"emphasis": {utt: np.zeros((3, len(v["dur"])), np.float32) for utt, v in utts.items()}},
+                       root / "emphasis.pt")
+            extra = ["--emphasis", root / "emphasis.pt"]
+        self._run(train_dp_style.main, *common, "--out-dir", root / "durations", "--val-every", 1, *extra,
+                  *(["--style-speakers", names] if speakers else []))
+        # the style duration predictor gets a speaker layer that is not the voice's own
+        durations = root / "durations" / "last.pt"
+        trained = torch.load(durations, weights_only=True)
+        if speakers:
+            trained["dp"]["cond.weight"] += 0.01
+            torch.save(trained, durations)
+        bundle = Bundle(name="styled", config=str(config), voice=str(checkpoint),
+                        predictor=str(root / "predictor" / "best.pt"), durations=str(durations),
+                        styles=names.split(","), speakers=names.split(",") if speakers else None
+                        ).save(root / "xvits.json")
+        folder = root / "export"
+        self._run(export_onnx.cli, checkpoint, "--config", config, "--engine", "xvits",
+                  "--output-dir", folder, "--bundle", bundle)
+        return folder, Bundle.load(bundle), checkpoint, trained
+
+    def test_a_voice_with_styles_and_no_style_speakers_has_no_speakers_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder, *_ = self._styled_export(Path(d), speakers=False)
+            self.assertTrue((folder / "dp_cond.npz").exists())
+            self.assertFalse((folder / "speakers.npz").exists())
+
+    def test_verify_compares_the_arrays_with_the_checkpoints(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder, bundle, checkpoint, trained = self._styled_export(Path(d), speakers=True)
+            voice = torch.load(checkpoint, weights_only=False)["state_dict"]
+            emb = voice["model_g.emb_g.weight"].numpy()
+            weight, bias = (trained["dp"][f"cond.{k}"].numpy() for k in ("weight", "bias"))
+            with np.load(folder / "speakers.npz") as speakers, np.load(folder / "dp_cond.npz") as cond:
+                np.testing.assert_allclose(speakers["g"], emb, atol=1e-6)
+                # the speaker embedding through the speaker layer of the style duration predictor
+                np.testing.assert_allclose(speakers["dp_g"], emb @ weight[:, :, 0].T + bias, atol=1e-5)
+                np.testing.assert_allclose(cond["style"], trained["style"]["style.weight"].numpy(), atol=1e-6)
+            verify_export(folder, bundle, "Hello there, this is a test.")
+            for file, name in (("speakers.npz", "g"), ("speakers.npz", "dp_g"), ("dp_cond.npz", "style")):
+                right = (folder / file).read_bytes()
+                with np.load(folder / file) as arrays:
+                    wrong = dict(arrays)
+                wrong[name] = wrong[name][::-1]
+                np.savez(folder / file, **wrong)
+                with self.assertRaisesRegex(AssertionError, f"{file}: {name} does not match"):
+                    verify_export(folder, bundle, "Hello there, this is a test.")
+                (folder / file).write_bytes(right)
+
+    def test_verify_compares_the_emphasis_arrays_with_the_checkpoints(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder, bundle, *_ = self._styled_export(Path(d), speakers=False, emphasis=True)
+            verify_export(folder, bundle, "Hello there, this is a test.")
+            right = (folder / "dp_cond.npz").read_bytes()
+            for name in ("emph_w", "emph_b"):
+                with self.subTest(name):
+                    with np.load(folder / "dp_cond.npz") as arrays:
+                        wrong = dict(arrays)
+                    wrong[name] = wrong[name] + 1e-3
+                    np.savez(folder / "dp_cond.npz", **wrong)
+                    with self.assertRaisesRegex(AssertionError, f"dp_cond.npz: {name} does not match"):
+                        verify_export(folder, bundle, "Hello there, this is a test.")
+                    (folder / "dp_cond.npz").write_bytes(right)
 
     def test_export_without_a_bundle_names_the_stage(self):
         with tempfile.TemporaryDirectory() as d:

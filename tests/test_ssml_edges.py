@@ -171,7 +171,7 @@ def test_hostile_input_is_read_in_bounded_time(name, ssml):
     pieces = parse_ssml(ssml, "en")
     assert time.perf_counter() - started < 20, name  # linear takes 0.1 to 2 s; a quadratic scan, minutes
     assert sum(p.pause_ms for p in pieces) <= 120_000
-    assert sum(p.sound[1] for p in pieces if p.sound) + sum(p.pause_ms for p in pieces) <= 120_000
+    assert sum(p.sound.ms for p in pieces if p.sound) + sum(p.pause_ms for p in pieces) <= 120_000
 
 
 @pytest.mark.parametrize("wrapper", ['<prosody duration="10s">{}</prosody>', '<prosody amazon:max-duration="10s">{}</prosody>',
@@ -196,7 +196,7 @@ def test_the_silence_of_one_document_has_a_budget_and_the_marks_survive_it():
     pieces = parse_ssml(ssml)
     assert sum(p.pause_ms for p in pieces) == 120_000
     assert sum(len(p.marks) for p in pieces) == 30  # a mark is an event: the budget never drops one
-    assert all(at <= p.pause_ms for p in pieces for at in p.mark_pauses)
+    assert all(mark.at_ms <= p.pause_ms for p in pieces for mark in p.marks)
 
 
 def test_nesting_past_the_limit_is_read_as_text_and_nesting_within_it_is_not():
