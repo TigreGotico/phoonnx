@@ -348,7 +348,8 @@ def test_the_stop_of_a_sentence_comes_before_a_sound(voice, sound):
     before, *after = _ssml(voice, f"un. {sound} Deux")
     assert before >= 0.85 * 500 - 10
     assert sum(after) < 100
-    assert _ssml(voice, f'un. <break time="100ms"/>{sound} Deux')[0] < 250  # 150 ms, and a breath starts softly
+    # 50 ms of the voice and 100 ms of the break, and a breath starts softly.
+    assert 100 <= _ssml(voice, f'un. <break time="100ms"/>{sound} Deux')[0] < 250
 
 
 def _cut_by_the_engine(voice):
@@ -429,3 +430,30 @@ def test_two_marks_in_one_silence_cut_it_once():
     audio = np.concatenate([_tone(RATE), np.zeros(RATE, np.float32), _tone(RATE)])
     out, ((_, first), (_, second)) = widen(audio, RATE, [("comma", RATE, RATE * 3 // 2), ("comma", RATE * 3 // 2, RATE * 2)], Pauses())
     assert first < 0 and second == 0 and len(out) == len(audio) + first
+
+
+class _Tripled:
+    """A super-resolution engine that gives three samples for each one."""
+
+    @staticmethod
+    def upscale(audio, rate):
+        return np.repeat(audio, 3), rate * 3
+
+
+@pytest.mark.parametrize("pauses", ["off", FLAT])
+def test_the_durations_are_samples_of_the_upscaled_audio(voice, pauses):
+    voice._load_super_resolution = lambda config: _Tripled()
+    voice.adapter.tail = GAP
+    chunks = list(voice.synthesize_ssml("<speak>un, <emphasis level='none'>deux</emphasis> trois. Quatre</speak>",
+                                        _config(pauses), include_alignments=True))
+    assert {chunk.sample_rate for chunk in chunks} == {3 * RATE}
+    for chunk in (chunk for chunk in chunks if chunk.phoneme_ids):
+        counts = np.asarray(chunk.phoneme_id_samples)
+        assert counts.sum() == pytest.approx(len(chunk.audio_float_array), abs=3)
+        assert sum(alignment.num_samples for alignment in chunk.phoneme_alignments) == counts.sum()
+        sounds = [count for count, i in zip(counts, chunk.phoneme_ids) if i == 3]
+        assert min(sounds) >= 3 * SOUND - 3
+
+
+def test_no_style_adds_a_sound():
+    assert [name for name, style in STYLES.items() if style.breath] == []

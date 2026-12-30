@@ -250,9 +250,8 @@ punctuation mark, and [Pauses](usage.md#pauses) lists the times. The markup come
 * The time of a `<prosody duration>` is that of its words. The pause before it is not in it.
 * A sentence that ends just before a tag keeps its stop, as in `Il part. <prosody rate="slow">Elle
   reste.</prosody>`.
-* `<amazon:domain name="long-form">` reads its content as a story: longer pauses, a slower pace and
-  a breath in the long pauses. `name="conversational"` goes back to the times of an answer. Both also
-  work with `pauses` not set.
+* `<amazon:domain name="long-form">` reads its content as a story: longer pauses and a slower pace.
+  `name="conversational"` goes back to the times of an answer. Both also work with `pauses` not set.
 
 ## Bounds
 

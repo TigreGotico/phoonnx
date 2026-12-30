@@ -54,7 +54,7 @@ class Pauses:
 STYLES: Dict[str, Pauses] = {
     "natural": Pauses(),
     "story": Pauses(comma=280, semicolon=550, colon=500, dash=420, bracket=280, stop=850, question=900,
-                    exclamation=850, ellipsis=1000, aside=260, line=500, paragraph=1400, pace=0.8, breath=0.5),
+                    exclamation=850, ellipsis=1000, aside=260, line=500, paragraph=1400, pace=0.8),
 }
 """``natural`` answers a question, and ``story`` reads a tale or a chapter to somebody."""
 

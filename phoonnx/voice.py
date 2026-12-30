@@ -1435,7 +1435,7 @@ class TTSVoice:
         silent = {tokenizer.blank_id, vocabulary.bos_id, vocabulary.eos_id}
         symbols = [None if i in silent else vocabulary.idx2char.get(i, "?") for i in chunk.phoneme_ids]
         kinds = iter(kinds_of([s for s in symbols if s in MARK_SYMBOLS], utterance.text))
-        # Voice conversion and super-resolution can change the number of samples.
+        # The durations of an engine can sum to a little less or more than its audio.
         scale = len(audio) / max(1, int(np.sum(samples)))
         ends = np.cumsum(samples) * scale
         spans, owners, start, open_ = [], [], 0, None
@@ -1550,17 +1550,21 @@ class TTSVoice:
 
         audio = self._level(audio, syn_config)
 
+        # VC and SR each change the rate of the samples, so the chunk must
+        # report the rate that came back with them, not the voice's native one
+        spoken = np.size(audio)
+        audio, chunk_sr = self._maybe_convert(
+            audio, vc, self.config.sample_rate)
+        audio, chunk_sr = self._maybe_upscale(audio, sr_run, chunk_sr)
+        if phoneme_id_samples is not None and np.size(audio) != spoken:
+            # The counts are samples of the audio that leaves, as sample_rate is.
+            phoneme_id_samples = _stretched_counts(phoneme_id_samples, np.size(audio) / max(1, spoken))
+
         ids = list(utterance.ids)
         phoneme_alignments = self._as_written(self._reconstruct_alignments(
             ids, phoneme_id_samples,
             _idx2char, _blank_id, _bos_id, _eos_id,
         ), utterance) if phoneme_id_samples is not None else None
-
-        # VC and SR each change the rate of the samples, so the chunk must
-        # report the rate that came back with them, not the voice's native one
-        audio, chunk_sr = self._maybe_convert(
-            audio, vc, self.config.sample_rate)
-        audio, chunk_sr = self._maybe_upscale(audio, sr_run, chunk_sr)
 
         return AudioChunk(
             sample_rate=chunk_sr,

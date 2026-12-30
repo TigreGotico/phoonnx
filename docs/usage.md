@@ -321,7 +321,7 @@ config = SynthesisConfig(audio=AudioPost(pauses="auto"))
 | --- | --- |
 | `None`, `False`, `"off"` | the pauses that the voice makes, the default |
 | `"natural"` | the times of an answer |
-| `"story"` | the times of a tale read aloud, at 80 % of the pace, with a breath in the long pauses |
+| `"story"` | the times of a tale read aloud, at 80 % of the pace |
 | `"auto"`, `True` | `"story"` for a text of 90 words or more, and `"natural"` for the rest |
 | a mapping | a `style`, `"auto"` when it is left out, with other times: `{"style": "story", "comma": 300}` |
 
