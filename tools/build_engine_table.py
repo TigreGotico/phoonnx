@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parent.parent
 RESULT = ROOT / "docs/data/voice_sweep/engine_check.jsonl"
 FLOOR = ROOT / "docs/data/voice_sweep/engine_check_floor.json"
 PAGE = ROOT / "docs/engine_check.md"
+#: Engines of the voice index with no record here and no spoken voice in voices.md.
+NOT_CHECKED = ("omnivoice", "xvits")
 
 
 def issue(number: int) -> str:
@@ -21,7 +23,7 @@ NOTES = {
     "silma/v1-en": f"Needs a reference clip and its text. The index does not say so: {issue(1422)}.",
     "mosstts/nano/en": f"Needs a reference clip. The index does not say so: {issue(1422)}.",
     "larynx/en-us-judy_bieber-glow_tts": f"The words run together: {issue(1582)}.",
-    "coqui/en-ljspeech-speedy-speech": f"Wrong words, from stress marks that the model does not know and missing punctuation: {issue(1583)}.",
+    "coqui/en-ljspeech-speedy-speech": f"Wrong words, from stress marks that were not in its training and from missing punctuation: {issue(1583)}.",
     "nipponjo/mixer-tts-ljspeech-80": f"An added sound at the end of a sentence: {issue(1584)}.",
     "indic_parler/mary/en": f"Two of the four sentences stop too early: {issue(1585)}.",
     "chatterbox/base/en": "Needs a reference clip, and had one.",
@@ -57,7 +59,7 @@ def render(records: list, floors: dict) -> str:
         "# Engine check",
         "",
         "<!-- agent-hint",
-        "covers: one voice for each engine that has no default voice in voices.md, with its status, WER and open issue",
+        "covers: one voice per engine that voices.md does not test, with its status, WER and open issue",
         "source: docs/data/voice_sweep/engine_check.jsonl, tools/build_engine_table.py, scripts/voice_sweep.py",
         "generated: yes, by tools/build_engine_table.py from docs/data/voice_sweep/engine_check.jsonl",
         "verify: .venv/bin/python -I tools/build_engine_table.py --check",
@@ -66,14 +68,15 @@ def render(records: list, floors: dict) -> str:
         "",
         "This page shows if an engine speaks the right words. An engine is the program part that runs one type of "
         "voice model. Use the page to rule out an engine or to find its open fault, not to rank engines. "
-        "The engines of the default voices are not here: see [Voice QA](voices.md).",
+        "The engines of the default voices are not here: see [Voice QA](voices.md). "
+        f"No voice of {' or '.join(f'`{engine}`' for engine in NOT_CHECKED)} was spoken on either page.",
         "",
-        f"The check made one voice of each engine speak, and {spoke} of {len(records)} voices spoke. "
+        f"The check asked one voice of each of {len(records)} engines to speak, and {spoke} voices spoke. "
         "A speech recognition (ASR) model then wrote down what it heard. The columns of the table:",
         "",
-        "- **Status**: `ok` when each sentence gives audio with no signal fault, such as silence or clipping, and the "
-        "WER is at most 0.5. An `ok` voice can still say some wrong words. `synth_failed` when no sentence gives "
-        "audio.",
+        "- **Status**: `ok` when each sentence gives audio with no signal fault, such as silence or clipping. Where "
+        "the check has an ASR model for the language, the WER is also at most 0.5. An `ok` voice can still say some "
+        "wrong words. `synth_failed` when no sentence gives audio.",
         "- **WER**: the word error rate, the part of the words that the ASR model heard wrong. 0 is best, and 0.10 is "
         "about 10 wrong words in 100. **CER** is the same for characters.",
         "- **ASR floor**: the WER of the same ASR model on 15 clips of human speech. A voice near or below this value "
@@ -103,8 +106,9 @@ def render(records: list, floors: dict) -> str:
         "[FLEURS](https://huggingface.co/datasets/google/fleurs) (CC BY 4.0).",
         "- `docs/data/voice_sweep/engine_check_floor.json` holds the ASR models and their floors.",
         "",
-        "To update a voice, replace its line in `engine_check.jsonl` with the new line of the sweep. Correct its text "
-        "in `NOTES` of `tools/build_engine_table.py`, then run that script.",
+        "To update a voice, replace its line in `engine_check.jsonl` with the line that the sweep writes for it, "
+        "without the `wav` fields. Correct its text in `NOTES` of `tools/build_engine_table.py`, then run that "
+        "script.",
         "",
         "---",
         "",

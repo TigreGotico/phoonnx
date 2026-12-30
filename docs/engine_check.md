@@ -1,18 +1,18 @@
 # Engine check
 
 <!-- agent-hint
-covers: one voice for each engine that has no default voice in voices.md, with its status, WER and open issue
+covers: one voice per engine that voices.md does not test, with its status, WER and open issue
 source: docs/data/voice_sweep/engine_check.jsonl, tools/build_engine_table.py, scripts/voice_sweep.py
 generated: yes, by tools/build_engine_table.py from docs/data/voice_sweep/engine_check.jsonl
 verify: .venv/bin/python -I tools/build_engine_table.py --check
 see: voices.md, voice_sweep.md, choose_voice.md
 -->
 
-This page shows if an engine speaks the right words. An engine is the program part that runs one type of voice model. Use the page to rule out an engine or to find its open fault, not to rank engines. The engines of the default voices are not here: see [Voice QA](voices.md).
+This page shows if an engine speaks the right words. An engine is the program part that runs one type of voice model. Use the page to rule out an engine or to find its open fault, not to rank engines. The engines of the default voices are not here: see [Voice QA](voices.md). No voice of `omnivoice` or `xvits` was spoken on either page.
 
-The check made one voice of each engine speak, and 25 of 27 voices spoke. A speech recognition (ASR) model then wrote down what it heard. The columns of the table:
+The check asked one voice of each of 27 engines to speak, and 25 voices spoke. A speech recognition (ASR) model then wrote down what it heard. The columns of the table:
 
-- **Status**: `ok` when each sentence gives audio with no signal fault, such as silence or clipping, and the WER is at most 0.5. An `ok` voice can still say some wrong words. `synth_failed` when no sentence gives audio.
+- **Status**: `ok` when each sentence gives audio with no signal fault, such as silence or clipping. Where the check has an ASR model for the language, the WER is also at most 0.5. An `ok` voice can still say some wrong words. `synth_failed` when no sentence gives audio.
 - **WER**: the word error rate, the part of the words that the ASR model heard wrong. 0 is best, and 0.10 is about 10 wrong words in 100. **CER** is the same for characters.
 - **ASR floor**: the WER of the same ASR model on 15 clips of human speech. A voice near or below this value is as clear to the ASR model as a person. When the WER is far above it, read the note and listen to the voice before you use it.
 - **RTF**: the synthesis time divided by the audio time, on a GitHub runner with 4 CPUs. A value above 1 is slower than real time. A smaller CPU gives a higher value.
@@ -24,7 +24,7 @@ The check made one voice of each engine speak, and 25 of 27 voices spoke. A spee
 | `chatterbox` | `chatterbox/base/en` | en-US | `ok` | 0.01 | 0.00 | 0.05 | 3.88 | Needs a reference clip, and had one. |
 | `coqui` | `hitz/gl_brais-vits` | gl-ES | `ok` | 0.27 | 0.06 | 0.11 | 0.04 | Many errors are one letter in a word. |
 | `f5tts` | `silma/v1-en` | en | `synth_failed` | not measured | not measured | 0.05 | not measured | Needs a reference clip and its text. The index does not say so: [#1422](https://github.com/TigreGotico/phoonnx/issues/1422). |
-| `fastpitch` | `coqui/en-ljspeech-speedy-speech` | en-US | `ok` | 0.26 | 0.16 | 0.05 | 0.12 | Wrong words, from stress marks that the model does not know and missing punctuation: [#1583](https://github.com/TigreGotico/phoonnx/issues/1583). |
+| `fastpitch` | `coqui/en-ljspeech-speedy-speech` | en-US | `ok` | 0.26 | 0.16 | 0.05 | 0.12 | Wrong words, from stress marks that were not in its training and from missing punctuation: [#1583](https://github.com/TigreGotico/phoonnx/issues/1583). |
 | `glowtts` | `larynx/en-us-judy_bieber-glow_tts` | en-US | `ok` | 0.17 | 0.14 | 0.05 | 0.14 | The words run together: [#1582](https://github.com/TigreGotico/phoonnx/issues/1582). |
 | `indic_parler` | `indic_parler/mary/en` | en-IN | `ok` | 0.20 | 0.17 | 0.05 | 5.95 | Two of the four sentences stop too early: [#1585](https://github.com/TigreGotico/phoonnx/issues/1585). |
 | `libratts` | `libratts/bob/en` | en | `ok` | 0.00 | 0.00 | 0.05 | 2.02 |  |
@@ -59,7 +59,7 @@ Each voice speaks one to four sentences. That is enough to find a voice that say
 - `docs/data/voice_sweep/engine_check.jsonl` holds the text, the transcript and the package versions of each voice. The sentences with an id `fleurs_*` are from [FLEURS](https://huggingface.co/datasets/google/fleurs) (CC BY 4.0).
 - `docs/data/voice_sweep/engine_check_floor.json` holds the ASR models and their floors.
 
-To update a voice, replace its line in `engine_check.jsonl` with the new line of the sweep. Correct its text in `NOTES` of `tools/build_engine_table.py`, then run that script.
+To update a voice, replace its line in `engine_check.jsonl` with the line that the sweep writes for it, without the `wav` fields. Correct its text in `NOTES` of `tools/build_engine_table.py`, then run that script.
 
 ---
 
