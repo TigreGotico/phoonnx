@@ -178,7 +178,7 @@ class _Reader:
             rate=values.clamp(values.rate(element.get("rate"), self.style.rate), 0.5, 2.0),
             volume=values.clamp(values.volume(element.get("volume"), self.style.volume), 0.0, 2.0),
             pitch=values.pitch(element.get("pitch"), self.style.pitch),
-            pitch_range=values.range(element.get("range"), self.style.pitch_range),
+            pitch_range=values.pitch_range(element.get("range"), self.style.pitch_range),
         )
         duration = values.duration_ms(element.get("duration"), values.MAX_DURATION_MS)
         longest = values.duration_ms(element.get("amazon:max-duration"), values.MAX_DURATION_MS)

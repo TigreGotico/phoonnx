@@ -83,7 +83,7 @@ def volume(value: str | None, current: float) -> float:
     return current
 
 
-def range(value: str | None, current: float) -> float:
+def pitch_range(value: str | None, current: float) -> float:
     """The pitch range after applying a ``range`` value: ``x-high``, ``+50%``, ``50%``.
 
     A keyword or a percentage scales the range in force (nested elements multiply). Semitone
