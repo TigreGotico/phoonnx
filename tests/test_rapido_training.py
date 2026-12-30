@@ -29,7 +29,7 @@ from phoonnx_train.rapido.lightning import RapidoModule
 from phoonnx_train.rapido.model import RapidoConfig, RapidoModel, load_checkpoint
 from tests.conftest import retry_download
 
-# the special ids preprocess.py writes, then the symbols of the toy utterance
+# the special ids phoonnx_train.preprocess writes, then the symbols of the toy utterance
 ID_MAP = {"_": 0, "^": 1, "$": 2, " ": 3, "o": 4, "l": 5, "a": 6, ",": 7,
           "t": 8, "u": 9, "d": 10, "b": 11, "ẽ": 12, "j": 13, "̃": 14,
           "?": 15, "s": 16, "ɐ": 17, "w": 18, "ˈ": 19}

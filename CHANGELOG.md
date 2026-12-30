@@ -1,5 +1,9 @@
 # Changelog
 
+## [15.3.3a2](https://github.com/TigreGotico/phoonnx/tree/15.3.3a2) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.3a1...15.3.3a2)
+
 ## [15.3.3a1](https://github.com/TigreGotico/phoonnx/tree/15.3.3a1) (2026-12-30)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.2a2...15.3.3a1)
@@ -226,7 +230,6 @@
 - fix: training no longer runs the code in a tensor file of a dataset [\#1532](https://github.com/TigreGotico/phoonnx/pull/1532) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - ci: start fewer workflow runs for a pull request [\#1512](https://github.com/TigreGotico/phoonnx/pull/1512) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(styletts2\): give the exported Matoub voice the STFT phase of PyTorch [\#1483](https://github.com/TigreGotico/phoonnx/pull/1483) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(index\): pin the SuperTonic voices to the config that names its files [\#1482](https://github.com/TigreGotico/phoonnx/pull/1482) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [14.3.3a1](https://github.com/TigreGotico/phoonnx/tree/14.3.3a1) (2026-12-23)
 
