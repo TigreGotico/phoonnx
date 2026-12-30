@@ -13,7 +13,7 @@ from typing import Any, Dict, Optional, Tuple
 
 import numpy as np
 
-from phoonnx import audio_fx
+from phoonnx.audio import resample
 from phoonnx.config import SynthesisConfig
 from phoonnx.reference_audio import load_reference_audio
 from phoonnx.util import LOG
@@ -103,7 +103,7 @@ def convert(audio: np.ndarray, conversion: Optional[VoiceConversion],
     if audio.size < int(0.3 * in_sr):
         LOG.debug("chunk too short for voice conversion; resampling to the cloner rate")
         target = conversion.cloner.sample_rate
-        return audio_fx.resample_rate(audio, in_sr, target), target
+        return resample(audio, in_sr, target), target
 
     tmpdir = tempfile.mkdtemp(prefix="phoonnx_vc_")
     try:
