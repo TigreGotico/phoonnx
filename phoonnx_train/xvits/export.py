@@ -294,11 +294,6 @@ def export(bundle_path: Path, out: Path, verify: bool = False, text: Optional[st
     if b.template:
         engine_params["emphasis_template_path"] = files["template"]
     engine_params["runtime_path"] = "runtime.json"
-    # a phonemizer model that is a file goes with the voice; TTSVoice.load reads it as ``pronunciation``
-    model = config.get("phonemizer_model") or config.get("pronunciation")
-    if model and (source := Path(b.config).parent / model).is_file():
-        shutil.copy(source, out / source.name)
-        config.update(pronunciation=source.name, phonemizer_model="")
     config.update(engine="xvits", engine_params=engine_params)
     (out / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
 

@@ -23,7 +23,7 @@ The index file `phoonnx/voice_index/xvits.json` has three voices. Each entry nam
 | --- | --- | --- | --- | --- |
 | `fdemelo/x-vits` | `en-US` | `confused`, `default`, `enunciated`, `happy`, `laughing`, `sad` | espeak, voice `en` | CC BY-NC 4.0 |
 | `fdemelo/x-vits-thorsten-emotional` | `de-DE` | `amused`, `angry`, `disgusted`, `drunk`, `neutral`, `sleepy`, `surprised`, `whisper` | espeak, voice `de` | CC0 1.0 |
-| `fdemelo/x-vits-clone496-emotional` | `nl-NL` | `enunciated`, `happy`, `neutral`, `sad` | orthography2ipa, with the word readings of the voice | CC BY-NC 4.0 |
+| `fdemelo/x-vits-clone496-emotional` | `nl-NL` | `enunciated`, `happy`, `neutral`, `sad` | orthography2ipa | CC BY-NC 4.0 |
 
 The two espeak voices need the `espeak` extra, and the Dutch voice needs the `o2i` extra.
 
@@ -77,8 +77,6 @@ voice = TTSVoice.load(
 The config of `fdemelo/x-vits` names the espeak voice `en`, and the voice folder phonemizes with it. The voice was trained on the IDs of that espeak voice. The language of the index entry is `en-US`, so the entry names the espeak voice with `phonemizer_lang`.
 
 `durations_path`, `acoustic_path`, `predictor_path` and `runtime_path` are necessary. A voice without `prominence_path` stresses only marked words, and a voice without `emphasis_template_path` stresses no word. A voice of the x-vits 0.1 runtime has no `speakers.npz`.
-
-A config with a `pronunciation` key names the word readings file of the voice, in the folder of the config. phoonnx gives that file to the orthography2ipa phonemizer as its `phonemizer_model`. The index entry names the same file as `dictionary_url`.
 
 ## Options
 
@@ -152,7 +150,7 @@ With one seed and the same options, the adapter gives the samples of the x-vits 
 - An `emphasis` value that is not a mode raises `ValueError`.
 - phoonnx clips the audio to the range of -1 to 1.
 
-The Dutch voice was trained with orthography2ipa 10.3. A later orthography2ipa can put the stress of a word that is not in the voice's readings file on another syllable. Of 60 test sentences, 58 give the ids of the training front end with orthography2ipa 12.1. Words that differ are `vannacht`, `alstublieft` and `hallo`.
+The Dutch voice was trained with orthography2ipa 10.3 and a word readings file of its own, `pronunciation.json`. phoonnx does not read that file. It phonemizes the voice with orthography2ipa and the packaged lexicons of `o2i-lexicons`, so a word can get other phonemes than in training. The file has 57,404 words. For 28,423 of them orthography2ipa 12.2 with `o2i-lexicons` 0.16 gives the same phonemes, for 4,712 the same segments with the stress on another syllable, and for 24,269 other segments. Each symbol of its output has an ID in the voice.
 
 ## Index entry
 
@@ -181,7 +179,7 @@ An index entry names the encoder as the model and the other files as `aux_model_
 }
 ```
 
-`phonemizer_lang` gives the espeak voice `en`. The adapter is found from the `engine` of the entry, or from the encoder's inputs (`ids`, `lengths`) and outputs (`x`, `x_mask`). An entry for a voice with a word readings file adds `dictionary_url`.
+`phonemizer_lang` gives the espeak voice `en`. The adapter is found from the `engine` of the entry, or from the encoder's inputs (`ids`, `lengths`) and outputs (`x`, `x_mask`).
 
 ## Train a voice
 

@@ -4,6 +4,7 @@ Stitches an ONNX-friendly mel front end (yl4579 MelSpectrogram replica) onto the
 DDATT style_encoder + predictor_encoder, so a reference clip yields the prosody/
 acoustic style vectors that condition the (un-baked) StyleTTS2 cloning decoder.
 """
+import io
 import sys
 import torch, torch.nn as nn, torchaudio, onnx, numpy as np
 from onnx import compose
@@ -41,10 +42,11 @@ if __name__ == "__main__":
     sty_m = onnx.load(hf_hub_download(R, "style_encoder_simp.onnx"))
     prd_m = onnx.load(hf_hub_download(R, "predictor_encoder_simp.onnx"))
     opset = sty_m.opset_import[0].version  # match the DDATT graphs (conv1d-DFT mel needs no STFT op)
-    torch.onnx.export(StyleTTS2Mel().eval(), torch.randn(1, 24000 * 2), "/tmp/st2_mel.onnx",
+    mel_graph = io.BytesIO()
+    torch.onnx.export(StyleTTS2Mel().eval(), torch.randn(1, 24000 * 2), mel_graph,
                       input_names=["waveform"], output_names=["mel"],
                       dynamic_axes={"waveform": {0: "b", 1: "samples"}}, opset_version=opset, dynamo=False)
-    mel = compose.add_prefix(onnx.load("/tmp/st2_mel.onnx"), "m_")
+    mel = compose.add_prefix(onnx.load_model_from_string(mel_graph.getvalue()), "m_")
     sty = compose.add_prefix(sty_m, "se_")
     prd = compose.add_prefix(prd_m, "pe_")
     mel.ir_version = sty.ir_version  # align for compose

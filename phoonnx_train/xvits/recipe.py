@@ -134,7 +134,7 @@ def preprocess_args(base_config: Path) -> list:
             # a Piper config records nothing, and Piper keeps punctuation
             "--keep-punctuation" if cfg.get("keep_punctuation", "phoonnx_version" not in cfg)
             else "--no-keep-punctuation"]
-    model = cfg.get("phonemizer_model") or cfg.get("pronunciation")
+    model = cfg.get("phonemizer_model")
     if model:
         local = base_config.parent / model
         args += ["--phonemizer-model", local if local.is_file() else model]

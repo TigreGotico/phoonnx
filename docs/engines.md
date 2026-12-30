@@ -459,6 +459,7 @@ syn = SynthesisConfig(
    - Write `create_model`, `export_onnx` and `quality_presets`.
    - Override `load_checkpoint()` if the engine needs its own resume logic.
    - Call `register_engine()` in your module.
+   - See the [training engine contract](training/engine_contract.md) for the files and the registered engines.
 
 3. Packaging:
    - Make sure that registration runs. The built-in engines register in `_register_builtins()` of `phoonnx/engines/__init__.py` and `phoonnx_train/engines/__init__.py`. A module of your own registers when something imports it.
