@@ -1,0 +1,6161 @@
+{
+ "pieces": {
+  "empty string": [],
+  "blank": [],
+  "empty speak": [],
+  "self closed speak": [],
+  "plain text": [
+   {
+    "text": "just words, no markup",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "plain text with specials": [
+   {
+    "text": "AT&T says 1 < 2 and 3 > 2",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "leading break": [
+   {
+    "text": "Once upon a time there lived a man.",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 750,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "break between": [
+   {
+    "text": "but on one condition only",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "that you give me the child.",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 200,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "paragraph": [
+   {
+    "text": "Il était une fois.",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "paragraph with break": [
+   {
+    "text": "Il était une fois.",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 600,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "two paragraphs": [
+   {
+    "text": "words",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "words",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 750,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "two sentences": [
+   {
+    "text": "words",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "words",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 150,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "paragraph then sentence": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 760,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "trailing break": [
+   {
+    "text": "one",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "break only": [],
+  "breaks add up": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 500,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "break over the cap": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "break strengths": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 750,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "c",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 100,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "d",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 1250,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "e",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 250,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "f",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 500,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "g",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 500,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "break none": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "break plain": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 500,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "break without a unit": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 500,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "break bad number": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 500,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "break huge number": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "rate keyword": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 0.8,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "rate relative": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 1.2,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "rate percent": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 1.5,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "rate number": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 1.5,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "rate clamped": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 2.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "y",
+    "lang": "en-US",
+    "rate": 0.5,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "rate bad": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "volume keyword": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 0.65,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "volume dB": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 0.5011872336272722,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "volume number": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 0.5,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "volume relative": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.2,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "volume huge": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 2.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "volume silent": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "pitch forms": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 2.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": -12.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "c",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 6.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "d",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "e",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 12.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "range forms": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 2.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 0.5,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "c",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "d",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "nested prosody": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.25,
+    "volume": 1.3,
+    "pause_ms": 0,
+    "pitch": 2.0,
+    "effects": [],
+    "pitch_range": 1.5,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.5625,
+    "volume": 1.6900000000000002,
+    "pause_ms": 0,
+    "pitch": 3.0,
+    "effects": [],
+    "pitch_range": 2.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "c",
+    "lang": "en-US",
+    "rate": 2.0,
+    "volume": 2.0,
+    "pause_ms": 0,
+    "pitch": 3.0,
+    "effects": [],
+    "pitch_range": 2.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "d",
+    "lang": "en-US",
+    "rate": 1.25,
+    "volume": 1.3,
+    "pause_ms": 0,
+    "pitch": 2.0,
+    "effects": [],
+    "pitch_range": 1.5,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "e",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "nested prosody clamped": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 2.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "nested prosody down": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 0.5,
+    "volume": 0.01584893192461112,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "emphasis levels": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 0.9,
+    "volume": 1.15,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 0.95,
+    "volume": 1.1,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "c",
+    "lang": "en-US",
+    "rate": 1.05,
+    "volume": 0.85,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "d",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "e",
+    "lang": "en-US",
+    "rate": 0.95,
+    "volume": 1.1,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "nested emphasis": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 0.5,
+    "volume": 2.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "duration": [
+   {
+    "text": "Hello world",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": 3000,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "max duration": [
+   {
+    "text": "Hello world",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": 2000,
+    "voice_lang": null
+   }
+  ],
+  "duration shared": [
+   {
+    "text": "one",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": 473,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "three words here",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 1000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": 2526,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "duration nested": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": 4500,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": 1000,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "c",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": 4500,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "duration shorter than pauses": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": 1,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 5000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": 1,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "duration zero": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "duration with a sound": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": 825,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": [
+     "breath",
+     350,
+     1.0
+    ],
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": 825,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "lang": [
+   {
+    "text": "I say",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "bonjour",
+    "lang": "fr-FR",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "often.",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "lang attribute": [
+   {
+    "text": "Haus",
+    "lang": "de-DE",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "speak xml:lang": [
+   {
+    "text": "Haus",
+    "lang": "de-DE",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "xml:lang on p s w": [
+   {
+    "text": "hola",
+    "lang": "es-ES",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "ciao",
+    "lang": "it-IT",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 750,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "ola",
+    "lang": "pt-PT",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 150,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "voice languages": [
+   {
+    "text": "Hallo",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": "de-DE"
+   },
+   {
+    "text": "there",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "voice languages and lang": [
+   {
+    "text": "olá",
+    "lang": "pt-PT",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": "fr"
+   }
+  ],
+  "voice attributes": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "voice languages nested": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": "fr"
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": "es"
+   },
+   {
+    "text": "c",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 1000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": "fr"
+   }
+  ],
+  "w token lookup": [
+   {
+    "text": "a x y",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "sub": [
+   {
+    "text": "World Wide Web",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "sub empty alias": [
+   {
+    "text": "a b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "sub without alias": [
+   {
+    "text": "a kept b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "sub attribute with angle": [
+   {
+    "text": "a > b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "phoneme ipa": [
+   {
+    "text": "[[ həˈloʊ ]]",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "phoneme x-sampa": [
+   {
+    "text": "[[ həˈləʊ ]]",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "phoneme brackets": [
+   {
+    "text": "[[ a ]]",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "phoneme other alphabet": [
+   {
+    "text": "你",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "phoneme without ph": [
+   {
+    "text": "words",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "mark between words": [
+   {
+    "text": "one",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "two",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "a"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "three",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "b"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "end"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "mark before break": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 1000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "before"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "mark after break": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 1000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "after"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     1000
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "mark around breaks": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 3000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "x",
+     "y",
+     "z"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0,
+     1000,
+     3000
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "marks only": [
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "a",
+     "b"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0,
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "mark after trailing break": [
+   {
+    "text": "one",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 2000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "end"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     2000
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "mark with leading break": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 1000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "a",
+     "b"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0,
+     1000
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "mark without name": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "mark with words inside": [
+   {
+    "text": "inside after",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "mark in silent prosody": [
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "audio": [
+   {
+    "text": "fallback after end",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "silent elements": [
+   {
+    "text": "words",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "seq par media": [
+   {
+    "text": "hi",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "one",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 150,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "two",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 150,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "amazon whispered": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [
+     "whisper"
+    ],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "amazon whisper drc soft": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [
+     "whisper",
+     "drc",
+     "soft"
+    ],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "amazon phonation value": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [
+     "soft"
+    ],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "amazon vocal tract": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 3.8631371386483475,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 3.8631371386483475,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": -3.156412870005527,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": -3.156412870005527,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "c",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "amazon vocal tract clamped": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 12.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 12.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "amazon auto breaths": [
+   {
+    "text": "a. b.",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": [
+     0.65,
+     250,
+     2
+    ],
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "amazon auto breaths off": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": [
+     1.0,
+     350,
+     3
+    ],
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "c",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": [
+     1.0,
+     350,
+     3
+    ],
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "amazon breath": [
+   {
+    "text": "words",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": [
+     "breath",
+     500,
+     0.4
+    ],
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": [
+     "breath",
+     350,
+     1.0
+    ],
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "amazon domain emotion": [
+   {
+    "text": "a b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "alexa name": [
+   {
+    "text": "hello",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "amazon prefix declared": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [
+     "whisper"
+    ],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "upper case": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [
+     "whisper"
+    ],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 1000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "ssml prefix": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 750,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "declared prefix": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 1000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as without a frontend": [
+   {
+    "text": "3",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "expletive": [
+   {
+    "text": "oh",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": [
+     "beep",
+     350,
+     1.0
+    ],
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "well",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "expletive in a mark and pause": [
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 1000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": [
+     "beep",
+     350,
+     1.0
+    ],
+    "mark_pauses": [
+     1000
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "unknown element": [
+   {
+    "text": "words end",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "lone punctuation": [
+   {
+    "text": "Say",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "bonjour",
+    "lang": "fr-FR",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "punctuation after a tag": [
+   {
+    "text": "a, b.",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "unclosed tag": [
+   {
+    "text": "unclosed words",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "mismatched tags": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "unquoted attribute": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "bare ampersand": [
+   {
+    "text": "AT&T",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "R&D",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 1000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "bare less than": [
+   {
+    "text": "1 < 2",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "3 > 2",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 1000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "entities": [
+   {
+    "text": "Tom & Jerry <3 AB a b café &bogus; ]]>",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "doctype": [
+   {
+    "text": "&a; words",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "xml declaration": [
+   {
+    "text": "declared",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "cdata": [
+   {
+    "text": "1 < 2 && 3 > 2",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "cdata in broken markup": [
+   {
+    "text": "a < b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "comment": [
+   {
+    "text": "hello world",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "illegal characters": [
+   {
+    "text": "abcd",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "illegal characters in broken markup": [
+   {
+    "text": "a\u0000b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "text after the root": [
+   {
+    "text": "one trailing words",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "two roots": [
+   {
+    "text": "one two",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "nesting at 150": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "nesting at the limit": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 0.5,
+    "volume": 2.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "nesting past the limit": [
+   {
+    "text": "x",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "over the budget": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     10000
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     10000
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     10000
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     10000
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     10000
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     10000
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     10000
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     10000
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     10000
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     10000
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     10000
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     10000
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "over the budget with sounds": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": [
+     "breath",
+     350,
+     1.0
+    ],
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": [
+     "breath",
+     350,
+     1.0
+    ],
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": [
+     "breath",
+     350,
+     1.0
+    ],
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": [
+     "breath",
+     350,
+     1.0
+    ],
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": [
+     "breath",
+     350,
+     1.0
+    ],
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": [
+     "breath",
+     350,
+     1.0
+    ],
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": [
+     "breath",
+     350,
+     1.0
+    ],
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": [
+     "breath",
+     350,
+     1.0
+    ],
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": [
+     "breath",
+     350,
+     1.0
+    ],
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": [
+     "breath",
+     350,
+     1.0
+    ],
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "sounds over the budget": [
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "a",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 10000,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [
+     "m"
+    ],
+    "sound": null,
+    "mark_pauses": [
+     0
+    ],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "phoneme ipa, no symbols": [
+   {
+    "text": "hello",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "phoneme x-sampa, no symbols": [
+   {
+    "text": "hello",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "no language": [
+   {
+    "text": "I say",
+    "lang": null,
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "bonjour",
+    "lang": "fr-FR",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "often.",
+    "lang": null,
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as cardinal 1,234 en-US": [
+   {
+    "text": "one thousand two hundred thirty-four",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as number 3.14 en-US": [
+   {
+    "text": "three point one four",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as ordinal 123 en-US": [
+   {
+    "text": "one hundred twenty-third",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as digits 007 en-US": [
+   {
+    "text": "zero zero seven",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as fraction 3/4 en-US": [
+   {
+    "text": "three-quarters",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as unit 5 km en-US": [
+   {
+    "text": "five kilometers",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as date 2026-11-09 en-US": [
+   {
+    "text": "November ninth twenty twenty-six",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as date 01/02/1960 en-US": [
+   {
+    "text": "February first nineteen sixty",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as time 14:30 en-US": [
+   {
+    "text": "fourteen thirty",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as time 9 pm en-US": [
+   {
+    "text": "nine PM",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as currency $12.50 en-US": [
+   {
+    "text": "twelve dollars and fifty cents",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as address 221B Baker St. en-US": [
+   {
+    "text": "221B Baker Street",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as telephone 555-0199 en-US": [
+   {
+    "text": "five five five zero one nine nine",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as characters XK7 en-US": [
+   {
+    "text": "ex kay seven",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as spell-out abc en-US": [
+   {
+    "text": "a bee see",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as letters b2 en-US": [
+   {
+    "text": "bee two",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as verbatim XK7 en-US": [
+   {
+    "text": "ex kay seven",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as interjection wow en-US": [
+   {
+    "text": "wow",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as expletive darn en-US": [
+   {
+    "text": "",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": [
+     "beep",
+     350,
+     1.0
+    ],
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as no-such-value 12 cats en-US": [
+   {
+    "text": "twelve cats",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as ordinal 21 pt-PT": [
+   {
+    "text": "vigésimo primeiro",
+    "lang": "pt-PT",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ],
+  "say-as in lang": [
+   {
+    "text": "It is",
+    "lang": "en-US",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   },
+   {
+    "text": "vigésimo primeiro",
+    "lang": "pt-PT",
+    "rate": 1.0,
+    "volume": 1.0,
+    "pause_ms": 0,
+    "pitch": 0.0,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "mark_pauses": [],
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null
+   }
+  ]
+ },
+ "audio": {
+  "pauses": {
+   "chunks": [
+    [
+     2205,
+     22050,
+     "07ea5ea17707a76161bbd844ce43df20f0c7aa4dd344d6ebbade6adff1324096"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     11025,
+     22050,
+     "cb795d877d4e5e80602e1a75763e50d98df46a95daf1f5050781414b7665188c"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ]
+   ],
+   "marks": []
+  },
+  "marks": {
+   "chunks": [
+    [
+     7342,
+     22050,
+     "63f7541932a0fd35e552227c683a22af03fe62bfc50d29b43a776d99d7db60ba"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     4410,
+     22050,
+     "19d8f0163870dbfd44d2a26cd876cd96a2ccaee765c20bda49baa6b50491e71b"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "07ea5ea17707a76161bbd844ce43df20f0c7aa4dd344d6ebbade6adff1324096"
+    ]
+   ],
+   "marks": [
+    [
+     "a",
+     0.0
+    ],
+    [
+     "b",
+     0.3329705215419501
+    ],
+    [
+     "c",
+     0.6329705215419501
+    ],
+    [
+     "d",
+     0.8329705215419501
+    ],
+    [
+     "end",
+     1.2329705215419502
+    ]
+   ]
+  },
+  "sounds first": {
+   "chunks": [
+    [
+     5512,
+     22050,
+     "7408b0dbd9582d8f6452c3f6db5f0a53924020a27b96c3d0236631c6d36102a1"
+    ],
+    [
+     7717,
+     22050,
+     "e9dd6bda035a07f761456d8b0d438b25fae99d7528209111858b361c05e945d3"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ]
+   ],
+   "marks": [
+    [
+     "m",
+     0.24997732426303854
+    ]
+   ]
+  },
+  "sounds only": {
+   "chunks": [
+    [
+     7717,
+     22050,
+     "86f0bd465a14d1fb27ad0cd9d7717d7ee36bf4c7680ba141c3a6e81ba669f36a"
+    ],
+    [
+     7717,
+     22050,
+     "e9dd6bda035a07f761456d8b0d438b25fae99d7528209111858b361c05e945d3"
+    ]
+   ],
+   "marks": [
+    [
+     "a",
+     0.0
+    ]
+   ]
+  },
+  "auto breaths": {
+   "chunks": [
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     3307,
+     22050,
+     "0ecf794d66dcd0452ab0cb75e80360f0658a42a85c13f3bffabf8e5148f0f94a"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     3307,
+     22050,
+     "0170cef74e2aa344c45929e8faaa47dd4a445ceae8d82f2b912be0ded4d44855"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     7717,
+     22050,
+     "b79f6eb2728f5fb26f27c19e555329d3c312332300f075d1fcc37653c3e41093"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ]
+   ],
+   "marks": []
+  },
+  "effects": {
+   "chunks": [
+    [
+     2205,
+     22050,
+     "419d2501237efd27c7b628df8ca6988f7e421dd6c69035bd6d57dd3f741341c5"
+    ],
+    [
+     2205,
+     22050,
+     "54860ddf5bbc7656896ddc17b370f91ec51a98b4c7aa6d4be22dbaacecf420fa"
+    ],
+    [
+     2205,
+     22050,
+     "3209bbc62332e9a80124de1a44ce9cddb063898de6765c28049096fb7b195e04"
+    ],
+    [
+     2205,
+     22050,
+     "70bb33efa59133bfbd4c7b3331b49dd6343935e1893e310d3d50035ab4aefd4b"
+    ],
+    [
+     2205,
+     22050,
+     "70bb33efa59133bfbd4c7b3331b49dd6343935e1893e310d3d50035ab4aefd4b"
+    ],
+    [
+     2205,
+     22050,
+     "70bb33efa59133bfbd4c7b3331b49dd6343935e1893e310d3d50035ab4aefd4b"
+    ],
+    [
+     2205,
+     22050,
+     "574900b55da5449352517d025652cf84d93bab8f3c71ee4dc8578166ee6a6b07"
+    ],
+    [
+     2205,
+     22050,
+     "574900b55da5449352517d025652cf84d93bab8f3c71ee4dc8578166ee6a6b07"
+    ],
+    [
+     2205,
+     22050,
+     "574900b55da5449352517d025652cf84d93bab8f3c71ee4dc8578166ee6a6b07"
+    ]
+   ],
+   "marks": []
+  },
+  "pitch": {
+   "chunks": [
+    [
+     2205,
+     22050,
+     "500128b1c47a9f1fc15cd805a90e2b970bc7e15cac415a46425202f685fb874c"
+    ],
+    [
+     2205,
+     22050,
+     "500128b1c47a9f1fc15cd805a90e2b970bc7e15cac415a46425202f685fb874c"
+    ],
+    [
+     2205,
+     22050,
+     "500128b1c47a9f1fc15cd805a90e2b970bc7e15cac415a46425202f685fb874c"
+    ],
+    [
+     2205,
+     22050,
+     "c853fdec5328f241898d2f9f206b97193d0640999d898c0c78e98c29a41feab5"
+    ],
+    [
+     2205,
+     22050,
+     "c853fdec5328f241898d2f9f206b97193d0640999d898c0c78e98c29a41feab5"
+    ],
+    [
+     2205,
+     22050,
+     "c853fdec5328f241898d2f9f206b97193d0640999d898c0c78e98c29a41feab5"
+    ]
+   ],
+   "marks": []
+  },
+  "duration": {
+   "chunks": [
+    [
+     1470,
+     22050,
+     "c7598765c11039bdc14f4ae0b6133537ef3497e89e9a2ecd6d83383c1187f04b"
+    ],
+    [
+     1470,
+     22050,
+     "c7598765c11039bdc14f4ae0b6133537ef3497e89e9a2ecd6d83383c1187f04b"
+    ],
+    [
+     1470,
+     22050,
+     "c7598765c11039bdc14f4ae0b6133537ef3497e89e9a2ecd6d83383c1187f04b"
+    ],
+    [
+     2205,
+     22050,
+     "07ea5ea17707a76161bbd844ce43df20f0c7aa4dd344d6ebbade6adff1324096"
+    ],
+    [
+     1470,
+     22050,
+     "c7598765c11039bdc14f4ae0b6133537ef3497e89e9a2ecd6d83383c1187f04b"
+    ],
+    [
+     1470,
+     22050,
+     "c7598765c11039bdc14f4ae0b6133537ef3497e89e9a2ecd6d83383c1187f04b"
+    ],
+    [
+     1470,
+     22050,
+     "c7598765c11039bdc14f4ae0b6133537ef3497e89e9a2ecd6d83383c1187f04b"
+    ],
+    [
+     1102,
+     22050,
+     "4bde357be62690d5ad1f22b60a1469e5fc2e44e365211869d7755d44f1534779"
+    ],
+    [
+     1102,
+     22050,
+     "4bde357be62690d5ad1f22b60a1469e5fc2e44e365211869d7755d44f1534779"
+    ],
+    [
+     1102,
+     22050,
+     "4bde357be62690d5ad1f22b60a1469e5fc2e44e365211869d7755d44f1534779"
+    ]
+   ],
+   "marks": []
+  },
+  "over the budget": {
+   "chunks": [
+    [
+     220500,
+     22050,
+     "ff793c626048816a52aa19c55232c5226be1f990b3b028ddc435877fc2676547"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     220500,
+     22050,
+     "ff793c626048816a52aa19c55232c5226be1f990b3b028ddc435877fc2676547"
+    ],
+    [
+     7717,
+     22050,
+     "679970529a42e11073f626a318f9e62d326e0b7649b79ead1d5af0c15bf1f6ba"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     220500,
+     22050,
+     "ff793c626048816a52aa19c55232c5226be1f990b3b028ddc435877fc2676547"
+    ],
+    [
+     7717,
+     22050,
+     "0b61d4441058293e318aa7301ce83e7b9ff59df2bb7a159bcc1b9aa9e05a2814"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     220500,
+     22050,
+     "ff793c626048816a52aa19c55232c5226be1f990b3b028ddc435877fc2676547"
+    ],
+    [
+     7717,
+     22050,
+     "b79f6eb2728f5fb26f27c19e555329d3c312332300f075d1fcc37653c3e41093"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     220500,
+     22050,
+     "ff793c626048816a52aa19c55232c5226be1f990b3b028ddc435877fc2676547"
+    ],
+    [
+     7717,
+     22050,
+     "7986c96dd83fbcd7a80c582da68eac7ca2909d983e82de3018344c1830a0a7ab"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     220500,
+     22050,
+     "ff793c626048816a52aa19c55232c5226be1f990b3b028ddc435877fc2676547"
+    ],
+    [
+     7717,
+     22050,
+     "2edde8a2999839a4ac0d27620d5a0cad89b84f94ff12698a38aee20cda4e9526"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     220500,
+     22050,
+     "ff793c626048816a52aa19c55232c5226be1f990b3b028ddc435877fc2676547"
+    ],
+    [
+     7717,
+     22050,
+     "b9e128a5d0555cfdf197bc0ebe2bf7405a6a05173e40f284fa2be948ffc81f8d"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     220500,
+     22050,
+     "ff793c626048816a52aa19c55232c5226be1f990b3b028ddc435877fc2676547"
+    ],
+    [
+     7717,
+     22050,
+     "f96d497a9a7263a550fc433ff8700fca53bd56040b18f14c3d4994cea5416094"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     220500,
+     22050,
+     "ff793c626048816a52aa19c55232c5226be1f990b3b028ddc435877fc2676547"
+    ],
+    [
+     7717,
+     22050,
+     "b9b0f4795144b14869ec0b328acbac2f7e5ed71a06afcfe56b07dd03c9ac9434"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     220500,
+     22050,
+     "ff793c626048816a52aa19c55232c5226be1f990b3b028ddc435877fc2676547"
+    ],
+    [
+     7717,
+     22050,
+     "1b9f6fc774d59ead69ffc332fb2c0446354b1a46fbde1b73f0ce3e715943287c"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     220500,
+     22050,
+     "ff793c626048816a52aa19c55232c5226be1f990b3b028ddc435877fc2676547"
+    ],
+    [
+     7717,
+     22050,
+     "82a2b579bb19d991ebdd34d131e850a1771abafb04d869cdfc146c992f5c3746"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ]
+   ],
+   "marks": [
+    [
+     "m",
+     20.649977324263038
+    ],
+    [
+     "m",
+     31.29995464852608
+    ],
+    [
+     "m",
+     41.949931972789116
+    ],
+    [
+     "m",
+     52.59990929705216
+    ],
+    [
+     "m",
+     63.24988662131519
+    ],
+    [
+     "m",
+     73.89986394557823
+    ],
+    [
+     "m",
+     84.54984126984127
+    ],
+    [
+     "m",
+     95.19981859410431
+    ],
+    [
+     "m",
+     105.84979591836735
+    ],
+    [
+     "m",
+     116.49977324263038
+    ],
+    [
+     "m",
+     116.79977324263038
+    ],
+    [
+     "m",
+     117.09977324263039
+    ],
+    [
+     "m",
+     117.39977324263039
+    ],
+    [
+     "m",
+     117.69977324263039
+    ]
+   ]
+  },
+  "plain text": {
+   "chunks": [
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ],
+    [
+     2205,
+     22050,
+     "2370475228784566160c040643624381d2c89a36ecb5b45aefd3cdff85a183c4"
+    ]
+   ],
+   "marks": []
+  },
+  "nothing": {
+   "chunks": [],
+   "marks": []
+  }
+ }
+}
