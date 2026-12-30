@@ -118,7 +118,8 @@ class Piece:
     languages>``, without its accent: it picks the voice (the language id of a multilingual one) and
     leaves `lang`, the language of the text, alone. `broke` says that a ``<break>`` is in the pause, and
     `edge` is ``"p"`` or ``"s"`` when a paragraph or a sentence edge is; `reading` is the style of
-    :mod:`phoonnx.pauses` that ``<amazon:domain>`` names.
+    :mod:`phoonnx.pauses` that ``<amazon:domain>`` names; `own_pitch` says that the author set the pitch, also to the
+    voice's own.
     """
 
     text: str
@@ -140,6 +141,7 @@ class Piece:
     broke: bool = False
     edge: str = ""
     reading: str = ""
+    own_pitch: bool = False
 
 
 def looks_like_ssml(text: str | None) -> bool:
@@ -603,6 +605,7 @@ class _Reader:
                 rate=_clamp(_rate(element.get("rate"), self.style.rate), 0.5, 2.0),
                 volume=_clamp(_volume(element.get("volume"), self.style.volume), 0.0, 2.0),
                 pitch=_pitch(element.get("pitch"), self.style.pitch),
+                own_pitch=self.style.own_pitch or element.get("pitch") is not None,
                 pitch_range=_range(element.get("range"), self.style.pitch_range),
             )
             duration = _duration_ms(element.get("duration"), _MAX_DURATION_MS)
@@ -683,7 +686,7 @@ class _Reader:
             name = _SOUND.fullmatch(element.get("src"))[1].lower()
             ms = self.length_of(name)
             if ms:  # else the text inside stands for it, as SSML has it for any sound that cannot play
-                self.sound(name, ms, _volume(element.get("soundLevel"), 1.0))
+                self.sound(name, ms, _volume(element.get("soundLevel"), 1.0) * self.style.volume)
             else:
                 self.read(element)
         elif tag == "amazon:auto-breaths":

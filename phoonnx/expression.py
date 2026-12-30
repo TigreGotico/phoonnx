@@ -350,7 +350,7 @@ def dramatized(pieces: Sequence[Piece], lang: Optional[str], length_of: Callable
 def _is_plain(piece: Piece) -> bool:
     """Whether the author of *piece* left the way to say it open."""
     return bool(piece.text) and "[[" not in piece.text and not (
-        piece.effects or piece.pitch or piece.sound or piece.duration_ms or piece.max_duration_ms)
+        piece.effects or piece.pitch or piece.own_pitch or piece.sound or piece.duration_ms or piece.max_duration_ms)
 
 
 def _told(pieces: Sequence[Piece], lang: Optional[str]) -> bool:
@@ -462,7 +462,7 @@ def _parts(piece: Piece, cuts: Sequence[Tuple[int, int, str, object]]) -> Iterat
             yield from part(text[at:a], effects=manner.effects, pitch=manner.pitch, rate=piece.rate * manner.rate,
                             volume=piece.volume * manner.volume)
             yield from noise(sound)
-            at = b
+            at = max(at, b)  # a sound can end after the manner around it does
     yield from part(text[at:])
     if first and (piece.pause_ms or piece.marks):
         yield replace(piece, text="")  # all its letters wrote a sound that a part before it made

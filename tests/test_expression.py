@@ -409,3 +409,30 @@ def test_a_long_run_of_marks_is_read_fast():
     start = time.perf_counter()
     dramatized([Piece("Il cria " + "!" * 60_000 + "x", "fr")], "fr", LENGTHS.get)
     assert time.perf_counter() - start < 2
+
+
+def test_a_pitch_that_the_author_sets_is_kept_also_when_it_is_the_voice_s_own():
+    for pitch in ("0st", "+1st"):
+        ssml = f'<speak><prosody pitch="{pitch}">"Stop!" she shouted.</prosody></speak>'
+        assert all(not piece.effects for piece in dramatized(parse_ssml(ssml, "en"), "en", LENGTHS.get)), pitch
+    assert any(p.effects for p in dramatized(parse_ssml('<speak>"Stop!" she shouted.</speak>', "en"), "en", LENGTHS.get))
+
+
+def test_a_laugh_that_ends_after_its_quotation_is_not_read_again():
+    pieces = dramatized([Piece("He shouted:\n\u2014 Ha ha!\nHa ha! Run.", "en")], "en", LENGTHS.get)
+    assert [p.sound[0] for p in pieces if p.sound] == ["laugh"]
+    assert "ha" not in " ".join(p.text for p in pieces).lower().split("run")[0].replace("shouted", "")
+
+
+def test_a_sound_in_a_quiet_passage_is_quiet():
+    for volume, gain in (("silent", 0.0), ("-6dB", 10 ** (-6 / 20))):
+        ssml = f'<speak><prosody volume="{volume}"><audio src="sound:laugh">ha</audio></prosody></speak>'
+        (_, _, heard), = [p.sound for p in parse_ssml(ssml, "en", length_of=LENGTHS.get) if p.sound]
+        assert heard == pytest.approx(gain, abs=0.01)
+
+
+def test_a_comma_alone_after_an_acted_quotation_keeps_its_pause():
+    from tests.test_pauses import FLAT, _silences
+    config = _config({**FLAT, "comma": 400}, expression=True)
+    read = lambda gap: _silences(_make().synthesize_ssml(f'<speak>He whispered: "Come",<mark name="x"/>{gap}then left.</speak>', config))
+    assert read("") == pytest.approx(read(" "), abs=15)
