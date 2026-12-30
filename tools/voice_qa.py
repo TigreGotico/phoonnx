@@ -15,9 +15,11 @@ ASR-UNVERIFIED, with no WER, because then the WER of the voice tells nothing.
 WER: text2spoken reads the digits of the reference, then both sides are lower-cased,
 stripped of punctuation (``voice_sweep.normalise``; the nonspacing marks of the Arabic script go for every language, other marks stay).
 
-A run is seeded (``--seed``, default 0) and each record holds the ``seed``, so two runs with
-the same package versions, voice files and seed on one machine give the same audio and WER.
-Each path keeps the ``transcript`` of its sentences.
+A run is seeded (``--seed``, default 0) and each record holds the ``seed``. Two runs on one
+machine give the same audio and WER when the seed, the package versions, the voice files, the
+ASR model files and the onnxruntime settings are the same and ``PHOONNX_ORT_CACHE_DIR`` is not
+set: onnxruntime adds the node index to the seed, and a cached graph has other indices.
+Each scored path keeps the ``transcript`` of its sentences.
 
     tools/voice_qa.py [--lang pt-PT ...] [--seed 0] [--out docs/data/voice_qa.json]
 
@@ -253,6 +255,8 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=0, help="seed of the noise that the voices draw")
     parser.add_argument("--out", default=str(ROOT / "docs/data/voice_qa.json"))
     args = parser.parse_args()
+    if not 0 <= args.seed < 2 ** 32:  # numpy refuses other values
+        parser.error("--seed must be from 0 to 4294967295")
     out = Path(args.out)
     records = {r["lang"]: r for r in json.loads(out.read_text(encoding="utf-8"))} if out.exists() else {}
     print(f"languages in: {len(args.lang)}", flush=True)

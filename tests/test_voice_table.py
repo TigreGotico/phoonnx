@@ -180,3 +180,36 @@ def test_onnxruntime_is_seeded_before_a_voice_loads_and_the_record_names_the_see
     record, events = run_qa(*options)
     assert record["seed"] == seed
     assert events == [("set_seed", seed), "load", "load", "load", "load"]
+
+
+def test_the_reference_clips_give_the_floor(run_qa, monkeypatch):
+    clips = [(np.zeros(1600, dtype=np.float32), 16000, text)
+             for text in ("comprei três livros hoje", "comprei três livros")]
+    monkeypatch.setattr(voice_qa, "measured_floor", lambda lang, model: None)
+    monkeypatch.setitem(voice_qa.REFERENCE, "pt-PT", "pt_pt")
+    monkeypatch.setattr(voice_qa, "reference_clips", lambda lang: clips)
+    record, _ = run_qa()
+    # the ASR hears three words: one of four is lost in the first clip, none in the second
+    assert record["asr_floor"] == 0.125
+
+
+def test_the_seed_keeps_the_config_of_the_caller(monkeypatch):
+    import onnxruntime
+    from phoonnx.config import SynthesisConfig
+    from phoonnx.voice import TTSVoice
+    seen = []
+    monkeypatch.setattr(TTSVoice, "synthesize", lambda self, text, syn_config=None: seen.append(syn_config))
+    monkeypatch.setattr(onnxruntime, "set_seed", lambda seed: None)
+    voice_qa.seed_synthesis(3)
+    voice = object.__new__(TTSVoice)
+    voice.synthesize("x", SynthesisConfig(speaker=4, extra={"lang": "da"}))
+    voice.synthesize("x", SynthesisConfig(extra={"seed": 5}))
+    assert (seen[0].speaker, seen[0].extra) == (4, {"seed": 3, "lang": "da"})
+    assert seen[1].extra == {"seed": 5}
+
+
+@pytest.mark.parametrize("seed", ["-1", "4294967296"])
+def test_a_seed_that_numpy_refuses_stops_the_run(run_qa, seed):
+    with pytest.raises(SystemExit) as stop:
+        run_qa("--seed", seed)
+    assert stop.value.code == 2
