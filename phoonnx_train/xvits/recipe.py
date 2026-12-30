@@ -172,7 +172,8 @@ def stage_data(run: Run):
         n_words = sum(sum(parse_marked(marks[i])[1]) for i in ids if i not in dev and i in marks)
         if n_words < MIN_COUNT:
             raise click.UsageError(f"the training clips have {n_words} marked words and the emphasis template "
-                                   f"needs at least {MIN_COUNT}: mark more words, or remove all the marks")
+                                   f"needs at least {MIN_COUNT}: mark more words, or train with no marks: "
+                                   f"no --marked file, and no *word* marks in metadata.csv")
     for split, keep in (("train", [i for i in ids if i not in dev]), ("dev", [i for i in ids if i in dev])):
         sd = d / f"{split}_raw"
         sd.mkdir(exist_ok=True)

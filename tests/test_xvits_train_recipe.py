@@ -146,6 +146,8 @@ class DataStageTest(unittest.TestCase):
             result, sh = self._data_stage(d, lines, "--dev-list", str(dev))
         self.assertEqual(result.exit_code, 2, result.output)
         self.assertIn("14 marked words", result.output)
+        self.assertIn("mark more words, or train with no marks: no --marked file, and no *word* marks "
+                      "in metadata.csv", result.output)
         sh.assert_not_called()
 
 

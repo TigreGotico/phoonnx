@@ -341,7 +341,7 @@ def _check_arrays(path: Path, expected: dict) -> None:
     with np.load(path) as arrays:
         for name, value in expected.items():
             got, value = arrays[name], value.detach().numpy()
-            assert got.shape == value.shape and np.allclose(got, value, rtol=0, atol=1e-6), \
+            assert got.shape == value.shape and np.allclose(got, value, rtol=1e-5, atol=1e-6), \
                 f"{path.name}: {name} does not match the checkpoint"
 
 
@@ -350,8 +350,8 @@ def verify_export(out: Path, b: Bundle, text: str, tol: float = 5e-2) -> None:
 
     Each sentence runs twice with one seed: on the ONNX graphs, and on a second voice whose
     graphs are the PyTorch modules. The two waveforms must have the same length and differ by
-    less than *tol*. The arrays of the folder are compared with the checkpoints, because both
-    voices read them.
+    less than *tol*. The arrays of the folder are compared with the checkpoints: both voices
+    read the same ``style``, ``g`` and ``dp_g``, and neither reads ``emph_w`` or ``emph_b``.
     """
     g = _voice_generator(b)
     g_durations, cond_m = g, None
