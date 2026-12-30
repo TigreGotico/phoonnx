@@ -4,6 +4,7 @@ from __future__ import annotations
 import logging
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from dataclasses import replace
 from xml.parsers import expat
 
@@ -22,27 +23,6 @@ _SENTENCE_MS = 150
 # A thousand breaks of ten seconds is asking for a hang too: the silence and the sounds of one document
 # (pauses, breaths, bleeps) share this budget; what does not fit is dropped, marks are kept.
 _MAX_NONSPEECH_MS = 120_000
-# Tags only SSML has. <p>, <s>, <sub>, <audio> and <mark> are HTML's too, and
-# an answer about HTML ("a paragraph goes between <p> and </p>") is words:
-# those count as markup only inside a <speak>, which this finds.
-# A complete tag: '<' straight onto the name (so "1 < w and w > 0" is not one), then
-# optional attributes and the closing '>'.
-_TAG = re.compile(r"</?(?:ssml:)?(?:speak|break|prosody|emphasis|say-as|phoneme|lang|voice|w|"
-                  r"(?:amazon|alexa):[a-z-]+)(?:\s[^<>]*)?/?>", re.IGNORECASE)
-# Elements whose content is about the document, not for the listener.
-_SILENT_TAGS = frozenset({"desc", "metadata", "meta", "lexicon"})
-
-
-#: The tags :func:`parse_ssml` reads. Everything else in a document is read as its text.
-SUPPORTED_TAGS = ("speak", "break", "prosody", "emphasis", "say-as", "phoneme", "lang", "voice",
-                  "p", "s", "sub", "w", "token", "lookup", "mark", "audio", "seq", "par", "media",
-                  "desc", "metadata", "meta", "lexicon", "amazon:effect", "amazon:auto-breaths",
-                  "amazon:breath", "amazon:domain", "amazon:emotion", "alexa:name")
-
-
-def looks_like_ssml(text: str | None) -> bool:
-    """Whether `text` carries SSML markup rather than just a '<' in a sentence."""
-    return bool(text) and bool(_TAG.search(text))
 
 
 def _language(element: ET.Element) -> str | None:
@@ -122,6 +102,9 @@ class _Reader:
         self.style = before
 
     def read(self, element) -> None:
+        """The words of `element` and its children: what speak, w, token, lookup, seq, par, audio
+        (an <audio src> is not fetched: its fallback text is read), amazon:domain, amazon:emotion,
+        alexa:name and anything unknown give."""
         if element.text:
             self.text.append(element.text)
         for child in element:
@@ -172,110 +155,171 @@ class _Reader:
             self.style = before
 
     def visit_tag(self, element) -> None:
-        tag = element.tag
-        if tag in _SILENT_TAGS:
-            return  # about the document, not for the listener
-        if tag == "break":
-            ms = values.duration_ms(element.get("time"))
-            if ms is None:
-                ms = values.STRENGTH_MS.get((element.get("strength") or "medium").strip().lower(), 500)
-            self.silence(ms)
-        elif tag in ("p", "s", "media"):
-            edge = _PARAGRAPH_MS if tag == "p" else _SENTENCE_MS
-            self.silence(edge, boundary=True)
-            self.read(element)
-            self.silence(edge, boundary=True)
-        elif tag == "prosody":
-            style = replace(
-                self.style,
-                rate=values.clamp(values.rate(element.get("rate"), self.style.rate), 0.5, 2.0),
-                volume=values.clamp(values.volume(element.get("volume"), self.style.volume), 0.0, 2.0),
-                pitch=values.pitch(element.get("pitch"), self.style.pitch),
-                pitch_range=values.range(element.get("range"), self.style.pitch_range),
-            )
-            duration = values.duration_ms(element.get("duration"), values.MAX_DURATION_MS)
-            longest = values.duration_ms(element.get("amazon:max-duration"), values.MAX_DURATION_MS)
-            self.flush()
-            start = len(self.pieces)
-            self.styled(element, style)
-            if duration is not None or longest is not None:
-                self.fit(start, duration, longest)
-        elif tag == "emphasis":
-            rate, volume = values.EMPHASIS.get((element.get("level") or "moderate").strip().lower(),
-                                         values.EMPHASIS["moderate"])
-            self.styled(element, replace(
-                self.style, rate=values.clamp(self.style.rate * rate, 0.5, 2.0),
-                volume=values.clamp(self.style.volume * volume, 0.0, 2.0),
-            ))
-        elif tag in ("lang", "voice"):
-            self.styled(element, self.style)  # the language, if it said one, is read by visit()
-        elif tag == "say-as":
-            kind = (element.get("interpret-as") or "").lower()
-            written = "".join(element.itertext())
-            if kind == "expletive":
-                self.sound("beep", 350)
-            elif self.frontend is None:
-                LOG.warning("ssml: say-as %r needs a text frontend; reading %.60r as written", kind, written)
-                self.text.append(written)
-            else:
-                self.text.append(self.frontend.say_as(written, kind, element.get("format"),
-                                                      element.get("detail"), self.style.lang))
-        elif tag == "sub":
-            alias = element.get("alias")
-            self.text.append(alias if alias is not None else "".join(element.itertext()))
-        elif tag == "phoneme":
-            # phoonnx reads [[ ... ]] as phonemes in the voice's own (espeak, IPA) alphabet;
-            # an alphabet it cannot convert is read as the written word.
-            ph = re.sub(r"[\[\]]", "", element.get("ph") or "").strip()
-            alphabet = (element.get("alphabet") or "ipa").lower()
-            written = "".join(element.itertext())
-            if ph and not self.symbols:
-                LOG.warning("ssml: <phoneme ph=%r> needs a voice that takes symbol input; "
-                            "reading %.60r as written", ph, written)
-                self.text.append(written)
-            elif ph and alphabet == "ipa":
-                self.text.append(f"[[ {ph} ]]")
-            elif ph and alphabet in ("x-sampa", "xsampa", "sampa"):
-                self.text.append(f"[[ {xsampa_to_ipa(ph)} ]]")
-            else:
-                self.text.append(written)
-        elif tag == "mark":
-            # A <mark> splits the piece so the event lands where the author put it.
-            self.flush()
-            name = element.get("name")
-            if name:
-                self.marks.append(Mark(name, self.pause))
-            self.read(element)
-        elif tag == "amazon:effect":
-            effects = self.style.effects
-            name = (element.get("name") or "").lower()
-            if name in ("whispered", "whisper") and "whisper" not in effects:
-                effects += ("whisper",)
-            if name == "drc" and "drc" not in effects:
-                effects += ("drc",)
-            phonation = element.get("phonation") or (element.get("value") if name == "phonation" else "")
-            if (phonation or "").lower() == "soft" and "soft" not in effects:
-                effects += ("soft",)
-            tract = element.get("vocal-tract-length") or (
-                element.get("value") if name == "vocal-tract-length" else None)
-            shift = values.tract_semitones(tract)
-            self.styled(element, replace(
-                self.style, effects=effects,
-                pitch=values.clamp(self.style.pitch + shift, -values.MAX_SEMITONES, values.MAX_SEMITONES),
-                tract=values.clamp(self.style.tract + shift, -values.MAX_SEMITONES, values.MAX_SEMITONES)))
-        elif tag == "amazon:auto-breaths":
-            volume = values.volume(element.get("volume"), 1.0)
-            ms = values.BREATH_MS.get((element.get("duration") or "medium").lower(), 350)
-            every = values.BREATH_EVERY.get((element.get("frequency") or "medium").lower(), 3)
-            off = (element.get("frequency") or "").lower() == "off"
-            self.styled(element, replace(self.style, breaths=None if off else Breaths(volume, ms, every)))
-        elif tag == "amazon:breath":
-            ms = values.BREATH_MS.get((element.get("duration") or "medium").lower(), 350)
-            self.sound("breath", ms, values.volume(element.get("volume"), 1.0))
+        _TAGS.get(element.tag, _Reader.read)(self, element)
+
+    def _silent(self, element) -> None:
+        """Say nothing: the element is about the document, not for the listener."""
+
+    def _break(self, element) -> None:
+        ms = values.duration_ms(element.get("time"))
+        if ms is None:
+            ms = values.STRENGTH_MS.get((element.get("strength") or "medium").strip().lower(), 500)
+        self.silence(ms)
+
+    def _edge(self, element) -> None:
+        edge = _PARAGRAPH_MS if element.tag == "p" else _SENTENCE_MS
+        self.silence(edge, boundary=True)
+        self.read(element)
+        self.silence(edge, boundary=True)
+
+    def _prosody(self, element) -> None:
+        style = replace(
+            self.style,
+            rate=values.clamp(values.rate(element.get("rate"), self.style.rate), 0.5, 2.0),
+            volume=values.clamp(values.volume(element.get("volume"), self.style.volume), 0.0, 2.0),
+            pitch=values.pitch(element.get("pitch"), self.style.pitch),
+            pitch_range=values.range(element.get("range"), self.style.pitch_range),
+        )
+        duration = values.duration_ms(element.get("duration"), values.MAX_DURATION_MS)
+        longest = values.duration_ms(element.get("amazon:max-duration"), values.MAX_DURATION_MS)
+        self.flush()
+        start = len(self.pieces)
+        self.styled(element, style)
+        if duration is not None or longest is not None:
+            self.fit(start, duration, longest)
+
+    def _emphasis(self, element) -> None:
+        rate, volume = values.EMPHASIS.get((element.get("level") or "moderate").strip().lower(),
+                                            values.EMPHASIS["moderate"])
+        self.styled(element, replace(
+            self.style, rate=values.clamp(self.style.rate * rate, 0.5, 2.0),
+            volume=values.clamp(self.style.volume * volume, 0.0, 2.0),
+        ))
+
+    def _lang(self, element) -> None:
+        self.styled(element, self.style)  # the language, if it said one, is read by visit()
+
+    def _say_as(self, element) -> None:
+        kind = (element.get("interpret-as") or "").lower()
+        written = "".join(element.itertext())
+        if kind == "expletive":
+            self.sound("beep", 350)
+        elif self.frontend is None:
+            LOG.warning("ssml: say-as %r needs a text frontend; reading %.60r as written", kind, written)
+            self.text.append(written)
         else:
-            # speak, audio (an <audio src> is not fetched: its fallback text is read), w, token,
-            # lookup, seq, par, amazon:domain, amazon:emotion and anything unknown: the words.
-            self.read(element)
+            self.text.append(self.frontend.say_as(written, kind, element.get("format"),
+                                                  element.get("detail"), self.style.lang))
+
+    def _sub(self, element) -> None:
+        alias = element.get("alias")
+        self.text.append(alias if alias is not None else "".join(element.itertext()))
+
+    def _phoneme(self, element) -> None:
+        # phoonnx reads [[ ... ]] as phonemes in the voice's own (espeak, IPA) alphabet;
+        # an alphabet it cannot convert is read as the written word.
+        ph = re.sub(r"[\[\]]", "", element.get("ph") or "").strip()
+        alphabet = (element.get("alphabet") or "ipa").lower()
+        written = "".join(element.itertext())
+        if ph and not self.symbols:
+            LOG.warning("ssml: <phoneme ph=%r> needs a voice that takes symbol input; "
+                        "reading %.60r as written", ph, written)
+            self.text.append(written)
+        elif ph and alphabet == "ipa":
+            self.text.append(f"[[ {ph} ]]")
+        elif ph and alphabet in ("x-sampa", "xsampa", "sampa"):
+            self.text.append(f"[[ {xsampa_to_ipa(ph)} ]]")
+        else:
+            self.text.append(written)
+
+    def _mark(self, element) -> None:
+        # A <mark> splits the piece so the event lands where the author put it.
+        self.flush()
+        name = element.get("name")
+        if name:
+            self.marks.append(Mark(name, self.pause))
+        self.read(element)
+
+    def _effect(self, element) -> None:
+        effects = self.style.effects
+        name = (element.get("name") or "").lower()
+        if name in ("whispered", "whisper") and "whisper" not in effects:
+            effects += ("whisper",)
+        if name == "drc" and "drc" not in effects:
+            effects += ("drc",)
+        phonation = element.get("phonation") or (element.get("value") if name == "phonation" else "")
+        if (phonation or "").lower() == "soft" and "soft" not in effects:
+            effects += ("soft",)
+        tract = element.get("vocal-tract-length") or (
+            element.get("value") if name == "vocal-tract-length" else None)
+        shift = values.tract_semitones(tract)
+        self.styled(element, replace(
+            self.style, effects=effects,
+            pitch=values.clamp(self.style.pitch + shift, -values.MAX_SEMITONES, values.MAX_SEMITONES),
+            tract=values.clamp(self.style.tract + shift, -values.MAX_SEMITONES, values.MAX_SEMITONES)))
+
+    def _auto_breaths(self, element) -> None:
+        volume = values.volume(element.get("volume"), 1.0)
+        ms = values.BREATH_MS.get((element.get("duration") or "medium").lower(), 350)
+        every = values.BREATH_EVERY.get((element.get("frequency") or "medium").lower(), 3)
+        off = (element.get("frequency") or "").lower() == "off"
+        self.styled(element, replace(self.style, breaths=None if off else Breaths(volume, ms, every)))
+
+    def _breath(self, element) -> None:
+        ms = values.BREATH_MS.get((element.get("duration") or "medium").lower(), 350)
+        self.sound("breath", ms, values.volume(element.get("volume"), 1.0))
+
+
+_TAGS: dict[str, Callable[[_Reader, ET.Element], None]] = {
+    "speak": _Reader.read,
+    "break": _Reader._break,
+    "prosody": _Reader._prosody,
+    "emphasis": _Reader._emphasis,
+    "say-as": _Reader._say_as,
+    "phoneme": _Reader._phoneme,
+    "lang": _Reader._lang,
+    "voice": _Reader._lang,
+    "p": _Reader._edge,
+    "s": _Reader._edge,
+    "sub": _Reader._sub,
+    "w": _Reader.read,
+    "token": _Reader.read,
+    "lookup": _Reader.read,
+    "mark": _Reader._mark,
+    "audio": _Reader.read,
+    "seq": _Reader.read,
+    "par": _Reader.read,
+    "media": _Reader._edge,
+    "desc": _Reader._silent,
+    "metadata": _Reader._silent,
+    "meta": _Reader._silent,
+    "lexicon": _Reader._silent,
+    "amazon:effect": _Reader._effect,
+    "amazon:auto-breaths": _Reader._auto_breaths,
+    "amazon:breath": _Reader._breath,
+    "amazon:domain": _Reader.read,
+    "amazon:emotion": _Reader.read,
+    "alexa:name": _Reader.read,
+}
+
+#: The tags :func:`parse_ssml` reads. Everything else in a document is read as its text.
+SUPPORTED_TAGS = tuple(_TAGS)
+
+# Tags that are HTML's or generic too: an answer about HTML ("a paragraph goes between <p> and
+# </p>") is words, so these count as markup only inside a <speak>.
+_NOT_ONLY_SSML = frozenset({"p", "s", "sub", "mark", "audio", "token", "lookup", "seq", "par", "media",
+                            "desc", "metadata", "meta", "lexicon"})
+# A complete tag: '<' straight onto the name (so "1 < w and w > 0" is not one), then
+# optional attributes and the closing '>'.
+_TAG = re.compile(
+    r"</?(?:ssml:)?(?:"
+    + "|".join(name for name in SUPPORTED_TAGS if ":" not in name and name not in _NOT_ONLY_SSML)
+    + r"|(?:amazon|alexa):[a-z-]+)(?:\s[^<>]*)?/?>", re.IGNORECASE)
+
+
+def looks_like_ssml(text: str | None) -> bool:
+    """Whether `text` carries SSML markup rather than just a '<' in a sentence."""
+    return bool(text) and bool(_TAG.search(text))
 
 
 def _within_budget(pieces: list[Piece]) -> list[Piece]:
