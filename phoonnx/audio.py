@@ -1,14 +1,117 @@
-"""Write synthesized audio chunks to a WAV file."""
+"""The audio of one sentence: its chunk type, its level, and the WAV writer."""
 import wave
-from typing import TYPE_CHECKING, Iterable, Optional
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Iterable, List, Optional, Sequence
+
+import numpy as np
+
+from phoonnx.util import LOG
 
 if TYPE_CHECKING:
-    from phoonnx.voice import AudioChunk
+    from phoonnx.config import SynthesisConfig
 
 
-def write_wav(chunks: Iterable["AudioChunk"], wav_file: wave.Wave_write, *,
+@dataclass
+class PhonemeAlignment:
+    """A single phoneme paired with the number of audio samples it spans."""
+
+    phoneme: str
+    num_samples: int
+
+
+def stretched_counts(counts: Sequence[int], ratio: float) -> np.ndarray:
+    """Sample counts scaled by `ratio`, rounded at the running total so they sum to the scaled total."""
+    edges = np.rint(np.cumsum(counts, dtype=np.float64) * ratio).astype(np.int64)
+    return np.diff(edges, prepend=0)
+
+
+@dataclass
+class AudioChunk:
+    """Chunk of raw audio."""
+
+    sample_rate: int
+    """Rate of chunk samples in Hertz."""
+
+    sample_width: int
+    """Width of chunk samples in bytes."""
+
+    sample_channels: int
+    """Number of channels in chunk samples."""
+
+    audio_float_array: np.ndarray
+    """Audio data as float numpy array in [-1, 1]."""
+
+    phonemes: List[str] = field(default_factory=list)
+    """Phonemes that produced this audio chunk (empty for text-token models)."""
+
+    phoneme_ids: List[int] = field(default_factory=list)
+    """Phoneme/token ids that produced this audio chunk."""
+
+    phoneme_id_samples: Optional[np.ndarray] = None
+    """Number of audio samples for each phoneme id — only populated when
+    ``synthesize(include_alignments=True)`` and the model exposes durations."""
+
+    phoneme_alignments: Optional[List[PhonemeAlignment]] = None
+    """Per-phoneme (phoneme, num_samples) alignments — only populated when
+    ``synthesize(include_alignments=True)`` and the model exposes durations."""
+
+    _audio_int16_array: Optional[np.ndarray] = None
+    _audio_int16_bytes: Optional[bytes] = None
+    _MAX_WAV_VALUE: float = 32767.0
+
+    @property
+    def audio_int16_array(self) -> np.ndarray:
+        """
+        Get audio as an int16 numpy array.
+
+        :return: Audio data as int16 numpy array.
+        """
+        if self._audio_int16_array is None:
+            self._audio_int16_array = np.clip(
+                self.audio_float_array * self._MAX_WAV_VALUE, -self._MAX_WAV_VALUE, self._MAX_WAV_VALUE
+            ).astype(np.int16)
+
+        return self._audio_int16_array
+
+    @property
+    def audio_int16_bytes(self) -> bytes:
+        """
+        Get audio as 16-bit PCM bytes.
+
+        :return: Audio data as signed 16-bit sample bytes.
+        """
+        return self.audio_int16_array.tobytes()
+
+
+_LOUDNESS_WARNED = False
+
+
+def level_audio(audio: np.ndarray, syn_config: "SynthesisConfig", sample_rate: int) -> np.ndarray:
+    """Set a synthesized sentence's level: a loudness target if asked for, else the peak."""
+    global _LOUDNESS_WARNED
+    if not audio.size:
+        return audio
+    if syn_config.audio.target_loudness is not None:
+        try:
+            from phoonnx.audio_fx import normalize_loudness
+            return normalize_loudness(audio, float(syn_config.audio.target_loudness), rate=sample_rate)
+        except ImportError:
+            if not _LOUDNESS_WARNED:
+                _LOUDNESS_WARNED = True
+                LOG.warning("target_loudness needs scipy, which is not installed: "
+                            "using peak normalization")
+    if syn_config.audio.normalize:
+        max_val = np.max(np.abs(audio))
+        if max_val < 1e-8:
+            # Prevent division by zero
+            return np.zeros_like(audio)
+        return audio / max_val
+    return audio
+
+
+def write_wav(chunks: Iterable[AudioChunk], wav_file: wave.Wave_write, *,
               sample_rate: Optional[int] = None, set_wav_format: bool = True) -> None:
-    """Write a stream of :class:`~phoonnx.voice.AudioChunk` to an open WAV writer.
+    """Write a stream of :class:`AudioChunk` to an open WAV writer.
 
     The first chunk sets the format of the file: its sample rate, sample width
     and channel count. Voice conversion and super-resolution can change the

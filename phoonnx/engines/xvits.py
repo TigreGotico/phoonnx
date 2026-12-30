@@ -592,16 +592,6 @@ class XVitsAdapter(BaseOnnxAdapter):
         return AdapterSynthesisResult(audio=np.asarray(audio, np.float32).reshape(-1),
                                       extras={"phoneme_id_samples": w_ceil[0, 0]})
 
-    # build_feed_dict / parse_outputs are required by the ABC but unused: synthesize() runs the
-    # five graphs itself.
-    def build_feed_dict(self, request: AdapterSynthesisRequest,
-                        session: onnxruntime.InferenceSession) -> Dict[str, np.ndarray]:
-        raise NotImplementedError("x-vits runs five graphs, use synthesize()")
-
-    def parse_outputs(self, outputs: List[np.ndarray], request: AdapterSynthesisRequest,
-                      output_names: Optional[List[str]] = None) -> AdapterSynthesisResult:
-        raise NotImplementedError("x-vits runs five graphs, use synthesize()")
-
     @staticmethod
     def detect(config: Optional[Dict[str, Any]] = None,
                session: Optional[onnxruntime.InferenceSession] = None) -> bool:

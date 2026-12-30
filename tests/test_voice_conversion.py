@@ -9,7 +9,6 @@ import gc
 import os
 import sys
 import tempfile
-import threading
 import types
 import unittest
 from unittest.mock import MagicMock, patch
@@ -18,25 +17,19 @@ import numpy as np
 
 from phoonnx.config import SynthesisConfig, AudioPost, SpeakerReference
 from phoonnx.reference_audio import load_reference_audio
-from phoonnx.voice import TTSVoice, Utterance, _VoiceConversion, _write_wav
+from phoonnx.postprocess import PostProcessing, VoiceConversion, convert, write_wav_file
+from phoonnx.voice import TTSVoice, Utterance
 
 
 def _vc(cloner, ref_path):
     """A loaded conversion built straight from a fake cloner and a path."""
-    return _VoiceConversion(cloner, ref_path)
-
-
-def _bare_voice(testcase=None):
-    """A TTSVoice instance with only the VC-cache fields set (no ONNX session)."""
-    v = TTSVoice.__new__(TTSVoice)
-    v._vc = None
-    return v
+    return VoiceConversion(cloner, ref_path)
 
 
 def _ref_wav(tmpdir, sr=16000, seconds=1.0):
     path = os.path.join(tmpdir, "ref.wav")
     t = np.linspace(0, seconds, int(sr * seconds), endpoint=False, dtype=np.float32)
-    return _write_wav(path, 0.2 * np.sin(2 * np.pi * 180 * t), sr)
+    return write_wav_file(path, 0.2 * np.sin(2 * np.pi * 180 * t), sr)
 
 
 def _fake_voiceclonnx(testcase, sample_rate=22050):
@@ -58,7 +51,7 @@ class TestWavHelpers(unittest.TestCase):
         t = np.linspace(0, 0.5, sr // 2, endpoint=False, dtype=np.float32)
         audio = (0.4 * np.sin(2 * np.pi * 440 * t)).astype(np.float32)
         with tempfile.TemporaryDirectory() as d:
-            p = _write_wav(os.path.join(d, "a.wav"), audio, sr)
+            p = write_wav_file(os.path.join(d, "a.wav"), audio, sr)
             back, got_sr = load_reference_audio(p)
         self.assertEqual(got_sr, sr)
         self.assertEqual(back.shape, audio.shape)
@@ -68,7 +61,7 @@ class TestWavHelpers(unittest.TestCase):
 
     def test_clips_out_of_range_samples(self):
         with tempfile.TemporaryDirectory() as d:
-            p = _write_wav(os.path.join(d, "a.wav"),
+            p = write_wav_file(os.path.join(d, "a.wav"),
                            np.array([2.0, -2.0], dtype=np.float32), 8000)
             back, _ = load_reference_audio(p)
         self.assertLessEqual(back.max(), 1.0)
@@ -76,7 +69,7 @@ class TestWavHelpers(unittest.TestCase):
 
     def test_empty_audio_round_trips(self):
         with tempfile.TemporaryDirectory() as d:
-            p = _write_wav(os.path.join(d, "a.wav"),
+            p = write_wav_file(os.path.join(d, "a.wav"),
                            np.zeros(0, dtype=np.float32), 16000)
             back, sr = load_reference_audio(p)
         self.assertEqual(back.shape[0], 0)
@@ -86,7 +79,7 @@ class TestWavHelpers(unittest.TestCase):
 class TestLoadVoiceConversion(unittest.TestCase):
     def test_disabled_when_unset(self):
         self.assertIsNone(
-            _bare_voice(self)._load_voice_conversion(SynthesisConfig()))
+            PostProcessing().voice_conversion(SynthesisConfig()))
 
     def test_defaults_to_disabled(self):
         """The runtime knob is off unless a caller explicitly turns it on."""
@@ -99,7 +92,7 @@ class TestLoadVoiceConversion(unittest.TestCase):
         with patch.dict(sys.modules):
             sys.modules.pop("voiceclonnx", None)
             self.assertIsNone(
-                _bare_voice(self)._load_voice_conversion(SynthesisConfig()))
+                PostProcessing().voice_conversion(SynthesisConfig()))
             self.assertNotIn("voiceclonnx", sys.modules)
 
     def test_enabled_but_not_installed_raises_actionable_import_error(self):
@@ -107,14 +100,14 @@ class TestLoadVoiceConversion(unittest.TestCase):
             cfg = SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=_ref_wav(d))))
             with patch.dict(sys.modules, {"voiceclonnx": None}):
                 with self.assertRaises(ImportError) as ctx:
-                    _bare_voice(self)._load_voice_conversion(cfg)
+                    PostProcessing().voice_conversion(cfg)
         self.assertIn("phoonnx[vc]", str(ctx.exception))
 
     def test_enabled_loads_named_engine(self):
         module, cloner = _fake_voiceclonnx(self)
         with tempfile.TemporaryDirectory() as d:
             ref = _ref_wav(d)
-            vc = _bare_voice(self)._load_voice_conversion(
+            vc = PostProcessing().voice_conversion(
                 SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=ref), voice_conversion_engine="knnvc")))
             want, want_sr = load_reference_audio(ref)
             self.assertIs(vc.cloner, cloner)
@@ -129,30 +122,30 @@ class TestLoadVoiceConversion(unittest.TestCase):
     def test_defaults_to_openvoice(self):
         module, _ = _fake_voiceclonnx(self)
         with tempfile.TemporaryDirectory() as d:
-            _bare_voice(self)._load_voice_conversion(
+            PostProcessing().voice_conversion(
                 SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=_ref_wav(d)))))
         module.VoiceCloner.assert_called_once_with(engine="openvoice")
 
     def test_loaded_once_and_cached(self):
         module, cloner = _fake_voiceclonnx(self)
-        v = _bare_voice(self)
+        v = PostProcessing()
         with tempfile.TemporaryDirectory() as d:
             cfg = SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=_ref_wav(d))))
-            self.assertIs(v._load_voice_conversion(cfg).cloner, cloner)
-            self.assertIs(v._load_voice_conversion(cfg).cloner, cloner)
+            self.assertIs(v.voice_conversion(cfg).cloner, cloner)
+            self.assertIs(v.voice_conversion(cfg).cloner, cloner)
         module.VoiceCloner.assert_called_once()
 
     def test_changing_target_speaker_rebuilds(self):
         """A cached cloner must never be reused for a different reference —
         that would emit the previous speaker."""
         module, _ = _fake_voiceclonnx(self)
-        v = _bare_voice(self)
+        v = PostProcessing()
         with tempfile.TemporaryDirectory() as d:
             a = _ref_wav(d)
-            b = _write_wav(os.path.join(d, "b.wav"),
+            b = write_wav_file(os.path.join(d, "b.wav"),
                            np.full(16000, 0.3, dtype=np.float32), 16000)
-            vc_a = v._load_voice_conversion(SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=a))))
-            vc_b = v._load_voice_conversion(SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=b))))
+            vc_a = v.voice_conversion(SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=a))))
+            vc_b = v.voice_conversion(SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=b))))
             self.assertEqual(module.VoiceCloner.call_count, 2)
             self.assertIsNot(vc_a, vc_b)
             self.assertNotEqual(vc_a.ref_path, vc_b.ref_path)
@@ -165,13 +158,13 @@ class TestLoadVoiceConversion(unittest.TestCase):
         same path now holds a different speaker, serving the cached one is the
         wrong answer the fail-loud contract exists to avoid."""
         module, _ = _fake_voiceclonnx(self)
-        v = _bare_voice(self)
+        v = PostProcessing()
         with tempfile.TemporaryDirectory() as d:
             ref = _ref_wav(d)
             cfg = SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=ref)))
-            first = v._load_voice_conversion(cfg)
-            _write_wav(ref, np.full(16000, 0.4, dtype=np.float32), 16000)
-            second = v._load_voice_conversion(cfg)
+            first = v.voice_conversion(cfg)
+            write_wav_file(ref, np.full(16000, 0.4, dtype=np.float32), 16000)
+            second = v.voice_conversion(cfg)
             self.assertEqual(module.VoiceCloner.call_count, 2)
             self.assertIsNot(first, second)
             # the cloner now reads the speaker that is on disk now
@@ -184,18 +177,18 @@ class TestLoadVoiceConversion(unittest.TestCase):
         two equal arrays must not each pay for a fresh ONNX load, and two
         different ones must never collide."""
         module, _ = _fake_voiceclonnx(self)
-        v = _bare_voice(self)
+        v = PostProcessing()
         audio = np.linspace(-0.5, 0.5, 16000, dtype=np.float32)
-        v._load_voice_conversion(SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=(audio, 16000)))))
-        v._load_voice_conversion(SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=(audio.copy(), 16000)))))
+        v.voice_conversion(SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=(audio, 16000)))))
+        v.voice_conversion(SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=(audio.copy(), 16000)))))
         module.VoiceCloner.assert_called_once()
-        v._load_voice_conversion(SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=(audio * -1, 16000)))))
+        v.voice_conversion(SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=(audio * -1, 16000)))))
         self.assertEqual(module.VoiceCloner.call_count, 2)
 
     def test_cache_never_pairs_one_references_key_with_anothers_conversion(self):
         """A request that lands while the cache is being updated for another
         reference must get its own reference's conversion."""
-        class _Probe(TTSVoice):
+        class _Probe(PostProcessing):
             on_store = None
 
             @property
@@ -210,8 +203,7 @@ class TestLoadVoiceConversion(unittest.TestCase):
                     hook()
 
         _fake_voiceclonnx(self)
-        v = _Probe.__new__(_Probe)
-        v._vc = None
+        v = _Probe()
 
         def cfg(level):
             return SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=(np.full(16000, level, np.float32), 16000))))
@@ -219,12 +211,12 @@ class TestLoadVoiceConversion(unittest.TestCase):
         def level_of(conversion):
             return round(float(load_reference_audio(conversion.ref_path)[0][0]), 1)
 
-        self.assertEqual(level_of(v._load_voice_conversion(cfg(0.2))), 0.2)
+        self.assertEqual(level_of(v.voice_conversion(cfg(0.2))), 0.2)
         seen = []
-        v.on_store = lambda: seen.append(level_of(v._load_voice_conversion(cfg(0.2))))
-        self.assertEqual(level_of(v._load_voice_conversion(cfg(0.4))), 0.4)
+        v.on_store = lambda: seen.append(level_of(v.voice_conversion(cfg(0.2))))
+        self.assertEqual(level_of(v.voice_conversion(cfg(0.4))), 0.4)
         self.assertEqual(seen, [0.2])
-        self.assertEqual(level_of(v._load_voice_conversion(cfg(0.2))), 0.2)
+        self.assertEqual(level_of(v.voice_conversion(cfg(0.2))), 0.2)
 
     def test_url_reference_goes_through_the_guarded_fetcher(self):
         """A remote reference must be fetched by phoonnx.reference_audio, whose
@@ -235,18 +227,18 @@ class TestLoadVoiceConversion(unittest.TestCase):
             local = _ref_wav(d)
             with patch("phoonnx.reference_audio.fetch_reference_audio",
                        return_value=local) as fetch:
-                vc = _bare_voice(self)._load_voice_conversion(
+                vc = PostProcessing().voice_conversion(
                     SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio="https://example.invalid/a.wav"))))
             fetch.assert_called_once_with("https://example.invalid/a.wav")
             self.assertTrue(os.path.isfile(vc.ref_path))
 
     def test_changing_engine_rebuilds(self):
         module, _ = _fake_voiceclonnx(self)
-        v = _bare_voice(self)
+        v = PostProcessing()
         with tempfile.TemporaryDirectory() as d:
             ref = _ref_wav(d)
-            v._load_voice_conversion(SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=ref))))
-            v._load_voice_conversion(
+            v.voice_conversion(SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=ref))))
+            v.voice_conversion(
                 SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=ref), voice_conversion_engine="focalcodec")))
         self.assertEqual(module.VoiceCloner.call_count, 2)
 
@@ -255,23 +247,23 @@ class TestLoadVoiceConversion(unittest.TestCase):
         loaded a cloner still yields native audio when the caller's config says
         off."""
         _fake_voiceclonnx(self)
-        v = _bare_voice(self)
+        v = PostProcessing()
         with tempfile.TemporaryDirectory() as d:
             self.assertIsNotNone(
-                v._load_voice_conversion(SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=_ref_wav(d))))))
-        self.assertIsNone(v._load_voice_conversion(SynthesisConfig()))
+                v.voice_conversion(SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=_ref_wav(d))))))
+        self.assertIsNone(v.voice_conversion(SynthesisConfig()))
 
     def test_missing_reference_file_raises(self):
         _fake_voiceclonnx(self)
         cfg = SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio="/nope/does/not/exist.wav")))
         with self.assertRaises(FileNotFoundError) as ctx:
-            _bare_voice(self)._load_voice_conversion(cfg)
+            PostProcessing().voice_conversion(cfg)
         self.assertIn("does/not/exist.wav", str(ctx.exception))
 
     def test_in_memory_reference_is_materialized_to_a_wav(self):
         _fake_voiceclonnx(self)
         audio = np.linspace(-0.5, 0.5, 16000, dtype=np.float32)
-        vc = _bare_voice(self)._load_voice_conversion(
+        vc = PostProcessing().voice_conversion(
             SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=(audio, 16000)))))
         self.assertTrue(os.path.isfile(vc.ref_path))
         back, sr = load_reference_audio(vc.ref_path)
@@ -282,9 +274,9 @@ class TestLoadVoiceConversion(unittest.TestCase):
         """The materialized copy is owned by the loaded conversion, so dropping
         the voice takes the temp file with it rather than orphaning it."""
         _fake_voiceclonnx(self)
-        v = _bare_voice(self)
+        v = PostProcessing()
         audio = np.linspace(-0.5, 0.5, 16000, dtype=np.float32)
-        ref_path = v._load_voice_conversion(
+        ref_path = v.voice_conversion(
             SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=(audio, 16000))))).ref_path
         self.assertTrue(os.path.isfile(ref_path))
         del v
@@ -296,14 +288,14 @@ class TestLoadVoiceConversion(unittest.TestCase):
         module.VoiceCloner.side_effect = RuntimeError("bad weights")
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaises(RuntimeError):
-                _bare_voice(self)._load_voice_conversion(
+                PostProcessing().voice_conversion(
                     SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=_ref_wav(d)))))
 
 
 class TestMaybeConvert(unittest.TestCase):
     def test_none_cloner_is_passthrough(self):
         audio = np.zeros(16000, dtype=np.float32)
-        out, sr = TTSVoice._maybe_convert(audio, None, 22050)
+        out, sr = convert(audio, None, 22050)
         self.assertIs(out, audio)
         self.assertEqual(sr, 22050)
 
@@ -312,12 +304,12 @@ class TestMaybeConvert(unittest.TestCase):
         cloner.sample_rate = 22050
 
         def fake_clone(src, ref, dst):
-            _write_wav(dst, np.zeros(11025, dtype=np.float32), 22050)
+            write_wav_file(dst, np.zeros(11025, dtype=np.float32), 22050)
             return dst
 
         cloner.clone_voice.side_effect = fake_clone
         audio = np.linspace(-0.5, 0.5, 16000, dtype=np.float32)
-        out, sr = TTSVoice._maybe_convert(audio, _vc(cloner, "/ref.wav"), 16000)
+        out, sr = convert(audio, _vc(cloner, "/ref.wav"), 16000)
         self.assertEqual(sr, 22050)
         self.assertEqual(out.dtype, np.float32)
         self.assertEqual(out.shape[0], 11025)
@@ -331,12 +323,12 @@ class TestMaybeConvert(unittest.TestCase):
         def fake_clone(src, ref, dst):
             seen["audio"], seen["sr"] = load_reference_audio(src)
             seen["ref"] = ref
-            _write_wav(dst, np.zeros(100, dtype=np.float32), 24000)
+            write_wav_file(dst, np.zeros(100, dtype=np.float32), 24000)
             return dst
 
         cloner.clone_voice.side_effect = fake_clone
         audio = np.linspace(-0.5, 0.5, 22050, dtype=np.float32)
-        TTSVoice._maybe_convert(audio, _vc(cloner, "/tgt.wav"), 22050)
+        convert(audio, _vc(cloner, "/tgt.wav"), 22050)
         self.assertEqual(seen["sr"], 22050)
         self.assertEqual(seen["ref"], "/tgt.wav")
         self.assertLess(np.max(np.abs(seen["audio"] - audio)), 2.0 / 32768.0)
@@ -345,7 +337,7 @@ class TestMaybeConvert(unittest.TestCase):
         cloner = MagicMock()
         cloner.sample_rate = 16000
         audio = np.zeros(1000, dtype=np.float32)  # 62 ms at 16 kHz
-        out, sr = TTSVoice._maybe_convert(audio, _vc(cloner, "/ref.wav"), 16000)
+        out, sr = convert(audio, _vc(cloner, "/ref.wav"), 16000)
         self.assertIs(out, audio)
         self.assertEqual(sr, 16000)
         cloner.clone_voice.assert_not_called()
@@ -356,7 +348,7 @@ class TestMaybeConvert(unittest.TestCase):
         cloner = MagicMock()
         cloner.clone_voice.side_effect = RuntimeError("boom")
         with self.assertRaises(RuntimeError):
-            TTSVoice._maybe_convert(np.zeros(16000, dtype=np.float32),
+            convert(np.zeros(16000, dtype=np.float32),
                                     _vc(cloner, "/ref.wav"), 16000)
 
     def test_temp_files_are_cleaned_up_even_on_failure(self):
@@ -364,7 +356,7 @@ class TestMaybeConvert(unittest.TestCase):
         before = set(os.listdir(tempfile.gettempdir()))
         cloner.clone_voice.side_effect = RuntimeError("boom")
         with self.assertRaises(RuntimeError):
-            TTSVoice._maybe_convert(np.zeros(16000, dtype=np.float32),
+            convert(np.zeros(16000, dtype=np.float32),
                                     _vc(cloner, "/ref.wav"), 16000)
         leaked = [n for n in set(os.listdir(tempfile.gettempdir())) - before
                   if n.startswith("phoonnx_vc_")]
@@ -380,9 +372,6 @@ class TestSynthesisPipelineWiring(unittest.TestCase):
         v = TTSVoice.__new__(TTSVoice)
         v.config = MagicMock(sample_rate=22050, alphabet=Alphabet.IPA)
         v.phonetic_spellings = None
-        v._sr_engines = {}
-        v._sr_lock = threading.Lock()
-        v._vc = None
         return v
 
     def _run(self, cfg):
@@ -411,7 +400,7 @@ class TestSynthesisPipelineWiring(unittest.TestCase):
         _, cloner = _fake_voiceclonnx(self, sample_rate=24000)
 
         def fake_clone(src, ref, dst):
-            _write_wav(dst, np.full(12000, 0.25, dtype=np.float32), 24000)
+            write_wav_file(dst, np.full(12000, 0.25, dtype=np.float32), 24000)
             return dst
 
         cloner.clone_voice.side_effect = fake_clone
@@ -441,7 +430,7 @@ class TestSynthesisPipelineWiring(unittest.TestCase):
 
         def fake_clone(src, ref, dst):
             seen.append((ref, os.path.isfile(ref)))
-            _write_wav(dst, np.zeros(8000, dtype=np.float32), 16000)
+            write_wav_file(dst, np.zeros(8000, dtype=np.float32), 16000)
             return dst
 
         for c in cloners:
@@ -456,14 +445,14 @@ class TestSynthesisPipelineWiring(unittest.TestCase):
                                                 Utterance("three.", ("c",), (3,))])), \
                 patch.object(TTSVoice, "_infer", return_value=(audio, None)):
             mine = _ref_wav(d)
-            theirs = _write_wav(os.path.join(d, "theirs.wav"),
+            theirs = write_wav_file(os.path.join(d, "theirs.wav"),
                                 np.full(16000, 0.3, dtype=np.float32), 16000)
             stream = TTSVoice.synthesize(
                 v, "one. two. three.",
                 syn_config=SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=mine))))
             chunks = [next(stream)]
             # a real second request for a different speaker, not a poked attribute
-            other = v._load_voice_conversion(SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=theirs))))
+            other = v._post.voice_conversion(SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=theirs))))
             self.assertIs(other.cloner, cloners[1])
             chunks.extend(stream)
 
@@ -479,7 +468,7 @@ class TestSynthesisPipelineWiring(unittest.TestCase):
         _, cloner = _fake_voiceclonnx(self, sample_rate=16000)
 
         def fake_clone(src, ref, dst):
-            _write_wav(dst, np.zeros(8000, dtype=np.float32), 16000)
+            write_wav_file(dst, np.zeros(8000, dtype=np.float32), 16000)
             return dst
 
         cloner.clone_voice.side_effect = fake_clone
@@ -514,7 +503,7 @@ class TestVoiceConversionE2E(unittest.TestCase):
                  * (1 + 0.5 * np.sin(2 * np.pi * 3 * t))).astype(np.float32)
         with tempfile.TemporaryDirectory() as d:
             ref = _ref_wav(d, sr=sr, seconds=3.0)
-            out, out_sr = TTSVoice._maybe_convert(audio, _vc(cloner, ref), sr)
+            out, out_sr = convert(audio, _vc(cloner, ref), sr)
         self.assertEqual(out_sr, cloner.sample_rate)
         self.assertEqual(out.dtype, np.float32)
         self.assertGreater(out.shape[0], 0)
