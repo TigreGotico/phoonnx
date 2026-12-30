@@ -2,7 +2,7 @@
 
 Faithful copy of the upstream model, loss, and data code with imports made
 package-relative and the compiled ``monotonic_align`` extension replaced by
-a pure-numpy port (``monotonic.py``).  The Lightning training recipe that
+``phoonnx_train.alignment_search``.  The Lightning training recipe that
 drives it lives in ``phoonnx_train.engines.styletts2``.
 
 Lineage: https://github.com/yl4579/StyleTTS2 (© 2023 Aaron (Yinghao) Li, MIT

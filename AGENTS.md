@@ -15,7 +15,7 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | `phoonnx/engines/` | One inference adapter per engine, and the vocoders in `vocoders/` |
 | `phoonnx/tokenizer.py`, `phoonnx/providers.py`, `phoonnx/voice_cache.py` | Tokenizers, ONNX Runtime sessions and providers, the voice cache of the plugin |
 | `phoonnx/cli.py`, `phoonnx/opm.py` | The `phoonnx-voices` command and the `ovos-tts-plugin-phoonnx` plugin |
-| `phoonnx_train/` | `preprocess.py`, `train.py`, `export_onnx.py`, `eval_loop.py` and one module per training engine |
+| `phoonnx_train/` | `preprocess.py`, `train.py`, `export_onnx.py`, `eval_loop.py`, `alignment_search.py` (alignment paths and masks) and one module per training engine |
 | `scripts/` | `engine_matrix.py`, `voices_md.py`, `voice_sweep.py`, `bench_latency.py`, `model_card.py` and the model conversion scripts |
 | `docs/` | User and contributor docs. [docs/index.md](docs/index.md) lists every page. |
 

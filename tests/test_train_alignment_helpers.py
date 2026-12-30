@@ -132,9 +132,10 @@ def _sequence_mask_cases():
 
 
 SEQUENCE_MASK = {
-    "vits": "phoonnx_train.vits.models:commons.sequence_mask",
-    "glowtts": "phoonnx_train.glowtts.glow:commons.sequence_mask",
-    "xvits": "phoonnx_train.xvits.export:commons.sequence_mask",
+    "vits": "phoonnx_train.vits.models:sequence_mask",
+    "glowtts": "phoonnx_train.glowtts.glow:sequence_mask",
+    "xvits": "phoonnx_train.xvits.export:sequence_mask",
+    "glowtts_encoder": "phoonnx_train.glowtts.encoder:sequence_mask",
     "matcha": "phoonnx_train.matcha.lightning:sequence_mask",
     "matcha_text_encoder": "phoonnx_train.matcha.text_encoder:sequence_mask",
     "optispeech": "phoonnx_train.optispeech.model.generator:sequence_mask",
