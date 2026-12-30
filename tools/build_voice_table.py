@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Write docs/voices.md from docs/data/voice_qa.json.
+"""Write docs/voice_qa.md from docs/data/voice_qa.json.
 
 Run ``python tools/build_voice_table.py`` after ``tools/voice_qa.py``.
-``tests/test_voice_table.py`` fails while docs/voices.md differs from ``render()``.
+``tests/test_voice_table.py`` fails while docs/voice_qa.md differs from ``render()``.
 """
 import json
 import sys
@@ -16,7 +16,7 @@ LOW_RESOURCE_PASS_WER = 0.5
 LOW_RESOURCE = ("kab", "hi-IN", "bn-IN")
 #: An ASR floor above this makes the WER of a voice meaningless.
 MAX_FLOOR = 0.25
-PAGE = ROOT / "docs/voices.md"
+PAGE = ROOT / "docs/voice_qa.md"
 PATHS = ("manual", "index", "plugin")
 ISSUES = {"da-DK": "https://github.com/TigreGotico/phoonnx/issues/1329",
           "mwr": "https://github.com/TigreGotico/phoonnx/issues/1410"}
@@ -70,7 +70,7 @@ def render(records: list) -> str:
         "source: tools/voice_qa.py, docs/data/voice_qa.json, tools/build_voice_table.py",
         "generated: yes, by tools/build_voice_table.py from docs/data/voice_qa.json",
         "verify: .venv/bin/python -I tools/build_voice_table.py --check",
-        "see: voice_sweep.md, choose_voice.md",
+        "see: voice_sweep.md, voice_manager.md",
         "-->",
         "",
         f"This table shows how well the default voice of each leader language speaks. "
@@ -111,7 +111,7 @@ def main() -> int:
     text = render(json.loads(RESULT.read_text(encoding="utf-8")))
     if "--check" in sys.argv:
         current = PAGE.read_text(encoding="utf-8") == text
-        print("docs/voices.md is current" if current else "docs/voices.md differs from the result file")
+        print("docs/voice_qa.md is current" if current else "docs/voice_qa.md differs from the result file")
         return 0 if current else 1
     PAGE.write_text(text, encoding="utf-8")
     return 0

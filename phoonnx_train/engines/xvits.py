@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any, List
 
 from phoonnx.errors import ExportNotSupported
 from phoonnx_train.engines.base import TrainingEngineConfig
-from phoonnx_train.engines.vits import VitsTrainingEngine, _dataset_config
+from phoonnx_train.engines.vits import VitsTrainingEngine, read_config_beside
 
 if TYPE_CHECKING:
     import pytorch_lightning as pl
@@ -26,7 +26,7 @@ class XVitsTrainingEngine(VitsTrainingEngine):
     ) -> "pl.LightningModule":
         """A VitsModel with the prosody channels of the dataset config."""
         files = [Path(p) / "dataset.jsonl" if Path(p).is_dir() else Path(p) for p in dataset_paths]
-        prosody = _dataset_config(files).get("prosody")
+        prosody = read_config_beside(files).get("prosody")
         if not prosody:
             raise ValueError("the xvits engine needs a dataset with prosody features: build it with "
                              "python -m phoonnx_train.xvits.make_dataset")

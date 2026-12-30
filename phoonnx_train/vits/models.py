@@ -7,6 +7,8 @@ from torch.nn import Conv1d, Conv2d, ConvTranspose1d
 from torch.nn import functional as F
 from torch.nn.utils import remove_weight_norm, spectral_norm, weight_norm
 
+from phoonnx_train.alignment_search import sequence_mask
+
 from . import attentions, commons, modules, monotonic_align
 from .commons import get_padding, init_weights
 from .input_features import make_input_layer
@@ -269,7 +271,7 @@ class TextEncoder(nn.Module):
             x = x + self.enc_lang(lid)[:, None, :]
         x = torch.transpose(x, 1, -1)  # [b, h, t]
         x_mask = torch.unsqueeze(
-            commons.sequence_mask(x_lengths, x.size(2)), 1
+            sequence_mask(x_lengths, x.size(2)), 1
         ).type_as(x)
 
         x = self.encoder(x * x_mask, x_mask)
@@ -356,7 +358,7 @@ class PosteriorEncoder(nn.Module):
 
     def forward(self, x, x_lengths, g=None):
         x_mask = torch.unsqueeze(
-            commons.sequence_mask(x_lengths, x.size(2)), 1
+            sequence_mask(x_lengths, x.size(2)), 1
         ).type_as(x)
         x = self.pre(x) * x_mask
         x = self.enc(x, x_mask, g=g)
@@ -921,7 +923,7 @@ class SynthesizerTrn(nn.Module):
             w_ceil = torch.ceil(w)
         y_lengths = torch.clamp_min(torch.sum(w_ceil, [1, 2]), 1).long()
         y_mask = torch.unsqueeze(
-            commons.sequence_mask(y_lengths, y_lengths.max()), 1
+            sequence_mask(y_lengths, y_lengths.max()), 1
         ).type_as(x_mask)
         attn_mask = torch.unsqueeze(x_mask, 2) * torch.unsqueeze(y_mask, -1)
         attn = commons.generate_path(w_ceil, attn_mask)

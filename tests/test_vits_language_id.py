@@ -15,7 +15,7 @@ import pytest
 import pytorch_lightning as pl
 import torch
 
-from phoonnx.compat import export_piper
+from phoonnx.formats import export_piper
 from phoonnx.config import SynthesisConfig
 from phoonnx.errors import ExportNotSupported
 from phoonnx.voice import TTSVoice

@@ -15,7 +15,7 @@ if TYPE_CHECKING:  # heavy imports — only needed for type annotations
     import pytorch_lightning as pl
     import torch
 
-from phoonnx.compat import PIPER_GRAPH_INPUTS, to_piper_config, to_sherpa_tokens
+from phoonnx.formats import PIPER_GRAPH_INPUTS, to_piper_config, to_sherpa_tokens
 from phoonnx.config import lang_id_for
 from phoonnx.errors import ExportNotSupported
 from phoonnx_train.engines.base import BaseTrainingEngine, TrainingEngineConfig
@@ -80,7 +80,7 @@ class VitsTrainingEngine(BaseTrainingEngine):
         ]
 
         extra = dict(config.extra)
-        num_langs = _dataset_config(dataset_files).get("num_langs")
+        num_langs = read_config_beside(dataset_files).get("num_langs")
         if isinstance(num_langs, int) and num_langs > 1:
             extra.setdefault("n_langs", num_langs)
         # the language embedding has the size of the conditioning vector
@@ -381,7 +381,7 @@ class VitsTrainingEngine(BaseTrainingEngine):
         # ------------------------------------------------------------------
         # Normal checkpoint loading
         # ------------------------------------------------------------------
-        ckpt = self._checkpoint_model(checkpoint_path)
+        ckpt = self.checkpoint_model(checkpoint_path)
         if model.model_g.enc_p.input_layer is None and ckpt.model_g.enc_p.input_layer is not None:
             _LOG.info("Baking the checkpoint's feature input layer into an id embedding")
             ckpt.model_g.enc_p.bake_input()
@@ -427,7 +427,7 @@ class VitsTrainingEngine(BaseTrainingEngine):
                     or any(key.startswith(PIPER_EXTRA_DISCRIMINATOR) for key in state_dict))
 
     @staticmethod
-    def _checkpoint_model(checkpoint_path: Path) -> "pl.LightningModule":
+    def checkpoint_model(checkpoint_path: Path) -> "pl.LightningModule":
         """The model of a checkpoint. A file that Lightning did not write holds
         ``hyper_parameters`` and ``state_dict``, as a Lightning checkpoint does."""
         from phoonnx_train.torch_compat import read_checkpoint, trusting_torch_load
@@ -518,7 +518,7 @@ def _adds_language_embedding(model: "pl.LightningModule", state_dict: Dict[str, 
     return model.model_g.emb_l is not None and "model_g.emb_l.weight" not in state_dict
 
 
-def _dataset_config(dataset_files: List[Path]) -> Dict[str, Any]:
+def read_config_beside(dataset_files: List[Path]) -> Dict[str, Any]:
     """The ``config.json`` beside the first dataset file that has one."""
     for path in dataset_files:
         config_path = path.parent / "config.json"
@@ -533,12 +533,12 @@ def _dataset_config(dataset_files: List[Path]) -> Dict[str, Any]:
 # ------------------------------------------------------------------
 
 def _write_tokens_txt(phoneme_id_map: Dict[str, Any], path: Path) -> None:
-    """Write the sherpa-onnx ``tokens.txt`` of :func:`phoonnx.compat.to_sherpa_tokens`."""
+    """Write the sherpa-onnx ``tokens.txt`` of :func:`phoonnx.formats.to_sherpa_tokens`."""
     path.write_text(to_sherpa_tokens(phoneme_id_map), encoding="utf-8")
 
 
 def _write_piper_json(model_config: Dict[str, Any], path: Path) -> None:
-    """Write the Piper-shaped config of :func:`phoonnx.compat.to_piper_config`."""
+    """Write the Piper-shaped config of :func:`phoonnx.formats.to_piper_config`."""
     with open(path, "w", encoding="utf-8") as f:
         json.dump(to_piper_config(model_config), f, indent=2, ensure_ascii=False)
 
@@ -549,9 +549,9 @@ def write_sidecars(model_config: Dict[str, Any], output_dir: Path, stem: str,
 
     ``<stem>.json`` is always written: the training config in phoonnx's own
     format, so the export folder loads on its own. ``--piper`` adds
-    ``<stem>.piper.json`` (:func:`phoonnx.compat.to_piper_config`) and
+    ``<stem>.piper.json`` (:func:`phoonnx.formats.to_piper_config`) and
     ``--generate-tokens`` adds sherpa-onnx's ``<stem>.tokens.txt``
-    (:func:`phoonnx.compat.to_sherpa_tokens`). ``phoonnx-voices export`` turns the
+    (:func:`phoonnx.formats.to_sherpa_tokens`). ``phoonnx-voices export`` turns the
     folder into a Piper or sherpa-onnx voice, after it checks that the target gives
     the ids of the voice.
     """

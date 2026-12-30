@@ -27,7 +27,8 @@ from unittest.mock import MagicMock
 
 from phoonnx.config import SynthesisConfig, VoiceConfig
 from phoonnx.engines.vits import VitsAdapter
-from phoonnx.voice import TTSVoice, _UNSET
+from phoonnx.alignment import UNSET, alignment_model_path
+from phoonnx.voice import TTSVoice
 
 
 def _tiny_model_without_alignment():
@@ -92,7 +93,7 @@ def _make_voice(model_path):
     voice.config = cfg
     voice.adapter = VitsAdapter()
     voice.model_path = str(model_path)
-    voice._alignment_session = _UNSET
+    voice._alignment_session = UNSET
     return voice
 
 
@@ -187,7 +188,7 @@ class TestRuntimeAlignmentSurgery(unittest.TestCase):
 
     def test_ensure_alignment_session_cached_on_instance(self):
         voice = _make_voice(self.model_path)
-        self.assertIs(voice._alignment_session, _UNSET)
+        self.assertIs(voice._alignment_session, UNSET)
         voice._infer([0, 1], SynthesisConfig(), True)
         self.assertIsNotNone(voice._alignment_session)
         cached = voice._alignment_session
@@ -197,7 +198,7 @@ class TestRuntimeAlignmentSurgery(unittest.TestCase):
 
 
 class TestAlignmentModelPath(unittest.TestCase):
-    """``_alignment_model_path`` respects ``PHOONNX_ORT_CACHE_DIR``."""
+    """``alignment_model_path`` respects ``PHOONNX_ORT_CACHE_DIR``."""
 
     def setUp(self):
         import tempfile
@@ -208,7 +209,7 @@ class TestAlignmentModelPath(unittest.TestCase):
 
     def test_default_writes_next_to_model(self):
         voice = _make_voice(self.model_path)
-        dest = voice._alignment_model_path()
+        dest = alignment_model_path(voice.model_path)
         self.assertEqual(str(dest), os.path.join(self.tmpdir, "model.alignment.onnx"))
 
     def test_cache_dir_env_var_redirects_destination(self):
@@ -216,7 +217,7 @@ class TestAlignmentModelPath(unittest.TestCase):
         os.makedirs(cache_dir, exist_ok=True)
         voice = _make_voice(self.model_path)
         with patch.dict(os.environ, {"PHOONNX_ORT_CACHE_DIR": cache_dir}):
-            dest = voice._alignment_model_path()
+            dest = alignment_model_path(voice.model_path)
             self.assertEqual(str(dest), os.path.join(cache_dir, "model.alignment.onnx"))
 
             audio, samples = voice._infer([0, 1], SynthesisConfig(), True)
