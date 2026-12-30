@@ -6,6 +6,8 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
 import numpy as np
 import pytest
@@ -17,6 +19,7 @@ pytest.importorskip("librosa")
 from click.testing import CliRunner  # noqa: E402
 
 from phoonnx_train import preprocess  # noqa: E402
+from phoonnx_train.vits import wavfile  # noqa: E402
 from phoonnx_train.vits.lightning import VitsModel  # noqa: E402
 from phoonnx_train.vits.mel_processing import spectrogram_torch  # noqa: E402
 from phoonnx_train.xvits import (extract, fit_template, make_dataset, synthesize, train_dp_style,  # noqa: E402
@@ -103,16 +106,93 @@ SMALL = dict(hidden_channels=32, inter_channels=32, filter_channels=64, n_layers
              segment_size=8192, batch_size=2, num_workers=0, validation_split=0.0, num_test_examples=1)
 
 
-def _voice(dataset, num_symbols, path, **kwargs):
+def _voice(dataset, num_symbols, path, num_speakers=1, **kwargs):
     """A tiny voice trained for one step, saved as Lightning saves it."""
     torch.manual_seed(0)
-    model = VitsModel(num_symbols=num_symbols, num_speakers=1, dataset=[dataset], sample_rate=22050,
+    model = VitsModel(num_symbols=num_symbols, num_speakers=num_speakers, dataset=[dataset], sample_rate=22050,
                       **SMALL, **kwargs)
     trainer = pl.Trainer(max_steps=2, accelerator="cpu", logger=False, enable_checkpointing=False,
                          enable_progress_bar=False, limit_train_batches=1)
     trainer.fit(model)
     trainer.save_checkpoint(path)
     return path
+
+
+def _model():
+    """A tiny untrained voice with both prosody inputs, and weights that are not zero."""
+    torch.manual_seed(0)
+    model = VitsModel(num_symbols=10, num_speakers=1, dataset=None, sample_rate=22050, prosody_channels=3,
+                      prosody_frame=True, **SMALL)
+    for layer in (model.model_g.prosody_enc[-1], model.model_g.prosody_frame[-1]):
+        torch.nn.init.normal_(layer.weight)
+        torch.nn.init.ones_(layer.bias)
+    return model.eval()
+
+
+class ProsodyInputTest(unittest.TestCase):
+    @torch.no_grad()
+    def test_the_prosody_prior_is_zero_outside_the_mask(self):
+        g = _model().model_g
+        x, mask = torch.randn(1, 32, 6), torch.ones(1, 1, 6)
+        mask[..., 4:] = 0
+        for stats in g._prosody_prior(x, x, x, mask, torch.randn(1, 3, 6)):
+            self.assertEqual(float(stats[..., 4:].abs().max()), 0.0)
+            self.assertGreater(float(stats[..., :4].abs().max()), 0.0)
+
+    @torch.no_grad()
+    def test_frame_prosody_does_not_reach_past_the_mask(self):
+        g = _model().model_g
+        prosody, w = torch.ones(1, 3, 3), torch.full((1, 1, 3), 3.0)
+        m_p, mask = torch.zeros(1, 32, 14), torch.ones(1, 1, 14)
+        mask[..., 9:] = 0
+        padded = g._frame_prosody(m_p, prosody, w, mask)
+        self.assertEqual(float(padded[..., 9:].abs().max()), 0.0)
+        torch.testing.assert_close(padded[..., :9], g._frame_prosody(m_p[..., :9], prosody, w, mask[..., :9]))
+
+    def test_training_drops_the_prosody_of_a_tenth_of_the_utterances(self):
+        model = _model()
+        batch = SimpleNamespace(prosody=torch.ones(2000, 3, 4))
+        torch.testing.assert_close(model._prosody_input(batch), batch.prosody)
+        model.train()
+        prosody = model._prosody_input(batch)
+        per_utterance = prosody.mean((1, 2))
+        self.assertEqual(set(per_utterance.tolist()), {0.0, 1.0})
+        self.assertAlmostEqual(float((per_utterance == 0).float().mean()), 0.1, delta=0.03)
+
+    @torch.no_grad()
+    def test_given_durations_are_rounded_to_the_nearest_frame(self):
+        g = _model().model_g
+        out = g.infer(torch.LongTensor([[1, 4, 2]]), torch.LongTensor([3]),
+                      durations=torch.tensor([[2.4, 2.4, 2.4]]))
+        self.assertEqual(out[0].size(-1), 6 * 256)
+
+
+class ScriptTest(unittest.TestCase):
+    def test_extract_refuses_two_rows_with_one_audio_name(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "config.json").write_text(json.dumps({"audio": {"sample_rate": 22050}}))
+            (Path(d) / "dataset.jsonl").write_text("".join(
+                json.dumps({"audio_path": f"/{folder}/a.wav"}) + "\n" for folder in ("x", "y")))
+            result = CliRunner().invoke(extract.main, ["--dataset-dir", d, "--checkpoint", "none.ckpt"])
+        self.assertEqual(result.exit_code, 1, result.output)
+        self.assertIn("each row needs its own name", result.output)
+
+    def test_synthesize_lowers_the_level_of_a_style_with_a_negative_gain(self):
+        class Model:
+            hparams = SimpleNamespace(sample_rate=16000)
+
+            def __call__(self, ids, lengths, scales):
+                return torch.full((1, 1, 100), 0.5)
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(synthesize, "load_model", return_value=Model()):
+            rows = Path(d) / "eval.jsonl"
+            rows.write_text(json.dumps({"id": "0", "text": "a", "phoneme_ids": [1, 2]}) + "\n")
+            result = CliRunner().invoke(synthesize.main, [
+                "--checkpoint", "none.ckpt", "--eval-set", str(rows), "--out-dir", d, "--pp-style", "whisper",
+                "--style-gain", "whisper=-6"], catch_exceptions=False)
+            self.assertEqual(result.exit_code, 0, result.output)
+            _, audio = wavfile.read(Path(d) / "0.wav")
+        self.assertEqual(int(audio[0]), int(0.5 * 10 ** (-6 / 20) * 32767))
 
 
 class StagesTest(unittest.TestCase):

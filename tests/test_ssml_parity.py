@@ -9,6 +9,7 @@ import pytest
 
 from phoonnx import audio_fx
 from phoonnx.ssml import parse_ssml
+from phoonnx.ssml.pieces import Breaths, Mark, Sound
 from unittest.mock import MagicMock
 
 from phoonnx.voice import AudioChunk, TTSVoice
@@ -33,7 +34,8 @@ def test_pitch_nests_and_resets():
 
 def test_marks_ride_on_the_next_words_and_trailing_marks_stand_alone():
     got = parse_ssml('<speak>one <mark name="a"/>two <mark name="b"/>three <mark name="end"/></speak>')
-    assert [(p.text, p.marks) for p in got] == [("one", ()), ("two", ("a",)), ("three", ("b",)), ("", ("end",))]
+    assert [(p.text, p.marks) for p in got] == [
+        ("one", ()), ("two", (Mark("a", 0),)), ("three", (Mark("b", 0),)), ("", (Mark("end", 0),))]
 
 
 def test_amazon_effects_and_breaths():
@@ -45,13 +47,13 @@ def test_amazon_effects_and_breaths():
         '<amazon:breath duration="short"/></speak>')
     assert got[0].effects == ("whisper",) and got[1].effects == ("drc",)
     assert got[2].effects == ("soft",) and got[2].pitch < 0  # a longer vocal tract is lower
-    assert got[3].breaths == (1.0, 500, 2)
-    assert got[4].sound == ("breath", 250, 1.0)
+    assert got[3].breaths == Breaths(1.0, 500, 2)
+    assert got[4].sound == Sound("breath", 250, 1.0)
 
 
 def test_expletive_is_a_bleep_and_not_the_word():
     got = parse_ssml('<speak>oh <say-as interpret-as="expletive">darn</say-as> well</speak>')
-    assert [(p.text, p.sound) for p in got] == [("oh", None), ("", ("beep", 350, 1.0)), ("well", None)]
+    assert [(p.text, p.sound) for p in got] == [("oh", None), ("", Sound("beep", 350, 1.0)), ("well", None)]
 
 
 def test_xsampa_phoneme_becomes_ipa():

@@ -42,7 +42,7 @@ def _package_warnings(tmp_path, **config):
     _write_model(model)
     (tmp_path / "iberian-test.onnx.json").write_text(
         json.dumps({**copy.deepcopy(CONFIG), **config}), encoding="utf-8")
-    with patch("phoonnx.voice.LOG") as log:
+    with patch("phoonnx.provenance.LOG") as log:
         voice = TTSVoice.load(model)
         if voice._provenance_thread is not None:
             voice._provenance_thread.join(timeout=30)

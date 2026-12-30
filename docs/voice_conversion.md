@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how to convert the output of any voice to a target speaker with audio.voice_conversion, and how scripts/vc_gate.py checks the conversion
-source: phoonnx/config.py:AudioPost.voice_conversion, phoonnx/voice.py:TTSVoice._load_voice_conversion, phoonnx/voice.py:TTSVoice._maybe_convert, scripts/vc_gate.py
+source: phoonnx/config.py:AudioPost.voice_conversion, phoonnx/postprocess.py:PostProcessing.voice_conversion, phoonnx/postprocess.py:convert, scripts/vc_gate.py
 generated: no
 verify: .venv/bin/python -m doctest -o NORMALIZE_WHITESPACE docs/voice_conversion.md && .venv/bin/python -c "import re, sys; sys.path.insert(0, 'scripts'); import vc_gate as g; t = open('docs/voice_conversion.md').read(); sys.exit(0 if re.search(r'margin of at least %.2f' % g.SIM_MARGIN_GATE, t) and 'at most %.2f' % g.LEAKAGE_GATE in t and 'at most %g percentage points' % g.WER_DELTA_GATE in t and '%d sentences' % len(g.UTTERANCES) in t else 1)"
 see: cloning.md, ovos_plugin.md
