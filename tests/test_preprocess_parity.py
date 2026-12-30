@@ -3,7 +3,11 @@
 The dataset is generated here from a seed, the phonemes are graphemes, so no
 network and no espeak binary is used. One worker keeps the row order stable.
 
-Three kinds of value differ between machines and are taken out before hashing:
+``tests/fixtures/preprocess_parity/<run>/`` holds the files of each run. To write them
+again, run this file with ``PHOONNX_WRITE_GOLDEN=1``. The numbers in the sentences are
+small, so that their reading does not depend on the release of text2spoken.
+
+Three kinds of value differ between machines and are not in the stored files:
 
 - absolute paths: the temporary folder in ``audio_path``, ``audio_norm_path``,
   ``audio_spec_path`` and ``row_id``, and the cache file names, which are the
@@ -25,20 +29,21 @@ import pytest
 import soundfile as sf
 
 ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = ROOT / "tests" / "fixtures" / "preprocess_parity"
 SAMPLE_RATE = 22050
 SENTENCES = [
     "The train leaves at 7, not later.",
     "I bought 3 red apples!",
     "Is room 12 free?",
     "Wait; the meeting starts in 5 minutes, so hurry up.",
-    "She counted 100 birds: all of them black.",
+    "She counted 6 birds: all of them black.",
     "No.",
     "We walked 2 miles before noon, and then we rested.",
     "Call me at 9 tonight.",
-    "Twenty one is 21, obviously!",
+    "Ten is 10, obviously!",
     "Where did the 4 cats go?",
     "Good morning.",
-    "The book has 250 pages, and I read 30 of them yesterday.",
+    "The book has 8 pages, and I read 2 of them yesterday.",
 ]
 SPEAKERS = ["ana"] * 6 + ["rui"] * 4 + ["eva"] * 2
 BASE_ARGS = ["--language", "en-US", "--phoneme-type", "graphemes", "--max-workers", "1"]
@@ -85,30 +90,21 @@ def _without_paths(text: str, tmp: Path) -> str:
     return text.replace(str(tmp), "<TMP>")
 
 
-def _digest(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-def _snapshot(tmp: Path) -> dict:
+def _outputs(tmp: Path) -> dict:
+    """The output files of one run as text, by the name of their stored copy."""
     out = tmp / "out"
     config = json.loads((out / "config.json").read_text(encoding="utf-8"))
     del config["phoonnx_version"]
     del config["phonemizer_registry_version"]
     del config["phonemizer_identity"]["version"]
     del config["phonemizer_identity"]["revision"]
-    dataset = (out / "dataset.jsonl").read_text(encoding="utf-8")
+    files = sorted(_without_paths(str(p.relative_to(out)), tmp) for p in out.rglob("*") if p.is_file())
     return {
-        "dataset.jsonl": _digest(_without_paths(dataset, tmp)),
+        "dataset.jsonl": _without_paths((out / "dataset.jsonl").read_text(encoding="utf-8"), tmp),
         # key order is part of the file
-        "config.json": _digest(_without_paths(json.dumps(config, ensure_ascii=False, indent=2), tmp)),
-        "rows": len(dataset.splitlines()),
-        "files": sorted(_without_paths(str(p.relative_to(out)), tmp) for p in out.rglob("*") if p.is_file()),
+        "config.json": _without_paths(json.dumps(config, ensure_ascii=False, indent=2), tmp) + "\n",
+        "files.txt": "\n".join(files) + "\n",
     }
-
-
-def _files(*clips: int) -> list:
-    cache = [f"cache/22050/<sha of {_clip_name(i)}>{suffix}" for i in clips for suffix in (".pt", ".spec.pt")]
-    return sorted([*cache, "config.json", "dataset.jsonl"])
 
 
 def _single(tmp: Path) -> None:
@@ -151,31 +147,19 @@ def _finetune(tmp: Path) -> None:
                 "--dataset-name", "toy", "--audio-quality", "low", "--text-casing", "lower")
 
 
-EXPECTED = {
-    "single": {"dataset.jsonl": "9fa650a5b475d2667c7e8b8b4b72f73b412dba6eb6af95628f1c20835a0b1eda",
-        "config.json": "4395cfcdbd9f0860163fbc8c4a57d01af874af8404245f2684549a577cc2a87b",
-        "rows": 7, "files": _files(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)},
-    "multi": {"dataset.jsonl": "ad22a6c0938f3b5ff790be83d6e3fce65104d258e76ee59ac64d84dce6a8c004",
-        "config.json": "73f69cd262b8d950c4c6e719585297a50b75ae9f89e27395612ad7fa2d045473",
-        "rows": 7, "files": _files(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)},
-    "resume": {"dataset.jsonl": "9fa650a5b475d2667c7e8b8b4b72f73b412dba6eb6af95628f1c20835a0b1eda",
-        "config.json": "dc5ac6152bdb09adbd5564149669fa966edc56d2e9f76b371dc549e91c83e1c7",
-        "rows": 7, "files": _files(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)},
-    "filtered": {"dataset.jsonl": "42826246e0bb2d7b7513b5973f994ead842739b31de222705028887b0cadd651",
-        "config.json": "14a6c995382629e7f769cda890c4df5c9f3a64865963099cd962df8482068f8e",
-        "rows": 5, "files": _files(0, 1, 2, 4, 7, 9)},
-    "finetune": {"dataset.jsonl": "e086f8344ead8c319e72277caba4e4d63ee8c8ef32583b5226250fdb4e1bf428",
-        "config.json": "e4f0d8fa83e3b985b89d5cfb3cfafc2a20c56ea55f2a64a5050986821ea1dc9a",
-        "rows": 6, "files": _files(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)},
-}
-
-
 @pytest.mark.parametrize("run", [_single, _multi, _resume, _filtered, _finetune], ids=lambda f: f.__name__[1:])
 def test_output_files(tmp_path, run):
     # config.json takes its dataset name from the parent folder of the output
     folder = tmp_path / "toy"
     run(folder)
-    assert _snapshot(folder) == EXPECTED[run.__name__[1:]]
+    stored = FIXTURES / run.__name__[1:]
+    got = _outputs(folder)
+    if os.environ.get("PHOONNX_WRITE_GOLDEN") == "1":
+        stored.mkdir(parents=True, exist_ok=True)
+        for name, text in got.items():
+            (stored / name).write_text(text, encoding="utf-8")
+    for name, text in got.items():
+        assert text == (stored / name).read_text(encoding="utf-8"), name
 
 
 def test_help_text():
