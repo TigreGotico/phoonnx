@@ -17,8 +17,9 @@ from unittest.mock import patch
 from huggingface_hub import constants
 from huggingface_hub.errors import EntryNotFoundError, LocalEntryNotFoundError
 
-from phoonnx import model_manager
-from phoonnx.model_manager import TTSModelInfo, _cached_path, _hf_fetch
+from phoonnx import downloads
+from phoonnx.downloads import _cached_path, _hf_fetch
+from phoonnx.model_manager import TTSModelInfo
 from tests.test_model_manager import _external_data_graph
 
 OLD = "1" * 40
@@ -38,13 +39,13 @@ class _Cache(unittest.TestCase):
         self.addCleanup(self._dir.cleanup)
         self.cache = Path(self._dir.name)
         for patcher in (patch.object(constants, "HF_HUB_CACHE", str(self.cache)),
-                        patch.object(model_manager, "HF_HUB_CACHE", str(self.cache)),
+                        patch.object(downloads, "HF_HUB_CACHE", str(self.cache)),
                         patch.object(constants, "HF_HUB_OFFLINE", True),
-                        patch.dict(model_manager._OFFLINE_SNAPSHOTS, clear=True),
-                        patch.dict(model_manager._VOICE_SNAPSHOTS, clear=True)):
+                        patch.dict(downloads._OFFLINE_SNAPSHOTS, clear=True),
+                        patch.dict(downloads._VOICE_SNAPSHOTS, clear=True)):
             patcher.start()
             self.addCleanup(patcher.stop)
-        self.log = patch.object(model_manager, "LOG").start()
+        self.log = patch.object(downloads, "LOG").start()
         self.addCleanup(patch.stopall)
 
     def snapshot(self, sha, files, mtime, repo=REPO, main=False):
@@ -147,7 +148,7 @@ class TestOfflineFallback(_Cache):
         # recorded fallback instead of charging the voice 0 bytes.
         self.snapshot(OLD, {"model.onnx": b"x" * 777}, mtime=1000, main=True)
         with patch.object(constants, "HF_HUB_OFFLINE", False), \
-                patch.object(model_manager, "hf_hub_download",
+                patch.object(downloads, "hf_hub_download",
                              side_effect=LocalEntryNotFoundError("connection error")):
             loaded = _hf_fetch(url("model.onnx"))
             self.assertEqual(loaded.read_bytes(), b"x" * 777)
@@ -237,7 +238,7 @@ class TestAGraphWithoutItsDataIsPassedOver(_Cache):
 
     def test_a_voice_load_takes_the_snapshot_with_the_data(self):
         info = TTSModelInfo(voice_id="v", lang="en-US", model_url=url("model.onnx"))
-        with model_manager._voice_scope(info):
+        with downloads._voice_scope(info):
             graph = _hf_fetch(url("model.onnx"))
             data = _hf_fetch(url("model.onnx_data"))
         self.assertEqual(graph.parent.name, MID)
@@ -278,7 +279,7 @@ class TestOneSnapshotPerVoice(_Cache):
 
     def test_a_voice_loads_its_graph_and_its_state_from_the_same_snapshot(self):
         self.cache_two_voices()
-        with model_manager._voice_scope(self.voice(self.ALBA)):
+        with downloads._voice_scope(self.voice(self.ALBA)):
             graph = _hf_fetch(url(self.GRAPH))
             alba = _hf_fetch(url(self.ALBA))
             self.assertEqual(graph.read_bytes(), b"graph-old")
@@ -291,11 +292,11 @@ class TestOneSnapshotPerVoice(_Cache):
         self.assertIn(NEW, warning)
         self.assertIn(OLD, warning)
         # the choice is the voice load's, not the folder's
-        self.assertFalse(model_manager._OFFLINE_SNAPSHOTS)
+        self.assertFalse(downloads._OFFLINE_SNAPSHOTS)
 
     def test_a_second_voice_of_the_same_repo_takes_both_files_from_mid(self):
         self.cache_two_voices()
-        with model_manager._voice_scope(self.voice(self.ANNA, voice_id="anna")):
+        with downloads._voice_scope(self.voice(self.ANNA, voice_id="anna")):
             self.assertEqual(_hf_fetch(url(self.GRAPH)).read_bytes(), b"graph-mid")
             self.assertEqual(_hf_fetch(url(self.ANNA)).read_bytes(), b"anna-mid")
         self.assertEqual(len(self.warnings()), 1)
@@ -303,7 +304,7 @@ class TestOneSnapshotPerVoice(_Cache):
     def test_a_voice_no_snapshot_holds_in_full_does_not_load_mixed(self):
         self.cache_two_voices()
         self.snapshot("4" * 40, {self.PAULA: b"paula-late"}, mtime=3000)
-        with model_manager._voice_scope(self.voice(self.PAULA, voice_id="paula")):
+        with downloads._voice_scope(self.voice(self.PAULA, voice_id="paula")):
             with self.assertRaises(LocalEntryNotFoundError):
                 _hf_fetch(url(self.GRAPH))
             with self.assertRaises(LocalEntryNotFoundError):
@@ -325,9 +326,9 @@ class TestOneSnapshotPerVoice(_Cache):
         self.snapshot(MID, {self.GRAPH: b"g" * 99, self.ANNA: b"n" * 7}, mtime=2000)
         alba = self.voice(self.ALBA)
         with patch.object(constants, "HF_HUB_OFFLINE", False), \
-                patch.object(model_manager, "hf_hub_download",
+                patch.object(downloads, "hf_hub_download",
                              side_effect=LocalEntryNotFoundError("connection error")):
-            with model_manager._voice_scope(alba):
+            with downloads._voice_scope(alba):
                 self.assertEqual(_hf_fetch(url(self.GRAPH)).read_bytes(), b"g" * 9)
             self.assertEqual(alba.disk_size(), 9 + 5)
 
@@ -337,7 +338,7 @@ class TestOneSnapshotPerVoice(_Cache):
                       mtime=1000)
         self.snapshot(MID, {self.GRAPH: b"graph-mid", sidecar: b"data-mid", self.ANNA: b"anna-mid"},
                       mtime=2000)
-        with model_manager._voice_scope(self.voice(self.ALBA)):
+        with downloads._voice_scope(self.voice(self.ALBA)):
             self.assertEqual(_hf_fetch(url(self.GRAPH)).read_bytes(), b"graph-old")
             self.assertEqual(_hf_fetch(url(sidecar)).read_bytes(), b"data-old")
             self.assertEqual(_cached_path(url(sidecar)).read_bytes(), b"data-old")
@@ -345,13 +346,13 @@ class TestOneSnapshotPerVoice(_Cache):
     def spy_fetches(self, info, **kwargs):
         """The bytes of every file ``info.download_all`` reads."""
         read = []
-        real = model_manager._hf_fetch
+        real = downloads._hf_fetch
 
         def spy(*args, **kw):
             path = real(*args, **kw)
             read.append(path.read_bytes())
             return path
-        with patch.object(model_manager, "_hf_fetch", side_effect=spy):
+        with patch.object(downloads, "_hf_fetch", side_effect=spy):
             info.download_all(**kwargs)
         return read
 
@@ -372,10 +373,10 @@ class TestOneSnapshotPerVoice(_Cache):
         # graph with the OLD state is refused, as the folder rule refuses it
         self.cache_two_voices()
         alba = self.voice(self.ALBA)
-        with model_manager._voice_scope(alba):
+        with downloads._voice_scope(alba):
             self.assertEqual(_hf_fetch(url(self.GRAPH)).read_bytes(), b"graph-old")
         self.snapshot(NEW, {self.GRAPH: b"graph-new", self.ANNA: b"anna-new"}, mtime=3000)
-        with model_manager._voice_scope(alba):
+        with downloads._voice_scope(alba):
             self.assertEqual(_hf_fetch(url(self.GRAPH)).read_bytes(), b"graph-new")
             with self.assertRaises(LocalEntryNotFoundError):
                 _hf_fetch(url(self.ALBA))
@@ -384,7 +385,7 @@ class TestOneSnapshotPerVoice(_Cache):
         self.snapshot(OLD, {"v/model.onnx": b"model-old"}, mtime=1000)
         info = TTSModelInfo(voice_id="vosk/x", lang="ru-RU", model_url=url("v/model.onnx"),
                             dictionary_url=url("v/dictionary"))
-        with model_manager._voice_scope(info):
+        with downloads._voice_scope(info):
             self.assertEqual(_hf_fetch(url("v/model.onnx")).read_bytes(), b"model-old")
             with self.assertRaises(LocalEntryNotFoundError):
                 _hf_fetch(url("v/dictionary"))
@@ -412,14 +413,14 @@ class TestOnline(_Cache):
             self.snapshot(revision, {filename: b"new"}, mtime=3000, repo=repo_id)
             return str(self.cache / f"models--{repo_id.replace('/', '--')}" / "snapshots" / revision / filename)
 
-        with patch.object(model_manager, "hf_hub_download", side_effect=download) as fetch:
+        with patch.object(downloads, "hf_hub_download", side_effect=download) as fetch:
             self.assertEqual(_hf_fetch(url("config.json")).read_bytes(), b"new")
         self.assertEqual(fetch.call_args.kwargs["revision"], NEW)
         self.assertEqual(self.warnings(), [])
 
     def test_a_file_missing_at_the_pin_online_raises_and_never_falls_back(self):
         # a wrong pin must show: the cached snapshot holds the file, and it is not read
-        with patch.object(model_manager, "hf_hub_download",
+        with patch.object(downloads, "hf_hub_download",
                           side_effect=EntryNotFoundError("404 at the pinned commit")):
             with self.assertRaises(EntryNotFoundError) as raised:
                 _hf_fetch(url("config.json"))
@@ -428,7 +429,7 @@ class TestOnline(_Cache):
 
     def test_a_hub_that_does_not_answer_falls_back(self):
         # hf_hub_download raises LocalEntryNotFoundError on a connection error with nothing cached
-        with patch.object(model_manager, "hf_hub_download",
+        with patch.object(downloads, "hf_hub_download",
                           side_effect=LocalEntryNotFoundError("connection error")):
             self.assertEqual(_hf_fetch(url("config.json")).read_bytes(), b"old")
 

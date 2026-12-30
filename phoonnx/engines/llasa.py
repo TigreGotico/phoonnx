@@ -70,6 +70,7 @@ import onnxruntime
 from phoonnx.engines._sampling import NUCLEUS_HEAD, ranked, softmax
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
 from phoonnx.engines.text_chunks import word_split_chunks
+from phoonnx.engines.token_loop import decode, read_kv_shape
 from phoonnx.providers import make_session
 from phoonnx.util import LOG
 
@@ -197,12 +198,8 @@ class LlasaAdapter(BaseOnnxAdapter):
             self.default_preset = voices.get("default_voice")
 
     def _read_kv_shape(self, session: onnxruntime.InferenceSession) -> None:
-        for spec in session.get_inputs():
-            if spec.name.startswith("past_key_values.") and spec.name.endswith(".key"):
-                self.num_layers += 1
-                if self.num_kv_heads == 0:
-                    self.num_kv_heads = int(spec.shape[1])
-                    self.head_dim = int(spec.shape[3])
+        names, self.num_kv_heads, self.head_dim = read_kv_shape(session, "past_key_values.", ".key")
+        self.num_layers = len(names)
 
     # ------------------------------------------------------------------
     # text
@@ -305,52 +302,28 @@ class LlasaAdapter(BaseOnnxAdapter):
         """Prefill the prompt, then sample speech tokens until the model stops."""
         if not self.num_layers:
             self._read_kv_shape(session)
-        out_names = [o.name for o in session.get_outputs()]
-        past_names = [f"past_key_values.{i}.{k}"
-                      for i in range(self.num_layers) for k in ("key", "value")]
-        present_names = [f"present.{i}.{k}"
-                         for i in range(self.num_layers) for k in ("key", "value")]
-
-        ids = np.asarray(prompt_ids, np.int64).reshape(1, -1)
-        length = ids.shape[1]
+        cache = {f"past_key_values.{i}.{k}": f"present.{i}.{k}"
+                 for i in range(self.num_layers) for k in ("key", "value")}
         empty = np.zeros((1, self.num_kv_heads, 0, self.head_dim), np.float32)
-        feed = {
-            "input_ids": ids,
-            "attention_mask": np.ones((1, length), np.int64),
-            "position_ids": np.arange(length, dtype=np.int64)[None, :],
-            **{n: empty for n in past_names},
-        }
-        named = dict(zip(out_names, session.run(None, feed)))
-
         temperature = float(p.get("temperature", 0.9))
         top_p = float(p.get("top_p", 0.95))
         max_new = max(1, int(p.get("max_new_tokens", self.MAX_NEW_TOKENS)))
 
-        generated: List[int] = []
-        for step in range(max_new):
-            logits = np.asarray(named["logits"], np.float32).reshape(-1)
+        def pick(outputs, generated):
+            logits = np.asarray(outputs["logits"], np.float32).reshape(-1)
             # Only a speech token or the end marker can be a valid continuation. The
             # rest of the 193,800-entry vocabulary is text, and a stray text token
             # would be dropped later, silently cutting a hole in the audio. At step 0
             # the end marker is masked too: an empty run is never an answer, and this
             # prompt reaches p(end) ~ 0.25 on some sentences.
-            logits = self._mask_logits(logits, allow_end=step > 0)
+            logits = self._mask_logits(logits, allow_end=bool(generated))
             token = _sample(logits, temperature, top_p, rng)
-            if token == self.speech_end_id:
-                break
-            generated.append(token)
-            if step == max_new - 1:
-                LOG.warning("Llasa hit the %d-token cap (%.1fs) without an end token",
-                            max_new, max_new / TOKENS_PER_SECOND)
-                break
-            position = length + step
-            feed = {
-                "input_ids": np.asarray([[token]], np.int64),
-                "attention_mask": np.ones((1, position + 1), np.int64),
-                "position_ids": np.asarray([[position]], np.int64),
-                **{past: named[present] for past, present in zip(past_names, present_names)},
-            }
-            named = dict(zip(out_names, session.run(None, feed)))
+            return None if token == self.speech_end_id else token
+
+        generated = decode(session, prompt_ids, cache, empty, pick, max_new)
+        if len(generated) == max_new:
+            LOG.warning("Llasa hit the %d-token cap (%.1fs) without an end token",
+                        max_new, max_new / TOKENS_PER_SECOND)
         return generated
 
     # ------------------------------------------------------------------
