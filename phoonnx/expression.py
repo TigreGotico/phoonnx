@@ -216,6 +216,7 @@ def language_of(lang: Optional[str]) -> Optional[_Language]:
 
 def _found(pattern: "re.Pattern[str]", clause: str, words: _Language) -> Optional["re.Match[str]"]:
     """The first match of *pattern* in *clause* that the words before it do not deny."""
+    clause = " ".join(clause.split())  # so that _DENIAL counts words, however wide the space between them is
     for match in pattern.finditer(clause):
         if not words.negated.search(clause, max(0, match.start() - _DENIAL), match.start()):
             return match
@@ -386,12 +387,14 @@ def _cuts(text: str, words: _Language, length_of: Callable[[str], Optional[int]]
     sounds: List[Tuple[int, int, str]] = []
     for name, pattern in words.calls:
         if length_of(name):
+            free = []
             for match in pattern.finditer(text):
                 written = (match.start(), match.end(), name)
                 place = bisect.bisect_left(sounds, written)  # none of *sounds* overlap, so only two can meet this one
                 if not (place and sounds[place - 1][1] > written[0]) \
                         and not (place < len(sounds) and sounds[place][0] < written[1]):
-                    sounds.insert(place, written)
+                    free.append(written)
+            sounds = sorted(sounds + free)
     if any(length_of(name) for name, _ in words.sounds):
         for start, end in _narrated(text, quotes):
             sentence = text[start:end]

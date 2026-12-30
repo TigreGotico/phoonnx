@@ -212,9 +212,16 @@ def test_no_word_is_lost_and_the_pause_stays_first():
     assert [(p.pause_ms, p.marks) for p in pieces if p.pause_ms or p.marks] == [(700, ("m",))]
 
 
+def test_a_wide_space_hides_no_denial():
+    pieces = dramatized([Piece("She had not " + " " * 60 + "laughed out loud.", "en")], "en", LENGTHS.get)
+    assert not any(piece.sound for piece in pieces)
+    assert any(piece.sound for piece in dramatized([Piece("She laughed out loud.", "en")], "en", LENGTHS.get))
+
+
 @pytest.mark.parametrize("text", ["« " * 20000, "« a » cria " * 5000, "ha " * 20000, "— a, dit-il " * 5000, "," * 50000,
                                   "« a, dit-il " * 5000, "“a” " * 10000,
                                   "not laughed out loud " * 5000, "« " + "a, dit le roi " * 5000 + "»", "ha ha ! x " * 10000,
+                                  "ha ha ! x Aaaa ! x " * 10000, "not " + " " * 100000 + "laughed out loud. " * 2000,
                                   "« ha ha ! x » cria-t-il. " * 3000])
 def test_hostile_text_takes_no_time(text):
     start = time.perf_counter()
