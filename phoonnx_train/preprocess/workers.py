@@ -29,6 +29,45 @@ def row_language(utt: Utterance, config: PreprocessorConfig) -> Optional[str]:
     return code if code and code != config.language else None
 
 
+def process_utterance(utt: Utterance, config: PreprocessorConfig, frontend_for: Callable[..., TextFrontend],
+                      casing: Callable[[str], str], silence_detector: Any) -> Set[str]:
+    """Set the phonemes, the prepared text and the cached audio of *utt*; return its symbols."""
+    language = row_language(utt, config)
+    if utt.phonemes_precomputed:
+        # Phonemes come verbatim from a dataset column: use them
+        # as-is, never normalized or case-mangled.
+        if not utt.phonemes:
+            raise RuntimeError("empty precomputed phonemes")
+    else:
+        # Normalize, case, diacritize and phonemize as synthesis does
+        utt.phonemes = frontend_for(language).phonemize_flat(
+            utt.text, Stages(diacritize=config.add_diacritics, casing=casing))
+        if not utt.phonemes:
+            raise RuntimeError(f"Phonemes not found for '{utt.text}'")
+    if config.phonevits:
+        # NFC: a combining mark must not take a grapheme id of its own
+        utt.prepared_text = unicodedata.normalize("NFC", frontend_for(
+            language, utt.phonemes_precomputed).prepare(
+            utt.text, Stages(diacritize=config.add_diacritics, casing=casing,
+                             chunk=Chunk.SENTENCE)))
+
+    # Process audio if not skipping
+    if not config.skip_audio:
+        audio_path = ensure_audio_path(utt, config.cache_dir)
+        utt.audio_norm_path, utt.audio_spec_path, utt.spec_frames = cache_norm_audio(
+            audio_path,
+            config.cache_dir,
+            silence_detector,
+            config.sample_rate,
+        )
+
+    symbols = utt.phonemes
+    if config.segment_map and all(len(p) == 1 for p in utt.phonemes):
+        # the tokenizer reads a longer item whole, so only single code points are cut
+        symbols = segment_phonemes("".join(utt.phonemes))
+    return set(symbols)
+
+
 def phonemize_worker(
         config: PreprocessorConfig,
         task_queue: JoinableQueue,
@@ -77,42 +116,8 @@ def phonemize_worker(
 
             for utt in utterance_batch:
                 try:
-                    language = row_language(utt, config)
-                    if utt.phonemes_precomputed:
-                        # Phonemes come verbatim from a dataset column: use them
-                        # as-is, never normalized or case-mangled.
-                        if not utt.phonemes:
-                            raise RuntimeError("empty precomputed phonemes")
-                    else:
-                        # Normalize, case, diacritize and phonemize as synthesis does
-                        utt.phonemes = frontend_for(language).phonemize_flat(
-                            utt.text, Stages(diacritize=config.add_diacritics, casing=casing))
-                        if not utt.phonemes:
-                            raise RuntimeError(f"Phonemes not found for '{utt.text}'")
-                    if config.phonevits:
-                        # NFC: a combining mark must not take a grapheme id of its own
-                        utt.prepared_text = unicodedata.normalize("NFC", frontend_for(
-                            language, utt.phonemes_precomputed).prepare(
-                            utt.text, Stages(diacritize=config.add_diacritics, casing=casing,
-                                             chunk=Chunk.SENTENCE)))
-
-                    # Process audio if not skipping
-                    if not config.skip_audio:
-                        audio_path = ensure_audio_path(utt, config.cache_dir)
-                        utt.audio_norm_path, utt.audio_spec_path, utt.spec_frames = cache_norm_audio(
-                            audio_path,
-                            config.cache_dir,
-                            silence_detector,
-                            config.sample_rate,
-                        )
-
-                    # Put the processed utterance and its phonemes into the result queue
-                    # The result is a tuple of (Utterance, set of unique phonemes in that utterance)
-                    symbols = utt.phonemes
-                    if config.segment_map and all(len(p) == 1 for p in utt.phonemes):
-                        # the tokenizer reads a longer item whole, so only single code points are cut
-                        symbols = segment_phonemes("".join(utt.phonemes))
-                    result_queue.put((utt, set(symbols)))
+                    result_queue.put((utt, process_utterance(utt, config, frontend_for, casing,
+                                                              silence_detector)))
                 except Exception:
                     _LOGGER.exception("Failed to process utterance: %s", utt.audio_path)
                     result_queue.put((None, set()))
