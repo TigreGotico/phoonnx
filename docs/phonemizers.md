@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: every PhonemeType and Alphabet value, and how a voice selects and runs its phonemizer
-source: phoonnx/config.py:PhonemeType, phoonnx/config.py:Alphabet, phoonnx/compat.py:build_voice_config, phoonnx/voice.py:TTSVoice.frontend, tests/test_voice_config_to_dict.py
+source: phoonnx/config.py:PhonemeType, phoonnx/config.py:Alphabet, phoonnx/formats/registry.py:build_voice_config, phoonnx/voice.py:TTSVoice.frontend, tests/test_voice_config_to_dict.py
 generated: no
 verify: .venv/bin/python -m doctest -o ELLIPSIS -o NORMALIZE_WHITESPACE docs/phonemizers.md && .venv/bin/python -W ignore -c "import re,sys; from phoonnx.config import PhonemeType,Alphabet; p=open('docs/phonemizers.md').read(); n=chr(10); q=chr(96); rows=lambda a,b: set(re.findall('^[|] '+q+'([a-z0-9_-]+)'+q+' [|]', p.split(n+a,1)[1].split(n+b,1)[0], re.M)); ok=[rows('## PhonemeType Ref','## Alphabet Ref')=={x.value for x in PhonemeType}, rows('## Alphabet Ref','## Selecting')=={x.value for x in Alphabet}]; print(ok); sys.exit(0 if all(ok) else 1)" && .venv/bin/python -m pytest -q tests/test_voice_config_to_dict.py
 see: galician.md, architecture.md, installation.md
@@ -121,7 +121,8 @@ The `phoneme_type` and `alphabet` keys of the voice config select the phonemizer
 >>> from phoonnx.voice import TTSVoice
 >>> config = VoiceConfig.from_dict({
 ...     "phoonnx_version": "1.0", "lang_code": "pt-PT", "phoneme_type": "unicode",
-...     "alphabet": "unicode", "keep_punctuation": True, "phoneme_id_map": {"_": [0]}})
+...     "alphabet": "unicode", "keep_punctuation": True, "phoneme_id_map": {"_": [0]},
+...     "audio": {"sample_rate": 22050}})
 >>> voice = TTSVoice(session=None, config=config)
 >>> voice.frontend.phonemize("Olá mundo. Como estás?")
 [['O', 'l', 'a', '́', ' ', 'm', 'u', 'n', 'd', 'o', '.'], ['C', 'o', 'm', 'o', ' ', 'e', 's', 't', 'a', '́', 's', '?']]
@@ -183,7 +184,8 @@ phoonnx does not read the key at the top level of the config. When the config ha
 ```python
 >>> def diacritics(lang, **keys):
 ...     return VoiceConfig.from_dict({"phoonnx_version": "1.0", "lang_code": lang, "phoneme_type": "unicode",
-...                                   "alphabet": "unicode", "phoneme_id_map": {"_": [0]}, **keys}).add_diacritics
+...                                   "alphabet": "unicode", "phoneme_id_map": {"_": [0]},
+...                                   "audio": {"sample_rate": 22050}, **keys}).add_diacritics
 >>> [diacritics(lang) for lang in ("ar", "apc", "arz", "he", "pt-PT")]
 [True, True, True, False, False]
 >>> diacritics("ar", add_diacritics=False), diacritics("ar", inference={"add_diacritics": False})

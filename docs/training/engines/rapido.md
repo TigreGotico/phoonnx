@@ -124,6 +124,8 @@ The total loss is the flow loss plus `prior_weight` times the prior loss plus `d
 
 ## Fine-tune from the released weights
 
+> **Warning:** A checkpoint can contain code, and this command can run that code. Read the [warning about checkpoints](../training.md#resuming-and-fine-tuning) before you use a file from another person.
+
 Give the upstream `rapido.pt` (from `edwixx/rapido-tts`) as a warm start:
 
 ```bash

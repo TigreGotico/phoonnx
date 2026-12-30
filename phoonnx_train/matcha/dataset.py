@@ -73,7 +73,7 @@ class MatchaDataset(Dataset):
 
     def __getitem__(self, idx: int) -> Dict[str, torch.Tensor]:
         utt = self.utterances[idx]
-        audio = torch.load(utt["audio_norm_path"]).float().squeeze()
+        audio = torch.load(utt["audio_norm_path"], weights_only=True).float().squeeze()
         mel = normalize(self.mel(audio), self.mel_mean, self.mel_std)
         item = {
             "x": torch.LongTensor(utt["phoneme_ids"]),
@@ -117,7 +117,7 @@ def compute_data_statistics(dataset: MatchaDataset) -> Tuple[float, float]:
     total_sq_sum = 0.0
     total_count = 0
     for utt in dataset.utterances:
-        audio = torch.load(utt["audio_norm_path"]).float().squeeze()
+        audio = torch.load(utt["audio_norm_path"], weights_only=True).float().squeeze()
         mel = dataset.mel(audio)
         total_sum += float(mel.sum())
         total_sq_sum += float((mel**2).sum())

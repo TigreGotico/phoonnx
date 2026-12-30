@@ -22,12 +22,11 @@ from typing import Dict, Optional
 import torch
 from torch import nn
 
+from phoonnx_train.alignment_search import generate_path, sequence_mask
 from phoonnx_train.fastpitch.aligner import AlignmentNetwork
 from phoonnx_train.fastpitch.helpers import (
     average_over_durations,
-    generate_path,
     maximum_path,
-    sequence_mask,
 )
 from phoonnx_train.fastpitch.layers import (
     DurationPredictor,

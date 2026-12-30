@@ -83,6 +83,7 @@ from quebra_frases import span_indexed_sentence_tokenize
 from phoonnx.engines._sampling import apply_repetition_penalty
 from phoonnx.engines._sampling import NUCLEUS_HEAD, ranked, softmax
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
+from phoonnx.engines.token_loop import read_kv_shape
 from phoonnx.providers import make_session, resolve_threads
 from phoonnx.util import LOG
 
@@ -207,15 +208,10 @@ class OrpheusAdapter(BaseOnnxAdapter):
 
     def _read_kv_shape(self, session: onnxruntime.InferenceSession) -> None:
         """Read the KV-cache names and geometry off the graph's own signature."""
-        self.past_names = [i.name for i in session.get_inputs()
-                           if i.name.startswith("past_key_values")]
+        self.past_names, self.num_kv_heads, self.head_dim = read_kv_shape(session,
+                                                                          "past_key_values")
         self.present_names = [o.name for o in session.get_outputs()
                               if o.name.startswith("present")]
-        for spec in session.get_inputs():
-            if spec.name.startswith("past_key_values"):
-                self.num_kv_heads = int(spec.shape[1])
-                self.head_dim = int(spec.shape[3])
-                break
 
     # ------------------------------------------------------------------
     # text
@@ -472,13 +468,6 @@ class OrpheusAdapter(BaseOnnxAdapter):
         return AdapterSynthesisResult(audio=audio,
                                       extras={"frames": len(streams[0]),
                                               "tokens": len(token_ids)})
-
-    # required by the ABC but unused — synthesize() drives the AR loop.
-    def build_feed_dict(self, request, session):
-        raise NotImplementedError("Orpheus is autoregressive — use synthesize()")
-
-    def parse_outputs(self, outputs, request, output_names=None):
-        raise NotImplementedError("Orpheus is autoregressive — use synthesize()")
 
     @staticmethod
     def detect(config: Optional[Dict[str, Any]] = None,

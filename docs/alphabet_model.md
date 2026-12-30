@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how VoiceConfig.alphabet, VoiceConfig.phoneme_type and SynthesisConfig.input_alphabet select the conversion of input text, the scriptconv conversion graph, and the respelling of r-coloured vowels
-source: phoonnx/voice.py:TTSVoice._iter_phonemes, phoonnx/voice.py:_respell_rhotics, phoonnx/config.py:SynthesisConfig, scriptconv.graph:DEFAULT_GRAPH, pyproject.toml:cjk
+source: phoonnx/voice.py:TTSVoice._iter_phonemes, phoonnx/phonemic.py:respell_rhotics, phoonnx/config.py:SynthesisConfig, scriptconv.graph:DEFAULT_GRAPH, pyproject.toml:cjk
 generated: no
 verify: .venv/bin/python -m doctest -o ELLIPSIS -o NORMALIZE_WHITESPACE docs/alphabet_model.md && .venv/bin/python -c "import re,sys,tomllib; p=open('docs/alphabet_model.md').read(); cjk=tomllib.load(open('pyproject.toml','rb'))['project']['optional-dependencies']['cjk']; doc=re.search(chr(10)+'# installs: (.*)',p).group(1).split(', '); print(doc,cjk); sys.exit(0 if doc==cjk else 1)"
 see: phonemizers.md, architecture.md, configuration.md
@@ -38,7 +38,8 @@ This example gives ARPABET to an IPA voice. The graph converts `B ER D` to `bɝd
 >>> def arpabet_to_voice(phoneme_type):
 ...     config = VoiceConfig.from_dict({"phoonnx_version": "1.0", "lang_code": "en-US",
 ...                                     "phoneme_type": phoneme_type, "alphabet": "ipa",
-...                                     "phoneme_id_map": symbols})
+...                                     "phoneme_id_map": symbols,
+...                                     "audio": {"sample_rate": 22050}})
 ...     voice = TTSVoice(session=None, config=config)
 ...     return [u.symbols for u in voice.prepare("B ER D", SynthesisConfig(input_alphabet=Alphabet.ARPA))]
 >>> arpabet_to_voice("gruut")

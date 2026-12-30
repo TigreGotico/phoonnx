@@ -39,7 +39,7 @@ def test_mms_style_roundtrip_no_eos_bos():
     # transformers/MMS path: add_blank, no bos/eos
     vocab = {"_": 0, "a": 1, "b": 2, "c": 3, "d": 4, "e": 5, " ": 6}
     tok_cfg = {"add_blank": True, "language": "en", "pad_token": "_"}
-    vc = VoiceConfig.from_dict({}, vocab=vocab, tokenizer_config=tok_cfg,
+    vc = VoiceConfig.from_dict({"sampling_rate": 16000}, vocab=vocab, tokenizer_config=tok_cfg,
                                phoneme_type="graphemes", alphabet="unicode",
                                lang_code="en")
     assert vc.tokenizer.use_eos_bos is False  # the case the old native path broke
@@ -51,7 +51,8 @@ def test_mms_style_roundtrip_no_eos_bos():
 
 def test_native_carries_tokenizer_flags():
     vocab = {"_": 0, "a": 1, "b": 2, "c": 3}
-    vc = VoiceConfig.from_dict({}, vocab=vocab, tokenizer_config={"add_blank": True, "language": "en", "pad_token": "_"},
+    vc = VoiceConfig.from_dict({"sampling_rate": 16000}, vocab=vocab,
+                               tokenizer_config={"add_blank": True, "language": "en", "pad_token": "_"},
                                phoneme_type="graphemes", alphabet="unicode", lang_code="en")
     native = vc.to_dict()
     for k in ("add_blank_char", "add_blank_word", "use_eos_bos",
@@ -93,7 +94,7 @@ def test_piper_map_still_detected_as_piper():
 
 def test_native_roundtrip_preserves_hop_length():
     vocab = {"_": 0, "a": 1, "b": 2, "c": 3}
-    vc = VoiceConfig.from_dict({}, vocab=vocab,
+    vc = VoiceConfig.from_dict({"sampling_rate": 16000}, vocab=vocab,
                                tokenizer_config={"add_blank": True, "language": "en", "pad_token": "_"},
                                phoneme_type="graphemes", alphabet="unicode", lang_code="en")
     vc.hop_length = 512
@@ -105,7 +106,7 @@ def test_native_roundtrip_preserves_hop_length():
 
 def test_native_roundtrip_preserves_lang_tokens():
     vocab = {"_": 0, "a": 1, "b": 2, "c": 3}
-    vc = VoiceConfig.from_dict({}, vocab=vocab,
+    vc = VoiceConfig.from_dict({"sampling_rate": 16000}, vocab=vocab,
                                tokenizer_config={"add_blank": True, "language": "en", "pad_token": "_"},
                                phoneme_type="graphemes", alphabet="unicode", lang_code="en")
     vc.lang_tokens = {"en": "[EN]", "fr": "[FR]"}
@@ -117,7 +118,7 @@ def test_native_roundtrip_preserves_lang_tokens():
 
 def test_native_roundtrip_preserves_lang_id_map():
     vocab = {"_": 0, "a": 1, "b": 2, "c": 3}
-    vc = VoiceConfig.from_dict({}, vocab=vocab,
+    vc = VoiceConfig.from_dict({"sampling_rate": 16000}, vocab=vocab,
                                tokenizer_config={"add_blank": True, "language": "en", "pad_token": "_"},
                                phoneme_type="graphemes", alphabet="unicode", lang_code="en")
     vc.lang_id_map = {"en": 0, "fr": 1}
@@ -146,7 +147,7 @@ def test_canonical_coqui_config_compound_stress_tokens():
 def test_native_roundtrip_keeps_a_missing_pad(tmp_path):
     tokens = tmp_path / "tokens.txt"
     tokens.write_text("a 0\nb 1\n_ 2\n", encoding="utf-8")
-    vc = VoiceConfig.from_dict({}, tokens_txt=str(tokens))
+    vc = VoiceConfig.from_dict({"audio": {"sample_rate": 22050}}, tokens_txt=str(tokens))
     assert vc.tokenizer.vocabulary.pad is None
     _, vc2, native = _roundtrip(vc)
     assert native["pad"] is None
@@ -155,7 +156,8 @@ def test_native_roundtrip_keeps_a_missing_pad(tmp_path):
 
 
 def test_native_config_without_a_pad_key_pads_with_the_default():
-    vc = VoiceConfig.from_dict({"phoonnx_version": "1.0", "phoneme_id_map": {"a": 0, "b": 1, "_": 2}})
+    vc = VoiceConfig.from_dict({"phoonnx_version": "1.0", "phoneme_id_map": {"a": 0, "b": 1, "_": 2},
+                                "audio": {"sample_rate": 22050}})
     assert vc.tokenizer.vocabulary.pad == "_"
     assert vc.tokenizer.pad_id == 2
 
@@ -165,7 +167,7 @@ def test_the_transformers_blank_is_token_id_zero_not_the_pad_token():
     # joefox/tts_vits_ru_hf, id 0 is " " and <pad> is 42, the last row of the
     # embedding table; upstream feeds [0, 19, 0, 20, 0] for "пр".
     vocab = {" ": 0, "_": 1, "п": 19, "р": 20, "<unk>": 41, "<pad>": 42}
-    vc = VoiceConfig.from_dict({}, vocab=vocab,
+    vc = VoiceConfig.from_dict({"sampling_rate": 16000}, vocab=vocab,
                                tokenizer_config={"add_blank": True, "language": "ru",
                                                  "pad_token": "<pad>"},
                                phoneme_type="graphemes", alphabet="unicode")

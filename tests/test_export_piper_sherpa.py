@@ -1,6 +1,6 @@
 """export_piper and export_sherpa write a voice that Piper and sherpa-onnx read with phoonnx's ids.
 
-The reference id functions below follow the source of each target, not phoonnx.compat:
+The reference id functions below follow the source of each target, not phoonnx.formats:
 Piper decomposes the espeak-ng phonemes (NFD), merges the config's vowel_clusters longest
 first, skips a symbol that the map lacks and reads ``^ _ (p _)* $``
 (src/piper/phonemize_espeak.py and src/piper/phoneme_ids.py of OHF-Voice/piper1-gpl v1.8.0).
@@ -10,6 +10,7 @@ sherpa-onnx reads ``tokens.txt`` one code point per line and gives the same sequ
 import hashlib
 import json
 import unicodedata
+from pathlib import Path
 
 import onnx
 import pytest
@@ -17,7 +18,7 @@ from click.testing import CliRunner
 from onnx import TensorProto, helper
 
 from phoonnx.cli import cli
-from phoonnx.compat import export_piper, export_sherpa
+from phoonnx.formats import export_piper, export_sherpa
 from phoonnx.errors import ExportNotSupported
 from phoonnx.tokenizer import DEFAULT_IPA_PHONEME_ID_MAP
 from phoonnx.voice import TTSVoice
@@ -245,3 +246,21 @@ def test_cli_exports_a_voice_and_refuses_one_it_cannot(tmp_path):
     result = runner.invoke(cli, ["export", voice.model_path, str(tmp_path / "sherpa"), "--to", "sherpa"])
     assert result.exit_code == 1
     assert "sherpa-onnx reads one code point per symbol" in result.output
+
+
+@pytest.mark.parametrize("name,content,reason", [
+    ("model.onnx.json", '{"audio": null, "phoneme_type": "unicode"}', "config field audio is null"),
+    ("model.onnx.json", None, "No voice config at {config}; pass config_path to TTSVoice.load"),
+    ("model.onnx", "not a graph", None),
+], ids=["wrong config", "no config", "wrong model"])
+def test_cli_export_reports_a_voice_that_does_not_load(tmp_path, name, content, reason):
+    model = Path(load_voice(tmp_path, native_config()).model_path)
+    file = model.with_name(name)
+    file.unlink() if content is None else file.write_text(content)
+    result = CliRunner().invoke(cli, ["export", str(model), str(tmp_path / "out"), "--to", "piper"])
+    assert (result.exit_code, type(result.exception)) == (1, SystemExit)
+    error, = (line for line in result.stderr.splitlines() if line.startswith("Error: "))
+    assert error.startswith(f"Error: cannot load {model}: ")
+    if reason:
+        assert error.endswith(reason.format(config=f"{model}.json"))
+    assert not (tmp_path / "out").exists()

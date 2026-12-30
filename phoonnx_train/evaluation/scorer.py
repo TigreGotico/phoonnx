@@ -162,14 +162,13 @@ def build_encoder(config: Dict, noise_scale=None, length_scale=None, noise_w=Non
                     diacritizer_model=voice_config.diacritizer_model, casing=casing)
     lang = voice_config.lang_code
     frontend = voice_frontend(ph, lang, stages, phonemizer_lang=voice_config.phonemizer_lang)
-    sample_rate = int(config.get("audio", {}).get("sample_rate", 22050))
     inf = config.get("inference", {})
     scales = [
         noise_scale if noise_scale is not None else float(inf.get("noise_scale", 0.667)),
         length_scale if length_scale is not None else float(inf.get("length_scale", 1.0)),
         noise_w if noise_w is not None else float(inf.get("noise_w", 0.8)),
     ]
-    return frontend, voice_config.tokenizer, lang, sample_rate, scales
+    return frontend, voice_config.tokenizer, lang, voice_config.sample_rate, scales
 
 
 def text_to_ids(text: str, frontend, tokenizer, lang):

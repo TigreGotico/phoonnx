@@ -23,7 +23,7 @@ repeated for its frames plus a progress term, the decoder reads the frames in ch
 of 3 and then 32 with a halo of 24 frames before and 11 after, and each chunk goes
 through a Hann-window inverse STFT. 80 ms of silence goes before and after the audio.
 """
-from typing import Any, Dict, Iterator, List, Optional
+from typing import Any, Dict, Iterator, Optional
 
 import numpy as np
 import onnxruntime
@@ -150,10 +150,6 @@ class PawpAdapter(BaseOnnxAdapter):
             "boundary_flags": (np.array([flags], dtype=np.float32) if flags is not None
                                else np.zeros((1, n, 4), dtype=np.float32)),
         }
-
-    def parse_outputs(self, outputs: List[np.ndarray], request: AdapterSynthesisRequest,
-                      output_names: Optional[List[str]] = None) -> AdapterSynthesisResult:
-        raise NotImplementedError("PAWP-TTS synthesizes through synthesize_stream")
 
     def _frames(self, request: AdapterSynthesisRequest, session: onnxruntime.InferenceSession) -> np.ndarray:
         if self.decoder is None or self.progress_weight is None:

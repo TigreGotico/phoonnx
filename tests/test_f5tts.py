@@ -317,9 +317,9 @@ def test_aux_model_urls_resolved_in_engine_params(tmp_path, monkeypatch):
                         "decode_path": "https://example.com/F5_Decode.onnx"})
     # these graphs are self-hosted, so they take the direct-download path;
     # keep it inside the test's own cache root
-    import phoonnx.model_manager as mm
-    monkeypatch.setattr(mm, "HF_HUB_CACHE", str(tmp_path))
-    expected = mm._direct_dir("https://example.com/F5_Preprocess.onnx")
+    from phoonnx import downloads
+    monkeypatch.setattr(downloads, "HF_HUB_CACHE", str(tmp_path))
+    expected = downloads._direct_dir("https://example.com/F5_Preprocess.onnx")
 
     class _Resp:
         status_code = 200
@@ -329,7 +329,7 @@ def test_aux_model_urls_resolved_in_engine_params(tmp_path, monkeypatch):
         def __enter__(self): return self
         def __exit__(self, *a): return False
 
-    monkeypatch.setattr(mm.requests, "get", lambda *a, **k: _Resp())
+    monkeypatch.setattr(downloads.requests, "get", lambda *a, **k: _Resp())
 
     params = info.engine_params()
     assert params["preprocess_path"] == str(expected / "F5_Preprocess.onnx")
@@ -768,7 +768,8 @@ def test_entry_language_matches_the_source_and_reaches_the_front_end(voice_id):
     info = TTSModelInfo(**_f5_index()[voice_id])
     assert info.lang == lang
     info.download_config = lambda: {"engine": "f5tts", "phoneme_type": "graphemes",
-                                    "alphabet": "unicode", "lang_code": published}
+                                    "alphabet": "unicode", "lang_code": published,
+                                    "audio": {"sample_rate": 24000}}
     assert info.config.lang_code == lang
     if three is not None:
         voice = TTSVoice(config=info.config, session=None)
@@ -854,7 +855,7 @@ def test_base_entry_reads_hanzi_as_pinyin():
     info.download_config = lambda: {"engine": "f5tts", "phoneme_type": "f5tts_pinyin", "alphabet": "unicode",
                                     "lang_code": "zh", "phoneme_id_map": vocab, "fold_compounds": False,
                                     "add_blank_char": False, "blank_at_start": False, "blank_at_end": False,
-                                    "use_eos_bos": False}
+                                    "use_eos_bos": False, "audio": {"sample_rate": 24000}}
     voice = TTSVoice(config=info.config, session=None)
     ids = [voice.tokenizer.tokenize(chunk) for chunk in voice.phonemize("我昨天买了一台新电脑")]
     assert ids == [[0, 1178, 0, 1410, 0, 1108, 0, 711, 0, 634, 0, 1259, 0, 1088, 0, 1208, 0, 289, 0, 783]]

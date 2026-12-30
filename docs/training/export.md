@@ -2,17 +2,19 @@
 
 <!-- agent-hint
 covers: how to convert a trained checkpoint to ONNX, which files each engine writes, how to check the result, and how to export a voice for Piper or sherpa-onnx
-source: phoonnx_train/export_onnx.py:cli, phoonnx/compat.py:export_piper, phoonnx/compat.py:export_sherpa, phoonnx_train/engines/*.py:export_onnx, phoonnx_train/engines/vits.py:write_sidecars, phoonnx_train/styletts2/export.py, phoonnx_train/rapido/export_onnx.py, phoonnx/cli.py:export_voice
+source: phoonnx_train/export_onnx.py:cli, phoonnx/formats/export.py:export_piper, phoonnx/formats/export.py:export_sherpa, phoonnx_train/engines/*.py:export_onnx, phoonnx_train/engines/vits.py:write_sidecars, phoonnx_train/styletts2/export.py, phoonnx_train/rapido/export_onnx.py, phoonnx/cli.py:export_voice
 generated: no
 verify: ! comm -23 <(grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' docs/training/export.md | sort -u) <({ .venv/bin/python -m phoonnx_train.export_onnx --help; .venv/bin/phoonnx-voices export --help; } | grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' | sort -u) | grep . && .venv/bin/python -W ignore -c "import re, sys; from phoonnx.config import PhonemeType, Alphabet, _voice_phonemizer, voice_frontend; from phoonnx_train.engines import list_engines; p = open('docs/training/export.md').read(); fe = voice_frontend(_voice_phonemizer(PhonemeType.ESPEAK, Alphabet.IPA, keep_punctuation=True), 'pl'); ipa = str([''.join(fe.phonemize_flat('Wszyscy puścili się biegiem z miejsca wypadku.'))]); table = p.split(chr(10) + '| Engine |')[1].split(chr(10) + chr(10))[0]; names = set(re.findall(r'^\| ([^|]+) \|', table, re.M)[1:]); names = {n for cell in names for n in re.findall(r'\x60([a-z0-9-]+)\x60', cell)}; bad = ([] if ipa in p else [ipa]) + sorted(names - set(list_engines())); print(bad); sys.exit(bool(bad))"
 see: ../usage.md, ../alignment.md, ../vocoders.md
 -->
 
-This page shows how to convert a trained checkpoint to an ONNX voice, check it, and export it for Piper or sherpa-onnx. Read it when you have a `.ckpt` file from [training](training.md).
+This page shows how to convert a trained checkpoint to an ONNX voice, check it, and export it for Piper or sherpa-onnx. Read it when you have a `.ckpt` file, from your own [training](training.md) or from another person or publisher.
+
+> **Warning:** A checkpoint is a file in the Python pickle format, and this format can contain code. The export can run that code with the permissions of your user account. Export only a checkpoint that you trained, or one from a person or publisher that you know and trust. The Hugging Face Hub hosts files of any user, so a download is not safe by default. If you must export a file that you do not trust, do it in an isolated container or virtual machine that holds no passwords, keys or private data. See also the [warning about checkpoints](training.md#resuming-and-fine-tuning).
 
 ## Example
 
-Export a VITS checkpoint with its tokens file and a Piper config:
+Export a VITS checkpoint with its tokens file and a Piper config. `--config` is the `config.json` of the same voice. For a downloaded checkpoint, get that file from the same source:
 
 ```bash
 python -m phoonnx_train.export_onnx \
@@ -74,6 +76,7 @@ python -m phoonnx_train.export_onnx CHECKPOINT --config CONFIG [options]
 | `-p, --piper` | off | Also write a Piper config |
 | `-a, --add-phoneme-alignment` | off | Add the phoneme duration tensor as an extra ONNX output (VITS only). See [Phoneme alignment](../alignment.md#exporting-a-model-with-alignment-support) |
 | `--g2p` | off | `phonevits` only. Also write `<stem>.g2p.onnx`, the text encoder and the IPA head. See [PhoneVITS export](phonevits.md#export) |
+| `--bundle PATH` | none | `xvits` only. The `xvits.json` of the voice, which the `bundle` stage of the recipe writes. The export then writes a voice folder. See [x-vits export](engines/xvits.md#export) |
 
 `--engine` selects the export procedure and the metadata format of that engine. The output file names depend on the engine. `<checkpoint>` is the file name of the checkpoint, and `<stem>` is that name without `.ckpt`:
 
@@ -181,4 +184,4 @@ The same voice exports for Piper, because Piper joins `a` and `ɪ` into `aɪ` th
 
 ---
 
-[← PhoneVITS](phonevits.md) · [Home](../index.md) · [Matcha-TTS →](engines/matcha.md)
+[← PhoneVITS](phonevits.md) · [Home](../index.md) · [Training engine contract →](engine_contract.md)

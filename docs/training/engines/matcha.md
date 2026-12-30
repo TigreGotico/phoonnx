@@ -61,6 +61,7 @@ A local two-stage voice names its vocoder in the `engine_params` of its `config.
 ```json
 {
     "engine": "matcha",
+    "audio": {"sample_rate": 22050},
     "engine_params": {
         "vocoder_path": "mel_spec_22khz_cat.onnx",
         "vocoder_type": "vocos",
@@ -166,4 +167,4 @@ The alVoCat Vocos vocoder (`projecte-aina/alvocat-vocos-22khz`) is for non-comme
 
 ---
 
-[← Export to ONNX](../export.md) · [Home](../../index.md) · [GlowTTS →](glowtts.md)
+[← Training engine contract](../engine_contract.md) · [Home](../../index.md) · [GlowTTS →](glowtts.md)

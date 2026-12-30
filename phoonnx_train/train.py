@@ -135,6 +135,9 @@ def _validate_engine(ctx, param, value):
               help='Quality/size of model (default: medium)')
 @click.option('--resume-from-checkpoint', default=None,
               help='Load an existing checkpoint and resume training')
+@click.option('--weights-only', 'load_weights_only', is_flag=True, default=False,
+              help='Take only the weights of the checkpoint to resume from: the optimizer state, '
+                   'the epoch and the step count start again')
 @click.option('--resume-from-single-speaker-checkpoint', default=None,
               help='Convert a single-speaker checkpoint to multi-speaker')
 @click.option('--seed', type=int, default=1234, help='Random seed')
@@ -220,6 +223,7 @@ def main(
     keep_checkpoints: int,
     quality: str,
     resume_from_checkpoint: Optional[str],
+    load_weights_only: bool,
     resume_from_single_speaker_checkpoint: Optional[str],
     seed: int,
     max_epochs: int,
@@ -389,8 +393,12 @@ def main(
     # checkpoint that the engine refuses, such as one without the language
     # embedding of the model.
     fit_ckpt_path: Optional[str] = None
-    weights_only = (_weights_only_reason(resume_from_checkpoint, training_engine, model)
-                    if resume_from_checkpoint and not discard_encoder else None)
+    weights_only = None
+    if load_weights_only and not resume_from_checkpoint:
+        _LOGGER.warning("--weights-only has no effect without --resume-from-checkpoint")
+    if resume_from_checkpoint and not discard_encoder:
+        weights_only = ("is loaded with --weights-only" if load_weights_only
+                        else _weights_only_reason(resume_from_checkpoint, training_engine, model))
     if resume_from_checkpoint and not discard_encoder and not weights_only:
         fit_ckpt_path = resume_from_checkpoint
         _LOGGER.info("Resuming full training state from checkpoint: %s",

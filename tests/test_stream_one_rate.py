@@ -1,8 +1,6 @@
 """A stream is written at one sample rate, also when voice conversion or
 super-resolution change the rate of some chunks."""
 import io
-import os
-import threading
 import unittest
 import wave
 from unittest.mock import MagicMock, patch
@@ -10,8 +8,9 @@ from unittest.mock import MagicMock, patch
 import numpy as np
 
 from phoonnx.audio import write_wav
-from phoonnx.config import Alphabet, AudioPost, SynthesisConfig
-from phoonnx.voice import TTSVoice, Utterance, _VoiceConversion, _write_wav
+from phoonnx.config import Alphabet, SynthesisConfig
+from phoonnx.postprocess import PostProcessing, VoiceConversion, write_wav_file
+from phoonnx.voice import TTSVoice, Utterance
 
 VOICE_RATE = 22050
 CLONER_RATE = 16000
@@ -21,9 +20,6 @@ def _voice():
     v = TTSVoice.__new__(TTSVoice)
     v.config = MagicMock(sample_rate=VOICE_RATE, alphabet=Alphabet.IPA)
     v.phonetic_spellings = None
-    v._sr_engines = {}
-    v._sr_lock = threading.Lock()
-    v._vc = None
     return v
 
 
@@ -33,8 +29,8 @@ def _synthesize(lengths, vc=None, sr_engine=None):
     utterances = [Utterance(f"s{i}", ("a",), (1, 2, 3)) for i in range(len(lengths))]
     with patch.object(TTSVoice, "prepare", return_value=iter(utterances)), \
             patch.object(TTSVoice, "_infer", side_effect=lambda *a, **k: (next(audios), None)), \
-            patch.object(TTSVoice, "_load_voice_conversion", return_value=vc), \
-            patch.object(TTSVoice, "_load_super_resolution", return_value=sr_engine):
+            patch.object(PostProcessing, "voice_conversion", return_value=vc), \
+            patch.object(PostProcessing, "super_resolution", return_value=sr_engine):
         return list(TTSVoice.synthesize(_voice(), "x", SynthesisConfig()))
 
 
@@ -44,6 +40,7 @@ def _ssml_voice():
     v.adapter.default_params.return_value = {"length_scale": 1.0}
     v.config.length_scale = 1.0
     v.config.engine_params = {}
+    v.config.lang_id_map = {}
     return v
 
 
@@ -54,8 +51,8 @@ def _synthesize_ssml(engine):
             patch.object(TTSVoice, "_infer",
                          side_effect=lambda *a, **k: (np.full(2000, 0.3, dtype=np.float32), None)), \
             patch.object(TTSVoice, "frontend", None), \
-            patch.object(TTSVoice, "_load_voice_conversion", return_value=None), \
-            patch.object(TTSVoice, "_load_super_resolution", return_value=engine):
+            patch.object(PostProcessing, "voice_conversion", return_value=None), \
+            patch.object(PostProcessing, "super_resolution", return_value=engine):
         return list(_ssml_voice().synthesize_ssml(ssml, SynthesisConfig()))
 
 
@@ -67,7 +64,7 @@ def _cloner():
     def clone(src, ref, dst):
         with wave.open(src) as w:
             seconds = w.getnframes() / w.getframerate()
-        _write_wav(dst, np.zeros(round(seconds * CLONER_RATE), dtype=np.float32), CLONER_RATE)
+        write_wav_file(dst, np.zeros(round(seconds * CLONER_RATE), dtype=np.float32), CLONER_RATE)
 
     cloner.clone_voice.side_effect = clone
     return cloner
@@ -99,7 +96,7 @@ class _SuperResolution:
 class TestEveryChunkOfAStreamHasTheHeaderRate(unittest.TestCase):
     def test_every_chunk_of_a_stream_has_the_header_rate(self):
         """A chunk under 0.3 s is resampled to the cloner rate, as the long one is."""
-        chunks = _synthesize([VOICE_RATE, 1000], vc=_VoiceConversion(_cloner(), "/ref.wav"))
+        chunks = _synthesize([VOICE_RATE, 1000], vc=VoiceConversion(_cloner(), "/ref.wav"))
         self.assertEqual([c.sample_rate for c in chunks], [CLONER_RATE, CLONER_RATE])
         self.assertEqual(_header_rate(chunks), CLONER_RATE)
         self.assertEqual(len(chunks[1].audio_float_array), round(1000 * CLONER_RATE / VOICE_RATE))
@@ -122,7 +119,7 @@ class TestEveryChunkOfAStreamHasTheHeaderRate(unittest.TestCase):
 
 class TestSuperResolutionOff(unittest.TestCase):
     def test_no_engine_logs_no_warning(self):
-        with patch("phoonnx.voice.LOG") as log:
+        with patch("phoonnx.postprocess.LOG") as log:
             chunks = _synthesize([100, 100])
         log.warning.assert_not_called()
         self.assertEqual([c.sample_rate for c in chunks], [VOICE_RATE] * 2)

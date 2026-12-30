@@ -359,7 +359,8 @@ class TestOldConfigs(unittest.TestCase):
     def test_a_voice_with_no_phonemizer_identity_loads(self):
         config = VoiceConfig.from_dict({"lang_code": "en", "phoneme_type": "unicode",
                                         "alphabet": "unicode",
-                                        "phoneme_id_map": {"_": [0], "a": [1], "b": [2]}})
+                                        "phoneme_id_map": {"_": [0], "a": [1], "b": [2]},
+                                        "audio": {"sample_rate": 22050}})
         voice = TTSVoice(config=config, session=MagicMock(), adapter=MagicMock())
         self.assertEqual([list(utterance.ids) for utterance in _prepared(voice, "ab")],
                          [voice.tokenizer.tokenize(["a", "b"])])
@@ -370,7 +371,7 @@ class TestOldConfigs(unittest.TestCase):
             with open(tokens, "w", encoding="utf-8") as f:
                 f.write("0 _\n1 ^\n2 $\n3 #\n4 a\n5 b\n")
             config = VoiceConfig.from_dict(json.loads(json.dumps({
-                "phonemizer": "symbols", "text_language": "en",
+                "phonemizer": "symbols", "text_language": "en", "audio": {"sample_rate": 22050},
                 "phonemes": {"blank_between": "tokens_and_words"}})), tokens_txt=tokens)
         self.assertEqual(config.phoneme_type, PhonemeType.GRAPHEMES)
         voice = TTSVoice(config=config, session=MagicMock(), adapter=MagicMock())
