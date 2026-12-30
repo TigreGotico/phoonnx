@@ -55,8 +55,10 @@ STYLES: Dict[str, Pauses] = {
     "natural": Pauses(),
     "story": Pauses(comma=280, semicolon=550, colon=500, dash=420, bracket=280, stop=850, question=900,
                     exclamation=850, ellipsis=1000, aside=260, line=500, paragraph=1400, pace=0.8),
+    "joke": Pauses(question=1000, ellipsis=900, colon=450),
 }
-"""``natural`` answers a question, and ``story`` reads a tale or a chapter to somebody."""
+"""``natural`` answers a question, ``story`` reads a tale or a chapter to somebody, and ``joke`` waits before the
+answer of a riddle."""
 
 _STORY_WORDS = 90
 """A text of this many words is read out and not said: ``auto`` takes ``story`` for it."""

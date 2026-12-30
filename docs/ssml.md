@@ -119,8 +119,12 @@ or a status on this page differs from its table.
 | amazon:auto-breaths | extension | words kept, breath every 2 sentences (250 ms) |
 | amazon:breath | extension | says "words then (a sound) then x", breath 500 ms |
 | amazon:domain name=long-form | extension | read with the `story` pauses |
+| amazon:domain name=fun | extension | read with the `joke` pauses |
 | amazon:domain | degraded | words kept |
+| amazon:emotion name=excited intensity=high | extension | words kept, pitch +2.25 st, rate x1.08, volume x1.15 |
+| amazon:emotion name=disappointed | extension | words kept, pitch -0.7 st, rate x0.92 |
 | amazon:emotion | degraded | words kept |
+| amazon:effect name=shouted | extension | words kept, effects shout |
 | alexa:name | degraded | words kept |
 | amazon prefix declared by the document | extension | words kept, effects whisper |
 | unknown element | degraded | says "words end" |
@@ -251,7 +255,26 @@ punctuation mark, and [Pauses](usage.md#pauses) lists the times. The markup come
 * A sentence that ends just before a tag keeps its stop, as in `Il part. <prosody rate="slow">Elle
   reste.</prosody>`.
 * `<amazon:domain name="long-form">` reads its content as a story: longer pauses and a slower pace.
-  `name="conversational"` goes back to the times of an answer. Both also work with `pauses` not set.
+  `name="conversational"` goes back to the times of an answer, and `name="fun"` tells a joke: it waits before the
+  answer. All work with `pauses` not set.
+
+## Acted speech
+
+| Markup | What is heard |
+| --- | --- |
+| `<amazon:effect name="whispered">` | the words as breath, 8 dB lower |
+| `<amazon:effect name="shouted">` | a raised voice: louder, and brighter above 1 kHz |
+| `<amazon:emotion name="excited">`, `happy` | higher, faster |
+| `<amazon:emotion name="disappointed">` | lower, slower |
+| `<amazon:emotion name="sad">`, `crying` | a trembling voice, slower |
+| `<amazon:emotion name="angry">` | as `shouted`, higher |
+| `<amazon:emotion name="laughing">` | higher, faster |
+| `<audio src="sound:laugh">ha ha</audio>` | a laugh of the voice, or the text inside for a voice that has none |
+
+`intensity` is `low`, `medium` or `high`, and changes the pitch, the pace and the level, not the effect. The sounds of a
+voice are the files in the folder that the key `sounds` of its config names: `laugh-1.wav`, `laugh-2.wav`, `sob-1.wav`.
+The takes follow each other, so two laughs differ. A cloned or converted voice plays none, because the sounds have the
+timbre of the voice they were made for. [Expression](usage.md#expression) puts all of this in a tale or a joke by itself.
 
 ## Bounds
 
@@ -298,7 +321,7 @@ the audio it changes.
   pitch contour to steer, and an absolute frequency needs the pitch of the speaker, which
   phoonnx does not measure. The semitone and percent forms of `pitch` and the keyword and
   percent forms of `range` work, as [Pitch made by the engine](#pitch-made-by-the-engine) says.
-* `<audio src>`: nothing is fetched or played. The fallback text inside it is read.
+* `<audio src>`, except `sound:` and a name: nothing is fetched. The fallback text inside it is read.
 * `<lexicon>` and `<lookup>`: pronunciation lexicons are not loaded. Use `<phoneme>` or
   `<sub>`.
 * `<voice name>`, `gender`, `age` and `variant`: a voice object is one voice. `languages`
@@ -307,7 +330,7 @@ the audio it changes.
   in force, as SSML 1.1 section 3.2.1 asks.
 * `<par>` and `<media>` timing (`begin`, `end`, `repeatCount`, `soundLevel`, fades): the
   children are read one after the other.
-* `<w role>`, `<amazon:domain>` with a name other than `long-form`, `story` or `conversational`, `<amazon:emotion>` and `<alexa:name>`: this engine has no
+* `<w role>`, `<amazon:domain>` with a name other than `long-form`, `story`, `conversational` or `fun`, `<amazon:emotion>` with a name that [Acted speech](#acted-speech) lacks, and `<alexa:name>`: this engine has no
   styles and no parts of speech. The words are read.
 * `<say-as detail>` on any type other than `cardinal`: the reader gives it to the text
   frontend, and text2spoken reads the text as if no detail were given (SSML 1.1 section

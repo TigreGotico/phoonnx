@@ -306,6 +306,35 @@ line gets a comma when it ends in a digit or when the next line starts in lower 
 characters or more before a single line break can be wrapped prose, so it stays as it is. So does a
 script with no upper and lower case, such as Chinese. `phoonnx.voice.pause_at_line_breaks` is the function.
 
+## Expression
+
+A tale says how its characters speak, and a listener expects to hear it. `SynthesisConfig.audio.expression` reads these
+words, in French and in English, and acts them:
+
+```python
+config = SynthesisConfig(audio=AudioPost(pauses="auto", expression=True))
+voice.synthesize("« Approche », murmura le loup. Puis il hurla : « Je vais te manger ! »", config)
+```
+
+| In the text | What is heard |
+| --- | --- |
+| `« Approche », murmura le loup.`, `she said under her breath` | the quotation is whispered, the narrator is not |
+| `cria`, `hurla`, `roared`, `at the top of his voice` | a raised voice |
+| `d'une grosse voix`, `gronda`, `in a deep voice`; `d'une petite voix`, `in a tiny voice` | a lower voice; a higher voice |
+| `d'une voix douce`, `gently`; `d'une voix tremblante` | a soft voice; a trembling voice |
+| `en sanglotant`, `sobbed`; `en riant`, `chuckled`; `soupira`, `sighed` | the manner, after a sob, a giggle or a sigh |
+| `Il éclata de rire.`, `She burst into tears.` | the sentence, then a laugh or a sob |
+| `Ha ha ha !`, `Snif`, `Aaaah !` | a laugh, a sob or a scream in place of the letters |
+| a short text that starts as a joke does | the `joke` pauses, and a small laugh at the end |
+
+The sounds need a voice that has them (`sounds` in [the voice config](configuration.md)). Without them the manners still
+work, and the letters of a laugh are read. Words that did not happen change nothing: `sans crier`, `he did not laugh`.
+Neither does a report: `Le ministre a crié`, in the tense of the news. Markup of the author comes first: a part with a
+rate, a pitch, a volume or an effect of its own stays as it is.
+
+`phoonnx.expression.dramatized` is the function. It looks at words, not at meaning, so it can miss a manner that only the
+story explains, and it takes `cried` with no other word for an exclamation, not for tears.
+
 ## Pauses
 
 Most voices learned from single sentences. They stop for about as long at a full stop as at a comma,
@@ -322,6 +351,7 @@ config = SynthesisConfig(audio=AudioPost(pauses="auto"))
 | `None`, `False`, `"off"` | the pauses that the voice makes, the default |
 | `"natural"` | the times of an answer |
 | `"story"` | the times of a tale read aloud, at 80 % of the pace |
+| `"joke"` | the times of an answer, with 1 second after a question |
 | `"auto"`, `True` | `"story"` for a text of 90 words or more, and `"natural"` for the rest |
 | a mapping | a `style`, `"auto"` when it is left out, with other times: `{"style": "story", "comma": 300}` |
 

@@ -254,6 +254,9 @@ class VoiceConfig:
     them can end each exclamation on a rise, as a question does. The entry names the symbols that bring the right
     melody. A mark inside the sentence is given as it is, and so is a mark with no entry."""
 
+    sounds: Optional[str] = None
+    """The folder of the laughs, sobs and other sounds of the voice (:class:`phoonnx.sounds.Sounds`)."""
+
     text_casing: str = "ignore"
     """The casing training applied to the text before phonemization: ``lower``,
     ``upper``, ``casefold`` or ``ignore``. Synthesis applies the same casing,
@@ -413,6 +416,7 @@ class VoiceConfig:
             "phonemizer_model": self.phonemizer_model,
             "keep_punctuation": self.keep_punctuation,
             **({"final_marks": dict(self.final_marks)} if self.final_marks else {}),
+            **({"sounds": self.sounds} if self.sounds else {}),
             "text_casing": self.text_casing,
             "inference": {
                 **{key: value for key, value in scales.items() if value is not None},
@@ -492,6 +496,10 @@ class AudioPost:
     :func:`phoonnx.pauses.pauses_for`: ``None`` keeps the voice's own; ``"auto"`` takes ``"story"``
     for a long text and ``"natural"`` for the rest; a mapping changes the times of a style, such as
     ``{"style": "story", "comma": 300}``."""
+
+    expression: bool = False
+    """Act a tale and a joke (:mod:`phoonnx.expression`): a quotation that "murmura le loup" follows is whispered,
+    and "he burst out laughing" has a laugh after it when the voice has one (:attr:`VoiceConfig.sounds`)."""
 
 
 def _as_group(group: type, value: Any) -> Any:

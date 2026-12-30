@@ -51,7 +51,9 @@ from phoonnx.providers import ProviderSpec, make_session, resolve_providers, res
 from phoonnx.reference_audio import load_reference_audio
 from phoonnx import audio_fx
 from phoonnx.pauses import MARK_SYMBOLS, SENTENCE_ENDS, VERSE_LINE_END, Pauses, between, edges, end_of, kinds_of, marks_of, passages, pauses_for, widen
-from phoonnx.ssml import parse_ssml, strip_ssml
+from phoonnx.expression import dramatized
+from phoonnx.sounds import Sounds
+from phoonnx.ssml import Piece, parse_ssml, strip_ssml
 from scriptconv.phonemizers.base import PhonemizedChunks
 from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError, VoiceLoadError
 from phoonnx.tokenizer import TTSTokenizer
@@ -793,6 +795,9 @@ class TTSVoice:
             config_dict["phonemizer_model"] = os.path.join(
                 os.path.dirname(os.path.abspath(config_path)), config_dict["pronunciation"])
 
+        if config_dict.get("sounds"):  # a relative folder is one beside the config
+            config_dict["sounds"] = os.path.join(os.path.dirname(os.path.abspath(config_path)), config_dict["sounds"])
+
         vocab_dict = {}
         tokenizer_dict = {}
         if vocab_path and os.path.isfile(vocab_path):
@@ -1342,6 +1347,12 @@ class TTSVoice:
         """
         syn_config = self._resolve_reference(syn_config or SynthesisConfig())
         # Loaded before the text is read, so a missing extra or reference fails first.
+        if syn_config.audio.expression and _join is None and syn_config.input_alphabet in (None, Alphabet.GRAPHEMES):
+            whole = [Piece(text, self._text_lang(syn_config))]
+            pieces = dramatized(whole, whole[0].lang, self._sound_length(syn_config))
+            if pieces != whole:
+                yield from self.synthesize_ssml(text, syn_config, include_alignments=include_alignments, _pieces=pieces)
+                return
         sr_run = _sr_run or _SuperResolutionRun(self._load_super_resolution(syn_config))
         vc = _vc or self._load_voice_conversion(syn_config)
         join = _join or _Join(pauses_for(syn_config.audio.pauses, text))
@@ -1350,6 +1361,26 @@ class TTSVoice:
             return
         for utterance in self.prepare(text, syn_config):
             yield self._render(utterance, syn_config, include_alignments, sr_run, vc)
+
+    @cached_property
+    def sounds(self) -> Optional[Sounds]:
+        """The laughs, sobs and other sounds of the voice, from the folder that its config names."""
+        folder = getattr(self.config, "sounds", None)
+        return Sounds(folder) if folder else None
+
+    def _sound_length(self, config: SynthesisConfig) -> Callable[[str], Optional[int]]:
+        """The length in milliseconds of each sound that a call can play. A cloned or converted voice has none:
+        they are in the timbre of this voice."""
+        if self.sounds is None or config.reference is not None or config.audio.voice_conversion is not None:
+            return lambda _name: None
+        return self.sounds.length_ms
+
+    def _text_lang(self, config: SynthesisConfig) -> str:
+        """The language of the text of a call that gives no markup: the one it asks for, else the voice's."""
+        asked = config.language if self.takes_language(config.language) else None
+        if isinstance(asked, int):  # an id of lang_id_map: the markup reads codes
+            asked = next(code for code, ident in self.config.lang_id_map.items() if ident == asked)
+        return asked or self.config.lang_code
 
     def _paused(self, text: str, config: SynthesisConfig, include_alignments: bool, sr_run: _SuperResolutionRun,
                 vc: Optional[_VoiceConversion], join: _Join) -> Iterator[AudioChunk]:
@@ -1464,14 +1495,14 @@ class TTSVoice:
 
         An engine with ``synthesize_stream`` yields parts of a sentence, and any other
         engine one chunk per sentence. The parts join to the audio of :meth:`synthesize`.
-        Peak normalisation, a loudness target, pauses (``audio.pauses``), voice conversion and super-resolution need
+        Peak normalisation, a loudness target, pauses (``audio.pauses``), ``audio.expression``, voice conversion and super-resolution need
         the whole sentence, so with any of them on each sentence is one chunk. The first
         part of a sentence carries its phonemes and ids.
         """
         config = self._resolve_reference(config or SynthesisConfig())
         sr_run = _SuperResolutionRun(self._load_super_resolution(config))
         vc = self._load_voice_conversion(config)
-        if pauses_for(config.audio.pauses, text) is not None:
+        if config.audio.expression or pauses_for(config.audio.pauses, text) is not None:
             yield from self.synthesize(text, config, _sr_run=sr_run, _vc=vc)
             return
         whole_sentence = (config.audio.normalize or config.audio.target_loudness is not None
@@ -1762,6 +1793,8 @@ class TTSVoice:
             include_alignments: bool = False,
             on_mark: Optional[Callable[[str, float], None]] = None,
             seed: Optional[int] = None,
+            *,
+            _pieces: Optional[Sequence[Piece]] = None,
     ) -> Iterable[AudioChunk]:
         """Synthesize SSML, yielding silence, speech and sound chunks in order.
 
@@ -1778,7 +1811,8 @@ class TTSVoice:
         tag itself (SuperTonic; a monolingual voice says the words in its own
         language); :meth:`scriptconv.frontend.TextFrontend.say_as` of :attr:`frontend` reads
         ``<say-as>``; ``<sub>`` and ``<phoneme>`` are read as words and phonemes;
-        ``<amazon:effect>`` whispers, softens or compresses the audio; ``<amazon:auto-breaths>`` and
+        ``<amazon:effect>`` whispers, shouts, softens or compresses the audio; ``<amazon:emotion>`` gives the
+        words a manner of :mod:`phoonnx.expression`; ``<audio src="sound:laugh">`` plays a sound of the voice; ``<amazon:auto-breaths>`` and
         ``<amazon:breath>`` add breaths; an expletive is a bleep. A text that is not SSML is
         synthesized as it is.
 
@@ -1809,10 +1843,7 @@ class TTSVoice:
             base_length = self._engine_defaults.get("length_scale", 1.0)
         # The language of the text where the markup says none: the caller's, which an engine
         # that is told the tag may also get as SynthesisConfig.language, else the voice's.
-        asked = base.language if self.takes_language(base.language) else None
-        if isinstance(asked, int):  # an id of lang_id_map: the markup reads codes
-            asked = next(code for code, ident in self.config.lang_id_map.items() if ident == asked)
-        voice_lang = lang or asked or self.config.lang_code
+        voice_lang = lang or self._text_lang(base)
         # Set by the first speech chunk: voice conversion and super-resolution can move it off
         # the model's own rate, and every chunk of one stream must share it.
         rate: Optional[int] = None
@@ -1820,7 +1851,15 @@ class TTSVoice:
         written = 0  # samples yielded so far
         noises = 0  # whispers and breaths made so far: each gets its own seed
 
-        join = _Join(pauses_for(base.audio.pauses, strip_ssml(ssml)), shared=True)
+        join = _Join(pauses_for(base.audio.pauses, strip_ssml(ssml) if _pieces is None else ssml), shared=True)
+        length_of = self._sound_length(base)
+        pieces = _pieces
+        if pieces is None:
+            pieces = parse_ssml(ssml, voice_lang, self.frontend, self.adapter.takes_symbols, length_of)
+            if base.audio.expression:
+                pieces = dramatized(pieces, voice_lang, length_of)
+        if base.audio.expression:  # acted already: a piece is said as it is
+            base = replace(base, audio=replace(base.audio, expression=False))
 
         def elapsed() -> float:
             return written / rate if rate else 0.0
@@ -1841,6 +1880,9 @@ class TTSVoice:
                               audio_float_array=np.zeros(samples, dtype=np.float32))
 
         def tone(kind: str, ms: int, volume: float, at_rate: int) -> AudioChunk:
+            if kind not in ("beep", "breath"):  # as long as the take is, and not the longest take
+                samples = self.sounds.take(kind, at_rate, volume * base.audio.volume, **next_seed())
+                return AudioChunk(sample_rate=at_rate, sample_width=2, sample_channels=1, audio_float_array=samples)
             samples = audio_fx.beep(at_rate, ms) if kind == "beep" else audio_fx.breath(
                 at_rate, ms, volume, **next_seed())
             exact = at_rate * ms // 1000  # not int(at_rate * ms / 1000): a float can land under it
@@ -1872,7 +1914,7 @@ class TTSVoice:
                 yield passed(tone(kind, ms, volume, at_rate))
 
         voice_pauses = join.pauses
-        for piece in parse_ssml(ssml, voice_lang, self.frontend, self.adapter.takes_symbols):
+        for piece in pieces:
             join.pauses = pauses_for(piece.reading) if piece.reading else voice_pauses
             if piece.broke:
                 join.owed = 0.0
@@ -2046,6 +2088,10 @@ class TTSVoice:
             samples = audio_fx.pitch_shift(samples, chunk.sample_rate, piece.pitch)
         if "whisper" in piece.effects:
             samples = audio_fx.whisper(samples, chunk.sample_rate, **({} if seed is None else {"seed": seed}))
+        if "tremble" in piece.effects:
+            samples = audio_fx.tremble(samples, chunk.sample_rate)
+        if "shout" in piece.effects:
+            samples = audio_fx.shout(samples, chunk.sample_rate)
         if "soft" in piece.effects:
             samples = audio_fx.soft(samples, chunk.sample_rate)
         if "drc" in piece.effects:

@@ -596,6 +596,8 @@ class PhoonnxTTSPlugin(TTS):
                     super_resolution_model=self._cfg_opt(None, "super_resolution_model"),
                     # pauses: "auto", "natural", "story" or the time of each mark (phoonnx.pauses).
                     pauses=self._cfg_opt(None, "pauses"),
+                    # expression: act a tale and a joke (phoonnx.expression).
+                    expression=bool(self._cfg_opt(False, "expression")),
                     stretch_pace=bool(self._cfg_opt(False, "stretch_pace"))),
             )
             # Written beside the target and moved into place only once the

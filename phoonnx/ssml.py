@@ -26,6 +26,7 @@ import math
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, replace
+from typing import Callable
 from xml.parsers import expat
 
 from scriptconv.frontend import TextFrontend
@@ -63,7 +64,13 @@ _MAX_RANGE = 2.0
 _BREATH_EVERY = {"x-low": 5, "low": 4, "medium": 3, "default": 3, "high": 2, "x-high": 1}
 _BREATH_MS = {"x-short": 150, "short": 250, "medium": 350, "default": 350, "long": 500, "x-long": 700}
 # `<amazon:domain name>`: the way of reading that fits it, a style of phoonnx.pauses.
-_READINGS = {"long-form": "story", "story": "story", "conversational": "natural"}
+_READINGS = {"long-form": "story", "story": "story", "conversational": "natural", "fun": "joke"}
+# `<amazon:emotion name>` and `<amazon:effect name>`: the manner of phoonnx.expression that says it.
+_EMOTIONS = {"excited": "excited", "happy": "excited", "disappointed": "sighing", "sad": "sobbing", "crying": "sobbing",
+             "laughing": "laughing", "angry": "shouted"}
+# How much of the manner: `<amazon:emotion intensity>`.
+_INTENSITIES = {"low": 0.5, "medium": 1.0, "high": 1.5}
+_SOUND = re.compile(r"\s*sound:([a-z][a-z0-9_]*)\s*", re.IGNORECASE)
 _BLANK_LINE = re.compile(r"\n[^\S\n]*\n\s*")
 # Tags only SSML has. <p>, <s>, <sub>, <audio> and <mark> are HTML's too, and
 # an answer about HTML ("a paragraph goes between <p> and </p>") is words:
@@ -100,12 +107,12 @@ class Piece:
     as a factor of the voice's own (``<prosody range>``; only an engine with a range control of its
     own follows it); `tract` is the part of `pitch` that ``vocal-tract-length`` asks for, a shift of
     the voice and its formants together, always made on the finished audio; `effects` are names
-    from :mod:`phoonnx.audio_fx` (``"whisper"``, ``"soft"``, ``"drc"``); `breaths` is ``(volume, duration_ms, every)``: a
+    from :mod:`phoonnx.audio_fx` (``"whisper"``, ``"soft"``, ``"shout"``, ``"tremble"``, ``"drc"``); `breaths` is ``(volume, duration_ms, every)``: a
     breath after every `every`-th sentence; `marks` are ``<mark name>`` events at the start of the
     piece, and `mark_pauses` holds, for each, how many milliseconds of the piece's `pause_ms` come
     before it (a mark written ahead of a ``<break>`` is heard before the silence, one written after it
-    is heard after); `sound` is ``("beep"|"breath", duration_ms, volume)`` for a piece that is only a
-    sound (``text`` is then empty); `duration_ms` is the time ``<prosody duration>`` asks for this
+    is heard after); `sound` is ``(name, duration_ms, volume)`` for a piece that is only a sound, ``"beep"``, ``"breath"`` or one of
+    :mod:`phoonnx.sounds` (``text`` is then empty); `duration_ms` is the time ``<prosody duration>`` asks for this
     text and `max_duration_ms` the most ``amazon:max-duration`` allows (speech is stretched or
     squeezed to fit, within a factor of two). `voice_lang` is the first language of ``<voice
     languages>``, without its accent: it picks the voice (the language id of a multilingual one) and
@@ -434,8 +441,9 @@ class _Reader:
     """Walks the tree once, gathering text into pieces."""
 
     def __init__(self, lang: str | None, frontend: TextFrontend | None = None,
-                 symbols: bool = True) -> None:
+                 symbols: bool = True, length_of: Callable[[str], int | None] | None = None) -> None:
         self.frontend = frontend
+        self.length_of = length_of or (lambda _name: None)
         self.symbols = symbols
         self.pieces: list[Piece] = []
         self.text: list[str] = []
@@ -513,6 +521,23 @@ class _Reader:
             self.visit(child)
             if child.tail:
                 self.text.append(child.tail)
+
+    def manner(self, element) -> None:
+        """The words of an ``<amazon:emotion>`` in the manner of :mod:`phoonnx.expression` that fits it."""
+        from phoonnx.expression import MANNERS
+
+        name = _EMOTIONS.get((element.get("name") or "").strip().lower())
+        if name is None:
+            self.read(element)
+            return
+        manner = MANNERS[name]
+        much = _INTENSITIES.get((element.get("intensity") or "medium").strip().lower(), 1.0)
+        style = self.style
+        self.styled(element, replace(
+            style, rate=_clamp(style.rate * manner.rate ** much, 0.5, 2.0),
+            volume=_clamp(style.volume * manner.volume ** much, 0.0, 2.0),
+            pitch=_clamp(style.pitch + manner.pitch * much, -_MAX_SEMITONES, _MAX_SEMITONES),
+            effects=style.effects + tuple(effect for effect in manner.effects if effect not in style.effects)))
 
     def fit(self, start: int, duration_ms: int | None, longest_ms: int | None) -> None:
         """Ask the text pieces from `start` on to take `duration_ms` between them (and at most
@@ -640,6 +665,8 @@ class _Reader:
                 effects += ("whisper",)
             if name == "drc" and "drc" not in effects:
                 effects += ("drc",)
+            if name in ("shouted", "shout") and "shout" not in effects:
+                effects += ("shout",)
             phonation = element.get("phonation") or (element.get("value") if name == "phonation" else "")
             if (phonation or "").lower() == "soft" and "soft" not in effects:
                 effects += ("soft",)
@@ -650,6 +677,15 @@ class _Reader:
                 self.style, effects=effects,
                 pitch=_clamp(self.style.pitch + shift, -_MAX_SEMITONES, _MAX_SEMITONES),
                 tract=_clamp(self.style.tract + shift, -_MAX_SEMITONES, _MAX_SEMITONES)))
+        elif tag == "amazon:emotion":
+            self.manner(element)
+        elif tag == "audio" and _SOUND.fullmatch(element.get("src") or ""):
+            name = _SOUND.fullmatch(element.get("src"))[1].lower()
+            ms = self.length_of(name)
+            if ms:  # else the text inside stands for it, as SSML has it for any sound that cannot play
+                self.sound(name, ms, _volume(element.get("soundLevel"), 1.0))
+            else:
+                self.read(element)
         elif tag == "amazon:auto-breaths":
             volume = _volume(element.get("volume"), 1.0)
             ms = _BREATH_MS.get((element.get("duration") or "medium").lower(), 350)
@@ -666,8 +702,8 @@ class _Reader:
             else:
                 self.read(element)
         else:
-            # speak, audio (an <audio src> is not fetched: its fallback text is read), w, token,
-            # lookup, seq, par, amazon:emotion and anything unknown: the words.
+            # speak, audio (an <audio src> on the network is not fetched: its fallback text is read), w, token,
+            # lookup, seq, par and anything unknown: the words.
             self.read(element)
 
 
@@ -698,11 +734,14 @@ def _plain(ssml: str, lang: str | None) -> list[Piece]:
 
 
 def parse_ssml(ssml: str, lang: str | None = None,
-               frontend: TextFrontend | None = None, symbols: bool = True) -> list[Piece]:
+               frontend: TextFrontend | None = None, symbols: bool = True,
+               length_of: Callable[[str], int | None] | None = None) -> list[Piece]:
     """Read `ssml` into pieces to synthesise one after another.
 
     `frontend` reads each ``<say-as>`` with :meth:`scriptconv.frontend.TextFrontend.say_as`, in
     the language in force at the element. Without a frontend, a ``<say-as>`` reads as written.
+    `length_of` gives the length in milliseconds of a sound of the voice, for ``<audio src="sound:laugh">``; the text
+    inside is read for a sound that it answers ``None`` for.
     A voice with no symbol input sets `symbols` to False, and a ``<phoneme>`` then reads its written word.
 
     Silence after the last piece is dropped, and so is the pause an opening
@@ -720,7 +759,7 @@ def parse_ssml(ssml: str, lang: str | None = None,
     except (expat.ExpatError, ET.ParseError, ValueError) as error:
         LOG.info("ssml: not well-formed (%s); reading the text without it", error)
         return _plain(ssml, lang)
-    reader = _Reader(lang, frontend, symbols)
+    reader = _Reader(lang, frontend, symbols, length_of)
     try:
         reader.visit(root)
         reader.flush()
