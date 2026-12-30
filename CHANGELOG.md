@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.3.1a1](https://github.com/TigreGotico/phoonnx/tree/15.3.1a1) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.0a1...15.3.1a1)
+
+**Merged pull requests:**
+
+- fix\(xvits\): the Dutch voice reads with the plain phonemizer, no readings file [\#1611](https://github.com/TigreGotico/phoonnx/pull/1611) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.3.0a1](https://github.com/TigreGotico/phoonnx/tree/15.3.0a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.2.0a1...15.3.0a1)
@@ -333,10 +341,6 @@
 ## [13.3.0a2](https://github.com/TigreGotico/phoonnx/tree/13.3.0a2) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.3.0a1...13.3.0a2)
-
-**Merged pull requests:**
-
-- chore: point the index at the TigreGotico ids of the moved voices [\#1438](https://github.com/TigreGotico/phoonnx/pull/1438) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [13.3.0a1](https://github.com/TigreGotico/phoonnx/tree/13.3.0a1) (2026-12-13)
 

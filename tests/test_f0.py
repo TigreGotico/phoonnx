@@ -1,4 +1,4 @@
-"""Tests for the shared F0 extractors (phoonnx_train.vendor.f0), the
+"""Tests for the shared F0 extractors (phoonnx_train.f0), the
 in-repo ground-truth pitch path used by the FastPitch/Mixer-TTS/StyleTTS2/
 OptiSpeech training engines: ``extract_f0`` (librosa.pyin, default) and
 ``extract_f0_world`` (pyworld dio/harvest, opt-in via the train-pyworld
@@ -7,7 +7,7 @@ extra).
 import numpy as np
 import pytest
 
-from phoonnx_train.vendor.f0 import (
+from phoonnx_train.f0 import (
     EXTRACTOR_TAG,
     extract_f0,
     extract_f0_world,
