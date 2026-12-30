@@ -137,6 +137,20 @@ def test_tokenization_larynx_gruut_ids(tmp_path):
     _assert_upstream_ids(_gruut_voice(written, "glowtts"), fixture["upstream"])
 
 
+def test_tokenization_a_mark_inside_an_ipa_word_is_no_pause():
+    """"." is the syllable break of IPA and ":" stands for its length mark."""
+    from phoonnx.engines.glowtts_config import voice_config_from_larynx
+
+    config = voice_config_from_larynx({}, "0 _\n1 |\n2 ‖\n3 #\n4 a\n5 ˈ\n6 t\n7 \u0303\n", lang_code="en-US")
+    tokenize = config.tokenizer.tokenize
+    assert tokenize("a.ta:t") == tokenize("atat")
+    assert tokenize("a\u0303.ˈa") == tokenize("a\u0303ˈa")
+    assert tokenize("a. a: a") == [3, 4, 3, 2, 3, 4, 3, 1, 3, 4, 3]
+    assert tokenize("a.") == [3, 4, 3, 2, 3]
+    assert tokenize(".a") == [3, 2, 4, 3]
+    assert tokenize("a,a") == [3, 4, 3, 1, 3, 4, 3]
+
+
 def test_tokenization_mimic3_gruut_ids():
     """A native Mimic 3 config gives the upstream ids, blanks and word blanks included.
 
