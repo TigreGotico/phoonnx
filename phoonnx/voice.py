@@ -25,7 +25,7 @@ import numpy as np
 import onnxruntime
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 
-from phoonnx.alignment import UNSET, alignment_model_path, ensure_alignment_session
+from phoonnx.alignment import UNSET, ensure_alignment_session, fold_alignments
 from phoonnx.audio import AudioChunk, PhonemeAlignment, level_audio, stretched_counts, write_wav
 from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, Engine, PhonemeType, _voice_phonemizer, \
     check_lang_supported, get_text_casing, spoken_lang_id, voice_frontend, without_normalizer
@@ -50,10 +50,6 @@ from phoonnx.postprocess import PostProcessing, PostRun
 from phoonnx.spellings import PhoneticSpellings
 from phoonnx.tokenizer import TTSTokenizer
 from phoonnx.util import LOG
-
-
-# Alias kept for callers that imported the sentinel from here before it moved.
-_UNSET = UNSET
 
 # Spellings of the r-coloured vowels for a voice whose map lacks the first one,
 # best first. ɹ comes before r because English phonemizers write ɹ.
@@ -121,12 +117,8 @@ class TTSVoice:
     # ``None`` for voices constructed directly from a session (e.g. tests),
     # which simply skip the on-demand-surgery path.
     model_path: Optional[str] = None
-    # Cache for the on-demand alignment-surgery outcome: unset (sentinel
-    # object, distinguishable from a real ``None`` "surgery ran and failed"
-    # result) until the first ``include_alignments=True`` call actually needs
-    # it, so a voice that never asks for alignments never even imports
-    # ``onnx``. Set to an ``onnxruntime.InferenceSession`` on success, or
-    # ``None`` on a cached negative result (tried once, no dice).
+    # UNSET until a call first asks for alignments, so that other voices never import
+    # ``onnx``; then the patched session, or None when the model cannot give one.
     _alignment_session: Any = field(default=UNSET, repr=False, compare=False)
     # The text frontend, the phonemizer it was built for, and the values it was
     # built from. ``frontend`` rebuilds it when one of them changes.
@@ -796,19 +788,10 @@ class TTSVoice:
     def _render(self, utterance: Utterance, syn_config: SynthesisConfig, include_alignments: bool,
                 post: PostRun) -> AudioChunk:
         """:meth:`render` with the post-processing already loaded."""
-        # Special-token ids for alignment reconstruction, read only when alignments are requested.
-        _idx2char: dict = {}
-        _blank_id = _bos_id = _eos_id = None
         if include_alignments:
-            _tok = self.config.tokenizer
-            _vocab = _tok.vocabulary if _tok is not None else None
-            if _vocab is not None:
-                _idx2char = _vocab.idx2char
-                _blank_id = _tok.blank_id
-                _bos_id = _vocab.bos_id
-                _eos_id = _vocab.eos_id
-            else:  # BPE-style tokenizers have no vocabulary: no alignments, no error
-                include_alignments = False
+            # BPE-style tokenizers have no vocabulary: no alignments, no error.
+            tokenizer = self.config.tokenizer
+            include_alignments = tokenizer is not None and tokenizer.vocabulary is not None
 
         syn_config = self._with_params(syn_config, utterance)
         factor = self._pace_stretch(syn_config)
@@ -833,10 +816,9 @@ class TTSVoice:
         audio = self._level(audio, syn_config)
 
         ids = list(utterance.ids)
-        phoneme_alignments = self._reconstruct_alignments(
-            ids, phoneme_id_samples,
-            _idx2char, _blank_id, _bos_id, _eos_id,
-        ) if phoneme_id_samples is not None else None
+        phoneme_alignments = None
+        if include_alignments and phoneme_id_samples is not None:
+            phoneme_alignments = fold_alignments(ids, phoneme_id_samples, tokenizer)
 
         # VC and SR each change the rate of the samples, so the chunk must
         # report the rate that came back with them, not the voice's native one
@@ -923,22 +905,9 @@ class TTSVoice:
         np.clip(scaled, -1.0, 1.0, out=scaled)
         return scaled.astype(np.float32, copy=False)
 
-    def _alignment_model_path(self) -> Optional[Path]:
-        """Where this voice's alignment-patched model is cached, if it has one."""
-        if not self.model_path:
-            return None
-        return alignment_model_path(self.model_path)
-
     def _ensure_alignment_session(self) -> Optional[onnxruntime.InferenceSession]:
-        """At-most-once, best-effort attempt to retrofit a duration output onto
-        this voice's model.
-
-        Returns an alternate session with the duration tensor exposed as an
-        extra output, or ``None`` when this model cannot produce one. The
-        outcome — including the negative one — is cached on the instance, so
-        the surgery in :mod:`phoonnx.alignment` is attempted at most once per
-        voice.
-        """
+        """A session of this model with a duration output, or None. Tried once per voice, the
+        negative result included."""
         if self._alignment_session is not UNSET:
             return self._alignment_session
 
@@ -956,46 +925,6 @@ class TTSVoice:
 
         self._alignment_session = result
         return result
-
-    @staticmethod
-    def _reconstruct_alignments(
-            phoneme_ids: List[int],
-            phoneme_id_samples: np.ndarray,
-            idx2char: dict,
-            blank_id: Optional[int],
-            bos_id: Optional[int],
-            eos_id: Optional[int],
-    ) -> Optional[List[PhonemeAlignment]]:
-        """Fold per-id sample counts onto the real phonemes.
-
-        Walk ``phoneme_ids`` and their per-id sample counts together. Blank/bos
-        durations are absorbed forward into the next real phoneme; eos duration
-        is absorbed backward into the last real phoneme. This works regardless
-        of the tokenizer's blank_at_start/end settings. Returns ``None`` when
-        the sample counts don't line up one-to-one with the ids (e.g. a padded
-        model input), so callers degrade to "alignments unavailable" rather
-        than emitting a wrong alignment.
-        """
-        if np.size(phoneme_id_samples) != len(phoneme_ids):
-            return None
-        alignments: List[PhonemeAlignment] = []
-        pending: int = 0
-        for pid, n_samples in zip(phoneme_ids, phoneme_id_samples.tolist()):
-            if pid == bos_id or pid == blank_id:
-                pending += n_samples
-            elif pid == eos_id:
-                if alignments:
-                    prev = alignments[-1]
-                    alignments[-1] = PhonemeAlignment(prev.phoneme, prev.num_samples + n_samples)
-            else:
-                token = idx2char.get(pid, "?")
-                alignments.append(PhonemeAlignment(token, pending + n_samples))
-                pending = 0
-        # Absorb any leftover pending (e.g. trailing blank with no phoneme after).
-        if pending and alignments:
-            prev = alignments[-1]
-            alignments[-1] = PhonemeAlignment(prev.phoneme, prev.num_samples + pending)
-        return alignments or None
 
     def synthesize_wav(
             self,
