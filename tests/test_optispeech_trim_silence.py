@@ -41,3 +41,20 @@ def test_trim_audio_cuts_the_silence(tmp_path, extra_samples):
 
     assert sample_rate == SR
     assert SR / 2 < len(audio) < length
+
+
+def test_the_feature_extractor_trims_with_no_trim_arguments(tmp_path):
+    from phoonnx_train.optispeech.dataset.feature_extractors import CommonFeatureExtractor
+
+    path = tmp_path / "clip.wav"
+    length = _clip(path)
+    extractor = CommonFeatureExtractor(
+        sample_rate=SR, n_feats=80, n_fft=1024, hop_length=256, win_length=1024, f_min=0, f_max=8000,
+        center=False, pitch_extractor=lambda **_: lambda wav, mel_length: np.zeros(mel_length),
+        trim_silence=True)
+    extractor.initialize_components()
+
+    wav, mel, energy, pitch = extractor(path)
+
+    assert SR / 2 < len(wav) < length
+    assert mel.shape == (80, len(pitch)) and len(energy) == len(pitch)

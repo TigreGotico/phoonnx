@@ -87,7 +87,7 @@ class FeatureExtractor:
         self.highpass_freq = highpass_freq
         self.loudness_norm_target_db = loudness_norm_target_db
         self.trim_silence = trim_silence
-        self.trim_silence_args = trim_silence_args
+        self.trim_silence_args = trim_silence_args or {}
         self.pitch_extractor_initializer = pitch_extractor
         self.batch_size = batch_size
         # These may load additional models we don't need during training
