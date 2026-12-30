@@ -21,11 +21,10 @@ from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 
 from phoonnx.alignment import UNSET, ensure_alignment_session, fold_alignments
 from phoonnx.audio import AudioChunk, PhonemeAlignment, level_audio, stretched_counts, write_wav
-from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, Engine, _voice_phonemizer, \
+from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, _voice_phonemizer, \
     check_lang_supported, get_text_casing, spoken_lang_id, voice_frontend, without_normalizer
 from scriptconv.graph import DEFAULT_GRAPH
 from phoonnx.engines import detect_engine, get_adapter
-from phoonnx.engines.xvits import XVitsAdapter
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, stages_of
 from phoonnx.engines.base import AdapterSynthesisRequest, BaseOnnxAdapter
 from scriptconv.phonemizers.base import BasePhonemizer, PhonemizedChunks
@@ -247,8 +246,7 @@ class TTSVoice:
                 lang_code=lang_code,
                 phonemizer_lang=phonemizer_lang,
                 phoneme_type=phoneme_type_str,
-                # an x-vits voice has a Piper config that names no engine
-                engine=Engine.XVITS if isinstance(adapter, XVitsAdapter) else None,
+                engine=adapter.ENGINE,
                 engine_params=engine_params,
             )
         except (UnicodeDecodeError, json.JSONDecodeError):

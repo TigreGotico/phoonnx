@@ -69,6 +69,8 @@ class ChatterboxAdapter(BaseOnnxAdapter):
     REPETITION_PENALTY = 1.2
     MAX_NEW_TOKENS = 1000
 
+    READS_TOKENIZER_JSON = True
+
     def __init__(self):
         self.embed_tokens = None
         self.speech_encoder = None
