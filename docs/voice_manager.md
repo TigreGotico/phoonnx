@@ -112,8 +112,15 @@ The `Phoneme Type` line tells you which extra the phonemizer needs. The table li
 | `TINY_VANYA` | `espeak` |
 
 `none` means that the phonemizer needs no extra. The engine of a voice can need a package.
-The Indic Parler voices need the `indic-parler` extra. The voices
-`coqui-it-mai_female-glow-tts` and `coqui-it-mai_male-glow-tts` need `librosa`.
+These voices have a phoneme type with no extra, and their engine needs a package:
+
+| Voices | The engine needs |
+| :--- | :--- |
+| The Indic Parler voices | the `indic-parler` extra |
+| The voices `coqui-it-mai_female-glow-tts` and `coqui-it-mai_male-glow-tts` | `librosa` |
+| The OuteTTS voices | `scipy`, which the `cloning` extra installs |
+| The NeuTTS voices | the `espeak` extra |
+| The voice `libratts/maya/ja` | the `ja` extra |
 
 To count the voices of one type, filter the verbose list. For example, `phoonnx-voices list-voices --verbose | grep -c 'Phonemizer.ESPEAK$'` counts the eSpeak voices.
 

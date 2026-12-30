@@ -27,9 +27,9 @@ an old stable release whose voice commands fail (see
 
 The base install gives the `phoonnx-voices` command line. It runs voices of the phoneme types
 `unicode`, `graphemes`, `f5tts_char`, `f5tts_pinyin`, `vosk`, `shami` and `matoub_kab`. Some
-voices of these types need a package for their engine. The Indic Parler voices need the
-`indic-parler` extra. The two `coqui-it-mai_*-glow-tts` voices need `librosa`. A voice of
-another phoneme type needs an extra, as step 5 shows.
+voices of these types need a package for their engine.
+[Voice manager](voice_manager.md#2-read-what-the-voice-needs) lists them. A voice of another
+phoneme type needs an extra, as step 5 shows.
 
 ## 2. Find and download a voice
 
@@ -557,7 +557,7 @@ It has six fields:
 | `ids` | The token IDs |
 | `streams` | Values that some phonemizers give for each ID, such as `language_ids` from Shami |
 | `params` | Values that the engine adapter learned from the text of this utterance. They join the request parameters of the engine call |
-| `language_id` | The language ID that `prepare()` chose for the text. A call that names a language overrides it. `None` for an utterance that you build yourself, and for phonemic input with no `config.language` |
+| `language_id` | The language ID that `prepare()` chose for the text. A call that names a language overrides it. `None` for an utterance that you build yourself, for a voice with no language map, and for phonemic input with no `config.language` |
 
 `render()` runs the engine and then does the same audio steps as `synthesize()`: level,
 volume, clip, voice conversion and super-resolution. It always returns one `AudioChunk`.

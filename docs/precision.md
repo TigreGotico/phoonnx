@@ -79,11 +79,7 @@ The entry has full files (`precision` is `None`) and an `int8` variant. The `aut
 
 ## 2. Download and load the int8 files
 
-Pocket TTS needs the `pockettts` extra:
-
-```bash
-pip install --pre "phoonnx[pockettts]"
-```
+Pocket TTS needs no extra.
 
 Download the int8 files with `--precision`:
 

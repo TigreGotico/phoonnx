@@ -33,7 +33,7 @@ downloads and `ovos-plugin-manager` for the OVOS plugin.
 
 With nothing else installed, phoonnx runs the ONNX voices of the phoneme types `unicode`,
 `graphemes`, `f5tts_char`, `f5tts_pinyin`, `vosk`, `shami` and `matoub_kab`, except a voice
-whose engine needs a package of its own (see [Usage guide](usage.md#1-install)). The `phoonnx-voices` commands `update-cache`, `list-langs`,
+whose engine needs a package of its own (see [Voice manager](voice_manager.md#2-read-what-the-voice-needs)). The `phoonnx-voices` commands `update-cache`, `list-langs`,
 `list-voices`, `list-available` and `download` also work. `add-alignment` and
 `export --to sherpa` need the `onnx` package from the `streaming` extra.
 
@@ -78,7 +78,7 @@ example `pip install --pre "phoonnx[en,cloning]"`.
 
 ### Which extra a voice needs
 
-The phonemizer of a voice decides which extra it needs. `phoonnx-voices list-voices --verbose`
+The phonemizer of a voice decides which extra its text needs. `phoonnx-voices list-voices --verbose`
 prints it on the `Phoneme Type` line of each voice:
 
 ```
@@ -92,7 +92,7 @@ $ phoonnx-voices list-voices --verbose | grep -A4 'ID:          OpenVoiceOS/phoo
 
 [Voice manager](voice_manager.md#2-read-what-the-voice-needs) maps each phoneme type to its extra.
 For example, `ESPEAK` needs `espeak` and `TUGAPHONE` needs `pt`. `UNICODE` and `GRAPHEMES` need no
-extra.
+extra for the phonemizer. The engine of a voice can need a package, and the same section lists those voices.
 
 A voice that shows `None` names its phonemizer in its own config file. If that phonemizer is
 missing, the voice load stops with an `ImportError` that names the package (see
