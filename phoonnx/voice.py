@@ -127,7 +127,7 @@ def pause_at_line_breaks(text: str) -> str:
     does a line whose last letter belongs to a script with no case, such as Chinese, whose marks are not these."""
     def ended(match: "re.Match[str]") -> str:
         last, closing, spaces, blank, following = match.groups()
-        line = match.start() - (text.rfind("\n", 0, match.start()) + 1)
+        line = match.end(2) - (text.rfind("\n", 0, match.start()) + 1)
         paragraph = "\n" in blank
         if not (last.isdigit() or last.lower() != last.upper()) or line >= _WRAPPED_LINE and not paragraph:
             return match[0]
@@ -199,6 +199,12 @@ class _Join:
     def at_least(self, milliseconds: float) -> None:
         """Owe a silence of *milliseconds* or more."""
         self.owed = max(self.owed, milliseconds / 1000 - self.trailing)
+
+
+def _without_end(counts: Sequence[int], cut: int) -> np.ndarray:
+    """The sample *counts* of consecutive sounds once the last *cut* samples of the audio are gone."""
+    ends = np.cumsum(counts)
+    return np.diff(np.minimum(ends, max(0, int(ends[-1]) - cut)), prepend=0)
 
 
 class _VoiceConversion:
@@ -1332,7 +1338,8 @@ class TTSVoice:
                 chunk = self._render(utterance, config, True, sr_run, vc)
                 chunk = self._with_pauses(chunk, utterance, pauses, include_alignments)
                 kind = end_of(utterance.text, chunk.phonemes)
-                yield self._joined(chunk, join, trailing=not kind and join.shared)
+                chunk = self._joined(chunk, join, trailing=not kind and join.shared)
+                yield chunk
                 audio, rate = np.asarray(chunk.audio_float_array), chunk.sample_rate
                 join.owed, join.trailing = 0.0, edges(audio, rate)[1] / rate
                 if kind:
@@ -1366,11 +1373,12 @@ class TTSVoice:
         if samples is not None and len(samples):
             samples = np.asarray(samples).copy()
             samples[0] += len(silence)
-            samples[-1] = max(0, samples[-1] - cut)
+            samples = _without_end(samples, cut)
         if alignments:
             alignments = list(alignments)
             alignments[0] = replace(alignments[0], num_samples=alignments[0].num_samples + len(silence))
-            alignments[-1] = replace(alignments[-1], num_samples=max(0, alignments[-1].num_samples - cut))
+            counts = _without_end([alignment.num_samples for alignment in alignments], cut)
+            alignments = [replace(alignment, num_samples=int(count)) for alignment, count in zip(alignments, counts)]
         return replace(chunk, audio_float_array=np.concatenate([silence, audio[:len(audio) - cut]]),
                        phoneme_id_samples=samples, phoneme_alignments=alignments,
                        _audio_int16_array=None, _audio_int16_bytes=None)
@@ -1814,9 +1822,15 @@ class TTSVoice:
             join.pauses = pauses_for(piece.reading) if piece.reading else voice_pauses
             if piece.broke:
                 join.owed = 0.0
-            elif piece.edge and join.pauses is not None and join.owed:
-                join.at_least(join.pauses.paragraph if piece.edge == "p" else 0)
+            elif piece.edge == "p" and join.pauses is not None and rate is not None:
+                join.at_least(join.pauses.paragraph)
             join.paid(piece.pause_ms / 1000)
+            if piece.text and rate is not None and (join.pauses is None or piece.duration_ms is not None
+                                                    or piece.max_duration_ms is not None):
+                # The voice's own pauses add nothing to what is owed, and a duration is that of the words alone.
+                if join.owed:
+                    yield passed(silence(int(join.owed * rate), rate))
+                join.owed = join.trailing = 0.0
             if piece.sound is not None or not piece.text:
                 if rate is None:
                     waiting.append(piece)

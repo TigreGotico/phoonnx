@@ -104,15 +104,17 @@ class Passage:
 
 
 _QUOTES = "«»“”„\"‹›"
-_CLOSERS = r"[\s\u00a0\u202f]*[»”\"’)\]›\u2060]*"
-_PARAGRAPH = re.compile(r"[^\S\n]*\n[^\S\n]*(?:\n\s*)+")
+_CLOSERS = r"(?:\s*[»”\"’)\]›\u2060]+)?"
+# passages() runs these two first, so no other pattern meets a long run of white space.
+_BLANK_LINES = re.compile(r"\n\s*\n")
+_SPACES = re.compile(r"[^\S\n]{2,}")
 # "Il part.Elle reste": a space is missing. A lower-case letter before and a capital with a small letter after
 # tell it from "exemple.com", and a short left part stays as it is.
 _NO_SPACE = re.compile(r"(?<=[^\W\d_A-Z]{2})([.!?…])(?=[A-ZÀ-Ý][a-zà-ÿ]+(?:\s|[,;:.!?…]|$))")
 _DOTS = re.compile(r"\s*(?:\.\s?){2,}\.|(?<=\w)\.\.(?!\.)")
 # After one of these and a capital, an opening quote or a dash, a new sentence starts. A sentence splitter that wants
 # the mark next to its word misses the French "Il part ! Elle reste".
-_SENTENCE_END = re.compile(r"([!?…]" + _CLOSERS + r")[\s\u00a0\u202f]+(?=[«“\"—–-]?[\s\u00a0\u202f]*[A-ZÀ-ÝŒ])")
+_SENTENCE_END = re.compile(r"([!?…]" + _CLOSERS + r")\s+(?=(?:[«“\"—–-]\s*)?[A-ZÀ-ÝŒ])")
 _NO_WIDTH = re.compile("[\u200b\u2060\ufeff]")
 _LINE_MARK = re.compile(r"[.,;:!?…—–]" + _CLOSERS + r"$")
 _WRAPPED_AVERAGE = 28
@@ -160,10 +162,11 @@ def passages(text: str) -> Iterator[Passage]:
 
     Dots become one ellipsis, a missing space after a sentence comes back, and the quotation marks go: they
     are silent, and one that stands alone after "?" would be read as a sentence of its own."""
-    text = _DOTS.sub("…", _NO_WIDTH.sub("", text).strip())
+    text = _SPACES.sub(" ", _BLANK_LINES.sub("\n\n", _NO_WIDTH.sub("", text).strip()))
+    text = _DOTS.sub("…", text)
     text = _NO_SPACE.sub(r"\1 ", text)
     blocks: List[str] = []
-    for block in _PARAGRAPH.split(text):
+    for block in text.split("\n\n"):
         block = block.strip()
         if blocks and block[:1].islower() and len(blocks[-1]) >= _WRAPPED_AVERAGE and not _LINE_MARK.search(blocks[-1]):
             blocks[-1] += " " + block  # a page of a book ended in the middle of the sentence
@@ -190,16 +193,22 @@ MARK_SYMBOLS = frozenset(mark for mark, kind in _KIND_OF.items() if kind)
 SENTENCE_ENDS = ("stop", "question", "exclamation", "ellipsis")
 
 
+_AFTER_MARK = re.compile("[ \u00a0\u202f" + re.escape(_QUOTES) + VERSE_LINE_END + ")]*(.?)", re.DOTALL)
+
+
 def marks_of(text: str) -> List[str]:
     """The kind of each mark in *text*, in order. A closing mark that the sentence runs past is an ``aside``."""
     kinds = []
     for match in _MARKS.finditer(text):
         kind = match.lastgroup or ""
-        rest = text[match.end():].lstrip(" \u00a0\u202f" + _QUOTES + VERSE_LINE_END + ")")
-        if kind in ("question", "exclamation") and rest[:1].islower():
+        if kind in ("question", "exclamation") and _AFTER_MARK.match(text, match.end())[1].islower():
             kind = "aside"
         kinds.append(kind)
     return kinds
+
+
+_MOST_PAIRS = 100_000
+"""The alignment compares each mark with each symbol, and no sentence that somebody reads has more than 300 of them."""
 
 
 def _fits(kind: str, symbol: str) -> bool:
@@ -213,6 +222,10 @@ def kinds_of(symbols: Sequence[str], text: Optional[str]) -> List[str]:
     longest common part. A symbol with no mark in the text has the kind it shows."""
     marks = marks_of(text or "")
     rows, columns = len(symbols), len(marks)
+    if rows == columns and all(map(_fits, marks, symbols)):
+        return marks
+    if rows * columns > _MOST_PAIRS:
+        return [_KIND_OF.get(symbol, "") for symbol in symbols]
     best = [[0] * (columns + 1) for _ in range(rows + 1)]
     for i in range(rows - 1, -1, -1):
         for j in range(columns - 1, -1, -1):

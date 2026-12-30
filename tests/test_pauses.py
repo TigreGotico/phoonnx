@@ -3,6 +3,8 @@
 The engine is a fake that makes a tone for each sound and the short silence of a voice at each mark, and it
 gives the samples of each id, so no model runs.
 """
+import time
+
 import numpy as np
 import pytest
 
@@ -11,7 +13,7 @@ from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.pauses import (STYLES, VERSE_LINE_END, Passage, Pauses, end_of, kinds_of, marks_of, passages, pauses_for,
                             widen)
-from phoonnx.voice import TTSVoice, Utterance
+from phoonnx.voice import TTSVoice, Utterance, _without_end, pause_at_line_breaks
 
 RATE = 16000
 SOUND = RATE // 10
@@ -31,13 +33,16 @@ class _Engine(VitsAdapter):
 
     def __init__(self, durations=True):
         super().__init__()
-        self.durations, self.paces = durations, []
+        self.durations, self.paces, self.tail = durations, [], 0
 
     def synthesize(self, request, session):
         self.paces.append(request.params["length_scale"])
         ids = request.phoneme_ids[0].tolist()
         counts = [SOUND if i == 3 else GAP if i >= 5 else 0 for i in ids]
         audio = np.concatenate([_tone(n) if i == 3 else np.zeros(n, np.float32) for i, n in zip(ids, counts)])
+        if self.tail:
+            audio = np.concatenate([audio, np.zeros(self.tail, np.float32)])
+            counts[-1] += self.tail
         return AdapterSynthesisResult(audio=audio, extras={"counts": np.asarray(counts) if self.durations else None})
 
 
@@ -272,3 +277,53 @@ def test_a_mark_with_no_silence_near_it_is_left_alone():
     audio = _tone(RATE)
     out, added = widen(audio, RATE, [("comma", RATE // 2, RATE // 2 + 800)], Pauses())
     assert out is audio and added == [0]
+
+
+@pytest.mark.parametrize("text", ["Hello!" + " " * 20000 + "lowercase", "a" + "\n" * 20000 + "b", "a" + " " * 20000 + "b",
+                                  ")" * 20000, "!" + ")" * 20000 + "x", "!" * 20000 + "a", "a )" * 7000, ". " * 10000 + "x"])
+def test_a_long_run_of_one_character_takes_no_time(text):
+    start = time.perf_counter()
+    for passage in passages(text):
+        marks_of(passage.text)
+    assert time.perf_counter() - start < 0.3
+
+
+def test_many_marks_take_no_time():
+    start = time.perf_counter()
+    assert kinds_of([","] * 4000, "a, b; " * 1500) == ["comma"] * 4000
+    assert time.perf_counter() - start < 0.3
+
+
+def test_a_line_of_fifty_characters_can_be_wrapped_prose():
+    assert pause_at_line_breaks("a" * 49 + "\nb") == "a" * 49 + ",\nb"
+    assert pause_at_line_breaks("a" * 50 + "\nb") == "a" * 50 + "\nb"
+    assert pause_at_line_breaks("a" * 48 + "\u00bb)\nb") == "a" * 48 + "\u00bb)\nb"
+
+
+def test_a_paragraph_element_needs_no_mark(voice):
+    assert _ssml(voice, "<p>un</p><p>Deux</p>")[0] == pytest.approx(900, abs=10)
+
+
+def test_the_silence_that_was_cut_is_not_counted(voice):
+    voice.adapter.tail = RATE // 10
+    assert _ssml(voice, "<emphasis>un</emphasis>, deux")[0] == pytest.approx(200, abs=15)
+
+
+def test_a_cut_longer_than_the_last_sound_keeps_the_sum():
+    assert _without_end([1050, 50, 0], 70).tolist() == [1030, 0, 0]
+    assert _without_end([5, 5], 20).tolist() == [0, 0]
+
+
+def test_the_stop_of_a_story_comes_before_the_plain_words(voice):
+    story = '<amazon:domain name="long-form">un.</amazon:domain>'
+    chunks = voice.synthesize_ssml(f"<speak>{story} deux {story}</speak>", _config("off"))
+    audio = np.concatenate([chunk.audio_float_array for chunk in chunks])
+    # "un" is 0.1 s long. The stop comes right after it, and not between "deux" and the next story.
+    assert np.abs(audio[RATE * 2 // 10:RATE * 5 // 10]).max() < 0.02
+
+
+def test_a_duration_is_that_of_the_words(voice):
+    chunks = list(voice.synthesize_ssml('un. <prosody duration="300ms">Deux trois</prosody>', _config(FLAT)))
+    audio = np.concatenate([chunk.audio_float_array for chunk in chunks])
+    first = int(np.argmax(np.abs(audio[RATE // 4:]) > 0.02)) + RATE // 4
+    assert (len(audio) - first) / RATE == pytest.approx(0.3, abs=0.06)

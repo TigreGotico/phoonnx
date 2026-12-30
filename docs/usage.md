@@ -344,7 +344,9 @@ A mapping can also set `pace` (0.9 is slower than the voice) and `breath` (the l
 for none). A short phrase takes a shorter pause: `Oui, merci.` does not stop as long as a clause of
 three seconds.
 
-The pause between two sentences works with every engine. A pause inside a sentence needs the duration
+The pause between two paragraphs, and after a sentence that ends in `?`, `!` or `…`, works with every engine. A
+pause between sentences that end in a full stop also does, except with an engine that reads several short sentences
+in one go, such as SuperTonic: they stay together and keep the pause that the engine makes. A pause inside a sentence needs the duration
 of each phoneme, as [Phoneme Alignment](#phoneme-alignment) does: a VITS voice has it when the `onnx`
 package is installed. An engine with no durations keeps its own pauses there. `phoonnx.pauses.passages`
 reads the layout first: the line breaks of wrapped prose are spaces, the lines of a list are ends, and

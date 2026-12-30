@@ -246,7 +246,8 @@ punctuation mark, and [Pauses](usage.md#pauses) lists the times. The markup come
 
 * A `<break>` says the whole time of its pause: the mark before it adds nothing, and
   `strength="none"` takes the pause away.
-* The edge of a `<p>` is at least the `paragraph` time.
+* The edge of a `<p>` is at least the `paragraph` time, also when its last sentence has no mark.
+* The time of a `<prosody duration>` is that of its words. The pause before it is not in it.
 * A sentence that ends just before a tag keeps its stop, as in `Il part. <prosody rate="slow">Elle
   reste.</prosody>`.
 * `<amazon:domain name="long-form">` reads its content as a story: longer pauses, a slower pace and
