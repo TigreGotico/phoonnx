@@ -121,7 +121,7 @@ def test_f0_cache_keyed_by_extraction_method(dataset_dir):
     recomputation."""
     import numpy as np
     from phoonnx_train.styletts2.aligner_dataset import AuxMelDataset
-    from phoonnx_train.vendor.f0 import EXTRACTOR_TAG
+    from phoonnx_train.f0 import EXTRACTOR_TAG
 
     lines = ["utt0.wav|mɐɲˈɐ|0"]
     root = str(dataset_dir / "wavs")

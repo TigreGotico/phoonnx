@@ -24,11 +24,11 @@ A voice passes when it loads through its load path and returns clean audio for e
 | `clipped` | more than 1% of the samples at full scale (0.99) |
 | `noise` | a median spectral flatness above 0.3 in the frames within 20 dB of the loudest |
 
-Each bound sits far from the values of working voices. Working voices measured 0.061 to 0.146 s per letter or digit. `too_long` catches a voice that loops or does not stop, also in a language without a verified ASR model.
+On full sentences, working voices measured 0.061 to 0.146 s per letter or digit, far from both bounds. On a short or number-only text ("A.", "1999.", "5 km/h"), two working piper voices measured up to 0.62 s per letter or digit. Thus a sentence file for the sweep needs full sentences, else `too_long` loses its margin. The standard sentence files have at least 21 letters per sentence. `too_long` catches a voice that loops or does not stop, also in a language without a verified ASR model.
 
 Where an ASR model is verified for the language, the tool also transcribes the audio and records WER and CER. A wrong token id or a wrong phonemizer gives fluent audio that says the wrong thing, and only the transcript shows it. Coloured noise and speech under noise also pass the audio checks. For a language without a verified ASR model, `ok` means that the audio has none of the faults above. It does not mean that the speech is intelligible.
 
-Before the tool compares the reference and the transcript, it reads the numbers with text2spoken, composes both texts to NFC, converts them to lower case and replaces punctuation and symbols with a space. Letters and combining marks stay, so the Hindi virama and the Cyrillic stress mark are part of the word. The nonspacing marks of the Arabic script (the blocks U+0600 to U+06FF and U+08A0 to U+08FF) are removed for every language, because the ASR models do not write them, in Persian and Urdu as in Arabic. For Arabic, the tool also folds the letter variants.
+Before the tool compares the reference and the transcript, it reads the numbers with text2spoken, composes both texts to NFC, converts them to lower case and replaces punctuation and symbols with a space. Letters and combining marks stay, so the Hindi virama and the Cyrillic stress mark are part of the word. The nonspacing marks of the Arabic script (the blocks U+0600 to U+06FF, U+0870 to U+08FF and U+10EC0 to U+10EFF) are removed for every language. The Persian ASR model cannot write them: its token table holds none. Arabic and Urdu use Whisper, and no measurement shows what it writes for these marks. For Arabic, the tool also folds the letter variants.
 
 ## Install
 
@@ -50,7 +50,7 @@ An ASR model that does not know a language still returns fluent text, so its WER
 python scripts/voice_sweep.py floor --out floor.json --reference-dir refs/
 ```
 
-Each language entry names the ASR model (`model`), its Hugging Face `repo`, the `commit` of the snapshot that the session loaded, the `precision` that ran (`int8`, or `full` when the export has no int8 graphs), and the package `versions` (see below).
+Each language entry names the ASR model (`model`), its Hugging Face `repo`, the `commit` of the snapshot that the session loaded, the `precision` that ran (`int8`, or `full` when the int8 graphs cannot be loaded: the export has none, or an offline cache does not hold them), and the package `versions` (see below).
 
 The file also stores two FLEURS sentences per verified language. The sweep adds them to that language's sentences, so the transcript is checked on real text in the language. With `--reference-dir`, `floor` also saves one FLEURS clip per language, with its text, for the voices that clone a speaker.
 

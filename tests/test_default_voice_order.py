@@ -52,3 +52,14 @@ def test_bundled_entry_replaces_the_cached_copy(tmp_path):
     old = _manager(tmp_path, "old.json", {MMS_KAB: stale})
 
     assert old.voices[MMS_KAB].lang == "kab"
+
+
+def test_pt_br_default_is_the_piper_miro_voice(tmp_path):
+    """A pt-BR voice added to the index does not change the pt-BR default."""
+    from phoonnx.opm import PhoonnxTTSPlugin
+
+    plugin = PhoonnxTTSPlugin.__new__(PhoonnxTTSPlugin)
+    plugin.lang2voice = {}
+    plugin.model_manager = _manager(tmp_path, "fresh.json", {})
+
+    assert plugin.get_default_voice("pt-BR").voice_id == "OpenVoiceOS/pipertts_pt-BR_miro"

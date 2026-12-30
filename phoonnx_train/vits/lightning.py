@@ -75,6 +75,11 @@ class VitsModel(pl.LightningModule):
         input_features: Optional[Dict[str, Any]] = None,
         # a language embedding in the text encoder, added to every input token
         encoder_lang: bool = False,
+        # per-token prosody conditioning of the prior (0 channels = off);
+        # prosody_dropout is the share of utterances trained without it
+        prosody_channels: int = 0,
+        prosody_dropout: float = 0.1,
+        prosody_frame: bool = False,
         # training
         dataset: Optional[List[Union[str, Path]]] = None,
         learning_rate: float = 2e-4,
@@ -137,6 +142,8 @@ class VitsModel(pl.LightningModule):
             input_layer=self.hparams.input_layer,
             input_features=self.hparams.input_features,
             encoder_lang=self.hparams.encoder_lang,
+            prosody_channels=self.hparams.prosody_channels,
+            prosody_frame=self.hparams.prosody_frame,
         )
         self.model_d = MultiPeriodDiscriminator(
             use_spectral_norm=self.hparams.use_spectral_norm
@@ -298,7 +305,8 @@ class VitsModel(pl.LightningModule):
             generator=split_generator,
         )
 
-    def forward(self, text, text_lengths, scales, sid=None, speaker_embedding=None, lid=None):
+    def forward(self, text, text_lengths, scales, sid=None, speaker_embedding=None, lid=None,
+                prosody=None, durations=None, dp_cond=None):
         noise_scale = scales[0]
         length_scale = scales[1]
         noise_scale_w = scales[2]
@@ -311,6 +319,9 @@ class VitsModel(pl.LightningModule):
             sid=sid,
             speaker_embedding=speaker_embedding,
             lid=lid,
+            prosody=prosody,
+            durations=durations,
+            dp_cond=dp_cond,
         )
 
         return audio
@@ -385,6 +396,7 @@ class VitsModel(pl.LightningModule):
         outputs = self.model_g(
             x, x_lengths, spec, spec_lengths, sid=speaker_ids,
             speaker_embedding=batch.d_vectors, lid=batch.language_ids,
+            prosody=self._prosody_input(batch),
             **self._encoder_inputs(batch),
         )
         (
@@ -453,6 +465,17 @@ class VitsModel(pl.LightningModule):
             self.log("loss_gen_all", loss_gen_all)
 
             return loss_gen_all
+
+    def _prosody_input(self, batch: Batch) -> Optional[torch.Tensor]:
+        """The batch prosody, zeroed for some utterances in training, so the model
+        also learns to speak without it."""
+        if self.hparams.prosody_channels <= 0 or batch.prosody is None:
+            return None
+        prosody = batch.prosody
+        if self.training and self.hparams.prosody_dropout > 0:
+            keep = torch.rand(prosody.size(0), 1, 1, device=prosody.device)
+            prosody = prosody * (keep >= self.hparams.prosody_dropout).to(prosody.dtype)
+        return prosody
 
     def _encoder_inputs(self, batch: Batch) -> Dict[str, torch.Tensor]:
         """Keyword arguments of ``model_g`` that the text-encoder input of the batch needs besides its ids."""

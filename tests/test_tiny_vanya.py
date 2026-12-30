@@ -1,7 +1,7 @@
 """Tiny Vanya (region23/tiny-vanya): its upstream config, its token path and the speaker of each graph.
 
 tests/fixtures/tiny_vanya_m1.json is onnx/m1.json of region23/tiny-vanya at
-6c70de90541d739bc468d436d91741efd1d66973 without its pronunciation table.
+4c2bd5ccae1fd397c192d4bcb2d9962a2c6acc20 without its pronunciation table.
 Upstream's ``tiny_vanya.text`` gives a token the id of its place in ``symbols``,
 and ``onnx_infer.Speech`` feeds the place of the voice in ``voices``.
 """
@@ -11,13 +11,17 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import numpy as np
+import pytest
+from huggingface_hub import get_hf_file_metadata
 
 from phoonnx import compat
 from phoonnx.config import (AudioPost, Engine, PhonemeType, Stages, SynthesisConfig,
                             VoiceConfig)
 from phoonnx.engines.base import AdapterSynthesisRequest
 from phoonnx.engines.tinyvoca import TinyVocaAdapter
+from phoonnx.model_manager import TTSModelManager
 from phoonnx.voice import TTSVoice
+from tests.conftest import retry_download
 
 UPSTREAM = json.loads((Path(__file__).parent / "fixtures" / "tiny_vanya_m1.json").read_text(encoding="utf-8"))
 
@@ -126,3 +130,16 @@ def test_clause_chunks_stay_one_call_per_clause():
     list(voice.synthesize("Привет, как дела?",
                           SynthesisConfig(audio=AudioPost(normalize=False), stages=Stages(chunk="clause"))))
     assert session.run.call_count == 2
+
+
+@pytest.mark.parametrize("voice_id,model_sha256,step", [
+    ("tiny-vanya/M1/ru", "91c131aef9ea12692d0159130102e3f4be7903c83f5d8403faf20fee924af1f7", 1178743),
+    ("tiny-vanya/F1/ru", "a18f51254af1ee68d73e4294764b6d4f819de4d5079a2d3beb517fd85be01dc6", 1044576),
+])
+def test_the_index_loads_the_released_files_of_each_voice(tmp_path, voice_id, model_sha256, step):
+    """The sha256 values are those of SHA256SUMS in Tiny Vanya v0.4.14. The test reads the network."""
+    manager = TTSModelManager(cache_path=str(tmp_path / "voices.json"))
+    manager.merge_default_voices()
+    info = manager.voices[voice_id]
+    assert retry_download(get_hf_file_metadata, info.model_url).etag == model_sha256
+    assert retry_download(info.download_config)["step"] == step

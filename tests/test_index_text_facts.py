@@ -86,7 +86,8 @@ def test_the_catalogue_language_is_the_voice_s_own(manager, voice_id):
 
 # a config.json that states its text path, and an index entry that lists another one
 STATED = {"engine": "phoonnx", "phoneme_type": "espeak", "alphabet": "ipa", "lang_code": "be",
-          "phoneme_id_map": {"_": [0], "^": [1], "$": [2], " ": [3], "a": [4]}, "num_symbols": 5}
+          "phoneme_id_map": {"_": [0], "^": [1], "$": [2], " ": [3], "a": [4]}, "num_symbols": 5,
+          "audio": {"sample_rate": 22050}}
 
 
 def test_the_config_json_text_path_wins_over_the_index():
@@ -114,7 +115,7 @@ def test_the_warning_reads_an_index_value_set_as_a_plain_string():
 
 
 def test_a_voice_with_no_config_json_reads_its_text_path_from_the_index():
-    info = TTSModelInfo(voice_id="test/voice", lang="be", engine="vits", model_url="https://x/m.onnx",
+    info = TTSModelInfo(voice_id="test/voice", lang="be", engine="libratts", model_url="https://x/m.onnx",
                         phoneme_type="espeak", alphabet="ipa", phonemizer_model="variant")
     loaded = info.config
     assert (loaded.phoneme_type.value, loaded.alphabet.value, loaded.phonemizer_model) == ("espeak", "ipa", "variant")

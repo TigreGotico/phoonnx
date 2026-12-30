@@ -19,7 +19,6 @@ NO_INDEX_VOICE = {
     "vits_streaming": "a mode of a VITS voice, selected by streaming: true",
     "yourtts": "the OpenVoiceOS-Model-Exports/yourtts-multi-graphemes configs wait for an ASR round trip",
     "zipvoice": "clones per request; no converted model in the Phoonnx organisation",
-    "xvits": "the fdemelo/x-vits weights are not mirrored yet",
 }
 
 
