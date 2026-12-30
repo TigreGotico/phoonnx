@@ -1,7 +1,7 @@
 """What ``python -m phoonnx_train.train`` shows and builds for fixed options.
 
 ``tests/fixtures/train_help.txt`` holds the help text and ``tests/fixtures/train_parity/``
-the facts of three chained CPU runs of one epoch and the output of the option errors.
+the facts of four chained CPU runs of one epoch and the output of the option errors.
 To write them again, run this file with ``PHOONNX_WRITE_GOLDEN=1``.
 
 No float result is stored, because it differs between CPUs and torch releases. The
@@ -126,6 +126,21 @@ def test_runs(toy, tmp_path, monkeypatch, caplog):
                                "--resume-from-checkpoint", str(source), *args)
         facts["tensors_equal_to_source"] = sum(torch.equal(state[k], v) for k, v in source_state.items())
         _check(FIXTURES / f"{name}.json", _json(facts))
+
+    # the same dataset with two speakers, started from the single-speaker checkpoint
+    multi = tmp_path / "multi"
+    shutil.copytree(toy, multi)
+    config = rt.dataset_config(multi)
+    config["num_speakers"] = 2
+    (multi / "config.json").write_text(json.dumps(config), encoding="utf-8")
+    rows = [json.loads(line) for line in (multi / "dataset.jsonl").read_text(encoding="utf-8").splitlines()]
+    (multi / "dataset.jsonl").write_text(
+        "".join(json.dumps(dict(row, speaker_id=i % 2)) + "\n" for i, row in enumerate(rows)), encoding="utf-8")
+    facts, _, state = _run(monkeypatch, caplog, multi, tmp_path / "single_speaker",
+                           "--resume-from-single-speaker-checkpoint", str(source))
+    facts["tensors_equal_to_source"] = sum(k in state and state[k].shape == v.shape and torch.equal(state[k], v)
+                                           for k, v in source_state.items())
+    _check(FIXTURES / "single_speaker.json", _json(facts))
 
 
 ERRORS = {
