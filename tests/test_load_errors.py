@@ -15,7 +15,7 @@ from phoonnx.voice import TTSVoice
 @pytest.fixture
 def fake_runtime():
     with patch("phoonnx.voice.make_session", return_value=MagicMock()) as session, \
-            patch("phoonnx.voice.detect_engine", return_value=MagicMock()):
+            patch("phoonnx.voice.detect_engine", return_value=MagicMock(ENGINE=None)):
         yield session
 
 

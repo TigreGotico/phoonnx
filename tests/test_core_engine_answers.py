@@ -1,4 +1,4 @@
-"""The core asks an adapter what it needs, and names no engine of its own."""
+"""The core asks an adapter for the engine of the voice config and for its tokenizer file."""
 import ast
 from pathlib import Path
 
