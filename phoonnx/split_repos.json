@@ -4,21 +4,6 @@
   "from": "Phoonnx/phoonnx-fastpitch",
   "rev": "740b32cef74d2ea00c6b80547c35344ef9b6ba8f"
  },
- "OpenVoiceOS-Model-Exports/fastpitch-en_us-ljspeech-gruut": {
-  "folder": "coqui-ljspeech-fastpitch",
-  "from": "Phoonnx/phoonnx-fastpitch",
-  "rev": "740b32cef74d2ea00c6b80547c35344ef9b6ba8f"
- },
- "OpenVoiceOS-Model-Exports/fastpitch-en_us-ljspeech_speedyspeech-gruut": {
-  "folder": "coqui-ljspeech-speedyspeech",
-  "from": "Phoonnx/phoonnx-fastpitch",
-  "rev": "740b32cef74d2ea00c6b80547c35344ef9b6ba8f"
- },
- "OpenVoiceOS-Model-Exports/fastpitch-en_us-vctk-gruut": {
-  "folder": "coqui-vctk-fastpitch",
-  "from": "Phoonnx/phoonnx-fastpitch",
-  "rev": "740b32cef74d2ea00c6b80547c35344ef9b6ba8f"
- },
  "OpenVoiceOS-Model-Exports/glowtts-be_by-common-graphemes": {
   "folder": "coqui-be-common-voice-glow-tts",
   "from": "Phoonnx/phoonnx-glowtts",
@@ -166,11 +151,6 @@
  },
  "OpenVoiceOS-Model-Exports/glowtts-en_us-kathleen-gruut": {
   "folder": "en-us-kathleen",
-  "from": "Phoonnx/phoonnx-glowtts",
-  "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
- },
- "OpenVoiceOS-Model-Exports/glowtts-en_us-ljspeech-coqui-gruut": {
-  "folder": "coqui-en-ljspeech-glow-tts",
   "from": "Phoonnx/phoonnx-glowtts",
   "rev": "b796c880d58fbc8043515762a009e0d705e71fae"
  },
@@ -1978,11 +1958,6 @@
   "folder": "facebook__mms-tts-deu-German_Standard",
   "from": "Phoonnx/phoonnx-mms",
   "rev": "ec8861fb20cade4d7a51604402442c032302ebd1"
- },
- "OpenVoiceOS-Model-Exports/vits-de-thorsten-gruut": {
-  "folder": "de-thorsten-vits",
-  "from": "Phoonnx/phoonnx-coqui-vits",
-  "rev": "6521f9d61ae4700874469d72881c973b8a97aa8e"
  },
  "OpenVoiceOS-Model-Exports/vits-de_de-eva_k-x_low-espeak": {
   "folder": "piper__de_DE-eva_k-x_low",

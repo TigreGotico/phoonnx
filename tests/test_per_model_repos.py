@@ -186,6 +186,29 @@ class TestAfterTheMirrorIsDeleted(_Cache):
         self.assertEqual(path.read_bytes(), b"graph")
 
 
+COQUI_GRUUT = {
+    "fastpitch-en_us-ljspeech-gruut": ("fastpitch", "coqui-ljspeech-fastpitch"),
+    "fastpitch-en_us-ljspeech_speedyspeech-gruut": ("fastpitch", "coqui-ljspeech-speedyspeech"),
+    "fastpitch-en_us-vctk-gruut": ("fastpitch", "coqui-vctk-fastpitch"),
+    "glowtts-en_us-ljspeech-coqui-gruut": ("glowtts", "coqui-en-ljspeech-glow-tts"),
+    "vits-de-thorsten-gruut": ("coqui-vits", "de-thorsten-vits"),
+}
+
+
+class TestACoquiGruutVoiceCachedFromTheMirror(_Cache):
+    """The mirrors hold configs that give the stress marks ids, so no Coqui gruut repo routes to one."""
+
+    def test_the_config_comes_from_the_model_repo(self):
+        for name, (family, folder) in COQUI_GRUUT.items():
+            repo = f"OpenVoiceOS-Model-Exports/{name}"
+            with self.subTest(repo=repo):
+                files = {f"{folder}/model.onnx": b"graph", f"{folder}/config.json": b"mirror"}
+                self.snapshot(PINNED, files, mtime=1000, repo=f"Phoonnx/phoonnx-{family}")
+                match = HF_URL.match(index_url(repo, "config.json"))
+                self.snapshot(match["rev"], {"config.json": b"own"}, mtime=1000, repo=repo)
+                self.assertEqual(_hf_fetch(index_url(repo, "config.json")).read_bytes(), b"own")
+
+
 class TestAGraphWhoseWeightsWereCutOff(_Cache):
     """The cache holds a mirror graph but not the external data it names, as after an interrupted download."""
 
