@@ -1,4 +1,3 @@
-import importlib.util
 import json
 import logging
 import os
@@ -13,7 +12,7 @@ from phoonnx.config import PhonemeType, Alphabet, lang_id_for, lang_key
 from phoonnx.tokenizer import TTSTokenizer, phoneme_map_seed, untrained_map_symbols
 from phoonnx.version import VERSION_STR
 from phoonnx_train.dataset_loaders import Utterance, ensure_audio_path, load_source
-from phoonnx_train.leak_check import HashList, describe
+from phoonnx_train.leak_check import describe
 from phoonnx_train.quality_filter import (FilterSpec, apply_quality_filters, configure_asr_model,
                                           configure_speaker_model, configure_vad_model, log_filter_summary,
                                           parse_filter_spec)
@@ -27,6 +26,7 @@ from phoonnx_train.preprocess.workers import process_utterances
 from phoonnx_train.preprocess.writer import _CACHE_PATH_FIELDS, PathEncoder
 from phoonnx_train.preprocess.identity import (phonemizer_identity, phonemizer_registry,
                                               prepare_text)
+from phoonnx_train.preprocess.checks import check_options
 
 _LOGGER = logging.getLogger("preprocess")
 
@@ -534,76 +534,10 @@ def cli(
     """
     # the parameters are the only locals here, and each names a field of Settings
     settings = Settings(**locals())
-    if metrics_out or metrics_in:
-        # Checked first: the sidecar is written after the filter metrics are computed.
-        try:
-            import pandas  # noqa: F401
-            import pyarrow  # noqa: F401
-        except ImportError as e:
-            raise click.UsageError(f"--metrics-out and --metrics-in need pandas and pyarrow "
-                                   f"({e.name} is missing); install phoonnx[train-data]") from None
-
-    # Split any comma-separated sources into a flat list.
-    sources: List[str] = [s.strip() for spec in input_sources for s in spec.split(",") if s.strip()]
-
-    config = settings.preprocessor_config(sources)
-
-    # Setup logging
-    level = logging.DEBUG if config.debug else logging.INFO
-    logging.basicConfig(level=level)
-    logging.getLogger().setLevel(level)
-    logging.getLogger("numba").setLevel(logging.WARNING)
-
-    # Validation
-    if config.single_speaker and (config.speaker_id is not None):
-        _LOGGER.fatal("--single-speaker and --speaker-id cannot both be provided")
-        raise click.Abort()
-
-    num_langs = max(lang_id_map.values(), default=-1) + 1
-    if num_langs_flag is not None:
-        if not lang_id_map:
-            raise click.UsageError("--num-langs needs --lang-id-map")
-        if num_langs_flag < num_langs:
-            raise click.UsageError(f"--num-langs {num_langs_flag} is below the highest id of --lang-id-map "
-                                   f"plus one, {num_langs}")
-        num_langs = num_langs_flag
-    if lang_id_map:
-        if language_id is None:
-            language_id = lang_id_for(lang_id_map, language)
-            if language_id is None:
-                raise click.UsageError(f"--lang-id-map has no id for --language {language}: "
-                                       "add the language to the map, or give --language-id")
-        elif not 0 <= language_id < num_langs:
-            raise click.UsageError(f"--language-id {language_id} is not an id of --lang-id-map: "
-                                   f"its ids are 0 to {num_langs - 1}")
-
-    if segment_map and importlib.util.find_spec("phonematcher") is None:
-        raise click.UsageError("--segment-map needs phonematcher: install phoonnx[train-features]")
-    if segment_map and prev_config:
-        raise click.UsageError(
-            "--segment-map cannot be combined with --prev-config: the previous "
-            "config's phoneme map is kept, and its own tokenizer reads the corpus.")
-    # the default seed table holds single code points, not segments
-    corpus_only_map = corpus_only_map or segment_map
-    if teacher_config and not phonevits:
-        raise click.UsageError("--teacher-config needs --phonevits")
-    if (drop_leaks or fail_on_contained) and not leak_hashes:
-        raise click.UsageError("--drop-leaks and --fail-on-contained need --leak-hashes")
-    try:
-        test_hashes = HashList(leak_hashes) if leak_hashes else None
-    except ValueError as e:
-        raise click.BadParameter(str(e), param_hint="--leak-hashes")
-    if phonevits and resume:
-        raise click.UsageError("--phonevits cannot be combined with --resume: "
-                               "the grapheme id range and the word spans cover the whole corpus.")
-    if resume and corpus_only_map:
-        raise click.UsageError(
-            "--resume cannot be combined with --corpus-only-map: resuming "
-            "reprocesses only new rows, so it cannot reconstruct a corpus-only "
-            "phoneme map from the already-written rows (symbols occurring only "
-            "in those rows would be lost). Rerun without --resume, or without "
-            "--corpus-only-map."
-        )
+    checked = check_options(settings)
+    settings, config, sources = checked.settings, checked.config, checked.sources
+    num_langs, test_hashes = checked.num_langs, checked.test_hashes
+    language_id, corpus_only_map = settings.language_id, settings.corpus_only_map
 
     # Create directories
     config.output_dir.mkdir(parents=True, exist_ok=True)
