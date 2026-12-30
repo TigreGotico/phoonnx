@@ -15,7 +15,7 @@ if TYPE_CHECKING:  # heavy imports — only needed for type annotations
     import pytorch_lightning as pl
     import torch
 
-from phoonnx.compat import PIPER_GRAPH_INPUTS, to_piper_config, to_sherpa_tokens
+from phoonnx.formats import PIPER_GRAPH_INPUTS, to_piper_config, to_sherpa_tokens
 from phoonnx.config import lang_id_for
 from phoonnx.errors import ExportNotSupported
 from phoonnx_train.engines.base import BaseTrainingEngine, TrainingEngineConfig
@@ -530,12 +530,12 @@ def _dataset_config(dataset_files: List[Path]) -> Dict[str, Any]:
 # ------------------------------------------------------------------
 
 def _write_tokens_txt(phoneme_id_map: Dict[str, Any], path: Path) -> None:
-    """Write the sherpa-onnx ``tokens.txt`` of :func:`phoonnx.compat.to_sherpa_tokens`."""
+    """Write the sherpa-onnx ``tokens.txt`` of :func:`phoonnx.formats.to_sherpa_tokens`."""
     path.write_text(to_sherpa_tokens(phoneme_id_map), encoding="utf-8")
 
 
 def _write_piper_json(model_config: Dict[str, Any], path: Path) -> None:
-    """Write the Piper-shaped config of :func:`phoonnx.compat.to_piper_config`."""
+    """Write the Piper-shaped config of :func:`phoonnx.formats.to_piper_config`."""
     with open(path, "w", encoding="utf-8") as f:
         json.dump(to_piper_config(model_config), f, indent=2, ensure_ascii=False)
 
@@ -546,9 +546,9 @@ def write_sidecars(model_config: Dict[str, Any], output_dir: Path, stem: str,
 
     ``<stem>.json`` is always written: the training config in phoonnx's own
     format, so the export folder loads on its own. ``--piper`` adds
-    ``<stem>.piper.json`` (:func:`phoonnx.compat.to_piper_config`) and
+    ``<stem>.piper.json`` (:func:`phoonnx.formats.to_piper_config`) and
     ``--generate-tokens`` adds sherpa-onnx's ``<stem>.tokens.txt``
-    (:func:`phoonnx.compat.to_sherpa_tokens`). ``phoonnx-voices export`` turns the
+    (:func:`phoonnx.formats.to_sherpa_tokens`). ``phoonnx-voices export`` turns the
     folder into a Piper or sherpa-onnx voice, after it checks that the target gives
     the ids of the voice.
     """

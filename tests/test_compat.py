@@ -1,11 +1,11 @@
-"""phoonnx.compat: a third-party config converts to the native config.json and reads back to the same ids."""
+"""phoonnx.formats: a third-party config converts to the native config.json and reads back to the same ids."""
 import copy
 import json
 import warnings
 
 import pytest
 
-from phoonnx import compat
+from phoonnx import formats
 from phoonnx.config import Alphabet, Engine, PhonemeType, VoiceConfig
 from tests.config_fixtures import (CANONICAL, COQUI, PIPER, TRANSFORMERS, VOSK, assert_same_voice,
                                    piper_ids)
@@ -38,7 +38,7 @@ def native_read_back(native, tmp_path):
 def test_piper_ids_equal_the_loader_and_piper_itself(tmp_path):
     sentences = [["a", "b"], ["a", " ", "b", "!"]]
     old = legacy(PIPER)
-    native = compat.convert_config(PIPER)
+    native = formats.convert_config(PIPER)
     new = native_read_back(native, tmp_path)
     assert_same_voice(old, new, sentences)
     for sentence in sentences:
@@ -48,7 +48,7 @@ def test_piper_ids_equal_the_loader_and_piper_itself(tmp_path):
 
 def test_vosk_ids(tmp_path):
     old = legacy(VOSK)
-    new = native_read_back(compat.convert_config(VOSK), tmp_path)
+    new = native_read_back(formats.convert_config(VOSK), tmp_path)
     assert_same_voice(old, new, [["a0", "sch"]])
     # vosk_tts reads ^ 0 p 0 p 0 $
     assert new.tokenizer.tokenize(["a0", "sch"]) == [1, 0, 10, 0, 20, 0, 2]
@@ -59,7 +59,7 @@ def test_mimic3_pins_its_language(tmp_path):
     tokens = tmp_path / "phonemes.txt"
     tokens.write_text("0 _\n1 ^\n2 $\n3 a\n", encoding="utf-8")
     old = legacy(MIMIC3, tokens_txt=str(tokens))
-    native = compat.convert_config(MIMIC3, tokens=tokens, lang_code="fr")
+    native = formats.convert_config(MIMIC3, tokens=tokens, lang_code="fr")
     new = native_read_back(native, tmp_path)
     assert_same_voice(old, new, [["a"]])
     assert new.lang_code == "en" and new.engine == Engine.MIMIC3
@@ -67,7 +67,7 @@ def test_mimic3_pins_its_language(tmp_path):
 
 def test_coqui_ids(tmp_path):
     old = legacy(COQUI)
-    new = native_read_back(compat.convert_config(COQUI), tmp_path)
+    new = native_read_back(formats.convert_config(COQUI), tmp_path)
     assert_same_voice(old, new, [["a", "b"]])
     # VitsCharacters: pad 0, punctuations, characters, blank last; the blank sits between the symbols
     assert new.tokenizer.tokenize(["a", "b"]) == [5, 3, 5, 4, 5]
@@ -77,7 +77,7 @@ def test_transformers_ids(tmp_path):
     kwargs = dict(vocab=TRANSFORMERS_VOCAB, tokenizer_config=TRANSFORMERS_TOKENIZER, phoneme_type="graphemes",
                   alphabet="unicode", lang_code="en")
     old = legacy({"sampling_rate": 16000}, **kwargs)
-    new = native_read_back(compat.convert_config({"sampling_rate": 16000}, **kwargs), tmp_path)
+    new = native_read_back(formats.convert_config({"sampling_rate": 16000}, **kwargs), tmp_path)
     assert_same_voice(old, new, [["a", "b"], ["b", " ", "a"]])
     # the MMS tokenizer puts its pad token between the characters and at both ends
     assert new.tokenizer.tokenize(["a", "b"]) == [0, 1, 0, 2, 0]
@@ -87,7 +87,7 @@ def test_convert_config_reads_files_for_the_companions(tmp_path):
     (tmp_path / "vocab.json").write_text(json.dumps(TRANSFORMERS_VOCAB), encoding="utf-8")
     (tmp_path / "tokenizer_config.json").write_text(json.dumps(TRANSFORMERS_TOKENIZER), encoding="utf-8")
     (tmp_path / "config.json").write_text('{"sampling_rate": 22050}', encoding="utf-8")
-    native = compat.convert_config(tmp_path / "config.json", vocab=tmp_path / "vocab.json",
+    native = formats.convert_config(tmp_path / "config.json", vocab=tmp_path / "vocab.json",
                                    tokenizer_config=tmp_path / "tokenizer_config.json",
                                    phoneme_type="graphemes", alphabet="unicode", lang_code="en")
     assert native["phoneme_id_map"] == TRANSFORMERS_VOCAB
@@ -99,14 +99,14 @@ def test_tokens_txt_ids(tmp_path):
     tokens.write_text(TOKENS_TXT, encoding="utf-8")
     config = {"pad": "_", "audio": {"sample_rate": 22050}}
     old = legacy(config, tokens_txt=str(tokens))
-    new = native_read_back(compat.convert_config(config, tokens=tokens), tmp_path)
+    new = native_read_back(formats.convert_config(config, tokens=tokens), tmp_path)
     assert_same_voice(old, new, [["a", "b"]])
     assert new.tokenizer.tokenize(["a", "b"]) == [0, 3, 0, 4, 0]
 
 
 def test_canonical_config_ids(tmp_path):
     old = legacy(CANONICAL)
-    new = native_read_back(compat.convert_config(CANONICAL), tmp_path)
+    new = native_read_back(formats.convert_config(CANONICAL), tmp_path)
     assert_same_voice(old, new, [["a", "b"]])
     assert new.tokenizer.tokenize(["a", "b"]) == [0, 2, 0, 3, 0]
 
@@ -114,7 +114,7 @@ def test_canonical_config_ids(tmp_path):
 def test_raw_text_engine_converts_to_an_empty_symbol_table(tmp_path):
     config = {"engine": "omnivoice"}
     old = legacy(config)
-    native = compat.convert_config(config)
+    native = formats.convert_config(config)
     new = native_read_back(native, tmp_path)
     assert native["phoneme_id_map"] == {} and native["engine"] == "omnivoice"
     assert_same_voice(old, new, [["a"]])
@@ -123,7 +123,7 @@ def test_raw_text_engine_converts_to_an_empty_symbol_table(tmp_path):
 
 
 def test_engine_override_names_a_raw_text_voice_without_a_config_key(tmp_path):
-    native = compat.convert_config({}, engine="supertonic")
+    native = formats.convert_config({}, engine="supertonic")
     assert native["engine"] == "supertonic" and native["audio"]["sample_rate"] == 44100
 
 
@@ -132,10 +132,10 @@ def test_converted_native_config_round_trips_byte_equal(tmp_path):
     tokens.write_text(TOKENS_TXT, encoding="utf-8")
     for config, companions in [(PIPER, dict(lang_code="en-us")), ({"sampling_rate": 16000}, TRANSFORMERS),
                                ({"pad": "_", "audio": {"sample_rate": 22050}}, dict(tokens=tokens))]:
-        native = compat.convert_config(config, **companions)
+        native = formats.convert_config(config, **companions)
         again = native_read_back(native, tmp_path).to_dict()
         assert json.dumps(again, ensure_ascii=False) == json.dumps(native, ensure_ascii=False)
 
 
 def test_native_config_loads_without_a_warning(tmp_path):
-    native_read_back(compat.convert_config(PIPER), tmp_path)
+    native_read_back(formats.convert_config(PIPER), tmp_path)
