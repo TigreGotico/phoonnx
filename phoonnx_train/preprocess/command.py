@@ -12,7 +12,7 @@ import torch
 from phoonnx.config import PhonemeType, Alphabet, lang_id_for, lang_key
 from phoonnx.tokenizer import TTSTokenizer, phoneme_map_seed, untrained_map_symbols
 from phoonnx.version import VERSION_STR
-from phoonnx_train.dataset_loaders import PreprocessorConfig, Utterance, ensure_audio_path, load_source
+from phoonnx_train.dataset_loaders import Utterance, ensure_audio_path, load_source
 from phoonnx_train.leak_check import HashList, describe
 from phoonnx_train.quality_filter import (FilterSpec, apply_quality_filters, configure_asr_model,
                                           configure_speaker_model, configure_vad_model, log_filter_summary,
@@ -22,6 +22,7 @@ from phoonnx_train.preprocess.phoneme_map import DEFAULT_SPECIAL_PHONEME_ID_MAP,
 from phoonnx_train.preprocess.phonevits_rows import check_unreadable, phonevits_fields, phonevits_symbols
 from phoonnx_train.preprocess.resume import (_has_rewritten_audio_path, _read_jsonl, _row_key, _utt_key,
                                              _written_audio_base)
+from phoonnx_train.preprocess.settings import Settings
 from phoonnx_train.preprocess.workers import process_utterances
 from phoonnx_train.preprocess.writer import _CACHE_PATH_FIELDS, PathEncoder
 from phoonnx_train.preprocess.identity import (phonemizer_identity, phonemizer_registry,
@@ -531,6 +532,8 @@ def cli(
         click.Abort: If mutually exclusive CLI options are provided (e.g., both --single-speaker and --speaker-id).
         ValueError: If finetuning with a previous config and the new dataset contains phonemes not present in that config and drop_extra_phonemes is False.
     """
+    # the parameters are the only locals here, and each names a field of Settings
+    settings = Settings(**locals())
     if metrics_out or metrics_in:
         # Checked first: the sidecar is written after the filter metrics are computed.
         try:
@@ -543,34 +546,7 @@ def cli(
     # Split any comma-separated sources into a flat list.
     sources: List[str] = [s.strip() for spec in input_sources for s in spec.split(",") if s.strip()]
 
-    # Create a config object from click arguments for easier passing
-    config = PreprocessorConfig(
-        input_dir=Path(sources[0]) if sources else Path(""),
-        output_dir=output_dir,
-        language=language,
-        sample_rate=sample_rate,
-        cache_dir=cache_dir or output_dir / "cache" / str(sample_rate),
-        max_workers=max_workers or os.cpu_count() or 1,
-        single_speaker=single_speaker,
-        speaker_id=speaker_id,
-        phoneme_type=PhonemeType(phoneme_type),
-        alphabet=Alphabet(alphabet),
-        phonemizer_model=phonemizer_model,
-        text_casing=text_casing,
-        dataset_name=dataset_name,
-        audio_quality=audio_quality,
-        skip_audio=skip_audio,
-        debug=debug,
-        add_diacritics=add_diacritics,
-        dataset_format=dataset_format,
-        text_column=text_column,
-        audio_column=audio_column,
-        speaker_column=speaker_column,
-        phonemes_column=phonemes_column,
-        lang_column=lang_column,
-        segment_map=segment_map,
-        phonevits=phonevits,
-    )
+    config = settings.preprocessor_config(sources)
 
     # Setup logging
     level = logging.DEBUG if config.debug else logging.INFO
