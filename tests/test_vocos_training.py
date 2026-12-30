@@ -38,10 +38,10 @@ def test_mel_defaults_match_acoustic_models():
     assert mel.fmax == 8000.0
 
 
-def test_mel_defaults_match_vits_config_source():
-    """Cross-check against phoonnx_train/vits/config.py itself so the two
+def test_mel_defaults_match_vits_source():
+    """Cross-check against phoonnx_train/vits/lightning.py itself so the two
     files cannot drift silently."""
-    cfg = (Path(__file__).parent.parent / "phoonnx_train" / "vits" / "config.py").read_text()
+    cfg = (Path(__file__).parent.parent / "phoonnx_train" / "vits" / "lightning.py").read_text()
     mel = MelConfig()
     assert f"filter_length: int = {mel.n_fft}" in cfg
     assert f"hop_length: int = {mel.hop_length}" in cfg

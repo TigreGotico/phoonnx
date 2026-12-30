@@ -38,7 +38,8 @@ class _Recorder:
 def _runtime(**defaults):
     return {
         "inter_channels": 5,
-        "predictor": {"stats": {"lf0_std": 0.5}, "styles": STYLES, "token_feats": 0},
+        "predictor": {"stats": {"lf0_std": 0.5, "energy_std": 2.0, "tilt_std": 4.0}, "styles": STYLES,
+                      "token_feats": 0},
         "durations_styles": STYLES,
         "defaults": {"noise_scale": 0.5, "noise_scale_w": 0.25, "length_scale": 1.5,
                      "pp_temperature": "0,0", "pp_guidance": "1.0,2.0", "style_temperature": {},
@@ -161,7 +162,7 @@ def test_padding_stays_zero_in_the_sampled_prosody():
 
 def test_decode_gates_pitch_by_voicing_and_clips_it():
     y = np.array([[[9.0, 9.0, 9.0], [1.0, 2.0, 3.0], [0.4, 0.6, 1.7], [5.0, 6.0, 7.0]]], np.float32)
-    out = XVitsAdapter._decode(y, np.array([[[1, 1, 0]]], np.float32))
+    out = _adapter(None, [0.0] * 3)._decode(y, np.array([[[1, 1, 0]]], np.float32))
     # [lf0 where voicing > 0.5, voicing clipped to [0, 1], energy], masked
     np.testing.assert_allclose(out[0], [[0.0, 2.0, 0.0], [0.4, 0.6, 0.0], [5.0, 6.0, 0.0]])
 
@@ -240,7 +241,7 @@ def test_unknown_emphasis_mode_names_the_valid_ones():
 
 
 def test_synthesize_requires_every_graph_and_the_runtime_file():
-    with pytest.raises(RuntimeError, match="dp_cond_path"):
+    with pytest.raises(RuntimeError, match="runtime_path"):
         XVitsAdapter().synthesize(_request(), _encoder())
 
 
