@@ -14,7 +14,10 @@ from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.pauses import (heard, STYLES, VERSE_LINE_END, Passage, Pauses, end_of, kinds_of, marks_of, passages, pauses_for,
                             widen)
-from phoonnx.voice import TTSVoice, Utterance, _without_end, pause_at_line_breaks
+from phoonnx.encoders import Utterance
+from phoonnx.line_breaks import pause_at_line_breaks
+from phoonnx.pacing import without_end
+from phoonnx.voice import TTSVoice
 
 RATE = 16000
 SOUND = RATE // 10
@@ -336,8 +339,8 @@ def test_the_silence_that_was_cut_is_not_counted(voice):
 
 
 def test_a_cut_longer_than_the_last_sound_keeps_the_sum():
-    assert _without_end([1050, 50, 0], 70).tolist() == [1030, 0, 0]
-    assert _without_end([5, 5], 20).tolist() == [0, 0]
+    assert without_end([1050, 50, 0], 70).tolist() == [1030, 0, 0]
+    assert without_end([5, 5], 20).tolist() == [0, 0]
 
 
 def test_the_stop_of_a_story_comes_before_the_plain_words(voice):

@@ -1,7 +1,7 @@
 """A line break ends a phrase, so a voice pauses there."""
 import pytest
 
-from phoonnx.voice import pause_at_line_breaks
+from phoonnx.line_breaks import pause_at_line_breaks
 
 
 @pytest.mark.parametrize("text, paused", [

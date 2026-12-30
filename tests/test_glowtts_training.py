@@ -2,10 +2,8 @@
 
 Torch is not part of the test environment: the engine registry, config
 handling and quality presets are all importable without torch (heavy
-imports are deferred until a model is actually built or exported), and the
-Monotonic Alignment Search dynamic-programming fallback is pure numpy,
-loaded here by file path so the glowtts model modules (which need torch)
-are never imported.
+imports are deferred until a model is actually built or exported). The
+Monotonic Alignment Search tests need torch.
 
 The torch-dependent behavior (Lightning training step, checkpoint resume,
 ONNX export + onnxruntime inference at multiple sequence lengths,
@@ -24,10 +22,16 @@ from phoonnx_train.engines import get_engine, list_engines
 from phoonnx_train.engines.base import TrainingEngineConfig
 from phoonnx_train.engines.glowtts import _QUALITY_PRESETS, GlowTTSTrainingEngine
 
-_MAS = Path(__file__).parent.parent / "phoonnx_train" / "glowtts" / "monotonic_align.py"
-spec = importlib.util.spec_from_file_location("glowtts_mas", _MAS)
-mas = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(mas)
+
+
+def _mas_path(neg, t_ys, t_xs):
+    """The path GlowTTS computes for ``neg`` [b, t_y, t_x] with these true lengths."""
+    torch = pytest.importorskip("torch")
+    from phoonnx_train.glowtts.glow import maximum_path
+
+    mask = ((np.arange(neg.shape[1])[None, :] < t_ys[:, None])[:, :, None]
+            & (np.arange(neg.shape[2])[None, :] < t_xs[:, None])[:, None, :])
+    return maximum_path(torch.from_numpy(neg), torch.from_numpy(mask)).numpy()
 
 
 # ---------------------------------------------------------------- registry
@@ -121,7 +125,7 @@ def test_mas_numpy_monotonic_and_boundary():
     rng = np.random.default_rng(0)
     for t_y, t_x in [(1, 1), (5, 1), (7, 3), (12, 12)]:
         neg = rng.normal(size=(1, t_y, t_x)).astype(np.float32)
-        p = mas._maximum_path_numpy(
+        p = _mas_path(
             neg, np.array([t_y], np.int32), np.array([t_x], np.int32))
         # exactly one token per frame
         assert (p[0, :t_y].sum(axis=1) == 1).all(), (t_y, t_x)
@@ -139,7 +143,7 @@ def test_mas_numpy_prefers_high_likelihood_path():
     neg = np.full((1, t, t), -10.0, dtype=np.float32)
     for i in range(t):
         neg[0, i, i] = 0.0
-    p = mas._maximum_path_numpy(
+    p = _mas_path(
         neg, np.array([t], np.int32), np.array([t], np.int32))
     assert (p[0].argmax(axis=1) == np.arange(t)).all()
 
@@ -151,7 +155,7 @@ def test_mas_numpy_ragged_batch_padding_untouched():
     neg = rng.normal(size=(2, 10, 8)).astype(np.float32)
     t_ys = np.array([10, 4], np.int32)
     t_xs = np.array([8, 3], np.int32)
-    p = mas._maximum_path_numpy(neg, t_ys, t_xs)
+    p = _mas_path(neg, t_ys, t_xs)
     assert p[1, 4:, :].sum() == 0
     assert p[1, :, 3:].sum() == 0
     assert (p[1, :4].sum(axis=1) == 1).all()
@@ -162,7 +166,7 @@ def test_mas_numpy_zero_scores_still_valid_path():
     well-formed monotonic path rather than looping or dropping frames."""
     t_y, t_x = 9, 4
     neg = np.zeros((1, t_y, t_x), dtype=np.float32)
-    p = mas._maximum_path_numpy(
+    p = _mas_path(
         neg, np.array([t_y], np.int32), np.array([t_x], np.int32))
     idx = p[0].argmax(axis=1)
     assert (p[0].sum(axis=1) == 1).all()

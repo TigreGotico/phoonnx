@@ -76,7 +76,7 @@ def test_a_mark_after_the_last_skipped_block_keeps_its_word():
 
 
 def test_ssml_phoneme_on_a_voice_with_no_symbols_reads_its_word(monkeypatch):
-    warnings = _warnings(monkeypatch, "phoonnx.ssml")
+    warnings = _warnings(monkeypatch, "phoonnx.ssml.reader")
     ssml = 'I like <phoneme alphabet="ipa" ph="təˈmeɪtoʊ">tomato</phoneme> soup.'
     (piece,) = parse_ssml(ssml, "en", symbols=False)
     assert piece.text == "I like tomato soup."

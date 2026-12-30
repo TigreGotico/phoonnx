@@ -307,31 +307,31 @@ class VoiceConfig:
     @staticmethod
     def is_mimic3(config: dict[str, Any]) -> bool:
         """Whether *config* is a mimic3 voice."""
-        from phoonnx.compat import LoadRequest, Mimic3Loader
+        from phoonnx.formats import LoadRequest, Mimic3Loader
         return Mimic3Loader.detect(LoadRequest(config=config))
 
     @staticmethod
     def is_piper(config: dict[str, Any]) -> bool:
         """Whether *config* is a piper voice."""
-        from phoonnx.compat import LoadRequest, PiperLoader
+        from phoonnx.formats import LoadRequest, PiperLoader
         return PiperLoader.detect(LoadRequest(config=config))
 
     @staticmethod
     def is_vosk(config: dict[str, Any]) -> bool:
         """Whether *config* is an alphacep vosk-tts voice."""
-        from phoonnx.compat import LoadRequest, VoskLoader
+        from phoonnx.formats import LoadRequest, VoskLoader
         return VoskLoader.detect(LoadRequest(config=config))
 
     @staticmethod
     def is_coqui_vits(config: dict[str, Any]) -> bool:
         """Whether *config* is a Coqui VITS grapheme voice."""
-        from phoonnx.compat import CoquiLoader, LoadRequest
+        from phoonnx.formats import CoquiLoader, LoadRequest
         return CoquiLoader.detect(LoadRequest(config=config))
 
     @staticmethod
     def is_phoonnx(config: dict[str, Any]) -> bool:
         """Whether *config* is a native phoonnx voice."""
-        from phoonnx.compat import LoadRequest, PhoonnxLoader
+        from phoonnx.formats import LoadRequest, PhoonnxLoader
         return PhoonnxLoader.detect(LoadRequest(config=config))
 
     @property
@@ -349,14 +349,14 @@ class VoiceConfig:
 
         A config with a ``phoonnx_version`` key is native. Any other config is a third-party
         format, such as Piper, Coqui or sherpa-onnx, and loads through its reader in
-        :mod:`phoonnx.compat`. ``options`` are the keyword parameters of
-        :func:`phoonnx.compat.build_voice_config`.
+        :mod:`phoonnx.formats`. ``options`` are the keyword parameters of
+        :func:`phoonnx.formats.build_voice_config`.
 
         Raises:
             ValueError: If the format needs a companion file that was not given, if the
                 config gives no sample rate, or if a required field is null.
         """
-        from phoonnx.compat import build_voice_config
+        from phoonnx.formats import build_voice_config
 
         return build_voice_config(config, **options)
 

@@ -469,13 +469,6 @@ class OrpheusAdapter(BaseOnnxAdapter):
                                       extras={"frames": len(streams[0]),
                                               "tokens": len(token_ids)})
 
-    # required by the ABC but unused — synthesize() drives the AR loop.
-    def build_feed_dict(self, request, session):
-        raise NotImplementedError("Orpheus is autoregressive — use synthesize()")
-
-    def parse_outputs(self, outputs, request, output_names=None):
-        raise NotImplementedError("Orpheus is autoregressive — use synthesize()")
-
     @staticmethod
     def detect(config: Optional[Dict[str, Any]] = None,
                session: Optional[onnxruntime.InferenceSession] = None) -> bool:
