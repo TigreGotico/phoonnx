@@ -147,6 +147,7 @@ class TTSVoice:
                 phoneme_lengths=np.array([1], dtype=np.int64),
                 speaker_id=0,
                 language_id=0,
+                # Not _voice_params(): the adapter's defaults only, with no inference block or engine_params.
                 params=dict(self._engine_defaults),
             )
             self.adapter.synthesize(request, self.session)
@@ -596,8 +597,8 @@ class TTSVoice:
 
     def _voice_length_scale(self) -> Any:
         """The voice's own length scale, the one a call's is measured against: the voice's
-        ``engine_params``, then its ``inference`` block, then the engine's default, then 1.
-        It is the order of :meth:`_voice_params`."""
+        ``engine_params``, then its ``inference`` block, then the engine's default, then 1."""
+        # Unlike _voice_params(), a None in engine_params falls through to the next layer, and the last value is 1.
         for value in (self.config.engine_params.get("length_scale"), self.config.length_scale,
                       self._engine_defaults.get("length_scale")):
             if value is not None:
@@ -656,6 +657,7 @@ class TTSVoice:
         audio = level_audio(audio, syn_config, self.config.sample_rate)
         volume = syn_config.audio.volume
         if isinstance(self.adapter, BaseOnnxAdapter):
+            # Not _call_params(): no adapter defaults, inference block or call scales reach output_gain.
             volume *= self.adapter.output_gain({**self.config.engine_params, **syn_config.extra})
         if volume == 1.0:
             return np.clip(audio, -1.0, 1.0).astype(np.float32, copy=False)
@@ -745,6 +747,7 @@ class TTSVoice:
         pitch_range = piece.pitch_range
         if not semitones and pitch_range == 1.0:
             return {}, False
+        # Not _call_params(): the pitch hooks get no inference block and no call scales.
         params = {**self._engine_defaults,
                   **self.config.engine_params, **base.extra}
         session = self.session
