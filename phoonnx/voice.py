@@ -76,7 +76,7 @@ class TTSVoice:
 
     @cached_property
     def _languages(self) -> LanguageReaders:
-        return LanguageReaders(self)
+        return LanguageReaders()
 
     def __post_init__(self):
         try:
@@ -89,7 +89,7 @@ class TTSVoice:
 
         # Made at load, so that concurrent first requests share one.
         self._post = PostProcessing()
-        self._languages = LanguageReaders(self)
+        self._languages = LanguageReaders()
 
         # Phonemizer
         if self.phonemizer is None:
@@ -376,10 +376,10 @@ class TTSVoice:
             *its* language (which may differ from the target's).
         :return: List of phonemes for each sentence.
         """
-        name = self._languages.entry(lang or self.config.lang_code)
+        name = self._languages.entry(self, lang or self.config.lang_code)
         if name is None:
             return self.frontend.phonemize(text, Stages(diacritize=False, lang=lang))
-        return self._languages.encoder(name).frontend.phonemize(text, Stages(diacritize=False, lang=name))
+        return self._languages.encoder(self, name).frontend.phonemize(text, Stages(diacritize=False, lang=name))
 
     def _iter_phonemes(
             self, text: str, src_alphabet: Alphabet, tgt_alphabet: Alphabet, stages: Stages,
@@ -445,8 +445,8 @@ class TTSVoice:
                 and config.input_alphabet in (None, Alphabet.GRAPHEMES)):
             # id 0 of a multi-language model reads IPA: no phonemizer
             config = replace(config, input_alphabet=Alphabet.IPA)
-        elif (name := self._languages.entry(language_id)) is not None:
-            encoder = self._languages.encoder(name)
+        elif (name := self._languages.entry(self, language_id)) is not None:
+            encoder = self._languages.encoder(self, name)
             config = replace(config, stages=replace(stages_of(config), lang=name))
         for utterance in self._read(text, config, encoder):
             yield replace(utterance, language_id=language_id)

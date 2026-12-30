@@ -279,3 +279,23 @@ def test_ssml_with_a_numeric_language_id_reads_through_its_entry():
     voice = _voice()
     list(voice.synthesize_ssml("<speak>casa</speak>", syn_config=SynthesisConfig(language=3)))
     assert int(voice.feeds[-1]["langid"][0]) == 3
+
+
+def test_a_dropped_voice_is_freed_at_once():
+    """Nothing that a voice owns points back at it, so its session does not wait for the cycle collector."""
+    import gc
+    import weakref
+
+    voice = _voice()
+    list(voice.prepare("casa", SynthesisConfig(language="gl")))
+    for check in voice._languages.checks.values():
+        check.join(timeout=30)
+    assert list(voice._languages.encoders) == ["gl"]
+    seen = weakref.ref(voice)
+    gc.collect()
+    gc.disable()
+    try:
+        del voice
+        assert seen() is None
+    finally:
+        gc.enable()

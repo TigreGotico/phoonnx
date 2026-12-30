@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 def provenance_block(voice: "TTSVoice", name: Optional[str] = None) -> Tuple[Any, Optional[str]]:
     """The recorded identity of language *name* (default: the voice's language), and
     that language when the map holds it."""
-    name = voice._languages.entry(name or voice.config.lang_code)
+    name = voice._languages.entry(voice, name or voice.config.lang_code)
     if name is not None:
         return voice.config.phonemizer_identity_by_lang[name], name
     return voice.config.phonemizer_identity, None
@@ -45,7 +45,7 @@ def check_provenance(voice: "TTSVoice", voice_name: str, frontend: Optional[Text
         known = {field.name for field in dataclasses.fields(PhonemizerIdentity)}
         trained = PhonemizerIdentity(**{key: value for key, value in recorded.items() if key in known})
         if name is not None:
-            frontend = voice._languages.encoder(name).frontend
+            frontend = voice._languages.encoder(voice, name).frontend
         elif frontend is None:
             frontend = voice.frontend
         # identity() leaves the engine cache alone. An engine that runs for it, as
