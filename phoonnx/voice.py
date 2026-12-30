@@ -201,17 +201,18 @@ class _Join:
         self.owed = max(self.owed, milliseconds / 1000 - self.trailing)
 
 
-def _count(counts: np.ndarray, index: int, extra: int) -> None:
-    """Add *extra* samples to the sound at *index* of *counts*. A cut goes on into the sounds beside it, nearest first."""
-    if extra >= 0:
-        counts[index] += extra
-        return
-    for near in sorted(range(len(counts)), key=lambda i: abs(i - index)):
-        taken = min(int(counts[near]), -extra)
-        counts[near] -= taken
-        extra += taken
-        if not extra:
-            return
+def _changed(counts: np.ndarray, scale: float, changes: Sequence[Tuple[int, int]], owners: Sequence[int]) -> np.ndarray:
+    """The samples of each sound after the *changes* of :func:`phoonnx.pauses.widen`.
+
+    A silence that was put in belongs to the mark that asked for it, by its index in *owners*. One that was cut
+    comes off the sounds that held it. *scale* is the samples of the audio for one of *counts*."""
+    ends = np.cumsum(counts) * scale
+    kept = ends - sum(np.clip(ends - at, 0, -size) for at, size in changes if size < 0)
+    changed = np.diff(np.round(kept / scale).astype(np.int64), prepend=0)
+    for owner, (_, size) in zip(owners, changes):
+        if size > 0:
+            changed[owner] += round(size / scale)
+    return changed
 
 
 def _without_end(counts: Sequence[int], cut: int) -> np.ndarray:
@@ -1435,7 +1436,8 @@ class TTSVoice:
         symbols = [None if i in silent else vocabulary.idx2char.get(i, "?") for i in chunk.phoneme_ids]
         kinds = iter(kinds_of([s for s in symbols if s in MARK_SYMBOLS], utterance.text))
         # Voice conversion and super-resolution can change the number of samples.
-        ends = np.cumsum(samples) * (len(audio) / max(1, int(np.sum(samples))))
+        scale = len(audio) / max(1, int(np.sum(samples)))
+        ends = np.cumsum(samples) * scale
         spans, owners, start, open_ = [], [], 0, None
         for index, symbol in enumerate(symbols):
             if symbol in MARK_SYMBOLS:
@@ -1448,11 +1450,9 @@ class TTSVoice:
                     spans.append((open_[0], start, begins))
                     owners.append(open_[1])
                 open_, start = None, int(ends[index])
-        audio, added = widen(audio, chunk.sample_rate, spans, pauses)
-        if keep and any(added):
-            samples = np.asarray(samples).copy()
-            for index, extra in zip(owners, added):
-                _count(samples, index, extra)
+        audio, changes = widen(audio, chunk.sample_rate, spans, pauses)
+        if keep and any(size for _, size in changes):
+            samples = _changed(np.asarray(samples), scale, changes, owners)
             dropped = {"phoneme_id_samples": samples, "phoneme_alignments": self._as_written(
                 self._reconstruct_alignments(
                     list(chunk.phoneme_ids), samples, vocabulary.idx2char, tokenizer.blank_id, vocabulary.bos_id,

@@ -81,7 +81,10 @@ class SymbolEncoder:
     """:attr:`phoonnx.config.VoiceConfig.final_marks` of the voice."""
 
     def _given(self, symbols: Sequence[str]) -> List[str]:
-        """*symbols* with the mark that ends them as the voice reads it best."""
+        """*symbols* with the mark that ends them as the voice reads it best.
+
+        The symbols are one chunk, which the default ``Stages.chunk`` makes one sentence. In a longer chunk only
+        its last mark changes: the frontend does not say where the sentences inside it end."""
         given = list(symbols)
         if given and given[-1] in self.final_marks:
             given[-1:] = self.final_marks[given[-1]]

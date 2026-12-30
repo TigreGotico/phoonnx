@@ -289,21 +289,22 @@ _TOO_LONG = 1.5
 
 
 def widen(audio: np.ndarray, rate: int, spans: Sequence[Tuple[str, int, int]],
-          pauses: Pauses) -> Tuple[np.ndarray, List[int]]:
+          pauses: Pauses) -> Tuple[np.ndarray, List[Tuple[int, int]]]:
     """Give each mark inside a sentence the silence that *pauses* asks for.
 
     :param audio: The mono samples of one sentence.
     :param rate: The samples in one second.
     :param spans: ``(kind, start, end)`` of each mark: the samples between the sounds on its two sides.
-    :returns: The new audio, and the samples added at each span (below zero where a silence was cut).
+    :returns: The new audio, and for each span the sample of *audio* where the change starts and the samples added
+        there, below zero where that many samples were cut.
 
     The silence goes in at the quietest point of the span, with a fade of a few milliseconds on each side. A mark
     where the voice did not come near silence stays as it is, because a stop there would cut a sound. A silence far
     longer than its mark asks for loses its middle."""
     levels, size = _levels(audio, rate)
-    added = [0] * len(spans)
+    changes = [(0, 0)] * len(spans)
     if not len(levels) or not levels.max():
-        return audio, added
+        return audio, changes
     quiet = levels.max() * _QUIET
     given, audio = audio, audio.copy()
     pieces: List[np.ndarray] = []
@@ -328,21 +329,22 @@ def widen(audio: np.ndarray, rate: int, spans: Sequence[Tuple[str, int, int]],
         excess = int(silent - target * _TOO_LONG) if target > 0 else 0
         if max(missing, excess) < rate // 100:
             continue
-        excess = max(0, excess)
-        stops = (left + right + 1) // 2 * size - excess // 2
-        starts = stops + excess
+        stops = starts = (left + right + 1) // 2 * size
+        if excess >= rate // 100:
+            stops = max(left * size, stops - excess // 2)
+            starts = min((right + 1) * size, stops + excess)
         if stops < done:  # the same silence as the mark before
             continue
-        fade = min(size * 2, stops - done, len(audio) - starts)
-        if fade > 0:
-            slope = np.linspace(1.0, 0.0, fade, dtype=np.float32)
-            audio[stops - fade:stops] *= slope
-            audio[starts:starts + fade] *= slope[::-1]
+        fade_out, fade_in = min(size * 2, stops - done), min(size * 2, len(audio) - starts)
+        if starts > stops:  # what is left of the silence can be shorter than a fade
+            fade_out, fade_in = min(fade_out, stops - left * size), min(fade_in, (right + 1) * size - starts)
+        audio[stops - fade_out:stops] *= np.linspace(1.0, 0.0, fade_out, dtype=np.float32)
+        audio[starts:starts + fade_in] *= np.linspace(0.0, 1.0, fade_in, dtype=np.float32)
         pieces += [audio[done:stops], np.zeros(max(0, missing), dtype=np.float32)]
-        done, added[number] = starts, missing if missing > 0 else -excess
+        done, changes[number] = starts, (stops, missing if missing > 0 else stops - starts)
     if not pieces:
-        return given, added
-    return np.concatenate([*pieces, audio[done:]]).astype(np.float32), added
+        return given, changes
+    return np.concatenate([*pieces, audio[done:]]).astype(np.float32), changes
 
 
 def between(audio: np.ndarray, rate: int, kind: str, pauses: Pauses) -> int:
