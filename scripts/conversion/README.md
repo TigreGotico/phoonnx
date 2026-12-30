@@ -45,6 +45,13 @@ Converts coqui `tts_models/*/glow-tts` (GlowTTS / flow). GlowTTS already takes
 `input_lengths` as an explicit ONNX input, so it is dynamic without the mask fix;
 the same `voice_config_from_coqui` tokenization rules (sort + phonemizer) apply.
 
+## `coqui_common/`
+
+The model code that two or three of the Coqui exporters share. Each exporter puts its
+own folder and `coqui_common/` on `sys.path`. Where the two folders hold modules of the
+same package (`generic`, `glow_tts`), the `__init__.py` of the exporter extends the
+package path.
+
 ## `neutts/`
 
 Exports a NeuTTS Air / VieNeu-TTS / Akiti-TTS backbone (a `Qwen3ForCausalLM` that emits
@@ -94,8 +101,8 @@ directly with `TTSVoice.load("inflect-micro-en.onnx")`. Swap in
 
 ## Licensing
 
-The vendored model code under `coqui_fastpitch_export/` and `coqui_glowtts_export/`
-is derived from [idiap/coqui-ai-TTS](https://github.com/idiap/coqui-ai-TTS)
+The vendored model code under `coqui_fastpitch_export/`, `coqui_glowtts_export/` and
+`coqui_common/` is derived from [idiap/coqui-ai-TTS](https://github.com/idiap/coqui-ai-TTS)
 (**MPL-2.0**) and from [nipponjo](https://github.com/nipponjo)'s FastPitch/Mixer
 attention. Those files retain their upstream license; see `NOTICE`.
 
