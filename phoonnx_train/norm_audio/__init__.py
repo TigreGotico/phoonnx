@@ -81,7 +81,7 @@ def cache_norm_audio(
     if ignore_cache or (not audio_spec_path.exists()):
         if audio_norm_tensor is None:
             # Load pre-cached normalized audio
-            audio_norm_tensor = torch.load(audio_norm_path)
+            audio_norm_tensor = torch.load(audio_norm_path, weights_only=True)
 
         audio_spec_tensor = spectrogram_torch(
             y=audio_norm_tensor,
@@ -96,6 +96,6 @@ def cache_norm_audio(
     if audio_spec_tensor is None:
         # A cache hit still has to read the file to know its length, but here
         # that happens in whichever worker owns this utterance.
-        audio_spec_tensor = torch.load(audio_spec_path, map_location="cpu")
+        audio_spec_tensor = torch.load(audio_spec_path, map_location="cpu", weights_only=True)
 
     return audio_norm_path, audio_spec_path, audio_spec_tensor.size(-1)

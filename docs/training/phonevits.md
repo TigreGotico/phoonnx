@@ -101,6 +101,8 @@ python -m phoonnx_train.preprocess -i DATASET -o train_out -l pt-PT --sample-rat
   --num-langs 16 --teacher-config IberianVITS_dii_o2i/config.json
 ```
 
+> **Warning:** A checkpoint can contain code, and this command can run that code. Read the [warning about checkpoints](training.md#resuming-and-fine-tuning) before you use a file from another person.
+
 Train:
 
 ```bash

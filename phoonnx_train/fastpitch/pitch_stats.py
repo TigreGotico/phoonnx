@@ -11,7 +11,7 @@ import logging
 from pathlib import Path
 from typing import Iterable, List, Optional, Tuple
 
-from phoonnx_train.vendor.f0 import get_extractor_tag
+from phoonnx_train.f0 import get_extractor_tag
 
 _LOG = logging.getLogger(__name__)
 
