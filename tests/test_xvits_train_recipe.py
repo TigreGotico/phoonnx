@@ -95,7 +95,7 @@ class RecipeTest(unittest.TestCase):
         self.assertEqual((config["num_speakers"], config["speaker_id_map"]), (2, {"happy": 0, "sad": 1}))
 
     def test_a_whispered_style_is_unvoiced(self):
-        utts = {f"{style}_{i}": {"dur": np.array([10, 10]), "vfrac": np.full(2, voiced)}
+        utts = {f"{style}_{i}": {"dur": np.array([10, 10], np.int16), "vfrac": np.full(2, voiced, np.float32)}
                 for style, voiced in (("happy", 0.8), ("neutral", 0.7), ("whisper", 0.05)) for i in range(2)}
         with tempfile.TemporaryDirectory() as d:
             torch.save({"utts": utts}, Path(d) / "p.pt")
