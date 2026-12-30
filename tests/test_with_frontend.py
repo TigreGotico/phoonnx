@@ -5,13 +5,16 @@ vocabulary holds the letters a to p and the space, with ids that do not equal
 their positions.
 """
 import json
+import sys
+import types
 from unittest.mock import MagicMock, patch
 
+import numpy as np
 import pytest
 from scriptconv.frontend import FrontendConfig, TextFrontend
 from scriptconv.phonemizers.enums import Alphabet, Phonemizer
 
-from phoonnx.config import SynthesisConfig, VoiceConfig
+from phoonnx.config import AudioPost, SpeakerReference, SynthesisConfig, VoiceConfig
 from phoonnx.engines import get_adapter
 from phoonnx.errors import FrontendMismatchError
 from phoonnx.voice import TTSVoice
@@ -68,6 +71,23 @@ def test_the_new_voice_reads_through_the_given_frontend_and_keeps_it(voice):
     # a later phonemizer change does not reach the frozen frontend
     new.phonemizer = voice.phonemizer
     assert new.frontend is given
+
+
+def test_the_new_voice_keeps_its_own_last_converted_reference(voice, monkeypatch):
+    """A conversion of the new voice does not push the reference of the first voice out of its cache."""
+    module = types.ModuleType("voiceclonnx")
+    module.VoiceCloner = MagicMock(return_value=MagicMock(sample_rate=22050))
+    monkeypatch.setitem(sys.modules, "voiceclonnx", module)
+
+    def towards(level):
+        clip = np.full(16000, level, dtype=np.float32)
+        return SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=(clip, 16000))))
+
+    new = voice.with_frontend(frontend(voice))
+    voice._post.voice_conversion(towards(0.1))
+    new._post.voice_conversion(towards(0.2))
+    voice._post.voice_conversion(towards(0.1))
+    assert module.VoiceCloner.call_count == 2
 
 
 def test_load_takes_a_frontend_and_checks_it(tmp_path):
