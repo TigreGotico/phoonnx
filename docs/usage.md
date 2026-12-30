@@ -359,18 +359,18 @@ config = SynthesisConfig(audio=AudioPost(pauses="auto"))
 
 | Mark, in milliseconds | `natural` | `story` |
 | --- | --- | --- |
-| `comma` | 180 | 280 |
-| `semicolon` | 320 | 550 |
-| `colon` | 300 | 500 |
-| `dash`: a dash with spaces around it | 260 | 420 |
-| `bracket` | 180 | 280 |
-| `stop` | 450 | 850 |
-| `question` | 480 | 900 |
-| `exclamation` | 450 | 850 |
-| `ellipsis` | 550 | 1000 |
-| `aside`: a mark that the sentence runs past, as in `« Qui est là ? » demanda le loup.` | 160 | 260 |
-| `line`: a line that ends in no full stop, before a blank line | 300 | 500 |
-| `paragraph`: a blank line | 750 | 1400 |
+| `comma` | 300 | 420 |
+| `semicolon` | 550 | 800 |
+| `colon` | 500 | 700 |
+| `dash`: a dash with spaces around it | 420 | 600 |
+| `bracket` | 300 | 420 |
+| `stop` | 750 | 1100 |
+| `question` | 800 | 1150 |
+| `exclamation` | 750 | 1100 |
+| `ellipsis` | 900 | 1300 |
+| `aside`: a mark that the sentence runs past, as in `« Qui est là ? » demanda le loup.` | 260 | 380 |
+| `line`: a line that ends in no full stop, before a blank line | 500 | 700 |
+| `paragraph`: a blank line | 1200 | 1800 |
 
 A mapping can also set `pace` (0.9 is slower than the voice) and `breath` (the level of a breath, 0
 for none). A short phrase takes a shorter pause: `Oui, merci.` does not stop as long as a clause of
@@ -379,9 +379,10 @@ silence is cut.
 
 The pause between two paragraphs, and after a sentence that ends in `?`, `!` or `…`, works with every engine. A
 pause between sentences that end in a full stop also does, except with an engine that reads several short sentences
-in one go, such as SuperTonic: they stay together and keep the pause that the engine makes. A pause inside a sentence needs the duration
+in one go, such as SuperTonic: they stay together, and the silences between them are found as those inside a sentence are. A pause inside a sentence needs the duration
 of each phoneme, as [Phoneme Alignment](#phoneme-alignment) does: a VITS voice has it when the `onnx`
-package is installed. An engine with no durations keeps its own pauses there. `phoonnx.pauses.passages`
+package is installed. With an engine that gives no durations, `phoonnx.pauses.heard` looks for the silence that the engine
+left near each mark, by the letters before it, and a mark with no silence near it gets none. `phoonnx.pauses.passages`
 reads the layout first: the line breaks of wrapped prose are spaces, the lines of a list are ends, and
 the lines of a poem stay lines. In a poem, a voice with
 [`correct_readings`](#correcting-what-espeak-misreads) says each mute e that the metre counts.
