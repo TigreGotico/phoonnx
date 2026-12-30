@@ -169,7 +169,7 @@ def test_configure_from_voice_config_engine_params(monkeypatch):
         built["args"] = (model_path, vocoder_type, config)
         return FakeVocoder()
 
-    monkeypatch.setattr("phoonnx.engines.matcha.build_vocoder", fake_build)
+    monkeypatch.setattr("phoonnx.engines.vocoders.build_vocoder", fake_build)
 
     class Cfg:
         engine_params = {"vocoder_path": "v.onnx", "vocoder_type": "wavenext",

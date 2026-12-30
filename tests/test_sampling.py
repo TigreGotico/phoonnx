@@ -9,7 +9,7 @@ from unittest import mock
 import numpy as np
 import pytest
 
-from phoonnx.engines import llasa, neutts, orpheus, outetts, qwen3tts, sparktts
+from phoonnx.engines import llasa, neutts, orpheus, outetts, qwen3tts, sparktts, token_loop
 from phoonnx.engines._sampling import NUCLEUS_HEAD, apply_repetition_penalty, ranked
 
 FULL_VOCAB = 151_936
@@ -56,11 +56,11 @@ def cases(seed: int, head: int, count: int = 400):
 
 SAMPLERS = [
     # (name, module, sampler, settings without rng, candidates, has a cut)
-    ("outetts", outetts, outetts._sample, (0.4, 40, 0.9, 0.05), 40, True),
-    ("outetts-no-min-p", outetts, outetts._sample, (1.0, 40, 0.9, 0.0), 40, True),
-    ("outetts-top-p-only", outetts, outetts._sample, (1.0, 0, 0.9, 0.05), 40, False),
-    ("neutts", neutts, neutts._sample, (1.0, 50, 0.8), 50, True),
-    ("neutts-hot", neutts, neutts._sample, (3.0, 50, 0.99), 50, True),
+    ("outetts", token_loop, outetts._sample, (0.4, 40, 0.9, 0.05), 40, True),
+    ("outetts-no-min-p", token_loop, outetts._sample, (1.0, 40, 0.9, 0.0), 40, True),
+    ("outetts-top-p-only", token_loop, outetts._sample, (1.0, 0, 0.9, 0.05), 40, False),
+    ("neutts", token_loop, neutts._sample, (1.0, 50, 0.8), 50, True),
+    ("neutts-hot", token_loop, neutts._sample, (3.0, 50, 0.99), 50, True),
     ("sparktts", sparktts, sparktts.sample_token, (0.8, 50, 0.95), 50, True),
     ("sparktts-top-p-1", sparktts, sparktts.sample_token, (0.8, 50, 1.0), 50, True),
     ("sparktts-no-top-k", sparktts, sparktts.sample_token, (0.8, 0, 0.95), 50, False),

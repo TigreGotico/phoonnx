@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: what each SSML 1.1, Polly and Alexa element and attribute does in phoonnx, its status, the time rules, the bounds and the cost
-source: phoonnx/ssml.py:parse_ssml, phoonnx/voice.py:TTSVoice.synthesize_ssml, phoonnx/audio_fx.py, tests/test_ssml_audit.py:MATRIX, tests/test_ssml_edges.py
+source: phoonnx/ssml/reader.py:parse_ssml, phoonnx/voice.py:TTSVoice.synthesize_ssml, phoonnx/audio_fx.py, tests/test_ssml_audit.py:MATRIX, tests/test_ssml_edges.py
 generated: no
 verify: .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_ssml_audit.py
 see: usage.md, alignment.md
@@ -303,4 +303,4 @@ the audio it changes.
 
 ---
 
-[← Usage guide](usage.md) · [Home](index.md) · [Voice cloning →](cloning.md)
+[← BSC multispeaker StyleTTS2](bsc_multispeaker.md) · [Home](index.md) · [Voice cloning →](cloning.md)

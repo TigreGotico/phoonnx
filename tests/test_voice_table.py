@@ -1,4 +1,4 @@
-"""docs/voices.md is what tools/build_voice_table.py writes from docs/data/voice_qa.json."""
+"""docs/voice_qa.md is what tools/build_voice_table.py writes from docs/data/voice_qa.json."""
 import json
 import sys
 import wave

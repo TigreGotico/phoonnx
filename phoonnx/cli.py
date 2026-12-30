@@ -233,7 +233,7 @@ def export_voice(model_path, dest, target, config_path):
     The source model is not changed. A voice that the runtime cannot read
     with the ids phoonnx gives it is refused, with the reason.
     """
-    from phoonnx.compat import export_piper, export_sherpa
+    from phoonnx.formats import export_piper, export_sherpa
     from phoonnx.errors import ExportNotSupported
     from phoonnx.voice import TTSVoice
 

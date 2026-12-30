@@ -5,7 +5,7 @@ covers: the base install, the version to install, every optional extra, GPU runt
 source: pyproject.toml, phoonnx/providers.py:resolve_providers, phoonnx/errors.py, phoonnx/model_manager.py:_VoiceRegistry, phoonnx/opm.py:PhoonnxTTSPlugin.get_voice_info
 generated: no
 verify: .venv/bin/python -c "import re, sys, tomllib; q = chr(96); x = tomllib.load(open('pyproject.toml', 'rb'))['project']['optional-dependencies']; n = lambda r: re.split('[<>=; ]', r.strip().split(chr(91))[0])[0].lower().replace('_', '-'); names = lambda s: re.findall(q + '([^' + q + ']+)' + q, s); rows = re.findall('^[|] (' + q + '[a-z0-9-]+' + q + '(?:, ' + q + '[a-z0-9-]+' + q + ')*) [|][^|\\n]*[|]?([^|\\n]*)[|]?$', open('docs/installation.md').read(), re.M); bad = [(e, p) for a, c in rows for e in names(a) for p in ([None] if e not in x else [] if 'pyproject' in c else names(c)) if p is None or n(p) not in {n(r) for r in x[e]}]; print(len(rows), bad); sys.exit(1 if bad or len(rows) < 45 else 0)"
-see: quickstart.md, choose_voice.md, offline.md, docker.md
+see: usage.md, voice_manager.md, offline.md, deployment.md
 -->
 
 This page shows how to install phoonnx and the extras that your voices need. It is for anyone who sets up phoonnx on a machine.
@@ -31,8 +31,9 @@ The base install pulls in the CPU `onnxruntime` wheel, the text frontend (`scrip
 `text2spoken`, `quebra-frases`, the OVOS number and date parsers), `huggingface_hub` for voice
 downloads and `ovos-plugin-manager` for the OVOS plugin.
 
-With nothing else installed, phoonnx runs the ONNX voices that tokenize with graphemes or
-unicode code points. The `phoonnx-voices` commands `update-cache`, `list-langs`,
+With nothing else installed, phoonnx runs the ONNX voices of the phoneme types `unicode`,
+`graphemes`, `f5tts_char`, `f5tts_pinyin`, `vosk`, `shami` and `matoub_kab`, except a voice
+whose engine needs a package of its own (see [Voice manager](voice_manager.md#2-read-what-the-voice-needs)). The `phoonnx-voices` commands `update-cache`, `list-langs`,
 `list-voices`, `list-available` and `download` also work. `add-alignment` and
 `export --to sherpa` need the `onnx` package from the `streaming` extra.
 
@@ -77,7 +78,7 @@ example `pip install --pre "phoonnx[en,cloning]"`.
 
 ### Which extra a voice needs
 
-The phonemizer of a voice decides which extra it needs. `phoonnx-voices list-voices --verbose`
+The phonemizer of a voice decides which extra its text needs. `phoonnx-voices list-voices --verbose`
 prints it on the `Phoneme Type` line of each voice:
 
 ```
@@ -89,9 +90,9 @@ $ phoonnx-voices list-voices --verbose | grep -A4 'ID:          OpenVoiceOS/phoo
   Model URL:   https://huggingface.co/TigreGotico/phoonnx_pt-PT_dii_tugaphone/resolve/1c5c4006b20d2e84edfbca42c8fb4bfbddcf6693/model.onnx
 ```
 
-[Choose a voice](choose_voice.md#2-read-what-the-voice-needs) maps each phoneme type to its extra.
+[Voice manager](voice_manager.md#2-read-what-the-voice-needs) maps each phoneme type to its extra.
 For example, `ESPEAK` needs `espeak` and `TUGAPHONE` needs `pt`. `UNICODE` and `GRAPHEMES` need no
-extra.
+extra for the phonemizer. The engine of a voice can need a package, and the same section lists those voices.
 
 A voice that shows `None` names its phonemizer in its own config file. If that phonemizer is
 missing, the voice load stops with an `ImportError` that names the package (see
@@ -362,7 +363,7 @@ The published Docker image carries it.
 ## Docker
 
 The published Docker image installs `phoonnx[all]` and runs a TTS server. See
-[Docker / TTS server](docker.md).
+[Docker / TTS server](deployment.md).
 
 ## Installing from source
 
@@ -444,4 +445,4 @@ voice loads offline. See [Use phoonnx offline](offline.md).
 
 ---
 
-[Home](index.md) · [Quickstart →](quickstart.md)
+[Home](index.md) · [Usage guide →](usage.md)
