@@ -28,7 +28,7 @@ from phoonnx.engines.base import (
     AdapterSynthesisResult,
     BaseOnnxAdapter,
 )
-from phoonnx.engines.vocoders import build_vocoder
+from phoonnx.engines.vocoders import vocoder_from_params
 from phoonnx.engines.vocoders.base import BaseVocoder
 
 
@@ -60,18 +60,8 @@ class GlowTTSAdapter(BaseOnnxAdapter):
 
     def configure_from_params(self, engine_params: Dict[str, Any]) -> None:
         self._engine_params = engine_params or {}
-        # build the vocoder from a model file (hifigan/vocos/…) OR, for a
-        # parametric vocoder like Griffin-Lim, from vocoder_type + config alone.
-        if self.vocoder is None and (self._engine_params.get("vocoder_path")
-                                     or self._engine_params.get("vocoder_type")):
-            self.vocoder = build_vocoder(
-                model_path=self._engine_params.get("vocoder_path"),
-                vocoder_type=self._engine_params.get("vocoder_type"),
-                # the vocoder runs on the providers and threads of the voice
-                config={"providers": self._engine_params.get("providers"),
-                        "threads": self._engine_params.get("threads"),
-                        **(self._engine_params.get("vocoder_config") or {})},
-            )
+        if self.vocoder is None:
+            self.vocoder = vocoder_from_params(self._engine_params)
 
     def _require_vocoder(self) -> BaseVocoder:
         if self.vocoder is None:
