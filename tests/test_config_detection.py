@@ -346,6 +346,6 @@ if __name__ == "__main__":
 
 def test_an_unknown_format_without_a_phoneme_id_map_raises():
     import pytest
-    from phoonnx.compat import convert_config
+    from phoonnx.formats import convert_config
     with pytest.raises(ValueError, match=r"\['sample_rate', 'symbols', 'voices'\]"):
         convert_config({"sample_rate": 24000, "symbols": ["a"], "voices": ["x"]})

@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: the x-vits voices of the index, how to load one, choose a style, set its options and mark a stressed word, and how to train and export a voice
-source: phoonnx/engines/xvits.py, phoonnx_train/xvits/recipe.py, phoonnx_train/xvits/export.py, phoonnx_train/engines/xvits.py, phoonnx/voice_index/xvits.json, phoonnx/model_manager.py:TTSModelInfo, phoonnx/compat.py:PiperLoader, phoonnx/ssml/reader.py:parse_ssml
+source: phoonnx/engines/xvits.py, phoonnx_train/xvits/recipe.py, phoonnx_train/xvits/export.py, phoonnx_train/engines/xvits.py, phoonnx/voice_index/xvits.json, phoonnx/model_manager.py:TTSModelInfo, phoonnx/formats/piper.py:PiperLoader, phoonnx/ssml/reader.py:parse_ssml
 generated: no
 verify: .venv/bin/python -c "import re,sys; from phoonnx.engines.xvits import XVitsAdapter as A, EMPHASIS_MODES as E; p=open('docs/training/engines/xvits.md').read().replace(chr(96),''); d={k:float(v) for k,v in re.findall(r'^\| ([a-z_]+) \| [a-z_]+ \| ([\d.]+) \|$',p,re.M)}; m=tuple(re.search(r'^\| emphasis \| ([^|]+) \|',p,re.M).group(1).replace(' ','').split(',')); sys.exit(0 if d==A().default_params() and m==E else 1)"
 see: ../../engines.md, ../../configuration.md
