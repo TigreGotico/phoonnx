@@ -11,8 +11,9 @@ from phoonnx.config import SynthesisConfig, VoiceConfig
 from phoonnx.tokenizer import DEFAULT_IPA_PHONEME_ID_MAP
 from phoonnx.voice import TTSVoice
 from phoonnx_train.evaluation.scorer import build_encoder, text_to_ids
+from tests import train_roundtrip as rt
 
-TEXT = "Yes, I find my old US house by the river."
+TEXT = "Yes, I find 25 old US houses by the river."
 
 # The keys that Piper 1.0 and Piper 1.5 write. Neither has lang_code or keep_punctuation.
 PIPER = {
@@ -34,9 +35,9 @@ PHOONNX = {
 }
 
 
-def _scorer_ids(config):
+def _scorer_ids(config, text=TEXT):
     frontend, tokenizer, lang, _, _ = build_encoder(config)
-    return text_to_ids(TEXT, frontend, tokenizer, lang)[1]
+    return text_to_ids(text, frontend, tokenizer, lang)[1]
 
 
 def _synthesis_ids(config):
@@ -54,6 +55,9 @@ def _synthesis_ids(config):
     pytest.param({**PIPER, "espeak": {"voice": "en-gb"}}, id="piper-espeak-voice"),
     # eSpeak spells "US" and reads "us" as a word
     pytest.param({**PHOONNX, "text_casing": "lower"}, id="phoonnx-text-casing"),
+    # a Piper voice of characters, not of eSpeak phonemes
+    pytest.param({**PIPER, "phoneme_type": "text", "phoneme_id_map": {
+        symbol: [i] for i, symbol in enumerate("_^$ ,.abcdefghijklmnopqrstuvwxyz")}}, id="piper-text"),
 ])
 def test_the_scorer_gives_the_ids_of_synthesis(config):
     assert _scorer_ids(config) == _synthesis_ids(config)
@@ -63,3 +67,12 @@ def test_the_scorer_gives_the_ids_of_synthesis(config):
 def test_the_scorer_gives_the_ids_of_synthesis_for_a_phoonnx_config(keep):
     config = {**PHOONNX, "keep_punctuation": keep}
     assert _scorer_ids(config) == _synthesis_ids(config)
+
+
+def test_the_scorer_gives_the_ids_of_preprocess_for_a_raw_language_tag(tmp_path):
+    """eSpeak reads ``en_GB`` and ``en-GB`` as two voices; preprocess keeps the tag it was given."""
+    data = rt.preprocess(tmp_path, 22050, language="en_GB",
+                         extra_args=["--phoneme-type", "espeak", "--alphabet", "ipa"])
+    config = rt.dataset_config(data)
+
+    assert [_scorer_ids(config, text) for text in rt.TEXTS] == [rt.dataset_ids(data, text) for text in rt.TEXTS]

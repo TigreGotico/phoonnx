@@ -147,9 +147,9 @@ def build_encoder(config: Dict, noise_scale=None, length_scale=None, noise_w=Non
     """Return ``(frontend, tokenizer, lang, sample_rate, scales)`` for a voice config.
 
     The text settings come from :class:`~phoonnx.config.VoiceConfig`, as in
-    synthesis, so a Piper config and a preprocess config both give the ids that
-    their model was trained on. ``phonemizer_identity_by_lang`` is not read: the
-    text goes through the ``phoneme_type`` of the config.
+    synthesis. The language is the ``lang_code`` of a config that has one, as
+    preprocess read it. ``phonemizer_identity_by_lang`` is not read: the text
+    goes through the ``phoneme_type`` of the config.
     """
     from phoonnx.config import VoiceConfig, _voice_phonemizer, get_text_casing, voice_frontend
     from scriptconv.frontend import Stages
@@ -160,7 +160,9 @@ def build_encoder(config: Dict, noise_scale=None, length_scale=None, noise_w=Non
     casing = None if voice_config.text_casing == "ignore" else get_text_casing(voice_config.text_casing)
     stages = Stages(diacritize=bool(voice_config.add_diacritics),
                     diacritizer_model=voice_config.diacritizer_model, casing=casing)
-    lang = voice_config.lang_code
+    # preprocess phonemizes with the tag as --language gave it, and eSpeak reads en_GB and
+    # en-GB as two voices; a Piper config has no lang_code
+    lang = config.get("lang_code") or voice_config.lang_code
     frontend = voice_frontend(ph, lang, stages, phonemizer_lang=voice_config.phonemizer_lang)
     inf = config.get("inference", {})
     scales = [
