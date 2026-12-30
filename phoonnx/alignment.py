@@ -17,11 +17,14 @@ import os
 import tempfile
 import threading
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, List, Optional
 
+import numpy as np
 import onnxruntime
 
+from phoonnx.audio import PhonemeAlignment
 from phoonnx.providers import make_session
+from phoonnx.tokenizer import TTSTokenizer
 from phoonnx.util import LOG
 
 # Sentinel distinguishing "surgery not attempted yet" from a cached negative
@@ -203,3 +206,37 @@ def _save_atomically(model, dest: Path) -> None:
         except OSError:
             pass
         raise
+
+
+def fold_alignments(phoneme_ids: List[int], phoneme_id_samples: np.ndarray,
+                    tokenizer: TTSTokenizer) -> Optional[List[PhonemeAlignment]]:
+    """Fold per-id sample counts onto the real phonemes.
+
+    Blank and bos samples go to the next phoneme, eos samples to the last one, so
+    any blank_at_start/end setting works. Returns ``None`` when the counts do not
+    match the ids one to one (a padded model input).
+    """
+    if np.size(phoneme_id_samples) != len(phoneme_ids):
+        return None
+    idx2char = tokenizer.vocabulary.idx2char
+    blank_id = tokenizer.blank_id
+    bos_id = tokenizer.vocabulary.bos_id
+    eos_id = tokenizer.vocabulary.eos_id
+    alignments: List[PhonemeAlignment] = []
+    pending: int = 0
+    for pid, n_samples in zip(phoneme_ids, phoneme_id_samples.tolist()):
+        if pid == bos_id or pid == blank_id:
+            pending += n_samples
+        elif pid == eos_id:
+            if alignments:
+                prev = alignments[-1]
+                alignments[-1] = PhonemeAlignment(prev.phoneme, prev.num_samples + n_samples)
+        else:
+            token = idx2char.get(pid, "?")
+            alignments.append(PhonemeAlignment(token, pending + n_samples))
+            pending = 0
+    # Absorb any leftover pending (e.g. trailing blank with no phoneme after).
+    if pending and alignments:
+        prev = alignments[-1]
+        alignments[-1] = PhonemeAlignment(prev.phoneme, prev.num_samples + pending)
+    return alignments or None

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from phoonnx.compat import LoadRequest, PiperLoader
+from phoonnx.formats import LoadRequest, PiperLoader
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "piper_phoneme_types.json").read_text(encoding="utf-8"))
 TYPES = [kind for kind in FIXTURE if kind != "source"]

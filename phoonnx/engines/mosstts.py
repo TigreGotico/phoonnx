@@ -534,13 +534,6 @@ class MossTTSNanoAdapter(BaseOnnxAdapter):
         audio = self.decode_frames(frames)
         return AdapterSynthesisResult(audio=audio, extras={"frames": len(frames)})
 
-    # required by the ABC but unused — synthesize() drives the multi-graph loop.
-    def build_feed_dict(self, request, session):
-        raise NotImplementedError("MOSS-TTS-Nano is autoregressive — use synthesize()")
-
-    def parse_outputs(self, outputs, request, output_names=None):
-        raise NotImplementedError("MOSS-TTS-Nano is autoregressive — use synthesize()")
-
     @staticmethod
     def detect(config: Optional[Dict[str, Any]] = None,
                session: Optional[onnxruntime.InferenceSession] = None) -> bool:

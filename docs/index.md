@@ -5,7 +5,7 @@ covers: every hand-written docs page in reading order, grouped by reader task
 source: docs/*.md, docs/training/*.md, docs/training/engines/*.md
 generated: no
 verify: .venv/bin/python -I -c "import re, sys, glob, os; os.chdir('docs'); order = [l for l in re.findall(r'^- \[[^]]+\]\(([^)#]+)\)', open('index.md').read(), re.M) if not l.startswith('..')]; pages = [p for p in glob.glob('*.md') + glob.glob('training/*.md') + glob.glob('training/engines/*.md') if p != 'index.md']; bad = sorted(set(pages) ^ set(order)) + [p for p in set(order) if order.count(p) > 1]; seq = ['index.md'] + order + [None]; rel = lambda q, p: os.path.relpath(q, os.path.dirname(p) or '.'); want = lambda i, p: ' · '.join(([re.escape('[← ') + '[^]]+' + re.escape('](' + rel(seq[i], p) + ')')] if i else []) + [re.escape('[Home](' + rel('index.md', p) + ')')] + ([r'\[[^]]+ →' + re.escape('](' + rel(seq[i + 2], p) + ')')] if seq[i + 2] else [])); bad += [p for i, p in enumerate(order) if os.path.exists(p) and not re.fullmatch(want(i, p), open(p).read().rstrip().splitlines()[-1])]; print(bad); sys.exit(bool(bad))"
-see: ../README.md, quickstart.md, ../AGENTS.md
+see: ../README.md, usage.md, ../AGENTS.md
 -->
 
 This page lists every page of the phoonnx documentation in reading order. Start at the top for a first install, or jump to the group that matches your task.
@@ -15,12 +15,11 @@ phoonnx runs text-to-speech voices from many ecosystems through ONNX Runtime, an
 ## Start
 
 - [Installation](installation.md): install phoonnx, pick the extras your voices need, and set up a GPU runtime.
-- [Quickstart](quickstart.md): download a voice and speak a WAV file from Python in about five minutes.
+- [Usage guide](usage.md): download a voice and speak a WAV file from Python in about five minutes, then load voices, synthesize to a file or a stream, and tune each call.
 
 ## Voices
 
-- [Choose a voice](choose_voice.md): list the voices for a language, see which extra each one needs and how large it is, and hear it first.
-- [Voice manager](voice_manager.md): find, download and load voices from Python with `TTSModelManager`.
+- [Voice manager](voice_manager.md): list the voices for a language, see which extra each one needs and how large it is, hear it first, and find, download and load voices from Python with `TTSModelManager`.
 - [CLI reference](cli.md): every `phoonnx-voices` command, with its output and exit status.
 - [Precision variants](precision.md): load the smaller int8 files of a voice, and see how phoonnx picks full or int8 files.
 - [Use phoonnx offline](offline.md): download voices while online, then speak with no network.
@@ -31,7 +30,6 @@ phoonnx runs text-to-speech voices from many ecosystems through ONNX Runtime, an
 
 ## Use
 
-- [Usage guide](usage.md): load a voice, synthesize to a file or a stream, and tune each call from Python.
 - [SSML](ssml.md): what each SSML element and attribute does, with the time rules, the bounds and the cost.
 - [Voice cloning](cloning.md): clone a speaker from a reference clip.
 - [Voice conversion](voice_conversion.md): convert the output of any voice to a target speaker.
@@ -47,11 +45,10 @@ phoonnx runs text-to-speech voices from many ecosystems through ONNX Runtime, an
 ## Deploy
 
 - [OVOS plugin](ovos_plugin.md): use phoonnx as the text-to-speech engine of OpenVoiceOS.
-- [Docker TTS server](docker.md): run the published image as an HTTP text-to-speech server.
-- [Deployment](deployment.md): run that server for real traffic, with a cache volume, prefetch, health checks and a memory budget.
+- [Deployment](deployment.md): run the published image as an HTTP text-to-speech server, then run it for real traffic, with a cache volume, prefetch, health checks and a memory budget.
 - [Benchmarking](benchmarking.md): measure time to first audio and the real-time factor.
 - [Voice sweep](voice_sweep.md): load and speak every index voice, check the audio with ASR, and compare two runs.
-- [Voice QA](voices.md): the ASR result of the default voice of each leader language, through three load paths.
+- [Voice QA](voice_qa.md): the ASR result of the default voice of each leader language, through three load paths.
 
 ## Train
 
@@ -61,6 +58,7 @@ phoonnx runs text-to-speech voices from many ecosystems through ONNX Runtime, an
 - [Training reference](training/training.md): every `phoonnx_train.train` flag, the training engines and the multi-stage recipes.
 - [PhoneVITS](training/phonevits.md): train a VITS model that reads text, IPA, or text with IPA words.
 - [Export to ONNX](training/export.md): convert a checkpoint to an ONNX voice and check it.
+- [Training engine contract](training/engine_contract.md): what a training engine provides, with the registered names, classes and folders.
 
 Each engine has its own page, with what it is, the extra it needs, how to get or train a voice, and an example:
 

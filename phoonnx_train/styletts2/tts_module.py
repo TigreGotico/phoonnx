@@ -195,7 +195,8 @@ class StyleTTS2Module(pl.LightningModule):
     # -- shared alignment front-end -------------------------------------
 
     def _align(self, mels, mel_input_length, texts, input_lengths, grad: bool):
-        from phoonnx_train.styletts2.monotonic import mask_from_lens, maximum_path
+        from phoonnx_train.alignment_search import maximum_path
+        from phoonnx_train.styletts2.monotonic import mask_from_lens
         from phoonnx_train.styletts2.utils import length_to_mask
 
         mask = length_to_mask(mel_input_length // (2 ** self.n_down)).to(self.device)

@@ -17,7 +17,7 @@ The word and frame layouts between the text encoder and the aligner are computed
 in numpy. ``phoonnx_train.rapido`` imports the same functions, so training and
 inference cannot lay a sentence out differently.
 """
-from typing import Any, Collection, Dict, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any, Collection, Dict, Mapping, Optional, Sequence, Tuple, Union
 
 import numpy as np
 import onnxruntime
@@ -163,16 +163,6 @@ class RapidoAdapter(BaseOnnxAdapter):
         latents = (x[0] * self.latent_std + self.latent_mean).T[None].astype(np.float32)
         audio = self.decoder.run(None, {"latents": latents})[0]
         return AdapterSynthesisResult(audio=np.asarray(audio, dtype=np.float32).reshape(-1))
-
-    # build_feed_dict / parse_outputs are required by the ABC but unused: synthesize()
-    # drives the multi-graph ODE loop directly.
-    def build_feed_dict(self, request: AdapterSynthesisRequest,
-                        session: onnxruntime.InferenceSession) -> Dict[str, np.ndarray]:
-        raise NotImplementedError("Rápido is iterative, use synthesize()")
-
-    def parse_outputs(self, outputs: List[np.ndarray], request: AdapterSynthesisRequest,
-                      output_names: Optional[List[str]] = None) -> AdapterSynthesisResult:
-        raise NotImplementedError("Rápido is iterative, use synthesize()")
 
     @staticmethod
     def detect(config: Optional[Dict[str, Any]] = None,

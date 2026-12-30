@@ -339,12 +339,6 @@ class F5TTSAdapter(BaseOnnxAdapter):
 
     # --- ABC stubs (unused — synthesize() drives the loop) ---
 
-    def build_feed_dict(self, request, session):
-        raise NotImplementedError("F5-TTS is iterative — use synthesize()")
-
-    def parse_outputs(self, outputs, request, output_names=None):
-        raise NotImplementedError("F5-TTS is iterative — use synthesize()")
-
     @staticmethod
     def detect(
         config: Optional[Dict[str, Any]] = None,
@@ -454,4 +448,3 @@ class F5TTSAdapter(BaseOnnxAdapter):
                           dtype=text_ids.dtype)
         suffix = np.array([[self._char2idx[chars[2]]]], dtype=text_ids.dtype)
         return np.concatenate([prefix, text_ids, suffix], axis=1)
-
