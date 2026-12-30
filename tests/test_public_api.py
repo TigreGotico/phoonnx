@@ -27,7 +27,7 @@ MODULE_NAMES = {
     "phoonnx.opm": ["PhoonnxTTSPlugin"],
 }
 
-VOICE_MEMBERS = ["adapter", "encoder", "frontend", "load", "model_path", "phonemize", "phonemizer",
+VOICE_MEMBERS = ["adapter", "correct_readings", "encoder", "frontend", "load", "model_path", "phonemize", "phonemizer",
                  "phonetic_spellings", "prepare", "render", "stream", "synthesize", "synthesize_ssml",
                  "synthesize_ssml_wav", "synthesize_wav", "takes_language", "tokenizer", "warmup",
                  "with_frontend"]
@@ -94,7 +94,7 @@ def test_a_voice_method_takes_these_parameters(method):
 
 def test_a_voice_is_built_from_these_fields():
     public = [field.name for field in dataclasses.fields(TTSVoice) if field.init and not field.name.startswith("_")]
-    assert public == ["session", "config", "phonetic_spellings", "phonemizer", "adapter", "model_path"]
+    assert public == ["session", "config", "phonetic_spellings", "phonemizer", "adapter", "model_path", "correct_readings"]
 
 
 def test_an_audio_chunk_has_these_fields():

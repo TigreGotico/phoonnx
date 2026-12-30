@@ -546,11 +546,6 @@ class TTSVoice:
     phonetic_spellings: Optional[PhoneticSpellings] = None
     phonemizer: Optional[BasePhonemizer] = None
     adapter: Optional[BaseOnnxAdapter] = None
-    # Mend the words and liaisons that eSpeak misreads in French and English (scriptconv's
-    # ``espeak_corrections``). Off, an eSpeak voice gets the phonemes of eSpeak, as in training.
-    # A voice of another phonemizer never reads it.
-    correct_readings: bool = False
-
     # Super-resolution engines by model name; the lock makes concurrent first requests load once.
     _sr_engines: Dict[str, Any] = field(default_factory=dict, init=False, repr=False)
     _sr_lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False,
@@ -568,6 +563,10 @@ class TTSVoice:
     # ``None`` for voices constructed directly from a session (e.g. tests),
     # which simply skip the on-demand-surgery path.
     model_path: Optional[str] = None
+    # Mend the words and liaisons that eSpeak misreads in French and English (scriptconv's
+    # ``espeak_corrections``). Off, an eSpeak voice gets the phonemes of eSpeak, as in training.
+    # A voice of another phonemizer never reads it.
+    correct_readings: bool = False
     # Cache for the on-demand alignment-surgery outcome: unset (sentinel
     # object, distinguishable from a real ``None`` "surgery ran and failed"
     # result) until the first ``include_alignments=True`` call actually needs
