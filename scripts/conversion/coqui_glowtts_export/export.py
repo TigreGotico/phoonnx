@@ -3,7 +3,6 @@ Vendors only the pure-torch Encoder/Decoder + helpers, replicates GlowTTS.infere
 and exports an ONNX matching the Larynx contract (input/input_lengths/scales -> mel)
 so it works with phoonnx's existing GlowTTSAdapter."""
 import os, sys, json, argparse
-sys.path.insert(0, "/tmp/glowexport")
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path[1:1] = [here, os.path.join(here, "..", "coqui_common")]
 import torch

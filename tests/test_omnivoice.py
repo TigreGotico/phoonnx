@@ -13,12 +13,12 @@ import numpy as np
 import pytest
 
 from phoonnx.engines.base import AdapterSynthesisRequest
-from phoonnx.engines.omnivoice import (AUDIO_MASK_ID, AUDIO_VOCAB_SIZE, FRAME_RATE,
-                                       HOP_LENGTH, NUM_CODEBOOKS, SAMPLE_RATE,
-                                       OmniVoiceAdapter, _filter_top_k, _log_softmax)
-from phoonnx.thirdparty.omnivoice import (RuleDurationEstimator, add_punctuation,
-                                          combine_text, fade_and_pad_audio, remove_silence,
-                                          resample, tokenize_with_nonverbal_tags)
+from phoonnx.engines.omnivoice.adapter import (AUDIO_MASK_ID, AUDIO_VOCAB_SIZE, FRAME_RATE,
+                                               HOP_LENGTH, NUM_CODEBOOKS, SAMPLE_RATE,
+                                               OmniVoiceAdapter, _filter_top_k, _log_softmax)
+from phoonnx.engines.omnivoice.audio import fade_and_pad_audio, remove_silence, resample
+from phoonnx.engines.omnivoice.duration import RuleDurationEstimator
+from phoonnx.engines.omnivoice.text import add_punctuation, combine_text, tokenize_with_nonverbal_tags
 
 
 class _IOSpec:
@@ -499,7 +499,7 @@ def test_remove_silence_pydub_path_trims_the_padded_edges():
     """Locks the upstream pydub branch. It is called directly, because
     ``remove_silence`` falls back to numpy when pydub cannot import. The 300 ms
     edges shrink to the 50 ms kept, so 50 + 500 + 50 ms at 16 kHz remain."""
-    from phoonnx.thirdparty.omnivoice.audio import _remove_silence_pydub
+    from phoonnx.engines.omnivoice.audio import _remove_silence_pydub
     audio, sr, voice_start, _ = _silence_padded_tone()
     out = _remove_silence_pydub(audio, sr, mid_sil=300, lead_sil=50, trail_sil=50,
                                 silence_threshold=-50.0)
@@ -515,7 +515,7 @@ def test_remove_silence_falls_back_to_numpy_when_pydub_is_unavailable(monkeypatc
     ``_remove_silence_pydub`` does ``from pydub import AudioSegment`` at call time, so
     forcing ``sys.modules["pydub"] = None`` makes that import raise ImportError and
     ``remove_silence`` falls through to the pure-numpy RMS-window implementation
-    (phoonnx/thirdparty/omnivoice/audio.py:215-245).
+    (phoonnx/engines/omnivoice/audio.py:215-245).
     """
     audio, sr, voice_start, voice_end = _silence_padded_tone()
     kwargs = dict(mid_sil=300, lead_sil=50, trail_sil=50, silence_threshold=-50.0)
@@ -548,7 +548,7 @@ def test_remove_silence_warns_naming_the_module_it_could_not_import(monkeypatch)
     """Python 3.13 removed the stdlib ``audioop`` that pydub imports; pydub then tries
     ``pyaudioop`` from audioop-lts. With neither, the trim leaves pydub for the numpy
     fallback, and the log must name the module it could not import."""
-    from phoonnx.thirdparty.omnivoice import audio as audio_module
+    from phoonnx.engines.omnivoice import audio as audio_module
 
     class _Log:
         warnings = []
