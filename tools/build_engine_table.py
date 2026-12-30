@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RESULT = ROOT / "docs/data/voice_sweep/engine_check.jsonl"
 FLOOR = ROOT / "docs/data/voice_sweep/engine_check_floor.json"
 PAGE = ROOT / "docs/engine_check.md"
-#: Engines of the voice index with no record here and no spoken voice in voices.md.
+#: Engines of the voice index with no record here and no spoken voice in voice_qa.md.
 NOT_CHECKED = ("omnivoice", "xvits")
 
 
@@ -59,16 +59,16 @@ def render(records: list, floors: dict) -> str:
         "# Engine check",
         "",
         "<!-- agent-hint",
-        "covers: one voice per engine that voices.md does not test, with its status, WER and open issue",
+        "covers: one voice per engine that voice_qa.md does not test, with its status, WER and open issue",
         "source: docs/data/voice_sweep/engine_check.jsonl, tools/build_engine_table.py, scripts/voice_sweep.py",
         "generated: yes, by tools/build_engine_table.py from docs/data/voice_sweep/engine_check.jsonl",
         "verify: .venv/bin/python -I tools/build_engine_table.py --check",
-        "see: voices.md, voice_sweep.md, choose_voice.md",
+        "see: voice_qa.md, voice_sweep.md, voice_manager.md",
         "-->",
         "",
         "This page shows if an engine speaks the right words. An engine is the program part that runs one type of "
         "voice model. Use the page to rule out an engine or to find its open fault, not to rank engines. "
-        "The engines of the default voices are not here: see [Voice QA](voices.md). "
+        "The engines of the default voices are not here: see [Voice QA](voice_qa.md). "
         f"No voice of {' or '.join(f'`{engine}`' for engine in NOT_CHECKED)} was spoken on either page.",
         "",
         f"The check asked one voice of each of {len(records)} engines to speak, and {spoke} voices spoke. "
