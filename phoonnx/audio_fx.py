@@ -12,7 +12,6 @@ A VITS voice has no pitch or phonation controls, so these work on the finished s
 * :func:`compress` evens out the loudness (``<amazon:effect name="drc">``).
 * :func:`breath` and :func:`beep` make the short sounds between sentences and over an expletive.
 * :func:`normalize_loudness` sets the loudness in LUFS (ITU-R BS.1770-4) and limits the peak.
-* :func:`resample_rate` is :func:`phoonnx.audio.resample`: it converts between sample rates.
 """
 from __future__ import annotations
 
@@ -20,8 +19,6 @@ import math
 from typing import Tuple
 
 import numpy as np
-
-from phoonnx.audio import resample as resample_rate  # noqa: F401
 
 _EPS = 1e-9
 
