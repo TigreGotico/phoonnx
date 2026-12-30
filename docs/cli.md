@@ -137,7 +137,7 @@ Downloads every file that a voice needs: the ONNX model, the config, the tokeniz
 
 The command looks the id up in the local catalog first. When the id is not there, it reads the bundled index files, so you can download a voice without `update-cache`.
 
-The files go into the Hugging Face hub cache, `~/.cache/huggingface/hub/` by default, or the folder that `HF_HOME` or `HF_HUB_CACHE` names. Other programs share this cache. A file that another voice or program already downloaded is not downloaded again.
+The files go into the Hugging Face hub cache, `~/.cache/huggingface/hub/` by default. `HF_HUB_CACHE` names a different folder. If only `HF_HOME` is set, the cache is `$HF_HOME/hub`. Other programs share this cache. A file that another voice or program already downloaded is not downloaded again.
 
 The command exits with status 1 when the id is unknown, when the network fails, and when the machine is offline and the voice is not cached. The last line on stderr names the error. [Use phoonnx offline](offline.md) shows the offline case.
 
