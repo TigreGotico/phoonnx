@@ -241,8 +241,9 @@ class RecipeExportTest(unittest.TestCase):
             self.assertTrue(len(audio) > 0 and np.isfinite(audio).all())
             verify_export(folder, Bundle.load(bundle), "Hello there, this is a test.")
 
-    def _styled_export(self, root, speakers):
-        """A voice with eight styles, one for each clip, exported; *speakers* gives each style an embedding."""
+    def _styled_export(self, root, speakers, emphasis=False):
+        """A voice with eight styles, one for each clip, exported; *speakers* gives each style an embedding
+        and *emphasis* gives the duration predictor its emphasis input."""
         data, rows = _preprocess(root, [s.replace("*", "") for s in SENTENCES[:8]])
         _add_audio(rows)
         utts = {}
@@ -273,7 +274,12 @@ class RecipeExportTest(unittest.TestCase):
                   "--batch-size", 4, "--device", "cpu", "--style-regex", r"(\d)$", "--steps", 1]
         self._run(train_predictor.main, *common, "--out-dir", root / "predictor", "--hidden", 32,
                   "--wn-layers", 2, "--attn-layers", 1)
-        self._run(train_dp_style.main, *common, "--out-dir", root / "durations", "--val-every", 1,
+        extra = []
+        if emphasis:
+            torch.save({"emphasis": {utt: np.zeros((3, len(v["dur"])), np.float32) for utt, v in utts.items()}},
+                       root / "emphasis.pt")
+            extra = ["--emphasis", root / "emphasis.pt"]
+        self._run(train_dp_style.main, *common, "--out-dir", root / "durations", "--val-every", 1, *extra,
                   *(["--style-speakers", names] if speakers else []))
         # the style duration predictor gets a speaker layer that is not the voice's own
         durations = root / "durations" / "last.pt"
@@ -317,6 +323,21 @@ class RecipeExportTest(unittest.TestCase):
                 with self.assertRaisesRegex(AssertionError, f"{file}: {name} does not match"):
                     verify_export(folder, bundle, "Hello there, this is a test.")
                 (folder / file).write_bytes(right)
+
+    def test_verify_compares_the_emphasis_arrays_with_the_checkpoints(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder, bundle, *_ = self._styled_export(Path(d), speakers=False, emphasis=True)
+            verify_export(folder, bundle, "Hello there, this is a test.")
+            right = (folder / "dp_cond.npz").read_bytes()
+            for name in ("emph_w", "emph_b"):
+                with self.subTest(name):
+                    with np.load(folder / "dp_cond.npz") as arrays:
+                        wrong = dict(arrays)
+                    wrong[name] = wrong[name] + 1e-3
+                    np.savez(folder / "dp_cond.npz", **wrong)
+                    with self.assertRaisesRegex(AssertionError, f"dp_cond.npz: {name} does not match"):
+                        verify_export(folder, bundle, "Hello there, this is a test.")
+                    (folder / "dp_cond.npz").write_bytes(right)
 
     def test_export_without_a_bundle_names_the_stage(self):
         with tempfile.TemporaryDirectory() as d:

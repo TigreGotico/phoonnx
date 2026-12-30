@@ -19,7 +19,7 @@ from phoonnx_train import quality_filter, train  # noqa: E402
 from phoonnx_train.engines import get_engine  # noqa: E402
 from phoonnx_train.engines.base import TrainingEngineConfig  # noqa: E402
 from phoonnx_train.vits import wavfile  # noqa: E402
-from phoonnx_train.xvits import recipe  # noqa: E402
+from phoonnx_train.xvits import fit_template, recipe  # noqa: E402
 from phoonnx_train.xvits.score_prosody import compare  # noqa: E402
 from tests.test_xvits_train_stages import SMALL  # noqa: E402
 
@@ -123,8 +123,15 @@ class DataStageTest(unittest.TestCase):
             (root / "dataset" / "wavs" / f"u{i:02d}.wav").touch()
         (root / "dataset" / "metadata.csv").write_text("".join(f"u{i:02d}|{t}\n" for i, t in enumerate(lines)))
         (root / "base.ckpt").touch()
-        (root / "config.json").write_text("{}")
-        with mock.patch.object(recipe.Run, "sh") as sh:
+        (root / "config.json").write_text(json.dumps({"audio": {"sample_rate": 16000}, "espeak": {"voice": "en-us"}}))
+
+        def preprocess(stage, module, *args):
+            out = args[args.index("--output-dir") + 1]
+            out.mkdir()
+            (out / "dataset.jsonl").write_text("")
+            (out / "config.json").write_text("{}")
+
+        with mock.patch.object(recipe.Run, "sh", side_effect=preprocess) as sh:
             result = CliRunner().invoke(recipe.main, [
                 "--dataset", str(root / "dataset"), "--base-ckpt", str(root / "base.ckpt"),
                 "--out", str(root / "run"), "--until", "data", *options])
@@ -149,6 +156,24 @@ class DataStageTest(unittest.TestCase):
         self.assertIn("mark more words, or train with no marks: no --marked file, and no *word* marks "
                       "in metadata.csv", result.output)
         sh.assert_not_called()
+
+    def test_a_dataset_as_large_as_the_held_out_set_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            result, sh = self._data_stage(d, ["a word"] * 20)
+        self.assertEqual(result.exit_code, 2, result.output)
+        self.assertIn("20 clips and the recipe holds out 20", result.output)
+        sh.assert_not_called()
+
+    def test_the_marked_word_limit_is_min_count(self):
+        self.assertEqual(fit_template.MIN_COUNT, 15)
+        for n_words, exit_code in ((fit_template.MIN_COUNT - 1, 2), (fit_template.MIN_COUNT, 0)):
+            with self.subTest(n_words), tempfile.TemporaryDirectory() as d:
+                dev = Path(d) / "dev.txt"
+                dev.write_text("u01\n")
+                marked = "*" + " ".join(["a"] * n_words) + "*"
+                result, sh = self._data_stage(d, [marked, "a"], "--dev-list", str(dev))
+                self.assertEqual(result.exit_code, exit_code, f"{result.output}{result.exception!r}")
+                self.assertEqual(sh.called, exit_code == 0)
 
 
 class StageInputTest(unittest.TestCase):
@@ -241,10 +266,12 @@ class WeightsOnlyTest(unittest.TestCase):
             _save(get_engine("vits").create_model(TrainingEngineConfig(num_symbols=10, extra=dict(SMALL)),
                                                   [Path(d)]), checkpoint)
             for flags, resumed in (([], checkpoint), (["--weights-only"], None)):
-                with mock.patch.object(train, "Trainer") as trainer:
+                with mock.patch.object(train, "Trainer") as trainer, \
+                        self.assertLogs("phoonnx_train", "INFO") as logs:
                     result = CliRunner().invoke(train.main, ["--dataset-dir", d, "--default-root-dir", d,
                                                              "--resume-from-checkpoint", checkpoint, *flags],
                                                 catch_exceptions=False)
+                self.assertNotIn("has no effect", "\n".join(logs.output))
                 self.assertEqual(result.exit_code, 0, result.output)
                 self.assertEqual(trainer.return_value.fit.call_args.kwargs["ckpt_path"], resumed)
 
