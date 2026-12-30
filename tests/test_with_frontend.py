@@ -84,6 +84,7 @@ def test_the_new_voice_keeps_its_own_last_converted_reference(voice, monkeypatch
         return SynthesisConfig(audio=AudioPost(voice_conversion=SpeakerReference(audio=(clip, 16000))))
 
     new = voice.with_frontend(frontend(voice))
+    assert new._post._sr_engines is voice._post._sr_engines
     voice._post.voice_conversion(towards(0.1))
     new._post.voice_conversion(towards(0.2))
     voice._post.voice_conversion(towards(0.1))
