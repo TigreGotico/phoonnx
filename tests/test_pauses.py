@@ -382,6 +382,19 @@ def test_the_alignments_show_the_mark_of_the_text():
         assert sum(alignment.num_samples for alignment in chunk.phoneme_alignments) == len(chunk.audio_float_array)
 
 
+def test_a_word_blank_after_the_mark_hides_no_mark():
+    """A tokenizer that ends the text with a word blank keeps it, after the one mark of the text."""
+    voice = _make()
+    voice.config = VoiceConfig.from_dict({
+        **CONFIG, "final_marks": {"!": ".!"}, "add_blank_word": True, "blank_at_end": True, "blank_word": "#",
+        "num_symbols": len(IDS) + 1, "phoneme_id_map": {**IDS, "#": [len(IDS)]}})
+    encoder = SymbolEncoder(None, voice.config.tokenizer, voice.config.final_marks)
+    voice.prepare = lambda text, config=None: iter([replace(encoder.encode_symbols(["a", ",", "a", "!"], None), text=text)])
+    chunk, = voice.synthesize("un, deux!", _config("off"), include_alignments=True)
+    assert [alignment.phoneme for alignment in chunk.phoneme_alignments] == ["a", ",", "a", "!", "#"]
+    assert sum(alignment.num_samples for alignment in chunk.phoneme_alignments) == len(chunk.audio_float_array)
+
+
 def test_a_sentence_is_rendered_before_the_next_is_prepared(voice):
     """The first sound does not wait for the text of the second sentence."""
     done, read, render = [], voice.prepare, voice._render

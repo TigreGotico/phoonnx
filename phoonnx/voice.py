@@ -1723,11 +1723,18 @@ class TTSVoice:
         given = final_marks_of(self.config).get(mark)
         if not given or not alignments or utterance.streams:  # a chunk with streams keeps its mark
             return alignments
-        written, samples = list(alignments), None
+        # A tokenizer can end the text with a word blank, which stands after the mark and stays there.
+        vocabulary = getattr(self.config.tokenizer, "vocabulary", None)
+        blank_id = getattr(vocabulary, "blank_word_id", None)
+        blank = vocabulary.idx2char.get(blank_id) if blank_id is not None else None
+        end = len(alignments)
+        while end and blank is not None and alignments[end - 1].phoneme == blank:
+            end -= 1
+        written, after, samples = list(alignments[:end]), alignments[end:], None
         for symbol in reversed(given):
             if written and written[-1].phoneme == symbol:
                 samples = (samples or 0) + written.pop().num_samples
-        return alignments if samples is None else [*written, PhonemeAlignment(mark, samples)]
+        return alignments if samples is None else [*written, PhonemeAlignment(mark, samples), *after]
 
     def synthesize_wav(
             self,
