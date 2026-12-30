@@ -8,6 +8,7 @@ French and English are read. Any other language, and any text without such words
 """
 from __future__ import annotations
 
+import itertools
 import re
 from dataclasses import dataclass, replace
 from typing import Callable, Dict, Iterator, List, NamedTuple, Optional, Sequence, Tuple
@@ -299,34 +300,82 @@ def is_joke(text: str, lang: Optional[str]) -> bool:
 def dramatized(pieces: Sequence[Piece], lang: Optional[str], length_of: Callable[[str], Optional[int]]) -> List[Piece]:
     """*pieces* with the manners and the sounds that their own words ask for.
 
-    :param pieces: The parts of a document, as :func:`phoonnx.ssml.parse_ssml` reads them. A part with a rate, a pitch,
-        a volume or an effect of its own stays as the author wrote it.
+    Parts that follow each other are read as one text, so that a ``<break>`` between a quotation and the words of the
+    narrator, or before the end of a joke, hides nothing.
+
+    :param pieces: The parts of a document, as :func:`phoonnx.ssml.parse_ssml` reads them. A part with a pitch, a length
+        or an effect of its own stays as the author wrote it. A rate or a volume is the pace of the reader, and a manner
+        changes it by as much as it changes plain text.
     :param lang: The language of a part that names none.
     :param length_of: The length in milliseconds of a sound of the voice, or ``None`` for one that it does not have.
         Such a sound is left out, and words that write it with letters are then read.
     """
     done: List[Piece] = []
+    run: List[Piece] = []
+    joke = _told(pieces, lang)
     for piece in pieces:
-        plain = not (piece.effects or piece.pitch or piece.rate != 1.0 or piece.volume != 1.0 or piece.sound
-                     or piece.duration_ms or piece.max_duration_ms) and "[[" not in piece.text
-        words = language_of(piece.lang or lang) if plain and piece.text else None
-        if words is None:
+        if joke and piece.text and not piece.reading:
+            piece = replace(piece, reading="joke")
+        if not _is_plain(piece) or language_of(piece.lang or lang) is None:
+            done.extend(_performed(run, lang, length_of))
+            run = []
             done.append(piece)
             continue
-        if is_joke(piece.text, piece.lang or lang) and not piece.reading:
-            piece = replace(piece, reading="joke")
-        done.extend(_parts(piece, words, length_of))
-    told = [index for index, piece in enumerate(done) if piece.reading == "joke" and piece.text]
-    if told and length_of("giggle") and not any(piece.sound for piece in done):
-        done.insert(told[-1] + 1, Piece("", done[told[-1]].lang, sound=("giggle", length_of("giggle"), 0.8), reading="joke"))
+        if run and language_of(piece.lang or lang) is not language_of(run[-1].lang or lang):
+            done.extend(_performed(run, lang, length_of))
+            run = []
+        run.append(piece)
+    done.extend(_performed(run, lang, length_of))
+    if joke and length_of("giggle") and not any(piece.sound for piece in done):
+        last = max(index for index, piece in enumerate(done) if piece.text)
+        giggle = Piece("", done[last].lang, sound=("giggle", length_of("giggle"), 0.8), reading="joke")
+        done.insert(last + 1, giggle)
     return done
 
 
-def _parts(piece: Piece, words: _Language, length_of: Callable[[str], Optional[int]]) -> Iterator[Piece]:
-    """*piece* cut where its manner changes or a sound comes."""
-    text = piece.text
+def _is_plain(piece: Piece) -> bool:
+    """Whether the author of *piece* left the way to say it open."""
+    return bool(piece.text) and "[[" not in piece.text and not (
+        piece.effects or piece.pitch or piece.sound or piece.duration_ms or piece.max_duration_ms)
+
+
+def _told(pieces: Sequence[Piece], lang: Optional[str]) -> bool:
+    """Whether *pieces* together tell a joke."""
+    said = [piece for piece in pieces if piece.text.strip()]
+    return bool(said) and all(_is_plain(piece) for piece in said) \
+        and is_joke(" ".join(piece.text.strip() for piece in said), said[0].lang or lang)
+
+
+def _performed(run: Sequence[Piece], lang: Optional[str], length_of: Callable[[str], Optional[int]]) -> Iterator[Piece]:
+    """The plain parts of *run*, one after the other in one language, each cut where its manner changes or a sound comes."""
+    if not run:
+        return
+    words = language_of(run[0].lang or lang)
+    text, starts = "", []
+    for piece in run:
+        text += "\n\n" if text and piece.edge == "p" else " " if text and not text[-1].isspace() else ""
+        starts.append(len(text))
+        text += piece.text
+    cuts, first = _cuts(text, words, length_of), 0
+    for piece, start, following in zip(run, starts, starts[1:] + [len(text) + 1]):
+        end = start + len(piece.text)
+        # A sound between two words has no length: it belongs to the part that ends or starts there.
+        own = []
+        while first < len(cuts) and cuts[first][1] < start:
+            first += 1
+        for a, b, what, name in itertools.islice(cuts, first, None):
+            if a >= following:
+                break
+            if a < end and b > start if a < b else a >= start:
+                own.append((max(a, start) - start, min(b, end) - start, what, name))
+        yield from _parts(piece, own)
+
+
+def _cuts(text: str, words: _Language, length_of: Callable[[str], Optional[int]]) -> List[Tuple[int, int, str, object]]:
+    """``(start, end, "manner", name)`` and ``(start, end, "sound", (name, length))`` of *text*, in their order.
+
+    A sound stands in the place of the letters that write it, or between two words."""
     spans, quotes = _acted(text, words)
-    # (start, end, name): a sound in the place of text[start:end].
     sounds: List[Tuple[int, int, str]] = []
     for name, pattern in words.calls:
         if length_of(name):
@@ -343,12 +392,21 @@ def _parts(piece: Piece, words: _Language, length_of: Callable[[str], Optional[i
         name = MANNERS[manner].before
         if name and length_of(name):
             sounds.append((start, start, name))
-    cuts = sorted([(a, b, "manner", m) for a, b, m in spans] + [(a, b, "sound", n) for a, b, n in sounds],
-                  key=lambda cut: (cut[0], cut[2] == "manner", cut[1]))
+    heard: Dict[str, int] = {}
+    kept = []
+    for start, end, name in sorted(sounds):
+        if start - heard.get(name, -_SAME_SOUND_APART) >= _SAME_SOUND_APART or end > start:
+            kept.append((start, end, "sound", (name, length_of(name))))
+            heard[name] = start
+    return sorted([(a, b, "manner", m) for a, b, m in spans] + kept, key=lambda cut: (cut[0], cut[2] == "manner", cut[1]))
+
+
+def _parts(piece: Piece, cuts: Sequence[Tuple[int, int, str, object]]) -> Iterator[Piece]:
+    """*piece* cut at each of *cuts*, whose places are those of its own text."""
     if not cuts:
         yield piece
         return
-    first, last_heard = True, {}
+    text, first = piece.text, True
 
     def part(written: str, **changes: object) -> Iterator[Piece]:
         nonlocal first
@@ -359,6 +417,9 @@ def _parts(piece: Piece, words: _Language, length_of: Callable[[str], Optional[i
         first = False
         yield replace(base, text=written, **changes)
 
+    def noise(sound: Tuple[str, int]) -> Iterator[Piece]:
+        yield from part("", sound=(sound[0], sound[1], 1.0))
+
     at = 0
     pending = list(cuts)
     while pending:
@@ -368,18 +429,17 @@ def _parts(piece: Piece, words: _Language, length_of: Callable[[str], Optional[i
         yield from part(text[at:start])
         at = start
         if what == "sound":
-            if start - last_heard.get(name, -_SAME_SOUND_APART) >= _SAME_SOUND_APART or end > start:
-                yield from part("", sound=(name, length_of(name), 1.0))
-            last_heard[name] = start
+            yield from noise(name)
             at = end
             continue
         manner = MANNERS[name]
         inside = [cut for cut in pending if cut[0] < end and cut[2] == "sound"]
         pending = [cut for cut in pending if cut not in inside]
-        for a, b, _, sound in inside + [(end, end, "", "")]:
-            yield from part(text[at:a], effects=manner.effects, pitch=manner.pitch, rate=manner.rate, volume=manner.volume)
+        for a, b, _, sound in inside + [(end, end, "", None)]:
+            yield from part(text[at:a], effects=manner.effects, pitch=manner.pitch, rate=piece.rate * manner.rate,
+                            volume=piece.volume * manner.volume)
             if sound:
-                yield from part("", sound=(sound, length_of(sound), 1.0))
+                yield from noise(sound)
             at = b
     yield from part(text[at:])
 

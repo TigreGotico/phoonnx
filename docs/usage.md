@@ -330,7 +330,9 @@ voice.synthesize("« Approche », murmura le loup. Puis il hurla : « Je vais te
 The sounds need a voice that has them (`sounds` in [the voice config](configuration.md)). Without them the manners still
 work, and the letters of a laugh are read. Words that did not happen change nothing: `sans crier`, `he did not laugh`.
 Neither does a report: `Le ministre a crié`, in the tense of the news. Markup of the author comes first: a part with a
-rate, a pitch, a volume or an effect of its own stays as it is.
+pitch, a length or an effect of its own stays as it is. A rate or a volume is the pace of the reader, and the manner comes on
+top of it: a book in `<prosody rate="88%">` is acted too. A `<break>` between a quotation and the words after it, or before
+the end of a joke, changes nothing.
 
 `phoonnx.expression.dramatized` is the function. It looks at words, not at meaning, so it can miss a manner that only the
 story explains, and it takes `cried` with no other word for an exclamation, not for tears.

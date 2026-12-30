@@ -158,10 +158,51 @@ def test_a_joke_waits_before_its_answer_and_ends_on_a_laugh(text, lang, joke):
 
 
 def test_the_markup_of_the_author_comes_first():
-    pieces = parse_ssml('<speak><prosody rate="slow">« Viens », murmura-t-il.</prosody> « Viens », murmura-t-il.</speak>', "fr")
-    slow, *rest = dramatized(pieces, "fr", LENGTHS.get)
-    assert (slow.text, slow.effects) == (pieces[0].text, ())
+    pieces = parse_ssml('<speak><prosody pitch="high">« Viens », murmura-t-il.</prosody> « Viens », murmura-t-il.</speak>', "fr")
+    high, *rest = dramatized(pieces, "fr", LENGTHS.get)
+    assert (high.text, high.effects) == (pieces[0].text, ())
     assert rest[0].effects == ("whisper",)
+
+
+def test_a_reader_with_a_pace_of_its_own_still_acts():
+    pieces = parse_ssml('<speak><prosody rate="88%" volume="-6dB">« Au feu ! » cria-t-il.</prosody></speak>', "fr")
+    quote, narrator = dramatized(pieces, "fr", LENGTHS.get)
+    shouted = MANNERS["shouted"]
+    assert quote.effects == shouted.effects
+    assert quote.rate == pytest.approx(0.88 * shouted.rate)
+    assert quote.volume == pytest.approx(pieces[0].volume * shouted.volume)
+    assert (narrator.rate, narrator.effects) == (0.88, ())
+
+
+@pytest.mark.parametrize("between", ['<break time="300ms"/>', "</s><s>", "</p><p>"])
+def test_a_pause_between_a_quotation_and_its_verb_hides_nothing(between):
+    ssml = f"<speak><p><s>« Viens ! »{between}murmura le loup. « Au feu ! » cria-t-il.</s></p></speak>"
+    pieces = dramatized(parse_ssml(ssml, "fr"), "fr", lambda _name: None)
+    said = [(p.text.replace(" ", ""), p.effects) for p in pieces if p.effects]
+    assert said == [("«Viens!»", ("whisper",)), ("«Aufeu!»", ("shout",))]
+
+
+def test_a_joke_with_a_beat_before_its_end_laughs_once_and_last():
+    ssml = "<speak>Quel est le comble pour un électricien ?<break time=\"800ms\"/>De ne pas être au courant.</speak>"
+    pieces = dramatized(parse_ssml(ssml, "fr"), "fr", LENGTHS.get)
+    assert [p.reading for p in pieces] == ["joke"] * 3
+    assert [p.sound and p.sound[0] for p in pieces] == [None, None, "giggle"]
+
+
+@pytest.mark.parametrize("ssml", [
+    "<speak>Elle éclata de rire. <break time='1s'/>Puis elle partit.</speak>",
+    "<speak><s>Elle éclata de rire.</s><s>Puis elle partit.</s></speak>",
+])
+def test_a_sound_at_the_edge_of_a_part_is_heard_once(ssml):
+    pieces = dramatized(parse_ssml(ssml, "fr"), "fr", LENGTHS.get)
+    assert [p.sound[0] if p.sound else p.text.strip() for p in pieces] == ["Elle éclata de rire.", "laugh", "Puis elle partit."]
+
+
+def test_many_parts_take_no_time():
+    pieces = [Piece("« Viens », murmura-t-il.", "fr")] * 10000
+    start = time.perf_counter()
+    assert len(dramatized(pieces, "fr", LENGTHS.get)) == 20000
+    assert time.perf_counter() - start < 6
 
 
 def test_no_word_is_lost_and_the_pause_stays_first():
