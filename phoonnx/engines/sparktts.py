@@ -49,6 +49,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import onnxruntime
 
+from phoonnx.audio import resample
 from phoonnx.engines._sampling import ranked
 from phoonnx.engines.base import (
     AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter,
@@ -126,23 +127,6 @@ def magnitude_spectrogram(wav: np.ndarray) -> np.ndarray:
         x, shape=(frames, N_FFT), strides=(x.strides[0] * HOP_LENGTH, x.strides[0]))
     spec = np.abs(np.fft.rfft(strided * win, n=N_FFT, axis=-1)).T
     return spec[None].astype(np.float32)
-
-
-def resample(audio: np.ndarray, sr: int, target_sr: int = SAMPLE_RATE) -> np.ndarray:
-    """Resample a mono clip to ``target_sr``, preferring a polyphase filter."""
-    audio = np.asarray(audio, np.float32).reshape(-1)
-    if sr == target_sr:
-        return audio
-    try:
-        from math import gcd
-
-        from scipy.signal import resample_poly
-        g = gcd(sr, target_sr)
-        return resample_poly(audio, target_sr // g, sr // g).astype(np.float32)
-    except ImportError:
-        n = int(round(len(audio) * target_sr / sr))
-        return np.interp(np.linspace(0, len(audio) - 1, n),
-                         np.arange(len(audio)), audio).astype(np.float32)
 
 
 def reference_clip(wav: np.ndarray) -> np.ndarray:
@@ -317,7 +301,7 @@ class SparkTTSAdapter(BaseOnnxAdapter):
         """
         self.speaker_tokenizer = self._cloning_session(
             "speaker_tokenizer", "speaker_tokenizer_path")
-        wav = volume_normalize(resample(audio, sr))
+        wav = volume_normalize(resample(np.asarray(audio, np.float32).reshape(-1), sr, SAMPLE_RATE))
         spec = magnitude_spectrogram(reference_clip(wav))
         global_tokens = np.asarray(
             self.speaker_tokenizer.run(None, {"spec": spec})[0], np.int64).reshape(-1)
