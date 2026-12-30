@@ -1,4 +1,3 @@
-import json
 import logging
 import os
 from collections import Counter
@@ -10,14 +9,13 @@ import click
 from phoonnx.config import PhonemeType, Alphabet, lang_key
 from phoonnx_train.preprocess.settings import Settings
 from phoonnx_train.preprocess.workers import process_utterances
-from phoonnx_train.preprocess.identity import (phonemizer_identity, phonemizer_registry,
-                                              prepare_text)
+from phoonnx_train.preprocess.identity import prepare_text, record_phonemizer
 from phoonnx_train.preprocess.checks import check_options
 from phoonnx_train.preprocess.dataset import assign_speakers, check_leaks, load_sources
 from phoonnx_train.preprocess.resume import read_prior_config, resume_manifest, resumed_options
 from phoonnx_train.preprocess.filtering import filter_utterances
 from phoonnx_train.preprocess.phoneme_map import build_phoneme_map, dataset_config
-from phoonnx_train.preprocess.writer import publish_dataset, write_dataset
+from phoonnx_train.preprocess.writer import log_summary, publish_dataset, write_config, write_dataset
 
 _LOGGER = logging.getLogger("preprocess")
 
@@ -580,74 +578,11 @@ def cli(
                                        resume_rows, audio_base, dataset_tmp)
     publish_dataset(settings, config, config_data, counts, phone_rows, dataset_tmp, test_hashes, leaks_dropped)
 
-    # --- Record which phonemizer produced the phonemes ---
-    #
-    # Written after the manifest so the counts describe the file that exists
-    # beside them, and so an interrupted run leaves no config claiming rows
-    # that were never written.
-    #
-    # A resumed run re-emits rows it never processed, so its own counts cover
-    # only part of the manifest. Fold the previous config's counts in and the
-    # pair keeps describing the whole file across any number of resumes. Two
-    # cases cannot be folded and then all five fields are omitted rather than
-    # left describing a subset: a previous config predating these keys, and one
-    # written by a different registry version or phonemizer engine, whose rows
-    # this run did not produce and must not be named over.
-    valid_utterances_count, written_phonemized = counts.written, counts.phonemized
-    written_from_column, mixable_count = counts.from_column, counts.mixable
-    registry, registry_version = phonemizer_registry(phonemizer)
-    # Only a run that phonemized rows asks the engine. A column-only resume adds
-    # no rows of an engine's making, so it keeps the earlier rows' engine, or
-    # records none when the earlier config did not name one.
-    identity: Optional[Dict[str, Optional[str]]] = (
-        phonemizer_identity(phonemizer, config.language) if written_phonemized
-        else prior_config.get("phonemizer_identity"))
-    phonemized_total: Optional[int] = written_phonemized
-    from_column_total: Optional[int] = written_from_column
-    if resume_rows:
-        prior_phonemized = prior_config.get("phonemes_phonemized")
-        # A previous run that phonemized nothing named no registry, so there are
-        # no rows of its making to mis-attribute and its counts fold whatever
-        # version wrote them.
-        same_producer = (
-            prior_phonemized == 0
-            or (prior_config.get("phonemizer_registry") == registry
-                and prior_config.get("phonemizer_registry_version") == registry_version
-                and (not written_phonemized
-                     or prior_config.get("phonemizer_identity") == identity))
-        )
-        if (prior_phonemized is not None
-                and "phonemes_from_column" in prior_config
-                and same_producer):
-            phonemized_total += prior_phonemized
-            from_column_total += prior_config["phonemes_from_column"]
-        else:
-            phonemized_total = from_column_total = None
+    record_phonemizer(config_data, phonemizer, config.language, counts, prior_config, resume_rows)
 
-    if phonemized_total is not None:
-        # Nothing was phonemized here, so no producer is claimed: the phonemes
-        # came out of a dataset column and this run cannot vouch for them.
-        if not phonemized_total:
-            registry, registry_version, identity = "", "", {}
-        config_data["phonemizer_registry"] = registry
-        config_data["phonemizer_registry_version"] = registry_version
-        if identity is not None:
-            config_data["phonemizer_identity"] = identity
-        config_data["phonemes_phonemized"] = phonemized_total
-        config_data["phonemes_from_column"] = from_column_total
+    write_config(config_data, config.output_dir)
 
-    config_tmp = config.output_dir / "config.json.tmp"
-    with open(config_tmp, "w", encoding="utf-8") as config_file:
-        json.dump(config_data, config_file, ensure_ascii=False, indent=2)
-    config_tmp.rename(config.output_dir / "config.json")
-
-    _LOGGER.info("Preprocessing complete. Wrote %d valid utterances to dataset.jsonl.", valid_utterances_count)
-    if phonevits:
-        click.echo(f"PhoneVITS: {len(utterances)} utterances in, {valid_utterances_count} out, "
-                   f"{mixable_count} mixable, {valid_utterances_count - mixable_count} not mixable "
-                   "(the word counts of the text and the phonemes differ), "
-                   f"{sum(phone_rows.unreadable.values())} unreadable phone items dropped, "
-                   f"{sum(phone_rows.teacher_missing.values())} teacher symbols missing")
+    log_summary(len(utterances), counts, phone_rows)
 
 
 # -----------------------------------------------------------------------------

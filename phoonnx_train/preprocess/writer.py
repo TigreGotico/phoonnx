@@ -231,3 +231,22 @@ def publish_dataset(settings: Settings, config: PreprocessorConfig, config_data:
             "contained": dict(sorted(report.contained.items())),
         }
     dataset_tmp.rename(config.output_dir / "dataset.jsonl")
+
+
+def write_config(config_data: Dict[str, Any], output_dir: Path) -> None:
+    """Write config.json through a temp file."""
+    config_tmp = output_dir / "config.json.tmp"
+    with open(config_tmp, "w", encoding="utf-8") as config_file:
+        json.dump(config_data, config_file, ensure_ascii=False, indent=2)
+    config_tmp.rename(output_dir / "config.json")
+
+
+def log_summary(utterance_count: int, counts: Counts, phone_rows: Optional[PhoneVITSRows]) -> None:
+    """Report the rows of the run."""
+    _LOGGER.info("Preprocessing complete. Wrote %d valid utterances to dataset.jsonl.", counts.written)
+    if phone_rows is not None:
+        click.echo(f"PhoneVITS: {utterance_count} utterances in, {counts.written} out, "
+                   f"{counts.mixable} mixable, {counts.written - counts.mixable} not mixable "
+                   "(the word counts of the text and the phonemes differ), "
+                   f"{sum(phone_rows.unreadable.values())} unreadable phone items dropped, "
+                   f"{sum(phone_rows.teacher_missing.values())} teacher symbols missing")

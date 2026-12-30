@@ -11,6 +11,7 @@ from scriptconv.frontend import Stages, TextFrontend
 
 from phoonnx.config import Alphabet, PhonemeType, _voice_phonemizer, lang_id_for, voice_frontend
 from phoonnx_train.dataset_loaders import PreprocessorConfig, Utterance
+from phoonnx_train.preprocess.writer import Counts
 
 _LOGGER = logging.getLogger("preprocess")
 
@@ -110,3 +111,59 @@ def prepare_text(config: PreprocessorConfig, utterances: List[Utterance], keep_p
         diacritize("a", config.language)
 
     return make_frontend, phonemizer
+
+
+def record_phonemizer(config_data: Dict[str, Any], phonemizer: Any, language: str, counts: Counts,
+                      prior_config: Dict[str, Any], resume_rows: List[Dict[str, Any]]) -> None:
+    """Record in *config_data* which engine phonemized the rows of dataset.jsonl."""
+    # Written after the manifest so the counts describe the file that exists
+    # beside them, and so an interrupted run leaves no config claiming rows
+    # that were never written.
+    #
+    # A resumed run re-emits rows it never processed, so its own counts cover
+    # only part of the manifest. Fold the previous config's counts in and the
+    # pair keeps describing the whole file across any number of resumes. Two
+    # cases cannot be folded and then all five fields are omitted rather than
+    # left describing a subset: a previous config predating these keys, and one
+    # written by a different registry version or phonemizer engine, whose rows
+    # this run did not produce and must not be named over.
+    registry, registry_version = phonemizer_registry(phonemizer)
+    # Only a run that phonemized rows asks the engine. A column-only resume adds
+    # no rows of an engine's making, so it keeps the earlier rows' engine, or
+    # records none when the earlier config did not name one.
+    identity: Optional[Dict[str, Optional[str]]] = (
+        phonemizer_identity(phonemizer, language) if counts.phonemized
+        else prior_config.get("phonemizer_identity"))
+    phonemized_total: Optional[int] = counts.phonemized
+    from_column_total: Optional[int] = counts.from_column
+    if resume_rows:
+        prior_phonemized = prior_config.get("phonemes_phonemized")
+        # A previous run that phonemized nothing named no registry, so there are
+        # no rows of its making to mis-attribute and its counts fold whatever
+        # version wrote them.
+        same_producer = (
+            prior_phonemized == 0
+            or (prior_config.get("phonemizer_registry") == registry
+                and prior_config.get("phonemizer_registry_version") == registry_version
+                and (not counts.phonemized
+                     or prior_config.get("phonemizer_identity") == identity))
+        )
+        if (prior_phonemized is not None
+                and "phonemes_from_column" in prior_config
+                and same_producer):
+            phonemized_total += prior_phonemized
+            from_column_total += prior_config["phonemes_from_column"]
+        else:
+            phonemized_total = from_column_total = None
+
+    if phonemized_total is not None:
+        # Nothing was phonemized here, so no producer is claimed: the phonemes
+        # came out of a dataset column and this run cannot vouch for them.
+        if not phonemized_total:
+            registry, registry_version, identity = "", "", {}
+        config_data["phonemizer_registry"] = registry
+        config_data["phonemizer_registry_version"] = registry_version
+        if identity is not None:
+            config_data["phonemizer_identity"] = identity
+        config_data["phonemes_phonemized"] = phonemized_total
+        config_data["phonemes_from_column"] = from_column_total
