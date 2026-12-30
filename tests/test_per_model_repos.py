@@ -164,6 +164,24 @@ class TestAVoiceTheMirrorServedFromAnotherFolder(_Cache):
         self.assertEqual(_hf_fetch(index_url(VOCOS, "vocoder.json")).read_bytes(), b"{}")
 
 
+MIXER = "OpenVoiceOS-Model-Exports/mixertts-en_us-ljspeech-{}-espeak"
+
+
+class TestAnLjspeechMixerVoiceCachedFromTheMirror(_Cache):
+    """The mirror holds configs with no punctuation, so no LJSpeech Mixer repo routes to it."""
+
+    def test_the_config_comes_from_the_model_repo(self):
+        for size in ("80", "128", "384"):
+            repo = MIXER.format(size)
+            with self.subTest(repo=repo):
+                files = {f"ljspeech-{size}/model.onnx": b"graph", f"ljspeech-{size}/config.json": b"mirror"}
+                self.snapshot("1dea7b69a8429dc1b7b51d51ccbc86ee6a9473f5", files, mtime=1000,
+                              repo="Phoonnx/phoonnx-mixertts")
+                match = HF_URL.match(index_url(repo, "config.json"))
+                self.snapshot(match["rev"], {"config.json": b"own"}, mtime=1000, repo=repo)
+                self.assertEqual(_hf_fetch(index_url(repo, "config.json")).read_bytes(), b"own")
+
+
 class TestAfterTheMirrorIsDeleted(_Cache):
     """Online, with every mirror repo deleted from the hub."""
 
