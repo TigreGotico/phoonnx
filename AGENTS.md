@@ -7,6 +7,11 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | Path | What it holds |
 |---|---|
 | `phoonnx/voice.py` | `TTSVoice`: load a voice, run the text frontend, synthesize, stream, align |
+| `phoonnx/postprocess.py` | Voice conversion and super-resolution of the finished audio |
+| `phoonnx/language_readers.py`, `phoonnx/provenance.py` | The phonemizer of each language of a multilingual voice, and the check of the phonemizer of training |
+| `phoonnx/phonemic.py` | Input that is already phonemes, the respelling of r-coloured vowels, inline `[[...]]` blocks |
+| `phoonnx/audio.py`, `phoonnx/alignment.py` | `AudioChunk`, levelling and WAV output; per-phoneme sample counts |
+| `phoonnx/loading.py`, `phoonnx/spellings.py` | The graph and adapter choice of a load; the phonetic spellings of a language |
 | `phoonnx/config.py` | `VoiceConfig`, `SynthesisConfig` and the text frontend on `scriptconv.frontend` |
 | `phoonnx/model_manager.py` | `TTSModelManager`, `TTSModelInfo`: the catalog and the files of each voice |
 | `phoonnx/downloads.py` | The HuggingFace cache, direct downloads and the offline fallback |
