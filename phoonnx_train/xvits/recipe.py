@@ -42,11 +42,14 @@ import click
 import numpy as np
 import torch
 
+from phoonnx.engines.xvits import parse_marked
+
 from .. import quality_filter
 from ..torch_compat import trusting_torch_load
 from ..vits import wavfile
 from .bundle import Bundle
 from .emphasis import tonic_features
+from .fit_template import MIN_COUNT
 from .text import VoiceText
 
 _LOG = logging.getLogger("xvits.recipe")
@@ -160,7 +163,17 @@ def stage_data(run: Run):
     else:
         rnd = random.Random(a.seed)
         n_dev = a.dev_size or max(20, min(150, len(ids) // 20))
+        if n_dev >= len(ids):
+            raise click.UsageError(f"the dataset has {len(ids)} clips and the recipe holds out {n_dev} of them: "
+                                   f"add clips, or pass a smaller --dev-size")
         dev = set(rnd.sample(ids, n_dev))
+    if marks:
+        # the template has at most one token of each marked word at an offset
+        n_words = sum(sum(parse_marked(marks[i])[1]) for i in ids if i not in dev and i in marks)
+        if n_words < MIN_COUNT:
+            raise click.UsageError(f"the training clips have {n_words} marked words and the emphasis template "
+                                   f"needs at least {MIN_COUNT}: mark more words, or train with no marks: "
+                                   f"no --marked file, and no *word* marks in metadata.csv")
     for split, keep in (("train", [i for i in ids if i not in dev]), ("dev", [i for i in ids if i in dev])):
         sd = d / f"{split}_raw"
         sd.mkdir(exist_ok=True)
@@ -264,8 +277,6 @@ def build_emphasis_db(run: Run, data) -> Optional[Path]:
     if not data.get("marks"):
         return None
     out = run.d("predictor") / "emphasis_tonic.pt"
-    if out.exists():
-        return out
     voice = VoiceText(Path(data["config"]))
     marks = read_marks(Path(data["marks"]))
     db = {}
@@ -445,9 +456,9 @@ def score_quality(wav_dir: Path, texts: Dict[str, str]) -> Dict[str, float]:
         if "onnx_asr" not in missing:
             # the scorer compares words as written: drop case and punctuation on both sides
             plain = lambda s: " ".join(re.sub(r"[^\w\s']", " ", s.lower()).split())
-            hypothesis = quality_filter._get_asr_model().recognize(audio, sample_rate=sr)
+            hypothesis = quality_filter.get_asr_model().recognize(audio, sample_rate=sr)
             n = len(plain(text).split())
-            errors += quality_filter._word_error_rate(plain(text), plain(str(hypothesis))) * n
+            errors += quality_filter.word_error_rate(plain(text), plain(str(hypothesis))) * n
             words += n
     out = {}
     if mos:

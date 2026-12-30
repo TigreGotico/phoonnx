@@ -1,6 +1,6 @@
 """export_piper and export_sherpa write a voice that Piper and sherpa-onnx read with phoonnx's ids.
 
-The reference id functions below follow the source of each target, not phoonnx.compat:
+The reference id functions below follow the source of each target, not phoonnx.formats:
 Piper decomposes the espeak-ng phonemes (NFD), merges the config's vowel_clusters longest
 first, skips a symbol that the map lacks and reads ``^ _ (p _)* $``
 (src/piper/phonemize_espeak.py and src/piper/phoneme_ids.py of OHF-Voice/piper1-gpl v1.8.0).
@@ -18,7 +18,7 @@ from click.testing import CliRunner
 from onnx import TensorProto, helper
 
 from phoonnx.cli import cli
-from phoonnx.compat import export_piper, export_sherpa
+from phoonnx.formats import export_piper, export_sherpa
 from phoonnx.errors import ExportNotSupported
 from phoonnx.tokenizer import DEFAULT_IPA_PHONEME_ID_MAP
 from phoonnx.voice import TTSVoice

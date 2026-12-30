@@ -9,8 +9,8 @@ https://github.com/rhasspy/piper (src/python/piper_train)
 
 phoonnx_train/vits/
 phoonnx_train/norm_audio/
-phoonnx_train/optispeech/dataset/feature_extractors/norm_audio/
-parts of phoonnx_train/preprocess.py and phoonnx_train/engines/vits.py
+parts of phoonnx_train/preprocess.py, phoonnx_train/engines/vits.py and
+phoonnx_train/optispeech/dataset/feature_extractors/__init__.py
 ------------------------------------------------------------------------------
 
 MIT License

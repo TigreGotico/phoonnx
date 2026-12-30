@@ -587,13 +587,6 @@ class OuteTTSAdapter(BaseOnnxAdapter):
         return AdapterSynthesisResult(audio=self.decode_codes(codes),
                                       extras={"frames": len(codes[0])})
 
-    # required by the ABC but unused — synthesize() drives the AR loop.
-    def build_feed_dict(self, request, session):
-        raise NotImplementedError("OuteTTS is autoregressive — use synthesize()")
-
-    def parse_outputs(self, outputs, request, output_names=None):
-        raise NotImplementedError("OuteTTS is autoregressive — use synthesize()")
-
     @staticmethod
     def detect(config: Optional[Dict[str, Any]] = None,
                session: Optional[onnxruntime.InferenceSession] = None) -> bool:

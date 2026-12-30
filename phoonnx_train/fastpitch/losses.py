@@ -92,7 +92,7 @@ class ForwardTTSLoss(nn.Module):
         alignment_soft: Optional[torch.Tensor] = None,
         binary_loss_weight: float = 1.0,
     ) -> Dict[str, torch.Tensor]:
-        from phoonnx_train.fastpitch.helpers import sequence_mask
+        from phoonnx_train.alignment_search import sequence_mask
 
         return_dict: Dict[str, torch.Tensor] = {}
         loss = decoder_output.new_zeros(())
