@@ -18,7 +18,7 @@ from types import SimpleNamespace
 import click
 import torch
 
-from ..torch_compat import trusting_torch_load
+from ..torch_compat import allowing_numpy_arrays
 from .features import feature_matrix, n_channels
 
 
@@ -31,8 +31,8 @@ def main(**options):
     """Build a dataset directory with per-token prosody features."""
     a = SimpleNamespace(**options)
 
-    with trusting_torch_load():
-        pros = torch.load(a.prosody or a.dataset_dir / "prosody.pt")
+    with allowing_numpy_arrays():
+        pros = torch.load(a.prosody or a.dataset_dir / "prosody.pt", weights_only=True)
     stats = pros["stats"]
     held = {json.loads(l)["utt"] for f in a.exclude for l in open(f, encoding="utf-8") if l.strip()}
 

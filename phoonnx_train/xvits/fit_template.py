@@ -32,7 +32,7 @@ from scipy.optimize import least_squares
 
 from phoonnx.engines.xvits import parse_marked, tonic_offsets
 
-from ..torch_compat import trusting_torch_load
+from ..torch_compat import allowing_numpy_arrays
 from .emphasis import shape_energy, shape_logdur, shape_pitch
 from .prominence import vowel_duration_means, word_prominence
 from .text import VoiceText
@@ -179,8 +179,8 @@ def main(**options):
     a = SimpleNamespace(**options)
 
     voice = VoiceText(a.config)
-    with trusting_torch_load():
-        utts = torch.load(a.prosody)["utts"]
+    with allowing_numpy_arrays():
+        utts = torch.load(a.prosody, weights_only=True)["utts"]
     rows = [(Path(r["audio_path"]).stem, r) for r in map(json.loads, open(a.dataset, encoding="utf-8")) if r]
     rows = [(u, r) for u, r in rows if u in utts]
     marked = None
