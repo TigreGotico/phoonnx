@@ -1469,7 +1469,7 @@ class TTSVoice:
         vocabulary = tokenizer.vocabulary if tokenizer is not None else None
         audio = np.asarray(chunk.audio_float_array, dtype=np.float32)
         if samples is None and utterance.text and audio.ndim == 1:
-            paused, _ = widen(audio, chunk.sample_rate, heard(audio, chunk.sample_rate, utterance.text), pauses)
+            paused, _ = widen(audio, chunk.sample_rate, heard(audio, chunk.sample_rate, utterance.text, pauses), pauses)
             return replace(chunk, audio_float_array=paused, _audio_int16_array=None, _audio_int16_bytes=None, **dropped)
         if samples is None or vocabulary is None or len(samples) != len(chunk.phoneme_ids) or audio.ndim != 1:
             return replace(chunk, **dropped) if dropped else chunk

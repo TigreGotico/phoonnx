@@ -125,7 +125,18 @@ _WRAPPED_AVERAGE = 28
 """The lines of wrapped prose have this many characters or more on average, and the items of a list have fewer."""
 _LAST_WORD = re.compile(r"[\w'’](?=[^\w'’]*$)")
 _LONGEST_VERSE = 75
-_QUOTE_AT_EDGE = re.compile(r"[«»“”„‹›][\s\u00a0\u202f]*|[\s\u00a0\u202f]+(?=[»”›])")
+_QUOTE_RUN = re.compile(r"[\s\u00a0\u202f]*[«»“”„‹›][\s\u00a0\u202f«»“”„‹›]*")
+
+
+def _unquoted(part: str) -> str:
+    """*part* without its quotation marks. The space or the line break beside one stays between its two words."""
+    def gap(run: "re.Match[str]") -> str:
+        after = part[run.end():run.end() + 1]
+        if after in ("", ",", ".", ";", ":", "…", ")", "]") and "\n" not in run[0]:
+            return ""
+        return "\n" if "\n" in run[0] else " " if any(map(str.isspace, run[0])) else ""
+
+    return _QUOTE_RUN.sub(gap, part).strip()
 
 
 VERSE_LINE_END = "\u2060"
@@ -178,8 +189,7 @@ def passages(text: str) -> Iterator[Passage]:
             blocks.append(block)
     for number, block in enumerate(blocks):
         parts = _SENTENCE_END.sub(r"\1\0", _run_on(block)).split("\0")
-        parts = [part for part in (_QUOTE_AT_EDGE.sub(lambda m: "" if m[0].strip() else m[0], p).strip()
-                                   for p in parts) if any(c.isalnum() for c in part)]
+        parts = [part for part in map(_unquoted, parts) if any(c.isalnum() for c in part)]
         for index, part in enumerate(parts):
             last = index + 1 == len(parts)
             yield Passage(part, "paragraph" if last and number + 1 < len(blocks) else "", VERSE_LINE_END in part)
@@ -296,15 +306,17 @@ _SHORTEST_SILENCE_S = 0.08
 """A shorter silence is a consonant: the lips are closed for up to about this long in a "p"."""
 
 
-def _places(text: str) -> Tuple[List[Tuple[str, float]], float]:
-    """The kind of each mark inside *text* with the letters before it, and all the letters. Marks side by side are one."""
+def _places(text: str, pauses: Pauses) -> Tuple[List[Tuple[str, float]], float]:
+    """The kind of each mark inside *text* with the letters before it, and all the letters.
+
+    Marks side by side are one: the one that *pauses* gives the longest time."""
     places: List[Tuple[str, float]] = []
     letters, at = 0, 0
     for match, kind in zip(_MARKS.finditer(text), marks_of(text)):
         letters += sum(map(str.isalnum, text[at:match.start()]))
         at = match.end()
         if places and places[-1][1] == letters:
-            if getattr(Pauses, kind) > getattr(Pauses, places[-1][0]):
+            if getattr(pauses, kind, 0) > getattr(pauses, places[-1][0], 0):
                 places[-1] = (kind, letters)
         elif letters:
             places.append((kind, letters))
@@ -312,13 +324,13 @@ def _places(text: str) -> Tuple[List[Tuple[str, float]], float]:
     return [place for place in places if place[1] < total], total
 
 
-def heard(audio: np.ndarray, rate: int, text: str) -> List[Tuple[str, int, int]]:
+def heard(audio: np.ndarray, rate: int, text: str, pauses: Optional[Pauses] = None) -> List[Tuple[str, int, int]]:
     """The spans that :func:`widen` takes, for a voice that gives no duration of its sounds.
 
     Speech goes on at an even pace, so the letters before a mark say about when it comes. The mark takes a silence that
     the voice left near there, a long one rather than a short one, and the marks keep their order. A mark with no
     silence near it is left out: a stop there could cut a word."""
-    marks, letters = _places(text)
+    marks, letters = _places(text, pauses or Pauses())
     levels, size = _levels(audio, rate)
     if not marks or not len(levels) or not levels.max():
         return []
