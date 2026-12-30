@@ -57,7 +57,7 @@ Homepage = "https://github.com/TigreGotico/phoonnx"
 
 [project.optional-dependencies]
 test = [
-    "pytest",
+    "pytest>=7.3.1",
     # CI runs the suite on two workers (pytest_args in build-tests.yml)
     "pytest-xdist",
     "jsonschema",
@@ -459,6 +459,9 @@ include = ["phoonnx*", "phoonnx_train*"]
 
 [tool.pytest.ini_options]
 addopts = "-rs"
+# Keep failed tests' folders for debugging, and remove passed tests' folders.
+tmp_path_retention_policy = "failed"
+tmp_path_retention_count = 1
 # Prints the stack of each thread of a test that takes longer. It does not stop the test.
 faulthandler_timeout = 300
 
