@@ -24,7 +24,7 @@ An inference adapter is a subclass of `BaseOnnxAdapter` in `phoonnx/engines/`. I
 * **Control parameters.** VITS uses `noise_scale`, `length_scale` and `noise_w_scale`. OptiSpeech uses `d_factor`, `p_factor` and `e_factor`.
 * **Output layout.** Some engines return a waveform. Others return a mel spectrogram, which a [vocoder](vocoders.md) turns into a waveform.
 
-A subclass must write three methods: `build_feed_dict`, `parse_outputs` and `default_params`.
+A subclass must write `default_params`. An engine of one graph also writes `build_feed_dict` and `parse_outputs`. An engine of more than one graph, or with a sampling loop, writes `synthesize`.
 
 ### Adapter lifecycle
 
@@ -450,7 +450,8 @@ syn = SynthesisConfig(
 
 1. Inference:
    - Make a subclass of `BaseOnnxAdapter`.
-   - Write `build_feed_dict`, `parse_outputs` and `default_params`.
+   - Write `default_params`.
+   - For an engine of one graph, write `build_feed_dict` and `parse_outputs`. For an engine of more than one graph, or with a sampling loop, write `synthesize`.
    - Write `detect()`, so that voices that do not name the engine find it.
    - Call `register_engine()` in your module.
 

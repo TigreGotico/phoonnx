@@ -35,3 +35,18 @@ def test_an_engine_with_its_own_loop_refuses_the_graph_methods_by_name(engine):
         adapter.build_feed_dict(request, None)
     with pytest.raises(NotImplementedError, match=type(adapter).__name__):
         adapter.parse_outputs([], request)
+
+
+def test_an_adapter_with_no_graph_method_says_what_it_lacks():
+    class Bare(BaseOnnxAdapter):
+        def default_params(self):
+            return {}
+
+    request = AdapterSynthesisRequest(phoneme_ids=np.array([[1]], dtype=np.int64),
+                                      phoneme_lengths=np.array([1], dtype=np.int64))
+    with pytest.raises(NotImplementedError) as error:
+        Bare().build_feed_dict(request, None)
+    assert str(error.value) == ("Bare has no build_feed_dict(): an adapter of one graph defines build_feed_dict() "
+                                "and parse_outputs(), and any other adapter defines its own synthesize()")
+    with pytest.raises(NotImplementedError, match=r"^Bare has no parse_outputs\(\): "):
+        Bare().parse_outputs([], request)

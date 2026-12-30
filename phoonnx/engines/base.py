@@ -106,6 +106,10 @@ class AdapterSynthesisResult:
     extras: Dict[str, Any] = field(default_factory=dict)
 
 
+_NO_SINGLE_GRAPH = ("{0} has no {1}(): an adapter of one graph defines build_feed_dict() and "
+                    "parse_outputs(), and any other adapter defines its own synthesize()")
+
+
 class BaseOnnxAdapter(ABC):
     """
     Translates between the generic phoonnx voice layer and a specific
@@ -203,7 +207,7 @@ class BaseOnnxAdapter(ABC):
         session: onnxruntime.InferenceSession,
     ) -> Dict[str, np.ndarray]:
         """The ``{name: array}`` dict of the one ``session.run`` call of :meth:`synthesize`."""
-        raise NotImplementedError(f"{type(self).__name__} runs its graphs in synthesize()")
+        raise NotImplementedError(_NO_SINGLE_GRAPH.format(type(self).__name__, "build_feed_dict"))
 
     def parse_outputs(
         self,
@@ -217,7 +221,7 @@ class BaseOnnxAdapter(ABC):
         ``outputs``, or ``None`` when the session has none (a mock in a test). An engine
         with alignments finds its duration tensor by name (:meth:`_find_duration_output`).
         """
-        raise NotImplementedError(f"{type(self).__name__} runs its graphs in synthesize()")
+        raise NotImplementedError(_NO_SINGLE_GRAPH.format(type(self).__name__, "parse_outputs"))
 
     @abstractmethod
     def default_params(self) -> Dict[str, float]:
