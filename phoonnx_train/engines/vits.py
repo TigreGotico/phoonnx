@@ -332,8 +332,14 @@ class VitsTrainingEngine(BaseTrainingEngine):
         checkpoint_path: Path,
         discard_encoder: bool = False,
         resume_from_single_speaker_checkpoint: bool = False,
+        zero_init_speaker_cond: bool = False,
     ) -> "pl.LightningModule":
-        """VITS-specific checkpoint loading with encoder size mismatch handling."""
+        """VITS-specific checkpoint loading with encoder size mismatch handling.
+
+        *zero_init_speaker_cond* starts the new conditioning layers of a
+        single-speaker conversion at zero, so training starts from the
+        single-speaker voice.
+        """
         from phoonnx_train.torch_compat import trusting_torch_load
         from phoonnx_train.vits.lightning import VitsModel
 
@@ -364,6 +370,8 @@ class VitsTrainingEngine(BaseTrainingEngine):
 
             self._tolerant_load(model.model_g, g_dict)
             self._tolerant_load(model.model_d, ckpt_single.model_d.state_dict())
+            if zero_init_speaker_cond:
+                _zero_conditioning(model.model_g)
             _LOG.info(
                 "Converted single-speaker checkpoint to multi-speaker: %s",
                 checkpoint_path,
@@ -409,13 +417,13 @@ class VitsTrainingEngine(BaseTrainingEngine):
         return model
 
     def resumes_training_state(self, model: "pl.LightningModule", checkpoint: Dict[str, Any]) -> bool:
-        """False when the optimizer state of the checkpoint counts other parameters than *model* has:
-        the checkpoint has no language embedding and *model* has one, or it is of a Piper model
-        with a second discriminator."""
+        """False when the optimizer state of the checkpoint counts other parameters than *model*
+        has: *model* has a language embedding or a prosody layer that the checkpoint does not
+        have, or the checkpoint is of a Piper model with a second discriminator."""
         from phoonnx_train.vits.lightning import PIPER_EXTRA_DISCRIMINATOR
 
         state_dict = checkpoint["state_dict"]
-        return not (_adds_language_embedding(model, state_dict)
+        return not (_adds_language_embedding(model, state_dict) or _adds_prosody(model, state_dict)
                     or any(key.startswith(PIPER_EXTRA_DISCRIMINATOR) for key in state_dict))
 
     @staticmethod
@@ -448,13 +456,10 @@ class VitsTrainingEngine(BaseTrainingEngine):
         import torch
 
         if checkpoint_g.n_speakers > 1 or checkpoint_g.external_speaker_embedding:
-            zeroed = [model_g.emb_l.weight]
+            with torch.no_grad():
+                model_g.emb_l.weight.zero_()
         else:
-            zeroed = [parameter for name, parameter in model_g.named_parameters()
-                      if _is_conditioning(name) and not name.endswith(("weight_v", "original1"))]
-        with torch.no_grad():
-            for parameter in zeroed:
-                parameter.zero_()
+            _zero_conditioning(model_g)
 
     @staticmethod
     def _drop_input_layer(saved_state_dict: Dict[str, Any], model_state: Dict[str, Any],
@@ -490,6 +495,22 @@ class VitsTrainingEngine(BaseTrainingEngine):
 def _is_conditioning(key: str) -> bool:
     """Whether a generator state key is of a layer that reads the conditioning vector."""
     return key.startswith(("dec.cond", "dp.cond")) or "enc.cond_layer" in key
+
+
+def _zero_conditioning(model_g: "torch.nn.Module") -> None:
+    """Zero every conditioning layer. A weight-norm layer is zero through its
+    gain, because a zero direction gives NaN."""
+    import torch
+
+    with torch.no_grad():
+        for name, parameter in model_g.named_parameters():
+            if _is_conditioning(name) and not name.endswith(("weight_v", "original1")):
+                parameter.zero_()
+
+
+def _adds_prosody(model: "pl.LightningModule", state_dict: Dict[str, Any]) -> bool:
+    """Whether *model* has a prosody parameter that *state_dict* has not."""
+    return any(key.startswith("model_g.prosody_") and key not in state_dict for key in model.state_dict())
 
 
 def _adds_language_embedding(model: "pl.LightningModule", state_dict: Dict[str, Any]) -> bool:
