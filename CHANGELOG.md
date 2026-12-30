@@ -1,5 +1,26 @@
 # Changelog
 
+## [15.3.1a3](https://github.com/TigreGotico/phoonnx/tree/15.3.1a3) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.1a2...15.3.1a3)
+
+## [15.3.1a2](https://github.com/TigreGotico/phoonnx/tree/15.3.1a2) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.1a1...15.3.1a2)
+
+**Merged pull requests:**
+
+- refactor\(train\): the F0 module is phoonnx\_train.f0 [\#1622](https://github.com/TigreGotico/phoonnx/pull/1622) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- chore\(train\): delete the training files that nothing imports [\#1621](https://github.com/TigreGotico/phoonnx/pull/1621) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.3.1a1](https://github.com/TigreGotico/phoonnx/tree/15.3.1a1) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.0a1...15.3.1a1)
+
+**Merged pull requests:**
+
+- fix\(xvits\): the Dutch voice reads with the plain phonemizer, no readings file [\#1611](https://github.com/TigreGotico/phoonnx/pull/1611) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.3.0a1](https://github.com/TigreGotico/phoonnx/tree/15.3.0a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.2.0a1...15.3.0a1)
@@ -318,25 +339,13 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.4.0a1...13.4.0a2)
 
-**Merged pull requests:**
-
-- chore: point the index at the OpenVoiceOS-Model-Exports and OpenVoiceOS ids of moved models [\#1442](https://github.com/TigreGotico/phoonnx/pull/1442) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [13.4.0a1](https://github.com/TigreGotico/phoonnx/tree/13.4.0a1) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.3.0a2...13.4.0a1)
 
-**Merged pull requests:**
-
-- feat: list the pt multilect tugaphone voice in the index [\#1440](https://github.com/TigreGotico/phoonnx/pull/1440) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [13.3.0a2](https://github.com/TigreGotico/phoonnx/tree/13.3.0a2) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.3.0a1...13.3.0a2)
-
-**Merged pull requests:**
-
-- chore: point the index at the TigreGotico ids of the moved voices [\#1438](https://github.com/TigreGotico/phoonnx/pull/1438) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [13.3.0a1](https://github.com/TigreGotico/phoonnx/tree/13.3.0a1) (2026-12-13)
 

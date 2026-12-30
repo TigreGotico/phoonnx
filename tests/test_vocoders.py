@@ -210,3 +210,30 @@ def test_overlap_add_keeps_the_float64_sums_of_a_frame_by_frame_loop(win, hop, f
                     total += float(stack[b, t, i - t * hop])
             want[b, i] = total
     assert got.tobytes() == want.tobytes()
+
+
+@pytest.mark.parametrize("engine", ["glowtts", "matcha", "mixertts"])
+def test_a_mel_adapter_builds_the_vocoder_of_its_engine_params(engine):
+    from phoonnx.engines import get_adapter
+    from phoonnx.engines.vocoders.griffinlim import GriffinLimVocoder
+
+    adapter = get_adapter(engine)
+    adapter.configure_from_params(None)
+    assert adapter.vocoder is None
+
+    adapter.configure_from_params({"vocoder_type": "griffinlim", "providers": ["CPUExecutionProvider"],
+                                   "threads": 2, "vocoder_config": {"n_fft": 512}})
+    built = adapter.vocoder
+    assert type(built) is GriffinLimVocoder
+    assert built.model_path is None
+    assert built.config == {"providers": ["CPUExecutionProvider"], "threads": 2, "n_fft": 512}
+
+    # a vocoder the adapter holds is kept
+    adapter.configure_from_params({"vocoder_type": "hifigan"})
+    assert adapter.vocoder is built
+
+    adapter = get_adapter(engine)
+    adapter.configure_from_params({"vocoder_path": "v.onnx", "vocoder_type": "hifigan"})
+    assert type(adapter.vocoder) is HiFiGANVocoder
+    assert adapter.vocoder.model_path == "v.onnx"
+    assert adapter.vocoder.config == {"providers": None, "threads": None}
