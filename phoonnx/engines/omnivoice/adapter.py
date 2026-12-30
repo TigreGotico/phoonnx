@@ -12,7 +12,7 @@ there is no KV cache to thread.
 
 Because it never emits an end-of-speech token, the output length is decided **before**
 decoding from a rule-based estimate over the character weights of the text (see
-:class:`phoonnx.thirdparty.omnivoice.RuleDurationEstimator`); ``length_scale`` rescales it.
+:class:`phoonnx.engines.omnivoice.duration.RuleDurationEstimator`); ``length_scale`` rescales it.
 
 Two graph families (HF: ``OpenVoiceOS-Model-Exports/omnivoice-multi-unicode``)::
 
@@ -57,10 +57,10 @@ import onnxruntime
 from phoonnx.engines.base import (AdapterSynthesisRequest, AdapterSynthesisResult,
                                   BaseOnnxAdapter)
 from phoonnx.providers import make_session
-from phoonnx.thirdparty.omnivoice import (LANG_IDS, LANG_NAME_TO_ID, RuleDurationEstimator,
-                                          add_punctuation, combine_text, fade_and_pad_audio,
-                                          remove_silence, resample,
-                                          tokenize_with_nonverbal_tags)
+from phoonnx.engines.omnivoice.audio import fade_and_pad_audio, remove_silence, resample
+from phoonnx.engines.omnivoice.duration import RuleDurationEstimator
+from phoonnx.engines.omnivoice.lang_map import LANG_IDS, LANG_NAME_TO_ID
+from phoonnx.engines.omnivoice.text import add_punctuation, combine_text, tokenize_with_nonverbal_tags
 from phoonnx.util import LOG
 
 SAMPLE_RATE = 24000

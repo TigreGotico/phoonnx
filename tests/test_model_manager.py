@@ -14,8 +14,9 @@ from json_database import JsonStorage
 from huggingface_hub.errors import (EntryNotFoundError, HfHubHTTPError, RemoteEntryNotFoundError,
                                     LocalEntryNotFoundError)
 
-from phoonnx.model_manager import (TTSModelInfo, TTSModelManager, _direct_dir,
-                                   _hf_fetch)
+from phoonnx import downloads
+from phoonnx.downloads import _direct_dir, _hf_fetch
+from phoonnx.model_manager import TTSModelInfo, TTSModelManager
 from phoonnx.config import Engine, PhonemeType, Alphabet
 
 HUB = "https://huggingface.co/an-org/a-repo/resolve/main"
@@ -110,13 +111,13 @@ class HubTestCase(unittest.TestCase):
         self.addCleanup(self._hubdir.cleanup)
         self.hub_root = Path(self._hubdir.name)
         self.hub = FakeHub(self.hub_root)
-        patcher = patch("phoonnx.model_manager.hf_hub_download", self.hub)
+        patcher = patch("phoonnx.downloads.hf_hub_download", self.hub)
         self.addCleanup(patcher.stop)
         patcher.start()
         # a non-hub download must not land in the developer's real cache
         self._directdir = tempfile.TemporaryDirectory()
         self.addCleanup(self._directdir.cleanup)
-        dpatch = patch("phoonnx.model_manager.HF_HUB_CACHE", self._directdir.name)
+        dpatch = patch("phoonnx.downloads.HF_HUB_CACHE", self._directdir.name)
         self.addCleanup(dpatch.stop)
         dpatch.start()
 
@@ -135,7 +136,7 @@ class HubTestCase(unittest.TestCase):
                     cm.__enter__.return_value = resp
                     return cm
             raise AssertionError(f"unexpected request for {url}")
-        return patch("phoonnx.model_manager.requests.get", side_effect=side_effect)
+        return patch("phoonnx.downloads.requests.get", side_effect=side_effect)
 
 
 class TestArtifactsComeFromTheHub(HubTestCase):
@@ -171,7 +172,7 @@ class TestArtifactsComeFromTheHub(HubTestCase):
         self.hub.files["tokens.txt"] = b"a\nb\n"
         info = self.make_info(
             tokens_url="https://huggingface.co/an-org/a-repo/raw/main/tokens.txt")
-        with patch("phoonnx.model_manager.requests.get") as mock_get:
+        with patch("phoonnx.downloads.requests.get") as mock_get:
             self.assertEqual(info.download_tokens_txt(), "a\nb\n")
         mock_get.assert_not_called()
         self.assertEqual(self.hub.downloads,
@@ -184,7 +185,7 @@ class TestArtifactsComeFromTheHub(HubTestCase):
         info = self.make_info(config_url=f"{HUB}/config.json",
                               vocab_url=f"{HUB}/vocab.json",
                               tokenizer_config_url=f"{HUB}/tokenizer_config.json")
-        with patch("phoonnx.model_manager.requests.get") as mock_get:
+        with patch("phoonnx.downloads.requests.get") as mock_get:
             self.assertEqual(info.download_config(), {"sample_rate": 22050})
             self.assertEqual(info.download_vocab(), {"a": 1})
             self.assertEqual(info.download_tokenizer_config(),
@@ -235,7 +236,7 @@ class TestNonHubVoices(HubTestCase):
     def test_a_non_hub_url_is_downloaded_not_dropped(self):
         with self.stream({"model.onnx_data": _mock_response(404),
                           "model.onnx": _mock_response(200, content=b"selfhosted")}), \
-                patch("phoonnx.model_manager.LOG") as mock_log:
+                patch("phoonnx.downloads.LOG") as mock_log:
             path = self.make_info(model_url=self.URL).download_model()
         self.assertIsNotNone(path, "a non-hub voice must not resolve to None")
         self.assertEqual(path.read_bytes(), b"selfhosted")
@@ -356,15 +357,14 @@ class TestMetadataTimeout(unittest.TestCase):
     """
 
     def test_metadata_lookup_does_not_inherit_the_body_timeout(self):
-        from phoonnx import model_manager as mm
         seen = {}
 
         def fake(**kwargs):
             seen.update(kwargs)
             return "/tmp/x"
 
-        with patch.object(mm, "hf_hub_download", side_effect=fake):
-            mm._hf_fetch(f"{HUB}/model.onnx",
+        with patch.object(downloads, "hf_hub_download", side_effect=fake):
+            downloads._hf_fetch(f"{HUB}/model.onnx",
                          timeout=120)
         self.assertLessEqual(seen["etag_timeout"], 30,
                              "a metadata call must not wait out the body timeout")
@@ -381,7 +381,7 @@ class TestSidecarUrlKeepsTheQuery(HubTestCase):
     """
 
     def test_the_suffix_goes_on_the_path_not_the_query(self):
-        from phoonnx.model_manager import _sidecar_url
+        from phoonnx.downloads import _sidecar_url
         self.assertEqual(_sidecar_url(f"{HUB}/model.onnx?download=true"),
                          f"{HUB}/model.onnx_data?download=true")
         self.assertEqual(_sidecar_url(f"{HUB}/model.onnx"),
@@ -943,7 +943,7 @@ class TestLoadProviders(HubTestCase):
     @patch("phoonnx.model_manager.make_session")
     @patch("phoonnx.model_manager.resolve_providers")
     @patch("phoonnx.model_manager.TTSVoice")
-    @patch("phoonnx.model_manager.requests.get")
+    @patch("phoonnx.downloads.requests.get")
     def test_load_engine_without_config_url_uses_requested_providers(
             self, mock_get, mock_ttsvoice_cls, mock_resolve_providers,
             mock_make_session, mock_voiceconfig_cls):
@@ -1004,7 +1004,7 @@ class TestLoadProviders(HubTestCase):
     @patch("phoonnx.model_manager.VoiceConfig")
     @patch("phoonnx.model_manager.make_session")
     @patch("phoonnx.model_manager.TTSVoice")
-    @patch("phoonnx.model_manager.requests.get")
+    @patch("phoonnx.downloads.requests.get")
     def test_load_engine_without_config_url_uses_requested_threads(
             self, mock_get, mock_ttsvoice_cls, mock_make_session, mock_voiceconfig_cls):
         info = self.make_info(engine=Engine.SUPERTONIC, model_url="https://example.com/model.onnx")
@@ -1653,14 +1653,14 @@ class TestHfUrlParsing(unittest.TestCase):
             self.assertIsNone(_hf_fetch(url), url)
 
     def test_query_strings_are_ignored(self):
-        with patch("phoonnx.model_manager.hf_hub_download",
+        with patch("phoonnx.downloads.hf_hub_download",
                    return_value="/cache/f.onnx") as dl:
             _hf_fetch(f"{HUB}/model.onnx?download=true")
         dl.assert_called_once()
         self.assertEqual(dl.call_args.kwargs["filename"], "model.onnx")
 
     def test_nested_paths_survive(self):
-        with patch("phoonnx.model_manager.hf_hub_download",
+        with patch("phoonnx.downloads.hf_hub_download",
                    return_value="/cache/f.onnx") as dl:
             _hf_fetch(f"{HUB}/onnx/sub/model.onnx")
         self.assertEqual(dl.call_args.kwargs["filename"], "onnx/sub/model.onnx")
@@ -1672,8 +1672,7 @@ class TestHubImportedEagerly(unittest.TestCase):
         decided where the hub cache and token live. Anything that had redirected
         ``expanduser`` by then — a test, a sandbox — got baked in for the life of
         the process."""
-        import phoonnx.model_manager as mm
-        self.assertTrue(callable(mm.hf_hub_download))
+        self.assertTrue(callable(downloads.hf_hub_download))
         from huggingface_hub import constants
         self.assertTrue(Path(constants.HF_TOKEN_PATH).parent.name,
                         "the token path must be resolved, not empty")
@@ -1711,7 +1710,7 @@ class TestDiskSize(unittest.TestCase):
         self.addCleanup(patcher.stop)
         patcher.start()
         # a direct (non-hub) download must not touch the developer's cache
-        dpatch = patch("phoonnx.model_manager.HF_HUB_CACHE", str(self.cache))
+        dpatch = patch("phoonnx.downloads.HF_HUB_CACHE", str(self.cache))
         self.addCleanup(dpatch.stop)
         dpatch.start()
 
@@ -1733,7 +1732,7 @@ class TestDiskSize(unittest.TestCase):
         return blob
 
     def test_a_cached_file_resolves_to_the_blob_it_links_to(self):
-        from phoonnx.model_manager import _cached_path
+        from phoonnx.downloads import _cached_path
         blob = self.add("model.onnx", 1000)
         path = _cached_path(f"{self.URL}model.onnx")
         self.assertIsNotNone(path)
@@ -1746,45 +1745,45 @@ class TestDiskSize(unittest.TestCase):
     def test_the_weights_sidecar_is_counted_with_its_graph(self):
         # An omnivoice graph is a few MB and its .onnx_data is gigabytes;
         # missing the sidecar is the difference between a budget and a lie.
-        from phoonnx.model_manager import _file_bytes
+        from phoonnx.downloads import file_bytes
         self.add("model.onnx", 1000)
         self.add("model.onnx_data", 5000)
-        self.assertEqual(_file_bytes(f"{self.URL}model.onnx"), 6000)
+        self.assertEqual(file_bytes(f"{self.URL}model.onnx"), 6000)
 
     def test_only_a_graph_is_read_for_external_data_names(self):
-        from phoonnx.model_manager import _file_bytes
+        from phoonnx.downloads import file_bytes
         self.add("voice.bin", 300)
         self.add("model.onnx", 1000)
-        with patch("phoonnx.model_manager.external_data_locations",
+        with patch("phoonnx.downloads.external_data_locations",
                    return_value=[]) as read:
-            self.assertEqual(_file_bytes(f"{self.URL}voice.bin", f"{self.URL}model.onnx"), 1300)
+            self.assertEqual(file_bytes(f"{self.URL}voice.bin", f"{self.URL}model.onnx"), 1300)
         self.assertEqual([Path(call.args[0]).name for call in read.call_args_list], ["model.onnx"])
 
     def test_a_graph_without_a_sidecar_is_just_the_graph(self):
-        from phoonnx.model_manager import _file_bytes
+        from phoonnx.downloads import file_bytes
         self.add("vocoder.onnx", 2000)
-        self.assertEqual(_file_bytes(f"{self.URL}vocoder.onnx"), 2000)
+        self.assertEqual(file_bytes(f"{self.URL}vocoder.onnx"), 2000)
 
     def test_the_download_query_form_measures_the_same_file(self):
-        from phoonnx.model_manager import _file_bytes
+        from phoonnx.downloads import file_bytes
         self.add("model.onnx", 1000)
         self.add("model.onnx_data", 5000)
-        self.assertEqual(_file_bytes(f"{self.URL}model.onnx?download=true"),
+        self.assertEqual(file_bytes(f"{self.URL}model.onnx?download=true"),
                          6000)
 
     def test_a_file_that_was_never_downloaded_measures_zero(self):
-        from phoonnx.model_manager import _cached_path, _file_bytes
+        from phoonnx.downloads import _cached_path, file_bytes
         self.assertIsNone(_cached_path(f"{self.URL}absent.onnx"))
-        self.assertEqual(_file_bytes(f"{self.URL}absent.onnx"), 0)
-        self.assertEqual(_file_bytes(""), 0)
+        self.assertEqual(file_bytes(f"{self.URL}absent.onnx"), 0)
+        self.assertEqual(file_bytes(""), 0)
 
     def test_never_goes_to_the_network(self):
         # A size question that can start a download, or block on a hub that is
         # slow to answer, is a size question that can hang synthesis.
-        from phoonnx.model_manager import _file_bytes
+        from phoonnx.downloads import file_bytes
         with patch("requests.get", side_effect=AssertionError("network!")), \
                 patch("requests.head", side_effect=AssertionError("network!")):
-            self.assertEqual(_file_bytes(f"{self.URL}absent.onnx"), 0)
+            self.assertEqual(file_bytes(f"{self.URL}absent.onnx"), 0)
 
     def test_every_graph_a_voice_loads_is_summed(self):
         self.add("model.onnx", 1000)
@@ -1839,12 +1838,12 @@ class TestDiskSize(unittest.TestCase):
         self.assertEqual(info.disk_size(), len(graph) + 5000)
 
     def test_a_voice_hosted_outside_the_hub_is_measured_too(self):
-        from phoonnx.model_manager import _file_bytes
+        from phoonnx.downloads import file_bytes
         url = "https://models.example/voice/model.onnx"
         dest = _direct_dir(url)
         dest.mkdir(parents=True, exist_ok=True)
         (dest / "model.onnx").write_bytes(b"x" * 777)
-        self.assertEqual(_file_bytes(url), 777)
+        self.assertEqual(file_bytes(url), 777)
         self.assertEqual(
             TTSModelInfo(voice_id="v", lang="en-US",
                          model_url=url).disk_size(), 777)
@@ -1853,7 +1852,7 @@ class TestDiskSize(unittest.TestCase):
         # ``_is_cached`` treats a zero-byte file as absent: an interrupted
         # download leaves one behind, and calling it cached would both skip the
         # refetch and measure a multi-gigabyte voice as free.
-        from phoonnx.model_manager import _cached_path
+        from phoonnx.downloads import _cached_path
         url = "https://models.example/voice/model.onnx"
         dest = _direct_dir(url)
         dest.mkdir(parents=True, exist_ok=True)
@@ -1873,11 +1872,11 @@ class TestTheCacheIsReadUnderTheCurrentRepoId(unittest.TestCase):
         self._cache = tempfile.TemporaryDirectory()
         self.addCleanup(self._cache.cleanup)
         self.cache = Path(self._cache.name)
-        patcher = patch("phoonnx.model_manager.HF_HUB_CACHE", self._cache.name)
+        patcher = patch("phoonnx.downloads.HF_HUB_CACHE", self._cache.name)
         self.addCleanup(patcher.stop)
         patcher.start()
         self.missing_online = set()
-        self.fetched = patch("phoonnx.model_manager.hf_hub_download", side_effect=self._download)
+        self.fetched = patch("phoonnx.downloads.hf_hub_download", side_effect=self._download)
         self.addCleanup(self.fetched.stop)
         self.download = self.fetched.start()
 
@@ -1907,7 +1906,7 @@ class TestTheCacheIsReadUnderTheCurrentRepoId(unittest.TestCase):
             _hf_fetch(self.URL)
 
     def test_the_cache_size_question_asks_for_the_current_id(self):
-        from phoonnx.model_manager import _cached_path
+        from phoonnx.downloads import _cached_path
         self.cached(self.OLD)
         self.assertEqual(_cached_path(self.URL), Path(f"/cache/{self.NEW}/miro_pt-PT.onnx"))
 

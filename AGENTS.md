@@ -8,7 +8,9 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 |---|---|
 | `phoonnx/voice.py` | `TTSVoice`: load a voice, run the text frontend, synthesize, stream, align |
 | `phoonnx/config.py` | `VoiceConfig`, `SynthesisConfig` and the text frontend on `scriptconv.frontend` |
-| `phoonnx/model_manager.py` | `TTSModelManager`, `TTSModelInfo`: the catalog, downloads, the offline fallback, precision |
+| `phoonnx/model_manager.py` | `TTSModelManager`, `TTSModelInfo`: the catalog and the files of each voice |
+| `phoonnx/downloads.py` | The HuggingFace cache, direct downloads and the offline fallback |
+| `phoonnx/precision.py` | The `precision` setting: int8 or full files |
 | `phoonnx/voice_index/*.json` | The bundled voice index, one file per source, checked by `phoonnx/index_schema.py` |
 | `phoonnx/config.schema.json` | The schema of the native `config.json` |
 | `phoonnx/formats/` | Readers for the Piper, Mimic 3, Coqui and other config formats, one module per format; `registry.py` holds their order, `export.py` writes Piper and sherpa-onnx. `phoonnx/compat.py` gives the same public names |
