@@ -346,9 +346,10 @@ three seconds.
 
 The pause between two paragraphs, and after a sentence that ends in `?`, `!` or `…`, works with every engine. A
 pause between sentences that end in a full stop also does, except with an engine that reads several short sentences
-in one go, such as SuperTonic: they stay together, and the silences between them are found as those inside a sentence are. A pause inside a sentence needs the duration
-of each phoneme, as [Phoneme Alignment](#phoneme-alignment) does: a VITS voice has it when the `onnx`
-package is installed. With an engine that gives no durations, `phoonnx.pauses.heard` looks for the silence that the engine
+in one go, such as SuperTonic: they stay together, and the silences between them are found as those inside a sentence are. A pause inside
+a sentence is most exact with the duration of each phoneme, as [Phoneme Alignment](#phoneme-alignment) has it: a
+VITS voice gives it when the `onnx` package is installed. The durations are preferred, not required. With an engine that
+gives none, `phoonnx.pauses.heard` looks for the silence that the engine
 left near each mark, by the letters before it, and a mark with no silence near it gets none. `phoonnx.pauses.passages`
 reads the layout first: the line breaks of wrapped prose are spaces, the lines of a list are ends, and
 the lines of a poem stay lines. In a poem, a voice with

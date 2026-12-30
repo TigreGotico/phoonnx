@@ -4,6 +4,7 @@ The engine is a fake that makes a tone for each sound and the short silence of a
 gives the samples of each id, so no model runs.
 """
 import time
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -138,6 +139,14 @@ def test_a_paragraph_is_longer_than_a_sentence(voice):
     assert paragraph == pytest.approx(900, abs=10) and stop < 600
 
 
+def test_a_paragraph_ends_when_the_engine_does_not_name_its_words(voice):
+    """An engine that splits a long text itself gives chunks with no words, and the passage says how it ended."""
+    prepare = voice.prepare
+    voice.prepare = lambda text, config=None: (replace(u, text="", symbols=()) for u in prepare(text, config))
+    paragraph, = _silences(voice.synthesize("un.\n\nTrois", _config(FLAT)))
+    assert paragraph == pytest.approx(900, abs=10)
+
+
 def test_the_last_sentence_adds_no_silence(voice):
     chunks = list(voice.synthesize("un.", _config(FLAT)))
     assert len(chunks[-1].audio_float_array) == SOUND + GAP
@@ -241,6 +250,23 @@ def test_a_wrong_setting_is_refused(setting):
 ])
 def test_sentences(text, expected):
     assert [passage.text for passage in passages(text)] == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("“Hello” he said.", "Hello he said."), ("“the wall” by the river.", "the wall by the river."),
+    ("„Hallo“ sagte er.", "Hallo sagte er."), ("»Hallo« sagte er.", "Hallo sagte er."),
+    ("“Come here,” she said.", "Come here, she said."), ("She said “hello” twice.", "She said hello twice."),
+    ("Il dit « oui », puis non.", "Il dit oui, puis non."), ("“Où ?” dit-il.", "Où ? dit-il."),
+    ("Il dit : « Oui »\nElle rit.", "Il dit : Oui\nElle rit.")])
+def test_a_quotation_mark_leaves_the_words_apart(text, expected):
+    assert [p.text for p in passages(text)] == [expected]
+
+
+def test_the_mark_with_the_longest_pause_is_the_one_that_counts():
+    """The bracket and the comma of "(there), " are side by side, and the settings say which of the two is heard."""
+    speech, text = _speech(1.0, -0.2, 1.0), "(abcde), fghij."
+    assert [kind for kind, *_ in heard(speech, RATE, text, Pauses(bracket=0, comma=1000))] == ["comma"]
+    assert [kind for kind, *_ in heard(speech, RATE, text, Pauses(bracket=1000, comma=0))] == ["bracket"]
 
 
 def test_wrapped_prose_is_one_paragraph():

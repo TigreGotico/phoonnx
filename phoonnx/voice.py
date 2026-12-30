@@ -1337,17 +1337,23 @@ class TTSVoice:
                 join.at_least(getattr(pauses, kind, 0))
             text = text[lead.end():]
         for passage in passages(text):
-            kind = ""
+            kind, known = "", True
             # Only the corrections of the readings know the mark of a line of verse.
             words = passage.text if self.correct_readings else passage.text.replace(VERSE_LINE_END, "")
             for utterance in self.prepare(words, config):
                 chunk = self._render(utterance, config, True, sr_run, vc)
                 chunk = self._with_pauses(chunk, utterance, pauses, include_alignments)
                 kind = end_of(utterance.text, chunk.phonemes)
-                chunk = self._joined(chunk, join, trailing=not kind and join.shared)
+                # An engine that splits a long text itself does not say which words are in a chunk.
+                known = bool(utterance.text or chunk.phonemes)
+                chunk = self._joined(chunk, join, trailing=known and not kind and join.shared)
                 yield chunk
                 audio, rate = np.asarray(chunk.audio_float_array), chunk.sample_rate
                 join.follows(edges(audio, rate)[1] / rate)
+                if kind:
+                    join.at_least(between(audio, rate, kind, pauses) * 1000 / rate)
+            if not known:
+                kind = end_of(passage.text, ())
                 if kind:
                     join.at_least(between(audio, rate, kind, pauses) * 1000 / rate)
             if passage.after:
@@ -1400,7 +1406,7 @@ class TTSVoice:
         vocabulary = tokenizer.vocabulary if tokenizer is not None else None
         audio = np.asarray(chunk.audio_float_array, dtype=np.float32)
         if samples is None and utterance.text and audio.ndim == 1:
-            paused, _ = widen(audio, chunk.sample_rate, heard(audio, chunk.sample_rate, utterance.text), pauses)
+            paused, _ = widen(audio, chunk.sample_rate, heard(audio, chunk.sample_rate, utterance.text, pauses), pauses)
             return replace(chunk, audio_float_array=paused, _audio_int16_array=None, _audio_int16_bytes=None, **dropped)
         if samples is None or vocabulary is None or len(samples) != len(chunk.phoneme_ids) or audio.ndim != 1:
             return replace(chunk, **dropped) if dropped else chunk
