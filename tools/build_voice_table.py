@@ -18,6 +18,9 @@ PATHS = ("manual", "index", "plugin")
 #: The leader languages, in the order of the page.
 LANGS = ["pt-PT", "pt-BR", "es-CO", "fr-FR", "it-IT", "de-DE", "nl-NL", "da-DK",
          "kab", "hi-IN", "bn-IN", "mwr"]
+#: The ASR languages that `voice_sweep.py floor` measures for the page. pt is not one: the floor
+#: file of pt-PT gives it, and two floor files may not give one language.
+FLOOR_LANGS = ("es", "fr", "it", "de", "nl", "da", "hi", "bn")
 PASS_WER = 0.35
 LOW_RESOURCE_PASS_WER = 0.5
 LOW_RESOURCE = ("kab", "hi-IN", "bn-IN")
@@ -125,7 +128,8 @@ def render(results: dict) -> str:
         f"{', '.join(map(str, seeds))}, once for each load path, and wrote one result file per path, "
         "`docs/data/voice_qa_<path>.jsonl`. "
         "The plugin picks each voice from the language tag alone (`--default-voices`). "
-        "Each voice speaks the 20-sentence set of its language. A language with no sentence set shows `no_sentences`. "
+        "Each voice speaks the 20-sentence set of its language, plus the FLEURS sentences that the floor file "
+        "holds for that language. A language with no sentences shows `no_sentences`. "
         "A path cell gives the class and the WER of all the sentences together. "
         "The result files hold the transcript, the WER and the audio hash of each sentence.",
         "",
@@ -152,9 +156,10 @@ def render(results: dict) -> str:
         "To measure again, run the three paths with the sentence file and the floor files of the run:",
         "",
         "```bash",
+        "python scripts/voice_sweep.py floor --out floor.json " + " ".join(f"--lang {code}" for code in FLOOR_LANGS),
         "for path in index manual plugin; do",
         "  python scripts/voice_sweep.py run --path $path --default-voices " + " ".join(LANGS) + " \\",
-        "      --sentences sentences.tsv --sentence-ids w01 w02 ... w20 --asr-floor floor.json \\",
+        "      --sentences sentences.tsv --sentence-ids $(seq -f 'w%02.0f' 1 20) --asr-floor floor.json \\",
         "      --asr-floor docs/data/asr_floor_pt-PT.json --seed 0 --out docs/data/voice_qa_$path.jsonl",
         "done",
         "python tools/build_voice_table.py",

@@ -1,4 +1,5 @@
 """docs/voices.md is what tools/build_voice_table.py writes from the three voice sweep results."""
+import subprocess
 import sys
 from pathlib import Path
 
@@ -24,6 +25,20 @@ def test_the_pt_pt_floor_names_its_set():
     asr = table.read_results()["index"]["pt-PT"]["asr"]
     assert asr["set"] == "fsicoli/common_voice_22_0@ae911de250fe9375d08e2daa2105b671d659d446"
     assert round(asr["floor"], 3) == 0.115
+
+
+def test_the_commands_of_the_page_give_every_sentence_id_and_one_floor_per_language():
+    voice = {"voice": "v", "engine": "piper", "requested_lang": "de-DE", "status": "ok", "wer": 0.1,
+             "seed": 0, "versions": {"phoonnx": "1.0.0"}}
+    page = table.render({path: {"de-DE": voice} for path in table.PATHS})
+    block = page.split("```bash\n")[1].split("```")[0]
+    shown = subprocess.run(["bash", "-c", block.replace("python ", "echo ")], capture_output=True, text=True,
+                           check=True).stdout.splitlines()
+    floor, first_run = shown[0].split(), shown[1].split()
+    assert [floor[i + 1] for i, a in enumerate(floor) if a == "--lang"] == [
+        "es", "fr", "it", "de", "nl", "da", "hi", "bn"]
+    ids = first_run[first_run.index("--sentence-ids") + 1:first_run.index("--asr-floor")]
+    assert ids == [f"w{n:02d}" for n in range(1, 21)]
 
 
 def record(lang="de-DE", status="ok", wer=None, floor=0.1, verified=True):

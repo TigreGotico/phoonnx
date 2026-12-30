@@ -960,7 +960,7 @@ def run(args) -> int:
         index_file, entry = index[voice_id]
         return {"voice": voice_id, "index_file": index_file, "engine": entry.get("engine"), "lang": entry["lang"],
                 **({"requested_lang": requested[voice_id]} if voice_id in requested else {}), "path": args.path,
-                "status": status, "error": error, "versions": package_versions()}
+                "status": status, "error": error, "seed": args.seed, "versions": package_versions()}
 
     while queue or running:
         for slot in range(len(slots)):

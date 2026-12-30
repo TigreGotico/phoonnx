@@ -968,6 +968,15 @@ class TestRun:
         assert [argv[i + 1] for i, a in enumerate(argv) if a == "--asr-floor"] == [
             floor, str(DATA / "asr_floor_pt-PT.json")]
 
+    def test_a_crashed_voice_keeps_the_fields_the_voices_page_reads(self, tmp_path, run_files):
+        result = sweep(tmp_path, "--sentences", run_files["sentences"], "--default-voices", "da-DK",
+                       "--path", "plugin", "--seed", "3", "--out", run_files["out"], "--nice", "0",
+                       "--timeout", "30", executable="/bin/false", timeout=60)
+        assert result.returncode == 1, result.stderr
+        [record] = map(json.loads, Path(run_files["out"]).read_text().splitlines())
+        assert (record["status"], record["requested_lang"], record["path"], record["seed"]) == (
+            "crash", "da-DK", "plugin", 3)
+
     def test_two_default_languages_with_one_voice_are_an_error(self, tmp_path, run_files):
         result = sweep(tmp_path, "--sentences", run_files["sentences"], "--default-voices", "da-DK", "da",
                        "--out", run_files["out"], "--nice", "0", timeout=60)
