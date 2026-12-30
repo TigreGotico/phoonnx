@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: which ArkTTS checkpoints and voices exist, how the engine samples, and what it costs
-source: phoonnx/engines/arktts.py, phoonnx/voice_index/arktts.json
+source: phoonnx/engines/arktts.py, phoonnx/engines/text_chunks.py, phoonnx/voice_index/arktts.json
 generated: no
 verify: .venv/bin/python -c "import re,sys,json; import phoonnx.engines.arktts as K; p=open('docs/training/engines/arktts.md').read().replace(chr(96),''); d={k:float(v) for k,v in re.findall(r'^\| ([a-z_]+) \| ([\d.]+) \| [A-Z]',p,re.M)}; ids=set(re.findall(r'(arktts/[a-z0-9-]+/[a-z]+)',p)); idx=set(json.load(open('phoonnx/voice_index/arktts.json'))); n=int(re.search(r'holds (\d+) ArkTTS voices',p).group(1)); r=re.search(r'last (\d+) emitted.*?top-p (\d+\.\d+) at temperature (\d+\.\d+)',p,re.S).groups(); sys.exit(0 if d==K.ArkTTSAdapter().default_params() and ids<=idx and n==len(idx) and (int(r[0]),float(r[1]),float(r[2]))==(K.RAS_WINDOW_SIZE,K.RAS_TOP_P,K.RAS_TEMPERATURE) else 1)"
 see: qwen3tts.md, sparktts.md, ../../engines.md

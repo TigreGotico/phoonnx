@@ -70,11 +70,11 @@ from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 
 import numpy as np
 import onnxruntime
-from quebra_frases import span_indexed_sentence_tokenize
 
 from phoonnx.engines._sampling import apply_repetition_penalty
 from phoonnx.engines._sampling import softmax
 from phoonnx.engines.base import INLINE_BLOCK, AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
+from phoonnx.engines.text_chunks import word_split_chunks
 from phoonnx.engines.token_loop import decode, filter_top_k_top_p, read_kv_shape
 from phoonnx.providers import make_session
 from phoonnx.util import LOG
@@ -348,50 +348,8 @@ class NeuTTSAdapter(BaseOnnxAdapter):
             self._ref_phones[name] = self._espeak(preset.get("text", "")).strip()
         return self._ref_phones[name]
 
-    def chunk_text(self, text: str, max_chars: int) -> List[str]:
-        """Pack whole sentences up to ``max_chars`` per model call.
-
-        The LM degrades on long prompts, so upstream splits before synthesizing.
-        Sentences come from the same ``quebra_frases`` splitter the rest of phoonnx uses;
-        an over-long single sentence is split on word boundaries rather than dropped.
-        """
-        text = (text or "").strip()
-        if not text:
-            return []
-        if len(text) <= max_chars:
-            return [text]
-        chunks: List[str] = []
-        current = ""
-        previous_end = None
-        for start, end, _ in span_indexed_sentence_tokenize(text) or [(0, len(text), text)]:
-            sentence = text[start:end].strip()
-            if not sentence:
-                continue
-            # no space between sentences where the text has none (Chinese, Japanese)
-            joint = "" if start == previous_end else " "
-            previous_end = end
-            pieces = [sentence]
-            if len(sentence) > max_chars:
-                pieces, word_chunk = [], ""
-                for word in sentence.split():
-                    if word_chunk and len(word_chunk) + 1 + len(word) > max_chars:
-                        pieces.append(word_chunk)
-                        word_chunk = word
-                    else:
-                        word_chunk = f"{word_chunk} {word}".strip()
-                if word_chunk:
-                    pieces.append(word_chunk)
-            for index, piece in enumerate(pieces):
-                separator = joint if index == 0 else " "
-                if current and len(current) + len(separator) + len(piece) > max_chars:
-                    chunks.append(current)
-                    current = ""
-                if current:
-                    current += separator
-                current += piece
-        if current:
-            chunks.append(current)
-        return chunks
+    # the LM degrades on long prompts, so upstream splits before synthesis
+    chunk_text = staticmethod(word_split_chunks)
 
     def build_prompt(self, target_phones: str, reference_phones: str = "",
                      reference_codes: Optional[List[int]] = None) -> str:
