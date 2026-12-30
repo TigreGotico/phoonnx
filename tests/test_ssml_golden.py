@@ -5,7 +5,6 @@ from the code under test. The say-as readings in it are text2spoken's.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import types
@@ -279,13 +278,24 @@ def read_documents() -> dict[str, list[dict]]:
     return got
 
 
+def levels(samples) -> list[float]:
+    """The mean level, the peak and the balance between start and end of a chunk.
+
+    A float sample differs in its last bit between CPU instruction sets, so the file holds
+    these three numbers and not a hash of the samples.
+    """
+    samples = np.asarray(samples, dtype=np.float64)
+    if not samples.size:
+        return [0.0, 0.0, 0.0]
+    return [float(np.abs(samples).mean()), float(np.abs(samples).max()),
+            float(samples @ np.linspace(-1.0, 1.0, samples.size) / samples.size)]
+
+
 def render(ssml: str) -> dict:
     marks: list[list] = []
     chunks = RampVoice().synthesize_ssml(ssml, seed=7, on_mark=lambda name, at: marks.append([name, at]))
     return {
-        "chunks": [[len(c.audio_float_array), c.sample_rate,
-                    hashlib.sha256(np.asarray(c.audio_float_array, dtype=np.float32).tobytes()).hexdigest()]
-                   for c in chunks],
+        "chunks": [[len(c.audio_float_array), c.sample_rate, *levels(c.audio_float_array)] for c in chunks],
         "marks": marks,
     }
 
@@ -312,4 +322,8 @@ def test_the_documents_give_the_stored_pieces(golden):
 def test_the_documents_give_the_stored_audio_and_marks(golden):
     assert RENDERED.keys() == golden["audio"].keys()
     for name, ssml in RENDERED.items():
-        assert render(ssml) == golden["audio"][name], name
+        got, stored = render(ssml), golden["audio"][name]
+        assert got["marks"] == stored["marks"], name
+        assert [chunk[:2] for chunk in got["chunks"]] == [chunk[:2] for chunk in stored["chunks"]], name
+        for chunk, (*_, mean, peak, balance) in zip(got["chunks"], stored["chunks"]):
+            assert chunk[2:] == pytest.approx([mean, peak, balance], abs=2e-6), name
