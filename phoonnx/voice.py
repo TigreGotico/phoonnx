@@ -50,7 +50,8 @@ from scriptconv.phonemizers.base import BasePhonemizer, PhonemizerIdentity
 from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads
 from phoonnx.reference_audio import load_reference_audio
 from phoonnx import audio_fx
-from phoonnx.ssml import parse_ssml
+from phoonnx.pauses import MARK_SYMBOLS, SENTENCE_ENDS, VERSE_LINE_END, Pauses, between, edges, end_of, kinds_of, marks_of, passages, pauses_for, widen
+from phoonnx.ssml import parse_ssml, strip_ssml
 from scriptconv.phonemizers.base import PhonemizedChunks
 from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError, VoiceLoadError
 from phoonnx.tokenizer import TTSTokenizer
@@ -136,6 +137,13 @@ def pause_at_line_breaks(text: str) -> str:
     return _LINE_END.sub(ended, text)
 
 
+_LEADING_MARK = re.compile(r"\s*[.,;:!?…]+(?=\s)")
+_BREATH_ROOM_S = 0.55
+"""A shorter pause has no room for a breath."""
+_BREATH_AFTER_S = 3.0
+_BREATH_MS = 300
+
+
 def _write_wav(path: str, audio: np.ndarray, sample_rate: int) -> str:
     """Write mono float32 ``audio`` to ``path`` as 16-bit PCM WAV.
 
@@ -167,6 +175,30 @@ class _SuperResolutionRun:
     engine: Any
     upscaled: bool = False
     failed: bool = False
+
+
+@dataclass
+class _Join:
+    """The silence still owed between two chunks of one call, in seconds, and the pauses it comes from.
+
+    ``synthesize_ssml`` carries one from piece to piece, so a sentence that ends just before a tag still
+    gets its stop. A ``<break>`` says its own time and clears what is owed."""
+
+    pauses: Optional[Pauses]
+    owed: float = 0.0
+    trailing: float = 0.0
+    """The silence that the last chunk ended with. It counts in what is owed."""
+    spoken: float = 0.0
+    """The seconds of speech since the last breath."""
+    shared: bool = False
+
+    def paid(self, seconds: float) -> None:
+        """Take a silence that is already there off what is owed."""
+        self.owed = max(0.0, self.owed - seconds)
+
+    def at_least(self, milliseconds: float) -> None:
+        """Owe a silence of *milliseconds* or more."""
+        self.owed = max(self.owed, milliseconds / 1000 - self.trailing)
 
 
 class _VoiceConversion:
@@ -1255,6 +1287,7 @@ class TTSVoice:
             *,
             _sr_run: Optional[_SuperResolutionRun] = None,
             _vc: Optional[_VoiceConversion] = None,
+            _join: Optional[_Join] = None,
     ) -> Iterable[AudioChunk]:
         """One float32 mono AudioChunk per sentence: :meth:`render` over :meth:`prepare`.
 
@@ -1262,26 +1295,140 @@ class TTSVoice:
         With *include_alignments*, each chunk also carries ``phoneme_id_samples`` and
         ``phoneme_alignments`` when the model exposes durations; the audio is the same
         either way, and both fields stay ``None`` when it does not.
+
+        With ``syn_config.audio.pauses``, the silence at each punctuation mark has the length that
+        :mod:`phoonnx.pauses` gives it, and a chunk starts with the silence after the sentence before it.
         """
         syn_config = self._resolve_reference(syn_config or SynthesisConfig())
         # Loaded before the text is read, so a missing extra or reference fails first.
         sr_run = _sr_run or _SuperResolutionRun(self._load_super_resolution(syn_config))
         vc = _vc or self._load_voice_conversion(syn_config)
+        join = _join or _Join(pauses_for(syn_config.audio.pauses, text))
+        if join.pauses is not None and syn_config.input_alphabet in (None, Alphabet.GRAPHEMES):
+            yield from self._paused(text, syn_config, include_alignments, sr_run, vc, join)
+            return
         for utterance in self.prepare(text, syn_config):
             yield self._render(utterance, syn_config, include_alignments, sr_run, vc)
+
+    def _paused(self, text: str, config: SynthesisConfig, include_alignments: bool, sr_run: _SuperResolutionRun,
+                vc: Optional[_VoiceConversion], join: _Join) -> Iterator[AudioChunk]:
+        """:meth:`synthesize` with the pauses of *join*: the silence at each mark has the length it asks for.
+
+        The silence between two sentences is at the start of the second one, so a chunk never waits for the next."""
+        pauses = join.pauses
+        if pauses.pace != 1.0:
+            length = config.length_scale if config.length_scale is not None else self._voice_length_scale()
+            config = replace(config, length_scale=length / pauses.pace)
+        lead = _LEADING_MARK.match(text)
+        if lead:  # "<emphasis>oui</emphasis>, puis": the mark belongs to the words before it
+            for kind in marks_of(lead[0] + " "):
+                join.at_least(getattr(pauses, kind, 0))
+            text = text[lead.end():]
+        for passage in passages(text):
+            kind = ""
+            # Only the corrections of the readings know the mark of a line of verse.
+            words = passage.text if self.correct_readings else passage.text.replace(VERSE_LINE_END, "")
+            for utterance in self.prepare(words, config):
+                chunk = self._render(utterance, config, True, sr_run, vc)
+                chunk = self._with_pauses(chunk, utterance, pauses, include_alignments)
+                kind = end_of(utterance.text, chunk.phonemes)
+                yield self._joined(chunk, join, trailing=not kind and join.shared)
+                audio, rate = np.asarray(chunk.audio_float_array), chunk.sample_rate
+                join.owed, join.trailing = 0.0, edges(audio, rate)[1] / rate
+                if kind:
+                    join.at_least(between(audio, rate, kind, pauses) * 1000 / rate)
+            if passage.after:
+                # A blank line after "langage :" sets the words apart, and the sentence goes on.
+                ended = kind in SENTENCE_ENDS
+                join.at_least(getattr(pauses, passage.after if ended else "line"))
+
+    def _joined(self, chunk: AudioChunk, join: _Join, trailing: bool = False) -> AudioChunk:
+        """*chunk* with the silence that *join* owes at its start, and a breath in it when the pauses have one.
+
+        With *trailing* the silence at the end goes: the words go on in the next piece."""
+        rate = chunk.sample_rate
+        audio = np.asarray(chunk.audio_float_array, dtype=np.float32)
+        first, last = edges(audio, rate)
+        cut = max(0, last - rate * 3 // 100) if trailing else 0
+        join.paid(first / rate)
+        silence = np.zeros(int(join.owed * rate), dtype=np.float32)
+        breath = join.pauses.breath if join.pauses is not None else 0.0
+        seconds = (len(audio) - first - last) / rate
+        if breath and join.owed >= _BREATH_ROOM_S and seconds + join.spoken > _BREATH_AFTER_S:
+            sound = audio_fx.breath(rate, _BREATH_MS, breath, seed=len(audio))
+            at = len(silence) - len(sound) - rate * 6 // 100
+            silence[at:at + len(sound)] = sound
+            join.spoken = 0.0
+        join.spoken += seconds
+        if not len(silence) and not cut:
+            return chunk
+        samples, alignments = chunk.phoneme_id_samples, chunk.phoneme_alignments
+        if samples is not None and len(samples):
+            samples = np.asarray(samples).copy()
+            samples[0] += len(silence)
+            samples[-1] = max(0, samples[-1] - cut)
+        if alignments:
+            alignments = list(alignments)
+            alignments[0] = replace(alignments[0], num_samples=alignments[0].num_samples + len(silence))
+            alignments[-1] = replace(alignments[-1], num_samples=max(0, alignments[-1].num_samples - cut))
+        return replace(chunk, audio_float_array=np.concatenate([silence, audio[:len(audio) - cut]]),
+                       phoneme_id_samples=samples, phoneme_alignments=alignments,
+                       _audio_int16_array=None, _audio_int16_bytes=None)
+
+    def _with_pauses(self, chunk: AudioChunk, utterance: Utterance, pauses: Pauses, keep: bool) -> AudioChunk:
+        """*chunk* with the silence of *pauses* at each mark inside the sentence.
+
+        It needs the duration of each id, so a voice that gives none keeps its own pauses there. The durations and
+        the alignments leave the chunk unless *keep* is set."""
+        samples = chunk.phoneme_id_samples
+        dropped = {} if keep else {"phoneme_id_samples": None, "phoneme_alignments": None}
+        tokenizer = self.config.tokenizer
+        vocabulary = tokenizer.vocabulary if tokenizer is not None else None
+        audio = np.asarray(chunk.audio_float_array, dtype=np.float32)
+        if samples is None or vocabulary is None or len(samples) != len(chunk.phoneme_ids) or audio.ndim != 1:
+            return replace(chunk, **dropped) if dropped else chunk
+        silent = {tokenizer.blank_id, vocabulary.bos_id, vocabulary.eos_id}
+        symbols = [None if i in silent else vocabulary.idx2char.get(i, "?") for i in chunk.phoneme_ids]
+        kinds = iter(kinds_of([s for s in symbols if s in MARK_SYMBOLS], utterance.text))
+        # Voice conversion and super-resolution can change the number of samples.
+        ends = np.cumsum(samples) * (len(audio) / max(1, int(np.sum(samples))))
+        spans, owners, start, open_ = [], [], 0, None
+        for index, symbol in enumerate(symbols):
+            if symbol in MARK_SYMBOLS:
+                kind = next(kinds)
+                if open_ is None or getattr(pauses, kind, 0) > getattr(pauses, open_[0], 0):
+                    open_ = (kind, index)
+            elif symbol is not None and not symbol.isspace():
+                begins = int(ends[index - 1]) if index else 0
+                if open_ is not None and start:
+                    spans.append((open_[0], start, begins))
+                    owners.append(open_[1])
+                open_, start = None, int(ends[index])
+        audio, added = widen(audio, chunk.sample_rate, spans, pauses)
+        if keep and any(added):
+            samples = np.asarray(samples).copy()
+            for index, extra in zip(owners, added):
+                samples[index] += extra
+            dropped = {"phoneme_id_samples": samples, "phoneme_alignments": self._reconstruct_alignments(
+                list(chunk.phoneme_ids), samples, vocabulary.idx2char, tokenizer.blank_id, vocabulary.bos_id,
+                vocabulary.eos_id)}
+        return replace(chunk, audio_float_array=audio, _audio_int16_array=None, _audio_int16_bytes=None, **dropped)
 
     def stream(self, text: str, config: Optional[SynthesisConfig] = None) -> Iterator[AudioChunk]:
         """Synthesize *text* and yield its audio as the engine makes it.
 
         An engine with ``synthesize_stream`` yields parts of a sentence, and any other
         engine one chunk per sentence. The parts join to the audio of :meth:`synthesize`.
-        Peak normalisation, a loudness target, voice conversion and super-resolution need
+        Peak normalisation, a loudness target, pauses (``audio.pauses``), voice conversion and super-resolution need
         the whole sentence, so with any of them on each sentence is one chunk. The first
         part of a sentence carries its phonemes and ids.
         """
         config = self._resolve_reference(config or SynthesisConfig())
         sr_run = _SuperResolutionRun(self._load_super_resolution(config))
         vc = self._load_voice_conversion(config)
+        if pauses_for(config.audio.pauses, text) is not None:
+            yield from self.synthesize(text, config, _sr_run=sr_run, _vc=vc)
+            return
         whole_sentence = (config.audio.normalize or config.audio.target_loudness is not None
                           or sr_run.engine is not None or vc is not None
                           or self._pace_stretch(config) != 1.0)
@@ -1611,6 +1758,8 @@ class TTSVoice:
         written = 0  # samples yielded so far
         noises = 0  # whispers and breaths made so far: each gets its own seed
 
+        join = _Join(pauses_for(base.audio.pauses, strip_ssml(ssml)), shared=True)
+
         def elapsed() -> float:
             return written / rate if rate else 0.0
 
@@ -1660,7 +1809,14 @@ class TTSVoice:
                 kind, ms, volume = piece.sound
                 yield passed(tone(kind, ms, volume, at_rate))
 
+        voice_pauses = join.pauses
         for piece in parse_ssml(ssml, voice_lang, self.frontend, self.adapter.takes_symbols):
+            join.pauses = pauses_for(piece.reading) if piece.reading else voice_pauses
+            if piece.broke:
+                join.owed = 0.0
+            elif piece.edge and join.pauses is not None and join.owed:
+                join.at_least(join.pauses.paragraph if piece.edge == "p" else 0)
+            join.paid(piece.pause_ms / 1000)
             if piece.sound is not None or not piece.text:
                 if rate is None:
                     waiting.append(piece)
@@ -1702,7 +1858,7 @@ class TTSVoice:
                 # listener should not wait for the model to hear the pause they asked for.
                 yield from before_audio(rate)
             spoken = self.synthesize(piece.text, syn_config=piece_config,
-                                     include_alignments=include_alignments, _sr_run=sr_run, _vc=vc)
+                                     include_alignments=include_alignments, _sr_run=sr_run, _vc=vc, _join=join)
             if piece.duration_ms is not None or piece.max_duration_ms is not None:
                 spoken = self._fitted(list(spoken), piece)
             for index, chunk in enumerate(spoken):

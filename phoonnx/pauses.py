@@ -1,0 +1,329 @@
+"""How long a voice stops at each punctuation mark.
+
+Most voices learned their pauses from single sentences, so they stop for about as
+long at a full stop as at a comma, and not at all between two paragraphs. A
+person who reads aloud stops for about 0.2 s at a comma, half a second at the
+end of a sentence and longer at the end of a paragraph (Campione and Véronis,
+"A Large-Scale Multilingual Study of Silent Pause Duration", Speech Prosody 2002).
+
+:class:`Pauses` holds one time for each mark. :meth:`phoonnx.voice.TTSVoice.synthesize`
+reads it from ``SynthesisConfig.audio.pauses``: this module splits the text into
+:class:`Passage` values, finds the marks in it, and widens the silence that the voice
+left at each one. It never shortens a silence inside a sentence and never cuts speech.
+"""
+import re
+from dataclasses import dataclass, replace
+from typing import Dict, Iterator, List, Mapping, Optional, Sequence, Tuple, Union
+
+import numpy as np
+
+
+@dataclass(frozen=True)
+class Pauses:
+    """The silence at each mark, in milliseconds, with the pace and the breaths of a way of reading."""
+
+    comma: int = 180
+    semicolon: int = 320
+    colon: int = 300
+    dash: int = 260
+    """A dash or a hyphen with spaces around it."""
+    bracket: int = 180
+    """Before "(" and after ")"."""
+    stop: int = 450
+    question: int = 480
+    exclamation: int = 450
+    ellipsis: int = 550
+    aside: int = 160
+    """A closing mark that the sentence runs past: "« Qui est là ? » demanda le loup."."""
+    line: int = 300
+    """The end of a line of verse or of a list that has no mark."""
+    paragraph: int = 750
+    pace: float = 1.0
+    """The speaking rate against the voice's own: 0.9 is slower."""
+    breath: float = 0.0
+    """The level of a breath in each long pause, as in ``<amazon:breath volume>``. 0 is none."""
+
+    def __post_init__(self) -> None:
+        for name, value in vars(self).items():
+            if not isinstance(value, (int, float)) or isinstance(value, bool) or not 0 <= value <= 10_000:
+                raise ValueError(f"pauses: {name} must be a number from 0 to 10000, not {value!r}")
+        if not 0.5 <= self.pace <= 2:
+            raise ValueError(f"pauses: pace must be from 0.5 to 2, not {self.pace!r}")
+
+
+STYLES: Dict[str, Pauses] = {
+    "natural": Pauses(),
+    "story": Pauses(comma=280, semicolon=550, colon=500, dash=420, bracket=280, stop=850, question=900,
+                    exclamation=850, ellipsis=1000, aside=260, line=500, paragraph=1400, pace=0.8, breath=0.5),
+}
+"""``natural`` answers a question, and ``story`` reads a tale or a chapter to somebody."""
+
+_STORY_WORDS = 90
+"""A text of this many words is read out and not said: ``auto`` takes ``story`` for it."""
+
+
+def pauses_for(setting: Union[None, bool, str, Mapping, Pauses], text: str = "") -> Optional[Pauses]:
+    """The :class:`Pauses` that *setting* names.
+
+    :param setting: ``None``, ``False`` or ``"off"`` for the voice's own pauses; ``True`` or ``"auto"`` for the
+        style that fits *text*; the name of a style; or a mapping of :class:`Pauses` fields, whose ``style``
+        names the style that they change.
+    :param text: The whole text of the call.
+    :raises ValueError: For a style or a field that does not exist.
+    """
+    if setting is None or isinstance(setting, Pauses):
+        return setting
+    if isinstance(setting, bool):
+        setting = "auto" if setting else "off"
+    if isinstance(setting, Mapping):
+        fields = dict(setting)
+        base = pauses_for(fields.pop("style", "auto"), text) or Pauses()
+        try:
+            return replace(base, **fields)
+        except TypeError:
+            raise ValueError(f"pauses: unknown field in {sorted(fields)}; the fields are {sorted(vars(base))}") from None
+    name = str(setting).strip().lower()
+    if name in ("", "off", "none", "false"):
+        return None
+    if name in ("auto", "true"):
+        name = "story" if len(text.split()) >= _STORY_WORDS else "natural"
+    if name not in STYLES:
+        raise ValueError(f"pauses: unknown style {setting!r}; the styles are {sorted(STYLES)}")
+    return STYLES[name]
+
+
+@dataclass(frozen=True)
+class Passage:
+    """Some text to read in one go, and the kind of break after it: ``""``, ``line`` or ``paragraph``.
+
+    ``verse`` says that it is some of a poem, with :data:`VERSE_LINE_END` after the last word of each line."""
+
+    text: str
+    after: str = ""
+    verse: bool = False
+
+
+_QUOTES = "«»“”„\"‹›"
+_CLOSERS = r"[\s\u00a0\u202f]*[»”\"’)\]›\u2060]*"
+_PARAGRAPH = re.compile(r"[^\S\n]*\n[^\S\n]*(?:\n\s*)+")
+# "Il part.Elle reste": a space is missing. A lower-case letter before and a capital with a small letter after
+# tell it from "exemple.com", and a short left part stays as it is.
+_NO_SPACE = re.compile(r"(?<=[^\W\d_A-Z]{2})([.!?…])(?=[A-ZÀ-Ý][a-zà-ÿ]+(?:\s|[,;:.!?…]|$))")
+_DOTS = re.compile(r"\s*(?:\.\s?){2,}\.|(?<=\w)\.\.(?!\.)")
+# After one of these and a capital, an opening quote or a dash, a new sentence starts. A sentence splitter that wants
+# the mark next to its word misses the French "Il part ! Elle reste".
+_SENTENCE_END = re.compile(r"([!?…]" + _CLOSERS + r")[\s\u00a0\u202f]+(?=[«“\"—–-]?[\s\u00a0\u202f]*[A-ZÀ-ÝŒ])")
+_NO_WIDTH = re.compile("[\u200b\u2060\ufeff]")
+_LINE_MARK = re.compile(r"[.,;:!?…—–]" + _CLOSERS + r"$")
+_WRAPPED_AVERAGE = 28
+"""The lines of wrapped prose have this many characters or more on average, and the items of a list have fewer."""
+_LAST_WORD = re.compile(r"[\w'’](?=[^\w'’]*$)")
+_LONGEST_VERSE = 75
+_QUOTE_AT_EDGE = re.compile(r"[«»“”„‹›][\s\u00a0\u202f]*|[\s\u00a0\u202f]+(?=[»”›])")
+
+
+VERSE_LINE_END = "\u2060"
+"""What follows the last word of a line of verse in :attr:`Passage.text`: a word joiner, which is silent. The corrections of espeak-ng in
+scriptconv-copyleft read it and say each mute e of the line."""
+
+
+def _is_verse(lines: Sequence[str], ends: Sequence[bool]) -> bool:
+    """Whether *lines* are some of a poem: short lines with a capital at the start and, for most, a mark at the end."""
+    return (len(lines) >= 3 and sum(ends) * 2 >= len(ends) and all(line[:1].isupper() for line in
+            (line.lstrip(_QUOTES + "—–- \u00a0\u202f") for line in lines))
+            and max(map(len, lines)) <= _LONGEST_VERSE)
+
+
+def _run_on(block: str) -> str:
+    """*block* with the line breaks that end nothing made spaces: those of wrapped prose, and of a line of verse
+    with no mark.
+
+    In a book or an e-mail most lines go on in lower case. In a poem most lines end in a mark, and one with none goes
+    on in the next. In a list no line, or nearly none, has a mark, and there each line is an end."""
+    lines = [line.strip() for line in block.split("\n")]
+    if len(lines) < 2:
+        return block
+    ends = [bool(_LINE_MARK.search(line)) for line in lines[:-1]]
+    going_on = [following[:1].islower() for following in lines[1:]]
+    long_enough = sum(map(len, lines[:-1])) / len(ends) >= _WRAPPED_AVERAGE
+    if long_enough and sum(going_on) * 2 >= len(going_on):
+        return " ".join(lines)
+    if _is_verse(lines, ends):
+        return "\n".join(_LAST_WORD.sub(r"\g<0>" + VERSE_LINE_END, line, count=1) for line in lines)
+    if len(lines) < 3 or sum(ends) * 2 < len(ends):
+        return block
+    return "".join(line + ("\n" if end else " ") for line, end in zip(lines, ends)) + lines[-1]
+
+
+def passages(text: str) -> Iterator[Passage]:
+    """Split *text* at its paragraphs and at the ends of sentences that need no language to be seen.
+
+    Dots become one ellipsis, a missing space after a sentence comes back, and the quotation marks go: they
+    are silent, and one that stands alone after "?" would be read as a sentence of its own."""
+    text = _DOTS.sub("…", _NO_WIDTH.sub("", text).strip())
+    text = _NO_SPACE.sub(r"\1 ", text)
+    blocks: List[str] = []
+    for block in _PARAGRAPH.split(text):
+        block = block.strip()
+        if blocks and block[:1].islower() and len(blocks[-1]) >= _WRAPPED_AVERAGE and not _LINE_MARK.search(blocks[-1]):
+            blocks[-1] += " " + block  # a page of a book ended in the middle of the sentence
+        elif block:
+            blocks.append(block)
+    for number, block in enumerate(blocks):
+        parts = _SENTENCE_END.sub(r"\1\0", _run_on(block)).split("\0")
+        parts = [part for part in (_QUOTE_AT_EDGE.sub(lambda m: "" if m[0].strip() else m[0], p).strip()
+                                   for p in parts) if any(c.isalnum() for c in part)]
+        for index, part in enumerate(parts):
+            last = index + 1 == len(parts)
+            yield Passage(part, "paragraph" if last and number + 1 < len(blocks) else "", VERSE_LINE_END in part)
+
+
+_MARKS = re.compile(
+    r"(?P<ellipsis>…|\.{2,})|(?P<question>[!?]*\?[!?]*)|(?P<exclamation>!+)|(?P<semicolon>;)|(?P<colon>:(?!\d))|"
+    r"(?P<comma>,(?!\d))|(?P<bracket>[()])|(?P<dash>(?<=\s)[—–-]+(?=\s)|(?<=\w)—(?=\w))|(?P<stop>\.(?!\w))")
+# The marks that a phonemizer writes for each mark of the text.
+_WRITTEN_AS = {"ellipsis": ";.,…", "question": "?", "exclamation": "!", "semicolon": ";,", "colon": ":,;", "comma": ",",
+               "bracket": "(),", "dash": ";,—–-", "stop": "."}
+_KIND_OF = {"…": "ellipsis", "?": "question", "!": "exclamation", ";": "semicolon", ":": "colon", ",": "comma",
+            ".": "stop", "(": "bracket", ")": "bracket", "—": "dash", "–": "dash", "¿": "", "¡": ""}
+MARK_SYMBOLS = frozenset(mark for mark, kind in _KIND_OF.items() if kind)
+SENTENCE_ENDS = ("stop", "question", "exclamation", "ellipsis")
+
+
+def marks_of(text: str) -> List[str]:
+    """The kind of each mark in *text*, in order. A closing mark that the sentence runs past is an ``aside``."""
+    kinds = []
+    for match in _MARKS.finditer(text):
+        kind = match.lastgroup or ""
+        rest = text[match.end():].lstrip(" \u00a0\u202f" + _QUOTES + VERSE_LINE_END + ")")
+        if kind in ("question", "exclamation") and rest[:1].islower():
+            kind = "aside"
+        kinds.append(kind)
+    return kinds
+
+
+def _fits(kind: str, symbol: str) -> bool:
+    return symbol in _WRITTEN_AS.get(kind, "?!")
+
+
+def kinds_of(symbols: Sequence[str], text: Optional[str]) -> List[str]:
+    """The kind of each mark in *symbols*, read from the marks of *text* where the two agree.
+
+    A phonemizer writes "…" and " - " as ";" or ",", and it drops some marks, so the two lists are aligned on their
+    longest common part. A symbol with no mark in the text has the kind it shows."""
+    marks = marks_of(text or "")
+    rows, columns = len(symbols), len(marks)
+    best = [[0] * (columns + 1) for _ in range(rows + 1)]
+    for i in range(rows - 1, -1, -1):
+        for j in range(columns - 1, -1, -1):
+            best[i][j] = (1 + best[i + 1][j + 1] if _fits(marks[j], symbols[i])
+                          else max(best[i + 1][j], best[i][j + 1]))
+    kinds, i, j = [], 0, 0
+    while i < rows:
+        if j < columns and _fits(marks[j], symbols[i]) and best[i][j] == 1 + best[i + 1][j + 1]:
+            kinds.append(marks[j])
+            i, j = i + 1, j + 1
+        elif j < columns and best[i][j + 1] >= best[i + 1][j]:
+            j += 1
+        else:
+            kinds.append(_KIND_OF.get(symbols[i], ""))
+            i += 1
+    return kinds
+
+
+def end_of(text: Optional[str], symbols: Sequence[str]) -> str:
+    """The kind of the mark that ends *text*, or ``""`` when it ends in a word."""
+    tail = (text or "").rstrip(" \n\t\u00a0\u202f" + _QUOTES + VERSE_LINE_END)
+    if tail:
+        if tail[-1].isalnum():
+            return ""
+        kinds = marks_of(tail)
+        return kinds[-1] if kinds else ""
+    return _KIND_OF.get(symbols[-1], "") if symbols else ""
+
+
+_FRAME_MS = 5
+_QUIET = 0.02
+"""A frame this far under the loudest one of the sentence (-34 dB) is silence."""
+
+
+def _levels(audio: np.ndarray, rate: int) -> Tuple[np.ndarray, int]:
+    """The RMS level of each frame of *audio*, and the samples in one frame."""
+    size = max(1, rate * _FRAME_MS // 1000)
+    whole = len(audio) // size
+    if not whole:
+        return np.zeros(0, dtype=np.float32), size
+    return np.sqrt(np.mean(audio[:whole * size].reshape(whole, size) ** 2, axis=1)), size
+
+
+def edges(audio: np.ndarray, rate: int) -> Tuple[int, int]:
+    """The samples of silence at the start and at the end of *audio*."""
+    levels, size = _levels(audio, rate)
+    loud = np.flatnonzero(levels > (levels.max() * _QUIET if len(levels) else 0.0))
+    if not len(loud):
+        return len(audio), 0
+    return int(loud[0]) * size, len(audio) - min(len(audio), (int(loud[-1]) + 1) * size)
+
+
+def _scaled(target_ms: float, spoken_s: float, kind: str) -> float:
+    """*target_ms* for a phrase of *spoken_s* seconds: "Oui," takes a shorter stop than a long clause."""
+    low = 0.85 if kind in SENTENCE_ENDS else 0.65
+    return target_ms * min(1.15, max(low, 0.6 + 0.22 * spoken_s))
+
+
+def widen(audio: np.ndarray, rate: int, spans: Sequence[Tuple[str, int, int]],
+          pauses: Pauses) -> Tuple[np.ndarray, List[int]]:
+    """Give each mark inside a sentence the silence that *pauses* asks for.
+
+    :param audio: The mono samples of one sentence.
+    :param rate: The samples in one second.
+    :param spans: ``(kind, start, end)`` of each mark: the samples between the sounds on its two sides.
+    :returns: The new audio, and the samples added at each span.
+
+    The silence goes in at the quietest point of the span, with a fade of a few milliseconds on each side. A mark
+    where the voice did not come near silence stays as it is, because a stop there would cut a sound."""
+    levels, size = _levels(audio, rate)
+    added = [0] * len(spans)
+    if not len(levels) or not levels.max():
+        return audio, added
+    quiet = levels.max() * _QUIET
+    pieces: List[np.ndarray] = []
+    done, phrase = 0, edges(audio, rate)[0]
+    for number, (kind, start, end) in enumerate(spans):
+        first, last = max(0, start // size - 4), min(len(levels), end // size + 5)
+        if last <= first:
+            continue
+        window = levels[first:last]
+        low = first + int(np.argmin(window))
+        left = right = low
+        while left > 0 and levels[left - 1] <= quiet:
+            left -= 1
+        while right + 1 < len(levels) and levels[right + 1] <= quiet:
+            right += 1
+        silent = (right + 1 - left) * size if levels[low] <= quiet else 0
+        if levels[low] > quiet * 4 or right + 1 >= len(levels):
+            continue
+        target = _scaled(getattr(pauses, kind, 0), max(0, left * size - phrase) / rate, kind) * rate / 1000
+        phrase = (right + 1) * size
+        missing = int(target - silent)
+        if missing < rate // 100:
+            continue
+        at = (left + right + 1) // 2 * size
+        fade = min(size * 2, at - done, len(audio) - at)
+        before, after = audio[done:at].copy(), audio[at:at + fade]
+        if fade > 0:
+            slope = np.linspace(1.0, 0.0, fade, dtype=np.float32)
+            before[-fade:] *= slope
+            audio = audio.copy() if number == 0 or not pieces else audio
+            audio[at:at + fade] = after * slope[::-1]
+        pieces += [before, np.zeros(missing, dtype=np.float32)]
+        done, added[number] = at, missing
+    if not pieces:
+        return audio, added
+    return np.concatenate([*pieces, audio[done:]]).astype(np.float32), added
+
+
+def between(audio: np.ndarray, rate: int, kind: str, pauses: Pauses) -> int:
+    """The samples of silence that *pauses* asks for after a sentence, with the mark *kind* at its end."""
+    start, end = edges(audio, rate)
+    return int(_scaled(getattr(pauses, kind, 0), max(0, len(audio) - start - end) / rate, "stop") * rate / 1000)

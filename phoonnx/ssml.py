@@ -62,6 +62,9 @@ _MAX_RANGE = 2.0
 # `<amazon:auto-breaths frequency=...>`: a breath after every n-th sentence of the piece.
 _BREATH_EVERY = {"x-low": 5, "low": 4, "medium": 3, "default": 3, "high": 2, "x-high": 1}
 _BREATH_MS = {"x-short": 150, "short": 250, "medium": 350, "default": 350, "long": 500, "x-long": 700}
+# `<amazon:domain name>`: the way of reading that fits it, a style of phoonnx.pauses.
+_READINGS = {"long-form": "story", "story": "story", "conversational": "natural"}
+_BLANK_LINE = re.compile(r"\n[^\S\n]*\n\s*")
 # Tags only SSML has. <p>, <s>, <sub>, <audio> and <mark> are HTML's too, and
 # an answer about HTML ("a paragraph goes between <p> and </p>") is words:
 # those count as markup only inside a <speak>, which this finds.
@@ -106,7 +109,9 @@ class Piece:
     text and `max_duration_ms` the most ``amazon:max-duration`` allows (speech is stretched or
     squeezed to fit, within a factor of two). `voice_lang` is the first language of ``<voice
     languages>``, without its accent: it picks the voice (the language id of a multilingual one) and
-    leaves `lang`, the language of the text, alone.
+    leaves `lang`, the language of the text, alone. `broke` says that a ``<break>`` is in the pause, and
+    `edge` is ``"p"`` or ``"s"`` when a paragraph or a sentence edge is; `reading` is the style of
+    :mod:`phoonnx.pauses` that ``<amazon:domain>`` names.
     """
 
     text: str
@@ -125,6 +130,9 @@ class Piece:
     duration_ms: int | None = None
     max_duration_ms: int | None = None
     voice_lang: str | None = None
+    broke: bool = False
+    edge: str = ""
+    reading: str = ""
 
 
 def looks_like_ssml(text: str | None) -> bool:
@@ -438,12 +446,15 @@ class _Reader:
         self.lead_break = 0
         # <mark> events wait here, with the pending pause that came before each, for the next piece.
         self.marks: list[tuple[str, int]] = []
+        self.broke = False
+        self.edge = ""
 
     def _carried(self) -> dict:
         """The pause and marks pending, as the fields of the piece that takes them."""
         fields = {"pause_ms": self.pause, "marks": tuple(name for name, _ in self.marks),
-                  "mark_pauses": tuple(min(at, self.pause) for _, at in self.marks)}
-        self.pause, self.marks = 0, []
+                  "mark_pauses": tuple(min(at, self.pause) for _, at in self.marks),
+                  "broke": self.broke, "edge": self.edge}
+        self.pause, self.marks, self.broke, self.edge = 0, [], False, ""
         return fields
 
     def sound(self, kind: str, ms: int, volume: float = 1.0) -> None:
@@ -452,7 +463,8 @@ class _Reader:
         self.pieces.append(Piece("", self.style.lang, sound=(kind, ms, volume), **self._carried()))
 
     def flush(self) -> None:
-        text = " ".join(" ".join(self.text).split())
+        paragraphs = _BLANK_LINE.split(" ".join(self.text))
+        text = "\n\n".join(" ".join(paragraph.split()) for paragraph in paragraphs if paragraph.strip())
         # A tag between a word and its full stop leaves a space nobody wrote.
         text = re.sub(r"\s+([.,;:!?])", r"\1", text)
         self.text = []
@@ -471,6 +483,7 @@ class _Reader:
         self.flush()
         ms = max(0, ms)
         self.pause = min(_MAX_BREAK_MS, max(self.pause, ms) if boundary else self.pause + ms)
+        self.broke = self.broke or not boundary
         if not self.pieces and not boundary:
             self.lead_break = min(_MAX_BREAK_MS, self.lead_break + ms)
 
@@ -543,9 +556,11 @@ class _Reader:
             self.silence(ms)
         elif tag in ("p", "s", "media"):
             edge = _PARAGRAPH_MS if tag == "p" else _SENTENCE_MS
-            self.silence(edge, boundary=True)
-            self.read(element)
-            self.silence(edge, boundary=True)
+            for inside in (True, False):
+                self.silence(edge, boundary=True)
+                self.edge = "p" if "p" in (tag, self.edge) else "s"
+                if inside:
+                    self.read(element)
         elif tag == "prosody":
             style = replace(
                 self.style,
@@ -633,9 +648,15 @@ class _Reader:
         elif tag == "amazon:breath":
             ms = _BREATH_MS.get((element.get("duration") or "medium").lower(), 350)
             self.sound("breath", ms, _volume(element.get("volume"), 1.0))
+        elif tag == "amazon:domain":
+            name = (element.get("name") or "").strip().lower()
+            if name in _READINGS:
+                self.styled(element, replace(self.style, reading=_READINGS[name]))
+            else:
+                self.read(element)
         else:
             # speak, audio (an <audio src> is not fetched: its fallback text is read), w, token,
-            # lookup, seq, par, amazon:domain, amazon:emotion and anything unknown: the words.
+            # lookup, seq, par, amazon:emotion and anything unknown: the words.
             self.read(element)
 
 

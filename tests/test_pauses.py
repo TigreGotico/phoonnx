@@ -1,0 +1,274 @@
+"""``AudioPost.pauses``: the silence at each punctuation mark, in plain text and in SSML.
+
+The engine is a fake that makes a tone for each sound and the short silence of a voice at each mark, and it
+gives the samples of each id, so no model runs.
+"""
+import numpy as np
+import pytest
+
+from phoonnx.config import AudioPost, SynthesisConfig, VoiceConfig
+from phoonnx.engines.base import AdapterSynthesisResult
+from phoonnx.engines.vits import VitsAdapter
+from phoonnx.pauses import (STYLES, VERSE_LINE_END, Passage, Pauses, end_of, kinds_of, marks_of, passages, pauses_for,
+                            widen)
+from phoonnx.voice import TTSVoice, Utterance
+
+RATE = 16000
+SOUND = RATE // 10
+GAP = RATE // 20
+MARKS = ".,;:?!"
+IDS = {"_": [0], "^": [1], "$": [2], "a": [3], " ": [4], **{mark: [5 + i] for i, mark in enumerate(MARKS)}}
+CONFIG = {"phoonnx_version": "1.0", "engine": "phoonnx", "phoneme_type": "unicode", "alphabet": "unicode",
+          "lang_code": "en-US", "audio": {"sample_rate": RATE}, "num_symbols": len(IDS), "phoneme_id_map": IDS}
+
+
+def _tone(samples):
+    return (0.5 * np.sin(2 * np.pi * 220 * np.arange(samples) / RATE)).astype(np.float32)
+
+
+class _Engine(VitsAdapter):
+    """0.1 s of tone for each letter, 0.05 s of silence for each mark, and nothing for the rest."""
+
+    def __init__(self, durations=True):
+        super().__init__()
+        self.durations, self.paces = durations, []
+
+    def synthesize(self, request, session):
+        self.paces.append(request.params["length_scale"])
+        ids = request.phoneme_ids[0].tolist()
+        counts = [SOUND if i == 3 else GAP if i >= 5 else 0 for i in ids]
+        audio = np.concatenate([_tone(n) if i == 3 else np.zeros(n, np.float32) for i, n in zip(ids, counts)])
+        return AdapterSynthesisResult(audio=audio, extras={"counts": np.asarray(counts) if self.durations else None})
+
+
+class _Voice(TTSVoice):
+    frontend = None
+
+    def prepare(self, text, config=None):
+        """Each sentence of *text*, a letter "a" for each word."""
+        start = 0
+        for end, mark in enumerate(text + "."):
+            if mark in ".?!" and (end + 1 >= len(text) or text[end + 1].isspace()) and text[start:end].strip():
+                sentence = text[start:end + 1].strip()
+                symbols = ["a" if part.isalnum() else ";" if part == "…" else part
+                           for part in _parts(sentence)]
+                yield Utterance(text=sentence, symbols=tuple(symbols), ids=tuple(IDS[s][0] for s in symbols if s in IDS))
+                start = end + 1
+
+
+def _parts(sentence):
+    word = False
+    for char in sentence:
+        if char.isalnum():
+            if not word:
+                yield "a"
+            word = True
+        else:
+            word = False
+            if char in MARKS + "…":
+                yield char
+
+
+@pytest.fixture
+def voice():
+    return _make()
+
+
+def _make(durations=True):
+    voice = _Voice.__new__(_Voice)
+    voice.config = VoiceConfig.from_dict(CONFIG)
+    voice.adapter, voice.session, voice.model_path = _Engine(durations), None, None
+    voice._infer = lambda ids, config, alignments, streams=None, text=None: (
+        lambda result: (result.audio, result.extras["counts"] if alignments else None))(
+        voice.adapter.synthesize(voice._request(ids, config, streams, text), None))
+    return voice
+
+
+def _config(pauses, **audio):
+    return SynthesisConfig(audio=AudioPost(normalize=False, pauses=pauses, **audio))
+
+
+def _silences(chunks):
+    """The milliseconds of each silence between two sounds."""
+    audio = np.concatenate([chunk.audio_float_array for chunk in chunks])
+    size = RATE // 200
+    loud = [np.abs(audio[i:i + size]).max() > 0.02 for i in range(0, len(audio) - size + 1, size)]
+    runs, length = [], None
+    for frame in loud:
+        if frame:
+            if length:
+                runs.append(length * 5)
+            length = 0
+        elif length is not None:
+            length += 1
+    return runs
+
+
+FLAT = {"style": "natural", "comma": 200, "semicolon": 300, "colon": 350, "stop": 500, "question": 600, "paragraph": 900,
+        "ellipsis": 700, "line": 400}
+
+
+def test_no_setting_keeps_the_pauses_of_the_voice(voice):
+    assert _silences(voice.synthesize("un, deux. Trois", _config(None))) == [50, 50]
+    assert _silences(voice.synthesize("un, deux. Trois", _config("off"))) == [50, 50]
+
+
+def test_each_mark_has_its_time(voice):
+    comma, stop, question = _silences(voice.synthesize("un, deux. Trois ? Quatre", _config(FLAT)))
+    # A short phrase takes a shorter stop, never under 65 % (85 % at the end of a sentence).
+    assert 0.65 * 200 - 10 <= comma <= 200
+    assert 0.85 * 500 - 10 <= stop <= 500
+    assert 0.85 * 600 - 10 <= question <= 600
+
+
+def test_a_longer_phrase_takes_a_longer_stop(voice):
+    short = _silences(voice.synthesize("oui, non", _config(FLAT)))[0]
+    # Every word is one sound of 0.1 s, and the silence comes after all of them.
+    long = _silences(voice.synthesize(" ".join(["mot"] * 20) + ", non", _config(FLAT)))[-1]
+    assert short < long <= 200 * 1.15
+
+
+def test_a_paragraph_is_longer_than_a_sentence(voice):
+    stop, paragraph = _silences(voice.synthesize("un. Deux.\n\nTrois", _config(FLAT)))
+    assert paragraph == pytest.approx(900, abs=10) and stop < 600
+
+
+def test_the_last_sentence_adds_no_silence(voice):
+    chunks = list(voice.synthesize("un.", _config(FLAT)))
+    assert len(chunks[-1].audio_float_array) == SOUND + GAP
+
+
+def test_the_sound_is_whole(voice):
+    before = np.concatenate([c.audio_float_array for c in voice.synthesize("un, deux; trois. Quatre", _config(None))])
+    after = np.concatenate([c.audio_float_array for c in voice.synthesize("un, deux; trois. Quatre", _config(FLAT))])
+    assert np.sum(np.abs(after)) == pytest.approx(np.sum(np.abs(before)), rel=0.02)
+
+
+def test_the_alignments_sum_to_the_audio(voice):
+    for chunk in voice.synthesize("un, deux. Trois ; quatre", _config(FLAT), include_alignments=True):
+        assert int(np.sum(chunk.phoneme_id_samples)) == len(chunk.audio_float_array)
+        assert sum(a.num_samples for a in chunk.phoneme_alignments) == len(chunk.audio_float_array)
+
+
+def test_the_alignments_stay_out_when_nobody_asked(voice):
+    chunk = next(iter(voice.synthesize("un, deux", _config(FLAT))))
+    assert chunk.phoneme_id_samples is None and chunk.phoneme_alignments is None
+
+
+def test_a_voice_with_no_durations_still_has_its_stops():
+    comma, stop = _silences(_make(durations=False).synthesize("un, deux. Trois", _config(FLAT)))
+    assert comma == 50 and stop >= 0.85 * 500 - 10
+
+
+def test_a_story_is_slower(voice):
+    list(voice.synthesize("un", _config("natural")))
+    list(voice.synthesize("un", _config("story")))
+    natural, story = voice.adapter.paces
+    assert story == pytest.approx(natural / STYLES["story"].pace)
+
+
+def test_a_breath_comes_in_a_long_pause():
+    text = " ".join(["mot"] * 40) + ". Et puis"
+    quiet = _make().synthesize(text, _config({**FLAT, "stop": 900}))
+    breathing = _make().synthesize(text, _config({**FLAT, "stop": 900, "breath": 1.0}))
+    energy = [float(np.sum(np.concatenate([c.audio_float_array for c in chunks]) ** 2)) for chunks in (quiet, breathing)]
+    assert energy[1] > energy[0]
+
+
+def test_stream_has_the_same_pauses(voice):
+    text = "un, deux. Trois"
+    assert _silences(voice.stream(text, _config(FLAT))) == _silences(voice.synthesize(text, _config(FLAT)))
+
+
+# SSML.
+def _ssml(voice, body, pauses=None):
+    return _silences(voice.synthesize_ssml(f"<speak>{body}</speak>", _config(FLAT if pauses is None else pauses)))
+
+
+def test_a_break_says_its_own_time(voice):
+    assert _ssml(voice, 'un.<break time="1s"/> Deux')[0] == pytest.approx(1050, abs=10)
+    assert _ssml(voice, 'un.<break strength="none"/> Deux')[0] == pytest.approx(50, abs=10)
+
+
+def test_a_sentence_before_a_tag_keeps_its_stop(voice):
+    assert _ssml(voice, 'un. <prosody pitch="+0%">Deux</prosody>')[0] >= 0.85 * 500 - 10
+
+
+def test_a_mark_after_a_tag_belongs_to_the_words_before(voice):
+    assert _ssml(voice, "<emphasis>un</emphasis>, deux")[0] == pytest.approx(200, abs=15)
+
+
+def test_a_paragraph_element_is_a_paragraph(voice):
+    assert _ssml(voice, "<p>un.</p><p>Deux</p>")[0] == pytest.approx(900, abs=10)
+
+
+def test_the_long_form_domain_reads_a_story(voice):
+    story = _ssml(voice, '<amazon:domain name="long-form">un. Deux</amazon:domain>', "natural")
+    assert story[0] > _ssml(voice, "un. Deux", "natural")[0]
+
+
+# The settings.
+def test_auto_reads_a_long_text_as_a_story():
+    assert pauses_for("auto", "Il est midi.") is STYLES["natural"]
+    assert pauses_for(True, "mot " * 200) is STYLES["story"]
+    assert pauses_for(False) is None and pauses_for(None) is None
+
+
+def test_a_mapping_changes_a_style():
+    assert pauses_for({"style": "story", "comma": 300}).comma == 300
+    assert pauses_for({"style": "story", "comma": 300}).stop == STYLES["story"].stop
+
+
+@pytest.mark.parametrize("setting", ["poem", {"coma": 3}, {"comma": -1}, {"pace": 9}, {"comma": "long"}])
+def test_a_wrong_setting_is_refused(setting):
+    with pytest.raises(ValueError, match="pauses"):
+        pauses_for(setting)
+
+
+# The text.
+@pytest.mark.parametrize("text, expected", [
+    ("Il part ! Elle reste.", ["Il part !", "Elle reste."]),
+    ("Il part.Elle reste.", ["Il part. Elle reste."]),
+    ("Il attendit... puis partit.", ["Il attendit… puis partit."]),
+    ("« Qui est là ? » demanda le loup. « Moi ! » dit-il.", ["Qui est là ? demanda le loup. Moi ! dit-il."]),
+    ("Voir exemple.com et 3.5 km.", ["Voir exemple.com et 3.5 km."]),
+    ("...", []),
+])
+def test_sentences(text, expected):
+    assert [passage.text for passage in passages(text)] == expected
+
+
+def test_wrapped_prose_is_one_paragraph():
+    text = ("Il était une fois une petite fille dont le père et la\nmère étaient morts. Elle était si pauvre qu'elle\n"
+            "n'avait ni chambre ni lit.\n\nElle partit.")
+    first, second = passages(text)
+    assert "\n" not in first.text and first.after == "paragraph" and second == Passage("Elle partit.")
+
+
+def test_a_page_break_inside_a_sentence_is_no_paragraph():
+    assert [p.text for p in passages("Il est nuit noire, personne ne\n\nme verra.")] == ["Il est nuit noire, personne ne me verra."]
+
+
+def test_a_poem_keeps_its_lines():
+    text = "Maître Corbeau, sur un arbre perché,\nTenait en son bec un fromage.\nApprenez que tout flatteur\nVit aux dépens."
+    passage, = passages(text)
+    assert passage.verse and passage.text.count(VERSE_LINE_END) == 4
+    assert f"flatteur{VERSE_LINE_END}\nVit" in passage.text
+
+
+def test_a_list_is_no_poem():
+    assert [p.text for p in passages("Lait\nŒufs\nPain")] == ["Lait\nŒufs\nPain"]
+
+
+def test_marks():
+    assert marks_of("Oui, non ; « si ? » dit-il… Ah ! Bon : 3,5 à 16:30 - fin.") == [
+        "comma", "semicolon", "aside", "ellipsis", "exclamation", "colon", "dash", "stop"]
+    assert kinds_of([";", ",", "."], "Il attendit… puis, seul, partit.") == ["ellipsis", "comma", "stop"]
+    assert kinds_of([";", "."], None) == ["semicolon", "stop"]
+    assert end_of("Il dit : « oui. »", ()) == "stop" and end_of("Il dit", (".",)) == ""
+
+
+def test_a_mark_with_no_silence_near_it_is_left_alone():
+    audio = _tone(RATE)
+    out, added = widen(audio, RATE, [("comma", RATE // 2, RATE // 2 + 800)], Pauses())
+    assert out is audio and added == [0]

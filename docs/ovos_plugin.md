@@ -182,6 +182,7 @@ The plugin reads these synthesis options from its config. Each option has an und
 | Precision | `precision` | `auto`, `int8` or `full`, see above |
 | Super-resolution | `super_resolution` | Turn on 48 kHz upscaling, a bool that is off by default |
 | Super-resolution model | `super_resolution_model` | The `audiosronnx` engine name, `novasr` by default |
+| Pauses | `pauses` | The silence at each punctuation mark: `auto`, `natural`, `story`, or a mapping of times in milliseconds. Not set, the voice makes its own. See [Pauses](usage.md#pauses) |
 | Pace stretch | `stretch_pace` | Make an engine that cannot change its pace (Orpheus, Llasa, Pocket TTS and the other codec language models, and Shami), or whose pace control is not exact (SuperTonic), follow `length_scale` and SSML rate with a time stretch, a bool that is off by default |
 | Corrected readings | `correct_readings` | Mend the words and liaisons that eSpeak misreads in French and English (`allez-y`, `cent ans`, `she read a book`), a bool that is off by default. It reaches the voices with an eSpeak phonemizer only |
 | Chunk | `chunk` | Text per engine call: `sentence` (default), `clause`, `paragraph` or `none` |
