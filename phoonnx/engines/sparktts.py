@@ -44,7 +44,6 @@ code (Apache-2.0, ``SparkAudio/Spark-TTS``): the model is generated with Hugging
 repetition penalty.
 """
 import json
-import re
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
@@ -52,8 +51,9 @@ import onnxruntime
 
 from phoonnx.engines._sampling import ranked
 from phoonnx.engines.base import (
-    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, pack_sentences,
+    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter,
 )
+from phoonnx.engines.text_chunks import paragraph_chunker
 from phoonnx.providers import make_session
 from phoonnx.tokenizer import BPETokenizer
 from phoonnx.util import LOG
@@ -181,18 +181,7 @@ def sample_token(logits: np.ndarray, temperature: float, top_k: int,
     return int(rng.choice(keep, p=p))
 
 
-def chunk_text(text: str, max_len: int = MAX_CHUNK_CHARS) -> List[str]:
-    """Pack whole sentences into chunks of at most ``max_len`` characters.
-
-    One chunk is one autoregressive pass. Sentence boundaries come from
-    ``quebra_frases``, the splitter the rest of phoonnx uses.
-    """
-    chunks: List[str] = []
-    for paragraph in (p.strip() for p in re.split(r"\n\s*\n+", text.strip())):
-        if not paragraph:
-            continue
-        chunks.extend(pack_sentences(paragraph, max_len))
-    return chunks or ([text.strip()] if text.strip() else [])
+chunk_text = paragraph_chunker(MAX_CHUNK_CHARS)
 
 
 class SparkTTSAdapter(BaseOnnxAdapter):
