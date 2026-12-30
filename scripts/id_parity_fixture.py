@@ -21,7 +21,7 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from phoonnx import model_manager, voice as voice_module
+from phoonnx import downloads, model_manager, voice as voice_module
 from phoonnx.engines import get_adapter
 from scriptconv_copyleft.phonemizers.mul import EspeakPhonemizer
 
@@ -87,7 +87,7 @@ def loaded_voice(entry: dict, files: dict):
             path.write_text(content if isinstance(content, str) else json.dumps(content),
                             encoding="utf-8")
             paths[entry[field]] = path
-        with mock.patch.object(model_manager, "_resolve", lambda url, *a, **k: paths[url]), \
+        with mock.patch.object(downloads, "resolve", lambda url, *a, **k: paths[url]), \
                 mock.patch.object(model_manager.TTSModelInfo, "_fetch_onnx",
                                   lambda self, url: Path(folder) / "model.onnx"), \
                 mock.patch.object(model_manager, "make_session", lambda *a, **k: None), \
