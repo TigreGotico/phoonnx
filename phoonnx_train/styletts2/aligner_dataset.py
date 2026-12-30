@@ -24,8 +24,8 @@ import torch.nn.functional as F
 import torchaudio
 from torch.utils.data import Sampler
 
+from phoonnx_train.f0 import extract_f0, extract_f0_world, get_extractor_tag
 from phoonnx_train.styletts2.meldataset import MEL_PARAMS, SPECT_PARAMS, TextCleaner
-from phoonnx_train.vendor.f0 import extract_f0, extract_f0_world, get_extractor_tag
 
 LOG = logging.getLogger(__name__)
 

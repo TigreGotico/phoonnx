@@ -25,9 +25,9 @@ from ovos_plugin_manager.templates.tts import TTS, TTSContext
 from scriptconv.frontend import Stages
 
 from phoonnx.config import AudioPost, SpeakerReference
-from phoonnx.model_manager import TTSModelManager, TTSModelInfo, _lookup_distance, choose_precision, resolve_precision
+from phoonnx.model_manager import TTSModelManager, TTSModelInfo, choose_precision, resolve_precision
 from phoonnx.ssml import SUPPORTED_TAGS, looks_like_ssml
-from phoonnx.util import normalize_lang
+from phoonnx.util import lookup_distance, normalize_lang
 from phoonnx.voice import TTSVoice, SynthesisConfig
 from phoonnx.voice_cache import VoiceCache, VoiceExceedsMemoryBudget, parse_pinned
 
@@ -288,7 +288,7 @@ class PhoonnxTTSPlugin(TTS):
                             f"{lang} is unknown ({exc}); falling back to "
                             f"the voice index default")
         for tag, voice_id in BUNDLED_DEFAULT_VOICES.items():
-            if _lookup_distance(tag, lang) == 0:
+            if lookup_distance(tag, lang) == 0:
                 return self.get_voice_info(voice_id)
         voices = self.model_manager.get_lang_voices(lang)
         if not voices:
@@ -421,6 +421,9 @@ class PhoonnxTTSPlugin(TTS):
              "speaker_reference_lang", "ref_lang",
              "speaker_id", "speaker",
              "length_scale", "noise_scale", "noise_w_scale"))
+        # added only when set, so the identity of a call without a style stays the same
+        if kwargs.get("style"):
+            reference += (kwargs["style"],)
         if any(value or (isinstance(value, (int, float)) and not isinstance(value, bool))
                for value in reference):
             digest = hashlib.sha1(
@@ -473,7 +476,7 @@ class PhoonnxTTSPlugin(TTS):
                 speaker_reference_lang=None,
                 ref_wav=None, ref_text=None, ref_lang=None,
                 speaker_id=None, speaker=None,
-                length_scale=None, noise_scale=None, noise_w_scale=None):
+                length_scale=None, noise_scale=None, noise_w_scale=None, style=None):
         """
         Synthesize the given text into speech and write the result to the specified WAV file.
 
@@ -495,6 +498,8 @@ class PhoonnxTTSPlugin(TTS):
             length_scale, noise_scale, noise_w_scale (float or str, optional):
                 Speaking rate and the two sampling noises of engines that
                 expose them. Query parameters arrive as strings.
+            style (str, optional): Speaking style of a voice that has styles
+                (x-vits, LibraTTS). Other voices ignore it.
 
         Every caller-supplied value overrides the configured default, so one
         server can clone a different voice per request. These are named
@@ -541,12 +546,15 @@ class PhoonnxTTSPlugin(TTS):
                 lang=speaker_reference_lang or self._cfg_opt(
                     None, "speaker_reference_lang", "ref_lang"))
             spoken = lang or (self.lang if voice_info.langs else None)
+            asked_of_many = lang and voice_info.langs
+            style = style or self._cfg_opt(None, "style")
             synth_params = SynthesisConfig(
+                extra={"style": style} if style else {},
                 # A voice of a model that is told its language as a tag (SuperTonic), or a
-                # multi-language voice, speaks the language of the call. With no call
-                # language, only a voice with `langs` takes the plugin language: any
-                # other voice keeps its own.
-                language=spoken if spoken and model.takes_language(spoken) is True else None,
+                # multi-language voice, speaks the language of the call. A multi-language
+                # voice refuses a call language that it lacks. With no call language, only
+                # a voice with `langs` takes the plugin language: any other voice keeps its own.
+                language=spoken if asked_of_many or spoken and model.takes_language(spoken) is True else None,
                 # speaker selection for multi-speaker voices (e.g. the Catalan
                 # multiaccent matxa model). ``speaker_id`` (int) or ``speaker``
                 # (name via the voice's speaker_id_map); ignored by single-speaker

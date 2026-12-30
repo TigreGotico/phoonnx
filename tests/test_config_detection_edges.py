@@ -12,7 +12,7 @@ class TestPiperLangCodeMayBeAbsent(unittest.TestCase):
 
     def _piper_cfg(self, **extra):
         cfg = {"piper_version": "1.0.0", "phoneme_type": "espeak",
-               "phoneme_id_map": {"a": [0], "b": [1]}}
+               "phoneme_id_map": {"a": [0], "b": [1]}, "audio": {"sample_rate": 22050}}
         cfg.update(extra)
         return cfg
 
@@ -48,14 +48,14 @@ class TestTransformersVocabBranchMissingTokenizerConfigKeys(unittest.TestCase):
 
     def test_no_tokenizer_config_and_no_blank_key_does_not_raise(self):
         vocab = {"_": 0, "a": 1, "b": 2}
-        vc = VoiceConfig.from_dict({}, vocab=vocab, phoneme_type="graphemes",
+        vc = VoiceConfig.from_dict({"sampling_rate": 16000}, vocab=vocab, phoneme_type="graphemes",
                                     alphabet="unicode", lang_code="en")
         self.assertIsNotNone(vc.tokenizer)
 
     def test_tokenizer_config_missing_pad_token_key_does_not_raise(self):
         vocab = {"_": 0, "a": 1, "b": 2}
         tok_cfg = {"add_blank": False, "language": "pt"}  # no pad_token
-        vc = VoiceConfig.from_dict({}, vocab=vocab, tokenizer_config=tok_cfg,
+        vc = VoiceConfig.from_dict({"sampling_rate": 16000}, vocab=vocab, tokenizer_config=tok_cfg,
                                     phoneme_type="graphemes", alphabet="unicode")
         self.assertIsNotNone(vc.tokenizer)
         self.assertEqual(vc.lang_code, "pt")
@@ -63,13 +63,13 @@ class TestTransformersVocabBranchMissingTokenizerConfigKeys(unittest.TestCase):
     def test_tokenizer_config_missing_add_blank_key_does_not_raise(self):
         vocab = {"_": 0, "a": 1, "b": 2}
         tok_cfg = {"language": "de", "pad_token": "_"}  # no add_blank
-        vc = VoiceConfig.from_dict({}, vocab=vocab, tokenizer_config=tok_cfg,
+        vc = VoiceConfig.from_dict({"sampling_rate": 16000}, vocab=vocab, tokenizer_config=tok_cfg,
                                     phoneme_type="graphemes", alphabet="unicode")
         self.assertIsNotNone(vc.tokenizer)
 
     def test_empty_tokenizer_config_does_not_raise(self):
         vocab = {"_": 0, "a": 1, "b": 2}
-        vc = VoiceConfig.from_dict({}, vocab=vocab, tokenizer_config={},
+        vc = VoiceConfig.from_dict({"sampling_rate": 16000}, vocab=vocab, tokenizer_config={},
                                     phoneme_type="graphemes", alphabet="unicode",
                                     lang_code="en")
         self.assertIsNotNone(vc.tokenizer)
@@ -80,7 +80,7 @@ class TestTransformersVocabBranchMissingTokenizerConfigKeys(unittest.TestCase):
         # returns that None rather than falling back to the caller-supplied lang_code.
         vocab = {"_": 0, "a": 1, "b": 2}
         tok_cfg = {"add_blank": True, "language": None, "pad_token": "_"}
-        vc = VoiceConfig.from_dict({}, vocab=vocab, tokenizer_config=tok_cfg,
+        vc = VoiceConfig.from_dict({"sampling_rate": 16000}, vocab=vocab, tokenizer_config=tok_cfg,
                                     phoneme_type="graphemes", alphabet="unicode",
                                     lang_code="en")
         self.assertEqual(vc.lang_code, "en")
@@ -128,7 +128,7 @@ class TestAlphabetAlwaysResolved(unittest.TestCase):
     AttributeError: 'NoneType' object has no attribute 'value'."""
 
     def test_vocab_voice_gets_a_character_alphabet(self):
-        vc = VoiceConfig.from_dict({"lang_code": "en"}, vocab={"a": 1, "b": 2, "_": 0})
+        vc = VoiceConfig.from_dict({"sampling_rate": 16000, "lang_code": "en"}, vocab={"a": 1, "b": 2, "_": 0})
         self.assertEqual(vc.alphabet, Alphabet.UNICODE)
 
     def test_direct_construction_without_alphabet_is_resolved(self):
@@ -139,7 +139,8 @@ class TestAlphabetAlwaysResolved(unittest.TestCase):
 
     def test_explicit_alphabet_is_not_overridden(self):
         vc = VoiceConfig.from_dict({"lang_code": "en", "alphabet": "ipa",
-                                    "phoneme_type": "espeak", "phoneme_id_map": {"a": 1}})
+                                    "phoneme_type": "espeak", "phoneme_id_map": {"a": 1},
+                                    "audio": {"sample_rate": 22050}})
         self.assertEqual(vc.alphabet, Alphabet.IPA)
 
 

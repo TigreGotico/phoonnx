@@ -1,5 +1,6 @@
 """torch version compatibility helpers for phoonnx_train."""
 import inspect
+import pathlib
 from contextlib import contextmanager
 from typing import Any, Dict
 
@@ -26,6 +27,16 @@ def trusting_torch_load():
         yield
     finally:
         torch.load = orig
+
+
+def allowing_saved_paths():
+    """A context in which ``torch.load(weights_only=True)`` also reads a
+    ``PosixPath``, which the ``piper_train`` package of rhasspy/piper saved in
+    its hyperparameters. torch still refuses any other class. Python 3.13
+    pickles the class under the name ``pathlib._local.PosixPath``."""
+    path = pathlib.PosixPath
+    return torch.serialization.safe_globals(
+        [(path, "pathlib.PosixPath"), (path, "pathlib._local.PosixPath")])
 
 
 def read_checkpoint(path: Any) -> Dict[str, Any]:
@@ -57,7 +68,7 @@ def disable_compile_on_transforms() -> None:
     Call this ONLY when a training run has torch.compile enabled and it
     succeeded — never at import time, or ONNX export's torch.jit.trace of the
     flow module would hit the wrapped functions and raise."""
-    from phoonnx_train.vits import modules, transforms
+    from phoonnx_train.vits import models, modules, transforms
 
     for name in (
         "piecewise_rational_quadratic_transform",
@@ -72,6 +83,8 @@ def disable_compile_on_transforms() -> None:
     modules.piecewise_rational_quadratic_transform = compiler_disable(
         modules.piecewise_rational_quadratic_transform
     )
+    # data-dependent knots
+    models.interp_prosody_frames = compiler_disable(models.interp_prosody_frames)
 
 
 def onnx_export_kwargs() -> Dict[str, Any]:

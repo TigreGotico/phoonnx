@@ -1,8 +1,8 @@
 {
     "tiny-vanya/M1/ru": {
         "voice_id": "tiny-vanya/M1/ru",
-        "model_url": "https://huggingface.co/region23/tiny-vanya/resolve/6c70de90541d739bc468d436d91741efd1d66973/onnx/m1.onnx",
-        "config_url": "https://huggingface.co/region23/tiny-vanya/resolve/6c70de90541d739bc468d436d91741efd1d66973/onnx/m1.json",
+        "model_url": "https://huggingface.co/region23/tiny-vanya/resolve/4c2bd5ccae1fd397c192d4bcb2d9962a2c6acc20/onnx/m1.onnx",
+        "config_url": "https://huggingface.co/region23/tiny-vanya/resolve/4c2bd5ccae1fd397c192d4bcb2d9962a2c6acc20/onnx/m1.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,
@@ -20,8 +20,8 @@
     },
     "tiny-vanya/F1/ru": {
         "voice_id": "tiny-vanya/F1/ru",
-        "model_url": "https://huggingface.co/region23/tiny-vanya/resolve/6c70de90541d739bc468d436d91741efd1d66973/onnx/f1.onnx",
-        "config_url": "https://huggingface.co/region23/tiny-vanya/resolve/6c70de90541d739bc468d436d91741efd1d66973/onnx/f1.json",
+        "model_url": "https://huggingface.co/region23/tiny-vanya/resolve/4c2bd5ccae1fd397c192d4bcb2d9962a2c6acc20/onnx/f1.onnx",
+        "config_url": "https://huggingface.co/region23/tiny-vanya/resolve/4c2bd5ccae1fd397c192d4bcb2d9962a2c6acc20/onnx/f1.json",
         "vocab_url": null,
         "tokens_url": null,
         "tokenizer_config_url": null,

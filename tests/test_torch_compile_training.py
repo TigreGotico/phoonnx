@@ -253,13 +253,15 @@ class TestCompilerDisableShim(unittest.TestCase):
         # module-level transforms in place so dynamo excludes them.
         import importlib
         from phoonnx_train import torch_compat
-        from phoonnx_train.vits import modules
+        from phoonnx_train.vits import models, modules
         importlib.reload(transforms)
         importlib.reload(modules)
 
         sentinel = mock.Mock(name="disabled")
-        with mock.patch.object(torch_compat.torch.compiler, "disable", return_value=sentinel) as mdis:
+        with mock.patch.object(torch_compat.torch.compiler, "disable", return_value=sentinel) as mdis, \
+                mock.patch.object(models, "interp_prosody_frames", models.interp_prosody_frames):
             torch_compat.disable_compile_on_transforms()
+            self.assertIs(models.interp_prosody_frames, sentinel)
 
         self.assertGreaterEqual(mdis.call_count, 3)
         self.assertIs(transforms.piecewise_rational_quadratic_transform, sentinel)

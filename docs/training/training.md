@@ -30,7 +30,7 @@ tensorboard --logdir <default-root-dir>/lightning_logs
 >
 > This warning applies to every training, evaluation and export command on this page. It covers every option, argument and `engine_params` key that takes a checkpoint or a pretrained model. Some examples are `--resume-from-checkpoint`, `--consistency-teacher`, `--warm-start`, `--warm-start-from`, `f0_path`, `plbert_dir` and the checkpoint that you give to `export_onnx`. It also covers a preprocessed dataset from another person, because its `.pt` files can contain code too.
 >
-> These commands need PyTorch Lightning 2.6.6 or later (see [Training extras](../installation.md#training-extras)). To upgrade an older release, run `pip install --pre -U "phoonnx[train]"`. No version makes an untrusted file safe. When a checkpoint loads as "weights only", the run does not restore the optimizer. This does not mean that the file is safe.
+> These commands need PyTorch Lightning 2.6.6 or later and PyTorch 2.10 or later. To upgrade an older release, follow [Training extras](../installation.md#training-extras). No version makes an untrusted file safe. When a checkpoint loads as "weights only", the run does not restore the optimizer. This does not mean that the file is safe.
 >
 > Use only a file that you made, or one from a person or publisher that you know and trust. A file on the Hugging Face Hub is not safe by default. Load any other file only in an isolated container or virtual machine that holds no passwords, keys or private data. A Python virtual environment gives no protection.
 
@@ -106,7 +106,7 @@ voice = TTSVoice.load("exported/epoch=99-step=25000.ckpt.onnx", "exported/epoch=
 chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 ```
 
-`language` takes an id or a code. `lang_id_for` (`phoonnx/config.py`) finds the id of a code in `lang_id_map`: first the full code, then its primary subtag, so `pt-AO` gets the id of `pt`. It ignores the case of the code and reads `_` as `-`. Preprocess finds the id of `--language` with the same function, and so do the scoreboard and `eval_loop.py` for the config's `lang_code`. A code with no match gives a `ValueError` that lists the codes of the voice. A code also sets the language of the text stages (see [SynthesisConfig](../configuration.md)). A call with no `language` feeds plain text the id of the voice's `lang_code`, found with `lang_id_for`. When the map has no id for that code, and for phonemic input, the engine feeds id 0, so give id 0 to the IPA mode of the model.
+`language` takes an id or a code. `lang_id_for` (`phoonnx/config.py`) finds the id of a code in `lang_id_map`: first the full code, then its primary subtag, so `pt-AO` gets the id of `pt`. It ignores the case of the code and reads `_` as `-`. Preprocess finds the id of `--language` with the same function, and so do the scoreboard and `eval_loop.py` for the config's `lang_code`. Synthesis then also takes the nearest code of the map (see [Language codes](../configuration.md#language-codes)), so `pt-AO` gets the id of `pt-PT` in a map without `pt`. A code with no match gives a `ValueError` that lists the codes of the voice. A code also sets the language of the text stages (see [SynthesisConfig](../configuration.md)). A call with no `language` feeds plain text the id of the voice's `lang_code`, found in the same way. When the map has no id for that code, and for phonemic input, the engine feeds id 0, so give id 0 to the IPA mode of the model.
 
 ## train.py options
 
@@ -127,6 +127,7 @@ chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 | `--default-root-dir DIR` | none | The folder for logs and checkpoints |
 | `--seed INT` | `1234` | The random seed |
 | `--resume-from-checkpoint PATH` | none | Resume the run of a Lightning checkpoint, a URL or a remote path. The [warning about checkpoints](#resuming-and-fine-tuning) applies. A local file that Lightning did not write loads as weights only, and the log gives a warning. For `vits`, such a file holds `state_dict` and `hyper_parameters`, the keys of a Lightning checkpoint. A `vits` checkpoint with no language embedding also loads as weights only when the model has one (see [A voice with a language input](#a-voice-with-a-language-input)) |
+| `--weights-only` | off | Take only the weights of `--resume-from-checkpoint`. The optimizer state, the epoch and the step count start again, so `--max-epochs` counts from zero |
 | `--resume-from-single-speaker-checkpoint PATH` | none | Change a single-speaker checkpoint into a multi-speaker model and continue. The [warning about checkpoints](#resuming-and-fine-tuning) applies |
 | `--discard-encoder` | off | Do not load the encoder weights of the base checkpoint. Not every engine supports it |
 | `--input-layer ids\|residual\|composition` | `ids` | The input of the VITS text encoder. `ids` learns one vector per id. `residual` and `composition` read `--input-features` (see [Training with a feature table](#training-with-a-feature-table)) |
@@ -179,12 +180,13 @@ There is no `--learning-rate` flag. The engine and its quality preset set the op
 | `styletts2-plbert` | StyleTTS2 prosodic text encoder (PL-BERT) | An auxiliary model |
 | `styletts2-pitch` | StyleTTS2 JDC pitch extractor | An auxiliary model |
 | `rapido` | Rápido | See the [Rápido guide](engines/rapido.md) |
+| `xvits` | x-vits, VITS with a prosody input, styles and stressed words | One stage of a recipe. See the [x-vits guide](engines/xvits.md#train-a-voice) |
 
 `--quality` selects a preset that the engine defines:
 
 | Presets | Engines |
 |---|---|
-| `x-low`, `medium`, `high` | `vits`, `phonevits`, `glowtts`, `matcha`, `fastpitch`, `speedyspeech`, `mixer`, `mixertts`, `optispeech`, `yourtts` |
+| `x-low`, `medium`, `high` | `vits`, `phonevits`, `glowtts`, `matcha`, `fastpitch`, `speedyspeech`, `mixer`, `mixertts`, `optispeech`, `yourtts`, `xvits` |
 | `low`, `medium`, `high` | `styletts2` |
 | `base`, `low` | `zipvoice`, `supertonic`, `rapido` |
 | `low`, `medium` | `styletts2-aligner`, `styletts2-plbert` |
