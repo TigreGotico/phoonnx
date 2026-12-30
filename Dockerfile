@@ -44,7 +44,7 @@ RUN phoonnx-voices update-cache || true
 EXPOSE 9666
 
 # --cache persists synthesized audio across restarts. The selected voice (and any
-# cloning settings) are configured via mycroft.conf — see docs/docker.md.
+# cloning settings) are configured via mycroft.conf — see docs/deployment.md.
 # The entrypoint optionally prefetches voice weights (PHOONNX_PREFETCH_VOICES)
 # before exec'ing the server — see docs/deployment.md.
 ENTRYPOINT ["/app/docker-entrypoint.sh"]

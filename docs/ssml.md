@@ -319,4 +319,4 @@ the audio it changes.
 
 ---
 
-[← Usage guide](usage.md) · [Home](index.md) · [Voice cloning →](cloning.md)
+[← BSC multispeaker StyleTTS2](bsc_multispeaker.md) · [Home](index.md) · [Voice cloning →](cloning.md)

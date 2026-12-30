@@ -12,7 +12,7 @@ from pathlib import Path
 from tempfile import mkdtemp
 from unittest.mock import patch
 
-from phoonnx import model_manager
+from phoonnx import downloads
 
 
 BODY = b"x" * 4096
@@ -55,11 +55,11 @@ class TestConcurrentDownloadsOfOneArtifact(unittest.TestCase):
 
         def fetch():
             try:
-                model_manager._direct_stream("https://example.invalid/model.onnx", dest)
+                downloads._direct_stream("https://example.invalid/model.onnx", dest)
             except BaseException as e:
                 errors.append(e)
 
-        with patch.object(model_manager.requests, "get",
+        with patch.object(downloads.requests, "get",
                           side_effect=lambda *a, **kw: _Response(barrier)):
             threads = [threading.Thread(target=fetch) for _ in range(2)]
             for t in threads:
@@ -90,9 +90,9 @@ class TestPublishedArtifact(unittest.TestCase):
             def iter_content(self, chunk_size=CHUNK):
                 yield BODY
 
-        with patch.object(model_manager.requests, "get",
+        with patch.object(downloads.requests, "get",
                           side_effect=lambda *a, **kw: _Whole()):
-            model_manager._direct_stream("https://example.invalid/model.onnx", dest)
+            downloads._direct_stream("https://example.invalid/model.onnx", dest)
 
     def test_the_model_is_readable_by_more_than_its_downloader(self):
         """mkstemp creates 0600 and os.replace carries the mode onto the model.
