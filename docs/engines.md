@@ -56,6 +56,7 @@ No class attribute marks the kind. The methods that the class overrides set it. 
 * `MixerTTSAdapter` pads a short input and runs the graph again. `FastPitchAdapter` inherits this.
 * `TinyVocaAdapter` changes the request and then calls the base `synthesize`.
 * `VitsStreamingAdapter` and `PawpAdapter` call their own `build_feed_dict` from their loop.
+* `VitsPriorSplitAdapter` is a subclass of `VitsAdapter`. It overrides `synthesize` and the two graph methods, and the two graph methods raise `NotImplementedError`.
 
 #### Shared modules
 
@@ -68,8 +69,8 @@ Use these modules before you write a loop, a text cut or a vocoder of your own. 
 | `token_loop.py` | `filter_top_k_top_p` | The top-k and then the nucleus filter of the scores | `neutts`, `outetts` |
 | `text_chunks.py` | `paragraph_chunker` | A chunker of whole sentences up to a length. A blank line ends a chunk. | `arktts`, `qwen3tts`, `sparktts`, `supertonic` |
 | `text_chunks.py` | `word_split_chunks` | Whole sentences up to a length. A longer sentence is cut between words. | `llasa`, `neutts`, `orpheus` |
-| `text_chunks.py` | `phoneme_span_chunker` | A chunker of one sentence for each chunk. It can keep a phoneme span between pipe marks whole. | `magpie` |
-| `text_chunks.py` | `word_count_chunks` | Chunks by word count, from 10 to 30 words by default | `outetts` |
+| `text_chunks.py` | `phoneme_span_chunker` | A chunker of one sentence for each chunk. A sentence over the length is cut at white space. It can keep a phoneme span between pipe marks whole. | `magpie` |
+| `text_chunks.py` | `word_count_chunks` | Chunks of at most 30 words by default. A chunk under 10 words can take the first words of the next sentence. Chinese and Japanese text is counted by character. | `outetts` |
 | `vocoders/__init__.py` | `vocoder_from_params` | The vocoder that the `engine_params` of a voice name, or `None` | `glowtts`, `matcha`, `mixertts` |
 | `vocoders/__init__.py` | `build_vocoder` | A vocoder by its type, or by detection from the ONNX outputs. The same file holds the vocoder registry. | `f5tts`, `zipvoice` |
 | `vocoders/base.py` | `BaseVocoder` | The `mel_to_audio` interface, the lazy session and the `stats_norm` mel scaling | `glowtts`, `matcha`, `mixertts` |
@@ -78,6 +79,8 @@ Use these modules before you write a loop, a text cut or a vocoder of your own. 
 | `vocoders/griffinlim.py` | `GriffinLimVocoder` | Griffin-Lim, which needs `librosa` and no model file | the registry only |
 
 `paragraph_chunker` packs its sentences with `pack_sentences` of `base.py`. See [Vocoders](vocoders.md) for the vocoder registry.
+
+`_sampling.py` gives `softmax`, `ranked` and `apply_repetition_penalty` to the sampler of an engine. A sampler follows the order of its upstream runtime, and thus `arktts.py` has a `filter_top_k_top_p` of its own.
 
 #### The contract test
 
@@ -511,7 +514,8 @@ syn = SynthesisConfig(
    - Select one of the [two kinds of engine](#two-kinds-of-engine). Write `build_feed_dict` and `parse_outputs`, or write `synthesize`.
    - Use the [shared modules](#shared-modules) where they fit.
    - Write `detect()`, so that voices that do not name the engine find it.
-   - Call `register_engine()` in your module.
+   - Call `register_engine()` in your module, and import the module in `_register_builtins()` of `phoonnx/engines/__init__.py`. The steps below need a registered adapter.
+   - Add the name to `Engine` in `phoonnx/config.py` and to the `engine` enum of `phoonnx/config.schema.json`, in the same position. `tests/test_engine_registry.py` and `tests/test_voice_config_to_dict.py` check the two lists.
    - Keep the data of one request off `self`. `tests/test_adapter_statelessness.py` checks this.
    - Add a row to [Existing adapters](#existing-adapters).
    - Add a voice to `phoonnx/voice_index/`. For an adapter with no voice, add a row to [Engines with no index voice](#engines-with-no-index-voice), to `NO_INDEX_VOICE` in `tests/test_engine_coverage.py` and to `VOICE_TASKS` in `scripts/engine_matrix.py`.
