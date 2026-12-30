@@ -28,7 +28,7 @@ MODULE_NAMES = {
 }
 
 VOICE_MEMBERS = ["adapter", "correct_readings", "encoder", "frontend", "load", "model_path", "phonemize", "phonemizer",
-                 "phonetic_spellings", "prepare", "render", "stream", "synthesize", "synthesize_ssml",
+                 "phonetic_spellings", "prepare", "render", "sounds", "stream", "synthesize", "synthesize_ssml",
                  "synthesize_ssml_wav", "synthesize_wav", "takes_language", "tokenizer", "warmup",
                  "with_frontend"]
 
