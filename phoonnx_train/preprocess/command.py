@@ -19,8 +19,6 @@ from phoonnx_train.quality_filter import (FilterSpec, apply_quality_filters, con
 from phoonnx_train.preprocess.filtering import _read_metrics_sidecar, _write_metrics_sidecar
 from phoonnx_train.preprocess.phoneme_map import DEFAULT_SPECIAL_PHONEME_ID_MAP, MAX_PHONEMES, tokenizer_reading
 from phoonnx_train.preprocess.phonevits_rows import check_unreadable, phonevits_fields, phonevits_symbols
-from phoonnx_train.preprocess.resume import (_has_rewritten_audio_path, _read_jsonl, _row_key, _utt_key,
-                                             _written_audio_base)
 from phoonnx_train.preprocess.settings import Settings
 from phoonnx_train.preprocess.workers import process_utterances
 from phoonnx_train.preprocess.writer import _CACHE_PATH_FIELDS, PathEncoder
@@ -28,6 +26,7 @@ from phoonnx_train.preprocess.identity import (phonemizer_identity, phonemizer_r
                                               prepare_text)
 from phoonnx_train.preprocess.checks import check_options
 from phoonnx_train.preprocess.dataset import check_leaks, load_sources
+from phoonnx_train.preprocess.resume import read_prior_config, resume_manifest, resumed_options
 
 _LOGGER = logging.getLogger("preprocess")
 
@@ -548,40 +547,10 @@ def cli(
 
     utterances, leaks_dropped = check_leaks(settings, utterances, test_hashes)
 
-    # Resume: skip rows already written to an existing dataset.jsonl.
-    dataset_path = config.output_dir / "dataset.jsonl"
-    resume_rows: List[Dict[str, Any]] = []
-    if resume and dataset_path.exists():
-        resume_rows = _read_jsonl(dataset_path)
-        if test_hashes:
-            report = test_hashes.check(((str(r.get("row_id") or r.get("audio_path")), r["text"])
-                                        for r in resume_rows), fail_on_contained)
-            if report.leaks:
-                click.echo(describe(report))
-                raise click.ClickException(
-                    f"The {dataset_path} to resume holds {len(report.leaking_rows)} rows with a test row. "
-                    "Run again without --resume.")
-        done_keys = {_row_key(r) for r in resume_rows}
-        kept = [u for u in utterances if _utt_key(u) not in done_keys]
-        _LOGGER.info("Resume: %d rows already done, %d new rows to process.",
-                     len(resume_rows), len(kept))
-        utterances = kept
-        if not utterances:
-            _LOGGER.info("Resume: nothing new to process.")
-            return
-        if audio_base is not None:
-            # the new rows have to share the base the existing rows were written with
-            first_base = _written_audio_base(resume_rows, Path(jsonl_audio_path), config.cache_dir)
-            if first_base is None or not Path(os.path.commonpath(audio_dirs)).is_relative_to(first_base):
-                raise click.UsageError(
-                    f"--resume would write a second audio base into {dataset_path}: its rows use "
-                    f"{first_base or 'a base that cannot be read back'}, and the new rows need {audio_base}. "
-                    "Write the new rows to another output folder.")
-            audio_base = first_base
-        elif not jsonl_audio_path and any(_has_rewritten_audio_path(r) for r in resume_rows):
-            raise click.UsageError(
-                f"--resume would mix two audio bases in {dataset_path}: its rows were written with "
-                "--jsonl-audio-path. Pass the --jsonl-audio-path of the first run again.")
+    resume_rows, utterances, audio_base = resume_manifest(settings, config, utterances, audio_dirs,
+                                                          audio_base, test_hashes)
+    if not utterances:
+        return
 
     if quality_filters:
         configure_vad_model(vad_model)
@@ -649,23 +618,7 @@ def cli(
     # --- Single Pass: Process audio/phonemes and collect results ---
     _LOGGER.info("Starting single pass processing with %d workers...", config.max_workers)
 
-    # A resumed manifest must not mix rows phonemized with and without
-    # punctuation, or in two casings. A config written before keep_punctuation
-    # existed was without it; one written before text_casing existed does not
-    # say, so the command line stands.
-    existing_config_path = config.output_dir / "config.json"
-    if resume_rows and existing_config_path.is_file():
-        existing = json.loads(existing_config_path.read_text(encoding="utf-8"))
-        resumed_punctuation = bool(existing.get("keep_punctuation", False))
-        if resumed_punctuation != keep_punctuation:
-            _LOGGER.warning("Resume: keeping keep_punctuation=%s from the existing config.json",
-                            resumed_punctuation)
-        keep_punctuation = resumed_punctuation
-        resumed_casing = existing.get("text_casing", config.text_casing)
-        if resumed_casing != config.text_casing:
-            _LOGGER.warning("Resume: keeping text_casing=%s from the existing config.json",
-                            resumed_casing)
-        config.text_casing = resumed_casing
+    keep_punctuation = resumed_options(config, resume_rows, keep_punctuation)
 
     make_frontend, phonemizer = prepare_text(config, utterances, keep_punctuation, lang_column, lang_id_map)
     processed = process_utterances(config, utterances, make_frontend)
@@ -785,12 +738,7 @@ def cli(
         config_data["num_langs"] = num_langs
         config_data["lang_id_map"] = lang_id_map
 
-    # The previous config, read before it is overwritten: a resume needs both
-    # its counts and the registry version that produced them.
-    prior_config: Dict[str, Any] = {}
-    prior_config_path = config.output_dir / "config.json"
-    if resume_rows and prior_config_path.is_file():
-        prior_config = json.loads(prior_config_path.read_text(encoding="utf-8"))
+    prior_config = read_prior_config(config, resume_rows)
 
     # The cache path override replaces the parent of --cache-dir, or
     # --output-dir by default, and keeps the rest.
