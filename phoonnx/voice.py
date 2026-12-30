@@ -9,7 +9,6 @@ any future architecture without code changes here.
 import copy
 import json
 import os.path
-import re
 import threading
 import wave
 from collections import deque
@@ -26,17 +25,13 @@ from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 
 from phoonnx.alignment import UNSET, ensure_alignment_session, fold_alignments
 from phoonnx.audio import AudioChunk, PhonemeAlignment, level_audio, stretched_counts, write_wav
-from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, Engine, PhonemeType, _voice_phonemizer, \
+from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, Engine, _voice_phonemizer, \
     check_lang_supported, get_text_casing, spoken_lang_id, voice_frontend, without_normalizer
 from scriptconv.graph import DEFAULT_GRAPH
 from phoonnx.engines import detect_engine, get_adapter
 from phoonnx.engines.xvits import XVitsAdapter
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, stages_of
-from phoonnx.engines.base import (
-    AdapterSynthesisRequest,
-    BaseOnnxAdapter,
-    INLINE_BLOCK,
-)
+from phoonnx.engines.base import AdapterSynthesisRequest, BaseOnnxAdapter
 from scriptconv.phonemizers.base import BasePhonemizer
 from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads
 from phoonnx.reference_audio import load_reference_audio
@@ -46,63 +41,12 @@ from scriptconv.phonemizers.base import PhonemizedChunks
 from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError, VoiceLoadError
 from phoonnx.language_readers import LanguageReaders
 from phoonnx.loading import adapter_name, check_num_symbols, streaming_graphs
+from phoonnx.phonemic import inline_blocks, phonemic_chunks, respell_rhotics
 from phoonnx.postprocess import PostProcessing, PostRun
 from phoonnx.provenance import check_provenance, has_provenance_block
 from phoonnx.spellings import PhoneticSpellings
 from phoonnx.tokenizer import TTSTokenizer
 from phoonnx.util import LOG
-
-# Spellings of the r-coloured vowels for a voice whose map lacks the first one,
-# best first. ɹ comes before r because English phonemizers write ɹ.
-_RHOTIC_FALLBACKS = {
-    "ɝ": ("ɜɹ", "ɚ", "əɹ"),
-    "ɚ": ("əɹ",),
-}
-# espeak-ng writes the stressed r-coloured vowel of en-us and en-gb as ɜː, never ɜɹ.
-_ESPEAK_NURSE = "ɜː"
-
-
-def _respell_rhotics(ipa: str, phoneme_map: Mapping[str, int],
-                     phoneme_type: Optional[PhonemeType] = None) -> str:
-    """Replace each r-coloured vowel that ``phoneme_map`` cannot encode with the
-    first fallback it can. For an espeak voice, ɝ becomes ɜː first. A vowel with no
-    such fallback stays in place, so the tokenizer warns about it."""
-    def held(spelling: str) -> bool:
-        return all(c in phoneme_map for c in spelling)
-
-    for vowel, fallbacks in _RHOTIC_FALLBACKS.items():
-        if vowel == "ɝ" and phoneme_type == PhonemeType.ESPEAK:
-            fallbacks = (_ESPEAK_NURSE, *fallbacks)
-        if not held(vowel):
-            ipa = ipa.replace(vowel, next(filter(held, fallbacks), vowel))
-    return ipa
-
-
-def _phonemic_chunks(text: str, alphabet: Optional[Alphabet]) -> PhonemizedChunks:
-    """Split an already-phonemic string into per-sentence symbol lists.
-
-    Space-separated notations (ARPA) tokenize on whitespace; char-based
-    alphabets tokenize per character.
-    """
-    chunks = BasePhonemizer.chunk_text(text)
-    if alphabet == Alphabet.ARPA:
-        return [chunk.split() for chunk, _, _ in chunks if chunk.strip()]
-    return [[c for c in chunk] for chunk, _, _ in chunks if chunk]
-
-
-_SKIPPED_BLOCKS = re.compile(r"\s*(?:\[\[.*?\]\]\s*)+")
-
-
-def _gap(match: "re.Match[str]") -> str:
-    """What stands where a run of skipped blocks was: nothing when a mark follows the last block
-    directly, else the whitespace around or between them with the most line breaks, else one space."""
-    spaces = INLINE_BLOCK.split(match[0])[::2]
-    following = match.string[match.end():match.end() + 1]
-    if not spaces[-1] and not following.isalnum():
-        return ""
-    widest = max(spaces, key=lambda space: space.count("\n"))
-    return widest if "\n" in widest else " "
-
 
 @dataclass
 class TTSVoice:
@@ -517,9 +461,9 @@ class TTSVoice:
                 LOG.debug("no conversion path %s -> %s; passing through", src_alphabet, tgt_alphabet)
             if (src_alphabet == Alphabet.ARPA and tgt_alphabet == Alphabet.IPA
                     and isinstance(self.tokenizer, TTSTokenizer)):
-                text = _respell_rhotics(text, self.tokenizer.vocabulary.char2idx,
+                text = respell_rhotics(text, self.tokenizer.vocabulary.char2idx,
                                         self.config.phoneme_type)
-            for phonemes in _phonemic_chunks(text, tgt_alphabet):
+            for phonemes in phonemic_chunks(text, tgt_alphabet):
                 yield phonemes, {}, None
             return
 
@@ -531,35 +475,6 @@ class TTSVoice:
     @property
     def _voice_name(self) -> str:
         return Path(self.model_path).stem if self.model_path else "<voice>"
-
-    def _inline_blocks(self, text: str, alphabet: Optional[Alphabet]) -> str:
-        """*text* with each ``[[...]]`` block in the voice's *alphabet*, or with the blocks left out.
-
-        A block holds IPA. An adapter that takes no symbols has no input for it, so
-        the blocks are left out with one warning. For any other voice, a block is
-        converted from IPA to *alphabet* where scriptconv has a path, and kept as
-        written where it has none. ARPA symbols have more than one character, and the
-        frontend adds a block one character at a time, so an ARPA voice keeps the IPA.
-        """
-        blocks = INLINE_BLOCK.findall(text)
-        if not blocks:
-            return text
-        if not self.adapter.takes_symbols:
-            LOG.warning("Voice %s takes no symbol input: skipping the inline blocks %s", self._voice_name,
-                        ["[[%s]]" % block for block in blocks])
-            return _SKIPPED_BLOCKS.sub(_gap, text).strip()
-        if alphabet in (None, Alphabet.IPA, Alphabet.ARPA):
-            return text
-
-        def convert(block: "re.Match[str]") -> str:
-            try:
-                symbols = DEFAULT_GRAPH.convert(block[1], Alphabet.IPA.value, alphabet.value,
-                                                lang=self.config.lang_code)
-            except ValueError:
-                return block[0]
-            return f"[[{symbols}]]"
-
-        return INLINE_BLOCK.sub(convert, text)
 
     def prepare(self, text: str, config: Optional[SynthesisConfig] = None) -> Iterator[Utterance]:
         """Turn *text* into model input: one :class:`Utterance` per engine call.
@@ -607,7 +522,8 @@ class TTSVoice:
 
         src_alphabet = config.input_alphabet if config.input_alphabet is not None else Alphabet.GRAPHEMES
         if src_alphabet == Alphabet.GRAPHEMES:
-            spoken = self._inline_blocks(spoken, self.config.alphabet)
+            spoken = inline_blocks(spoken, self.config.alphabet, self.adapter.takes_symbols,
+                                   self.config.lang_code, self._voice_name)
             if self.adapter.READS_TEXT is True:
                 yield from self.adapter.read_text(spoken, self, config, stages_of(config))
             else:
