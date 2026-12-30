@@ -483,16 +483,6 @@ class OmniVoiceAdapter(BaseOnnxAdapter):
         return AdapterSynthesisResult(audio=audio, extras={"audio_codes": codes,
                                                            "target_frames": target_len})
 
-    # build_feed_dict / parse_outputs are required by the ABC but unused — synthesize()
-    # drives the multi-ONNX diffusion loop directly.
-    def build_feed_dict(self, request: AdapterSynthesisRequest,
-                        session: onnxruntime.InferenceSession) -> Dict[str, np.ndarray]:
-        raise NotImplementedError("OmniVoice is iterative — use synthesize()")
-
-    def parse_outputs(self, outputs: List[np.ndarray], request: AdapterSynthesisRequest,
-                      output_names: Optional[List[str]] = None) -> AdapterSynthesisResult:
-        raise NotImplementedError("OmniVoice is iterative — use synthesize()")
-
     @staticmethod
     def detect(config: Optional[Dict[str, Any]] = None,
                session: Optional[onnxruntime.InferenceSession] = None) -> bool:

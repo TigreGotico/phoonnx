@@ -434,13 +434,6 @@ class LlasaAdapter(BaseOnnxAdapter):
         return AdapterSynthesisResult(audio=self.decode_codes(codes),
                                       extras={"codes": len(codes)})
 
-    # required by the ABC but unused — synthesize() drives the AR loop.
-    def build_feed_dict(self, request, session):
-        raise NotImplementedError("Llasa is autoregressive — use synthesize()")
-
-    def parse_outputs(self, outputs, request, output_names=None):
-        raise NotImplementedError("Llasa is autoregressive — use synthesize()")
-
     @staticmethod
     def detect(config: Optional[Dict[str, Any]] = None,
                session: Optional[onnxruntime.InferenceSession] = None) -> bool:

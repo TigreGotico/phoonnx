@@ -113,9 +113,10 @@ class BaseOnnxAdapter(ABC):
 
     Subclasses **must** implement
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    - ``build_feed_dict``  — SynthesisRequest → ONNX feed dict
-    - ``parse_outputs``    — raw ONNX outputs  → SynthesisResult
     - ``default_params``   — engine-default control parameters
+    - an engine of one graph: ``build_feed_dict`` (SynthesisRequest → ONNX feed
+      dict) and ``parse_outputs`` (raw ONNX outputs → SynthesisResult)
+    - an engine of several graphs, or with a sampling loop: ``synthesize``
 
     Subclasses **may** override
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -193,38 +194,30 @@ class BaseOnnxAdapter(ABC):
     clause_marks: set
 
     # ------------------------------------------------------------------
-    # Required
+    # One graph: these two. More than one graph, or a loop: synthesize().
     # ------------------------------------------------------------------
 
-    @abstractmethod
     def build_feed_dict(
         self,
         request: AdapterSynthesisRequest,
         session: onnxruntime.InferenceSession,
     ) -> Dict[str, np.ndarray]:
-        """
-        Build the exact ``{name: array}`` dict that goes into
-        ``session.run(None, feed_dict)``.
-        """
+        """The ``{name: array}`` dict of the one ``session.run`` call of :meth:`synthesize`."""
+        raise NotImplementedError(f"{type(self).__name__} runs its graphs in synthesize()")
 
-    @abstractmethod
     def parse_outputs(
         self,
         outputs: List[np.ndarray],
         request: AdapterSynthesisRequest,
         output_names: Optional[List[str]] = None,
     ) -> AdapterSynthesisResult:
-        """
-        Extract the audio waveform (and optional extras) from the raw
-        list of ONNX output tensors.
+        """The audio, and the extras, of the output tensors of that call.
 
-        ``output_names`` — the names reported by ``session.get_outputs()``,
-        positionally aligned with ``outputs`` when available (``None`` if the
-        session doesn't expose them, e.g. in unit tests with a bare mock).
-        Engines that support alignment use this (via
-        :meth:`_find_duration_output`) to locate a durations tensor by name
-        rather than by hardcoded position.
+        ``output_names`` are the names of ``session.get_outputs()``, in the order of
+        ``outputs``, or ``None`` when the session has none (a mock in a test). An engine
+        with alignments finds its duration tensor by name (:meth:`_find_duration_output`).
         """
+        raise NotImplementedError(f"{type(self).__name__} runs its graphs in synthesize()")
 
     @abstractmethod
     def default_params(self) -> Dict[str, float]:
