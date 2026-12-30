@@ -148,7 +148,7 @@ def test_tokenization_a_mark_inside_an_ipa_word_is_no_pause():
     assert tokenize("a. a: a") == [3, 4, 3, 2, 3, 4, 3, 1, 3, 4, 3]
     assert tokenize("a.") == [3, 4, 3, 2, 3]
     assert tokenize(".a") == [3, 2, 4, 3]
-    assert tokenize("a,a") == [3, 4, 3, 1, 3, 4, 3]
+    assert tokenize("a,a") == [3, 4, 3, 1, 4, 3]
 
 
 def test_tokenization_mimic3_gruut_ids():

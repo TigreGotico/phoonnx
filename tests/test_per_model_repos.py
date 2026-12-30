@@ -174,13 +174,13 @@ class TestALarynxVoiceCachedFromTheMirror(_Cache):
         files = {"de-de-thorsten/model.onnx": b"graph", "de-de-thorsten/config.json": b"mirror"}
         self.snapshot("b796c880d58fbc8043515762a009e0d705e71fae", files, mtime=1000,
                       repo="Phoonnx/phoonnx-glowtts")
-        match = _HF_URL.match(index_url(LARYNX, "config.json"))
+        match = HF_URL.match(index_url(LARYNX, "config.json"))
         self.snapshot(match["rev"], {"config.json": b"own"}, mtime=1000, repo=LARYNX)
         self.assertEqual(_hf_fetch(index_url(LARYNX, "config.json")).read_bytes(), b"own")
 
     def test_no_larynx_repo_is_in_the_table(self):
         index = json.loads((PACKAGE / "voice_index" / "glowtts.json").read_text(encoding="utf-8"))
-        repos = {_HF_URL.match(voice["config_url"])["repo"]
+        repos = {HF_URL.match(voice["config_url"])["repo"]
                  for voice_id, voice in index.items() if voice_id.startswith("larynx/")}
         self.assertEqual(len(repos), 51)
         self.assertEqual(repos & set(SPLIT), set())
