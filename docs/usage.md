@@ -342,7 +342,8 @@ config = SynthesisConfig(audio=AudioPost(pauses="auto"))
 
 A mapping can also set `pace` (0.9 is slower than the voice) and `breath` (the level of a breath, 0
 for none). A short phrase takes a shorter pause: `Oui, merci.` does not stop as long as a clause of
-three seconds.
+three seconds. A voice sometimes makes a pause far longer than its mark asks for: above one and a half times, its
+silence is cut.
 
 The pause between two paragraphs, and after a sentence that ends in `?`, `!` or `…`, works with every engine. A
 pause between sentences that end in a full stop also does, except with an engine that reads several short sentences

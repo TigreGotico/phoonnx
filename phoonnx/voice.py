@@ -201,6 +201,19 @@ class _Join:
         self.owed = max(self.owed, milliseconds / 1000 - self.trailing)
 
 
+def _count(counts: np.ndarray, index: int, extra: int) -> None:
+    """Add *extra* samples to the sound at *index* of *counts*. A cut goes on into the sounds beside it, nearest first."""
+    if extra >= 0:
+        counts[index] += extra
+        return
+    for near in sorted(range(len(counts)), key=lambda i: abs(i - index)):
+        taken = min(int(counts[near]), -extra)
+        counts[near] -= taken
+        extra += taken
+        if not extra:
+            return
+
+
 def _without_end(counts: Sequence[int], cut: int) -> np.ndarray:
     """The sample *counts* of consecutive sounds once the last *cut* samples of the audio are gone."""
     ends = np.cumsum(counts)
@@ -1439,7 +1452,7 @@ class TTSVoice:
         if keep and any(added):
             samples = np.asarray(samples).copy()
             for index, extra in zip(owners, added):
-                samples[index] += extra
+                _count(samples, index, extra)
             dropped = {"phoneme_id_samples": samples, "phoneme_alignments": self._as_written(
                 self._reconstruct_alignments(
                     list(chunk.phoneme_ids), samples, vocabulary.idx2char, tokenizer.blank_id, vocabulary.bos_id,

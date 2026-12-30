@@ -284,6 +284,10 @@ def _scaled(target_ms: float, spoken_s: float, kind: str) -> float:
     return target_ms * min(1.15, max(low, 0.6 + 0.22 * spoken_s))
 
 
+_TOO_LONG = 1.5
+"""A voice varies: one comma in ten can last twice what it should. Its silence is cut above this many times the pause."""
+
+
 def widen(audio: np.ndarray, rate: int, spans: Sequence[Tuple[str, int, int]],
           pauses: Pauses) -> Tuple[np.ndarray, List[int]]:
     """Give each mark inside a sentence the silence that *pauses* asks for.
@@ -291,15 +295,17 @@ def widen(audio: np.ndarray, rate: int, spans: Sequence[Tuple[str, int, int]],
     :param audio: The mono samples of one sentence.
     :param rate: The samples in one second.
     :param spans: ``(kind, start, end)`` of each mark: the samples between the sounds on its two sides.
-    :returns: The new audio, and the samples added at each span.
+    :returns: The new audio, and the samples added at each span (below zero where a silence was cut).
 
     The silence goes in at the quietest point of the span, with a fade of a few milliseconds on each side. A mark
-    where the voice did not come near silence stays as it is, because a stop there would cut a sound."""
+    where the voice did not come near silence stays as it is, because a stop there would cut a sound. A silence far
+    longer than its mark asks for loses its middle."""
     levels, size = _levels(audio, rate)
     added = [0] * len(spans)
     if not len(levels) or not levels.max():
         return audio, added
     quiet = levels.max() * _QUIET
+    given, audio = audio, audio.copy()
     pieces: List[np.ndarray] = []
     done, phrase = 0, edges(audio, rate)[0]
     for number, (kind, start, end) in enumerate(spans):
@@ -319,20 +325,23 @@ def widen(audio: np.ndarray, rate: int, spans: Sequence[Tuple[str, int, int]],
         target = _scaled(getattr(pauses, kind, 0), max(0, left * size - phrase) / rate, kind) * rate / 1000
         phrase = (right + 1) * size
         missing = int(target - silent)
-        if missing < rate // 100:
+        excess = int(silent - target * _TOO_LONG) if target > 0 else 0
+        if max(missing, excess) < rate // 100:
             continue
-        at = (left + right + 1) // 2 * size
-        fade = min(size * 2, at - done, len(audio) - at)
-        before, after = audio[done:at].copy(), audio[at:at + fade]
+        excess = max(0, excess)
+        stops = (left + right + 1) // 2 * size - excess // 2
+        starts = stops + excess
+        if stops < done:  # the same silence as the mark before
+            continue
+        fade = min(size * 2, stops - done, len(audio) - starts)
         if fade > 0:
             slope = np.linspace(1.0, 0.0, fade, dtype=np.float32)
-            before[-fade:] *= slope
-            audio = audio.copy() if number == 0 or not pieces else audio
-            audio[at:at + fade] = after * slope[::-1]
-        pieces += [before, np.zeros(missing, dtype=np.float32)]
-        done, added[number] = at, missing
+            audio[stops - fade:stops] *= slope
+            audio[starts:starts + fade] *= slope[::-1]
+        pieces += [audio[done:stops], np.zeros(max(0, missing), dtype=np.float32)]
+        done, added[number] = starts, missing if missing > 0 else -excess
     if not pieces:
-        return audio, added
+        return given, added
     return np.concatenate([*pieces, audio[done:]]).astype(np.float32), added
 
 

@@ -15,7 +15,7 @@ from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.pauses import (STYLES, VERSE_LINE_END, Passage, Pauses, end_of, kinds_of, marks_of, passages, pauses_for,
                             widen)
-from phoonnx.voice import TTSVoice, Utterance, _without_end, pause_at_line_breaks
+from phoonnx.voice import TTSVoice, Utterance, _count, _without_end, pause_at_line_breaks
 
 RATE = 16000
 SOUND = RATE // 10
@@ -394,3 +394,30 @@ def test_a_sentence_is_rendered_before_the_next_is_prepared(voice):
     voice._render = lambda *args: done.append("render") or render(*args)
     list(voice.synthesize("un. Deux.", _config(FLAT)))
     assert done == ["prepare", "render"] * 2
+
+
+def test_a_silence_far_too_long_is_cut_and_a_longer_one_is_not():
+    """The voice's own comma varies: 0.6 s goes down to one and a half times the pause, and 0.25 s stays."""
+    def read(silence):
+        audio = np.concatenate([_tone(RATE), np.zeros(silence, np.float32), _tone(RATE)])
+        out, added = widen(audio, RATE, [("comma", RATE, RATE + silence)], Pauses(comma=200))
+        assert len(out) == len(audio) + added[0]
+        assert out[:RATE - 200].tolist() == audio[:RATE - 200].tolist() and out[200 - RATE:].tolist() == audio[200 - RATE:].tolist()
+        return added[0]
+
+    assert read(RATE * 6 // 10) == pytest.approx(-(RATE * 6 // 10 - 1.5 * 0.2 * RATE * 0.82), abs=RATE // 50)
+    assert read(RATE // 4) == 0
+
+
+def test_the_lengths_of_the_sounds_follow_a_cut():
+    counts = np.array([100, 40, 30, 20, 100])
+    _count(counts, 2, -80)
+    assert counts.sum() == 210 and counts.min() >= 0 and counts[2] == 0
+    _count(counts, 2, 15)
+    assert counts[2] == 15
+
+
+def test_two_marks_in_one_silence_cut_it_once():
+    audio = np.concatenate([_tone(RATE), np.zeros(RATE, np.float32), _tone(RATE)])
+    out, added = widen(audio, RATE, [("comma", RATE, RATE * 3 // 2), ("comma", RATE * 3 // 2, RATE * 2)], Pauses())
+    assert added[0] < 0 and added[1] == 0 and len(out) == len(audio) + added[0]
