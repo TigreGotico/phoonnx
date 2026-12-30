@@ -3,10 +3,11 @@
 usage: python tools/index_licenses.py [--remap | --apply]
 
 With no option it reads phoonnx/voice_index/*.json, asks the Hub API once per
-model repo and writes docs/data/index_licenses_report.json.
+model repo and writes docs/data/index_licenses_report.json, one record per repo.
 --remap computes each report ``license`` again from its ``raw_tag``.
 --apply writes ``license`` and ``license_source`` from the report into the
-index entries that have a proposal and no ``license``.
+index entries that have a proposal and no ``license``. ``license_source`` is the
+model card URL of the entry's repo.
 """
 import glob
 import json
@@ -96,7 +97,7 @@ def add_licence_keys(text, entries, proposals, indent):
     """``text`` of one index file with two keys added at the end of each entry.
 
     The edit is on the text, so the file keeps its own layout.
-    ``entries`` is the parsed file, ``proposals`` maps voice id to a report record.
+    ``entries`` is the parsed file, ``proposals`` maps voice id to the two values.
     """
     lines = text.split("\n")
     closers = [i for i, line in enumerate(lines) if re.fullmatch(" " * indent + r"\},?", line)]
@@ -125,8 +126,11 @@ def apply():
         for voice_id, entry in entries.items():
             if "license" in entry:
                 print(f"keeps its license: {voice_id} {entry['license']}")
-            elif report[voice_id]["license"] is not None:
-                proposals[voice_id] = report[voice_id]
+                continue
+            repo = REPO.match(entry["model_url"]).group(1)
+            if report[repo]["license"] is not None:
+                proposals[voice_id] = {"license": report[repo]["license"],
+                                       "license_source": f"https://huggingface.co/{repo}"}
         if proposals:
             indent = len(text.split("\n")[1]) - len(text.split("\n")[1].lstrip(" "))
             with open(path, "w", encoding="utf-8") as f:
@@ -136,30 +140,27 @@ def apply():
 
 
 def main():
-    entries = []  # (index file, voice id, repo)
+    entries = []  # the repo of each index entry
     for path in sorted(glob.glob(os.path.join(ROOT, "phoonnx", "voice_index", "*.json"))):
         with open(path) as f:
-            for voice_id, entry in json.load(f).items():
-                entries.append((os.path.basename(path), voice_id, REPO.match(entry["model_url"]).group(1)))
-    repos = sorted({e[2] for e in entries})
+            for entry in json.load(f).values():
+                entries.append(REPO.match(entry["model_url"]).group(1))
+    repos = sorted(set(entries))
     with ThreadPoolExecutor(8) as pool:
         answers = dict(zip(repos, pool.map(fetch, repos)))
 
     report = {}
-    for index_file, voice_id, repo in entries:
+    for repo in repos:
         api, reason = answers[repo]
         found = proposal(api) if api else None
-        report[voice_id] = {
-            "index_file": index_file,
-            "repo": repo,
+        report[repo] = {
             "license": found and found["license"],
             "raw_tag": found and found["raw_tag"],
-            "license_source": f"https://huggingface.co/{repo}" if found else None,
             "reason": None if found else (reason or "no tag"),
         }
     write_report(report)
 
-    proposed = sum(r["license"] is not None for r in report.values())
+    proposed = sum(report[repo]["license"] is not None for repo in entries)
     print(f"entries in {len(entries)}, proposed {proposed}, no tag {len(entries) - proposed}")
     print(f"repos in {len(repos)}, answered {sum(a[0] is not None for a in answers.values())}")
 
