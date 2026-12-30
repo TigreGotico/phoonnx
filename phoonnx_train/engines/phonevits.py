@@ -12,7 +12,7 @@ import torch
 
 from phoonnx.errors import ExportNotSupported
 from phoonnx_train.engines.base import BaseTrainingEngine, TrainingEngineConfig
-from phoonnx_train.engines.vits import VitsTrainingEngine, _dataset_config
+from phoonnx_train.engines.vits import VitsTrainingEngine, read_config_beside
 from phoonnx_train.phonevits.units import (BOS, EOS, FIRST_GRAPHEME_ID, PHONE, SPECIAL_IDS, feature_names,
                                            phonematcher_version, segment_vector)
 
@@ -116,7 +116,7 @@ class PhoneVitsTrainingEngine(VitsTrainingEngine):
         # the voice config records these two; the model does not take them
         extra.pop("special_ids")
         extra.pop("phonematcher_version")
-        num_langs = _dataset_config(dataset_files).get("num_langs")
+        num_langs = read_config_beside(dataset_files).get("num_langs")
         if isinstance(num_langs, int) and num_langs > 1:
             extra.setdefault("n_langs", num_langs)
         # the language embeddings have the size of the conditioning vector
