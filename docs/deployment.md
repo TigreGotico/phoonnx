@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how to run the published phoonnx image as an OVOS TTS server, what the image holds, how to configure and build it, and how to run it as a long-lived service: cache volume, prefetch, health checks, sizing, memory budget, OOM diagnosis, enrichment warnings and config checks
-source: Dockerfile, docker-compose.yml, docker-entrypoint.sh, .github/workflows/docker.yml, phoonnx/voice_cache.py:VoiceCache, phoonnx/providers.py:SHARE_SESSIONS_ENV_VAR, phoonnx/config.py, phoonnx/lang_preprocess.py, phoonnx/tokenizer.py:ChatterboxMTLTokenizer
+source: Dockerfile, docker-compose.yml, docker-entrypoint.sh, .github/workflows/docker.yml, phoonnx/voice_cache.py:VoiceCache, phoonnx/providers.py:SHARE_SESSIONS_ENV_VAR, phoonnx/config.py, phoonnx/lang_preprocess.py, phoonnx/tokenizer.py:ChatterboxMTLTokenizer, pyproject.toml
 generated: no
 verify: .venv/bin/python -c "import re,sys; p=open('docs/deployment.md').read(); d=open('Dockerfile').read(); w=open('.github/workflows/docker.yml').read(); q=chr(96); row=lambda k: re.findall(q+'([^'+q+']+)'+q, re.search('^[|] '+k+' [|](.*)$', p, re.M).group(1)); apt=[x for x in re.search('no-install-recommends(.*?)&&', d, re.S).group(1).split() if x!=chr(92)]; ok=[row('Base')==[d.split('FROM ')[1].split()[0]], row('System')==apt, row('Port')==re.findall('EXPOSE ([0-9]+)', d), all('value='+t+',' in w for t in row('Branch tags'))]; print(ok); sys.exit(0 if all(ok) else 1)" && .venv/bin/python -c "import re,sys,glob; p=open('docs/deployment.md').read(); import scriptconv.frontend as sf; src=open('docker-entrypoint.sh').read()+open('docker-compose.yml').read()+open(sf.__file__).read()+''.join(open(f).read() for f in glob.glob('phoonnx/*.py')); block=p.split('logs a warning:',1)[1].split(chr(96)*3+'text',1)[1].split(chr(96)*3,1)[0]; need=[s for line in block.strip().splitlines() for s in re.split('<[a-z]+>',line)]+re.findall('PHOONNX_[A-Z_]+',p)+['[prefetch] FAILED','phoonnx-cache:/home/ovos/.cache','max_loaded_bytes']; bad=[s for s in need if s not in src]; print(bad); sys.exit(1 if bad else 0)"
 see: ovos_plugin.md, offline.md, installation.md
@@ -10,7 +10,7 @@ see: ovos_plugin.md, offline.md, installation.md
 
 This page shows how to run phoonnx as a text-to-speech server in a container, from the first run to a public or long-lived service. It is for operators who serve speech over HTTP.
 
-The phoonnx image runs [`ovos-tts-server`](https://github.com/OpenVoiceOS/ovos-tts-server) with the phoonnx plugin. The image holds the `all` extra, which installs every language phonemizer and the voice cloning dependencies. It also holds the espeak-ng binary and a filled voice index, so it starts with an empty cache.
+The phoonnx image runs [`ovos-tts-server`](https://github.com/OpenVoiceOS/ovos-tts-server) with the phoonnx plugin. The image holds the `all` extra, which installs the phonemizers of most language extras and the voice cloning dependencies. The image lacks some packages of the `ar`, `ca`, `cs`, `fa`, `ko`, `lb`, `pt` and `vi` extras. It also holds the espeak-ng binary and a filled voice index, so it starts with an empty cache.
 
 ## Run the server
 
@@ -114,7 +114,7 @@ Do not use a synthesis request as a health check. A request to `/synthesize/...`
 
 ## Size the container
 
-Size the container for the voices that you serve. Each loaded voice keeps an ONNX Runtime session in memory, and its weight file on disk. The image also holds every phonemizer and the cloning dependencies, whichever voices you use. Keep the voice weights on the cache volume, so a restart does not lose them.
+Size the container for the voices that you serve. Each loaded voice keeps an ONNX Runtime session in memory, and its weight file on disk. The image also holds the phonemizers of most language extras and the cloning dependencies, whichever voices you use. Keep the voice weights on the cache volume, so a restart does not lose them.
 
 Many index entries can name one model. For example, all `omnivoice` entries load one model, and all `qwen3tts` entries load another. The entries differ in language and engine options. Voices that load the same graph with the same providers share one ONNX Runtime session, and the memory budget of the plugin counts that model one time. Set `PHOONNX_SHARE_ONNX_SESSIONS=0` to give each load its own session. The weight size decides the memory use, not the number of entries: a Piper voice takes tens of megabytes, and an OmniVoice voice takes gigabytes.
 
@@ -157,7 +157,7 @@ The plugin reads the `tts.ovos-tts-plugin-phoonnx` section of `mycroft.conf`. It
 
 To check the configuration, synthesize a sentence as in step 2 of [Run the server](#run-the-server), and listen to the result.
 
-The `/status` response also shows the configured voice in `default_voice`. If you did not prefetch the voice, this first request also waits for its download.
+The `/status` response also shows the configured voice in `default_voice`. If you did not prefetch the voice, the first synthesis request also waits for its download.
 
 ## Build the image
 
@@ -173,11 +173,11 @@ The [`docker` workflow](../.github/workflows/docker.yml) builds the image for ea
 |---|---|
 | Base | `python:3.11-slim` |
 | System | `espeak-ng` `libsndfile1` `ffmpeg` `git` `build-essential` |
-| Python | `phoonnx[all]`, `ovos-tts-server[mcp]`, the CPU build of `torch`, the spaCy `en_core_web_sm` model and the `unidic` dictionary |
+| Python | `phoonnx[all]`, `ovos-tts-server[mcp]`, the CPU build of `torch`, the spaCy `en_core_web_sm` model and the `unidic-lite` dictionary |
 | Cache | the voice index, filled at build time by `phoonnx-voices update-cache` |
 | User | `ovos`, uid 1000 |
 | Port | `9666` |
-| Branch tags | `dev` from the dev branch, `latest` from the master branch |
+| Branch tags | `dev` from the dev branch, `latest` from the master branch. The registry holds no `latest` tag. |
 
 ---
 
