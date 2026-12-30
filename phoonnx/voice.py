@@ -193,6 +193,16 @@ class _Join:
     spoken: float = 0.0
     """The seconds of speech since the last breath."""
     shared: bool = False
+    stop: float = 0.0
+    """The silence that the words before ask for. What is owed is the part that the last chunk did not have."""
+
+    def follows(self, trailing: float) -> None:
+        """Start again after a chunk that ends with *trailing* seconds of silence."""
+        self.owed, self.trailing, self.stop = 0.0, trailing, 0.0
+
+    def resized(self, trailing: float) -> None:
+        """Owe the same stop after the last chunk was stretched and ends with *trailing* seconds of silence."""
+        self.owed, self.trailing = max(0.0, self.stop - trailing), trailing
 
     def paid(self, seconds: float) -> None:
         """Take a silence that is already there off what is owed."""
@@ -200,6 +210,7 @@ class _Join:
 
     def at_least(self, milliseconds: float) -> None:
         """Owe a silence of *milliseconds* or more."""
+        self.stop = max(self.stop, milliseconds / 1000)
         self.owed = max(self.owed, milliseconds / 1000 - self.trailing)
 
 
@@ -1404,7 +1415,7 @@ class TTSVoice:
                 chunk = self._joined(chunk, join, trailing=not kind and join.shared and (last or _is_known(utterance)))
                 yield chunk
                 audio, rate = np.asarray(chunk.audio_float_array), chunk.sample_rate
-                join.owed, join.trailing = 0.0, edges(audio, rate)[1] / rate
+                join.follows(edges(audio, rate)[1] / rate)
                 if kind:
                     join.at_least(between(audio, rate, kind, pauses) * 1000 / rate)
             if passage.after:
@@ -1934,7 +1945,7 @@ class TTSVoice:
                 # what is owed, and a duration is that of the words alone.
                 if join.owed:
                     yield passed(silence(int(join.owed * rate), rate))
-                join.owed = join.trailing = 0.0
+                join.follows(0.0)
             if piece.sound is not None or not piece.text:
                 if rate is None:
                     waiting.append(piece)
@@ -1979,6 +1990,9 @@ class TTSVoice:
                                      include_alignments=include_alignments, _sr_run=sr_run, _vc=vc, _join=join)
             if piece.duration_ms is not None or piece.max_duration_ms is not None:
                 spoken = self._fitted(list(spoken), piece)
+                if spoken and join.pauses is not None:
+                    last = np.asarray(spoken[-1].audio_float_array)
+                    join.resized(edges(last, spoken[-1].sample_rate)[1] / spoken[-1].sample_rate)
             for index, chunk in enumerate(spoken):
                 # Silence is made at the rate of the speech that follows it, which post-processing
                 # (e.g. super-resolution) may have moved off the model's native rate.
