@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: every PhonemeType and Alphabet value, and how a voice selects and runs its phonemizer
-source: phoonnx/config.py:PhonemeType, phoonnx/config.py:Alphabet, phoonnx/compat.py:build_voice_config, phoonnx/voice.py:TTSVoice.frontend, tests/test_voice_config_to_dict.py
+source: phoonnx/config.py:PhonemeType, phoonnx/config.py:Alphabet, phoonnx/formats/registry.py:build_voice_config, phoonnx/voice.py:TTSVoice.frontend, tests/test_voice_config_to_dict.py
 generated: no
 verify: .venv/bin/python -m doctest -o ELLIPSIS -o NORMALIZE_WHITESPACE docs/phonemizers.md && .venv/bin/python -W ignore -c "import re,sys; from phoonnx.config import PhonemeType,Alphabet; p=open('docs/phonemizers.md').read(); n=chr(10); q=chr(96); rows=lambda a,b: set(re.findall('^[|] '+q+'([a-z0-9_-]+)'+q+' [|]', p.split(n+a,1)[1].split(n+b,1)[0], re.M)); ok=[rows('## PhonemeType Ref','## Alphabet Ref')=={x.value for x in PhonemeType}, rows('## Alphabet Ref','## Selecting')=={x.value for x in Alphabet}]; print(ok); sys.exit(0 if all(ok) else 1)" && .venv/bin/python -m pytest -q tests/test_voice_config_to_dict.py
 see: galician.md, architecture.md, installation.md

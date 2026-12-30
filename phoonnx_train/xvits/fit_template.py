@@ -38,6 +38,7 @@ from .prominence import vowel_duration_means, word_prominence
 from .text import VoiceText
 
 K = np.arange(-8, 15)
+MIN_COUNT = 15  # tokens that an offset needs to enter a fit
 PITCH_NAMES = ["A", "mu", "s_l", "s_r", "R", "k_r", "tau"]
 DUR_NAMES = ["C", "B", "mu", "s_l", "s_r"]
 # smooth release (tau >= 1.5 tokens); duration rise only a few tokens wide
@@ -47,8 +48,8 @@ DUR_X0, DUR_LO, DUR_HI = [0.4, 0.2, -1, 1, 3], [-0.5, -1, -4, 0.3, 0.3], [1.5, 1
 ENERGY_X0, ENERGY_LO, ENERGY_HI = [0.3, 0.3, 0, 2, 3], [-1, -1, -4, 1, 1], [2, 2, 4, 6, 10]
 
 
-def _fit(y, n, fn, names, x0, lo, hi, min_count=15):
-    ok = ~np.isnan(y) & (n >= min_count)
+def _fit(y, n, fn, names, x0, lo, hi):
+    ok = ~np.isnan(y) & (n >= MIN_COUNT)
     if ok.sum() < len(names):
         return None, float("nan")
     w = np.sqrt(n[ok])

@@ -32,6 +32,7 @@ for line in open(__file__, encoding="utf-8"):
         exec(line)
 for name in sys.argv[2:]:
     importlib.import_module(name)
+print(*sys.path, sep="\\n")
 """
 
 
@@ -103,3 +104,63 @@ def test_the_yourtts_exporter_imports_the_shared_modules():
     assert shared == ["glow_tts.duration_predictor", "helpers"]
     result = _probe(script, shared)
     assert result.returncode == 0, result.stderr[-600:]
+
+
+def _tmp_path_entries(script: Path) -> list:
+    """The strings under ``/tmp`` in the statements of *script* that change ``sys.path``."""
+    found = []
+    for node in ast.walk(ast.parse(script.read_text(encoding="utf-8"))):
+        if isinstance(node, (ast.Call, ast.Assign, ast.AugAssign)):
+            target = (node.func if isinstance(node, ast.Call) else
+                      node.targets[0] if isinstance(node, ast.Assign) else node.target)
+            if any(ast.unparse(part) == "sys.path" for part in ast.walk(target)):
+                found += [c.value for c in ast.walk(node) if isinstance(c, ast.Constant)
+                          and isinstance(c.value, str) and (c.value == "/tmp" or c.value.startswith("/tmp/"))]
+    return found
+
+
+def test_no_script_puts_a_tmp_folder_on_the_path():
+    """Any local user can put a module under ``/tmp``."""
+    entries = {str(path.relative_to(CONVERSION)): _tmp_path_entries(path) for path in CONVERSION.rglob("*.py")}
+    assert {name: found for name, found in entries.items() if found} == {}
+
+
+def test_a_fixed_tmp_name_is_only_a_default_output():
+    """A script that reads back a file of a fixed ``/tmp`` name reads what another user put there."""
+    found = {}
+    for path in CONVERSION.rglob("*.py"):
+        names = [c.value for c in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+                 if isinstance(c, ast.Constant) and isinstance(c.value, str) and c.value.startswith("/tmp/")]
+        if names:
+            found[str(path.relative_to(CONVERSION))] = names
+    assert found == {"styletts2/export_style_encoder.py": ["/tmp/styletts2_se.onnx"],
+                     "zipvoice/export_mel.py": ["/tmp/zipvoice_mel.onnx"]}
+
+
+def test_each_local_import_of_the_yourtts_exporter_names_a_file():
+    script = CONVERSION / "yourtts" / "export_vits_dvector.py"
+    result = _probe(script, [])
+    assert result.returncode == 0, result.stderr[-600:]
+    entries = [Path(line).resolve() for line in result.stdout.splitlines() if line]
+    roots = [script.parent] + [entry for entry in entries if entry.is_relative_to(CONVERSION)]
+    files = {}
+    for name in _local_imports(script):
+        relative = Path(*name.split(".")).with_suffix(".py")
+        files[name] = next((str((root / relative).relative_to(CONVERSION))
+                            for root in roots if (root / relative).is_file()), None)
+    assert files == {
+        "networks": "coqui_vits_export/networks.py",
+        "sdp": "coqui_vits_export/sdp.py",
+        "glow_tts.duration_predictor": "coqui_common/glow_tts/duration_predictor.py",
+        "hifigan_generator": "coqui_vits_export/hifigan_generator.py",
+        "helpers": "coqui_common/helpers.py",
+    }
+
+
+def test_the_yourtts_exporter_prints_its_help_from_any_working_directory(tmp_path):
+    pytest.importorskip("torch")
+    script = CONVERSION / "yourtts" / "export_vits_dvector.py"
+    result = subprocess.run([sys.executable, str(script), "--help"], cwd=tmp_path,
+                            capture_output=True, text=True, timeout=300)
+    assert result.returncode == 0, result.stderr[-600:]
+    assert "--ckpt" in result.stdout
