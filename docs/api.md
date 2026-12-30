@@ -269,7 +269,7 @@ This part is a design, not a description of the code. Its objects do not exist, 
 3. Every config is plain data with `to_dict()` and `from_dict()`, and a JSON Schema ships in the wheel. A config holds no callable and no instance.
 4. One precedence rule: call, then voice injection, then `config.json`, then engine default.
 5. A loaded voice does not change. A different frontend makes another voice that shares the ONNX session.
-6. The runtime reads one config format: the native `config.json`. Other formats are converted once, offline, by `phoonnx.formats`.
+6. The runtime reads one config format: the native `config.json`. Other formats are converted once, offline, by `phoonnx.formats`. `phoonnx.compat` gives the same public names.
 
 ### Target objects and the names they replace
 

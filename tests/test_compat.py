@@ -139,3 +139,11 @@ def test_converted_native_config_round_trips_byte_equal(tmp_path):
 
 def test_native_config_loads_without_a_warning(tmp_path):
     native_read_back(formats.convert_config(PIPER), tmp_path)
+
+
+def test_phoonnx_compat_gives_the_names_of_phoonnx_formats():
+    from phoonnx import compat, formats
+
+    assert len(formats.__all__) == 37
+    for name in formats.__all__:
+        assert getattr(compat, name) is getattr(formats, name), name
