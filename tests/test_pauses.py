@@ -157,6 +157,23 @@ def test_a_question_that_the_sentence_runs_past_is_an_aside(voice):
         assert goes_on < 350 and ends > 700
 
 
+def test_a_question_before_a_tag_is_an_aside_too(voice):
+    """"Qui ?" <emphasis>demanda</emphasis> le loup: the words after the mark are in the next piece."""
+    pauses = {**FLAT, "question": 900, "aside": 300}
+    goes_on = _ssml(voice, 'un? <emphasis level="none">deux</emphasis>.', pauses)[0]
+    assert goes_on < 350 and _ssml(voice, 'un? <emphasis level="none">Deux</emphasis>.', pauses)[0] > 700
+    assert _ssml(voice, 'un? <break time="800ms"/>deux.', pauses)[0] == pytest.approx(800, abs=60)
+    assert _ssml(voice, "<p>un?</p><p>deux.</p>", pauses)[0] == pytest.approx(900, abs=60)
+
+
+def test_sentences_of_phonemes_have_no_words_to_look_at(voice):
+    """A voice that reads its input as IPA gives utterances with no text."""
+    prepare = voice.prepare
+    voice.prepare = lambda text, config=None: (replace(u, text=None) for u in prepare(text, config))
+    stop, = _silences(voice.synthesize("un? deux.", _config(FLAT)))
+    assert stop > 500
+
+
 def test_the_last_sentence_adds_no_silence(voice):
     chunks = list(voice.synthesize("un.", _config(FLAT)))
     assert len(chunks[-1].audio_float_array) == SOUND + GAP
