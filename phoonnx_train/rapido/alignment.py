@@ -15,7 +15,7 @@ import numpy as np
 import torch
 
 from phoonnx.engines.rapido import frame_layout, word_layout
-from phoonnx_train.matcha.mas import maximum_path
+from phoonnx_train.alignment_search import maximum_path
 
 
 def gaussian_log_prior(mu: torch.Tensor, z: torch.Tensor) -> torch.Tensor:

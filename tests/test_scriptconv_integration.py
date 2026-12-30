@@ -250,7 +250,7 @@ def _phonemic_voice(model_alphabet):
     import types
     from unittest.mock import MagicMock
     from phoonnx.voice import TTSVoice
-    from phoonnx.config import Alphabet, PhonemeType
+    from phoonnx.config import PhonemeType
     from scriptconv.phonemizers.base import GraphemePhonemizer
     voice = TTSVoice.__new__(TTSVoice)
     voice.phonemizer = GraphemePhonemizer()
@@ -275,7 +275,7 @@ def test_phonemic_input_transcodes_to_model_alphabet_via_scriptconv():
 
 
 def test_phonemic_input_same_alphabet_passes_through_unchanged():
-    """src == tgt is a no-op route: the text reaches _phonemic_chunks untouched."""
+    """src == tgt is a no-op route: the text reaches phonemic_chunks untouched."""
     from phoonnx.config import Alphabet, SynthesisConfig
     voice = _phonemic_voice(Alphabet.ARPA)
     out = list(voice.prepare("SH AX", SynthesisConfig(input_alphabet=Alphabet.ARPA)))
