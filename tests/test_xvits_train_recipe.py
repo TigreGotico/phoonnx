@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import numpy as np
@@ -101,6 +102,72 @@ class RecipeTest(unittest.TestCase):
             self.assertEqual(recipe.unvoiced_styles(str(Path(d) / "p.pt"), r"^([a-z]+)_"), ["whisper"])
 
 
+class DataStageTest(unittest.TestCase):
+    def _data_stage(self, d, lines, *options):
+        """The recipe's data stage on a dataset of empty clips; returns the result and the processes it ran."""
+        root = Path(d)
+        (root / "dataset" / "wavs").mkdir(parents=True)
+        for i in range(len(lines)):
+            (root / "dataset" / "wavs" / f"u{i:02d}.wav").touch()
+        (root / "dataset" / "metadata.csv").write_text("".join(f"u{i:02d}|{t}\n" for i, t in enumerate(lines)))
+        (root / "base.ckpt").touch()
+        (root / "config.json").write_text("{}")
+        with mock.patch.object(recipe.Run, "sh") as sh:
+            result = CliRunner().invoke(recipe.main, [
+                "--dataset", str(root / "dataset"), "--base-ckpt", str(root / "base.ckpt"),
+                "--out", str(root / "run"), "--until", "data", *options])
+        return result, sh
+
+    def test_a_dataset_smaller_than_the_held_out_set_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            result, sh = self._data_stage(d, ["a word"] * 19)
+        self.assertEqual(result.exit_code, 2, result.output)
+        self.assertIn("19 clips and the recipe holds out 20", result.output)
+        sh.assert_not_called()
+
+    def test_too_few_marked_words_are_refused_before_any_training(self):
+        # 2 of the 6 training clips and the held-out clip have marks: 14 marked words to train on
+        lines = ["*a a a a a a a*"] * 2 + ["a"] * 4 + ["*a a a*"]
+        with tempfile.TemporaryDirectory() as d:
+            dev = Path(d) / "dev.txt"
+            dev.write_text("u06\n")
+            result, sh = self._data_stage(d, lines, "--dev-list", str(dev))
+        self.assertEqual(result.exit_code, 2, result.output)
+        self.assertIn("14 marked words", result.output)
+        sh.assert_not_called()
+
+
+class StageInputTest(unittest.TestCase):
+    def test_the_emphasis_features_follow_a_change_of_the_marks(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for split, name in (("train", "a"), ("dev", "b")):
+                (root / split).mkdir()
+                (root / split / "dataset.jsonl").write_text(
+                    json.dumps({"audio_path": f"/x/{name}.wav", "phoneme_ids": [1, 2]}) + "\n")
+            data = {"marks": str(root / "marks.csv"), "config": "config.json",
+                    "train": str(root / "train"), "dev": str(root / "dev")}
+            run = mock.Mock(d=lambda stage: root)
+            features = lambda text, voice: ([1, 2], np.full((3, 2), text.count("*"), np.float32))
+            with mock.patch.object(recipe, "VoiceText"), mock.patch.object(recipe, "tonic_features", features):
+                for marked, expected in (("*one* two", 2), ("*one* *two*", 4)):
+                    (root / "marks.csv").write_text(f"a|{marked}\n")
+                    saved = torch.load(recipe.build_emphasis_db(run, data), weights_only=False)
+                    self.assertEqual(saved["emphasis"]["a"][0, 0], expected)
+
+    def test_the_voice_stage_writes_the_frame_prosody_choice_into_the_dataset_config(self):
+        for flag in (True, False):
+            with self.subTest(flag), tempfile.TemporaryDirectory() as d:
+                (Path(d) / "config.json").write_text("{}")
+                run = mock.Mock()
+                run.done.return_value = None
+                run.a = SimpleNamespace(emotion_speakers=False, frame_prosody=flag, voice_epochs=1)
+                with mock.patch.object(recipe, "last_ckpt", return_value="voice.ckpt"):
+                    recipe.stage_voice(run, {"train_dataset": d}, {"ckpt": "base.ckpt"})
+                config = json.loads((Path(d) / "config.json").read_text())
+                self.assertIs(config["engine_params"]["prosody_frame"], flag)
+
+
 def _dataset(d, **config):
     (Path(d) / "config.json").write_text(json.dumps(config))
     (Path(d) / "dataset.jsonl").write_text(json.dumps(
@@ -144,6 +211,15 @@ class EngineTest(unittest.TestCase):
 
 
 class WeightsOnlyTest(unittest.TestCase):
+    def test_weights_only_without_a_checkpoint_says_that_it_has_no_effect(self):
+        with tempfile.TemporaryDirectory() as d:
+            _dataset(d, num_symbols=10, engine_params={k: v for k, v in SMALL.items() if k != "batch_size"})
+            with mock.patch.object(train, "Trainer"), self.assertLogs("phoonnx_train", "WARNING") as logs:
+                result = CliRunner().invoke(train.main, ["--dataset-dir", d, "--default-root-dir", d,
+                                                         "--weights-only"], catch_exceptions=False)
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertIn("--weights-only has no effect without --resume-from-checkpoint", "\n".join(logs.output))
+
     def test_weights_only_starts_the_training_state_again(self):
         with tempfile.TemporaryDirectory() as d:
             _dataset(d, num_symbols=10, engine_params={k: v for k, v in SMALL.items() if k != "batch_size"})

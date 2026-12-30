@@ -337,18 +337,27 @@ def _load(out: Path) -> TTSVoice:
     return TTSVoice.load(out / "encoder.onnx", out / "config.json")
 
 
+def _check_arrays(path: Path, expected: dict) -> None:
+    with np.load(path) as arrays:
+        for name, value in expected.items():
+            got, value = arrays[name], value.detach().numpy()
+            assert got.shape == value.shape and np.allclose(got, value, rtol=0, atol=1e-6), \
+                f"{path.name}: {name} does not match the checkpoint"
+
+
 def verify_export(out: Path, b: Bundle, text: str, tol: float = 5e-2) -> None:
     """The exported folder against PyTorch, through ``XVitsAdapter``.
 
     Each sentence runs twice with one seed: on the ONNX graphs, and on a second voice whose
     graphs are the PyTorch modules. The two waveforms must have the same length and differ by
-    less than *tol*.
+    less than *tol*. The arrays of the folder are compared with the checkpoints, because both
+    voices read them.
     """
     g = _voice_generator(b)
-    g_durations = g
+    g_durations, cond_m = g, None
     if b.durations:
         g_durations = _voice_generator(b)
-        load_style_dp(b.durations, g_durations, "cpu")
+        cond_m, _ = load_style_dp(b.durations, g_durations, "cpu")
     with trusting_torch_load():
         pred = ProsodyPredictor.load(b.predictor, "cpu").eval()
     ids = torch.LongTensor(VoiceText(b.config).ids(text))[None]
@@ -368,6 +377,15 @@ def verify_export(out: Path, b: Bundle, text: str, tol: float = 5e-2) -> None:
     # the two re-implemented passes against the model's own, with the noise at zero
     multi = bool(b.speakers) and g.n_speakers > 1
     sid = torch.LongTensor([g.n_speakers - 1]) if multi else None
+    if cond_m is not None:
+        arrays = {"style": cond_m.style.weight}
+        if cond_m.emph is not None:
+            arrays.update(emph_w=cond_m.emph.weight, emph_b=cond_m.emph.bias)
+        _check_arrays(out / "dp_cond.npz", arrays)
+    if multi:
+        with torch.no_grad():
+            emb = g.emb_g.weight
+            _check_arrays(out / "speakers.npz", {"g": emb, "dp_g": g_durations.dp.cond(emb.unsqueeze(-1))[:, :, 0]})
     with torch.no_grad():
         spk = g.emb_g(sid).unsqueeze(-1) if multi else None
         h_add = torch.zeros(1, g.dp.pre.out_channels, ids.size(1))
