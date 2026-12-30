@@ -31,8 +31,9 @@ The base install pulls in the CPU `onnxruntime` wheel, the text frontend (`scrip
 `text2spoken`, `quebra-frases`, the OVOS number and date parsers), `huggingface_hub` for voice
 downloads and `ovos-plugin-manager` for the OVOS plugin.
 
-With nothing else installed, phoonnx runs the ONNX voices that tokenize with graphemes or
-unicode code points. The `phoonnx-voices` commands `update-cache`, `list-langs`,
+With nothing else installed, phoonnx runs the ONNX voices of the phoneme types `unicode`,
+`graphemes`, `f5tts_char`, `f5tts_pinyin`, `vosk`, `shami` and `matoub_kab`, except a voice
+whose engine needs a package of its own (see [Usage guide](usage.md#1-install)). The `phoonnx-voices` commands `update-cache`, `list-langs`,
 `list-voices`, `list-available` and `download` also work. `add-alignment` and
 `export --to sherpa` need the `onnx` package from the `streaming` extra.
 

@@ -177,7 +177,7 @@ The [`docker` workflow](../.github/workflows/docker.yml) builds the image for ea
 | Cache | the voice index, filled at build time by `phoonnx-voices update-cache` |
 | User | `ovos`, uid 1000 |
 | Port | `9666` |
-| Branch tags | `dev` from the dev branch, `latest` from the master branch. The registry holds no `latest` tag. |
+| Branch tags | `dev` from the dev branch, `latest` from the master branch. The registry has the `latest` tag only after a build of the master branch |
 
 ---
 
