@@ -1,4 +1,5 @@
-from typing import Callable, Optional
+from pathlib import Path
+from typing import Callable, Optional, Tuple
 
 import librosa
 import numpy as np
@@ -6,12 +7,49 @@ import torch
 from librosa.filters import mel as librosa_mel_fn
 from torchaudio.functional import highpass_biquad, lowpass_biquad
 
+from phoonnx_train.norm_audio import make_silence_detector
+from phoonnx_train.norm_audio.trim import trim_silence
+from phoonnx_train.norm_audio.vad import SileroVoiceActivityDetector
 from phoonnx_train.optispeech.utils import pylogger, trim_or_pad_to_target_length
 from phoonnx_train.optispeech.utils.audio import normalize_loudness, spectral_normalize_torch
-from .norm_audio import make_silence_detector, trim_audio
 
 
 log = pylogger.get_pylogger(__name__)
+
+
+def trim_audio(
+    audio_path: Path,
+    detector: SileroVoiceActivityDetector,
+    sample_rate: int,
+    silence_threshold: float = 0.2,
+    silence_samples_per_chunk: int = 480,
+    silence_keep_chunks_before: int = 2,
+    silence_keep_chunks_after: int = 2,
+) -> Tuple[np.array, int]:
+    # The VAD model works on 16khz, so we determine the portion of audio
+    # to keep and then just load that with librosa.
+    vad_sample_rate = 16000
+    audio_16khz, _sr = librosa.load(path=audio_path, sr=vad_sample_rate)
+
+    offset_sec, duration_sec = trim_silence(
+        audio_16khz,
+        detector,
+        threshold=silence_threshold,
+        samples_per_chunk=silence_samples_per_chunk,
+        sample_rate=vad_sample_rate,
+        keep_chunks_before=silence_keep_chunks_before,
+        keep_chunks_after=silence_keep_chunks_after,
+    )
+
+    # NOTE: audio is already in [-1, 1] coming from librosa
+    audio_norm_array, _sr = librosa.load(
+        path=audio_path,
+        sr=sample_rate,
+        offset=offset_sec,
+        duration=duration_sec,
+    )
+
+    return audio_norm_array, _sr
 
 
 class FeatureExtractor:
