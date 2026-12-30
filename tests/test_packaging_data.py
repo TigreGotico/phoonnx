@@ -224,3 +224,13 @@ def test_the_checkout_copy_leaves_out_its_own_destination(tmp_path):
     copy_checkout(root, dest)
 
     assert copied(dest) == ["phoonnx", "phoonnx/voice.py", "scratch"]
+
+
+def test_notice_names_each_file_that_comes_from_omnivoice():
+    notice = (REPO_ROOT / "NOTICE").read_text(encoding="utf-8")
+    entry = notice[notice.index("\nOmniVoice\n"):]
+    copied = sorted(str(path.relative_to(REPO_ROOT)) for path in (REPO_ROOT / "phoonnx/engines/omnivoice").glob("*.py")
+                    if "Xiaomi Corp." in path.read_text(encoding="utf-8"))
+    assert copied == [line for line in entry.splitlines() if line.startswith("phoonnx/")]
+    assert len(copied) == 4
+    assert "Copyright 2026 Xiaomi Corp. (authors: Han Zhu)" in entry.splitlines()

@@ -490,12 +490,12 @@ The index schema (`phoonnx.index_schema`) rejects each value that breaks these r
 
 #### Licence report
 
-The file `docs/data/index_licenses_report.json` holds one proposed licence for each index entry. The proposal comes from the `license` tag of the model card of the entry's Hub repo. The report does not change the index.
+The file `docs/data/index_licenses_report.json` has one record for each Hub repo of the index. The key of a record is the repo id. All entries of one repo share its record. The proposal comes from the `license` tag of the model card of the repo. The report does not change the index.
 
 - `license` is the allowed value for the Hub tag. A tag that has no SPDX id in the list gives `other`.
 - `raw_tag` is the Hub tag as the model card states it.
-- `license_source` is the model card URL.
-- An entry gets no proposal when its repo has no tag, when the Hub refuses the request, or when the request fails twice. Then `reason` holds `no tag`, the HTTP status or the network error.
+- A record does not store `license_source`. The source of a proposal is the model card URL, `https://huggingface.co/<repo>`. An entry of the index can name a different source.
+- A repo gets no proposal when it has no tag, when the Hub refuses the request, or when the request fails twice. Then `reason` holds `no tag`, the HTTP status or the network error.
 
 To make the report again, run this command from the repo root:
 
@@ -505,7 +505,7 @@ python tools/index_licenses.py
 
 The script sends one anonymous request for each Hub repo and reads no model file. It waits when the Hub rate limit stops it.
 
-`python tools/index_licenses.py --remap` computes each `license` in the report again from its `raw_tag`, with no Hub request. `python tools/index_licenses.py --apply` writes `license` and `license_source` from the report into each index entry that has a proposal. The value is the tag of the Hub model card, as the uploader states it. It is not a legal review.
+`python tools/index_licenses.py --remap` computes each `license` in the report again from its `raw_tag`, with no Hub request. `python tools/index_licenses.py --apply` writes the `license` of the report, and the model card URL as `license_source`, into each index entry that has a proposal. The value is the tag of the Hub model card, as the uploader states it. It is not a legal review.
 
 ---
 
