@@ -292,7 +292,7 @@ This part is a design, not a description of the code. Its objects do not exist, 
 | `AudioChunk.durations` | `phoneme_id_samples`, kept as a property |
 | `EngineRequest`, `EngineResult` | `AdapterSynthesisRequest`, `AdapterSynthesisResult` |
 | Adapter hooks `build_feed`, `parse_outputs`, `default_params`, `detect` | `build_feed_dict`. The adapter has no `param_labels` or `parse_config` |
-| `Runtime(fetch, open_session)` | Private names that phoonnx.js patches: `_resolve`, `_fetch_onnx`, `make_session`, `detect_engine` |
+| `Runtime(fetch, open_session)` | Private names that phoonnx.js patches: `phoonnx.downloads.resolve`, `_fetch_onnx`, `make_session`, `detect_engine` |
 | `TTSModelInfo` as the index entry only | Index fields `phonemizer_lang`, `phoneme_type`, `phonemizer_model`, `alphabet`, `vocab_override`, the format-valued `engine`, `phoneme_map_url`, and the `info.config` property |
 | `phoonnx.compat.convert_config` | Direct calls to the `phoonnx.compat` loaders `from_piper_config`, `from_vosk_config`, `from_mimic3_config`, `from_coqui_config` and `from_tokens_txt` |
 | `phoonnx.compat.export_piper`, `export_sherpa` | Exist in the code. The training side-cars use their writers, `to_piper_config` and `to_sherpa_tokens` |

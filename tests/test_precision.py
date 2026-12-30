@@ -16,7 +16,7 @@ from unittest.mock import MagicMock, PropertyMock, patch
 from click.testing import CliRunner
 
 import phoonnx.opm as opm
-from phoonnx import model_manager
+from phoonnx import model_manager, precision
 from phoonnx.cli import cli
 from phoonnx.index_schema import validate_entry
 from phoonnx.model_manager import TTSModelInfo, TTSModelManager
@@ -193,7 +193,7 @@ class TestAuto(unittest.TestCase):
     def test_auto_without_a_variant_picks_full_and_logs_nothing(self):
         info = _entry()
         with patch.object(model_manager, "LOG") as log, \
-                patch.object(model_manager, "resolve_providers") as providers:
+                patch.object(precision, "resolve_providers") as providers:
             self.assertIs(info.with_precision("auto", CPU), info)
         self.assertEqual(log.method_calls, [])
         providers.assert_not_called()
