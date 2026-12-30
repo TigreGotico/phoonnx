@@ -1,5 +1,6 @@
 """SSML read into pieces a voice can speak, and synthesized in order."""
 import io
+import re
 import wave
 from dataclasses import replace
 from types import SimpleNamespace
@@ -9,6 +10,7 @@ import pytest
 
 from phoonnx.config import SynthesisConfig, AudioPost
 from phoonnx.ssml import SUPPORTED_TAGS, Piece, looks_like_ssml, parse_ssml, strip_ssml
+from phoonnx.ssml.reader import _TAG
 from unittest.mock import MagicMock
 
 from phoonnx.voice import AudioChunk, TTSVoice
@@ -112,6 +114,18 @@ def test_tags_are_stripped_in_linear_time():
     start = time.perf_counter()
     strip_ssml("<" * 200_000)
     assert time.perf_counter() - start < 2.0
+
+
+def test_the_supported_tags_are_these_in_this_order():
+    assert SUPPORTED_TAGS == ("speak", "break", "prosody", "emphasis", "say-as", "phoneme", "lang", "voice",
+                              "p", "s", "sub", "w", "token", "lookup", "mark", "audio", "seq", "par", "media",
+                              "desc", "metadata", "meta", "lexicon", "amazon:effect", "amazon:auto-breaths",
+                              "amazon:breath", "amazon:domain", "amazon:emotion", "alexa:name")
+
+
+def test_the_tags_that_mark_a_text_as_ssml_are_the_ones_only_ssml_has():
+    names = re.search(r"\(\?:ssml:\)\?\(\?:(.*?)\|\(\?:amazon\|alexa\)", _TAG.pattern).group(1)
+    assert names.split("|") == ["speak", "break", "prosody", "emphasis", "say-as", "phoneme", "lang", "voice", "w"]
 
 
 def test_the_supported_tags_include_the_ones_the_reader_understands():

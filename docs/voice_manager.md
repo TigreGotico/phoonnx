@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how to find the voices for a language, which extra each voice needs, how large its download is, how to hear it first, and how to list, look up, download and load voices from Python with TTSModelManager and TTSModelInfo
-source: phoonnx/model_manager.py:TTSModelManager, phoonnx/model_manager.py:TTSModelInfo, phoonnx/voice_index/*.json, phoonnx/cli.py:voices_for_lang, phoonnx/model_manager.py:TTSModelManager.get_lang_voices, phoonnx/model_manager.py:TTSModelInfo.disk_size, pyproject.toml
+source: phoonnx/model_manager.py:TTSModelManager, phoonnx/model_manager.py:TTSModelInfo, phoonnx/voice_index/*.json, phoonnx/cli.py:voices_for_lang, phoonnx/model_manager.py:TTSModelManager.get_lang_voices, phoonnx/model_manager.py:TTSModelInfo.disk_size, pyproject.toml, phoonnx/tokenizer.py, phoonnx/engines/vocoders/griffinlim.py, tools/index_licenses.py
 generated: no
 verify: XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/python -c "import re, sys, tomllib; from phoonnx.model_manager import TTSModelManager; m = TTSModelManager(); m.merge_default_voices(); q = chr(96); names = lambda s: re.findall(q + '([^' + q + ']+)' + q, s); x = tomllib.load(open('pyproject.toml', 'rb'))['project']['optional-dependencies']; p = open('docs/voice_manager.md').read().split(chr(10) + '-' + '->', 1)[1]; sec = lambda a, b: [l.split('|')[1:-1] for l in p.split(a, 1)[1].split(b, 1)[0].splitlines() if l.startswith('| ' + q)]; prow = sec('## 2.', '## 3.'); erow = sec('## 3.', '## 4.'); ptypes = {n for r in prow for n in names(r[0])}; extras = [e for r in prow for e in names(r[1]) if e not in x]; engines = {names(r[0])[0] for r in erow}; wrong = [names(r[1])[0] for r in erow if m.voices.get(names(r[1])[0]) is None or m.voices[names(r[1])[0]].engine.value != names(r[0])[0]]; pt = {v.phoneme_type.name for v in m.all_voices if v.phoneme_type}; en = {v.engine.value for v in m.all_voices}; bad = [ptypes ^ pt, engines ^ en, extras, wrong]; print(bad); sys.exit(1 if any(bad) else 0)" && diff <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices update-cache | sed -E 's/(: |^Found )[0-9]+/\1.../') <(sed -n '/^\$ phoonnx-voices update-cache$/,/^\x60\x60\x60$/{//!p}' docs/voice_manager.md) && [ $(sed -n '/^\$ phoonnx-voices list-voices --lang pt-PT$/,/^\x60\x60\x60$/{//!p}' docs/voice_manager.md | wc -l) -gt 3 ] && ! grep -vxF -e '...' -f <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices list-voices --lang pt-PT | sed -E 's/(: |^Found )[0-9]+/\1.../') <(sed -n '/^\$ phoonnx-voices list-voices --lang pt-PT$/,/^\x60\x60\x60$/{//!p}' docs/voice_manager.md) && [ $(sed -n '/^\$ phoonnx-voices list-voices --lang en-AU$/,/^\x60\x60\x60$/{//!p}' docs/voice_manager.md | wc -l) -gt 3 ] && ! grep -vxF -e '...' -f <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices list-voices --lang en-AU | sed -E 's/(: |^Found )[0-9]+/\1.../') <(sed -n '/^\$ phoonnx-voices list-voices --lang en-AU$/,/^\x60\x60\x60$/{//!p}' docs/voice_manager.md) && XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/python -m doctest -o ELLIPSIS -o NORMALIZE_WHITESPACE docs/voice_manager.md
 see: installation.md, precision.md, offline.md, cli.md
@@ -52,7 +52,7 @@ The tag decides which voices you see:
 
 | Tag | Result |
 |---|---|
-| A tag with a region, `pt-PT` | The voices of that region only. |
+| A tag with a region, `pt-PT` | The voices of that region only. A voice with the tag `pt` and no region counts as `pt-PT`, the default region of Portuguese. |
 | A tag with no region, `pt` | The voices of every region, nearest first. |
 | A region that has no voice, `en-AU` | The voices of the nearest regions, nearest first. |
 | An Arabic tag with a region, `ar-EG` | The Arabic voices, nearest first. A dialect voice of that region, such as Egyptian Arabic (`arz-EG`), ranks as a voice of that region. |
@@ -87,7 +87,7 @@ $ phoonnx-voices list-voices --verbose | grep -A6 'ID:          OpenVoiceOS/phoo
 ----------------------------------------
 ```
 
-The `Phoneme Type` line tells you which extra to install. The table lists each phoneme type in the index:
+The `Phoneme Type` line tells you which extra the phonemizer needs. The table lists each phoneme type in the index:
 
 | Phoneme Type | Extra to install |
 |---|---|
@@ -110,6 +110,17 @@ The `Phoneme Type` line tells you which extra to install. The table lists each p
 | `MATOUB_KAB` | none |
 | `PAWP` | `espeak` |
 | `TINY_VANYA` | `espeak` |
+
+`none` means that the phonemizer needs no extra. The engine of a voice can need a package.
+These voices have a phoneme type with no extra, and their engine needs a package:
+
+| Voices | The engine needs |
+| :--- | :--- |
+| The Indic Parler voices | the `indic-parler` extra |
+| The voices `coqui-it-mai_female-glow-tts` and `coqui-it-mai_male-glow-tts` | `librosa` |
+| The OuteTTS voices | `scipy`, which the `cloning` extra installs |
+| The NeuTTS voices | the `espeak` extra |
+| The voice `libratts/maya/ja` | the `ja` extra |
 
 To count the voices of one type, filter the verbose list. For example, `phoonnx-voices list-voices --verbose | grep -c 'Phonemizer.ESPEAK$'` counts the eSpeak voices.
 
@@ -192,7 +203,9 @@ pipertts_pt-PT_miro.wav: piper, espeak, 64 MB
 
 The first load of each voice downloads it. Play the WAV files and keep the voice you like.
 
-To see only the voices that the base install runs, filter on the phoneme type. This step
+To see voices that the base install runs, filter on the phoneme type. This filter keeps the
+`unicode` and `graphemes` voices. It drops the other types that need no extra. It can keep a
+voice whose engine needs a package (see [step 2](#2-read-what-the-voice-needs)). This step
 reads the catalog only, so it downloads nothing:
 
 ```python
@@ -206,7 +219,7 @@ reads the catalog only, so it downloads nothing:
 
 ```
 
-`base` holds the `pt-PT` voices of the base install. Print it to see them all. The small `phoonnx` voice is one of them. The list also holds large voices from step 3, such as the Chatterbox voice, which also needs a reference clip.
+`base` holds the `pt-PT` voices of these two types. Print it to see them all. The small `phoonnx` voice is one of them. The list also holds large voices from step 3, such as the Chatterbox voice, which also needs a reference clip.
 
 ## Where voices come from
 
@@ -261,8 +274,9 @@ True
 
 ```
 
-`get_lang_voices("pt-PT")` gives every Portuguese voice, with the `pt-PT` voices first. The
-`phoonnx-voices list-voices --lang pt-PT` command keeps only the `pt-PT` voices.
+`get_lang_voices("pt-PT")` gives every Portuguese voice, nearest first. A voice with the tag
+`pt` is as near as a `pt-PT` voice. The `phoonnx-voices list-voices --lang pt-PT` command
+keeps the `pt-PT` voices and the `pt` voices.
 
 ### Multi-language voices
 
@@ -340,7 +354,7 @@ Some voices also have int8 files, which are smaller and run faster on a CPU. Loa
 `precision`:
 
 ```python
-# Pocket TTS needs: pip install --pre "phoonnx[pockettts]"
+# Pocket TTS needs no extra
 tts_voice = manager.voices["pockettts/it/alba"].load(precision="int8")
 ```
 
@@ -366,12 +380,13 @@ file. The file changes when `save()` or `merge_default_voices(store=True)` write
 
 phoonnx does not keep voice files in a folder of its own. It fetches them with
 `huggingface_hub` and uses them where the hub client puts them: the shared Hugging Face hub
-cache. That is `~/.cache/huggingface/hub/` by default, or the folder that `HF_HOME` or
-`HF_HUB_CACHE` names. A file that many voices name, or that another program already
+cache. That is `~/.cache/huggingface/hub/` by default. `HF_HUB_CACHE` names a different
+folder. If only `HF_HOME` is set, the cache is `$HF_HOME/hub`. A file that many voices name, or that another program already
 downloaded, is stored once.
 
-The model file, its config, the tokenizer files and any vocoder, style, speaker encoder or
-other graph of a voice go into the same hub snapshot folder.
+The hub client puts each file in the snapshot folder of its repository and commit. The model
+file, config, tokenizer files, vocoder and other graphs of one voice can thus be in more than
+one folder.
 
 A voice in a private Hugging Face repository needs the environment variable `HF_TOKEN`.
 The hub client reads it.
@@ -505,7 +520,7 @@ python tools/index_licenses.py
 
 The script sends one anonymous request for each Hub repo and reads no model file. It waits when the Hub rate limit stops it.
 
-`python tools/index_licenses.py --remap` computes each `license` in the report again from its `raw_tag`, with no Hub request. `python tools/index_licenses.py --apply` writes the `license` of the report, and the model card URL as `license_source`, into each index entry that has a proposal. The value is the tag of the Hub model card, as the uploader states it. It is not a legal review.
+`python tools/index_licenses.py --remap` computes each `license` in the report again from its `raw_tag`, with no Hub request. `python tools/index_licenses.py --apply` writes the `license` of the report, and the model card URL as `license_source`, into each index entry that has a proposal and no `license`. The value is the tag of the Hub model card, as the uploader states it. It is not a legal review.
 
 ---
 
