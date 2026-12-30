@@ -249,7 +249,7 @@ python -m phoonnx_train.xvits.make_dataset --dataset-dir RUN/00_data/train \
     --prosody RUN/02_prosody/train.pt --out-dir RUN/02_prosody/train_prosody
 ```
 
-The `voice` stage trains on this folder with `python -m phoonnx_train.train --engine xvits`.
+The `voice` stage runs `python -m phoonnx_train.train --engine xvits`. Without `--emotion-speakers`, it trains on this folder. With `--emotion-speakers`, it trains on `RUN/03_voice/dataset_speakers`, which the stage writes from this folder. That folder has each row of `dataset.jsonl` with the speaker id of its style, and a `config.json` that names these speakers.
 
 #### train_predictor
 
