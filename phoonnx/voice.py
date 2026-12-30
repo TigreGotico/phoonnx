@@ -7,7 +7,6 @@ import json
 import os.path
 import threading
 import wave
-from collections import deque
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from functools import cached_property
@@ -20,7 +19,7 @@ import onnxruntime
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 
 from phoonnx.alignment import UNSET, ensure_alignment_session, fold_alignments
-from phoonnx.audio import AudioChunk, PhonemeAlignment, level_audio, stretched_counts, write_wav
+from phoonnx.audio import AudioChunk, PhonemeAlignment as PhonemeAlignment, level_audio, stretched_counts, write_wav
 from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, _voice_phonemizer, \
     check_lang_supported, get_text_casing, spoken_lang_id, voice_frontend, without_normalizer
 from scriptconv.graph import DEFAULT_GRAPH
@@ -32,7 +31,7 @@ from phoonnx.providers import ProviderSpec, make_session, resolve_providers, res
 from phoonnx.reference_audio import load_reference_audio
 from phoonnx import audio_fx
 from phoonnx.ssml import Piece, parse_ssml
-from phoonnx.ssml.pieces import Mark
+from phoonnx.ssml.render import Renderer
 from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError, VoiceLoadError
 from phoonnx.language_readers import LanguageReaders
 from phoonnx.loading import adapter_name, check_num_symbols, streaming_graphs
@@ -710,25 +709,8 @@ class TTSVoice:
     ) -> Iterable[AudioChunk]:
         """Synthesize SSML, yielding silence, speech and sound chunks in order.
 
-        The markup is read by :func:`phoonnx.ssml.parse_ssml`. ``<break>``, ``<p>`` and ``<s>``
-        become silence; ``<prosody rate>`` and ``<emphasis>`` change the length scale (a rate of
-        1.25 is ``length_scale / 1.25``); ``<prosody volume>`` scales the samples; ``<prosody
-        pitch>`` is made by an engine with pitch controls of its own (``pitch_shift_params``), and
-        else shifts the finished audio (:mod:`phoonnx.audio_fx`), as ``vocal-tract-length`` always
-        does; ``<prosody range>`` reaches only an engine with a range control
-        (``pitch_range_params``);
-        ``<prosody duration>`` and ``amazon:max-duration`` stretch the speech to the time asked
-        for (within a factor of two); ``<lang>`` (or ``xml:lang`` on any element) picks the language
-        id of a multilingual voice when it has one, and the language of an engine that is told the
-        tag itself (SuperTonic; a monolingual voice says the words in its own
-        language); :meth:`scriptconv.frontend.TextFrontend.say_as` of :attr:`frontend` reads
-        ``<say-as>``; ``<sub>`` and ``<phoneme>`` are read as words and phonemes;
-        ``<amazon:effect>`` whispers, softens or compresses the audio; ``<amazon:auto-breaths>`` and
-        ``<amazon:breath>`` add breaths; an expletive is a bleep. A text that is not SSML is
-        synthesized as it is.
-
-        Silences are exactly ``rate * ms // 1000`` samples, and speech that starts or stops on a
-        loud sample is faded over a few milliseconds so a join does not click.
+        A text that is not SSML is synthesized as it is. What each element does is in
+        ``docs/ssml.md``.
 
         :param ssml: A ``<speak>`` document, or plain text.
         :param syn_config: Base synthesis configuration; each piece adjusts a copy.
@@ -743,131 +725,9 @@ class TTSVoice:
         """
         base = self._resolve_reference(syn_config or SynthesisConfig())
         post = self._post.start(base)  # one for all pieces: one rate
-        base_length = base.length_scale
-        if base_length is None:
-            # the voice's own length scale, in the order _request merges it
-            base_length = self.config.engine_params.get("length_scale")
-        if base_length is None:
-            base_length = self.config.length_scale
-        if base_length is None:
-            base_length = self._engine_defaults.get("length_scale", 1.0)
-        # The language of the text where the markup says none: the caller's, which an engine
-        # that is told the tag may also get as SynthesisConfig.language, else the voice's.
-        asked = base.language if self.takes_language(base.language) else None
-        if isinstance(asked, int):  # an id of lang_id_map: the markup reads codes
-            asked = next(code for code, ident in self.config.lang_id_map.items() if ident == asked)
-        voice_lang = lang or asked or self.config.lang_code
-        # Set by the first speech chunk: voice conversion and super-resolution can move it off
-        # the model's own rate, and every chunk of one stream must share it.
-        rate: Optional[int] = None
-        waiting: deque = deque()  # sounds and marks ahead of the first speech, made once rate is known
-        written = 0  # samples yielded so far
-        noises = 0  # whispers and breaths made so far: each gets its own seed
-
-        def elapsed() -> float:
-            return written / rate if rate else 0.0
-
-        def passed(chunk: AudioChunk) -> AudioChunk:
-            nonlocal written, rate
-            rate = chunk.sample_rate
-            written += len(chunk.audio_float_array)
-            return chunk
-
-        def next_seed() -> Dict[str, int]:
-            nonlocal noises
-            noises += 1
-            return {} if seed is None else {"seed": seed + noises}
-
-        def silence(samples: int, at_rate: int) -> AudioChunk:
-            return AudioChunk(sample_rate=at_rate, sample_width=2, sample_channels=1,
-                              audio_float_array=np.zeros(samples, dtype=np.float32))
-
-        def tone(kind: str, ms: int, volume: float, at_rate: int) -> AudioChunk:
-            samples = audio_fx.beep(at_rate, ms) if kind == "beep" else audio_fx.breath(
-                at_rate, ms, volume, **next_seed())
-            exact = at_rate * ms // 1000  # not int(at_rate * ms / 1000): a float can land under it
-            if len(samples) != exact:
-                samples = np.pad(samples[:exact], (0, max(0, exact - len(samples))))
-            return AudioChunk(sample_rate=at_rate, sample_width=2, sample_channels=1,
-                              audio_float_array=samples)
-
-        def lead_in(pause_ms: int, marks: Sequence[Mark], at_rate: int) -> Iterable[AudioChunk]:
-            """A pause with its marks inside it, each at the millisecond it was written at."""
-            done_ms = 0
-            for mark in marks:
-                at = min(max(mark.at_ms, done_ms), pause_ms)
-                if at > done_ms:
-                    yield passed(silence(at_rate * at // 1000 - at_rate * done_ms // 1000, at_rate))
-                    done_ms = at
-                if on_mark is not None:
-                    on_mark(mark.name, elapsed())
-            if pause_ms > done_ms:
-                yield passed(silence(at_rate * pause_ms // 1000 - at_rate * done_ms // 1000, at_rate))
-
-        def sound(piece: Piece, at_rate: int) -> Iterable[AudioChunk]:
-            """A piece with no words: its pause and marks, then its sound if it has one."""
-            yield from lead_in(piece.pause_ms, piece.marks, at_rate)
-            if piece.sound is not None:
-                yield passed(tone(piece.sound.kind, piece.sound.ms, piece.sound.volume, at_rate))
-
-        for piece in parse_ssml(ssml, voice_lang, self.frontend, self.adapter.takes_symbols):
-            if piece.sound is not None or not piece.text:
-                if rate is None:
-                    waiting.append(piece)
-                else:
-                    yield from sound(piece, rate)
-                continue
-            lead = [piece.pause_ms, piece.marks]
-
-            def before_audio(at_rate: int) -> Iterable[AudioChunk]:
-                """The sounds still waiting, then the pause and the marks, ahead of a piece's audio."""
-                while waiting:
-                    yield from sound(waiting.popleft(), at_rate)
-                pause_ms, marks = lead
-                lead[:] = [0, ()]
-                yield from lead_in(pause_ms, marks, at_rate)
-
-            settings: Dict[str, Any] = {}
-            if piece.rate != 1.0:
-                settings["length_scale"] = base_length / piece.rate
-            if piece.volume != 1.0:
-                settings["audio"] = replace(base.audio, volume=base.audio.volume * piece.volume)
-            spoken_in = piece.voice_lang or piece.lang
-            lang_id = spoken_lang_id(self.config.lang_id_map, spoken_in)
-            if lang_id is not None:
-                settings["language"] = lang_id
-            elif self.takes_language(spoken_in):
-                settings["language"] = spoken_in
-            elif self.takes_language(base.language):
-                # A language the model lacks keeps the voice's own, not the one the call asked.
-                settings["language"] = None
-            native, shifted = self._native_pitch(piece, base)
-            if native:
-                settings["extra"] = {**base.extra, **native}
-            piece_config = replace(base, **settings) if settings else base
-            # The engine made the prosody pitch itself: only the vocal tract is left to the audio.
-            effects_piece = replace(piece, pitch=piece.tract) if shifted else piece
-            if rate is not None:
-                # The silence and the marks ahead of this speech do not wait for it to be made: a
-                # listener should not wait for the model to hear the pause they asked for.
-                yield from before_audio(rate)
-            spoken = self.synthesize(piece.text, syn_config=piece_config,
-                                     include_alignments=include_alignments, _post_run=post)
-            if piece.duration_ms is not None or piece.max_duration_ms is not None:
-                spoken = self._fitted(list(spoken), piece)
-            for index, chunk in enumerate(spoken):
-                # Silence is made at the rate of the speech that follows it, which post-processing
-                # (e.g. super-resolution) may have moved off the model's native rate.
-                yield from before_audio(chunk.sample_rate)
-                if piece.breaths and index and index % piece.breaths.every == 0:
-                    yield passed(tone("breath", piece.breaths.ms, piece.breaths.volume, chunk.sample_rate))
-                chunk = self._with_effects(chunk, effects_piece,
-                                           seed=None if seed is None else seed + 1000 + index)
-                yield passed(self._declicked(chunk))
-            # A piece that made no audio still owes its pause and its marks.
-            yield from before_audio(rate or self.config.sample_rate)
-        for piece in waiting:  # no words at all: the model's own rate
-            yield from sound(piece, self.config.sample_rate)
+        renderer = Renderer(self, base, post, lang, include_alignments, on_mark, seed)
+        yield from renderer.chunks(parse_ssml(ssml, renderer.voice_lang, self.frontend,
+                                              self.adapter.takes_symbols))
 
     def _native_pitch(self, piece: Piece, base: SynthesisConfig) -> Tuple[Dict[str, Any], bool]:
         """The engine's own pitch keys for a piece's ``<prosody pitch>`` and ``range``, and
@@ -918,65 +778,6 @@ class TTSVoice:
             return None if speaker is None else int(speaker)
         except (TypeError, ValueError):
             return None
-
-    @staticmethod
-    def _fitted(chunks: list, piece: Piece) -> list:
-        """`chunks` stretched or squeezed together to the piece's ``duration`` (or under its maximum).
-
-        The factor is the same for every chunk and stays within 0.5 to 2: past that the speech is
-        not speech any more, and the nearest the limit allows is as close as it gets. The phoneme
-        samples and alignments of a chunk are stretched with its audio, so they still sum to it.
-        """
-        spoken = sum(len(c.audio_float_array) / c.sample_rate for c in chunks)
-        if not chunks or spoken <= 0:
-            return chunks
-        target = (piece.duration_ms / 1000.0) if piece.duration_ms is not None else spoken
-        if piece.max_duration_ms is not None:
-            target = min(target, piece.max_duration_ms / 1000.0)
-        factor = min(2.0, max(0.5, target / spoken))
-        if abs(factor - 1.0) < 0.02:
-            return chunks
-        fitted = []
-        for chunk in chunks:
-            audio = audio_fx.time_stretch(np.asarray(chunk.audio_float_array, dtype=np.float32),
-                                          factor, chunk.sample_rate)
-            ratio = len(audio) / max(1, len(chunk.audio_float_array))
-            samples, alignments = chunk.phoneme_id_samples, chunk.phoneme_alignments
-            if samples is not None:
-                samples = stretched_counts(samples, ratio)
-            if alignments is not None:
-                counts = stretched_counts([a.num_samples for a in alignments], ratio)
-                alignments = [PhonemeAlignment(a.phoneme, int(n)) for a, n in zip(alignments, counts)]
-            fitted.append(replace(chunk, audio_float_array=audio, phoneme_id_samples=samples,
-                                  phoneme_alignments=alignments,
-                                  _audio_int16_array=None, _audio_int16_bytes=None))
-        return fitted
-
-    @staticmethod
-    def _declicked(chunk: AudioChunk) -> AudioChunk:
-        """`chunk`, faded in or out where it would start or stop on a loud sample (else itself)."""
-        samples = np.asarray(chunk.audio_float_array, dtype=np.float32)
-        smoothed = audio_fx.declick(samples, chunk.sample_rate)
-        if smoothed is samples or len(samples) < 2:
-            return chunk
-        return replace(chunk, audio_float_array=smoothed, _audio_int16_array=None, _audio_int16_bytes=None)
-
-    @staticmethod
-    def _with_effects(chunk: AudioChunk, piece: Piece, seed: Optional[int] = None) -> AudioChunk:
-        """`chunk` with the piece's pitch shift and effects applied (the chunk itself if none)."""
-        if not piece.pitch and not piece.effects:
-            return chunk
-        samples = np.asarray(chunk.audio_float_array, dtype=np.float32)
-        if piece.pitch:
-            samples = audio_fx.pitch_shift(samples, chunk.sample_rate, piece.pitch)
-        if "whisper" in piece.effects:
-            samples = audio_fx.whisper(samples, chunk.sample_rate, **({} if seed is None else {"seed": seed}))
-        if "soft" in piece.effects:
-            samples = audio_fx.soft(samples, chunk.sample_rate)
-        if "drc" in piece.effects:
-            samples = audio_fx.compress(samples, chunk.sample_rate)
-        return replace(chunk, audio_float_array=samples,
-                       _audio_int16_array=None, _audio_int16_bytes=None)
 
     def _speaker_id(self, speaker: Optional[Union[int, str]]) -> Optional[Union[int, str]]:
         """The speaker that the engine gets: the id of a name in the voice's

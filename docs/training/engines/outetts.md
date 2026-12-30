@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: which OuteTTS languages and speakers exist, what the two graphs do and the decoding defaults
-source: phoonnx/engines/outetts.py, phoonnx/voice_index/outetts.json
+source: phoonnx/engines/outetts.py, phoonnx/engines/text_chunks.py, phoonnx/voice_index/outetts.json
 generated: no
 verify: .venv/bin/python -c "import re,sys,json; import phoonnx.engines.outetts as O; p=open('docs/training/engines/outetts.md').read().replace(chr(96),''); d={k:float(v) for k,v in re.findall(r'^\| ([a-z_]+) \| ([\d.]+) \| [A-Z]',p,re.M)}; idx=set(json.load(open('phoonnx/voice_index/outetts.json'))); l={m:set(re.findall(r'^\| (\w\w) \|',p.split('### '+m+' languages')[1].split('###')[0],re.M)) for m in ('0.6B','1B')}; w=int(re.search(r'last (\d+) tokens',p).group(1)); sys.exit(0 if d=={k:float(x) for k,x in O.OuteTTSAdapter().default_params().items()} and {f'outetts/{m}/{c}' for m in l for c in l[m]}==idx and w==O.REPETITION_WINDOW else 1)"
 see: sparktts.md, ../../cloning.md, ../../engines.md
