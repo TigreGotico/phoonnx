@@ -27,7 +27,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from phoonnx.engines.xvits import _VOICELESS as VOICELESS, voiced_effort
+from phoonnx.engines.xvits import VOICELESS, voiced_effort
 
 from ..vits import modules
 from .cfm import OTCFM, sinusoidal_embedding
