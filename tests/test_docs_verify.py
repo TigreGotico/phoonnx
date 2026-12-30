@@ -24,10 +24,10 @@ def test_the_verify_command_of_a_docs_page_exits_0(page):
     assert result.returncode == 0, result.stdout[-3000:] + result.stderr[-3000:]
 
 
-def test_the_download_table_of_choose_voice_is_the_result_file():
+def test_the_download_table_of_voice_manager_is_the_result_file():
     sizes = json.loads((ROOT / "docs/data/download_sizes.json").read_text(encoding="utf-8"))
     rows = re.findall(r"^\| `[\w-]+` \| `([^`]+)` \| (\d+) MB \|$",
-                      (ROOT / "docs/choose_voice.md").read_text(encoding="utf-8"), re.M)
+                      (ROOT / "docs/voice_manager.md").read_text(encoding="utf-8"), re.M)
     assert rows and {voice for voice, _ in rows} == set(sizes)
     assert {voice: int(mb) for voice, mb in rows} == {voice: round(size / 1e6) for voice, size in sizes.items()}
 
