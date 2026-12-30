@@ -2,7 +2,7 @@
 import huggingface_hub
 import pytest
 
-from phoonnx import model_manager
+from phoonnx import downloads
 from phoonnx.model_manager import TTSModelManager
 from tests.conftest import retry_download
 
@@ -27,7 +27,7 @@ def test_a_cached_file_of_the_deleted_mirror_does_not_bring_back_the_old_rate(tm
     folder.mkdir(parents=True)
     (folder / "model.onnx").write_bytes(b"")
     (folder / "config.json").write_text('{"audio": {"sample_rate": 16000}}')
-    monkeypatch.setattr(model_manager, "HF_HUB_CACHE", str(tmp_path / "hub"))
+    monkeypatch.setattr(downloads, "HF_HUB_CACHE", str(tmp_path / "hub"))
     monkeypatch.setattr(huggingface_hub.constants, "HF_HUB_CACHE", str(tmp_path / "hub"))
     manager = TTSModelManager(cache_path=str(tmp_path / "voices.json"))
     manager.merge_default_voices()
