@@ -309,6 +309,7 @@ def widen(audio: np.ndarray, rate: int, spans: Sequence[Tuple[str, int, int]],
     given, audio = audio, audio.copy()
     pieces: List[np.ndarray] = []
     done, phrase = 0, edges(audio, rate)[0]
+    settled = -1  # the end of the last silence that has its length
     for number, (kind, start, end) in enumerate(spans):
         first, last = max(0, start // size - 4), min(len(levels), end // size + 5)
         if last <= first:
@@ -333,8 +334,9 @@ def widen(audio: np.ndarray, rate: int, spans: Sequence[Tuple[str, int, int]],
         if excess >= rate // 100:
             stops = max(left * size, stops - excess // 2)
             starts = min((right + 1) * size, stops + excess)
-        if stops < done:  # the same silence as the mark before
+        if stops < done or low <= settled:  # the same silence as the mark before
             continue
+        settled = right
         fade_out, fade_in = min(size * 2, stops - done), min(size * 2, len(audio) - starts)
         if starts > stops:  # what is left of the silence can be shorter than a fade
             fade_out, fade_in = min(fade_out, stops - left * size), min(fade_in, (right + 1) * size - starts)
