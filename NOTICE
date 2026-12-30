@@ -132,6 +132,40 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
+x-vits
+https://github.com/femelo/x-vits
+
+phoonnx/engines/xvits.py
+phoonnx_train/xvits/
+phoonnx_train/engines/xvits.py
+the prosody input in phoonnx_train/vits/models.py, dataset.py and lightning.py
+------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 The x-vits authors
+Copyright (c) 2022 Michael Hansen (Piper, from which src/piper_train is derived)
+Copyright (c) 2021 Jaehyeon Kim (VITS)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------------
 Silero VAD
 https://github.com/snakers4/silero-vad
 
@@ -159,3 +193,22 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+------------------------------------------------------------------------------
+OmniVoice
+https://github.com/k2-fsa/OmniVoice
+
+phoonnx/engines/omnivoice/audio.py
+phoonnx/engines/omnivoice/duration.py
+phoonnx/engines/omnivoice/lang_map.py
+phoonnx/engines/omnivoice/text.py
+------------------------------------------------------------------------------
+
+Copyright 2026 Xiaomi Corp. (authors: Han Zhu)
+
+Licensed under the Apache License, Version 2.0. The text of the licence is in
+LICENSE. Changes: audio.py is written again on numpy, without torch and
+torchaudio, and uses pydub when it is installed. text.py holds three functions
+of two upstream files, and its tokenizer returns a list, not a torch tensor.
+duration.py lacks the example at the end of the file. lang_map.py is not
+changed.

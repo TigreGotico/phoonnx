@@ -427,6 +427,9 @@ class PhoonnxTTSPlugin(TTS):
              "speaker_reference_lang", "ref_lang",
              "speaker_id", "speaker",
              "length_scale", "noise_scale", "noise_w_scale"))
+        # added only when set, so the identity of a call without a style stays the same
+        if kwargs.get("style"):
+            reference += (kwargs["style"],)
         if any(value or (isinstance(value, (int, float)) and not isinstance(value, bool))
                for value in reference):
             digest = hashlib.sha1(
@@ -479,7 +482,7 @@ class PhoonnxTTSPlugin(TTS):
                 speaker_reference_lang=None,
                 ref_wav=None, ref_text=None, ref_lang=None,
                 speaker_id=None, speaker=None,
-                length_scale=None, noise_scale=None, noise_w_scale=None):
+                length_scale=None, noise_scale=None, noise_w_scale=None, style=None):
         """
         Synthesize the given text into speech and write the result to the specified WAV file.
 
@@ -501,6 +504,8 @@ class PhoonnxTTSPlugin(TTS):
             length_scale, noise_scale, noise_w_scale (float or str, optional):
                 Speaking rate and the two sampling noises of engines that
                 expose them. Query parameters arrive as strings.
+            style (str, optional): Speaking style of a voice that has styles
+                (x-vits, LibraTTS). Other voices ignore it.
 
         Every caller-supplied value overrides the configured default, so one
         server can clone a different voice per request. These are named
@@ -548,7 +553,9 @@ class PhoonnxTTSPlugin(TTS):
                     None, "speaker_reference_lang", "ref_lang"))
             spoken = lang or (self.lang if voice_info.langs else None)
             asked_of_many = lang and voice_info.langs
+            style = style or self._cfg_opt(None, "style")
             synth_params = SynthesisConfig(
+                extra={"style": style} if style else {},
                 # A voice of a model that is told its language as a tag (SuperTonic), or a
                 # multi-language voice, speaks the language of the call. A multi-language
                 # voice refuses a call language that it lacks. With no call language, only

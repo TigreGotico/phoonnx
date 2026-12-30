@@ -284,6 +284,25 @@ class TestGetTts(unittest.TestCase):
         cfg = self._synth_config_from_call(v.tts_voice)
         self.assertEqual((cfg.noise_scale, cfg.length_scale, cfg.noise_w_scale), (None, None, None))
 
+    def test_style_of_the_call_or_of_the_config_reaches_the_engine_options(self):
+        v = _FakeVoiceInfo("OpenVoiceOS/v")
+        plugin, _ = _make_plugin(config={"style": "sad"}, voices=[v])
+        with patch.object(opm, "wave"):
+            plugin.get_tts("hi", "/tmp/out.wav")
+            plugin.get_tts("hi", "/tmp/out.wav", style="happy")
+        configured, called = [next(value for value in (*call.args, *call.kwargs.values())
+                                   if isinstance(value, SynthesisConfig))
+                              for call in v.tts_voice.synthesize_wav.call_args_list]
+        self.assertEqual(dict(configured.extra), {"style": "sad"})
+        self.assertEqual(dict(called.extra), {"style": "happy"})
+
+    def test_no_style_leaves_the_engine_options_empty(self):
+        v = _FakeVoiceInfo("OpenVoiceOS/v")
+        plugin, _ = _make_plugin(voices=[v])
+        with patch.object(opm, "wave"):
+            plugin.get_tts("hi", "/tmp/out.wav")
+        self.assertEqual(dict(self._synth_config_from_call(v.tts_voice).extra), {})
+
     def test_documented_underscore_config_keys_are_honoured(self):
         """Regression: documented keys (noise_scale, length_scale, noise_w,
         enable_phonetic_spellings) used to be ignored due to key drift."""
@@ -854,6 +873,8 @@ class TestPiperVoiceNames(unittest.TestCase):
         self.assertNotEqual(tts_id(speaker_id=0), base)
         self.assertNotEqual(tts_id(noise_scale=0.0), base)
         self.assertNotEqual(tts_id(noise_w_scale=0), base)
+        self.assertNotEqual(tts_id(style="happy"), base)
+        self.assertNotEqual(tts_id(style="happy"), tts_id(style="sad"))
         for unset in ({"speaker_reference": ""}, {"ref_text": ""}, {"speaker": ""},
                       {"speaker_id": False}, {"speaker_reference": []}):
             self.assertEqual(tts_id(**unset), base, unset)

@@ -76,6 +76,7 @@ python -m phoonnx_train.export_onnx CHECKPOINT --config CONFIG [options]
 | `-p, --piper` | off | Also write a Piper config |
 | `-a, --add-phoneme-alignment` | off | Add the phoneme duration tensor as an extra ONNX output (VITS only). See [Phoneme alignment](../alignment.md#exporting-a-model-with-alignment-support) |
 | `--g2p` | off | `phonevits` only. Also write `<stem>.g2p.onnx`, the text encoder and the IPA head. See [PhoneVITS export](phonevits.md#export) |
+| `--bundle PATH` | none | `xvits` only. The `xvits.json` of the voice, which the `bundle` stage of the recipe writes. The export then writes a voice folder. See [x-vits export](engines/xvits.md#export) |
 
 `--engine` selects the export procedure and the metadata format of that engine. The output file names depend on the engine. `<checkpoint>` is the file name of the checkpoint, and `<stem>` is that name without `.ckpt`:
 
@@ -183,4 +184,4 @@ The same voice exports for Piper, because Piper joins `a` and `ɪ` into `aɪ` th
 
 ---
 
-[← PhoneVITS](phonevits.md) · [Home](../index.md) · [Matcha-TTS →](engines/matcha.md)
+[← PhoneVITS](phonevits.md) · [Home](../index.md) · [Training engine contract →](engine_contract.md)

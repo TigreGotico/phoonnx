@@ -25,6 +25,7 @@ import onnxruntime
 from phoonnx.audio_fx import resample_rate
 from phoonnx.encoders import Encoder, TextEncoder
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
+from phoonnx.engines.token_loop import read_kv_shape
 from phoonnx.providers import make_session
 
 S3GEN_SR = 24000
@@ -124,15 +125,9 @@ class ChatterboxAdapter(BaseOnnxAdapter):
             self.cond_decoder = sess(ep["conditional_decoder_path"])
 
     def _read_kv_shape(self, session: onnxruntime.InferenceSession) -> None:
-        names = [i.name for i in session.get_inputs()]
-        self.past_names = [n for n in names if n.startswith("past_key_values")]
-        self.lm_needs_pos = "position_ids" in names
-        for i in session.get_inputs():
-            if i.name.startswith("past_key_values"):
-                shape = i.shape   # [B, num_kv_heads, seq, head_dim]
-                self.num_kv_heads = int(shape[1])
-                self.head_dim = int(shape[3])
-                break
+        self.lm_needs_pos = any(i.name == "position_ids" for i in session.get_inputs())
+        self.past_names, self.num_kv_heads, self.head_dim = read_kv_shape(session,
+                                                                          "past_key_values")
 
     def synthesize(self, request: AdapterSynthesisRequest,
                    session: onnxruntime.InferenceSession) -> AdapterSynthesisResult:

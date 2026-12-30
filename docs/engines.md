@@ -131,7 +131,7 @@ Each row is a name in the inference registry. A voice selects the adapter when i
 | `outetts` | `OuteTTSAdapter` | `phoonnx/engines/outetts.py` | only the engine name. See [OuteTTS](training/engines/outetts.md). |
 | `arktts` | `ArkTTSAdapter` | `phoonnx/engines/arktts.py` | only the engine name. See [ArkTTS](training/engines/arktts.md). |
 | `llasa` | `LlasaAdapter` | `phoonnx/engines/llasa.py` | only the engine name. Llasa-1B with the XCodec2 decoder, 16 kHz. |
-| `omnivoice` | `OmniVoiceAdapter` | `phoonnx/engines/omnivoice.py` | only the engine name. See [OmniVoice](training/engines/omnivoice.md). |
+| `omnivoice` | `OmniVoiceAdapter` | `phoonnx/engines/omnivoice/adapter.py` | only the engine name. See [OmniVoice](training/engines/omnivoice.md). |
 | `indic_parler` | `IndicParlerAdapter` | `phoonnx/engines/indic_parler.py` | the inputs `codec_input_ids`, `prompt_input_ids` and `encoder_hidden_states`. See [Indic Parler-TTS](training/engines/indic_parler.md). |
 | `orpheus` | `OrpheusAdapter` | `phoonnx/engines/orpheus.py` | only the engine name. It needs a GPU for real-time speech. See [Orpheus](orpheus.md). |
 | `magpie` | `MagpieAdapter` | `phoonnx/engines/magpie.py` | `model_type` set to `magpie-tts`, or the inputs `attn_prior`, `cross_k`, `self_k` and `cond_mask`. Five fixed voices and no cloning. See [Magpie sub-tokenizers](#magpie-sub-tokenizers). |
@@ -151,7 +151,6 @@ Each other registered adapter loads at least one voice of `phoonnx/voice_index/`
 | `vits_streaming` | It is a mode of a VITS voice, not a voice. A config with `"streaming": true` selects it, and phoonnx splits the model on the first load. See [streaming](streaming.md). |
 | `yourtts` | `OpenVoiceOS-Model-Exports/yourtts-multi-graphemes` holds the model and six fixed-speaker configs, in English and Portuguese. The index has no entry for them. |
 | `zipvoice` | It clones from a reference clip and its transcript on each request, and the Phoonnx organisation has no converted ZipVoice model. |
-| `xvits` | The weights of `fdemelo/x-vits` are CC BY-NC 4.0, and the Phoonnx organisation has no mirror of them. |
 
 `tests/test_engine_coverage.py` fails when an adapter has no voice and is not in this table.
 
@@ -355,7 +354,7 @@ The table has one row for each name in the inference registry (`phoonnx.engines.
 | `vits_prior_split` | `VitsPriorSplitAdapter` | R4.8 | none | 2 | no |  |
 | `vits_streaming` | `VitsStreamingAdapter` | R4.8 | `ensure_split_vits` on a `vits` export | 0 | no | R2.7 |
 | `vosk` | `VitsAdapter` | R4.8 | none | 3 | no |  |
-| `xvits` | `XVitsAdapter` | R4.8 | none | 0 | no | R2.7 |
+| `xvits` | `XVitsAdapter` | `xvits` | `export_onnx` | 3 | no |  |
 | `yourtts` | `YourTTSAdapter` | `yourtts` | `export_onnx`, `scripts/conversion/yourtts` | 0 | no | R2.7 |
 | `zipvoice` | `ZipVoiceAdapter` | `zipvoice` | `export_onnx` | 0 | no | R2.7 |
 <!-- engine-matrix:end -->
@@ -460,6 +459,7 @@ syn = SynthesisConfig(
    - Write `create_model`, `export_onnx` and `quality_presets`.
    - Override `load_checkpoint()` if the engine needs its own resume logic.
    - Call `register_engine()` in your module.
+   - See the [training engine contract](training/engine_contract.md) for the files and the registered engines.
 
 3. Packaging:
    - Make sure that registration runs. The built-in engines register in `_register_builtins()` of `phoonnx/engines/__init__.py` and `phoonnx_train/engines/__init__.py`. A module of your own registers when something imports it.
