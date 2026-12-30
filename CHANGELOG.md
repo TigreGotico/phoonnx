@@ -1,5 +1,23 @@
 # Changelog
 
+## [15.3.1a6](https://github.com/TigreGotico/phoonnx/tree/15.3.1a6) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.1a5...15.3.1a6)
+
+**Merged pull requests:**
+
+- fix\(scripts\): the conversion scripts read no code and no graph from a fixed /tmp name [\#1648](https://github.com/TigreGotico/phoonnx/pull/1648) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: merge three pairs of pages that overlap and rename the voice QA page [\#1644](https://github.com/TigreGotico/phoonnx/pull/1644) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(engines\): the codec-LM engines share the token loop parts that are equal [\#1639](https://github.com/TigreGotico/phoonnx/pull/1639) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(engines\): the mel adapters share one vocoder build [\#1637](https://github.com/TigreGotico/phoonnx/pull/1637) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs\(train\): the contract of a training engine, with a test [\#1631](https://github.com/TigreGotico/phoonnx/pull/1631) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(styletts2\): the two decoders share their blocks [\#1629](https://github.com/TigreGotico/phoonnx/pull/1629) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(model-manager\): downloads and precision have their own modules [\#1628](https://github.com/TigreGotico/phoonnx/pull/1628) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(scripts\): card\_examples is a package with one module per engine family [\#1627](https://github.com/TigreGotico/phoonnx/pull/1627) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(tools\): the licence report has one record per model repository [\#1625](https://github.com/TigreGotico/phoonnx/pull/1625) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor: the OmniVoice engine is one package and phoonnx/thirdparty is gone [\#1619](https://github.com/TigreGotico/phoonnx/pull/1619) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(tests\): delete the temp folder of each test that passes [\#1615](https://github.com/TigreGotico/phoonnx/pull/1615) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.3.1a5](https://github.com/TigreGotico/phoonnx/tree/15.3.1a5) (2026-12-30)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.1a4...15.3.1a5)
@@ -282,7 +300,6 @@
 **Merged pull requests:**
 
 - fix: read each relative file of a voice config from the config folder [\#1477](https://github.com/TigreGotico/phoonnx/pull/1477) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(index\): pin IberianVITS\_dii\_o2i to 7c51e360 \(trimmed o2i revision\) [\#1467](https://github.com/TigreGotico/phoonnx/pull/1467) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [14.0.2a1](https://github.com/TigreGotico/phoonnx/tree/14.0.2a1) (2026-12-22)
 
