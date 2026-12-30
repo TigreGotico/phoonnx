@@ -725,7 +725,10 @@ class PiperLoader(ConfigLoader):
         config["bos"] = DEFAULT_BOS_TOKEN
         config["eos"] = DEFAULT_EOS_TOKEN
 
-        tokenizer = from_piper_config(config, decompose=not cls.made_by_phoonnx(config))
+        # x-vits trains with the phonemizer of its own Piper fork, which looks up each
+        # espeak-ng symbol as it comes, so "ç" keeps its own id.
+        tokenizer = from_piper_config(config, decompose=not cls.made_by_phoonnx(config)
+                                      and request.engine not in (Engine.XVITS, Engine.XVITS.value))
         add_diacritics, diacritizer_model = is_arabic(lang_code or ""), None
         if piper_type is not None or cls.trained_on_split_diphthongs(config):
             tokenizer.fold_compounds = False

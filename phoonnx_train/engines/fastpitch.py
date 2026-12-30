@@ -296,7 +296,7 @@ class ForwardTTSTrainingEngine(BaseTrainingEngine):
 
         try:
             import librosa
-            from phoonnx_train.vendor.f0 import extract_f0, extract_f0_world, get_extractor_tag
+            from phoonnx_train.f0 import extract_f0, extract_f0_world, get_extractor_tag
         except ImportError:
             _LOG.warning(
                 "librosa not installed — skipping F0 extraction "

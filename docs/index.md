@@ -70,7 +70,7 @@ Each engine has its own page, with what it is, the extra it needs, how to get or
 - [Mixer-TTS](training/engines/mixertts.md): load and train Mixer-TTS voices.
 - [OptiSpeech](training/engines/optispeech.md): load and train OptiSpeech voices.
 - [FastPitch](training/engines/fastpitch.md): load, convert and train FastPitch voices.
-- [x-vits](training/engines/xvits.md): run the x-vits voice with its styles and stressed words.
+- [x-vits](training/engines/xvits.md): run an x-vits voice with its styles and stressed words, and train one.
 - [ZipVoice](training/engines/zipvoice.md): clone with ZipVoice, and train and export a ZipVoice model.
 - [Chatterbox](training/engines/chatterbox.md): clone a voice with Chatterbox and control its expressiveness.
 - [Spark-TTS](training/engines/sparktts.md): the Spark-TTS preset speakers and cloning.

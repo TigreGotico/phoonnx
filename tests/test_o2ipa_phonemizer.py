@@ -5,6 +5,8 @@ extras), so it is imported unconditionally -- no importorskip.
 """
 import pytest
 
+from orthography2ipa import packaged_lexicon
+
 from phoonnx.config import PhonemeType, Alphabet
 from scriptconv.phonemizers import get_phonemizer
 from scriptconv.phonemizers.o2ipa import Orthography2IPAPhonemizer
@@ -54,3 +56,14 @@ def test_instance_caches_engines():
     p.phonemize_string("mundua", "eu")
     resolved = Orthography2IPAPhonemizer.get_lang("eu")
     assert list(p._cache) == [(resolved, None)]
+
+
+# INT pronunciation data: functie [ˈfʏŋksi], machine [maːˈʃinə]. Infopédia: tele- [tɛlɛ].
+@pytest.mark.parametrize("lang,word,sound", [
+    ("nl-NL", "functiegroep", "ksi"),
+    ("nl-NL", "machinebouw", "ʃin"),
+    ("pt-PT", "teletrabalho", "tɛlɛ"),
+])
+def test_a_compound_that_no_lexicon_lists_keeps_the_sounds_of_its_parts(lang, word, sound):
+    assert word not in packaged_lexicon(lang, patches=True)
+    assert sound in Orthography2IPAPhonemizer().phonemize_string(word, lang)

@@ -173,6 +173,7 @@ The plugin reads these synthesis options from its config. Each option has an und
 | Phoneme length | `length_scale`, `length-scale` | VITS length scale |
 | Phoneme width noise | `noise_w_scale`, `noise_w`, `noise-w` | VITS noise W scale |
 | Speaker | `speaker_id`, `speaker` | Multi-speaker selection, see above |
+| Style | `style` | Speaking style of a voice that has styles, such as an [x-vits](training/engines/xvits.md) voice. Other voices ignore it |
 | Reference clip | `speaker_reference`, `ref_wav`, `clone_voice` | Cloning reference audio |
 | Reference text | `speaker_reference_text`, `ref_text` | In-context reference transcription |
 | Reference lang | `speaker_reference_lang`, `ref_lang` | In-context reference language |
@@ -310,7 +311,7 @@ plugin = PhoonnxTTSPlugin(config={
 
 | Method | Description |
 |--------|-------------|
-| `get_tts(sentence, wav_file, lang=None, voice=None, ...)` | Synthesize `sentence`, write it to the WAV file path, and return `(wav_file, None)`. `lang` and `voice` select the voice for one call. Without `voice`, a call in the language of the plugin speaks the configured `voice`, and a call in another language uses the default voice of that language. The other keyword arguments set cloning (`speaker_reference`, `ref_wav` and the others), the speaker (`speaker_id`, `speaker`) and the scales (`length_scale`, `noise_scale`, `noise_w_scale`) for one call |
+| `get_tts(sentence, wav_file, lang=None, voice=None, ...)` | Synthesize `sentence`, write it to the WAV file path, and return `(wav_file, None)`. `lang` and `voice` select the voice for one call. Without `voice`, a call in the language of the plugin speaks the configured `voice`, and a call in another language uses the default voice of that language. The other keyword arguments set cloning (`speaker_reference`, `ref_wav` and the others), the speaker (`speaker_id`, `speaker`), the scales (`length_scale`, `noise_scale`, `noise_w_scale`) and the `style` for one call |
 | `get_default_voice(lang)` | Return the default `TTSModelInfo` for a language, from `lang2voice`, the environment or the voice index |
 | `refresh_voices(force=False)` | Merge the bundled voice index into the voice list, when the list is empty or `force` is set |
 

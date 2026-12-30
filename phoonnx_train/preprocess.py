@@ -432,7 +432,8 @@ def next_result(result_queue: Queue, task_queue: JoinableQueue,
     "speaker_id",
     type=int,
     default=None,
-    help="Specify a fixed speaker ID (0, 1, etc.) for a single speaker dataset.",
+    help="Write a fixed speaker ID (0, 1, etc.) in each row of a single speaker dataset. "
+         "The trained voice still has one speaker and no speaker input.",
 )
 @click.option(
     "--phoneme-type",

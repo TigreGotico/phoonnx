@@ -242,6 +242,15 @@ class BaseOnnxAdapter(ABC):
     # Optional
     # ------------------------------------------------------------------
 
+    def output_gain(self, params: Mapping[str, Any]) -> float:
+        """The factor of the audio of a call with the request *params*.
+
+        ``TTSVoice`` applies it after it levels the sentence. A level that is part of the
+        voice, such as a quiet whisper style, comes from here, because the levelling of the
+        sentence would remove it from the audio of the engine.
+        """
+        return 1.0
+
     def length_scale_params(self, length_scale: float) -> Dict[str, float]:
         """The engine's own speed parameters for a VITS-style ``length_scale``.
 

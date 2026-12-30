@@ -407,29 +407,6 @@ def export(model_dir: str, out_dir: Path) -> None:
         encoding="utf-8")
 
 
-# The voice-index row to add once the mirror is published. It is written here
-# rather than committed to phoonnx/voice_index/styletts2.json, because an entry
-# whose URLs do not resolve yet is a voice the index offers and cannot load.
-VOICE_INDEX_ENTRY = {
-    "TigreGotico/phoonnx_kab_male_matoub": {
-        "voice_id": "TigreGotico/phoonnx_kab_male_matoub",
-        "model_url": "<mirror>/model.onnx",
-        "config_url": "<mirror>/config.json",
-        "style_url": "<mirror>/style.bin",
-        "vocab_url": None,
-        "tokenizer_config_url": None,
-        "tokens_url": None,
-        "phoneme_map_url": None,
-        "phoneme_type": "matoub_kab",
-        "alphabet": "ipa",
-        "engine": "styletts2",
-        "lang": "kab",
-        "license": LICENSE,
-        "license_source": LICENSE_SOURCE,
-    }
-}
-
-
 def main() -> int:
     if len(sys.argv) != 3:
         print(__doc__)

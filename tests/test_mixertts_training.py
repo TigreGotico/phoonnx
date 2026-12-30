@@ -107,7 +107,7 @@ def test_extra_preprocess_missing_deps_returns_empty(monkeypatch, tmp_path):
     real_import = builtins.__import__
 
     def fake_import(name, *a, **k):
-        if name in ("librosa", "phoonnx_train.vendor.f0"):
+        if name in ("librosa", "phoonnx_train.f0"):
             raise ImportError(name)
         return real_import(name, *a, **k)
 
