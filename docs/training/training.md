@@ -127,6 +127,7 @@ chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 | `--default-root-dir DIR` | none | The folder for logs and checkpoints |
 | `--seed INT` | `1234` | The random seed |
 | `--resume-from-checkpoint PATH` | none | Resume the run of a Lightning checkpoint, a URL or a remote path. The [warning about checkpoints](#resuming-and-fine-tuning) applies. A local file that Lightning did not write loads as weights only, and the log gives a warning. For `vits`, such a file holds `state_dict` and `hyper_parameters`, the keys of a Lightning checkpoint. A `vits` checkpoint with no language embedding also loads as weights only when the model has one (see [A voice with a language input](#a-voice-with-a-language-input)) |
+| `--weights-only` | off | Take only the weights of `--resume-from-checkpoint`. The optimizer state, the epoch and the step count start again, so `--max-epochs` counts from zero |
 | `--resume-from-single-speaker-checkpoint PATH` | none | Change a single-speaker checkpoint into a multi-speaker model and continue. The [warning about checkpoints](#resuming-and-fine-tuning) applies |
 | `--discard-encoder` | off | Do not load the encoder weights of the base checkpoint. Not every engine supports it |
 | `--input-layer ids\|residual\|composition` | `ids` | The input of the VITS text encoder. `ids` learns one vector per id. `residual` and `composition` read `--input-features` (see [Training with a feature table](#training-with-a-feature-table)) |
@@ -179,12 +180,13 @@ There is no `--learning-rate` flag. The engine and its quality preset set the op
 | `styletts2-plbert` | StyleTTS2 prosodic text encoder (PL-BERT) | An auxiliary model |
 | `styletts2-pitch` | StyleTTS2 JDC pitch extractor | An auxiliary model |
 | `rapido` | Rápido | See the [Rápido guide](engines/rapido.md) |
+| `xvits` | x-vits, VITS with a prosody input, styles and stressed words | One stage of a recipe. See the [x-vits guide](engines/xvits.md#train-a-voice) |
 
 `--quality` selects a preset that the engine defines:
 
 | Presets | Engines |
 |---|---|
-| `x-low`, `medium`, `high` | `vits`, `phonevits`, `glowtts`, `matcha`, `fastpitch`, `speedyspeech`, `mixer`, `mixertts`, `optispeech`, `yourtts` |
+| `x-low`, `medium`, `high` | `vits`, `phonevits`, `glowtts`, `matcha`, `fastpitch`, `speedyspeech`, `mixer`, `mixertts`, `optispeech`, `yourtts`, `xvits` |
 | `low`, `medium`, `high` | `styletts2` |
 | `base`, `low` | `zipvoice`, `supertonic`, `rapido` |
 | `low`, `medium` | `styletts2-aligner`, `styletts2-plbert` |

@@ -162,6 +162,9 @@ def test_a_guidance_of_zero_is_a_weight_and_an_empty_style_is_no_style():
     assert energy() == pytest.approx(0.4, abs=1e-6)
     adapter.synthesize(_request(style="", emphasis="none"), _encoder())
     assert energy() == pytest.approx(0.4, abs=1e-6)  # the free prosody
+    # an empty string is an absent option
+    adapter.synthesize(_request(style="happy", emphasis="none", guidance="", prosody_temperature=""), _encoder())
+    assert energy() == pytest.approx(-0.2, abs=1e-6)
 
 
 def test_an_unvoiced_style_has_no_pitch_and_no_voicing():
@@ -360,29 +363,15 @@ def test_a_piper_config_of_an_x_vits_voice_keeps_a_precomposed_symbol_as_one_id(
     assert piper.tokenizer.vocabulary.char2idx["ç"] == [5, 7]
 
 
-def test_the_word_readings_file_of_a_config_is_the_phonemizer_model(tmp_path):
+def test_a_voice_gives_the_phonemizer_no_file_of_its_own(tmp_path):
     _encoder_graph(tmp_path / "encoder.onnx")
-    readings = {"language": "nl-NL", "lexicon": {"fiets": "ˈfiːts"}}
-    (tmp_path / "pronunciation.json").write_text(json.dumps(readings), encoding="utf-8")
+    (tmp_path / "pronunciation.json").write_text(
+        json.dumps({"language": "nl-NL", "lexicon": {"fiets": "ˈfiːts"}}), encoding="utf-8")
     config = {**CONFIG, "engine": "xvits", "phoneme_type": "orthography2ipa", "alphabet": "ipa",
               "lang_code": "nl-NL", "phonemizer_model": "", "pronunciation": "pronunciation.json"}
     (tmp_path / "config.json").write_text(json.dumps(config), encoding="utf-8")
     voice = TTSVoice.load(tmp_path / "encoder.onnx", config_path=tmp_path / "config.json")
-    assert voice.config.phonemizer_model == str(tmp_path / "pronunciation.json")
-    # a phonemizer model that the config names wins
-    (tmp_path / "own.json").write_text(json.dumps(readings), encoding="utf-8")
-    (tmp_path / "config.json").write_text(
-        json.dumps({**config, "phonemizer_model": str(tmp_path / "own.json")}), encoding="utf-8")
-    voice = TTSVoice.load(tmp_path / "encoder.onnx", config_path=tmp_path / "config.json")
-    assert voice.config.phonemizer_model == str(tmp_path / "own.json")
-
-
-def test_an_espeak_voice_ignores_a_word_readings_file(tmp_path):
-    _encoder_graph(tmp_path / "encoder.onnx")
-    (tmp_path / "config.json").write_text(
-        json.dumps({**PIPER_CONFIG, "pronunciation": "pronunciation.json"}), encoding="utf-8")
-    voice = TTSVoice.load(tmp_path / "encoder.onnx", config_path=tmp_path / "config.json")
-    assert not voice.config.phonemizer_model
+    assert voice.config.phonemizer_model == ""
 
 
 def test_a_piper_voice_still_reads_a_precomposed_symbol_as_two_ids(tmp_path):
@@ -437,20 +426,17 @@ def test_the_index_holds_the_three_published_voices(index):
 def test_each_file_of_a_voice_comes_from_one_pinned_commit_of_its_repository(index):
     for voice_id, entry in index.items():
         urls = {"model": entry["model_url"], "config": entry["config_url"], **entry["aux_model_urls"]}
-        if entry.get("dictionary_url"):
-            urls["dictionary"] = entry["dictionary_url"]
         matches = {key: PINNED.match(url) for key, url in urls.items()}
         assert all(matches.values()), voice_id
         assert {m.group(1) for m in matches.values()} == {voice_id}
         assert len({m.group(2) for m in matches.values()}) == 1
         names = {key: m.group(3) for key, m in matches.items()}
         assert names.pop("model") == "encoder.onnx" and names.pop("config") == "config.json"
-        assert names.pop("dictionary", "pronunciation.json") == "pronunciation.json"
         assert names == FILES
 
 
-def test_only_the_voice_that_reads_with_orthography2ipa_has_a_word_readings_file(index):
-    assert {v for v, e in index.items() if e.get("dictionary_url")} == {"fdemelo/x-vits-clone496-emotional"}
+def test_no_voice_has_a_pronunciation_file_of_its_own(index):
+    assert [v for v, e in index.items() if e.get("dictionary_url") or e.get("phonemizer_model")] == []
     assert index["fdemelo/x-vits"]["phonemizer_lang"] == "en"
     assert index["fdemelo/x-vits-thorsten-emotional"]["phonemizer_lang"] == "de"
 
