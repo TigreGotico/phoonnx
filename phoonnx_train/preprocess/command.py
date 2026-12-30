@@ -1,4 +1,4 @@
-import logging
+"""The preprocess command and its options."""
 import os
 from collections import Counter
 from pathlib import Path
@@ -7,17 +7,9 @@ from typing import Dict, Optional, Tuple
 import click
 
 from phoonnx.config import PhonemeType, Alphabet, lang_key
+from phoonnx_train.preprocess.pipeline import run
 from phoonnx_train.preprocess.settings import Settings
-from phoonnx_train.preprocess.workers import process_utterances
-from phoonnx_train.preprocess.identity import prepare_text, record_phonemizer
-from phoonnx_train.preprocess.checks import check_options
-from phoonnx_train.preprocess.dataset import assign_speakers, check_leaks, load_sources
-from phoonnx_train.preprocess.resume import read_prior_config, resume_manifest, resumed_options
-from phoonnx_train.preprocess.filtering import filter_utterances
-from phoonnx_train.preprocess.phoneme_map import build_phoneme_map, dataset_config
-from phoonnx_train.preprocess.writer import log_summary, publish_dataset, write_config, write_dataset
 
-_LOGGER = logging.getLogger("preprocess")
 
 def _parse_lang_id_map(ctx: click.Context, param: click.Parameter, text: Optional[str]) -> Dict[str, int]:
     """The map of ``--lang-id-map``: ``'pt=0,pt-PT=1'`` gives ``{"pt": 0, "pt-PT": 1}``."""
@@ -522,67 +514,4 @@ def cli(
         ValueError: If finetuning with a previous config and the new dataset contains phonemes not present in that config and drop_extra_phonemes is False.
     """
     # the parameters are the only locals here, and each names a field of Settings
-    settings = Settings(**locals())
-    checked = check_options(settings)
-    settings, config, sources = checked.settings, checked.config, checked.sources
-    num_langs, test_hashes = checked.num_langs, checked.test_hashes
-    language_id, corpus_only_map = settings.language_id, settings.corpus_only_map
-
-    # Create directories
-    config.output_dir.mkdir(parents=True, exist_ok=True)
-    config.cache_dir.mkdir(parents=True, exist_ok=True)
-
-    utterances, audio_dirs, audio_base = load_sources(settings, config, sources)
-
-    utterances, leaks_dropped = check_leaks(settings, utterances, test_hashes)
-
-    resume_rows, utterances, audio_base = resume_manifest(settings, config, utterances, audio_dirs,
-                                                          audio_base, test_hashes)
-    if not utterances:
-        return
-
-    if quality_filters:
-        utterances = filter_utterances(settings, config, utterances)
-        if not utterances:
-            # A row the filter dropped never reaches dataset.jsonl, so a resume
-            # meets it again as new; the manifest it resumes stays as it is.
-            if resume_rows:
-                _LOGGER.info("Resume: the filters dropped every new row, nothing new to write.")
-                return
-            raise click.ClickException("No utterances left after quality filtering.")
-
-    num_utterances: int = len(utterances)
-    _LOGGER.info("Found %d utterances.", num_utterances)
-
-    speakers = assign_speakers(utterances)
-    speaker_counts, is_multispeaker, speaker_ids = speakers
-
-    # --- Single Pass: Process audio/phonemes and collect results ---
-    _LOGGER.info("Starting single pass processing with %d workers...", config.max_workers)
-
-    keep_punctuation = resumed_options(config, resume_rows, keep_punctuation)
-
-    make_frontend, phonemizer = prepare_text(config, utterances, keep_punctuation, lang_column, lang_id_map)
-    processed = process_utterances(config, utterances, make_frontend)
-    processed_utterances = processed.utterances
-
-    final_phoneme_id_map, prev_num_symbols = build_phoneme_map(settings, phonemizer, processed)
-
-    config_data = dataset_config(settings, config, num_langs, keep_punctuation, phonemizer, speakers,
-                                 final_phoneme_id_map, prev_num_symbols)
-
-    prior_config = read_prior_config(config, resume_rows)
-
-    dataset_tmp = config.output_dir / "dataset.jsonl.tmp"
-    counts, phone_rows = write_dataset(settings, config, config_data, processed_utterances, speakers,
-                                       resume_rows, audio_base, dataset_tmp)
-    publish_dataset(settings, config, config_data, counts, phone_rows, dataset_tmp, test_hashes, leaks_dropped)
-
-    record_phonemizer(config_data, phonemizer, config.language, counts, prior_config, resume_rows)
-
-    write_config(config_data, config.output_dir)
-
-    log_summary(len(utterances), counts, phone_rows)
-
-
-# -----------------------------------------------------------------------------
+    run(Settings(**locals()))

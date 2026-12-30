@@ -35,6 +35,7 @@ MODULE_EXTRAS = {
     "engines/yourtts.py": [],
     "engines/zipvoice.py": [],
     "preprocess/command.py": ["train-data"],
+    "preprocess/pipeline.py": ["train-data"],
     "preprocess/dataset.py": ["train-data"],
     "preprocess/checks.py": ["train-data"],
     "preprocess/settings.py": ["train-data"],
