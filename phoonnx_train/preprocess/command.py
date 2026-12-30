@@ -3,18 +3,13 @@ import logging
 import os
 from collections import Counter
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple, Any
+from typing import Dict, Optional, Tuple
 
 import click
-import torch
 
-from phoonnx.config import PhonemeType, Alphabet, lang_id_for, lang_key
-from phoonnx.tokenizer import TTSTokenizer
-from phoonnx_train.leak_check import describe
-from phoonnx_train.preprocess.phonevits_rows import check_unreadable, phonevits_fields, phonevits_symbols
+from phoonnx.config import PhonemeType, Alphabet, lang_key
 from phoonnx_train.preprocess.settings import Settings
 from phoonnx_train.preprocess.workers import process_utterances
-from phoonnx_train.preprocess.writer import _CACHE_PATH_FIELDS, PathEncoder
 from phoonnx_train.preprocess.identity import (phonemizer_identity, phonemizer_registry,
                                               prepare_text)
 from phoonnx_train.preprocess.checks import check_options
@@ -22,6 +17,7 @@ from phoonnx_train.preprocess.dataset import assign_speakers, check_leaks, load_
 from phoonnx_train.preprocess.resume import read_prior_config, resume_manifest, resumed_options
 from phoonnx_train.preprocess.filtering import filter_utterances
 from phoonnx_train.preprocess.phoneme_map import build_phoneme_map, dataset_config
+from phoonnx_train.preprocess.writer import publish_dataset, write_dataset
 
 _LOGGER = logging.getLogger("preprocess")
 
@@ -579,165 +575,10 @@ def cli(
 
     prior_config = read_prior_config(config, resume_rows)
 
-    # The cache path override replaces the parent of --cache-dir, or
-    # --output-dir by default, and keeps the rest.
-    cache_base = config.cache_dir.parent if cache_dir else config.output_dir
-
-    # --- Apply final phoneme IDs and write dataset.jsonl ---
-    # Writes go to a temp file and are atomically renamed into place so an
-    # interrupted run never leaves a half-written manifest. With --resume the
-    # already-processed rows are re-emitted first, then the new rows appended.
-    # Counted here rather than off the result queue: three paths below drop a
-    # collected utterance before it reaches the manifest, so queue-side counts
-    # describe more rows than the file holds.
-    _LOGGER.info("Writing dataset.jsonl...")
-    valid_utterances_count: int = 0
-    written_phonemized: int = 0
-    written_from_column: int = 0
-
-    tokenizer = TTSTokenizer.from_phoonnx_config(config_data)
-    grapheme_id_map: Dict[str, int] = {}
-    unit_lists: Dict[int, List[Tuple[int, Optional[str]]]] = {}
-    segment_ids: Dict[str, int] = {}
-    teacher_tokenizer = None
-    unreadable: Counter = Counter()
-    teacher_missing: Counter = Counter()
-    if phonevits:
-        from phoonnx_train.phonevits.units import phone_units
-        unit_lists = {id(utt): phone_units(utt.phonemes or (), joined=not utt.phonemes_precomputed,
-                                           dropped=unreadable)
-                      for utt in processed_utterances}
-        check_unreadable(unreadable, "phonematcher cannot read", allow_unreadable, "--allow-unreadable")
-        grapheme_id_map, segment_ids = phonevits_symbols(config_data, processed_utterances, unit_lists)
-        if teacher_config:
-            teacher_tokenizer = TTSTokenizer.from_phoonnx_config(json.loads(teacher_config.read_text(encoding="utf-8")))
-    mixable_count: int = 0
-
     dataset_tmp = config.output_dir / "dataset.jsonl.tmp"
-    with open(dataset_tmp, "w", encoding="utf-8") as dataset_file:
-        for row in resume_rows:
-            json.dump(row, dataset_file, ensure_ascii=False, cls=PathEncoder)
-            print("", file=dataset_file)
-            valid_utterances_count += 1
-
-        training_engine = None
-        engine_kwargs = {}
-        if engine:
-            from phoonnx_train.engines import get_engine
-
-            training_engine = get_engine(engine)
-            if speaker_encoder_path:
-                engine_kwargs["speaker_encoder_path"] = speaker_encoder_path
-            if language_id is not None:
-                engine_kwargs["language_id"] = language_id
-            if f0_method:
-                engine_kwargs["f0_method"] = f0_method
-
-        for utt in processed_utterances:
-            if is_multispeaker and utt.speaker is not None:
-                if utt.speaker not in speaker_ids:
-                    _LOGGER.error("Speaker '%s' not in speaker_id_map. This indicates an issue with your metadata.csv file.", utt.speaker)
-                    continue
-                utt.speaker_id = speaker_ids[utt.speaker]
-
-            fields: Dict[str, Any] = {}
-            if phonevits:
-                fields = phonevits_fields(utt, unit_lists[id(utt)], grapheme_id_map, segment_ids, teacher_tokenizer,
-                                       teacher_missing)
-                # the generic loader reads the length of phoneme_ids
-                utt.phoneme_ids = fields["phone_ids"] if unit_lists[id(utt)] else []
-            elif utt.phonemes:
-                # Apply the final phoneme ID map to each utterance
-                utt.phoneme_ids = tokenizer.tokenize(utt.phonemes)
-
-            if not utt.phoneme_ids:
-                _LOGGER.warning("Skipping utterance with invalid phoneme_ids before writing: %s", utt.audio_path)
-                continue
-
-            # Monotonic alignment needs at least one spectrogram frame per
-            # phoneme id; a shorter spectrogram means the audio does not
-            # contain the full text (e.g. a truncated clip)
-            # The worker that wrote or read the spectrogram measured it; an
-            # utterance without a count is read back from disk.
-            if utt.audio_spec_path is not None:
-                spec_frames = utt.spec_frames
-                if spec_frames is None:
-                    spec_frames = torch.load(utt.audio_spec_path, map_location="cpu", weights_only=True).size(-1)
-                if spec_frames < len(utt.phoneme_ids):
-                    _LOGGER.warning(
-                        "Skipping utterance with more phonemes (%d) than spectrogram frames (%d), "
-                        "audio is too short for its text: %s",
-                        len(utt.phoneme_ids), spec_frames, utt.audio_path)
-                    continue
-
-            if lang_column and lang_id_map and utt.extras.get(lang_column):
-                utt.language_id = lang_id_for(lang_id_map, str(utt.extras[lang_column]))
-            elif language_id is not None:
-                utt.language_id = language_id
-
-            if training_engine is not None and utt.audio_path:
-                extra = training_engine.extra_preprocess(
-                    Path(utt.audio_path), config.cache_dir,
-                    sample_rate, **engine_kwargs)
-                for key, value in extra.items():
-                    setattr(utt, key, value)
-
-            # path overrides, so a dataset preprocessed on one machine trains on another.
-            # They run after the engine step, which must read the local audio.
-            if audio_base is not None and str(utt.audio_path) != ".":
-                utt.audio_path = Path(jsonl_audio_path) / utt.audio_path.absolute().relative_to(audio_base)
-            row = utt.asdict()
-            if phonevits:
-                row.update(fields)
-                mixable_count += row["word_spans"] is not None
-            if jsonl_audio_spec_path:
-                for key in _CACHE_PATH_FIELDS:
-                    if row[key] and Path(row[key]).is_relative_to(cache_base):
-                        row[key] = str(Path(jsonl_audio_spec_path) / Path(row[key]).relative_to(cache_base))
-
-            json.dump(
-                row,
-                dataset_file,
-                ensure_ascii=False,
-                cls=PathEncoder,
-            )
-            print("", file=dataset_file)
-            valid_utterances_count += 1
-            if utt.phonemes_precomputed:
-                written_from_column += 1
-            else:
-                written_phonemized += 1
-
-    if teacher_missing:
-        try:
-            check_unreadable(teacher_missing, "the teacher has no symbol for", allow_teacher_gaps,
-                              "--allow-teacher-gaps")
-        except click.ClickException:
-            dataset_tmp.unlink()
-            raise
-
-    if not valid_utterances_count:
-        dataset_tmp.unlink()
-        raise click.ClickException("No utterance was written: every row failed phonemization "
-                                   "or the audio checks. The log names each one.")
-    if test_hashes:
-        # The written manifest is what trains: check it, not only its sources.
-        report = test_hashes.check_jsonl(dataset_tmp, fail_on_contained)
-        click.echo(f"Leak check on dataset.jsonl: {report.summary()}")
-        if report.leaks:
-            click.echo(describe(report))
-            dataset_tmp.unlink()
-            raise click.ClickException(f"dataset.jsonl holds {len(report.leaking_rows)} rows with a test row; "
-                                       "it was not written.")
-        config_data["leak_check"] = {
-            "hash_lists": test_hashes.provenance(),
-            "fail_on_contained": fail_on_contained,
-            "rows_dropped": leaks_dropped,
-            "rows_checked": report.texts,
-            "leaks": 0,
-            "contained": dict(sorted(report.contained.items())),
-        }
-    dataset_tmp.rename(config.output_dir / "dataset.jsonl")
+    counts, phone_rows = write_dataset(settings, config, config_data, processed_utterances, speakers,
+                                       resume_rows, audio_base, dataset_tmp)
+    publish_dataset(settings, config, config_data, counts, phone_rows, dataset_tmp, test_hashes, leaks_dropped)
 
     # --- Record which phonemizer produced the phonemes ---
     #
@@ -752,6 +593,8 @@ def cli(
     # left describing a subset: a previous config predating these keys, and one
     # written by a different registry version or phonemizer engine, whose rows
     # this run did not produce and must not be named over.
+    valid_utterances_count, written_phonemized = counts.written, counts.phonemized
+    written_from_column, mixable_count = counts.from_column, counts.mixable
     registry, registry_version = phonemizer_registry(phonemizer)
     # Only a run that phonemized rows asks the engine. A column-only resume adds
     # no rows of an engine's making, so it keeps the earlier rows' engine, or
@@ -803,8 +646,8 @@ def cli(
         click.echo(f"PhoneVITS: {len(utterances)} utterances in, {valid_utterances_count} out, "
                    f"{mixable_count} mixable, {valid_utterances_count - mixable_count} not mixable "
                    "(the word counts of the text and the phonemes differ), "
-                   f"{sum(unreadable.values())} unreadable phone items dropped, "
-                   f"{sum(teacher_missing.values())} teacher symbols missing")
+                   f"{sum(phone_rows.unreadable.values())} unreadable phone items dropped, "
+                   f"{sum(phone_rows.teacher_missing.values())} teacher symbols missing")
 
 
 # -----------------------------------------------------------------------------

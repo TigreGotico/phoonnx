@@ -1,13 +1,16 @@
 """The PhoneVITS symbols of a corpus and the PhoneVITS fields of each row."""
+import json
 import logging
 import re
 from collections import Counter
+from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
 import click
 
 from phoonnx.tokenizer import TTSTokenizer
 from phoonnx_train.dataset_loaders import Utterance
+from phoonnx_train.preprocess.settings import Settings
 
 _LOGGER = logging.getLogger("preprocess")
 
@@ -100,3 +103,30 @@ def check_unreadable(counts: Counter, what: str, allowed: bool, flag: str) -> No
         return
     raise click.ClickException(f"{what} {sum(counts.values())} symbols: {listing}. "
                                f"Fix the data, or pass {flag} to drop them.")
+
+
+@dataclass
+class PhoneVITSRows:
+    """What the PhoneVITS fields of each row are made from."""
+    unit_lists: Dict[int, List[Tuple[int, Optional[str]]]]
+    grapheme_id_map: Dict[str, int]
+    segment_ids: Dict[str, int]
+    teacher_tokenizer: Optional[TTSTokenizer]
+    unreadable: Counter
+    teacher_missing: Counter
+
+
+def prepare_phonevits(settings: Settings, config_data: Dict[str, Any], utterances: List[Utterance]) -> PhoneVITSRows:
+    """Split the phonemes of *utterances* into units and write the PhoneVITS symbols into *config_data*."""
+    teacher_tokenizer = None
+    unreadable: Counter = Counter()
+    teacher_missing: Counter = Counter()
+    from phoonnx_train.phonevits.units import phone_units
+    unit_lists = {id(utt): phone_units(utt.phonemes or (), joined=not utt.phonemes_precomputed,
+                                       dropped=unreadable)
+                  for utt in utterances}
+    check_unreadable(unreadable, "phonematcher cannot read", settings.allow_unreadable, "--allow-unreadable")
+    grapheme_id_map, segment_ids = phonevits_symbols(config_data, utterances, unit_lists)
+    if settings.teacher_config:
+        teacher_tokenizer = TTSTokenizer.from_phoonnx_config(json.loads(settings.teacher_config.read_text(encoding="utf-8")))
+    return PhoneVITSRows(unit_lists, grapheme_id_map, segment_ids, teacher_tokenizer, unreadable, teacher_missing)
