@@ -7,6 +7,8 @@ resumes from an ``hpc_ckpt_<n>.ckpt`` that it finds in the root folder of the ru
 import hashlib
 import json
 import pickle
+import sys
+import types
 import wave
 from functools import partial
 
@@ -199,6 +201,23 @@ def test_the_checkpoint_option_takes_no_lightning_keyword(tmp_path, slurm, keywo
     assert not ran.exists()
     assert result.exit_code == 2
     assert "--resume-from-checkpoint" in result.output
+
+
+@pytest.mark.parametrize("keyword", ["registry:voice", "Registry:voice"])
+def test_a_registry_keyword_does_not_run_a_file_of_the_dataset_folder(tmp_path, monkeypatch, keyword):
+    """With litmodels, Lightning loads ``<root folder>/<name>/*.ckpt`` for this word."""
+    ran = tmp_path / "ran"
+    dataset = _dataset(tmp_path / "data", {})
+    (dataset / "voice").mkdir()
+    torch.save(RunsCode(ran), dataset / "voice" / "a.ckpt")
+    monkeypatch.setitem(sys.modules, "litmodels", types.SimpleNamespace(download_model=lambda *a, **k: []))
+    for module in ("trainer.connectors.checkpoint_connector", "utilities.model_registry"):
+        monkeypatch.setattr(f"pytorch_lightning.{module}.module_available", lambda name: True)
+
+    result = _train(dataset, dataset, "vits", "--resume-from-checkpoint", keyword)
+
+    assert not ran.exists()
+    assert result.exit_code == 2
 
 
 def test_training_on_slurm_finds_a_file_of_the_dataset_folder_below_the_home_folder(tmp_path, slurm, monkeypatch):
