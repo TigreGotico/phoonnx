@@ -24,7 +24,7 @@ from phoonnx.engines.xvits import (apply_template, cap_stress_frames, fix_voicin
                                    soft_pitch_ceiling, template_offset, tonic_offsets)
 
 from ..engines.vits import VitsTrainingEngine
-from ..torch_compat import trusting_torch_load
+from ..torch_compat import allowing_numpy_arrays
 from ..vits import wavfile
 from .text import VoiceText
 
@@ -128,8 +128,8 @@ def main(**options):
     if args.prosody:
         from .features import feature_matrix
 
-        with trusting_torch_load():
-            pros = torch.load(args.prosody)
+        with allowing_numpy_arrays():
+            pros = torch.load(args.prosody, weights_only=True)
 
     predictor = None
     if args.prosody_predictor:
@@ -143,8 +143,8 @@ def main(**options):
 
     emph_db = None
     if args.emphasis:
-        with trusting_torch_load():
-            emph_db = torch.load(args.emphasis)["emphasis"]
+        with allowing_numpy_arrays():
+            emph_db = torch.load(args.emphasis, weights_only=True)["emphasis"]
 
     def row_emphasis(row, n_tok, n_ch):
         """[1, n_ch, T] per-token emphasis features for this row, or None."""

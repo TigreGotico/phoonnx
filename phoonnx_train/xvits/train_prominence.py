@@ -26,7 +26,7 @@ import torch.nn.functional as F
 
 from phoonnx.engines.xvits import parse_marked
 
-from ..torch_compat import trusting_torch_load
+from ..torch_compat import allowing_numpy_arrays
 from .predictor import text_hidden
 from .prominence import ProminenceHead, pool_words, vowel_duration_means, word_prominence
 from .synthesize import load_model
@@ -70,8 +70,8 @@ def main(**options):
     torch.manual_seed(a.seed)
     voice = VoiceText(a.config)
     inv = voice.id_to_symbol
-    with trusting_torch_load():
-        U = torch.load(a.prosody)["utts"]
+    with allowing_numpy_arrays():
+        U = torch.load(a.prosody, weights_only=True)["utts"]
     marked = {}
     for f in a.marked:
         for l in open(f, encoding="utf-8"):

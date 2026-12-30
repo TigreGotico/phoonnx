@@ -4,6 +4,7 @@ import pathlib
 from contextlib import contextmanager
 from typing import Any, Dict
 
+import numpy as np
 import torch
 
 
@@ -37,6 +38,24 @@ def allowing_saved_paths():
     path = pathlib.PosixPath
     return torch.serialization.safe_globals(
         [(path, "pathlib.PosixPath"), (path, "pathlib._local.PosixPath")])
+
+
+def allowing_numpy_arrays():
+    """A context in which ``torch.load(weights_only=True)`` also reads the
+    numpy arrays of an x-vits prosody or emphasis file. torch still refuses any
+    other class."""
+    # the function that numpy pickles an array with
+    rebuild = np.empty(0).__reduce__()[0]
+    return torch.serialization.safe_globals([
+        # NumPy 1 and NumPy 2 pickle it under different module names
+        (rebuild, "numpy.core.multiarray._reconstruct"),
+        (rebuild, "numpy._core.multiarray._reconstruct"),
+        np.ndarray,  # the class of each array
+        np.dtype,  # the element type of each array
+        type(np.dtype(np.int16)),  # dur
+        type(np.dtype(np.float16)),  # f0
+        type(np.dtype(np.float32)),  # lf0, vfrac, energy, tilt, emphasis
+    ])
 
 
 def read_checkpoint(path: Any) -> Dict[str, Any]:

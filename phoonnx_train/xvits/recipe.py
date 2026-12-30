@@ -45,7 +45,7 @@ import torch
 from phoonnx.engines.xvits import parse_marked
 
 from .. import quality_filter
-from ..torch_compat import trusting_torch_load
+from ..torch_compat import allowing_numpy_arrays, trusting_torch_load
 from ..vits import wavfile
 from .bundle import Bundle
 from .emphasis import tonic_features
@@ -222,9 +222,9 @@ def stage_prosody(run: Run, data, ft):
         run.sh("prosody", "phoonnx_train.xvits.extract", "--dataset-dir", data[split], "--checkpoint", ft["ckpt"],
                "--max-workers", a.cpu_workers, "--out", d / f"{split}.pt")
     # dev targets, train normalisation stats
-    with trusting_torch_load():
-        tr = torch.load(d / "train.pt")
-        dv = torch.load(d / "dev.pt")
+    with allowing_numpy_arrays():
+        tr = torch.load(d / "train.pt", weights_only=True)
+        dv = torch.load(d / "dev.pt", weights_only=True)
     assert not set(tr["utts"]) & set(dv["utts"])
     tr["utts"].update(dv["utts"])
     torch.save(tr, d / "prosody_all.pt")
@@ -367,8 +367,8 @@ def voice_limits(prosody_pt: str, dataset_jsonl: Path, config: str, style_regex:
     - stress_max_frames: p95 duration of stress-mark tokens (a long one is heard as an extra vowel);
     - pitch_ceiling: per style, p95 of standardised log-F0, soft-limited above (style exaggeration
       otherwise holds a vowel above anything the speaker produced; p95 sounded better than p99)."""
-    with trusting_torch_load():
-        P = torch.load(prosody_pt, map_location="cpu")
+    with allowing_numpy_arrays():
+        P = torch.load(prosody_pt, map_location="cpu", weights_only=True)
     utts, st = P["utts"], P["stats"]
     symbols = VoiceText(Path(config)).id_to_symbol
     stress_ids = {i for i, symbol in symbols.items() if symbol in ("ˈ", "ˌ")}
@@ -397,8 +397,8 @@ def unvoiced_styles(prosody_pt: str, style_regex: str, ratio: float = 0.2) -> Li
     voiced fraction below ``ratio`` x the median over styles. Rendering them with
     voicing forced off avoids a half-voiced buzz."""
     rx, acc = re.compile(style_regex), {}
-    with trusting_torch_load():
-        utts = torch.load(prosody_pt, map_location="cpu")["utts"]
+    with allowing_numpy_arrays():
+        utts = torch.load(prosody_pt, map_location="cpu", weights_only=True)["utts"]
     for utt, v in utts.items():
         m = rx.search(utt)
         if m:

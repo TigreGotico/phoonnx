@@ -24,7 +24,7 @@ import torch
 
 from phoonnx.tokenizer import TTSTokenizer
 
-from ..torch_compat import trusting_torch_load
+from ..torch_compat import allowing_numpy_arrays
 from ..vits import wavfile
 from . import extract as ex
 from .synthesize import load_model
@@ -95,8 +95,8 @@ def main(wav_dir: Path, eval_set: Path, prosody: Path, checkpoint: Path, config:
          out: Optional[Path]):
     """Score the prosody of the wavs of an eval set against the recordings."""
     torch.set_num_threads(4)
-    with trusting_torch_load():
-        ref = torch.load(prosody)
+    with allowing_numpy_arrays():
+        ref = torch.load(prosody, weights_only=True)
     st = ref["stats"]
     ex._STATE["fmin"], ex._STATE["fmax"] = st["f0_range"]
     hop_s = st["hop"] / st["sample_rate"]

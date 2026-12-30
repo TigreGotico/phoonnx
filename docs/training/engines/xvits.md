@@ -229,6 +229,8 @@ In the commands, `RUN` is the run folder. `FINETUNED` is the checkpoint of the `
 
 A dataset folder is a folder that `phoonnx_train.preprocess` writes: `config.json` and `dataset.jsonl`.
 
+The scripts read the prosody file and the emphasis file as data only, and they refuse a file that holds code.
+
 #### extract
 
 Reads the `config.json` and `dataset.jsonl` of a dataset folder, the audio and spectrogram files that the rows name, and a VITS checkpoint. Writes one `.pt` file with the duration, pitch, voicing, energy and vocal effort of each token, and the statistics of these values. Each row needs an audio file with its own name.

@@ -34,7 +34,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from ..torch_compat import trusting_torch_load
+from ..torch_compat import allowing_numpy_arrays
 from .predictor import text_hidden
 from .synthesize import load_model
 from .train_predictor import load_rows
@@ -118,8 +118,8 @@ def main(**options):
     dp.requires_grad_(True).train()
     channels = dp.pre.out_channels
 
-    with trusting_torch_load():
-        utts = torch.load(args.prosody)["utts"]
+    with allowing_numpy_arrays():
+        utts = torch.load(args.prosody, weights_only=True)["utts"]
     train = load_rows(args.dataset, utts, "audio")
     val = load_rows(args.eval_set, utts, "utt")
     assert not {u for u, _ in val} & {u for u, _ in train}, "eval utterances in training set"
@@ -132,8 +132,8 @@ def main(**options):
 
     emph = None
     if args.emphasis:
-        with trusting_torch_load():
-            emph = torch.load(args.emphasis)["emphasis"]
+        with allowing_numpy_arrays():
+            emph = torch.load(args.emphasis, weights_only=True)["emphasis"]
     n_e = 0 if emph is None else _n_channels(emph)
     emb = DpCond(len(styles), channels, emphasis=n_e if n_e > 1 else n_e > 0).to(args.device)
     opt = torch.optim.AdamW(

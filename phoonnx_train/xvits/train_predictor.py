@@ -25,7 +25,7 @@ import click
 import numpy as np
 import torch
 
-from ..torch_compat import trusting_torch_load
+from ..torch_compat import allowing_numpy_arrays
 from .predictor import ProsodyPredictor, n_params, text_hidden
 from .synthesize import load_model
 from .text import VoiceText
@@ -128,8 +128,8 @@ def main(**options):
     torch.manual_seed(args.seed)
     model_g = vits.model_g.eval().requires_grad_(False)
 
-    with trusting_torch_load():
-        pros = torch.load(args.prosody)
+    with allowing_numpy_arrays():
+        pros = torch.load(args.prosody, weights_only=True)
     utts = pros["utts"]
     logd = np.log1p(np.concatenate([u["dur"] for u in utts.values()]).astype(np.float64))
     stats = dict(pros["stats"], logdur_mean=float(logd.mean()), logdur_std=float(logd.std()))
@@ -149,8 +149,8 @@ def main(**options):
 
     emph = None
     if args.emphasis:
-        with trusting_torch_load():
-            emph = torch.load(args.emphasis)["emphasis"]
+        with allowing_numpy_arrays():
+            emph = torch.load(args.emphasis, weights_only=True)["emphasis"]
         _LOG.info("emphasis: %d training utterances with marks",
                   sum(1 for u, _ in train if emph[u].any()))
 
