@@ -15,7 +15,7 @@ This page shows how to find, download and load voices from Python. It is for dev
 ## Where voices come from
 
 `merge_default_voices()` loads the bundled `phoonnx/voice_index/*.json` files, one file per
-source. It fetches nothing from the network. The package holds 39 sources:
+source. It fetches nothing from the network. The package holds 43 sources:
 
 ```python
 >>> from phoonnx.model_manager import TTSModelManager
@@ -25,7 +25,7 @@ source. It fetches nothing from the network. The package holds 39 sources:
  'MMS', 'mosstts', 'neurlang', 'neutts', 'omnivoice', 'optispeech', 'orpheus', 'outetts',
  'OVOS', 'parlertts', 'pawp', 'phonikud', 'piper', 'piper_community', 'pockettts', 'proxectonos',
  'qwen3tts', 'rapido', 'shami', 'sparktts', 'styletts2', 'supertonic', 'tinyvoca',
- 'transformers_community', 'vits2', 'vosk']
+ 'transformers_community', 'vits2', 'vosk', 'xvits']
 
 ```
 
@@ -102,7 +102,7 @@ download anything:
 ```python
 >>> by_source = manager.get_available_voice_ids_by_source()
 >>> len(by_source), "OpenVoiceOS/phoonnx_an_dii_unicode" in by_source["ovos"]
-(42, True)
+(43, True)
 
 ```
 
@@ -259,7 +259,7 @@ families. See [Engine architecture](engines.md), [Voice cloning](cloning.md) and
 | `lang` | `str` | BCP-47 language tag, for example `en-US`. The index value wins over the source config, which can lack the tag or hold a wrong one. |
 | `langs` | `list` \| `None` | Every language of a multi-language voice, `lang` first. Unset for a voice that speaks only `lang`. See [Multi-language voices](#multi-language-voices). |
 | `model_url` | `str` | URL to the primary `.onnx` file |
-| `config_url` | `str` \| `None` | URL to the JSON config. Some voices ship only `tokens.txt`. |
+| `config_url` | `str` \| `None` | URL to the JSON config. A voice that ships only `tokens.txt` needs a config that states its [sample rate](configuration.md#the-sample-rate), `phoneme_type` and `alphabet`. |
 | `vocab_url` | `str` \| `None` | URL to `vocab.json` (Transformers style) |
 | `tokens_url` | `str` \| `None` | URL to `tokens.txt` (Mimic3/Sherpa style) |
 | `tokenizer_config_url` | `str` \| `None` | Transformers tokenizer config, or the Chatterbox BPE `tokenizer.json` |

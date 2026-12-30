@@ -43,7 +43,8 @@ class TestRegistryOrder(unittest.TestCase):
         # config - carries no phoneme_type; PiperLoader already rejects that,
         # so it never reaches PiperLoader regardless of probing order
         cfg = {"espeak": {"voice": "ru"},
-               "phoneme_id_map": {"a0": [10], "sch": [20], "_": [0]}}
+               "phoneme_id_map": {"a0": [10], "sch": [20], "_": [0]},
+               "audio": {"sample_rate": 22050}}
         self.assertFalse(PiperLoader.detect(LoadRequest(config=dict(cfg))))
         self.assertEqual(VoiceConfig.from_dict(dict(cfg)).engine, Engine.VOSK)
 
@@ -52,7 +53,8 @@ class TestRegistryOrder(unittest.TestCase):
         # piper config (declares phoneme_type) that happens to also define
         # "a0"/"sch" phonemes must still load as piper, not vosk
         cfg = {"phoneme_type": "espeak", "espeak": {"voice": "ru"},
-               "phoneme_id_map": {"a0": [10], "sch": [20], "_": [0]}}
+               "phoneme_id_map": {"a0": [10], "sch": [20], "_": [0]},
+               "audio": {"sample_rate": 22050}}
         self.assertFalse(VoskLoader.detect(LoadRequest(config=dict(cfg))))
         self.assertEqual(VoiceConfig.from_dict(dict(cfg)).engine, Engine.PIPER)
 
@@ -65,7 +67,8 @@ class TestRegistryOrder(unittest.TestCase):
         # a native espeak voice carries a piper-shaped phoneme_id_map, so the
         # registry order is what keeps it out of the piper loader
         cfg = {"phoonnx_version": "1.0", "phoneme_type": "espeak",
-               "phoneme_id_map": {"a": [1], "_": [0]}, "lang_code": "pt"}
+               "phoneme_id_map": {"a": [1], "_": [0]}, "lang_code": "pt",
+               "audio": {"sample_rate": 22050}}
         self.assertTrue(PiperLoader.detect(LoadRequest(config=dict(cfg))))
         self.assertEqual(VoiceConfig.from_dict(dict(cfg)).engine, Engine.PHOONNX)
 
@@ -117,7 +120,7 @@ class TestResolveOverrides(unittest.TestCase):
 class TestPinnedFormats(unittest.TestCase):
     def test_piper_text_models_pin_their_character_alphabet(self):
         cfg = {"piper_version": "1.0", "phoneme_type": "text",
-               "phoneme_id_map": {"a": [1], "_": [0]}}
+               "phoneme_id_map": {"a": [1], "_": [0]}, "audio": {"sample_rate": 22050}}
         voice = VoiceConfig.from_dict(cfg, alphabet=Alphabet.ARPA)
         self.assertEqual(voice.alphabet, Alphabet.UNICODE)
         self.assertEqual(voice.phoneme_type, PhonemeType.UNICODE)
@@ -125,30 +128,33 @@ class TestPinnedFormats(unittest.TestCase):
     def test_mimic3_takes_its_language_from_the_config_not_the_caller(self):
         # mimic3 gruut vocabularies are language-specific: honouring a caller
         # language here would phonemize into a vocabulary the model never saw
-        cfg = {"phonemizer": "gruut", "phonemes": {}, "text_language": "de"}
+        cfg = {"phonemizer": "gruut", "phonemes": {}, "text_language": "de",
+               "audio": {"sample_rate": 22050}}
         voice = VoiceConfig.from_dict(cfg, tokens_txt=_tokens_txt(), lang_code="pt")
         self.assertEqual(voice.lang_code, normalize_lang("de", default_region=False))
 
     def test_mimic3_reads_its_tokens_file(self):
-        cfg = {"phonemizer": "gruut", "phonemes": {}, "text_language": "de"}
+        cfg = {"phonemizer": "gruut", "phonemes": {}, "text_language": "de",
+               "audio": {"sample_rate": 22050}}
         voice = VoiceConfig.from_dict(cfg, tokens_txt=_tokens_txt())
         self.assertEqual(voice.tokenizer.vocabulary.char2idx, {c: i for i, c in enumerate("abcdef_ ")})
 
     def test_mimic3_symbols_models_pin_their_grapheme_alphabet(self):
-        cfg = {"phonemizer": "symbols", "phonemes": {}, "text_language": "de"}
+        cfg = {"phonemizer": "symbols", "phonemes": {}, "text_language": "de",
+               "audio": {"sample_rate": 22050}}
         voice = VoiceConfig.from_dict(cfg, tokens_txt=_tokens_txt(), alphabet=Alphabet.ARPA)
         self.assertEqual(voice.alphabet, Alphabet.UNICODE)
         self.assertEqual(voice.phoneme_type, PhonemeType.GRAPHEMES)
 
     def test_a_transformers_tokenizer_config_language_beats_the_caller(self):
         # the vocabulary was built for that language; the caller cannot re-point it
-        voice = VoiceConfig.from_dict({}, vocab={"a": 1, "_": 0},
+        voice = VoiceConfig.from_dict({"sampling_rate": 16000}, vocab={"a": 1, "_": 0},
                                       tokenizer_config={"language": "ro"},
                                       lang_code="pt")
         self.assertEqual(voice.lang_code, normalize_lang("ro", default_region=False))
 
     def test_a_caller_language_survives_a_tokenizer_config_without_one(self):
-        voice = VoiceConfig.from_dict({}, vocab={"a": 1, "_": 0},
+        voice = VoiceConfig.from_dict({"sampling_rate": 16000}, vocab={"a": 1, "_": 0},
                                       tokenizer_config={"add_blank": True},
                                       lang_code="pt")
         self.assertEqual(voice.lang_code, normalize_lang("pt", default_region=False))
@@ -220,7 +226,8 @@ class TestRawTextLoaderDefaults(unittest.TestCase):
 def _vosk_cfg():
     # a real vosk config: piper-shaped, but no phoneme_type of its own
     return {"espeak": {"voice": "ru"},
-            "phoneme_id_map": {"a0": [10], "a1": [11], "bj": [12], "sch": [20], "_": [0]}}
+            "phoneme_id_map": {"a0": [10], "a1": [11], "bj": [12], "sch": [20], "_": [0]},
+            "audio": {"sample_rate": 22050}}
 
 
 class TestVoskLoader(unittest.TestCase):

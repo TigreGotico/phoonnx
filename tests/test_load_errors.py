@@ -49,7 +49,7 @@ def test_a_voice_with_its_config_still_loads(tmp_path, fake_runtime):
 
 def _vits_voice(tmp_path, adapter_cls, num_symbols, id_map=None):
     from phoonnx.engines.vits import VitsAdapter
-    config = {"phoneme_type": "unicode", "alphabet": "unicode",
+    config = {"phoneme_type": "unicode", "alphabet": "unicode", "audio": {"sample_rate": 22050},
               "phoneme_id_map": id_map or {"_": [0], "^": [1], "$": [2], "a": [3], "b": [4]}}
     if num_symbols is not None:
         config["num_symbols"] = num_symbols

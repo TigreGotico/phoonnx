@@ -699,7 +699,7 @@ class TTSModelInfo:
     voice_id: str
     lang: str  # not always present in config.json and often wrong if present
     model_url: str
-    config_url: Optional[str] = None  # some models only provide tokens.txt
+    config_url: Optional[str] = None
     vocab_url: Optional[str] = None  # transformers provides vocab.json with tokens
     tokenizer_config_url: Optional[str] = None  # transformers provides tokenizer_config.json with metadata
     tokens_url: Optional[str] = None  # mimic3/sherpa provide phoneme_map in this format
@@ -838,7 +838,12 @@ class TTSModelInfo:
             elif self.tokens_url:
                 self.download_tokens_txt()
                 options["tokens_txt"] = str(self.hub_path(self.tokens_url))
-            self._config = VoiceConfig.from_dict(config, **options)
+            try:
+                self._config = VoiceConfig.from_dict(config, **options)
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                raise  # an unreadable tokens file, not a fault of the config
+            except ValueError as e:
+                raise ValueError(f"{self.voice_id}: {e}") from e
             if self.config_url:
                 loaded_engine = config.get("engine")
                 if (loaded_engine and self.engine and loaded_engine != self.engine.value
