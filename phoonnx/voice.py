@@ -32,7 +32,7 @@ from linguatag import closest_lang
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 
 from phoonnx.alignment import UNSET, alignment_model_path, ensure_alignment_session
-from phoonnx.audio import write_wav
+from phoonnx.audio import resample, write_wav
 from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, Engine, PhonemeType, _voice_phonemizer, \
     check_lang_supported, get_text_casing, spoken_lang_id, voice_frontend, without_normalizer
 from scriptconv.graph import DEFAULT_GRAPH
@@ -1182,7 +1182,7 @@ class TTSVoice:
         if audio.size < int(0.3 * in_sr):
             LOG.debug("chunk too short for voice conversion; resampling to the cloner rate")
             target = vc.cloner.sample_rate
-            return audio_fx.resample_rate(audio, in_sr, target), target
+            return resample(audio, in_sr, target), target
 
         tmpdir = tempfile.mkdtemp(prefix="phoonnx_vc_")
         try:

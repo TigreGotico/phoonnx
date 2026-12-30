@@ -1,6 +1,8 @@
-"""Write synthesized audio chunks to a WAV file."""
+"""Write synthesized audio chunks to a WAV file, and convert sample rates."""
 import wave
 from typing import TYPE_CHECKING, Iterable, Optional
+
+import numpy as np
 
 if TYPE_CHECKING:
     from phoonnx.voice import AudioChunk
@@ -41,3 +43,17 @@ def write_wav(chunks: Iterable["AudioChunk"], wav_file: wave.Wave_write, *,
                                  f"but the WAV file is at {rate} Hz")
         first = False
         wav_file.writeframes(chunk.audio_int16_bytes)
+
+
+def resample(audio: np.ndarray, from_rate: int, to_rate: int) -> np.ndarray:
+    """Resample *audio* from *from_rate* to *to_rate* Hz (polyphase; linear without scipy)."""
+    if from_rate == to_rate:
+        return audio
+    try:
+        from scipy.signal import resample_poly
+        from math import gcd
+        g = gcd(from_rate, to_rate)
+        return resample_poly(audio, to_rate // g, from_rate // g).astype(np.float32)
+    except Exception:
+        n = int(round(len(audio) * to_rate / from_rate))
+        return np.interp(np.linspace(0, len(audio) - 1, n), np.arange(len(audio)), audio).astype(np.float32)

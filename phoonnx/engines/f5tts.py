@@ -65,7 +65,7 @@ from typing import Any, Callable, Dict, List, Optional
 import numpy as np
 import onnxruntime
 
-from phoonnx.audio_fx import resample_rate
+from phoonnx.audio import resample
 from phoonnx.engines.base import (
     AdapterSynthesisRequest,
     AdapterSynthesisResult,
@@ -212,7 +212,7 @@ class F5TTSAdapter(BaseOnnxAdapter):
         ref_audio_arr = np.asarray(ref_audio[0], np.float32).reshape(1, 1, -1)
         if ref_audio[1] != self.SAMPLE_RATE:
             ref_audio_arr = np.asarray(
-                resample_rate(ref_audio_arr.reshape(-1), ref_audio[1], self.SAMPLE_RATE),
+                resample(ref_audio_arr.reshape(-1), ref_audio[1], self.SAMPLE_RATE),
                 np.float32,
             ).reshape(1, 1, -1)
 

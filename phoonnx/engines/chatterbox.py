@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 import onnxruntime
 
-from phoonnx.audio_fx import resample_rate
+from phoonnx.audio import resample
 from phoonnx.encoders import Encoder, TextEncoder
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
 from phoonnx.providers import make_session
@@ -148,7 +148,7 @@ class ChatterboxAdapter(BaseOnnxAdapter):
             self._read_kv_shape(session)
 
         # speaker conditioning from the reference clip (no transcription needed)
-        audio = resample_rate(np.asarray(ref[0], np.float32).reshape(-1), int(ref[1]), S3GEN_SR)
+        audio = resample(np.asarray(ref[0], np.float32).reshape(-1), int(ref[1]), S3GEN_SR)
         cond_emb, prompt_token, x_vector, prompt_feat = self.speech_encoder.run(
             None, {"audio_values": audio[None, :].astype(np.float32)})
 

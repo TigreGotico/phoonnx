@@ -2,7 +2,6 @@
 
 ``python tests/test_resamplers_agree.py`` prints the measurement table.
 """
-import itertools
 import math
 import sys
 
@@ -11,7 +10,7 @@ import pytest
 from scipy.signal import resample_poly
 from scipy.signal.windows import tukey
 
-from phoonnx import audio_fx
+from phoonnx import audio, audio_fx
 from phoonnx.engines import sparktts
 from phoonnx.engines.speaker_encoders.base import BaseSpeakerEncoder
 from phoonnx.thirdparty.omnivoice import audio as omnivoice_audio
@@ -19,8 +18,7 @@ from phoonnx.thirdparty.omnivoice import audio as omnivoice_audio
 RESAMPLERS = {
     # takes a speed ratio, not two rates
     "audio_fx.resample": lambda audio, sr, target: audio_fx.resample(audio, sr / target),
-    "audio_fx.resample_rate": audio_fx.resample_rate,
-    "sparktts.resample": sparktts.resample,
+    "audio.resample": audio.resample,
     "speaker_encoder.resample": BaseSpeakerEncoder.resample,
     "omnivoice.resample": omnivoice_audio.resample,
 }
@@ -30,12 +28,10 @@ PAIRS = [(16000, 22050), (16000, 24000), (22050, 16000), (22050, 24000),
 
 #: the filter each resampler applies, by whether scipy.signal imports
 FILTERS = {
-    True: {"audio_fx.resample": "linear", "audio_fx.resample_rate": "polyphase",
-           "sparktts.resample": "polyphase", "speaker_encoder.resample": "polyphase",
-           "omnivoice.resample": "sinc_hann"},
-    False: {"audio_fx.resample": "linear", "audio_fx.resample_rate": "linear",
-            "sparktts.resample": "linear", "speaker_encoder.resample": "linear_no_endpoint",
-            "omnivoice.resample": "sinc_hann"},
+    True: {"audio_fx.resample": "linear", "audio.resample": "polyphase",
+           "speaker_encoder.resample": "polyphase", "omnivoice.resample": "sinc_hann"},
+    False: {"audio_fx.resample": "linear", "audio.resample": "linear",
+            "speaker_encoder.resample": "linear_no_endpoint", "omnivoice.resample": "sinc_hann"},
 }
 
 #: dB per filter, in the order of PAIRS
@@ -160,14 +156,29 @@ def test_stop_band_level(with_scipy, sr, target):
         assert stop_band_db(resample, sr, target) == pytest.approx(expected, abs=0.5), name
 
 
-@pytest.mark.parametrize("sr, target", PAIRS)
-def test_audio_fx_resample_rate_and_sparktts_resample_are_the_same_filter(with_scipy, sr, target):
-    assert largest_difference("audio_fx.resample_rate", "sparktts.resample", sr, target) < 1e-6
+class _SpectrogramRecorder:
+    def run(self, _outputs, feeds):
+        self.spec = feeds["spec"]
+        return [np.zeros((1, 1), np.int64)]
+
+
+@pytest.mark.parametrize("sr", sorted({sr for sr, _ in PAIRS} - {sparktts.SAMPLE_RATE}))
+def test_sparktts_reference_clip_is_resampled_with_the_shared_filter(with_scipy, sr):
+    adapter = object.__new__(sparktts.SparkTTSAdapter)
+    adapter.speaker_tokenizer = recorder = _SpectrogramRecorder()
+    clip = signals(sr, sparktts.SAMPLE_RATE)["speech"]
+    # two channels of float64: the call flattens them and casts
+    adapter.tokenize_reference(clip.astype(np.float64).reshape(2, -1), sr)
+
+    reference = REFERENCES[FILTERS[with_scipy]["audio.resample"]]
+    wav = sparktts.volume_normalize(reference(clip, sr, sparktts.SAMPLE_RATE))
+    expected = sparktts.magnitude_spectrogram(sparktts.reference_clip(wav))
+    np.testing.assert_allclose(recorder.spec, expected, rtol=0, atol=1e-4)
 
 
 @pytest.mark.parametrize("sr, target", PAIRS)
-def test_speaker_encoder_resample_is_the_same_filter_as_resample_rate_only_with_scipy(with_scipy, sr, target):
-    difference = largest_difference("audio_fx.resample_rate", "speaker_encoder.resample", sr, target)
+def test_speaker_encoder_resample_is_the_same_filter_as_audio_resample_only_with_scipy(with_scipy, sr, target):
+    difference = largest_difference("audio.resample", "speaker_encoder.resample", sr, target)
     if with_scipy:
         assert difference < 1e-6
     else:
