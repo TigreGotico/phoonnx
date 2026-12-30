@@ -167,4 +167,4 @@ The alVoCat Vocos vocoder (`projecte-aina/alvocat-vocos-22khz`) is for non-comme
 
 ---
 
-[← Export to ONNX](../export.md) · [Home](../../index.md) · [GlowTTS →](glowtts.md)
+[← Training engine contract](../engine_contract.md) · [Home](../../index.md) · [GlowTTS →](glowtts.md)

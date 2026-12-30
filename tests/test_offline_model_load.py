@@ -13,7 +13,8 @@ from unittest.mock import patch
 
 import requests
 
-from phoonnx.model_manager import TTSModelInfo, _direct_dir
+from phoonnx.downloads import _direct_dir
+from phoonnx.model_manager import TTSModelInfo
 
 
 class _FakeResponse:
@@ -50,7 +51,7 @@ class TestOfflineModelLoad(unittest.TestCase):
         self._tmpdir = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmpdir.cleanup)
         # keep every download inside the test's own cache root
-        patcher = patch("phoonnx.model_manager.HF_HUB_CACHE", self._tmpdir.name)
+        patcher = patch("phoonnx.downloads.HF_HUB_CACHE", self._tmpdir.name)
         self.addCleanup(patcher.stop)
         patcher.start()
         self.info = TTSModelInfo(voice_id="test/offline", lang="en",
@@ -63,7 +64,7 @@ class TestOfflineModelLoad(unittest.TestCase):
         """An offline sidecar probe must not crash a voice that has its graph."""
         self.model_path.write_bytes(b"onnx-graph")
 
-        with patch("phoonnx.model_manager.requests.get",
+        with patch("phoonnx.downloads.requests.get",
                    side_effect=requests.exceptions.ConnectionError("offline")):
             # must not raise
             result = self.info.download_model()
@@ -75,7 +76,7 @@ class TestOfflineModelLoad(unittest.TestCase):
         """A single-file voice whose sidecar 404s loads without error."""
         self.model_path.write_bytes(b"onnx-graph")
 
-        with patch("phoonnx.model_manager.requests.get",
+        with patch("phoonnx.downloads.requests.get",
                    return_value=_FakeResponse(status_code=404)):
             self.info.download_model()
 
@@ -91,7 +92,7 @@ class TestOfflineModelLoad(unittest.TestCase):
                 return _FakeResponse(status_code=200, content=b"weights")
             return _FakeResponse(status_code=200, content=b"onnx-graph")
 
-        with patch("phoonnx.model_manager.requests.get", side_effect=fake_get):
+        with patch("phoonnx.downloads.requests.get", side_effect=fake_get):
             self.info.download_model()
 
         self.assertTrue(data_path.is_file())
