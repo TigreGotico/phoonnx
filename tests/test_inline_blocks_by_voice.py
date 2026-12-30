@@ -43,7 +43,7 @@ def _voice(alphabet, adapter):
 
 
 def _warnings(monkeypatch):
-    """The warnings that ``phoonnx.voice`` logs on this thread, as one list of formatted messages.
+    """The warnings that ``phoonnx.voice`` and ``phoonnx.phonemic`` log on this thread, as one list of formatted messages.
 
     A voice built by an earlier test can still run its provenance check in a daemon
     thread and log through the same ``LOG``, so warnings from other threads are left out.
@@ -58,6 +58,7 @@ def _warnings(monkeypatch):
     log = MagicMock()
     log.warning.side_effect = warning
     monkeypatch.setattr("phoonnx.voice.LOG", log)
+    monkeypatch.setattr("phoonnx.phonemic.LOG", log)
     return logged
 
 

@@ -633,17 +633,6 @@ class PocketTTSAdapter(BaseOnnxAdapter):
             audio=np.concatenate([part.audio for part in parts]),
             extras={"frames": sum(part.extras["frames"] for part in parts)})
 
-    # build_feed_dict / parse_outputs are required by the ABC but unused:
-    # synthesize_stream runs the graphs.
-    def build_feed_dict(self, request: AdapterSynthesisRequest,
-                        session: onnxruntime.InferenceSession) -> Dict[str, np.ndarray]:
-        raise NotImplementedError("Pocket TTS is multi-graph — use synthesize()")
-
-    def parse_outputs(self, outputs: List[np.ndarray],
-                      request: AdapterSynthesisRequest,
-                      output_names: Optional[List[str]] = None) -> AdapterSynthesisResult:
-        raise NotImplementedError("Pocket TTS is multi-graph — use synthesize()")
-
     @staticmethod
     def detect(config: Optional[Dict[str, Any]] = None,
                session: Optional[onnxruntime.InferenceSession] = None) -> bool:
