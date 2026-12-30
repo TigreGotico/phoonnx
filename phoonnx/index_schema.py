@@ -26,7 +26,8 @@ from urllib.parse import urlsplit
 
 from langcodes import Language
 
-from phoonnx.model_manager import _HF_URL, VARIANT_FIELDS, TTSModelInfo
+from phoonnx.downloads import HF_URL
+from phoonnx.model_manager import VARIANT_FIELDS, TTSModelInfo
 
 _FIELD_TYPES: Dict[str, Any] = {f.name: f.type for f in fields(TTSModelInfo)}
 
@@ -100,7 +101,7 @@ def _revision_problems(voice_id: str, entry: Dict[str, Any]) -> List[str]:
     """Each Hub URL of ``entry`` that names a branch or tag instead of a commit."""
     problems = []
     for value in _strings(entry):
-        match = _HF_URL.match(value.split("?")[0])
+        match = HF_URL.match(value.split("?")[0])
         if match and not COMMIT_REVISION.fullmatch(match["rev"]):
             problems.append(f"{voice_id}: {value} names revision {match['rev']!r}, "
                             f"expected a 40-hex commit sha")

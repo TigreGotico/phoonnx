@@ -88,7 +88,7 @@ class TestBaseDependencies(unittest.TestCase):
 
     def test_unconditional_third_party_imports_are_base_dependencies(self):
         base_deps = _base_dependency_import_names()
-        for module_name in ("cli.py", "model_manager.py"):
+        for module_name in ("cli.py", "model_manager.py", "downloads.py", "precision.py"):
             py_file = PHOONNX_DIR / module_name
             imported = _unconditional_top_level_imports(py_file)
             third_party = imported - STDLIB_MODULES

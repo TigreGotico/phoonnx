@@ -27,7 +27,7 @@ import onnx
 from onnx import TensorProto, helper, numpy_helper
 
 from phoonnx import _onnx_external, providers
-from phoonnx.model_manager import _sidecar_urls
+from phoonnx.downloads import sidecar_urls
 from phoonnx.providers import CPU_PROVIDER, SHARE_SESSIONS_ENV_VAR, make_session
 from tests.conftest import count_walks
 
@@ -371,7 +371,7 @@ class TestALoadReadsTheGraphOnce(unittest.TestCase):
     def load(self):
         """The two reads a voice load makes of its graph."""
         url = "https://huggingface.co/org/repo/resolve/main/model.onnx"
-        self.assertEqual(_sidecar_urls(url, self.model_path),
+        self.assertEqual(sidecar_urls(url, self.model_path),
                          ["https://huggingface.co/org/repo/resolve/main/model.onnx_data"])
         return make_session(self.model_path, providers=[CPU_PROVIDER])
 
