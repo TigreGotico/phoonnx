@@ -823,7 +823,6 @@ class TestLoad(HubTestCase):
             "phoneme_id_map": {"_": [0], "^": [1], "$": [2], "a": [3], "b": [4]}, "num_symbols": 4})
         info = self.make_info(engine="piper", config_url=f"{HUB}/config.json")
         with patch("phoonnx.model_manager.make_session", return_value=MagicMock()), \
-                patch("phoonnx.voice.make_session", return_value=MagicMock()), \
                 self.assertRaises(VoiceLoadError):
             info.load()
 
@@ -842,7 +841,7 @@ class TestLoad(HubTestCase):
                               alphabet="unicode", config_url=f"{HUB}/phoonnx.json",
                               tokenizer_config_url=f"{HUB}/tokenizer.json",
                               lang_tokens={"ar-EG": "eg"})
-        with patch("phoonnx.model_manager.make_session"), patch("phoonnx.voice.make_session"), \
+        with patch("phoonnx.model_manager.make_session"), \
                 patch("phoonnx.engines.chatterbox.ChatterboxAdapter.configure"):
             voice = info.load()
         self.assertEqual(type(voice.adapter).__name__, "ChatterboxAdapter")

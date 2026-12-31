@@ -355,7 +355,7 @@ phonemizer gives other phonemes for the same text, the voice can mispronounce
 words. The `phonemizer_identity` block records the phonemizer that made the
 training phonemes, so that phoonnx can tell you when the phonemizer changed.
 
-Preprocessing (`phoonnx_train/preprocess.py`, see the
+Preprocessing (`phoonnx_train.preprocess`, see the
 [preprocess reference](training/preprocess.md)) writes the block into the
 `config.json` of the dataset:
 

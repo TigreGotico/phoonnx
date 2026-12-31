@@ -1,6 +1,6 @@
 """Propose a licence for each voice index entry from the Hub model card tag.
 
-usage: python tools/index_licenses.py [--remap | --apply]
+usage: python scripts/index_licenses.py [--remap | --apply]
 
 With no option it reads phoonnx/voice_index/*.json, asks the Hub API once per
 model repo and writes docs/data/index_licenses_report.json, one record per repo.
