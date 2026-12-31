@@ -36,6 +36,8 @@ jobs:
       # A test file stays on one worker, so its module state is not shared.
       # The docs_verify job runs tests/test_docs_verify.py.
       pytest_args: '-n 2 --dist loadfile --durations=20 --ignore=tests/test_docs_verify.py'
+      # The suite takes 20 to 30 minutes on a hosted runner, and the default limit of 30 cancels the job.
+      test_timeout_minutes: 45
 
   # The verify line of each docs page, on one Python version. It installs what the build job
   # installs. The reusable workflow cannot run here a second time: both calls would upload an
