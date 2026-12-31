@@ -62,7 +62,7 @@ def test_the_closest_symbol_gives_all_its_ids():
 
 
 @pytest.mark.parametrize("phoneme_type, alphabet", [
-    ("graphemes", "ipa"), ("unicode", "ipa"), ("misaki_en", "ipa"), ("misaki_ja", "ipa"), ("leokani", "ipa"),
+    ("graphemes", "ipa"), ("unicode", "ipa"), ("leokani", "ipa"),
     ("espeak", "unicode"), ("cotovia", "cotovia"),
 ])
 def test_a_voice_without_ipa_phones_drops_the_symbol(phoneme_type, alphabet):
@@ -149,3 +149,20 @@ def test_the_counts_stay_in_a_config_round_trip():
     assert to_piper_config(native)["phoneme_counts"] == COUNTS
     assert VoiceConfig.from_dict(native).tokenizer.encode("s") == [50]
     assert "phoneme_counts" not in VoiceConfig.from_dict({**config, "phoneme_counts": {}}).to_dict()
+
+
+# the map of the index voice kokoro/af_bella (misaki_en): each symbol with its id, "␠" for the space
+KOKORO = """$0 ;1 :2 ,3 .4 !5 ?6 —9 …10 "11 (12 )13 “14 ”15 ␠16 ̃17 ʣ18 ʥ19 ʦ20 ʨ21 ᵝ22 ꭧ23 A24 I25 O31 Q33
+S35 T36 W39 Y41 ᵊ42 a43 b44 c45 d46 e47 f48 h50 i51 j52 k53 l54 m55 n56 o57 p58 q59 r60 s61 t62 u63 v64 w65
+x66 y67 z68 ɑ69 ɐ70 ɒ71 æ72 β75 ɔ76 ɕ77 ç78 ɖ80 ð81 ʤ82 ə83 ɚ85 ɛ86 ɜ87 ɟ90 ɡ92 ɥ99 ɨ101 ɪ102 ʝ103 ɯ110 ɰ111
+ŋ112 ɳ113 ɲ114 ɴ115 ø116 ɸ118 θ119 œ120 ɹ123 ɾ125 ɻ126 ʁ128 ɽ129 ʂ130 ʃ131 ʈ132 ʧ133 ʊ135 ʋ136 ʌ138 ɣ139 ɤ140
+χ142 ʎ143 ʒ147 ʔ148 ˈ156 ˌ157 ː158 ʰ162 ʲ164 ↓169 →171 ↗172 ↘173 ᵻ177"""
+
+
+def test_a_misaki_voice_reads_the_closest_phone_and_never_a_capital_letter():
+    char2idx = {t[0].replace("␠", " "): int(t[1:]) for t in KOKORO.split()}
+    closest = _tokenizer(char2idx, phoneme_type="misaki_en").closest
+    # ɝ is as close to ɚ (85) as to ɜ (87): the smaller id wins
+    assert [closest.ids(s) for s in ["ɝ", "t̪", "ɫ", "ɱ", "ʍ"]] == [[85], [62], [54], [55], [65]]
+    # "A" stands for eɪ and "W" for aʊ: neither a candidate nor a symbol to replace
+    assert [closest.ids(s) for s in "AIOQSTWY"] == [None] * 8

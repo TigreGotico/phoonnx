@@ -5,9 +5,8 @@ from phoonnx.util import LOG
 
 
 def reads_ipa_phones(alphabet: str, phoneme_type: str) -> bool:
-    """Whether the tokens of a voice are IPA phones: graphemes and misaki codes are not."""
-    return (alphabet == "ipa" and phoneme_type not in ("graphemes", "unicode", "leokani")
-            and not phoneme_type.startswith("misaki"))
+    """Whether the tokens of a voice are IPA phones: graphemes are not."""
+    return alphabet == "ipa" and phoneme_type not in ("graphemes", "unicode", "leokani")
 
 
 def _id_list(ids) -> List[int]:
@@ -15,7 +14,8 @@ def _id_list(ids) -> List[int]:
 
 
 def _is_phone(symbol: str) -> bool:
-    """False for a mark, a modifier letter, a tone letter, punctuation and a diphthong."""
+    """False for a mark, a modifier letter, a tone letter, punctuation, a diphthong and the
+    capital letters that misaki writes for a diphthong."""
     from phonematcher import vectorize_phones
     try:
         vectorize_phones(symbol)

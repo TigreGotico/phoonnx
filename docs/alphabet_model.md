@@ -49,9 +49,9 @@ This example gives ARPABET to an IPA voice. The graph converts `B ER D` to `bɝd
 
 The `phoneme_id_map` of a voice can lack a symbol that the text gives. On a voice whose tokens are IPA phones, phoonnx reads the phone of the map with the smallest [phonematcher](https://github.com/TigreGotico/phonematcher) feature distance to that symbol. When two phones are equally close, the smaller id wins. So `t̪` reads as `t` on a voice that has no `t̪`.
 
-A voice has IPA phones when its `alphabet` is `ipa` and its `phoneme_type` is not `graphemes`, `unicode`, `leokani` or `misaki*`. A combining mark, a modifier letter, a tone letter, punctuation and a diphthong in one token are not phones. The tokenizer drops them and logs a warning. It does the same on each other voice. An F5-TTS voice gives its unknown id to each symbol that its map lacks.
+A voice has IPA phones when its `alphabet` is `ipa` and its `phoneme_type` is not `graphemes`, `unicode` or `leokani`. A combining mark, a modifier letter, a tone letter, punctuation and a diphthong in one token are not phones. The tokenizer drops them and logs a warning. It does the same on each other voice. An F5-TTS voice gives its unknown id to each symbol that its map lacks.
 
-The r-coloured vowels `ɝ` and `ɚ` follow the same rule. A voice with neither `ɝ` nor `ɚ` reads them as a plain vowel, so the r colour is lost for that voice. A `misaki*` voice does not use this rule, so it drops an `ɝ` or `ɚ` that its map lacks.
+The r-coloured vowels `ɝ` and `ɚ` follow the same rule. A voice with neither `ɝ` nor `ɚ` reads them as a plain vowel, so the r colour is lost for that voice. A `misaki*` map writes some diphthongs as capital letters. These letters are not phones, so they are never candidates.
 
 phoonnx chooses the stand-in once for each voice and symbol, and logs one warning that names both.
 

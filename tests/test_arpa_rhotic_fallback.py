@@ -20,7 +20,7 @@ CONSONANTS = "hbt"
 # Rows of the English voice index, by what the map holds beyond CONSONANTS.
 ESPEAK_NO_RHOTIC = "ɜəɛɹrɚ"     # piper espeak voices: no ɝ
 GLOWTTS_NO_NURSE = "əɛɹɚ"       # gruut GlowTTS voices: no ɝ, ɜ or r
-MISAKI_NO_RHOTICS = "ɜəɛɹr"     # 3 of the 43 misaki voices: no ɝ or ɚ
+MISAKI_NO_RHOTICS = "ɜəɛɹr"     # the v1.1 English misaki voices: no ɝ or ɚ
 FULL_RHOTICS = "ɜəɛɹrɝɚ"
 
 
@@ -70,8 +70,8 @@ def test_missing_rhotic_reads_the_closest_phone(arpa, symbols, spelling, missing
 
 @pytest.mark.parametrize("phoneme_type, spelling", [
     (PhonemeType.ESPEAK, "hɜt"),
-    (PhonemeType.MISAKI_EN, "ht"),      # misaki codes are not IPA phones: dropped
-    (PhonemeType.MISAKI, "ht"),
+    (PhonemeType.MISAKI_EN, "hɜt"),
+    (PhonemeType.MISAKI, "hɜt"),
     (PhonemeType.GRUUT, "hɜt"),
     (PhonemeType.GORUUT, "hɜt"),
     (None, "hɜt"),
