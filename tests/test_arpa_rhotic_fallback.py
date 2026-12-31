@@ -52,19 +52,20 @@ def _spelled(phoneme_map, spelling):
     return [[phoneme_map[c] for c in spelling]]
 
 
-@pytest.mark.parametrize("arpa, symbols, spelling", [
-    ("HH ER1 T", ESPEAK_NO_RHOTIC, "hɜt"),     # ɜ and ɚ are as close, ɜ has the smaller id
-    ("HH ER2 T", ESPEAK_NO_RHOTIC, "hɜt"),
-    ("HH ER T", MISAKI_NO_RHOTICS, "hɜt"),
-    ("HH ER1 T", GLOWTTS_NO_NURSE, "hɚt"),
-    ("HH ER1 T", "əɹ", "hət"),
-    ("B ER0", MISAKI_NO_RHOTICS, "bə"),
-    ("B AXR", MISAKI_NO_RHOTICS, "bə"),
-    ("HH ER1 T B ER0", MISAKI_NO_RHOTICS, "hɜtbə"),
+@pytest.mark.parametrize("arpa, symbols, spelling, missing", [
+    ("HH ER1 T", ESPEAK_NO_RHOTIC, "hɜt", {"ɝ"}),     # ɜ and ɚ are as close, ɜ has the smaller id
+    ("HH ER2 T", ESPEAK_NO_RHOTIC, "hɜt", {"ɝ"}),
+    ("HH ER T", MISAKI_NO_RHOTICS, "hɜt", {"ɝ"}),
+    ("HH ER1 T", GLOWTTS_NO_NURSE, "hɚt", {"ɝ"}),
+    ("HH ER1 T", "əɹ", "hət", {"ɝ"}),
+    ("B ER0", MISAKI_NO_RHOTICS, "bə", {"ɚ"}),
+    ("B AXR", MISAKI_NO_RHOTICS, "bə", {"ɚ"}),
+    ("HH ER1 T B ER0", MISAKI_NO_RHOTICS, "hɜtbə", {"ɝ", "ɚ"}),
 ])
-def test_missing_rhotic_reads_the_closest_phone(arpa, symbols, spelling):
+def test_missing_rhotic_reads_the_closest_phone(arpa, symbols, spelling, missing):
     voice, phoneme_map = _voice(symbols)
     assert _ids(voice, arpa) == _spelled(phoneme_map, spelling)
+    assert voice.tokenizer.not_found_characters == missing
 
 
 @pytest.mark.parametrize("phoneme_type, spelling", [
