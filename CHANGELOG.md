@@ -297,10 +297,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.1a2...14.3.2a1)
 
-**Merged pull requests:**
-
-- fix: require PyTorch Lightning 2.6.6, without CVE-2026-58659 [\#1522](https://github.com/TigreGotico/phoonnx/pull/1522) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [14.3.1a2](https://github.com/TigreGotico/phoonnx/tree/14.3.1a2) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.1a1...14.3.1a2)
