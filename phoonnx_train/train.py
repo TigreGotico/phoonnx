@@ -32,6 +32,8 @@ def _engine_params(dataset_config: dict) -> dict:
                              ("num_langs", "num_langs", dataset_config)):
         if key in params and key in block:
             value = params.pop(key)
+            if block[key] is None:
+                raise click.UsageError(f"{name} is null in the dataset config.json: give it a value")
             if value != block[key]:
                 raise click.UsageError(f"engine_params.{key} is {value!r} but {name} is {block[key]!r} "
                                        f"in the dataset config.json: remove engine_params.{key}")

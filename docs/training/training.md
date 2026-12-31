@@ -203,7 +203,7 @@ The settings of one engine, such as `asr_path`, `plbert_dir`, `stage`, `backbone
 3. the quality preset,
 4. the default value of the flag.
 
-`engine_params` cannot change a value of the dataset. It can repeat `sample_rate`, `num_symbols`, `num_speakers` or `num_langs` only with the value that `config.json` gives (`audio.sample_rate` for the rate). With a different value, the run stops before it builds the model.
+`engine_params` cannot change `sample_rate`, `num_symbols`, `num_speakers` or `num_langs` when `config.json` gives the value (`audio.sample_rate` for the rate). It can repeat one of these keys only with that value. With a different value, the run stops before it builds the model.
 
 ## ZipVoice engine (`--engine zipvoice`)
 
