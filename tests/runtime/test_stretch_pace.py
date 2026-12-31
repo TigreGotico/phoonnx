@@ -12,6 +12,7 @@ from phoonnx.engines import get_adapter, list_engines
 from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.engines.supertonic import SuperTonicAdapter
 from phoonnx.engines.vits import VitsAdapter
+from phoonnx.postprocess import voice_length_scale
 from phoonnx.voice import AudioChunk, TTSVoice, Utterance
 
 RATE = 16000
@@ -279,7 +280,7 @@ def test_a_length_scale_in_extra_is_stretched_not_passed_to_the_engine():
 def test_the_voices_own_pace_stays_the_engines(inference, engine_params, speed, seconds):
     adapter = _Approximate()
     voice = _voice(adapter, inference=inference, engine_params=engine_params)
-    own = voice._voice_length_scale()
+    own = voice_length_scale(voice.config, voice._engine_defaults)
     slow = _seconds(voice, SynthesisConfig(length_scale=own * 1.5, audio=ON))
     assert adapter.speeds == [pytest.approx(speed)]
     assert slow == pytest.approx(seconds * 1.5, abs=2 / RATE)

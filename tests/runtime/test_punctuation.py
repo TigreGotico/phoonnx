@@ -19,6 +19,7 @@ import pytest
 
 from phoonnx.config import Alphabet, SynthesisConfig, VoiceConfig
 from phoonnx.encoders import stages_of
+from phoonnx.reading import iter_phonemes, with_voice_defaults
 from phoonnx.tokenizer import DEFAULT_IPA_PHONEME_ID_MAP
 from phoonnx.voice import TTSVoice
 
@@ -171,9 +172,9 @@ class TestPreprocess:
             for text, row in rows.items():
                 voice_config = VoiceConfig.from_dict(json.loads(json.dumps(config)))
                 voice = TTSVoice(session=MagicMock(), config=voice_config, adapter=MagicMock())
-                synth = [p for s, _, _ in voice._iter_phonemes(
-                    text, Alphabet.GRAPHEMES, voice_config.alphabet,
-                    stages_of(voice._with_voice_defaults(SynthesisConfig()))) for p in s]
+                synth = [p for s, _, _ in iter_phonemes(
+                    voice,                     text, Alphabet.GRAPHEMES, voice_config.alphabet,
+                    stages_of(with_voice_defaults(voice.config, SynthesisConfig()))) for p in s]
                 assert row["phonemes"] == synth, text
 
     def test_opt_out_writes_no_punctuation(self):

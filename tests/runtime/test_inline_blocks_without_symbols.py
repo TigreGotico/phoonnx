@@ -32,7 +32,7 @@ def _voice(adapter, sent):
     return voice
 
 
-def _warnings(monkeypatch, module="phoonnx.voice"):
+def _warnings(monkeypatch, module):
     logged = []
     log = MagicMock()
     log.warning.side_effect = lambda message, *args: logged.append(message % args)
@@ -95,7 +95,7 @@ def test_neutts_takes_symbols_and_a_block_reaches_the_phone_string():
 
 
 def test_phonetic_input_on_a_voice_with_no_symbols_warns_once(monkeypatch):
-    warnings = _warnings(monkeypatch)
+    warnings = _warnings(monkeypatch, "phoonnx.reading")
     sent = []
     voice = _voice(ChatterboxAdapter(), sent)
     voice.config.tokenizer = types.SimpleNamespace(tokenize=lambda symbols, **_: [1] * len(symbols))

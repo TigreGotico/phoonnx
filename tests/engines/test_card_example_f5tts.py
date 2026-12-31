@@ -14,6 +14,7 @@ from card_examples import UnsupportedExample, index_files, standalone_example  #
 from phoonnx.config import VoiceConfig  # noqa: E402
 from phoonnx.engines.base import AdapterSynthesisRequest  # noqa: E402
 from phoonnx.engines.f5tts import F5TTSAdapter  # noqa: E402
+from phoonnx.reading import prompt_token_ids  # noqa: E402
 from phoonnx.voice import TTSVoice  # noqa: E402
 
 F5_HUB = "https://huggingface.co/Phoonnx/f5tts-x/resolve/main/"
@@ -77,8 +78,8 @@ def test_f5tts_example_matches_the_adapter(tmp_path, monkeypatch):
     exec(compile(block.removeprefix("```python\n").removesuffix("\n```"), "example", "exec"), names)
 
     voice = TTSVoice(session=graphs["model.onnx"], config=VoiceConfig.from_dict(F5_CONFIG))
-    prompt = voice._prompt_token_ids(F5_REFERENCE_TEXT)
-    text_ids = voice._prompt_token_ids(F5_TEXT)
+    prompt = prompt_token_ids(voice, F5_REFERENCE_TEXT)
+    text_ids = prompt_token_ids(voice, F5_TEXT)
     adapter = F5TTSAdapter()
     adapter.preprocess, adapter.decode = graphs["F5_Preprocess.onnx"], graphs["F5_Decode.onnx"]
     adapter.configure(types.SimpleNamespace(engine_params=F5_CONFIG["engine_params"], tokenizer=voice.config.tokenizer,
@@ -139,8 +140,8 @@ def test_f5tts_pinyin_example_matches_the_adapter(tmp_path, monkeypatch, referen
     exec(compile(block.removeprefix("```python\n").removesuffix("\n```"), "example", "exec"), names)
 
     voice = TTSVoice(session=graphs["model.onnx"], config=VoiceConfig.from_dict(PINYIN_CONFIG))
-    prompt = voice._prompt_token_ids(reference_text)
-    text_ids = voice._prompt_token_ids(text)
+    prompt = prompt_token_ids(voice, reference_text)
+    text_ids = prompt_token_ids(voice, text)
     adapter = F5TTSAdapter()
     adapter.preprocess, adapter.decode = graphs["F5_Preprocess.onnx"], graphs["F5_Decode.onnx"]
     adapter.configure(voice.config)
