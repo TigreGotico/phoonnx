@@ -627,7 +627,7 @@ class LibraTTSAdapter(BaseOnnxAdapter):
             self._run_frontend = run_frontend
         return to_kana(text, self._run_frontend)
 
-    def utterances(self, text: str, lang: str) -> List[str]:
+    def run_utterances(self, text: str, lang: str) -> List[str]:
         """*text* split into utterances, each as the model reads it (``frontend.py:363``)."""
         cps = self.cfg["languages"][lang]["chars_per_second"]
         unknown = {t for t in TAG.findall(text) if t not in self.cfg.get("tags", [])}
@@ -648,7 +648,7 @@ class LibraTTSAdapter(BaseOnnxAdapter):
         self._require()
         lang = self.resolve_language(language) if language else self.language
         runs = language_runs(text) if lang == "auto" else [(lang, text)]
-        return [(lg, u) for lg, t in runs for u in self.utterances(t, lg)]
+        return [(lg, u) for lg, t in runs for u in self.run_utterances(t, lg)]
 
     def estimated_frames(self, utterance: str, lang: str) -> float:
         return len(utterance) / self.cfg["languages"][lang]["chars_per_second"] * self.cfg["frame_rate"]

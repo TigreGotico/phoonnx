@@ -29,13 +29,14 @@ from phoonnx.engines.qwen3tts import (
     UPSAMPLE,
     Qwen3TTSAdapter,
     apply_logits_processors,
-    chunk_text,
     empty_cache,
     resolve_language_id,
     resolve_language_name,
     roll_cache,
     sample_token,
 )
+
+chunk_text = Qwen3TTSAdapter().utterances
 
 HIDDEN = 1024
 

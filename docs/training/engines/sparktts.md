@@ -4,7 +4,7 @@
 covers: how to use a Spark-TTS preset speaker or clone a voice, and what the five graphs do
 source: phoonnx/engines/sparktts.py, phoonnx/engines/text_chunks.py, phoonnx/voice_index/sparktts.json
 generated: no
-verify: .venv/bin/python -c "import re,sys,json; import phoonnx.engines.sparktts as S; p=open('docs/training/engines/sparktts.md').read().replace(chr(96),''); d={k:float(v) for k,v in re.findall(r'^\| ([a-z_]+) \| ([\d.]+) \| [A-Z]',p,re.M)}; ids=set(re.findall(r'(sparktts/(?:fe)?male/\w\w)',p)); m=re.search(r'longer than (\d+) characters.*?budget of (\d+) tokens',p,re.S).groups(); sys.exit(0 if d==S.SparkTTSAdapter().default_params() and ids==set(json.load(open('phoonnx/voice_index/sparktts.json'))) and tuple(map(int,m))==(S.MAX_CHUNK_CHARS,S.MAX_NEW_TOKENS) else 1)"
+verify: .venv/bin/python -c "import re,sys,json; import phoonnx.engines.sparktts as S; p=open('docs/training/engines/sparktts.md').read().replace(chr(96),''); d={k:float(v) for k,v in re.findall(r'^\| ([a-z_]+) \| ([\d.]+) \| [A-Z]',p,re.M)}; ids=set(re.findall(r'(sparktts/(?:fe)?male/\w\w)',p)); m=re.search(r'longer than (\d+) characters.*?budget of (\d+) tokens',p,re.S).groups(); sys.exit(0 if d==S.SparkTTSAdapter().default_params() and ids==set(json.load(open('phoonnx/voice_index/sparktts.json'))) and tuple(map(int,m))==(S.SparkTTSAdapter.max_utterance_len,S.MAX_NEW_TOKENS) else 1)"
 see: chatterbox.md, ../../cloning.md, ../../engines.md
 -->
 
@@ -105,7 +105,7 @@ For the in-context variant, also set `reference.text` to the transcription of th
 
 The adapter applies temperature, then top-k, then top-p, in the order that HuggingFace `generate` uses and that the Spark-TTS inference code uses. Spark-TTS applies no repetition penalty, because normal speech contains repeated codec tokens. [Chatterbox](chatterbox.md) applies one.
 
-The adapter splits text longer than 200 characters at sentence boundaries. It synthesizes each chunk in one autoregressive pass, with a budget of 3000 tokens per pass (about 60 seconds of audio).
+The adapter cuts text longer than 200 characters. It synthesizes each piece in one autoregressive pass, with a budget of 3000 tokens per pass (about 60 seconds of audio). The call parameter `max_chunk_chars` changes the limit. See [How text is cut](../../engines.md#how-text-is-cut).
 
 ## Weights and licensing
 

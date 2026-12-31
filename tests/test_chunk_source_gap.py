@@ -1,26 +1,22 @@
 """Packed sentences keep the gap the source text has between them."""
 import pytest
 
-from phoonnx.engines import base, text_chunks
-from phoonnx.engines.arktts import chunk_text as arktts_chunk
-from phoonnx.engines.base import pack_sentences
+from phoonnx.engines import text_chunks
+from phoonnx.engines.arktts import ArkTTSAdapter
 from phoonnx.engines.llasa import LlasaAdapter
 from phoonnx.engines.neutts import NeuTTSAdapter
 from phoonnx.engines.orpheus import OrpheusAdapter
-from phoonnx.engines.qwen3tts import chunk_text as qwen3tts_chunk
-from phoonnx.engines.sparktts import chunk_text as sparktts_chunk
-from phoonnx.engines.supertonic import chunk_text as supertonic_chunk
+from phoonnx.engines.qwen3tts import Qwen3TTSAdapter
+from phoonnx.engines.sparktts import SparkTTSAdapter
+from phoonnx.engines.supertonic import SuperTonicAdapter
+from phoonnx.engines.text_chunks import chunk_text
 
 CHINESE = "我有三本书。你有几本？太好了！"
 LATIN = "Hello there. How are you? Fine."
 
-FUNCTION_PACKERS = [qwen3tts_chunk, arktts_chunk, sparktts_chunk, supertonic_chunk]
-METHOD_PACKERS = [
-    lambda text, n: LlasaAdapter().chunk_text(text, n),
-    lambda text, n: NeuTTSAdapter().chunk_text(text, n),
-    lambda text, n: OrpheusAdapter().chunk_text(text, n),
-]
-PACKERS = FUNCTION_PACKERS + METHOD_PACKERS
+PACKERS = [(lambda text, n, adapter=adapter: adapter().utterances(text, max_len=n))
+           for adapter in (ArkTTSAdapter, LlasaAdapter, NeuTTSAdapter, OrpheusAdapter,
+                           Qwen3TTSAdapter, SparkTTSAdapter, SuperTonicAdapter)]
 
 
 @pytest.mark.parametrize("pack", PACKERS)
@@ -42,26 +38,18 @@ def test_latin_keeps_its_single_space(pack):
     assert pack(LATIN, 28) == ["Hello there. How are you?", "Fine."]
 
 
-@pytest.mark.parametrize("pack", FUNCTION_PACKERS)
+@pytest.mark.parametrize("pack", PACKERS)
 def test_paragraphs_stay_separate_chunks(pack):
     assert pack("你好。\n\n再见。", 100) == ["你好。", "再见。"]
 
 
-def test_pack_sentences_splits_only_at_sentence_ends(monkeypatch):
+def test_packing_splits_only_at_sentence_ends(monkeypatch):
     # sentence spans of "我有三本书。你有几本？太好了！" as a splitter that breaks after 。？！ reports them
     spans = [(0, 6, "我有三本书。"), (6, 11, "你有几本？"), (11, 15, "太好了！")]
-    monkeypatch.setattr(base, "span_indexed_sentence_tokenize", lambda text: spans)
-    assert pack_sentences(CHINESE, 100) == [CHINESE]
-    assert pack_sentences(CHINESE, 11) == ["我有三本书。你有几本？", "太好了！"]
-    assert pack_sentences(CHINESE, 10) == ["我有三本书。", "你有几本？太好了！"]
-    assert pack_sentences(CHINESE, 3) == ["我有三本书。", "你有几本？", "太好了！"]
-
-
-@pytest.mark.parametrize("pack", METHOD_PACKERS)
-def test_the_method_packers_split_only_at_sentence_ends(monkeypatch, pack):
-    # the same spans as above: the sentences touch, so the chunk budget counts no space between them
-    spans = [(0, 6, "我有三本书。"), (6, 11, "你有几本？"), (11, 15, "太好了！")]
     monkeypatch.setattr(text_chunks, "span_indexed_sentence_tokenize", lambda text: spans)
-    assert pack(CHINESE, 11) == ["我有三本书。你有几本？", "太好了！"]
-    assert pack(CHINESE, 10) == ["我有三本书。", "你有几本？太好了！"]
-    assert pack(CHINESE, 3) == ["我有三本书。", "你有几本？", "太好了！"]
+    assert chunk_text(CHINESE, 100) == [CHINESE]
+    # the sentences touch, so the limit counts no space between them
+    assert chunk_text(CHINESE, 11) == ["我有三本书。你有几本？", "太好了！"]
+    assert chunk_text(CHINESE, 10) == ["我有三本书。", "你有几本？太好了！"]
+    # a sentence longer than the limit has no space, so it is cut between characters
+    assert chunk_text(CHINESE, 3) == ["我有三", "本书。", "你有几", "本？", "太好了", "！"]

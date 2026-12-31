@@ -96,7 +96,7 @@ def test_load_takes_a_frontend_and_checks_it(tmp_path):
     model.write_bytes(b"onnx")
     (tmp_path / "model.onnx.json").write_text(json.dumps(CONFIG), encoding="utf-8")
     ipa = FrontendConfig(lang="en-US", phonemizer=Phonemizer.GRAPHEMES, alphabet=Alphabet.IPA)
-    with patch("phoonnx.voice.make_session", return_value=MagicMock()):
+    with patch("phoonnx.loading.make_session", return_value=MagicMock()):
         with pytest.raises(FrontendMismatchError, match="alphabet"):
             TTSVoice.load(str(model), frontend=ipa)
         plain = TTSVoice.load(str(model))
