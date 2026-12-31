@@ -14,9 +14,14 @@ from phoonnx.engines.text_chunks import chunk_text
 CHINESE = "我有三本书。你有几本？太好了！"
 LATIN = "Hello there. How are you? Fine."
 
-PACKERS = [(lambda text, n, adapter=adapter: adapter().utterances(text, max_len=n))
-           for adapter in (ArkTTSAdapter, LlasaAdapter, NeuTTSAdapter, OrpheusAdapter,
-                           Qwen3TTSAdapter, SparkTTSAdapter, SuperTonicAdapter)]
+def _packers(*adapters):
+    return [(lambda text, n, adapter=adapter: adapter().utterances(text, max_len=n)) for adapter in adapters]
+
+
+# A blank line ends a piece for the first group and is a line break like any other for the second.
+PARAGRAPH_PACKERS = _packers(ArkTTSAdapter, Qwen3TTSAdapter, SparkTTSAdapter, SuperTonicAdapter)
+LINE_PACKERS = _packers(LlasaAdapter, NeuTTSAdapter, OrpheusAdapter)
+PACKERS = PARAGRAPH_PACKERS + LINE_PACKERS
 
 
 @pytest.mark.parametrize("pack", PACKERS)
@@ -38,9 +43,16 @@ def test_latin_keeps_its_single_space(pack):
     assert pack(LATIN, 28) == ["Hello there. How are you?", "Fine."]
 
 
-@pytest.mark.parametrize("pack", PACKERS)
+@pytest.mark.parametrize("pack", PARAGRAPH_PACKERS)
 def test_paragraphs_stay_separate_chunks(pack):
     assert pack("你好。\n\n再见。", 100) == ["你好。", "再见。"]
+
+
+@pytest.mark.parametrize("pack", LINE_PACKERS)
+def test_paragraphs_are_one_chunk_for_an_engine_that_does_not_cut_at_a_blank_line(pack):
+    assert pack("你好。\n\n再见。", 100) == ["你好。\n\n再见。"]
+    # over the limit the cut is at the sentence end, and neither chunk keeps the blank line
+    assert pack("你好。\n\n再见。", 4) == ["你好。", "再见。"]
 
 
 def test_packing_splits_only_at_sentence_ends(monkeypatch):
