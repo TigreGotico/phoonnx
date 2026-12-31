@@ -44,13 +44,6 @@ def adapter_name(engine) -> str:
     return "vits" if name in _VITS_FORMATS else name
 
 
-def engine_adapter(engine):
-    """The adapter, or the base class, to ask about a config's ``engine`` before a session exists."""
-    # a config can hold any JSON value here
-    name = adapter_name(engine) if isinstance(engine, str) or not engine else None
-    return get_adapter(name) if name in list_engines() else BaseOnnxAdapter
-
-
 def splits_to_stream(engine) -> bool:
     """Whether a voice of *engine* streams through another adapter once its graph is split."""
     name = adapter_name(engine)
@@ -58,14 +51,17 @@ def splits_to_stream(engine) -> bool:
 
 
 def streaming_graphs(model_path, config_dict: dict, config_dir: str,
-                     engine_params: Optional[dict] = None) -> Tuple[Any, dict, bool]:
-    """Give the graph to open, the config ``engine_params`` of a voice, and whether it streams.
+                     engine_params: Optional[dict] = None) -> Tuple[Any, dict, Optional[str]]:
+    """Give the graph to open, the config ``engine_params`` of a voice, and the adapter that must read it.
 
-    See :meth:`~phoonnx.engines.base.BaseOnnxAdapter.graphs_to_open`.
+    The adapter of the config's engine answers:
+    see :meth:`~phoonnx.engines.base.BaseOnnxAdapter.graphs_to_open`.
     """
-    model_path, params, streaming = engine_adapter(config_dict.get("engine")).graphs_to_open(
-        model_path, config_dict, config_dir, engine_params)
-    return model_path, params, streaming is not None
+    engine = config_dict.get("engine")
+    # a config can hold any JSON value here
+    name = adapter_name(engine) if isinstance(engine, str) or not engine else None
+    adapter = get_adapter(name) if name in list_engines() else BaseOnnxAdapter
+    return adapter.graphs_to_open(model_path, config_dict, config_dir, engine_params)
 
 
 def open_session(model_path, config_path, config_dict: dict, engine_params: Optional[dict],
@@ -75,7 +71,7 @@ def open_session(model_path, config_path, config_dict: dict, engine_params: Opti
     resolved_providers = resolve_providers(providers)
     resolved_threads = resolve_threads(threads)
 
-    model_path, config_params, streaming = engine_adapter(config_dict.get("engine")).graphs_to_open(
+    model_path, config_params, streaming = streaming_graphs(
         model_path, config_dict, os.path.dirname(os.path.abspath(config_path)), engine_params)
     if config_params:
         config_dict["engine_params"] = config_params

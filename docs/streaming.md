@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how split encoder and decoder VITS voices stream, how phoonnx splits a model, and how to tune and check it
-source: phoonnx/engines/vits_streaming.py:VitsStreamingAdapter, phoonnx/engines/vits_split.py:ensure_split_vits, phoonnx/engines/base.py:BaseOnnxAdapter.graphs_to_open, phoonnx/voice.py:TTSVoice.load, phoonnx/voice.py:TTSVoice.stream
+source: phoonnx/engines/vits_streaming.py:VitsStreamingAdapter, phoonnx/engines/vits_split.py:ensure_split_vits, phoonnx/engines/vits_streaming.py:VitsStreamingAdapter.graphs_to_open, phoonnx/voice.py:TTSVoice.load, phoonnx/voice.py:TTSVoice.stream
 generated: no
 verify: .venv/bin/python -m doctest -o NORMALIZE_WHITESPACE docs/streaming.md && .venv/bin/python -c "import re, sys; from phoonnx.engines.vits_streaming import _DEFAULT_STREAMING as D; rows = re.findall(r'^\| \x60(\w+)\x60 \| (\d+) \|', open('docs/streaming.md').read(), re.M); sys.exit(0 if {k: int(v) for k, v in rows} == D else 1)"
 see: engines.md, benchmarking.md, alignment.md
@@ -53,6 +53,10 @@ input of the 192-channel `conv_pre` of the decoder, and extracts the two subgrap
 The split holds the same operations as the original graph, cut in two. It re-exports no
 weights, so it cannot change the durations. The chunked decode of a split model gives the
 same audio as the original model, to float precision.
+
+phoonnx splits only a voice whose `engine` is unset, `vits`, `vosk`, `vits_streaming`, or a
+VITS format name (`piper`, `mimic3`, `coqui`, `phoonnx`, `transformers`). On another engine,
+`"streaming": true` changes nothing in the load.
 
 To use it, set streaming on in the config of an ordinary voice. You do not need a
 `decoder_path`:

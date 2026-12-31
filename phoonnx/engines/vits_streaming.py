@@ -44,12 +44,13 @@ ONNX interface (decoder = auxiliary graph):
       ``y_mask``        float32  [B, 1, T_slice]
   OUT ``output``        float32  [B, 1, N] or [N]   waveform samples
 """
-from typing import Any, Dict, Iterator, List, Optional
+from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 import numpy as np
 import onnxruntime
 
 from phoonnx.providers import make_session, resolve_threads
+from phoonnx.util import LOG
 from phoonnx.engines.base import (
     AdapterSynthesisRequest,
     AdapterSynthesisResult,
@@ -90,6 +91,29 @@ class VitsStreamingAdapter(BaseOnnxAdapter):
     @classmethod
     def streaming_adapter(cls) -> Optional[str]:
         return "vits_streaming" if cls is VitsStreamingAdapter else None
+
+    @classmethod
+    def graphs_to_open(cls, model_path, config_dict: dict, config_dir: str,
+                       engine_params: Optional[dict] = None) -> Tuple[Any, dict, Optional[str]]:
+        """A voice with ``"streaming": true`` and a decoder graph is read by :meth:`streaming_adapter`.
+
+        With no decoder graph, the single graph is split into an encoder and a decoder,
+        cached next to it. A graph that does not split loads as it is.
+        """
+        model_path, params, _ = super().graphs_to_open(model_path, config_dict, config_dir, engine_params)
+        adapter = cls.streaming_adapter()
+        if adapter is None or not config_dict.get("streaming"):
+            return model_path, params, None
+        if not (params.get("decoder_path") or (engine_params or {}).get("decoder_path")):
+            try:
+                from phoonnx.engines.vits_split import ensure_split_vits
+                model_path, decoder_path = ensure_split_vits(str(model_path))
+                params = {**params, "decoder_path": decoder_path}
+            except Exception as e:
+                LOG.warning(f"Streaming requested but auto-split of '{model_path}' failed ({e}); "
+                            f"loading as a normal single-graph voice.")
+                return model_path, params, None
+        return model_path, params, adapter
 
     def __init__(self, decoder_session: Optional[onnxruntime.InferenceSession] = None):
         self.decoder = decoder_session

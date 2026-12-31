@@ -25,7 +25,6 @@ from scriptconv.frontend import Stages, TextFrontend
 
 from phoonnx.config import Engine
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, TextEncoder
-from phoonnx.util import LOG
 
 _GRAPH_INPUTS: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
 
@@ -401,27 +400,12 @@ class BaseOnnxAdapter(ABC):
                        engine_params: Optional[dict] = None) -> Tuple[Any, dict, Optional[str]]:
         """The graph to open, the config ``engine_params``, and the name of the adapter that must read the voice.
 
-        A config names its files (each ``*_path``) relative to its own folder. A config
-        that sets ``"streaming": true`` and names no decoder graph has its single VITS
-        graph split into an encoder and a decoder, cached next to it, whatever engine it
-        names. A graph that does not split loads as it is. The name is that of
-        :meth:`streaming_adapter` for a voice with ``"streaming": true`` and a decoder
-        graph, else None: the usual choice of adapter applies.
+        A config names its files (each ``*_path``) relative to its own folder. The name is
+        None when the usual choice of adapter applies. *engine_params* are those of the caller.
         """
         params = config_dict.get("engine_params") or {}
         params = {**params, **{key: os.path.join(config_dir, name) for key, name in config_files(params).items()}}
-        has_decoder = bool(params.get("decoder_path") or (engine_params or {}).get("decoder_path"))
-        if config_dict.get("streaming") and not has_decoder:
-            try:
-                from phoonnx.engines.vits_split import ensure_split_vits
-                model_path, decoder_path = ensure_split_vits(str(model_path))
-                params = {**params, "decoder_path": decoder_path}
-                has_decoder = True
-            except Exception as e:
-                LOG.warning(f"Streaming requested but auto-split of '{model_path}' failed ({e}); "
-                            f"loading as a normal single-graph voice.")
-        streams = bool(config_dict.get("streaming")) and has_decoder
-        return model_path, params, cls.streaming_adapter() if streams else None
+        return model_path, params, None
 
     @classmethod
     def streaming_adapter(cls) -> Optional[str]:

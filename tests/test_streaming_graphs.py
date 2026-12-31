@@ -25,7 +25,7 @@ def _streams(engine, streaming=True):
     config = {"streaming": streaming, "engine_params": {"decoder_path": "d.onnx"}}
     if engine is not None:
         config["engine"] = engine
-    return streaming_graphs("m.onnx", config, "/voice")[2]
+    return bool(streaming_graphs("m.onnx", config, "/voice")[2])
 
 
 def _load(folder, engine, **extra):
@@ -52,14 +52,34 @@ class TestStreamingGraphs(unittest.TestCase):
         self.assertIsNone(Subclass.graphs_to_open("m.onnx", config, "/voice")[2])
 
     def test_an_engine_that_does_not_split_keeps_its_adapter_and_graph(self):
-        # "streaming": true asks for a split whatever the engine; this graph has none
         with tempfile.TemporaryDirectory() as folder, \
-                patch("phoonnx.engines.vits_split.ensure_split_vits", side_effect=ValueError("no cut")) as split, \
+                patch("phoonnx.engines.vits_split.ensure_split_vits") as split, \
                 patch.object(MatchaAdapter, "configure"):
             voice = _load(Path(folder), "matcha")
             self.assertEqual(voice.model_path, str(Path(folder) / "model.onnx"))
         self.assertIs(type(voice.adapter), MatchaAdapter)
-        split.assert_called_once()
+        split.assert_not_called()
+
+    def test_a_voice_whose_engine_is_not_a_name_loads_with_no_split(self):
+        with tempfile.TemporaryDirectory() as folder, \
+                patch("phoonnx.engines.vits_split.ensure_split_vits") as split:
+            voice = _load(Path(folder), 5)
+            self.assertEqual(voice.model_path, str(Path(folder) / "model.onnx"))
+        self.assertIs(type(voice.adapter), VitsAdapter)
+        split.assert_not_called()
+
+    def test_only_a_plain_vits_graph_is_split(self):
+        for engine in ("matcha", "vits_prior_split", "no_such_engine", 5, ["vits"]):
+            with self.subTest(engine=engine), patch("phoonnx.engines.vits_split.ensure_split_vits") as split:
+                opened = streaming_graphs("m.onnx", {"streaming": True, "engine": engine}, "/voice")
+                self.assertEqual(opened, ("m.onnx", {}, None))
+                split.assert_not_called()
+        for engine in (None, "vits", "piper", "mimic3", "coqui", "phoonnx", "transformers", "vosk", "vits_streaming"):
+            with self.subTest(engine=engine), patch("phoonnx.engines.vits_split.ensure_split_vits",
+                                                    return_value=("e.onnx", "d.onnx")) as split:
+                opened = streaming_graphs("m.onnx", {"streaming": True, "engine": engine}, "/voice")
+                self.assertEqual(opened, ("e.onnx", {"decoder_path": "d.onnx"}, "vits_streaming"))
+                split.assert_called_once_with("m.onnx")
 
     def test_a_vosk_voice_with_a_decoder_streams(self):
         self.assertTrue(_streams("vosk"))

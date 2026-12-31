@@ -15,7 +15,7 @@ Some exports use alternate input names (``x`` / ``x_length`` for MMS,
 provides all variants and filters to the ones the model actually
 accepts.
 """
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import onnxruntime
@@ -26,6 +26,7 @@ from phoonnx.engines.base import (
     BaseOnnxAdapter,
     graph_inputs,
 )
+from phoonnx.engines.vits_streaming import VitsStreamingAdapter
 from phoonnx.providers import make_session
 
 
@@ -42,6 +43,13 @@ class VitsAdapter(BaseOnnxAdapter):
     def streaming_adapter(cls) -> Optional[str]:
         # only a plain VITS graph splits at the flow/HiFiGAN boundary: a subclass reads other graphs
         return "vits_streaming" if cls is VitsAdapter else None
+
+    @classmethod
+    def graphs_to_open(cls, model_path, config_dict: dict, config_dir: str,
+                       engine_params: Optional[dict] = None) -> Tuple[Any, dict, Optional[str]]:
+        if cls.streaming_adapter() is None:
+            return super().graphs_to_open(model_path, config_dict, config_dir, engine_params)
+        return VitsStreamingAdapter.graphs_to_open(model_path, config_dict, config_dir, engine_params)
 
     # ------------------------------------------------------------------
     # Required
