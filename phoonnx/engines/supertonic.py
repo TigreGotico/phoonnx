@@ -59,8 +59,9 @@ import numpy as np
 import onnxruntime
 
 from phoonnx.engines.base import (
-    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, pack_sentences,
+    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter,
 )
+from phoonnx.engines.text_chunks import paragraph_chunker
 from scriptconv.phonemizers.base import UnicodeCodepointPhonemizer
 from phoonnx.providers import make_session
 from phoonnx.tokenizer import TTSTokenizer, Vocabulary
@@ -142,17 +143,7 @@ def preprocess_text(text: str, lang: str) -> str:
     return f"<{lang}>{text}</{lang}>"
 
 
-def chunk_text(text: str, max_len: int = 300) -> List[str]:
-    """Split text into <= ``max_len``-char chunks, packing whole sentences (from the
-    shared ``quebra_frases.sentence_tokenize`` splitter — the same one
-    ``BasePhonemizer.chunk_text``/``TTSVoice`` use elsewhere) up to the per-model-call
-    length SuperTonic was trained on. The generic phonemizer dispatch only splits on
-    sentence boundaries and has no length cap, so that part stays adapter-owned."""
-    paragraphs = [p.strip() for p in re.split(r"\n\s*\n+", text.strip()) if p.strip()]
-    chunks: List[str] = []
-    for paragraph in paragraphs:
-        chunks.extend(pack_sentences(paragraph, max_len))
-    return chunks
+chunk_text = paragraph_chunker(300)
 
 
 def load_unicode_indexer(path: str) -> List[int]:

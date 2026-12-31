@@ -1,18 +1,40 @@
-"""What a voice load settles before the session opens: the adapter name, the files of the config, and the graph to open."""
+"""The steps of a voice load: its files, the adapter name, the graph to open, and the session."""
+import json
 import os
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Optional, Sequence, Tuple
+
+import onnxruntime
 
 from phoonnx.config import VoiceConfig
-from phoonnx.engines import get_adapter, list_engines
+from phoonnx.engines import detect_engine, get_adapter, list_engines
 from phoonnx.engines.base import BaseOnnxAdapter
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.engines.vits_streaming import VitsStreamingAdapter
 from phoonnx.errors import VoiceLoadError
+from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads
 from phoonnx.tokenizer import TTSTokenizer
 from phoonnx.util import LOG
 
 # config formats whose voices are single VITS graphs, read by the vits adapter
 _VITS_FORMATS = ("piper", "mimic3", "coqui", "phoonnx", "transformers")
+
+
+def read_voice_files(config_path, vocab_path, tokenizer_config_path) -> Tuple[dict, dict, dict]:
+    """Read the config, the vocabulary and the tokenizer config; the last is read only with a vocabulary."""
+    if not os.path.isfile(config_path):
+        raise VoiceLoadError(f"No voice config at {config_path}; pass config_path to TTSVoice.load")
+    with open(config_path, "r", encoding="utf-8") as config_file:
+        config_dict = json.load(config_file)
+
+    vocab_dict = {}
+    tokenizer_dict = {}
+    if vocab_path and os.path.isfile(vocab_path):
+        with open(vocab_path, "r", encoding="utf-8") as vocab_file:
+            vocab_dict = json.load(vocab_file)
+        if tokenizer_config_path and os.path.isfile(tokenizer_config_path):
+            with open(tokenizer_config_path, "r", encoding="utf-8") as tokenizer_file:
+                tokenizer_dict = json.load(tokenizer_file)
+    return config_dict, vocab_dict, tokenizer_dict
 
 
 def adapter_name(engine) -> str:
@@ -67,6 +89,37 @@ def streaming_graphs(model_path, config_dict: dict, config_dir: str,
                         f"loading as a normal single-graph voice.")
     streams = bool(config_dict.get("streaming")) and has_decoder and splits_to_stream(config_dict.get("engine"))
     return model_path, params, streams
+
+
+def open_session(model_path, config_path, config_dict: dict, engine_params: Optional[dict],
+                 providers: Optional[Sequence[ProviderSpec]],
+                 threads: Optional[int]) -> Tuple[onnxruntime.InferenceSession, BaseOnnxAdapter, Any, dict]:
+    """Open the graph of a voice: session, adapter, graph path, engine params. Sets the graph paths in *config_dict*."""
+    resolved_providers = resolve_providers(providers)
+    resolved_threads = resolve_threads(threads)
+
+    model_path, config_params, streams = streaming_graphs(
+        model_path, config_dict, os.path.dirname(os.path.abspath(config_path)), engine_params)
+    if config_params:
+        config_dict["engine_params"] = config_params
+
+    session = make_session(model_path, providers=resolved_providers, threads=resolved_threads)
+
+    # Auto-detect engine adapter from config + session
+    adapter = get_adapter("vits_streaming") if streams else detect_engine(config=config_dict, session=session)
+
+    # Engines load auxiliary graphs of their own (vocoders, speaker encoders, text encoders) on
+    # these providers and threads. A caller key wins over them; they win over a config key.
+    engine_params = dict(engine_params or {})
+    engine_params.setdefault("providers", resolved_providers)
+    if resolved_threads is not None:
+        engine_params.setdefault("threads", resolved_threads)
+    return session, adapter, model_path, engine_params
+
+
+def reads_tokenizer_json(engine: Optional[str]) -> bool:
+    """Whether a voice of *engine* is tokenized by its ``tokenizer.json``, with no vocab or tokens file."""
+    return engine in list_engines() and get_adapter(engine).READS_TOKENIZER_JSON
 
 
 def check_num_symbols(config: VoiceConfig, adapter: BaseOnnxAdapter, source: object) -> None:

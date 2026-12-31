@@ -14,6 +14,7 @@ TOOLS = {
     "evaluation": "checkpoint scoring that the training run and eval_loop share",
     "mosstts": "a separate pipeline: python -m phoonnx_train.mosstts.train",
     "norm_audio": "audio trim and cache for preprocess",
+    "preprocess": "the dataset step: python -m phoonnx_train.preprocess",
     "vocos": "a vocoder trainer, not a TTS engine",
 }
 

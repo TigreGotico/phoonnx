@@ -79,6 +79,7 @@ No engine name matches these folders of `phoonnx_train/`:
 | `evaluation/` | Checkpoint scoring for the training run and `eval_loop` |
 | `mosstts/` | The MOSS-TTS-Nano pipeline, with its own commands. See [MOSS-TTS-Nano](engines/mosstts.md) |
 | `norm_audio/` | Audio trim and cache for `preprocess` |
+| `preprocess/` | The dataset step, `python -m phoonnx_train.preprocess`. See [Training](training.md) |
 | `vocos/` | The Vocos vocoder trainer. `train_vocos.py` and `export_vocos.py` use it |
 
 ## Tests

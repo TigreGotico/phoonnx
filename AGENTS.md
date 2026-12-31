@@ -7,11 +7,12 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | Path | What it holds |
 |---|---|
 | `phoonnx/voice.py` | `TTSVoice`: load a voice, run the text frontend, synthesize, stream, align |
+| `phoonnx/ssml/` | The SSML reader (`parse_ssml`) and its pieces, and in `render.py` the chunks and mark events of a document |
 | `phoonnx/postprocess.py` | Voice conversion and super-resolution of the finished audio |
 | `phoonnx/language_readers.py`, `phoonnx/provenance.py` | The phonemizer of each language of a multilingual voice, and the check of the phonemizer of training |
 | `phoonnx/phonemic.py` | Input that is already phonemes, the respelling of r-coloured vowels, inline `[[...]]` blocks |
 | `phoonnx/audio.py`, `phoonnx/alignment.py` | `AudioChunk`, levelling and WAV output; per-phoneme sample counts |
-| `phoonnx/loading.py`, `phoonnx/spellings.py` | The graph and adapter choice of a load; the phonetic spellings of a language |
+| `phoonnx/loading.py`, `phoonnx/spellings.py` | The files, graph, adapter and session of a load; the phonetic spellings of a language |
 | `phoonnx/config.py` | `VoiceConfig`, `SynthesisConfig` and the text frontend on `scriptconv.frontend` |
 | `phoonnx/model_manager.py` | `TTSModelManager`, `TTSModelInfo`: the catalog and the files of each voice |
 | `phoonnx/downloads.py` | The HuggingFace cache, direct downloads and the offline fallback |
@@ -19,11 +20,11 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | `phoonnx/voice_index/*.json` | The bundled voice index, one file per source, checked by `phoonnx/index_schema.py` |
 | `phoonnx/config.schema.json` | The schema of the native `config.json` |
 | `phoonnx/formats/` | Readers for the Piper, Mimic 3, Coqui and other config formats, one module per format; `registry.py` holds their order, `export.py` writes Piper and sherpa-onnx. `phoonnx/compat.py` gives the same public names |
-| `phoonnx/engines/` | One inference adapter per engine, the shared parts of the token loop in `token_loop.py`, and the vocoders in `vocoders/` |
+| `phoonnx/engines/` | One inference adapter per engine, the shared parts of the token loop in `token_loop.py`, the text chunkers in `text_chunks.py`, and the vocoders in `vocoders/` |
 | `phoonnx/tokenizer.py`, `phoonnx/providers.py`, `phoonnx/voice_cache.py` | Tokenizers, ONNX Runtime sessions and providers, the voice cache of the plugin |
 | `phoonnx/cli.py`, `phoonnx/opm.py` | The `phoonnx-voices` command and the `ovos-tts-plugin-phoonnx` plugin |
-| `phoonnx_train/` | `preprocess.py`, `train.py`, `export_onnx.py`, `eval_loop.py`, `alignment_search.py` (alignment paths and masks) and one module per training engine |
-| `scripts/` | `engine_matrix.py`, `voices_md.py`, `voice_sweep.py`, `bench_latency.py`, `model_card.py`, the card example package `card_examples/` and the model conversion scripts |
+| `phoonnx_train/` | `preprocess/`, `train.py` (options in `train_settings.py`), `export_onnx.py`, `eval_loop.py`, `alignment_search.py` (alignment paths and masks) and one module per training engine |
+| `scripts/` | `engine_matrix.py`, `voices_md.py`, `voice_sweep.py`, `bench_latency.py`, `model_card.py`, `voice_qa.py`, `build_voice_table.py`, `index_licenses.py`, the card example package `card_examples/` and the model conversion scripts |
 | `docs/` | User and contributor docs. [docs/index.md](docs/index.md) lists every page. |
 
 The phonemizers are in other packages: `scriptconv` (Apache-2.0), `scriptconv-copyleft` (GPL) and `scriptconv-nonfree` (non-commercial). Change a phonemizer in its own repository. See [Phonemizers](docs/phonemizers.md).
@@ -63,6 +64,8 @@ Run the test files one at a time. CI installs `.[test,train,train-styletts2,trai
 - The base install imports `phoonnx.cli` and `phoonnx.model_manager`. Test: `tests/test_base_deps.py`.
 
 - Python 3.11 is the floor (`requires-python` in `pyproject.toml`).
+
+- A module of `phoonnx/` has at most 800 lines. A function of `phoonnx/` or `phoonnx_train/` has at most 80 lines, without its docstring. A longer one has an entry, with a reason, in `LONG_MODULES` or `LONG_FUNCTIONS`. The lists hold only what is over its limit. Test: `tests/test_size_guard.py`.
 
 - The release workflow writes `phoonnx/version.py` (`version_file` in `.github/workflows/release_workflow.yml`). Do not edit it.
 
