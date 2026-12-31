@@ -1,5 +1,14 @@
 # Changelog
 
+## [15.3.5a10](https://github.com/TigreGotico/phoonnx/tree/15.3.5a10) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.5a9...15.3.5a10)
+
+**Merged pull requests:**
+
+- refactor\(voice\): TTSVoice.load reads in three steps [\#1682](https://github.com/TigreGotico/phoonnx/pull/1682) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(train\): the training entry point reads as its steps [\#1680](https://github.com/TigreGotico/phoonnx/pull/1680) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.3.5a9](https://github.com/TigreGotico/phoonnx/tree/15.3.5a9) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.5a8...15.3.5a9)
@@ -281,10 +290,6 @@
 ## [14.3.8a1](https://github.com/TigreGotico/phoonnx/tree/14.3.8a1) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.7a1...14.3.8a1)
-
-**Merged pull requests:**
-
-- ci: the licence check skips pycotovia and phoonnx at any version [\#1548](https://github.com/TigreGotico/phoonnx/pull/1548) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [14.3.7a1](https://github.com/TigreGotico/phoonnx/tree/14.3.7a1) (2026-12-23)
 
