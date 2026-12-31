@@ -10,6 +10,7 @@ Each TTS architecture (VITS, OptiSpeech, Matcha-TTS, etc.) has different:
 An OnnxAdapter encapsulates these differences behind a single interface
 so that TTSVoice.render works identically for any engine.
 """
+import os
 import re
 import weakref
 from abc import ABC, abstractmethod
@@ -44,6 +45,12 @@ def graph_inputs(session: onnxruntime.InferenceSession) -> Dict[str, "onnxruntim
 
 INLINE_BLOCK = re.compile(r"\[\[(.*?)\]\]")
 """An inline phoneme block: the shortest ``[[...]]`` on one line, as scriptconv's frontend reads it."""
+
+
+def config_files(engine_params: dict) -> Dict[str, str]:
+    """The ``*_path`` values of a config's ``engine_params`` that are relative to the config folder."""
+    return {key: value for key, value in engine_params.items()
+            if key.endswith("_path") and isinstance(value, str) and value and not os.path.isabs(value)}
 
 
 @dataclass
@@ -396,6 +403,23 @@ class BaseOnnxAdapter(ABC):
         default yields the one result of :meth:`synthesize`.
         """
         yield self.synthesize(request, session)
+
+    @classmethod
+    def graphs_to_open(cls, model_path, config_dict: dict, config_dir: str,
+                       engine_params: Optional[dict] = None) -> Tuple[Any, dict, Optional[str]]:
+        """The graph to open, the config ``engine_params``, and the name of the adapter that must read the voice.
+
+        A config names its files (each ``*_path``) relative to its own folder. The name is
+        None when the usual choice of adapter applies. *engine_params* are those of the caller.
+        """
+        params = config_dict.get("engine_params") or {}
+        params = {**params, **{key: os.path.join(config_dir, name) for key, name in config_files(params).items()}}
+        return model_path, params, None
+
+    @classmethod
+    def streaming_adapter(cls) -> Optional[str]:
+        """The adapter that reads a split voice of this engine; None when the engine cannot stream split graphs."""
+        return None
 
     @staticmethod
     def detect(
