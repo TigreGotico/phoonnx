@@ -181,3 +181,14 @@ def test_a_null_id_map_reads_as_an_absent_one(config):
     absent = VoiceConfig.from_dict({k: v for k, v in config.items() if k != "phoneme_id_map"})
     null = VoiceConfig.from_dict({**config, "phoneme_id_map": None})
     assert null.to_dict() == absent.to_dict()
+
+
+def test_a_null_id_map_alone_does_not_name_a_config_format():
+    """Without an engine, a phoneme type or a version key, a null map is no map."""
+    for config in ({"audio": {"sample_rate": 22050}, "phoneme_id_map": None}, {"audio": {"sample_rate": 22050}}):
+        with pytest.raises(ValueError, match="Unknown voice config format"):
+            VoiceConfig.from_dict(config)
+
+
+def test_an_empty_id_map_names_the_canonical_format():
+    assert VoiceConfig.from_dict({"audio": {"sample_rate": 22050}, "phoneme_id_map": {}}).sample_rate == 22050
