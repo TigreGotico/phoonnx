@@ -87,6 +87,10 @@ class VitsStreamingAdapter(BaseOnnxAdapter):
         "_resolve_hop": frozenset({"_hop_length"}),
     }
 
+    @classmethod
+    def streaming_adapter(cls) -> Optional[str]:
+        return "vits_streaming" if cls is VitsStreamingAdapter else None
+
     def __init__(self, decoder_session: Optional[onnxruntime.InferenceSession] = None):
         self.decoder = decoder_session
         self._engine_params: Dict[str, Any] = {}

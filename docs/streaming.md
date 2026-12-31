@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how split encoder and decoder VITS voices stream, how phoonnx splits a model, and how to tune and check it
-source: phoonnx/engines/vits_streaming.py:VitsStreamingAdapter, phoonnx/engines/vits_split.py:ensure_split_vits, phoonnx/voice.py:TTSVoice.load, phoonnx/voice.py:TTSVoice.stream
+source: phoonnx/engines/vits_streaming.py:VitsStreamingAdapter, phoonnx/engines/vits_split.py:ensure_split_vits, phoonnx/engines/base.py:BaseOnnxAdapter.graphs_to_open, phoonnx/voice.py:TTSVoice.load, phoonnx/voice.py:TTSVoice.stream
 generated: no
 verify: .venv/bin/python -m doctest -o NORMALIZE_WHITESPACE docs/streaming.md && .venv/bin/python -c "import re, sys; from phoonnx.engines.vits_streaming import _DEFAULT_STREAMING as D; rows = re.findall(r'^\| \x60(\w+)\x60 \| (\d+) \|', open('docs/streaming.md').read(), re.M); sys.exit(0 if {k: int(v) for k, v in rows} == D else 1)"
 see: engines.md, benchmarking.md, alignment.md

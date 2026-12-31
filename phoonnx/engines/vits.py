@@ -38,6 +38,11 @@ class VitsAdapter(BaseOnnxAdapter):
     # expose a raw duration-predictor tensor under a common name.
     DURATION_OUTPUT_NAMES = ["phoneme_id_samples", "durations", "w_ceil", "dur"]
 
+    @classmethod
+    def streaming_adapter(cls) -> Optional[str]:
+        # only a plain VITS graph splits at the flow/HiFiGAN boundary: a subclass reads other graphs
+        return "vits_streaming" if cls is VitsAdapter else None
+
     # ------------------------------------------------------------------
     # Required
     # ------------------------------------------------------------------
