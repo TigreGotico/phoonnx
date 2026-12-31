@@ -37,7 +37,7 @@ from phoonnx.language_readers import LanguageReaders
 # streaming_graphs is a public name of this module
 from phoonnx.loading import (adapter_name, check_num_symbols, open_session, read_voice_files,
                              streaming_graphs as streaming_graphs)
-from phoonnx.phonemic import inline_blocks, phonemic_chunks, respell_rhotics
+from phoonnx.phonemic import inline_blocks, phonemic_chunks
 from phoonnx.postprocess import PostProcessing, PostRun
 from phoonnx.provenance import check_provenance, has_provenance_block
 from phoonnx.spellings import PhoneticSpellings
@@ -354,10 +354,6 @@ class TTSVoice:
                                              lang=self.config.lang_code)
             except ValueError:
                 LOG.debug("no conversion path %s -> %s; passing through", src_alphabet, tgt_alphabet)
-            if (src_alphabet == Alphabet.ARPA and tgt_alphabet == Alphabet.IPA
-                    and isinstance(self.tokenizer, TTSTokenizer)):
-                text = respell_rhotics(text, self.tokenizer.vocabulary.char2idx,
-                                       self.config.phoneme_type)
             for phonemes in phonemic_chunks(text, tgt_alphabet):
                 yield phonemes, {}, None
             return

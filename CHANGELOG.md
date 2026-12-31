@@ -1,5 +1,37 @@
 # Changelog
 
+## [15.5.0a1](https://github.com/TigreGotico/phoonnx/tree/15.5.0a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.4.1a1...15.5.0a1)
+
+**Merged pull requests:**
+
+- feat\(mosstts\): MOSS-TTS-Nano cuts its text with the one text chunker [\#1716](https://github.com/TigreGotico/phoonnx/pull/1716) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.4.1a1](https://github.com/TigreGotico/phoonnx/tree/15.4.1a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.4.0a2...15.4.1a1)
+
+**Merged pull requests:**
+
+- fix\(streaming\): the VITS adapters own the split of a voice that streams, and no other engine is split [\#1701](https://github.com/TigreGotico/phoonnx/pull/1701) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.4.0a2](https://github.com/TigreGotico/phoonnx/tree/15.4.0a2) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.4.0a1...15.4.0a2)
+
+**Merged pull requests:**
+
+- docs\(streaming\): say what one streamed part is for each engine [\#1713](https://github.com/TigreGotico/phoonnx/pull/1713) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.4.0a1](https://github.com/TigreGotico/phoonnx/tree/15.4.0a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.5a13...15.4.0a1)
+
+**Merged pull requests:**
+
+- feat\(engines\): one text chunker, each engine gives its limit [\#1691](https://github.com/TigreGotico/phoonnx/pull/1691) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.3.5a13](https://github.com/TigreGotico/phoonnx/tree/15.3.5a13) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.5a12...15.3.5a13)
@@ -252,10 +284,6 @@
 ## [15.0.2a1](https://github.com/TigreGotico/phoonnx/tree/15.0.2a1) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.0.1a2...15.0.2a1)
-
-**Merged pull requests:**
-
-- fix: train a one-speaker dataset that has a fixed speaker id [\#1563](https://github.com/TigreGotico/phoonnx/pull/1563) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.0.1a2](https://github.com/TigreGotico/phoonnx/tree/15.0.1a2) (2026-12-24)
 

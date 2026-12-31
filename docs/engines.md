@@ -153,6 +153,8 @@ The base class gives a default for each hook below. Override a hook only when th
 | `pitch_range_params(pitch_range, params, session, speaker)` | Returns nothing: `<prosody range>` has no effect. | The engine can scale its pitch movement around the speaker's mean, without moving the mean. |
 | `synthesize(request, session)` | `build_feed_dict`, `session.run` and `parse_outputs`, one time for each piece of the request. | The engine runs more than one graph or a sampling loop. |
 | `synthesize_stream(request, session)` | Yields the one result of `synthesize`. | The engine makes audio in steps, and `TTSVoice.stream` must yield each part when it exists. Joined, the parts must give the audio of `synthesize`. |
+| `graphs_to_open(model_path, config_dict, config_dir, engine_params)` (class method) | Makes the relative `*_path` values of the config's `engine_params` absolute, and names no adapter. | The engine opens another graph at load, or another adapter must read the voice. |
+| `streaming_adapter()` (class method) | `None`: the engine does not stream from split graphs. | A split voice of the engine streams. Return the name of the adapter that reads it, such as `vits_streaming`, and have `graphs_to_open` name it. See [Streaming](streaming.md). |
 | `configure(voice_config)` | Does nothing. | The engine loads auxiliary graphs or reads `engine_params` one time at load. |
 | `length_scale_params(length_scale)` | Returns nothing: the engine reads `length_scale` itself. | The engine has a speed key of its own, such as `speed` or `pace`. Return that key for the length scale, scaled the way the engine reads it. |
 | `PACE_CONTROL` | `True` | The engine cannot change its pace at all: it reads neither `length_scale` nor a speed key, as a codec language model does. Set it to `False`, and `audio.stretch_pace` then time-stretches its audio. See [SSML](ssml.md#engines-without-pace-control). |
@@ -162,9 +164,9 @@ The base class gives a default for each hook below. Override a hook only when th
 
 ### How text is cut
 
-The nine engines of the table below cut their text into pieces, one for each model call, with one function, `chunk_text`. LibraTTS and MOSS-TTS-Nano cut their text with code of their own. The function has these rules:
+The ten engines of the table below cut their text into pieces, one for each model call, with one function, `chunk_text`. LibraTTS cuts its text with code of its own, by the estimated seconds of speech: at most 20 s, and at clause marks in a long sentence. The function has these rules:
 
-1. A blank line ends a piece.
+1. A blank line ends a piece. MOSS-TTS-Nano is the exception: a blank line is a line break like any other, because the model adds words on a call of a few tokens.
 2. Inside a paragraph, whole sentences go into one piece while the piece is not longer than the limit. The piece keeps the space between two sentences as the text has it. Magpie is the exception: it puts each sentence in its own piece, because the model drops words and adds long pauses when one call holds several sentences.
 3. A sentence that is longer than the limit is cut between words. Its pieces contain no other sentence.
 4. A word that is longer than the limit is cut between characters. Chinese and Japanese text has no spaces, so this rule applies to it.
@@ -182,6 +184,7 @@ The nine engines of the table below cut their text into pieces, one for each mod
 | Spark-TTS | 200 characters | `max_chunk_chars` | yes |
 | SuperTonic | 300 characters, 120 for Korean and Japanese | `max_chunk_chars` | yes |
 | OuteTTS | 30 words | `max_chunk_words`, or `max_chunk_chars` | yes |
+| MOSS-TTS-Nano | 75 SentencePiece tokens | `max_text_tokens` | yes |
 
 The key sets the limit for one call. A value below 1 is read as 1. A null value is read as an absent key. A value that is not a number raises `ValueError`, and the message names the key.
 
