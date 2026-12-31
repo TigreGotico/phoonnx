@@ -65,6 +65,8 @@ Run the test files one at a time. CI installs `.[test,train,train-styletts2,trai
 
 - Python 3.11 is the floor (`requires-python` in `pyproject.toml`).
 
+- A module of `phoonnx/` has at most 800 lines. A function of `phoonnx/` or `phoonnx_train/` has at most 80 lines, without its docstring. A longer one has an entry, with a reason, in `LONG_MODULES` or `LONG_FUNCTIONS`. The lists hold only what is over its limit. Test: `tests/test_size_guard.py`.
+
 - The release workflow writes `phoonnx/version.py` (`version_file` in `.github/workflows/release_workflow.yml`). Do not edit it.
 
 ## Agent hints in the docs
