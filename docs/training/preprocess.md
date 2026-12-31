@@ -57,7 +57,7 @@ Hugging Face and Parquet audio columns often hold embedded bytes and not a path.
 |---|---|
 | `--resume` | Skip the rows that an existing output `dataset.jsonl` holds, by row id or audio path, and add only the other rows. Writes are atomic. You cannot use it together with `--corpus-only-map` or `--segment-map` |
 
-A resume keeps the `phoneme_id_map` of the existing `config.json` and adds only new symbols after its highest id. It stops with a usage error when `config.json` has no map, when the map lacks an id of a kept row, or when `--language`, `--phoneme-type`, `--alphabet` or `--prev-config` does not agree with the map.
+A resume keeps the `phoneme_id_map` of the existing `config.json` and adds only new symbols after its highest id. It stops with a usage error when `config.json` is missing, has no map or gives a symbol a value that is not one id, and when the map lacks an id of a kept row. It also stops when `--language`, `--phoneme-type` or `--alphabet` differs from `lang_code`, `phoneme_type` or `alphabet` of `config.json`, and when `--prev-config` does not give the ids of the map.
 
 ## Phonemization
 

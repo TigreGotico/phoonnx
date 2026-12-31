@@ -162,6 +162,8 @@ def check_resumed_map(settings: Settings, config: PreprocessorConfig, alphabet: 
         return
     config_path = config.output_dir / "config.json"
     stop = f"--resume cannot keep the phoneme ids of the rows in {config.output_dir / 'dataset.jsonl'}: "
+    if not config_path.is_file():
+        raise click.UsageError(f"{stop}{config_path} is missing. Run again without --resume.")
     phoneme_map = prior_config.get("phoneme_id_map")
     if not phoneme_map:
         raise click.UsageError(f"{stop}there is no phoneme_id_map in {config_path}. Run again without --resume.")
@@ -174,6 +176,10 @@ def check_resumed_map(settings: Settings, config: PreprocessorConfig, alphabet: 
             raise click.UsageError(
                 f"{stop}{config_path} has {option} {first!r}, and this run has {this!r}. "
                 f"Give the {option} of the first run, or run again without --resume.")
+    for symbol, value in phoneme_map.items():
+        if not isinstance(value, int):
+            raise click.UsageError(f"{stop}the phoneme_id_map of {config_path} gives {symbol!r} the value "
+                                   f"{value!r}, not one id. Run again without --resume.")
     ids = set(phoneme_map.values())
     if any(i not in ids for row in resume_rows for i in row.get("phoneme_ids") or []):
         raise click.UsageError(f"{stop}they hold ids that the phoneme_id_map of {config_path} does not have. "
