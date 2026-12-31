@@ -14,6 +14,7 @@ import os
 import shutil
 import subprocess
 import sys
+from functools import partial
 from pathlib import Path
 
 import click.testing
@@ -22,6 +23,7 @@ import torch
 from pytorch_lightning import Trainer
 
 from phoonnx_train import train
+from phoonnx_train.vits import lightning, models
 from tests import train_roundtrip as rt
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,6 +55,24 @@ def test_help_text():
                           capture_output=True, text=True, timeout=600)
     assert done.returncode == 0, done.stderr
     _check(HELP, done.stdout)
+
+
+def _narrow(conv, in_channels: int, out_channels: int, *args, groups: int = 1, **kwargs) -> torch.nn.Module:
+    """The convolution *conv* with 1/32 of the channels, in one group."""
+    return conv(max(1, in_channels // 32), max(1, out_channels // 32), *args, **kwargs)
+
+
+class SmallDiscriminator(models.MultiPeriodDiscriminator):
+    """The discriminator with the same layers and names, and 1/32 of the channels.
+
+    The real one has 47 million parameters, whatever the size of the voice. With its optimizer state, it is most
+    of the time and the memory of a run with a tiny voice."""
+
+    def __init__(self, *args, **kwargs):
+        with pytest.MonkeyPatch.context() as patch:
+            for name in ("Conv1d", "Conv2d"):
+                patch.setattr(models, name, partial(_narrow, getattr(models, name)))
+            super().__init__(*args, **kwargs)
 
 
 @pytest.fixture(scope="module")
@@ -112,6 +132,7 @@ def _run(monkeypatch, caplog, data: Path, root: Path, *args, start_seed=0):
 
 
 def test_runs(toy, tmp_path, monkeypatch, caplog):
+    monkeypatch.setattr(lightning, "MultiPeriodDiscriminator", SmallDiscriminator)
     caplog.set_level(logging.INFO, logger="phoonnx_train")
     sentences = tmp_path / "sentences.txt"
     sentences.write_text("hello there.\n", encoding="utf-8")
