@@ -10,7 +10,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from functools import cached_property
 from types import MappingProxyType
-from typing import (Any, Callable, Iterable, Iterator, List, Mapping, Optional, Sequence, Tuple,
+from typing import (Any, Callable, Iterable, Iterator, Mapping, Optional, Sequence, Tuple,
                     Union, Dict)
 
 import numpy as np
@@ -22,27 +22,25 @@ from phoonnx.alignment import UNSET, ensure_alignment_session, fold_alignments
 from phoonnx.audio import (AudioChunk, PhonemeAlignment as PhonemeAlignment, level_audio as level_audio,
                            stretched_counts, write_wav)
 from phoonnx.config import VoiceConfig, SynthesisConfig, Alphabet, _voice_phonemizer, \
-    check_lang_supported, get_text_casing, spoken_lang_id, voice_frontend, without_normalizer
-from scriptconv.graph import DEFAULT_GRAPH
+    check_lang_supported, spoken_lang_id
 from phoonnx.engines import detect_engine, get_adapter
-from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, stages_of
+from phoonnx.encoders import Encoder, Utterance, stages_of
 from phoonnx.engines.base import AdapterSynthesisRequest, BaseOnnxAdapter
 from scriptconv.phonemizers.base import BasePhonemizer, PhonemizedChunks
 from phoonnx.providers import ProviderSpec
-from phoonnx.reference_audio import load_reference_audio
 from phoonnx.request import build_request, language_id
 from phoonnx import audio_fx
 from phoonnx.ssml import parse_ssml
 from phoonnx.ssml.render import Renderer
-from phoonnx.errors import FrontendMismatchError
 from phoonnx.language_readers import LanguageReaders
 # streaming_graphs is a public name of this module
 from phoonnx.loading import (adapter_name, check_num_symbols, open_session, read_voice_files,
                              streaming_graphs as streaming_graphs)
-from phoonnx.phonemic import inline_blocks, phonemic_chunks
 from phoonnx.postprocess import (PostProcessing, PostRun, level_engine_audio, pace_stretch,
                                  with_params)
-from phoonnx.provenance import check_provenance, has_provenance_block
+from phoonnx.provenance import start_provenance_check
+from phoonnx.reading import (build_encoder, checked_frontend, current_frontend, read_utterances, resolve_reference,
+                             with_voice_defaults)
 from phoonnx.spellings import PhoneticSpellings
 from phoonnx.tokenizer import TTSTokenizer
 from phoonnx.util import LOG
@@ -120,25 +118,7 @@ class TTSVoice:
 
         # Engine runtime state, e.g. the vocoder of Matcha.
         self.adapter.configure(self.config)
-        self._provenance_thread = self._start_provenance_check(voice_name)
-
-    def _start_provenance_check(self, voice_name: str) -> Optional[threading.Thread]:
-        """Start :func:`check_provenance` in a daemon thread, or return None when there is nothing to check.
-
-        The frontend is built here, so that the thread and a first synthesis never build it
-        twice. Only its ``identity()``, which can take seconds, runs in the thread. A frontend
-        that fails to build is built again in the thread, which reports it.
-        """
-        if not has_provenance_block(self):
-            return None
-        try:
-            frontend = self.frontend
-        except Exception:
-            frontend = None
-        thread = threading.Thread(target=check_provenance, args=(self, voice_name, frontend),
-                                  name=f"phoonnx-provenance-{voice_name}", daemon=True)
-        thread.start()
-        return thread
+        self._provenance_thread = start_provenance_check(self, voice_name)
 
     def warmup(self) -> None:
         """Run one inference of a single id, to pay ONNX Runtime's first-call cost before a request.
@@ -244,25 +224,7 @@ class TTSVoice:
             FrontendMismatchError: the alphabet or the punctuation setting differs,
                 or the probe gives a symbol that the vocabulary lacks.
         """
-        if isinstance(frontend, FrontendConfig):
-            frontend = TextFrontend(frontend)
-        own = self.frontend
-        for name, new, old in (("alphabet", frontend.backend.alphabet, own.backend.alphabet),
-                               ("keep_punctuation", frontend.config.keep_punctuation,
-                                own.config.keep_punctuation)):
-            if new != old:
-                raise FrontendMismatchError(f"the frontend gives {name} {new!r}, and the voice reads {old!r}")
-        if probe_text and self.adapter.takes_symbols:
-            tokenizer = copy.copy(self.tokenizer)
-            tokenizer.not_found_characters = set()
-            encoder = (self.adapter.make_encoder(self.config, frontend, tokenizer)
-                       if isinstance(self.adapter, BaseOnnxAdapter) else SymbolEncoder(frontend, tokenizer))
-            for _ in encoder.encode(probe_text, SynthesisConfig()):
-                pass
-            if tokenizer.not_found_characters:
-                raise FrontendMismatchError(
-                    f"the frontend gives symbols that the voice vocabulary lacks: "
-                    f"{sorted(tokenizer.not_found_characters)}")
+        frontend = checked_frontend(self, frontend, probe_text)
         voice = copy.copy(self)
         voice.phonemizer = frontend.backend
         voice._pinned_frontend = frontend
@@ -284,15 +246,8 @@ class TTSVoice:
         if self._pinned_frontend is not None:
             return self._pinned_frontend
         phonemizer = self.phonemizer
-        key = (self.config.phoneme_type, self.config.lang_code, self.config.phonemizer_lang,
-               self.config.text_casing, phonemizer.keep_punctuation, phonemizer.normalizer)
-        if self._frontend is None or key != self._frontend_key:
-            casing = None if self.config.text_casing == "ignore" else get_text_casing(self.config.text_casing)
-            self._frontend = voice_frontend(phonemizer, self.config.lang_code, Stages(casing=casing),
-                                            phonemizer_lang=self.config.phonemizer_lang)
-            self._frontend_key = key
-        elif phonemizer is not self._frontend_phonemizer:
-            self._frontend = self._frontend.with_backend(without_normalizer(phonemizer))
+        self._frontend, self._frontend_key = current_frontend(
+            self.config, phonemizer, self._frontend, self._frontend_key, self._frontend_phonemizer)
         self._frontend_phonemizer = phonemizer
         return self._frontend
 
@@ -307,23 +262,9 @@ class TTSVoice:
         """
         parts = (self.frontend, self.tokenizer, self.adapter)
         if self._encoder is None or any(new is not old for new, old in zip(parts, self._encoder_parts)):
-            frontend, tokenizer, adapter = parts
-            if isinstance(adapter, BaseOnnxAdapter):
-                self._encoder = adapter.make_encoder(self.config, frontend, tokenizer)
-            else:
-                self._encoder = SymbolEncoder(frontend, tokenizer)
+            self._encoder = build_encoder(self.config, *parts)
             self._encoder_parts = parts
         return self._encoder
-
-    def _with_voice_defaults(self, syn_config: SynthesisConfig) -> SynthesisConfig:
-        """*syn_config* with the voice's own text settings where it sets none."""
-        stages = syn_config.stages
-        diacritize = stages.diacritize
-        if diacritize is None:
-            diacritize = self.config.add_diacritics
-        return replace(syn_config, stages=replace(
-            stages, diacritize=diacritize,
-            diacritizer_model=stages.diacritizer_model or self.config.diacritizer_model))
 
     def phonemize(self, text: str, lang: Optional[str] = None) -> PhonemizedChunks:
         """Text to phonemes grouped by sentence, with no diacritizer.
@@ -340,31 +281,6 @@ class TTSVoice:
         if name is None:
             return self.frontend.phonemize(text, Stages(diacritize=False, lang=lang))
         return self._languages.encoder(self, name).frontend.phonemize(text, Stages(diacritize=False, lang=name))
-
-    def _iter_phonemes(
-            self, text: str, src_alphabet: Alphabet, tgt_alphabet: Alphabet, stages: Stages,
-    ) -> Iterable[Tuple[List[str], Dict[str, List[int]], Optional[str]]]:
-        """Yield ``(phonemes, streams, text)`` per chunk of *text*, converted as its alphabet asks.
-
-        ``streams`` holds the per-symbol values a phonemizer gives beside its symbols, keyed by
-        ``AdapterSynthesisRequest`` field. Phonemic input has no streams, and its text is None.
-        """
-        # Already-phonemic input: transcode to the model's alphabet through
-        # scriptconv's graph (a no-op when src == tgt), then split.
-        if src_alphabet != Alphabet.GRAPHEMES:
-            try:
-                text = DEFAULT_GRAPH.convert(text, src_alphabet.value, tgt_alphabet.value,
-                                             lang=self.config.lang_code)
-            except ValueError:
-                LOG.debug("no conversion path %s -> %s; passing through", src_alphabet, tgt_alphabet)
-            for phonemes in phonemic_chunks(text, tgt_alphabet):
-                yield phonemes, {}, None
-            return
-
-        # Graphemes: the text frontend reads the whole text, then yields one chunk at a time.
-        for segment in self.frontend.segments(text, stages):
-            yield list(segment.phonemes), {name: list(values) for name, values in segment.streams.items()
-                                           if name in SIDE_STREAMS}, segment.text
 
     @property
     def _voice_name(self) -> str:
@@ -389,7 +305,7 @@ class TTSVoice:
         :raises ValueError: If ``config.language`` is a code that a
             multilingual voice does not speak.
         """
-        config = self._with_voice_defaults(config or SynthesisConfig())
+        config = with_voice_defaults(self.config, config or SynthesisConfig())
         # An unknown language code fails here, before the phonemizer reads it.
         language = language_id(self.config, config.language, self.model_path)
         if language is None and config.input_alphabet in (None, Alphabet.GRAPHEMES):
@@ -404,35 +320,8 @@ class TTSVoice:
         elif (name := self._languages.entry(self, language)) is not None:
             encoder = self._languages.encoder(self, name)
             config = replace(config, stages=replace(stages_of(config), lang=name))
-        for utterance in self._read(text, config, encoder):
+        for utterance in read_utterances(self, text, config, encoder):
             yield replace(utterance, language_id=language)
-
-    def _read(self, text: str, config: SynthesisConfig, encoder: Encoder) -> Iterator[Utterance]:
-        """The utterances of :meth:`prepare`, with no language id."""
-        LOG.debug("text=%s", text)
-        spoken = text
-        if self.phonetic_spellings and config.phonetic_spellings:
-            spoken = self.phonetic_spellings.apply(spoken)
-
-        src_alphabet = config.input_alphabet if config.input_alphabet is not None else Alphabet.GRAPHEMES
-        if src_alphabet == Alphabet.GRAPHEMES:
-            spoken = inline_blocks(spoken, self.config.alphabet, self.adapter.takes_symbols,
-                                   self.config.lang_code, self._voice_name)
-            if self.adapter.READS_TEXT is True:
-                yield from self.adapter.read_text(spoken, self, config, stages_of(config))
-            else:
-                yield from encoder.encode(spoken, config)
-            return
-
-        if not self.adapter.takes_symbols:
-            LOG.warning("Voice %s takes no symbol input: phonetic input in %s is not supported",
-                        self._voice_name, src_alphabet.value)
-        for symbols, _, _ in self._iter_phonemes(spoken, src_alphabet, self.config.alphabet,
-                                                 stages_of(config)):
-            if symbols:
-                utterance = self.encoder.encode_symbols(symbols, config)
-                if utterance.ids:
-                    yield utterance
 
     def synthesize(
             self,
@@ -449,7 +338,7 @@ class TTSVoice:
         ``phoneme_alignments`` when the model exposes durations; the audio is the same
         either way, and both fields stay ``None`` when it does not.
         """
-        syn_config = self._resolve_reference(syn_config or SynthesisConfig())
+        syn_config = resolve_reference(self, syn_config or SynthesisConfig())
         # Loaded before the text is read, so a missing extra or reference fails first.
         post = _post_run or self._post.start(syn_config)
         for utterance in self.prepare(text, syn_config):
@@ -464,7 +353,7 @@ class TTSVoice:
         the whole sentence, so with any of them on each sentence is one chunk. The first
         part of a sentence carries its phonemes and ids.
         """
-        config = self._resolve_reference(config or SynthesisConfig())
+        config = resolve_reference(self, config or SynthesisConfig())
         post = self._post.start(config)
         whole_sentence = (config.audio.normalize or config.audio.target_loudness is not None
                           or post.active or pace_stretch(self, config) != 1.0)
@@ -499,7 +388,7 @@ class TTSVoice:
         :param alignments: As ``include_alignments`` in :meth:`synthesize`.
         :return: One chunk, also when the model gives no durations.
         """
-        config = self._resolve_reference(config or SynthesisConfig())
+        config = resolve_reference(self, config or SynthesisConfig())
         return self._render(utterance, config, alignments, self._post.start(config))
 
     def _render(self, utterance: Utterance, syn_config: SynthesisConfig, include_alignments: bool,
@@ -618,7 +507,7 @@ class TTSVoice:
         :param seed: Seeds the noise of whispers and breaths: the same markup and seed give the
             same samples. Without it they use the defaults of :mod:`phoonnx.audio_fx`.
         """
-        base = self._resolve_reference(syn_config or SynthesisConfig())
+        base = resolve_reference(self, syn_config or SynthesisConfig())
         post = self._post.start(base)  # one for all pieces: one rate
         renderer = Renderer(self, base, post, lang, include_alignments, on_mark, seed)
         yield from renderer.chunks(parse_ssml(ssml, renderer.voice_lang, self.frontend,
@@ -650,40 +539,6 @@ class TTSVoice:
         write_wav(self.synthesize_ssml(ssml, syn_config=syn_config, lang=lang, on_mark=on_mark,
                                        seed=seed),
                   wav_file, sample_rate=self.config.sample_rate, set_wav_format=set_wav_format)
-
-    def _prompt_token_ids(self, text: str, lang: Optional[str] = None) -> list[int]:
-        """Tokenize a cloning reference transcription into prompt token ids, reusing
-        the voice's own phonemizer + tokenizer (for in-context engines like ZipVoice).
-
-        ``lang`` phonemizes the transcription in the reference's own language (which
-        may differ from the target's); defaults to the voice's ``lang_code``.
-        """
-        ids: list[int] = []
-        for phonemes in self.phonemize(text, lang):
-            if phonemes:
-                ids.extend(self.tokenizer.tokenize(phonemes))
-        return ids
-
-    def _resolve_reference(self, config: SynthesisConfig) -> SynthesisConfig:
-        """*config* with its cloning reference read once for the whole request.
-
-        The clip becomes an ``(samples, rate)`` tuple, which :func:`load_reference_audio`
-        passes through unchanged. The transcription becomes the ``prompt_tokens`` and
-        ``speaker_reference_text`` request params, in ``extra``, and leaves the reference,
-        so it is phonemized once and not for each chunk. The result belongs
-        to one request: nothing is cached across requests.
-        """
-        reference = config.reference
-        if reference is None or (reference.audio is None and not reference.text):
-            return config
-        extra = config.extra
-        if reference.text:
-            extra = {**extra,
-                     "prompt_tokens": self._prompt_token_ids(reference.text, reference.lang),
-                     "speaker_reference_text": self.frontend.prepare(
-                         reference.text, Stages(diacritize=False, lang=reference.lang))}
-        audio = None if reference.audio is None else load_reference_audio(reference.audio)
-        return replace(config, reference=replace(reference, audio=audio, text=None), extra=extra)
 
     def _infer(
             self, phoneme_ids: Sequence[int], syn_config: SynthesisConfig,

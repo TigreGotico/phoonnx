@@ -7,6 +7,7 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | Path | What it holds |
 |---|---|
 | `phoonnx/voice.py` | `TTSVoice`: load a voice, run the text frontend, synthesize, stream, align |
+| `phoonnx/reading.py` | The text side of a voice: frontend and encoder, the utterances of a text, the cloning reference |
 | `phoonnx/ssml/` | The SSML reader (`parse_ssml`) and its pieces, and in `render.py` the chunks and mark events of a document |
 | `phoonnx/request.py` | The engine request of one id sequence: parameters, speaker, language, pitch keys |
 | `phoonnx/postprocess.py` | The pace and level of the engine's audio, then voice conversion and super-resolution |
