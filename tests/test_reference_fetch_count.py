@@ -10,6 +10,7 @@ import numpy as np
 
 from phoonnx.config import AudioPost, SpeakerReference, SynthesisConfig
 from phoonnx.postprocess import PostProcessing, write_wav_file
+from phoonnx.request import build_request
 from phoonnx.voice import TTSVoice, Utterance
 
 URL = "https://example.org/ref.wav"
@@ -36,16 +37,17 @@ def _voice():
     v.adapter.default_params.return_value = {}
     v.adapter.length_scale_params.return_value = {}
     v.phonetic_spellings = None
+    v.session = None  # read by native_pitch, which no piece here needs
     return v
 
 
 def _run(call, **patches):
-    """Run *call(voice)* with the download counted; each engine call goes through ``_request``."""
+    """Run *call(voice)* with the download counted; each engine call goes through ``build_request``."""
     fetches = _Fetches()
     requests = []
 
     def infer(self, ids, config, *args, **kwargs):
-        requests.append(self._request(ids, config))
+        requests.append(build_request(self.config, self.adapter, ids, config, defaults=self._engine_defaults))
         return np.full(2000, 0.3, dtype=np.float32), None
 
     with patch("phoonnx.reference_audio.fetch_reference_audio", fetches), \
