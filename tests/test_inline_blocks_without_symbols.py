@@ -66,13 +66,15 @@ def test_a_skipped_block_keeps_a_paragraph_break():
 
 
 def test_a_line_break_between_skipped_blocks_stays():
-    assert _read("a [[x]]\n[[y]] b") == ["a\nb"]
+    assert _read("a [[x]]\n[[y]] b") == ["a,\nb"]  # the pause of a line that ends with no mark
     assert _read("a\n[[x]]\n\n[[y]] b", SynthesisConfig(stages=Stages(chunk="paragraph"))) == ["a.", "b"]
 
 
 def test_a_mark_after_the_last_skipped_block_keeps_its_word():
     assert _read("one [[x]]\n[[y]], two") == ["one, two"]
     assert _read("hello [[x]]\n\n[[y]].") == ["hello."]
+    assert _read("hello\n[[x]], world") == ["hello, world"]
+    assert _read("hello\n[[x]].") == ["hello."]
 
 
 def test_ssml_phoneme_on_a_voice_with_no_symbols_reads_its_word(monkeypatch):

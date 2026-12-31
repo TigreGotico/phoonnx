@@ -417,8 +417,9 @@ class TTSVoice:
 
         src_alphabet = config.input_alphabet if config.input_alphabet is not None else Alphabet.GRAPHEMES
         if src_alphabet == Alphabet.GRAPHEMES:
-            spoken = inline_blocks(pause_at_line_breaks(spoken), self.config.alphabet, self.adapter.takes_symbols,
-                                   self.config.lang_code, self._voice_name)
+            # The blocks first: a voice that skips them must not get a pause for a line that only they end.
+            spoken = pause_at_line_breaks(inline_blocks(spoken, self.config.alphabet, self.adapter.takes_symbols,
+                                                        self.config.lang_code, self._voice_name))
             if self.adapter.READS_TEXT is True:
                 yield from self.adapter.read_text(spoken, self, config, stages_of(config))
             else:
