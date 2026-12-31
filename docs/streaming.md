@@ -24,8 +24,10 @@ The `VitsStreamingAdapter` does this. phoonnx selects it for a voice whose confi
 
 Streaming needs a model in two ONNX graphs: an encoder and a decoder, with
 `"streaming": true` in the voice config. A single-graph Piper or VITS model cannot stream
-on its own. If a config names no decoder, the voice loads with the ordinary
-[`VitsAdapter`](engines.md), which does not stream.
+on its own. If its config sets `"streaming": true` and names no decoder, phoonnx splits the
+model at load. See [Auto-split](#auto-split). If the config does not set `"streaming": true`,
+or the split fails, the voice loads with the ordinary [`VitsAdapter`](engines.md), which does
+not stream.
 
 There are three ways to get a split model:
 
