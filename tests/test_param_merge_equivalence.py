@@ -16,6 +16,7 @@ import pytest
 from phoonnx.config import AudioPost, SynthesisConfig, VoiceConfig
 from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.engines.vits import VitsAdapter
+from phoonnx.request import build_request, native_pitch
 from phoonnx.ssml.pieces import Piece
 from phoonnx.ssml.render import Renderer
 from phoonnx.voice import TTSVoice
@@ -114,7 +115,8 @@ def read(point):
         adapter = adapter_type(layers["default"])
         voice.config, voice.adapter, voice.session, voice.model_path = config, adapter, None, None
         try:
-            out[name] = voice._request([3], call).params
+            out[name] = build_request(voice.config, voice.adapter, [3], call,
+                                      defaults=voice._engine_defaults).params
         except TypeError:  # an explicit None reaches length_scale_params
             out[name] = "TypeError"
     voice = _Voice.__new__(_Voice)
@@ -123,7 +125,8 @@ def read(point):
     out["ssml_base_length"] = Renderer(voice, call, None, None, False, None, None).base_length
     out["voice_length_scale"] = voice._voice_length_scale()
     out["pace_stretch"] = voice._pace_stretch(call)
-    voice._native_pitch(Piece(text="a", pitch=2.0, pitch_range=1.5), call)
+    native_pitch(voice.config, voice.adapter, voice.session, Piece(text="a", pitch=2.0, pitch_range=1.5), call,
+                 voice._engine_defaults)
     voice._level(np.zeros(1, dtype=np.float32), call)
     voice.warmup()
     out.update(adapter.seen)

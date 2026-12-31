@@ -642,6 +642,7 @@ def test_ssml_lang_and_the_call_language_reach_supertonic():
 
     class _Spoken(TTSVoice):
         frontend = None  # the documents hold no say-as
+        session = None  # read by native_pitch, which no piece here needs
 
         def __init__(self):
             self.config = SimpleNamespace(sample_rate=44100, length_scale=1.0, lang_code="en",
