@@ -38,36 +38,38 @@ The phonemizers are in other packages: `scriptconv` (Apache-2.0), `scriptconv-co
 ```bash
 uv venv .venv
 uv pip install --python .venv/bin/python --prerelease=allow -e '.[test,train,train-data]'
-.venv/bin/python -m pytest -q tests/test_cli.py
+.venv/bin/python -m pytest -q tests/runtime/test_cli.py
 ```
 
-Run the test files one at a time. CI installs `.[test,train,train-styletts2,train-eval,train-data,train-optispeech,train-pyworld,train-features]` on Python 3.11 to 3.14, with the `espeak-ng` system package (`.github/workflows/build-tests.yml`). The `docs_verify` job of that workflow runs `tests/test_docs_verify.py`, the `verify` line of each docs page, on Python 3.14. The `build` jobs and the coverage job do not run that file.
+`tests/` mirrors the code, in the folders `runtime`, `engines`, `index`, `ssml`, `train`, `scripts`, `docs`, `packaging` and `harness` (the tests of the test run itself). Put a new test file in the folder of the code it tests. `tests/conftest.py`, the fixtures and the helpers that several folders import stay in `tests/`.
+
+Run the test files one at a time. CI installs `.[test,train,train-styletts2,train-eval,train-data,train-optispeech,train-pyworld,train-features]` on Python 3.11 to 3.14, with the `espeak-ng` system package (`.github/workflows/build-tests.yml`). The `docs_verify` job of that workflow runs `tests/docs/test_docs_verify.py`, the `verify` line of each docs page, on Python 3.14. The `build` jobs and the coverage job do not run that file.
 
 ## Rules the repository enforces
 
-- Every Hugging Face URL in the voice index names a commit sha, not a branch or a tag. Test: `tests/test_voice_index_pinned.py`. See [Voice manager](docs/voice_manager.md).
+- Every Hugging Face URL in the voice index names a commit sha, not a branch or a tag. Test: `tests/index/test_voice_index_pinned.py`. See [Voice manager](docs/voice_manager.md).
 
-- Every index entry matches `phoonnx/index_schema.py`. Test: `tests/test_index_schema.py`.
+- Every index entry matches `phoonnx/index_schema.py`. Test: `tests/index/test_index_schema.py`.
 
-- `VoiceConfig.to_dict()` gives a native `config.json` that validates against `phoonnx/config.schema.json`. Test: `tests/test_voice_config_to_dict.py`. See [Configuration reference](docs/configuration.md).
+- `VoiceConfig.to_dict()` gives a native `config.json` that validates against `phoonnx/config.schema.json`. Test: `tests/runtime/test_voice_config_to_dict.py`. See [Configuration reference](docs/configuration.md).
 
-- [Phonemizers](docs/phonemizers.md) has a row for each phoneme type that the schema lists. Test: `tests/test_voice_config_to_dict.py`.
+- [Phonemizers](docs/phonemizers.md) has a row for each phoneme type that the schema lists. Test: `tests/runtime/test_voice_config_to_dict.py`.
 
-- Each registered inference adapter has an index voice, or a row in the "Engines with no index voice" table of [Engine architecture](docs/engines.md). Test: `tests/test_engine_coverage.py`.
+- Each registered inference adapter has an index voice, or a row in the "Engines with no index voice" table of [Engine architecture](docs/engines.md). Test: `tests/engines/test_engine_coverage.py`.
 
-- The architecture table in [Engine architecture](docs/engines.md) is the output of `scripts/engine_matrix.py`. Edit the script, not the table. Test: `tests/test_engine_matrix.py`.
+- The architecture table in [Engine architecture](docs/engines.md) is the output of `scripts/engine_matrix.py`. Edit the script, not the table. Test: `tests/scripts/test_engine_matrix.py`.
 
-- `VOICES.md` is the output of `scripts/voices_md.py`. Test: `tests/test_voices_md.py`.
+- `VOICES.md` is the output of `scripts/voices_md.py`. Test: `tests/scripts/test_voices_md.py`.
 
-- The support table of [SSML](docs/ssml.md) has one row per case that `tests/test_ssml_audit.py` checks.
+- The support table of [SSML](docs/ssml.md) has one row per case that `tests/ssml/test_ssml_audit.py` checks.
 
-- phoonnx never depends on an espeak-ng wrapper library, such as `piper-phonemize` or `phonemizer`. Test: `tests/test_no_wrapper_deps.py`. See [Installation](docs/installation.md).
+- phoonnx never depends on an espeak-ng wrapper library, such as `piper-phonemize` or `phonemizer`. Test: `tests/packaging/test_no_wrapper_deps.py`. See [Installation](docs/installation.md).
 
-- The base install imports `phoonnx.cli` and `phoonnx.model_manager`. Test: `tests/test_base_deps.py`.
+- The base install imports `phoonnx.cli` and `phoonnx.model_manager`. Test: `tests/packaging/test_base_deps.py`.
 
 - Python 3.11 is the floor (`requires-python` in `pyproject.toml`).
 
-- A module of `phoonnx/` has at most 800 lines. A function of `phoonnx/` or `phoonnx_train/` has at most 80 lines, without its docstring. A longer one has an entry, with a reason, in `LONG_MODULES` or `LONG_FUNCTIONS`. The lists hold only what is over its limit. Test: `tests/test_size_guard.py`.
+- A module of `phoonnx/` has at most 800 lines. A function of `phoonnx/` or `phoonnx_train/` has at most 80 lines, without its docstring. A longer one has an entry, with a reason, in `LONG_MODULES` or `LONG_FUNCTIONS`. The lists hold only what is over its limit. Test: `tests/packaging/test_size_guard.py`.
 
 - The release workflow writes `phoonnx/version.py` (`version_file` in `.github/workflows/release_workflow.yml`). Do not edit it.
 
