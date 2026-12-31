@@ -33,7 +33,7 @@ from phoonnx import audio_fx
 from phoonnx.ssml import parse_ssml, strip_ssml
 from phoonnx.ssml.render import Renderer
 from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError
-from phoonnx.language_readers import LanguageReaders, reading_corrections
+from phoonnx.language_readers import LanguageReaders, has_corrections, reading_corrections
 from phoonnx.line_breaks import pause_at_line_breaks
 # streaming_graphs is a public name of this module
 from phoonnx.loading import (adapter_name, check_num_symbols, open_session, read_voice_files,
@@ -392,7 +392,13 @@ class TTSVoice:
         :raises ValueError: If ``config.language`` is a code that a
             multilingual voice does not speak.
         """
-        config = self._with_voice_defaults(config or SynthesisConfig())
+        config, encoder, language = self._reader(config or SynthesisConfig())
+        for utterance in self._read(text, config, encoder):
+            yield replace(utterance, language_id=language)
+
+    def _reader(self, config: SynthesisConfig) -> Tuple[SynthesisConfig, Encoder, Optional[int]]:
+        """How a text is read with *config*: the config in full, the encoder, and the id of the language."""
+        config = self._with_voice_defaults(config)
         # An unknown language code fails here, before the phonemizer reads it.
         language = language_id(self.config, config.language, self.model_path)
         if language is None and config.input_alphabet in (None, Alphabet.GRAPHEMES):
@@ -407,8 +413,15 @@ class TTSVoice:
         elif (name := self._languages.entry(self, language)) is not None:
             encoder = self._languages.encoder(self, name)
             config = replace(config, stages=replace(stages_of(config), lang=name))
-        for utterance in self._read(text, config, encoder):
-            yield replace(utterance, language_id=language)
+        return config, encoder, language
+
+    def _reads_line_ends(self, config: SynthesisConfig) -> bool:
+        """Whether :data:`VERSE_LINE_END` says something to what reads a text with *config*: only the corrections
+        of :attr:`correct_readings` know it, and not every language of a voice has them."""
+        if not self.correct_readings:
+            return False
+        config, encoder, _ = self._reader(config)
+        return config.input_alphabet in (None, Alphabet.GRAPHEMES) and has_corrections(encoder.frontend)
 
     def _read(self, text: str, config: SynthesisConfig, encoder: Encoder) -> Iterator[Utterance]:
         """The utterances of :meth:`prepare`, with no language id."""
@@ -477,13 +490,17 @@ class TTSVoice:
             config = replace(config, length_scale=length / pauses.pace)
         lead = LEADING_MARK.match(text)
         if lead:  # "<emphasis>oui</emphasis>, puis": the mark belongs to the words before it
-            for kind in marks_of(lead[0] + " "):
-                join.at_least(getattr(pauses, kind, 0))
             text = text[lead.end():]
+            kinds = marks_of(lead[0] + " ")
+            if join.shared and text.startswith("\n\n"):  # the reader of SSML writes a blank line like this
+                kinds.append("paragraph" if kinds[-1] in SENTENCE_ENDS else "line")
+            for kind in kinds if not join.broke else ():  # a <break> has said the whole pause
+                join.at_least(getattr(pauses, kind, 0))
         for passage in passages(text):
             kind, known = "", True
-            # Only the corrections of the readings know the mark of a line of verse.
-            words = passage.text if self.correct_readings else passage.text.replace(VERSE_LINE_END, "")
+            words = passage.text
+            if passage.verse and not self._reads_line_ends(config):
+                words = words.replace(VERSE_LINE_END, "")
             for utterance in self.prepare(words, config):
                 chunk = self._render(utterance, config, True, post)
                 chunk = with_pauses(chunk, utterance, pauses, self.config.tokenizer, include_alignments)

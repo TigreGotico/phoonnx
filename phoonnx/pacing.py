@@ -34,6 +34,8 @@ class Join:
     shared: bool = False
     stop: float = 0.0
     """The silence that the words before ask for. What is owed is the part that the last chunk did not have."""
+    broke: bool = False
+    """A ``<break>`` came after the last words. Marks at the start of the next words then add nothing."""
 
     def follows(self, trailing: float) -> None:
         """Start again after a chunk that ends with *trailing* seconds of silence."""

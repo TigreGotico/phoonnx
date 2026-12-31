@@ -257,14 +257,20 @@ def kinds_of(symbols: Sequence[str], text: Optional[str]) -> List[str]:
 
 
 def end_of(text: Optional[str], symbols: Sequence[str]) -> str:
-    """The kind of the mark that ends *text*, or ``""`` when it ends in a word."""
+    """The kind of the mark that ends *text*, or ``""`` when it ends in a word or in a symbol such as "%".
+
+    A bracket that closes after the end of a sentence, as in "(Really?)", gives the kind of that end."""
     tail = (text or "").rstrip(" \n\t\u00a0\u202f" + _QUOTES + VERSE_LINE_END)
-    if tail:
-        if tail[-1].isalnum():
-            return ""
-        kinds = marks_of(tail)
-        return kinds[-1] if kinds else ""
-    return _KIND_OF.get(symbols[-1], "") if symbols else ""
+    if not tail:
+        return _KIND_OF.get(symbols[-1], "") if symbols else ""
+    ending, end = "", len(tail)
+    for match, kind in reversed(list(zip(_MARKS.finditer(tail), marks_of(tail)))):
+        if any(map(str.isalnum, tail[match.end():end])):
+            break  # words come after this mark: it is inside the text
+        if kind != "bracket":
+            return kind if not ending or kind in SENTENCE_ENDS else ending
+        ending, end = kind, match.start()
+    return ending
 
 
 _FRAME_MS = 5
@@ -374,7 +380,8 @@ def widen(audio: np.ndarray, rate: int, spans: Sequence[Tuple[str, int, int]],
     :returns: The new audio, and the samples added at each span.
 
     The silence goes in at the quietest point of the span, with a fade of a few milliseconds on each side. A mark
-    where the voice did not come near silence stays as it is, because a stop there would cut a sound."""
+    where the voice did not come near silence stays as it is, because a stop there would cut a sound. Each silence
+    serves one mark: the search goes a little past the span, but not past the middle of the sound before the next one."""
     levels, size = _levels(audio, rate)
     added = [0] * len(spans)
     if not len(levels) or not levels.max():
@@ -382,8 +389,11 @@ def widen(audio: np.ndarray, rate: int, spans: Sequence[Tuple[str, int, int]],
     quiet = levels.max() * _QUIET
     pieces: List[np.ndarray] = []
     done, phrase = 0, edges(audio, rate)[0]
+    free = 0  # the first frame that no mark before has searched or taken
     for number, (kind, start, end) in enumerate(spans):
-        first, last = max(0, start // size - 4), min(len(levels), end // size + 5)
+        middle = (end + spans[number + 1][1]) // 2 // size if number + 1 < len(spans) else len(levels)
+        first, last = max(free, start // size - 4), min(len(levels), middle, end // size + 5)
+        free = max(free, middle)
         if last <= first:
             continue
         window = levels[first:last]
@@ -398,6 +408,7 @@ def widen(audio: np.ndarray, rate: int, spans: Sequence[Tuple[str, int, int]],
             continue
         target = _scaled(getattr(pauses, kind, 0), max(0, left * size - phrase) / rate, kind) * rate / 1000
         phrase = (right + 1) * size
+        free = max(free, right + 1)
         missing = int(target - silent)
         if missing < rate // 100:
             continue
