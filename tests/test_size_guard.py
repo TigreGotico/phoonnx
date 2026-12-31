@@ -14,6 +14,8 @@ OWED = "no reason: a split is owed"
 
 # An entry leaves a list when it is within its limit again.
 LONG_MODULES = {
+    "phoonnx/voice.py":
+        f"{OWED}: one class, TTSVoice, holds the public methods of a voice and their private steps",
     "phoonnx/tokenizer.py": f"{OWED}: the vocabulary and several tokenizer classes are independent",
     "phoonnx/engines/libratts.py": f"{OWED}: sampling, lexicon, language split and adapter are independent",
 }
