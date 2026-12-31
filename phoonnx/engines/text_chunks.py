@@ -15,7 +15,7 @@ SPAN_CHARACTER = re.compile(r"\|[^|]*\||.", re.DOTALL)
 
 
 def chunk_text(text: str, max_len: int, *, length: Callable[[str], int] = len,
-               spans: bool = False, pack: bool = True) -> List[str]:
+               spans: bool = False, pack: bool = True, paragraphs: bool = True) -> List[str]:
     """``text`` in pieces of at most ``max_len``, as ``length`` measures a text.
 
     1. A blank line ends a piece.
@@ -28,9 +28,11 @@ def chunk_text(text: str, max_len: int, *, length: Callable[[str], int] = len,
        than ``max_len`` is a piece of its own.
     6. A blank text gives no piece.
     7. Without ``pack``, rule 2 is off: each sentence starts its own piece.
+    8. Without ``paragraphs``, rule 1 is off: a blank line is a line break like any other.
     """
     return [piece
-            for paragraph in re.split(r"\n\s*\n", text) if paragraph.strip()
+            for paragraph in (re.split(r"\n\s*\n", text) if paragraphs else [text])
+            if paragraph.strip()
             for piece in _cut_paragraph(paragraph.strip(), max_len, length, spans, pack)]
 
 

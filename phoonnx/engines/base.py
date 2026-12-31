@@ -186,6 +186,8 @@ class BaseOnnxAdapter(ABC):
     utterance_len_keys: Tuple[str, ...] = ("max_chunk_chars",)
     # False: each sentence is its own model call.
     packs_sentences: bool = True
+    # False: a blank line does not end a piece.
+    paragraphs_end_pieces: bool = True
 
     # The most ids one model call reads. ``None`` means the engine is never cut.
     # An engine that sets it also sets ``bos``, ``eos``, ``word_gap`` and
@@ -334,7 +336,7 @@ class BaseOnnxAdapter(ABC):
             except (TypeError, ValueError, OverflowError):
                 raise ValueError(f"{key} must be a number, got {extra[key]!r}") from None
         return chunk_text(text, max(1, limit), length=self.utterance_length, spans=spans,
-                          pack=self.packs_sentences)
+                          pack=self.packs_sentences, paragraphs=self.paragraphs_end_pieces)
 
     def make_encoder(self, voice_config: Any, frontend: TextFrontend, tokenizer: Any) -> Encoder:
         """The encoder that turns text into this engine's ids.

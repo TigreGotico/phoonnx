@@ -180,6 +180,7 @@ class MossTTSNanoAdapter(BaseOnnxAdapter):
     MAX_TEXT_TOKENS = 75
     max_utterance_len = MAX_TEXT_TOKENS
     utterance_len_keys = ("max_text_tokens",)
+    paragraphs_end_pieces = False  # the model adds words on a call of a few tokens
 
     def __init__(self):
         self.decode_step: Optional[onnxruntime.InferenceSession] = None

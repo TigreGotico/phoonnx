@@ -17,6 +17,7 @@ from phoonnx.engines.mosstts import (
     AUDIO_START_TOKEN_ID, AUDIO_USER_SLOT_TOKEN_ID, CODEBOOK_SIZE, FIXED_SAMPLING,
     N_VQ, ROW_WIDTH, MossTTSNanoAdapter, _apply_repetition_penalty, _sample,
 )
+from phoonnx.engines.orpheus import OrpheusAdapter
 
 HIDDEN = 768
 LAYERS = 12
@@ -285,10 +286,16 @@ FIRST = "A" + "a" * 16 + "."
 SECOND = "B" + "b" * 16 + "."
 
 
-def test_default_limit_is_75_tokens():
-    at_limit = f"{FIRST}  {SECOND}"  # 38 characters, 76 tokens
-    assert _pieces_of(f"{FIRST} {SECOND}") == [f"{FIRST} {SECOND}"]  # 74 tokens
-    assert _pieces_of(at_limit) == [FIRST, SECOND]
+@pytest.mark.parametrize("last, pieces", [
+    (37, 1),  # 37 characters, a space and 37 characters: 75 tokens
+    (38, 2),  # 76 tokens
+])
+def test_default_limit_is_75_tokens(last, pieces):
+    ad = MossTTSNanoAdapter()
+    ad.sp = _FakeSp()
+    first, second = "A" + "a" * 35 + ".", "B" + "b" * (last - 2) + "."
+    cut = ["".join(map(chr, ids)) for ids in ad.encode_text(f"{first} {second}", None, None)]
+    assert cut == ([f"{first} {second}"] if pieces == 1 else [first, second])
 
 
 @pytest.mark.parametrize("budget, pieces", [
@@ -307,11 +314,26 @@ def test_a_long_sentence_is_cut_between_words_then_characters():
 def test_each_piece_is_encoded_from_its_text():
     ad = MossTTSNanoAdapter()
     ad.sp = _TwoPerCharSp()
-    assert ad.encode_text("ab\n\ncd", None, None) == [[97, 97, 98, 98], [99, 99, 100, 100]]
+    config = SynthesisConfig(extra={"max_text_tokens": 4})
+    assert ad.encode_text("ab cd", None, config) == [[97, 97, 98, 98], [99, 99, 100, 100]]
 
 
 def test_null_max_text_tokens_reads_as_the_default():
     assert _pieces_of(f"{FIRST}  {SECOND}", {"max_text_tokens": None}) == [FIRST, SECOND]
+
+
+LIST = "To do today\n\nCall the dentist\n\nBuy milk and eggs\n\nWater the plants"
+
+
+def test_a_blank_line_does_not_end_a_piece():
+    ad = MossTTSNanoAdapter()
+    ad.sp = _FakeSp()
+    assert ["".join(map(chr, ids)) for ids in ad.encode_text(LIST, None, None)] == [LIST]
+
+
+def test_a_blank_line_ends_a_piece_of_a_default_engine():
+    assert OrpheusAdapter().utterances(LIST) == [
+        "To do today", "Call the dentist", "Buy milk and eggs", "Water the plants"]
 
 
 def test_a_max_text_tokens_that_is_not_a_number_is_named():
