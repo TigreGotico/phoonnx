@@ -124,7 +124,8 @@ def _is_cjk(text: str) -> bool:
 
 def count_words(text: str) -> int:
     """The words of *text*; of a text with Hiragana, Katakana or Han, its characters.
-    Both are counted in the NFKC form, which the prompt holds.
+    Both are counted in the NFKC form, which the prompt holds. ``text_normalizations``
+    can add a space after a mark later, so a prompt can hold more words than this count.
 
     Upstream segments CJK text with MeCab, a heavyweight Japanese-only analyser. A
     character is a tighter bound than a MeCab word, so a piece stays under the budget.

@@ -162,28 +162,28 @@ The base class gives a default for each hook below. Override a hook only when th
 
 ### How text is cut
 
-An engine that reads text cuts it into pieces, one for each model call. All these engines use one function, `chunk_text`:
+The nine engines of the table below cut their text into pieces, one for each model call, with one function, `chunk_text`. LibraTTS and MOSS-TTS-Nano cut their text with code of their own. The function has these rules:
 
 1. A blank line ends a piece.
-2. Inside a paragraph, whole sentences go into one piece while the piece is not longer than the limit. The piece keeps the space between two sentences as the text has it.
+2. Inside a paragraph, whole sentences go into one piece while the piece is not longer than the limit. The piece keeps the space between two sentences as the text has it. Magpie is the exception: it puts each sentence in its own piece, because the model drops words and adds long pauses when one call holds several sentences.
 3. A sentence that is longer than the limit is cut between words. Its pieces contain no other sentence.
 4. A word that is longer than the limit is cut between characters. Chinese and Japanese text has no spaces, so this rule applies to it.
 5. A `|...|` phoneme span is not cut by rules 2 to 4, when Magpie uses an IPA sub-tokenizer. A span that is longer than the limit is one piece. A blank line inside a span ends the piece.
 6. An empty text, or a text of white space only, gives no piece.
 
-| Engine | Limit of one piece | Key of `SynthesisConfig.extra` |
-|---|---|---|
-| ArkTTS | 200 characters | `max_chunk_chars` |
-| Llasa | 300 characters | `max_chunk_chars` |
-| Magpie | 200 characters | `max_chunk_chars` |
-| NeuTTS | 200 characters | `max_chunk_chars` |
-| Orpheus | 300 characters | `max_chunk_chars` |
-| Qwen3-TTS | 300 characters | `max_chunk_chars` |
-| Spark-TTS | 200 characters | `max_chunk_chars` |
-| SuperTonic | 300 characters, 120 for Korean and Japanese | `max_chunk_chars` |
-| OuteTTS | 30 words | `max_chunk_words`, or `max_chunk_chars` |
+| Engine | Limit of one piece | Key of `SynthesisConfig.extra` | Several sentences in one piece |
+|---|---|---|---|
+| ArkTTS | 200 characters | `max_chunk_chars` | yes |
+| Llasa | 300 characters | `max_chunk_chars` | yes |
+| Magpie | 200 characters | `max_chunk_chars` | no |
+| NeuTTS | 200 characters | `max_chunk_chars` | yes |
+| Orpheus | 300 characters | `max_chunk_chars` | yes |
+| Qwen3-TTS | 300 characters | `max_chunk_chars` | yes |
+| Spark-TTS | 200 characters | `max_chunk_chars` | yes |
+| SuperTonic | 300 characters, 120 for Korean and Japanese | `max_chunk_chars` | yes |
+| OuteTTS | 30 words | `max_chunk_words`, or `max_chunk_chars` | yes |
 
-The key sets the limit for one call. A value below 1 is read as 1.
+The key sets the limit for one call. A value below 1 is read as 1. A null value is read as an absent key. A value that is not a number raises `ValueError`, and the message names the key.
 
 OuteTTS counts words. In a piece that has Hiragana, Katakana or Han characters, it counts each character as a word. Both keys give OuteTTS a count of words. When a call has both keys, `max_chunk_words` wins.
 
