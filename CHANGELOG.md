@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.6.1a3](https://github.com/TigreGotico/phoonnx/tree/15.6.1a3) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.1a2...15.6.1a3)
+
+**Merged pull requests:**
+
+- ci: the docs checks run in a job of their own [\#1689](https://github.com/TigreGotico/phoonnx/pull/1689) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.6.1a2](https://github.com/TigreGotico/phoonnx/tree/15.6.1a2) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.1a1...15.6.1a2)
@@ -308,10 +316,6 @@
 ## [15.1.0a1](https://github.com/TigreGotico/phoonnx/tree/15.1.0a1) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.0.2a1...15.1.0a1)
-
-**Merged pull requests:**
-
-- feat: add the Kabyle StyleTTS2 voice Matoub to the index [\#1588](https://github.com/TigreGotico/phoonnx/pull/1588) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.0.2a1](https://github.com/TigreGotico/phoonnx/tree/15.0.2a1) (2026-12-24)
 
