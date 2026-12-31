@@ -22,7 +22,8 @@ import json
 import logging
 import os
 from collections import Counter
-from multiprocessing import Pool
+from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -203,14 +204,17 @@ def main(**options):
     f0_range = speaker_f0_range(rows, sr)
     _LOGGER.info("speaker pitch search range: %.0f-%.0f Hz", *f0_range)
     utts, bad = {}, 0
-    with Pool(a.max_workers, _init, (a.checkpoint, sr, f0_range)) as pool:
-        for i, (stem, feats) in enumerate(pool.imap_unordered(_work, rows, chunksize=8), 1):
-            if feats is None:
-                bad += 1
-            else:
-                utts[stem] = feats
-            if i % 1000 == 0:
-                _LOGGER.info("%d / %d", i, len(rows))
+    with ProcessPoolExecutor(a.max_workers, initializer=_init, initargs=(a.checkpoint, sr, f0_range)) as pool:
+        try:
+            for i, (stem, feats) in enumerate(pool.map(_work, rows, chunksize=8), 1):
+                if feats is None:
+                    bad += 1
+                else:
+                    utts[stem] = feats
+                if i % 1000 == 0:
+                    _LOGGER.info("%d / %d", i, len(rows))
+        except BrokenProcessPool as e:
+            raise click.ClickException(f"a worker of the extract step ended (checkpoint {a.checkpoint}): {e}") from e
 
     lf0 = np.concatenate([u["lf0"][~np.isnan(u["lf0"])] for u in utts.values()])
     en = np.concatenate([u["energy"] for u in utts.values()])
