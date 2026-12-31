@@ -52,7 +52,7 @@ def _preprocess(root, sentences, *options):
     return root / "data", sorted(rows, key=lambda r: Path(r["audio_path"]).stem)
 
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def _start_extract(root, program, rows=1):
