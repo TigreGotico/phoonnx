@@ -14,7 +14,8 @@ from phoonnx.config import PhonemeType, VoiceConfig, Engine, Alphabet, check_lan
 from phoonnx.util import lookup_distance, normalize_lang, LOG
 from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads
 from phoonnx.engines import get_adapter
-from phoonnx.loading import check_num_symbols, config_files, splits_to_stream, streaming_graphs
+from phoonnx.loading import (check_num_symbols, config_files, reads_tokenizer_json, splits_to_stream,
+                             streaming_graphs)
 from phoonnx.voice import TTSVoice
 from phoonnx.errors import PrecisionUnavailable as PrecisionUnavailable, UnknownVoice
 from phoonnx.precision import (PRECISIONS as PRECISIONS, DEFAULT_PRECISION as DEFAULT_PRECISION,
@@ -170,8 +171,8 @@ class TTSModelInfo:
                 dict_path = self.download_dictionary()
                 if dict_path:
                     config["phonemizer_model"] = self.phonemizer_model = str(dict_path)
-            if self.engine == Engine.CHATTERBOX or config.get("engine") == "chatterbox":
-                # Chatterbox carries its own subword BPE (tokenizer.json); no vocab/tokens.
+            if reads_tokenizer_json(self.engine) or reads_tokenizer_json(config.get("engine")):
+                # the engine's own subword BPE (tokenizer.json); no vocab/tokens
                 tok_json = self.hub_path(self.tokenizer_config_url)
                 options["bpe_tokenizer_json"] = str(tok_json) if tok_json else None
                 options["lang_tokens"] = self.lang_tokens
@@ -413,7 +414,7 @@ class TTSModelInfo:
         model_path = self.download_model()
 
         config = self.download_config()
-        if self.engine == Engine.CHATTERBOX or config.get("engine") == "chatterbox":
+        if reads_tokenizer_json(self.engine) or reads_tokenizer_json(config.get("engine")):
             self.hub_path(self.tokenizer_config_url)
         elif self.vocab_override:
             pass  # vocab ships inside the index entry

@@ -250,6 +250,7 @@ class TestMainCliEngineSelection(unittest.TestCase):
                 )
         self.assertEqual(result.exit_code, 0, result.output)
         self.assertTrue(any("falling back" in m for m in logs.output))
+        self.assertEqual(self.fake_engine.created_with.extra["hidden_channels"], 64)
         trainer_instance.fit.assert_called_once()
 
     def test_quality_preset_reaches_model_via_extra(self):

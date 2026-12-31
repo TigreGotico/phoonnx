@@ -88,7 +88,7 @@ def _run(tmp: Path, *extra: str) -> click.testing.Result:
             "--phoneme-type", "graphemes", "--alphabet", "unicode",
             "--skip-audio", "--max-workers", "1", *extra]
     # fork: the worker skips the re-import that the 3.14 forkserver default does
-    with patch.object(preprocess, "Process", multiprocessing.get_context("fork").Process):
+    with patch.object(preprocess.workers, "Process", multiprocessing.get_context("fork").Process):
         return click.testing.CliRunner().invoke(preprocess.cli, args)
 
 
@@ -206,7 +206,7 @@ class TestPhoneColumn(unittest.TestCase):
         args = ["-i", str(src), "-o", str(tmp / "out"), "-l", "pt-PT", "--phoneme-type", "graphemes",
                 "--alphabet", "unicode", "--skip-audio", "--max-workers", "1", "--phonevits",
                 "--phonemes-column", "phones", *extra]
-        with patch.object(preprocess, "Process", multiprocessing.get_context("fork").Process):
+        with patch.object(preprocess.workers, "Process", multiprocessing.get_context("fork").Process):
             return click.testing.CliRunner().invoke(preprocess.cli, args)
 
     def test_items_become_specials_and_segments(self):
@@ -240,7 +240,7 @@ class TestPhoneColumn(unittest.TestCase):
             args = ["-i", str(src), "-o", str(tmp / "out"), "-l", "pt-PT", "--phoneme-type", "graphemes",
                     "--alphabet", "unicode", "--skip-audio", "--max-workers", "1", "--phonevits",
                     "--phonemes-column", "phones", "--teacher-config", str(tmp / "vits" / "out" / "config.json")]
-            with patch.object(preprocess, "Process", multiprocessing.get_context("fork").Process):
+            with patch.object(preprocess.workers, "Process", multiprocessing.get_context("fork").Process):
                 result = click.testing.CliRunner().invoke(preprocess.cli, args)
             self.assertEqual(result.exit_code, 0, result.output)
             rows = [json.loads(line) for line in (tmp / "out" / "dataset.jsonl").read_text("utf-8").splitlines()]
@@ -270,7 +270,7 @@ class TestMarksAndTeacher(unittest.TestCase):
         args = ["-i", str(src), "-o", str(tmp / "out"), "-l", "pt-PT", "--phoneme-type", "graphemes",
                 "--alphabet", "unicode", "--skip-audio", "--max-workers", "1", "--phonevits",
                 "--phonemes-column", "phones", "--teacher-config", str(tmp / "teacher.json"), *extra]
-        with patch.object(preprocess, "Process", multiprocessing.get_context("fork").Process):
+        with patch.object(preprocess.workers, "Process", multiprocessing.get_context("fork").Process):
             return click.testing.CliRunner().invoke(preprocess.cli, args)
 
     def _row(self, phones):
@@ -361,7 +361,7 @@ class TestNfc(unittest.TestCase):
                 args = ["-i", str(src), "-o", str(tmp / "out"), "-l", "pt-PT",
                         "--phoneme-type", "graphemes", "--alphabet", "unicode",
                         "--skip-audio", "--max-workers", "1", "--phonevits"]
-                with patch.object(preprocess, "Process", multiprocessing.get_context("fork").Process):
+                with patch.object(preprocess.workers, "Process", multiprocessing.get_context("fork").Process):
                     result = click.testing.CliRunner().invoke(preprocess.cli, args)
                 self.assertEqual(result.exit_code, 0, result.output)
                 rows, config = _outputs(tmp)
