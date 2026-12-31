@@ -188,7 +188,7 @@ def test_normalization_handles_non_strings():
 # ----------------------------------------------------------------------------------
 # chunking
 # ----------------------------------------------------------------------------------
-def test_split_into_sentences_keeps_terminators():
+def test_a_piece_of_one_word_keeps_its_sentence_mark():
     assert chunk_text("One. Two! Three?", max_len=1) == ["One.", "Two!", "Three?"]
 
 
