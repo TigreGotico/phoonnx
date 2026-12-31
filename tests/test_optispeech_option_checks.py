@@ -62,3 +62,18 @@ def test_validation_step_reports_unavailable_eval_options(option):
     module = types.SimpleNamespace(train_args=_train_args(**{option: True}))
     with pytest.raises(NotImplementedError, match=f"{option} is not available"):
         BaseLightningModule.validation_step(module, None, 0)
+
+@pytest.mark.parametrize("option", ["evaluate_utmos", "evaluate_periodicity"])
+def test_engine_config_refuses_unavailable_eval_options(option):
+    with pytest.raises(NotImplementedError, match=f"{option} is not available"):
+        OptiSpeechEngineConfig.from_training_config(
+            TrainingEngineConfig(num_symbols=40, extra={option: True})
+        )
+
+
+@pytest.mark.parametrize("option", ["evaluate_utmos", "evaluate_periodicity"])
+def test_engine_config_accepts_false_eval_options(option):
+    cfg = OptiSpeechEngineConfig.from_training_config(
+        TrainingEngineConfig(num_symbols=40, extra={option: False})
+    )
+    assert cfg.num_symbols == 40
