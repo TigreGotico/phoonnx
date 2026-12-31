@@ -430,9 +430,9 @@ class TTSVoice:
         for symbols, _, _ in self._iter_phonemes(spoken, src_alphabet, self.config.alphabet,
                                                  stages_of(config)):
             if symbols:
-                utterance = self.encoder.encode_symbols(symbols, config)
-                if utterance.ids:
-                    yield utterance
+                for utterance in self.encoder.encode_symbols(symbols, config):
+                    if utterance.ids:
+                        yield utterance
 
     def synthesize(
             self,

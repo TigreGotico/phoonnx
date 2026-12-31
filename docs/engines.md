@@ -185,6 +185,8 @@ The nine engines of the table below cut their text into pieces, one for each mod
 
 The key sets the limit for one call. A value below 1 is read as 1. A null value is read as an absent key. A value that is not a number raises `ValueError`, and the message names the key.
 
+Phonemic input (`SynthesisConfig.input_alphabet`) is cut into sentences first, so rule 2 does not apply: each sentence starts its own piece. Rules 3 and 4 cut a sentence that is longer than the limit. An utterance of `TTSVoice.prepare` for a piece of a cut sentence has no `text` and no `symbols`.
+
 OuteTTS counts words. In a piece that has Hiragana, Katakana or Han characters, it counts each character as a word. Both keys give OuteTTS a count of words. When a call has both keys, `max_chunk_words` wins.
 
 `max_input_tokens` is a different limit. It counts phoneme ids in one graph call, for an engine that reads phonemes.

@@ -60,9 +60,9 @@ makes parts inside a call does so only when all of them are off.
 `max_chunk_words` for `outetts`, and `max_text_tokens` for `mosstts`. On an engine that does
 not cut its own text, `stages.chunk` can name a size other than a sentence.
 
-The table is for plain text. With `SynthesisConfig.input_alphabet` set to a phonemic alphabet,
-phoonnx gives each sentence to one model call and does not cut a sentence that is longer than
-the limit.
+The limits of the table also apply to phonemic input. With `SynthesisConfig.input_alphabet`
+set to a phonemic alphabet, phoonnx cuts the text into sentences first, and the engine then
+cuts a sentence that is longer than the limit. So a piece does not hold more than one sentence.
 
 ## Split VITS voices
 
