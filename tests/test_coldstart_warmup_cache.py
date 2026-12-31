@@ -242,7 +242,7 @@ class TestTTSVoiceWarmup(unittest.TestCase):
             fake_adapter.default_params.return_value = {}
             fake_adapter.synthesize.return_value = MagicMock(audio=np.zeros(4, dtype=np.float32))
 
-            with patch("phoonnx.voice.detect_engine", return_value=fake_adapter):
+            with patch("phoonnx.loading.detect_engine", return_value=fake_adapter):
                 voice = TTSVoice.load(model_path=model_path, config_path=_write_unicode_config(model_path),
                                        providers=[CPU_PROVIDER], warmup=True)
 
@@ -259,7 +259,7 @@ class TestTTSVoiceWarmup(unittest.TestCase):
             fake_adapter = MagicMock(ENGINE=None)
             fake_adapter.default_params.return_value = {}
 
-            with patch("phoonnx.voice.detect_engine", return_value=fake_adapter):
+            with patch("phoonnx.loading.detect_engine", return_value=fake_adapter):
                 TTSVoice.load(model_path=model_path, config_path=_write_unicode_config(model_path),
                                providers=[CPU_PROVIDER], warmup=False)
 

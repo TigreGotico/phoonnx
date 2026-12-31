@@ -4,7 +4,6 @@ The engine adapters of ``phoonnx.engines`` do the ONNX input and output, so one 
 """
 import copy
 import json
-import os.path
 import threading
 import wave
 from dataclasses import dataclass, field, replace
@@ -27,14 +26,16 @@ from phoonnx.engines import detect_engine, get_adapter
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, stages_of
 from phoonnx.engines.base import AdapterSynthesisRequest, BaseOnnxAdapter
 from scriptconv.phonemizers.base import BasePhonemizer, PhonemizedChunks
-from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads
+from phoonnx.providers import ProviderSpec
 from phoonnx.reference_audio import load_reference_audio
 from phoonnx import audio_fx
 from phoonnx.ssml import Piece, parse_ssml
 from phoonnx.ssml.render import Renderer
-from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError, VoiceLoadError
+from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError
 from phoonnx.language_readers import LanguageReaders
-from phoonnx.loading import adapter_name, check_num_symbols, streaming_graphs
+# streaming_graphs is a public name of this module
+from phoonnx.loading import (adapter_name, check_num_symbols, open_session, read_voice_files,
+                             streaming_graphs as streaming_graphs)
 from phoonnx.phonemic import inline_blocks, phonemic_chunks, respell_rhotics
 from phoonnx.postprocess import PostProcessing, PostRun
 from phoonnx.provenance import check_provenance, has_provenance_block
@@ -201,67 +202,23 @@ class TTSVoice:
         """
         if config_path is None:
             config_path = f"{model_path}.json"
-
-        if not os.path.isfile(config_path):
-            raise VoiceLoadError(f"No voice config at {config_path}; pass config_path to TTSVoice.load")
-        with open(config_path, "r", encoding="utf-8") as config_file:
-            config_dict = json.load(config_file)
-
-        vocab_dict = {}
-        tokenizer_dict = {}
-        if vocab_path and os.path.isfile(vocab_path):
-            with open(vocab_path, "r", encoding="utf-8") as vocab_file:
-                vocab_dict = json.load(vocab_file)
-            if tokenizer_config_path and os.path.isfile(tokenizer_config_path):
-                with open(tokenizer_config_path, "r", encoding="utf-8") as tokenizer_file:
-                    tokenizer_dict = json.load(tokenizer_file)
-        resolved_providers = resolve_providers(providers)
-        resolved_threads = resolve_threads(threads)
-
-        model_path, config_params, streams = streaming_graphs(
-            model_path, config_dict, os.path.dirname(os.path.abspath(config_path)), engine_params)
-        if config_params:
-            config_dict["engine_params"] = config_params
-
-        session = make_session(model_path, providers=resolved_providers, threads=resolved_threads)
-
-        # Auto-detect engine adapter from config + session
-        adapter = get_adapter("vits_streaming") if streams else detect_engine(config=config_dict, session=session)
-
-        # Engines load auxiliary graphs of their own (vocoders, speaker encoders, text encoders) on
-        # these providers and threads. A caller key wins over them; they win over a config key.
-        engine_params = dict(engine_params or {})
-        engine_params.setdefault("providers", resolved_providers)
-        if resolved_threads is not None:
-            engine_params.setdefault("threads", resolved_threads)
+        config_dict, vocab_dict, tokenizer_dict = read_voice_files(config_path, vocab_path, tokenizer_config_path)
+        session, adapter, model_path, engine_params = open_session(
+            model_path, config_path, config_dict, engine_params, providers, threads)
 
         try:
             voice_config = VoiceConfig.from_dict(
-                config_dict,
-                vocab=vocab_dict,
-                tokenizer_config=tokenizer_dict,
-                alphabet=alphabet_str,
-                tokens_txt=phonemes_txt,
-                lang_code=lang_code,
-                phonemizer_lang=phonemizer_lang,
-                phoneme_type=phoneme_type_str,
-                engine=adapter.ENGINE,
-                engine_params=engine_params,
-            )
+                config_dict, vocab=vocab_dict, tokenizer_config=tokenizer_dict, alphabet=alphabet_str,
+                tokens_txt=phonemes_txt, lang_code=lang_code, phonemizer_lang=phonemizer_lang,
+                phoneme_type=phoneme_type_str, engine=adapter.ENGINE, engine_params=engine_params)
         except (UnicodeDecodeError, json.JSONDecodeError):
             raise  # an unreadable tokens file, not a fault of the config
         except ValueError as e:
             raise ValueError(f"{config_path}: {e}") from e
-
         if "num_symbols" in config_dict:
             check_num_symbols(voice_config, adapter, config_path)
 
-        voice = TTSVoice(
-            config=voice_config,
-            session=session,
-            adapter=adapter,
-            model_path=str(model_path),
-        )
+        voice = TTSVoice(config=voice_config, session=session, adapter=adapter, model_path=str(model_path))
         if frontend is not None:
             voice = voice.with_frontend(frontend)
         if warmup:

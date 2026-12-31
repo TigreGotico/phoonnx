@@ -20,8 +20,8 @@ URL = "https://example.org/org/voice"
 @pytest.mark.parametrize("adapter_cls", [XVitsAdapter, VitsAdapter])
 def test_the_engine_of_a_loaded_voice(tmp_path, adapter_cls):
     (tmp_path / "model.onnx.json").write_text(json.dumps(CONFIG))
-    with patch("phoonnx.voice.make_session", return_value=MagicMock()), \
-            patch("phoonnx.voice.detect_engine", return_value=adapter_cls()), \
+    with patch("phoonnx.loading.make_session", return_value=MagicMock()), \
+            patch("phoonnx.loading.detect_engine", return_value=adapter_cls()), \
             patch.object(adapter_cls, "configure"):
         voice = TTSVoice.load(tmp_path / "model.onnx")
     if adapter_cls is XVitsAdapter:
