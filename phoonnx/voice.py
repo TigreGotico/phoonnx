@@ -4,7 +4,6 @@ The engine adapters of ``phoonnx.engines`` do the ONNX input and output, so one 
 """
 import copy
 import json
-import os.path
 import threading
 import wave
 from dataclasses import dataclass, field, replace
@@ -27,14 +26,16 @@ from phoonnx.engines import detect_engine, get_adapter
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, stages_of
 from phoonnx.engines.base import AdapterSynthesisRequest, BaseOnnxAdapter
 from scriptconv.phonemizers.base import BasePhonemizer, PhonemizedChunks
-from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads
+from phoonnx.providers import ProviderSpec
 from phoonnx.reference_audio import load_reference_audio
 from phoonnx import audio_fx
 from phoonnx.ssml import Piece, parse_ssml
 from phoonnx.ssml.render import Renderer
-from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError, VoiceLoadError
+from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError
 from phoonnx.language_readers import LanguageReaders
-from phoonnx.loading import adapter_name, check_num_symbols, streaming_graphs
+# streaming_graphs is a public name of this module
+from phoonnx.loading import (adapter_name, check_num_symbols, open_session, read_voice_files,
+                             streaming_graphs as streaming_graphs)
 from phoonnx.phonemic import inline_blocks, phonemic_chunks, respell_rhotics
 from phoonnx.postprocess import PostProcessing, PostRun
 from phoonnx.provenance import check_provenance, has_provenance_block
@@ -146,6 +147,7 @@ class TTSVoice:
                 phoneme_lengths=np.array([1], dtype=np.int64),
                 speaker_id=0,
                 language_id=0,
+                # Not _voice_params(): the adapter's defaults only, with no inference block or engine_params.
                 params=dict(self._engine_defaults),
             )
             self.adapter.synthesize(request, self.session)
@@ -201,67 +203,23 @@ class TTSVoice:
         """
         if config_path is None:
             config_path = f"{model_path}.json"
-
-        if not os.path.isfile(config_path):
-            raise VoiceLoadError(f"No voice config at {config_path}; pass config_path to TTSVoice.load")
-        with open(config_path, "r", encoding="utf-8") as config_file:
-            config_dict = json.load(config_file)
-
-        vocab_dict = {}
-        tokenizer_dict = {}
-        if vocab_path and os.path.isfile(vocab_path):
-            with open(vocab_path, "r", encoding="utf-8") as vocab_file:
-                vocab_dict = json.load(vocab_file)
-            if tokenizer_config_path and os.path.isfile(tokenizer_config_path):
-                with open(tokenizer_config_path, "r", encoding="utf-8") as tokenizer_file:
-                    tokenizer_dict = json.load(tokenizer_file)
-        resolved_providers = resolve_providers(providers)
-        resolved_threads = resolve_threads(threads)
-
-        model_path, config_params, streams = streaming_graphs(
-            model_path, config_dict, os.path.dirname(os.path.abspath(config_path)), engine_params)
-        if config_params:
-            config_dict["engine_params"] = config_params
-
-        session = make_session(model_path, providers=resolved_providers, threads=resolved_threads)
-
-        # Auto-detect engine adapter from config + session
-        adapter = get_adapter("vits_streaming") if streams else detect_engine(config=config_dict, session=session)
-
-        # Engines load auxiliary graphs of their own (vocoders, speaker encoders, text encoders) on
-        # these providers and threads. A caller key wins over them; they win over a config key.
-        engine_params = dict(engine_params or {})
-        engine_params.setdefault("providers", resolved_providers)
-        if resolved_threads is not None:
-            engine_params.setdefault("threads", resolved_threads)
+        config_dict, vocab_dict, tokenizer_dict = read_voice_files(config_path, vocab_path, tokenizer_config_path)
+        session, adapter, model_path, engine_params = open_session(
+            model_path, config_path, config_dict, engine_params, providers, threads)
 
         try:
             voice_config = VoiceConfig.from_dict(
-                config_dict,
-                vocab=vocab_dict,
-                tokenizer_config=tokenizer_dict,
-                alphabet=alphabet_str,
-                tokens_txt=phonemes_txt,
-                lang_code=lang_code,
-                phonemizer_lang=phonemizer_lang,
-                phoneme_type=phoneme_type_str,
-                engine=adapter.ENGINE,
-                engine_params=engine_params,
-            )
+                config_dict, vocab=vocab_dict, tokenizer_config=tokenizer_dict, alphabet=alphabet_str,
+                tokens_txt=phonemes_txt, lang_code=lang_code, phonemizer_lang=phonemizer_lang,
+                phoneme_type=phoneme_type_str, engine=adapter.ENGINE, engine_params=engine_params)
         except (UnicodeDecodeError, json.JSONDecodeError):
             raise  # an unreadable tokens file, not a fault of the config
         except ValueError as e:
             raise ValueError(f"{config_path}: {e}") from e
-
         if "num_symbols" in config_dict:
             check_num_symbols(voice_config, adapter, config_path)
 
-        voice = TTSVoice(
-            config=voice_config,
-            session=session,
-            adapter=adapter,
-            model_path=str(model_path),
-        )
+        voice = TTSVoice(config=voice_config, session=session, adapter=adapter, model_path=str(model_path))
         if frontend is not None:
             voice = voice.with_frontend(frontend)
         if warmup:
@@ -594,8 +552,8 @@ class TTSVoice:
 
     def _voice_length_scale(self) -> Any:
         """The voice's own length scale, the one a call's is measured against: the voice's
-        ``engine_params``, then its ``inference`` block, then the engine's default, then 1.
-        It is the order in which :meth:`_request` merges them."""
+        ``engine_params``, then its ``inference`` block, then the engine's default, then 1."""
+        # Unlike _voice_params(), a None in engine_params falls through to the next layer, and the last value is 1.
         for value in (self.config.engine_params.get("length_scale"), self.config.length_scale,
                       self._engine_defaults.get("length_scale")):
             if value is not None:
@@ -654,6 +612,7 @@ class TTSVoice:
         audio = level_audio(audio, syn_config, self.config.sample_rate)
         volume = syn_config.audio.volume
         if isinstance(self.adapter, BaseOnnxAdapter):
+            # Not _call_params(): no adapter defaults, inference block or call scales reach output_gain.
             volume *= self.adapter.output_gain({**self.config.engine_params, **syn_config.extra})
         if volume == 1.0:
             return np.clip(audio, -1.0, 1.0).astype(np.float32, copy=False)
@@ -733,8 +692,8 @@ class TTSVoice:
         """The engine's own pitch keys for a piece's ``<prosody pitch>`` and ``range``, and
         whether they make the pitch shift (else it is left to the finished audio).
 
-        The keys build on the engine's settings as the call resolves them: its defaults, the
-        voice's ``engine_params``, then the call's ``extra``. The range is applied first, then
+        The keys build on the engine's defaults, the voice's ``engine_params``, then the call's
+        ``extra``. The range is applied first, then
         the shift. The part of the pitch that ``vocal-tract-length`` asks for is never sent to
         the engine: it moves the formants too, which only the audio shift does.
         """
@@ -743,6 +702,7 @@ class TTSVoice:
         pitch_range = piece.pitch_range
         if not semitones and pitch_range == 1.0:
             return {}, False
+        # Not _call_params(): the pitch hooks get no inference block and no call scales.
         params = {**self._engine_defaults,
                   **self.config.engine_params, **base.extra}
         session = self.session
@@ -874,42 +834,30 @@ class TTSVoice:
         audio = None if reference.audio is None else load_reference_audio(reference.audio)
         return replace(config, reference=replace(reference, audio=audio, text=None), extra=extra)
 
-    def _request(
-            self, phoneme_ids: Sequence[int], syn_config: SynthesisConfig,
-            streams: Optional[Mapping[str, Sequence[int]]] = None,
-            text: Optional[str] = None,
-    ) -> AdapterSynthesisRequest:
-        """The engine request for one id sequence, with the parameters merged from the
-        adapter, the voice config and *syn_config*."""
-        phoneme_ids_array = np.expand_dims(
-            np.array(phoneme_ids, dtype=np.int64), 0
-        )
-        phoneme_ids_lengths = np.array(
-            [phoneme_ids_array.shape[1]], dtype=np.int64
-        )
-        # Merge defaults from adapter → VoiceConfig → SynthesisConfig
-        params = dict(self._engine_defaults)
-        # Override with voice-config level defaults
-        params.update({
-            k: v for k, v in {
-                "noise_scale": self.config.noise_scale,
-                "length_scale": self.config.length_scale,
-                "noise_w_scale": self.config.noise_w_scale,
-            }.items() if v is not None
-        })
-        # Override with any engine-specific extras from voice config
-        params.update(self.config.engine_params)
-        # The voice's own length scale, before the call changes it
-        voice_length = params.get("length_scale")
-        # Override with per-call SynthesisConfig
-        if syn_config.noise_scale is not None:
-            params["noise_scale"] = syn_config.noise_scale
-        if syn_config.length_scale is not None:
-            params["length_scale"] = syn_config.length_scale
-        if syn_config.noise_w_scale is not None:
-            params["noise_w_scale"] = syn_config.noise_w_scale
-        # Engine-specific extras from SynthesisConfig
-        params.update(syn_config.extra)
+    def _voice_params(self) -> Dict[str, Any]:
+        """The voice's own engine parameters before a call: the adapter's defaults, then the
+        config's ``inference`` block, then ``engine_params``. An unset ``inference`` scale is
+        skipped; a ``None`` in ``engine_params`` wins."""
+        inference = {"noise_scale": self.config.noise_scale,
+                     "length_scale": self.config.length_scale,
+                     "noise_w_scale": self.config.noise_w_scale}
+        return {**self._engine_defaults,
+                **{key: value for key, value in inference.items() if value is not None},
+                **self.config.engine_params}
+
+    def _call_params(self, syn_config: SynthesisConfig) -> Dict[str, Any]:
+        """:meth:`_voice_params`, then the call's scales, then its ``extra``. An unset scale is
+        skipped; a ``None`` in ``extra`` wins."""
+        scales = {"noise_scale": syn_config.noise_scale,
+                  "length_scale": syn_config.length_scale,
+                  "noise_w_scale": syn_config.noise_w_scale}
+        return {**self._voice_params(),
+                **{key: value for key, value in scales.items() if value is not None},
+                **syn_config.extra}
+
+    def _set_speed_keys(self, params: Dict[str, Any], voice_length: Any,
+                        syn_config: SynthesisConfig) -> None:
+        """Set the engine's own speed keys in *params* from its length scale."""
         # An engine with a speed key of its own gets it from the length scale,
         # unless the voice config or the call names that key itself. A call that
         # changes the length scale (an SSML rate, or a length_scale of its own)
@@ -929,6 +877,24 @@ class TTSVoice:
                                if key in named and key not in extra and normal.get(key)
                                and isinstance(named[key], (int, float))
                                and not isinstance(named[key], bool)})
+
+    def _request(
+            self, phoneme_ids: Sequence[int], syn_config: SynthesisConfig,
+            streams: Optional[Mapping[str, Sequence[int]]] = None,
+            text: Optional[str] = None,
+    ) -> AdapterSynthesisRequest:
+        """The engine request for one id sequence, with the parameters merged from the
+        adapter, the voice config and *syn_config*."""
+        phoneme_ids_array = np.expand_dims(
+            np.array(phoneme_ids, dtype=np.int64), 0
+        )
+        phoneme_ids_lengths = np.array(
+            [phoneme_ids_array.shape[1]], dtype=np.int64
+        )
+        # The voice's own length scale, before the call changes it
+        voice_length = self._voice_params().get("length_scale")
+        params = self._call_params(syn_config)
+        self._set_speed_keys(params, voice_length, syn_config)
         # Voice cloning: hand the cloning adapter the reference clip and — for
         # in-context engines (ZipVoice) — the prompt tokens of its transcription.
         reference = syn_config.reference or SpeakerReference()
