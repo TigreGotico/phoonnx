@@ -166,7 +166,7 @@ The base class gives a default for each hook below. Override a hook only when th
 
 The ten engines of the table below cut their text into pieces, one for each model call, with one function, `chunk_text`. LibraTTS cuts its text with code of its own, by the estimated seconds of speech: at most 20 s, and at clause marks in a long sentence. The function has these rules:
 
-1. A blank line ends a piece. MOSS-TTS-Nano is the exception: a blank line is a line break like any other, because the model adds words on a call of a few tokens.
+1. A blank line ends a piece. MOSS-TTS-Nano, NeuTTS, Llasa, Orpheus and OuteTTS are the exceptions: for them a blank line is a line break like any other, because a call of a few words is not stable.
 2. Inside a paragraph, whole sentences go into one piece while the piece is not longer than the limit. The piece keeps the space between two sentences as the text has it. Magpie is the exception: it puts each sentence in its own piece, because the model drops words and adds long pauses when one call holds several sentences.
 3. A sentence that is longer than the limit is cut between words. Its pieces contain no other sentence.
 4. A word that is longer than the limit is cut between characters. Chinese and Japanese text has no spaces, so this rule applies to it.

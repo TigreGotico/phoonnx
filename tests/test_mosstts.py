@@ -17,7 +17,7 @@ from phoonnx.engines.mosstts import (
     AUDIO_START_TOKEN_ID, AUDIO_USER_SLOT_TOKEN_ID, CODEBOOK_SIZE, FIXED_SAMPLING,
     N_VQ, ROW_WIDTH, MossTTSNanoAdapter, _apply_repetition_penalty, _sample,
 )
-from phoonnx.engines.orpheus import OrpheusAdapter
+from phoonnx.engines.supertonic import SuperTonicAdapter
 
 HIDDEN = 768
 LAYERS = 12
@@ -332,7 +332,7 @@ def test_a_blank_line_does_not_end_a_piece():
 
 
 def test_a_blank_line_ends_a_piece_of_a_default_engine():
-    assert OrpheusAdapter().utterances(LIST) == [
+    assert SuperTonicAdapter().utterances(LIST) == [
         "To do today", "Call the dentist", "Buy milk and eggs", "Water the plants"]
 
 
