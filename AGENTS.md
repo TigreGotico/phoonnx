@@ -20,7 +20,7 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | `phoonnx/voice_index/*.json` | The bundled voice index, one file per source, checked by `phoonnx/index_schema.py` |
 | `phoonnx/config.schema.json` | The schema of the native `config.json` |
 | `phoonnx/formats/` | Readers for the Piper, Mimic 3, Coqui and other config formats, one module per format; `registry.py` holds their order, `export.py` writes Piper and sherpa-onnx. `phoonnx/compat.py` gives the same public names |
-| `phoonnx/engines/` | One inference adapter per engine, the shared parts of the token loop in `token_loop.py`, the text chunkers in `text_chunks.py`, and the vocoders in `vocoders/` |
+| `phoonnx/engines/` | One inference adapter per engine, the shared parts of the token loop in `token_loop.py`, the text chunker in `text_chunks.py`, and the vocoders in `vocoders/` |
 | `phoonnx/tokenizer.py`, `phoonnx/providers.py`, `phoonnx/voice_cache.py` | Tokenizers, ONNX Runtime sessions and providers, the voice cache of the plugin |
 | `phoonnx/cli.py`, `phoonnx/opm.py` | The `phoonnx-voices` command and the `ovos-tts-plugin-phoonnx` plugin |
 | `phoonnx_train/` | `preprocess/`, `train.py` (options in `train_settings.py`), `export_onnx.py`, `eval_loop.py`, `alignment_search.py` (alignment paths and masks) and one module per training engine |
@@ -64,6 +64,8 @@ Run the test files one at a time. CI installs `.[test,train,train-styletts2,trai
 - The base install imports `phoonnx.cli` and `phoonnx.model_manager`. Test: `tests/test_base_deps.py`.
 
 - Python 3.11 is the floor (`requires-python` in `pyproject.toml`).
+
+- A module of `phoonnx/` has at most 800 lines. A function of `phoonnx/` or `phoonnx_train/` has at most 80 lines, without its docstring. A longer one has an entry, with a reason, in `LONG_MODULES` or `LONG_FUNCTIONS`. The lists hold only what is over its limit. Test: `tests/test_size_guard.py`.
 
 - The release workflow writes `phoonnx/version.py` (`version_file` in `.github/workflows/release_workflow.yml`). Do not edit it.
 

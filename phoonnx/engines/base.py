@@ -16,15 +16,15 @@ import weakref
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
 from types import SimpleNamespace
-from typing import Any, Dict, Iterator, List, Mapping, Optional, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Tuple
 
 import numpy as np
 import onnxruntime
-from quebra_frases import span_indexed_sentence_tokenize
 from scriptconv.frontend import Stages, TextFrontend
 
 from phoonnx.config import Engine
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, TextEncoder
+from phoonnx.engines.text_chunks import chunk_text
 
 _GRAPH_INPUTS: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
 
@@ -41,27 +41,6 @@ def graph_inputs(session: onnxruntime.InferenceSession) -> Dict[str, "onnxruntim
     if cached is None or cached[0] is not declared:
         cached = _GRAPH_INPUTS[session] = (declared, {inp.name: inp for inp in declared})
     return cached[1]
-
-
-def pack_sentences(paragraph: str, max_len: int) -> List[str]:
-    """Pack whole sentences of ``paragraph`` into chunks of at most ``max_len`` characters.
-
-    A chunk is a slice of ``paragraph``, so the gap between two sentences stays as the
-    text has it: none in Chinese or Japanese, a space in Latin script. A sentence longer
-    than ``max_len`` is a chunk of its own.
-    """
-    chunks: List[str] = []
-    start = end = None
-    for sentence_start, sentence_end, _ in span_indexed_sentence_tokenize(paragraph):
-        if start is not None and sentence_end - start > max_len:
-            chunks.append(paragraph[start:end].strip())
-            start = None
-        if start is None:
-            start = sentence_start
-        end = sentence_end
-    if start is not None:
-        chunks.append(paragraph[start:end].strip())
-    return chunks
 
 
 INLINE_BLOCK = re.compile(r"\[\[(.*?)\]\]")
@@ -137,6 +116,8 @@ class BaseOnnxAdapter(ABC):
     - ``parse_onnx_meta``  — pull engine-specific fields from ONNX metadata
     - ``max_input_tokens`` — the most ids one model call reads; a longer
                              request is cut (see :meth:`_cut`)
+    - ``max_utterance_len`` — the most text one model call reads, for an engine
+                             that reads text; :meth:`utterances` cuts by it
     - ``DURATION_OUTPUT_NAMES`` — candidate ONNX output names that carry a
                              per-phoneme duration/frame-count tensor, used by
                              :meth:`_find_duration_output` for the alignment
@@ -203,6 +184,15 @@ class BaseOnnxAdapter(ABC):
     # its audio is stretched, as for an engine without pace control. A call that names the
     # engine's own speed key still goes to the engine.
     PACE_BY_STRETCH: bool = False
+
+    # The most text one model call reads, as ``utterance_length`` measures it: characters
+    # unless the engine says otherwise. ``None`` for an engine that does not cut its text.
+    max_utterance_len: Optional[int] = None
+    utterance_length: Callable[[str], int] = len
+    # The keys of ``SynthesisConfig.extra`` that set the limit of one call; the first present wins.
+    utterance_len_keys: Tuple[str, ...] = ("max_chunk_chars",)
+    # False: each sentence is its own model call.
+    packs_sentences: bool = True
 
     # The most ids one model call reads. ``None`` means the engine is never cut.
     # An engine that sets it also sets ``bos``, ``eos``, ``word_gap`` and
@@ -333,6 +323,25 @@ class BaseOnnxAdapter(ABC):
         """
         stages = Stages(normalize=False, diacritize=False)
         return [voice.tokenizer.tokenize(p) for p in voice.frontend.phonemize(text, stages) if p]
+
+    def utterances(self, text: str, syn_config: Any = None, max_len: Optional[int] = None,
+                   spans: bool = False) -> List[str]:
+        """``text`` in pieces of at most ``max_utterance_len``, one for each model call.
+
+        ``max_len`` replaces the engine's limit, and a key of ``utterance_len_keys`` in
+        ``syn_config.extra`` replaces both. A null value reads as an absent key. ``spans``
+        keeps ``|...|`` phoneme spans whole.
+        """
+        limit = self.max_utterance_len if max_len is None else max_len
+        extra = {} if syn_config is None else syn_config.extra
+        key = next((k for k in self.utterance_len_keys if extra.get(k) is not None), None)
+        if key is not None:
+            try:
+                limit = int(extra[key])
+            except (TypeError, ValueError, OverflowError):
+                raise ValueError(f"{key} must be a number, got {extra[key]!r}") from None
+        return chunk_text(text, max(1, limit), length=self.utterance_length, spans=spans,
+                          pack=self.packs_sentences)
 
     def make_encoder(self, voice_config: Any, frontend: TextFrontend, tokenizer: Any) -> Encoder:
         """The encoder that turns text into this engine's ids.

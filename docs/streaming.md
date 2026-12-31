@@ -1,16 +1,70 @@
-# Streaming VITS Engine
+# Streaming
 
 <!-- agent-hint
-covers: how split encoder and decoder VITS voices stream, how phoonnx splits a model, and how to tune and check it
-source: phoonnx/engines/vits_streaming.py:VitsStreamingAdapter, phoonnx/engines/vits_split.py:ensure_split_vits, phoonnx/engines/vits_streaming.py:VitsStreamingAdapter.graphs_to_open, phoonnx/voice.py:TTSVoice.load, phoonnx/voice.py:TTSVoice.stream
+covers: what TTSVoice.stream yields for each engine, and how split VITS voices stream, split, tune and are checked
+source: phoonnx/engines/base.py:BaseOnnxAdapter.synthesize_stream, phoonnx/encoders.py:TextEncoder, phoonnx/engines/text_chunks.py:chunk_text, phoonnx/engines/vits_streaming.py:VitsStreamingAdapter, phoonnx/engines/vits_streaming.py:VitsStreamingAdapter.graphs_to_open, phoonnx/engines/vits_split.py:ensure_split_vits, phoonnx/voice.py:TTSVoice.load, phoonnx/voice.py:TTSVoice.stream
 generated: no
 verify: .venv/bin/python -m doctest -o NORMALIZE_WHITESPACE docs/streaming.md && .venv/bin/python -c "import re, sys; from phoonnx.engines.vits_streaming import _DEFAULT_STREAMING as D; rows = re.findall(r'^\| \x60(\w+)\x60 \| (\d+) \|', open('docs/streaming.md').read(), re.M); sys.exit(0 if {k: int(v) for k, v in rows} == D else 1)"
 see: engines.md, benchmarking.md, alignment.md
 -->
 
-This page explains how VITS voices with a split encoder and decoder stream, for developers
-who use or export such voices. It covers when streaming applies, how the split works, and
-how to tune and check it.
+This page is for developers who play speech while phoonnx makes it. It says what
+`TTSVoice.stream()` yields for each engine, and how a VITS voice with a split encoder and
+decoder streams.
+
+## Stream the audio
+
+```python
+from phoonnx.config import AudioPost, SynthesisConfig
+
+config = SynthesisConfig(audio=AudioPost(normalize=False))
+for chunk in voice.stream("The first sentence. The second sentence.", config):
+    play(chunk.audio_int16_bytes)  # your audio sink
+```
+
+The chunks join to the audio that `synthesize()` gives with the same settings, when the
+engine gives the same audio for the same request. An engine that draws random noise does not
+always do so.
+
+`stream()` reads the text as a list of model calls. A model call reads one sentence, or one
+piece of the text on an engine that cuts its own text. A piece holds one or more whole
+sentences, or a part of a sentence that is longer than the limit. A model call gives its
+chunks before the next call starts, so the first chunk never waits for the model to run on
+later text. A `libratts` call that makes no audio gives no chunk.
+
+Some settings need the whole audio of a model call: `audio.normalize`, which is `True` by
+default, `audio.target_loudness`, voice conversion, super-resolution and a pace stretch.
+With one of them on, `stream()` gives exactly one chunk for each model call. An engine that
+makes parts inside a call does so only when all of them are off.
+
+## What one part is
+
+| Engine | One part, with the whole-audio settings off |
+|--------|----------------------------------------------|
+| `vits_streaming` | A window of decoded frames. A sentence of `fallback_frames` frames or fewer is one part. See [Split VITS voices](#split-vits-voices) |
+| `pockettts` | The audio of at most 15 latent frames, from one text chunk |
+| `libratts` | One codec frame that holds speech, with the silent frames before it. Silence is held until speech comes back or the utterance ends |
+| `pawp` | A silence of 0.08 s, then windows of decoded frames (3 frames, then 32), then a silence of 0.08 s |
+| `arktts`, `neutts`, `sparktts` | One text piece of at most 200 characters |
+| `llasa`, `orpheus`, `qwen3tts` | One text piece of at most 300 characters |
+| `supertonic` | One text piece of at most 300 characters, or 120 for Korean and Japanese |
+| `magpie` | One sentence. A sentence of more than 200 characters is cut into pieces |
+| `outetts` | One text piece of at most 30 words |
+| `mosstts` | One group of sentences of at most 75 tokens |
+| `indic_parler` | One sentence |
+| `omnivoice` | The whole text of the call |
+| `tinyvoca` | One sentence. For a sentence of more than 500 ids the graph runs more than one time, and it is still one part, because the engine levels the whole sentence |
+| `chatterbox`, `f5tts`, `fastpitch`, `glowtts`, `matcha`, `mixertts`, `optispeech`, `rapido`, `shami`, `styletts2`, `vits`, `vits_prior_split`, `vosk`, `xvits`, `yourtts`, `zipvoice` | One sentence |
+
+`SynthesisConfig.extra` can change a limit: `max_chunk_chars` for a limit in characters,
+`max_chunk_words` for `outetts`, and `max_text_tokens` for `mosstts`. On an engine that does
+not cut its own text, `stages.chunk` can name a size other than a sentence.
+
+The table is for plain text. With `SynthesisConfig.input_alphabet` set to a phonemic alphabet,
+phoonnx gives each sentence to one model call and does not cut a sentence that is longer than
+the limit.
+
+## Split VITS voices
 
 A standard Piper or VITS voice synthesizes a whole sentence in one ONNX call, so the first
 audio sample is ready only when the whole sentence is decoded. The streaming engine
@@ -20,7 +74,7 @@ sentence is therefore ready sooner.
 The `VitsStreamingAdapter` does this. phoonnx selects it for a voice whose config sets
 `"streaming": true` and names a separate decoder graph.
 
-## Get a split model
+### Get a split model
 
 Streaming needs a model in two ONNX graphs: an encoder and a decoder, with
 `"streaming": true` in the voice config. A single-graph Piper or VITS model cannot stream
@@ -43,7 +97,7 @@ There are three ways to get a split model:
 3. Export your own split model from a trained Piper checkpoint. Check the result with the
    steps in [Verify a split model](#verify-a-split-model).
 
-## Auto-split
+### Auto-split
 
 A single VITS graph has one natural cut point: the input of the HiFiGAN waveform decoder,
 which is the masked latent `z * y_mask` of shape `[B, 192, T]`. The text encoder, the
@@ -88,7 +142,7 @@ The split needs the full `onnx` package, not only `onnxruntime`. Install it with
 phoonnx can split, phoonnx logs a warning and loads the voice as a normal model that does
 not stream.
 
-## How it works: discard and stitch
+### How it works: discard and stitch
 
 The decoder is convolutional. If you cut the latent `z` on the time axis and decode each
 slice alone, the edges of each chunk are wrong, because the convolutions near the edge do
@@ -105,7 +159,7 @@ latent frames:  ....[  margin | KEEP  | margin ]....
 decode this span --------^                ^------ discard both margins
 ```
 
-## ONNX interface
+### ONNX interface
 
 The encoder is the primary session. It runs once per sentence:
 
@@ -130,7 +184,7 @@ The hop length is the number of decoder samples per latent frame. It comes from 
 `hop_length` of the voice config, which is 256 when the config does not set it. The adapter
 measures it from the first decode only when it runs without a voice config.
 
-## Load a streaming voice
+### Load a streaming voice
 
 Point the config at the two graphs through `engine_params`. The primary model path is the
 encoder, and the decoder is an auxiliary graph. A relative `decoder_path` in the config is
@@ -174,26 +228,12 @@ False
 The decoder runs on the `providers` of the voice, the same list as the encoder. See
 [Execution Providers](configuration.md#execution-providers).
 
-## Stream the audio
+### Chunk sizes
 
-`TTSVoice.stream()` yields each decoded chunk as soon as the decoder makes it. Peak
-normalization needs the whole sentence, so turn it off. With `audio.normalize=True` (the
-default), a target loudness, voice conversion or super-resolution, `stream()` yields one
-chunk per sentence.
+The first chunk of a sentence longer than `fallback_frames` holds `first_chunk` frames,
+2048 samples at a hop length of 256.
 
-```python
-from phoonnx.config import AudioPost, SynthesisConfig
-
-config = SynthesisConfig(audio=AudioPost(normalize=False))
-for chunk in voice.stream("A long sentence that the decoder reads in chunks.", config):
-    play(chunk.audio_int16_bytes)  # your audio sink
-```
-
-The first chunk holds `first_chunk` frames, 2048 samples at a hop length of 256. The chunks
-join to the audio that `synthesize()` gives with the same settings. `synthesize()` waits for
-the last chunk of a sentence and yields the sentence whole.
-
-## Parameters
+### Parameters
 
 The chunk parameters are under `engine_params.streaming`. The decoder thread count is a key
 of `engine_params` itself. Each one has a default, so set them only to tune:
@@ -216,15 +256,28 @@ of `engine_params` itself. Each one has a default, so set them only to tune:
 | `fallback_frames` | 128 | A sentence of this many frames or fewer is decoded in one call |
 | `intra_op_num_threads` | the thread count of the voice, else half the CPU cores | The onnxruntime threads of the decoder. `0` gives the ONNX Runtime default. Set it in `engine_params`, not in `engine_params.streaming` |
 
-## Tuning notes
+### Tuning notes
 
 Streaming does not make the total synthesis faster. The discarded margins are extra
-decoder work, so the total real-time factor is a little higher than a one-shot decode. In
-exchange, the time to the first audio stays about the same as a sentence gets longer,
-while a one-shot decode makes the listener wait for the whole sentence. Use streaming for
-interactive speech, where a person waits for the first sound. Leave it off for batch file
-generation. The gain is larger on slow hardware, where a one-shot decode of a long sentence
-takes seconds.
+decoder work, so the total real-time factor is often higher than that of a one-shot decode.
+The time to the first audio grows with the sentence, because the encoder reads the whole
+sentence before the first part. Use streaming for interactive speech, where a person waits
+for the first sound. Leave it off for batch file generation.
+
+The table gives the time in milliseconds for the voice `piper/en_US-lessac-medium` on an
+AMD Ryzen 9 9950X with 4 logical CPUs that other jobs also used, onnxruntime 1.32.0, as the
+median of 7 runs.
+"One-shot" is the wait for the audio of the first sentence without the split, and "split"
+is the wait for the first part with it and with `audio.normalize=False`.
+
+| Words | Audio s | One-shot, 1 thread | Split, 1 thread | One-shot, 4 threads | Split, 4 threads |
+|-------|---------|--------------------|-----------------|---------------------|------------------|
+| 5 | 1.6 | 49 | 27 | 23 | 31 |
+| 15 | 4.6 | 149 | 54 | 67 | 61 |
+| 39 | 10.8 | 380 | 109 | 222 | 65 |
+| 81 | 23.3 | 902 | 287 | 470 | 182 |
+
+A short sentence can start later with the split than without it.
 
 A short sentence of `fallback_frames` frames or fewer is decoded in one call, so streaming
 gives it no gain.
@@ -238,7 +291,7 @@ A `context_margin` of 32 is the default. A smaller margin can leave errors at th
 edges on some voices. If you lower it, check the result with the first test in
 [Verify a split model](#verify-a-split-model).
 
-## Verify a split model
+### Verify a split model
 
 An export from a checkpoint can give a duration predictor that differs from the original
 model, for example when the checkpoint and the export pipeline come from different Piper
