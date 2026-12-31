@@ -42,6 +42,8 @@ jobs:
   # artifact with the name build-result-3.14.
   docs_verify:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     timeout-minutes: 30
     env:
       UV_SYSTEM_PYTHON: "1"
@@ -65,6 +67,5 @@ jobs:
           uv build
           uv pip install dist/*.whl
           uv pip install pytest
-      # `pytest`, not `python -m pytest`: the tests import the installed wheel
       - name: Check the docs pages
         run: pytest tests/test_docs_verify.py -v --durations=20
