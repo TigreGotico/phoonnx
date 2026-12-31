@@ -27,17 +27,17 @@ class Renderer:
     of the document and the silence owed between its pieces.
     """
 
-    def __init__(self, voice: TTSVoice, base: SynthesisConfig, post: PostRun, include_alignments: bool,
-                 on_mark: Optional[Callable[[str, float], None]],
-                 seed: Optional[int], join: Join):
+    def __init__(self, voice: TTSVoice, base: SynthesisConfig, post: PostRun, lang: Optional[str],
+                 include_alignments: bool, on_mark: Optional[Callable[[str, float], None]],
+                 seed: Optional[int], join: Optional[Join] = None):
         self.voice = voice
         self.base = base
         self.post = post
         self.include_alignments = include_alignments
         self.on_mark = on_mark
         self.seed = seed
-        self.join = join
-        self.voice_pauses = join.pauses
+        self.join = join or Join(None, shared=True)
+        self.voice_pauses = self.join.pauses
         base_length = base.length_scale
         if base_length is None:
             # Unlike voice._call_params(), a None in engine_params falls through, and extra is not read.
@@ -47,6 +47,9 @@ class Renderer:
         if base_length is None:
             base_length = voice._engine_defaults.get("length_scale", 1.0)
         self.base_length = base_length
+        # The language of the text where the markup says none: the caller's, which an engine
+        # that is told the tag may also get as SynthesisConfig.language, else the voice's.
+        self.voice_lang = lang or voice._text_lang(base)
         # Set by the first speech chunk: voice conversion and super-resolution can move it off
         # the model's own rate, and every chunk of one stream must share it.
         self.rate: Optional[int] = None

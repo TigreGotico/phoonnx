@@ -794,7 +794,7 @@ class TTSVoice:
         if base.audio.expression:  # acted already: a piece is said as it is
             pieces = within_budget(pieces)  # with the sounds that the acting added
             base = replace(base, audio=replace(base.audio, expression=False))
-        yield from Renderer(self, base, post, include_alignments, on_mark, seed, join).chunks(pieces)
+        yield from Renderer(self, base, post, lang, include_alignments, on_mark, seed, join).chunks(pieces)
 
     def _native_pitch(self, piece: Piece, base: SynthesisConfig) -> Tuple[Dict[str, Any], bool]:
         """The engine's own pitch keys for a piece's ``<prosody pitch>`` and ``range``, and
