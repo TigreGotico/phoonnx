@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 from tokenizers import Tokenizer
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "scripts"))
 
 from card_examples import UnsupportedExample, index_files, standalone_example  # noqa: E402
 from phoonnx.engines.base import AdapterSynthesisRequest  # noqa: E402

@@ -3,7 +3,7 @@ from pathlib import Path
 
 from phoonnx.model_manager import TTSModelManager
 
-FIXTURE = Path(__file__).parent / "fixtures" / "piper_voice_sha256.json"
+FIXTURE = Path(__file__).parent.parent / "fixtures" / "piper_voice_sha256.json"
 
 
 def _load_piper_indices():

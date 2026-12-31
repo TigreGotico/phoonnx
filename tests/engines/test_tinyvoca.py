@@ -20,7 +20,7 @@ from phoonnx.engines.base import AdapterSynthesisRequest
 from phoonnx.engines.tinyvoca import TinyVocaAdapter
 from phoonnx.voice import TTSVoice
 
-CONFIG = json.loads((Path(__file__).parent / "fixtures" / "tinyvoca_config.json").read_text())
+CONFIG = json.loads((Path(__file__).parent.parent / "fixtures" / "tinyvoca_config.json").read_text())
 BOS, EOS, GAP, COMMA, STOP, BANG, QUOTE, K, SCHWA = 1, 2, 3, 5, 6, 8, 11, 21, 43
 MAX_TOKENS = TinyVocaAdapter.max_input_tokens
 INPUTS = ("tokens", "stress", "voice", "speed", "pitch_shift", "pitch_range")

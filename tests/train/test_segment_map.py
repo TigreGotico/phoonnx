@@ -8,7 +8,7 @@ from unittest import mock
 
 from phoonnx.tokenizer import DEFAULT_BOS_TOKEN, DEFAULT_EOS_TOKEN, DEFAULT_PAD_TOKEN, DEFAULT_BLANK_WORD_TOKEN
 from phoonnx_train.segments import segment_phonemes
-from tests.test_preprocess_pipeline import _invoke, _jsonl
+from tests.train.test_preprocess_pipeline import _invoke, _jsonl
 
 SPECIALS = {DEFAULT_PAD_TOKEN, DEFAULT_BOS_TOKEN, DEFAULT_EOS_TOKEN, DEFAULT_BLANK_WORD_TOKEN}
 # segments written out by hand: the expected value is not computed by the code under test

@@ -17,7 +17,7 @@ import numpy as np
 import pytest
 import torch
 
-_ROOT = Path(__file__).parent.parent
+_ROOT = Path(__file__).parent.parent.parent
 
 
 def _load(path: Path, name: str):

@@ -1,6 +1,6 @@
 """End-to-end CLI tests for phoonnx_train.preprocess, focused on the
 manifest-writing / quality-filter / finetune wiring not already exercised by
-tests/test_dataset_loaders.py (multi-source namespacing, --resume,
+tests/train/test_dataset_loaders.py (multi-source namespacing, --resume,
 --corpus-only-map, precomputed-phoneme mismatch). See that file first to
 avoid duplicating coverage.
 

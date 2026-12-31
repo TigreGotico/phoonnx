@@ -19,7 +19,7 @@ import soundfile as sf
 
 from phoonnx.config import Alphabet, PhonemeType
 
-SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
+SCRIPTS = Path(__file__).resolve().parent.parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 import voice_sweep as vs  # noqa: E402
@@ -547,7 +547,7 @@ class TestRecordAsrProvenance:
                                  "commit": "b" * 40, "precision": "int8"}
 
 
-DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
+DATA = Path(__file__).resolve().parent.parent.parent / "docs" / "data"
 
 
 class TestFloorFile:

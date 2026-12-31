@@ -16,7 +16,7 @@ from phoonnx.config import SynthesisConfig, VoiceConfig, SpeakerReference
 from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.voice import TTSVoice, Utterance
-from tests.test_prepare_render import CONFIG
+from tests.runtime.test_prepare_render import CONFIG
 
 
 class _Recorder(VitsAdapter):

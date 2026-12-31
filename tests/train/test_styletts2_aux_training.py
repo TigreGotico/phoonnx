@@ -527,7 +527,7 @@ def test_bucket_sampler_drops_ragged_train_batch():
 # ----------------------------------------------------------------------
 
 def test_no_vendored_binaries():
-    utils_dir = (Path(__file__).parent.parent
+    utils_dir = (Path(__file__).parent.parent.parent
                  / "phoonnx_train" / "styletts2" / "Utils")
     big = [p for p in utils_dir.rglob("*")
            if p.is_file() and p.stat().st_size > 1_000_000]

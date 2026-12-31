@@ -13,7 +13,7 @@ from phoonnx.config import SpeakerReference, SynthesisConfig, VoiceConfig
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.voice import TTSVoice
-from tests.test_prepare_render import CONFIG
+from tests.runtime.test_prepare_render import CONFIG
 
 TEXT = "Hi there. Who is it? It is me."
 

@@ -3,7 +3,7 @@ import numpy as np
 
 from phoonnx.engines.base import AdapterSynthesisRequest
 from phoonnx.engines.supertonic import SuperTonicAdapter
-from tests.test_supertonic import _FakeSession
+from tests.engines.test_supertonic import _FakeSession
 
 
 def _adapter():

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-CONVERSION = Path(__file__).resolve().parent.parent / "scripts" / "conversion"
+CONVERSION = Path(__file__).resolve().parent.parent.parent / "scripts" / "conversion"
 COMMON = CONVERSION / "coqui_common"
 EXPORTERS = ["coqui_fastpitch_export", "coqui_glowtts_export", "coqui_vits_export"]
 

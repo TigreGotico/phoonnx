@@ -5,7 +5,7 @@ a single chunk.
 Most of these drive trim_silence() with a deterministic fake detector rather
 than the real Silero ONNX model, which keeps the chunk-accounting cases exact
 (mirrors the _FakeSilenceDetector pattern already used in
-tests/test_preprocess_pipeline.py). That stub accepts a chunk of any length,
+tests/train/test_preprocess_pipeline.py). That stub accepts a chunk of any length,
 so it is blind to the model's own minimum; the last class drives the real
 detector for the cases that turn on it.
 """

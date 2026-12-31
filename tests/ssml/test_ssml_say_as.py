@@ -159,7 +159,7 @@ def test_with_no_frontend_a_say_as_reads_as_written(caplog):
     assert "needs a text frontend" in caplog.text
 
 
-TINYVOCA = Path(__file__).parent / "fixtures" / "tinyvoca_config.json"
+TINYVOCA = Path(__file__).parent.parent / "fixtures" / "tinyvoca_config.json"
 PLAIN = ["I have 3 cats.", "It is 2026-11-09, at 9:21 PM.", "Dr. Patel paid $12.99 for the book",
          "Call 555-0199 before the 21st."]
 

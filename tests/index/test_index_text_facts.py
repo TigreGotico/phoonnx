@@ -15,7 +15,7 @@ import pytest
 import phoonnx.model_manager
 from phoonnx.model_manager import TTSModelInfo, TTSModelManager
 
-FIXTURES = Path(__file__).parent / "fixtures" / "index_text_facts"
+FIXTURES = Path(__file__).parent.parent / "fixtures" / "index_text_facts"
 
 # voice id -> config fixture, with the Hub commit it was read at
 VOICES = {

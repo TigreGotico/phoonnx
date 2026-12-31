@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-TRAINING = Path(__file__).resolve().parent.parent / "docs/training"
+TRAINING = Path(__file__).resolve().parent.parent.parent / "docs/training"
 
 
 @pytest.mark.parametrize("page", ["engines/rapido.md", "engines/mosstts.md", "phonevits.md"])

@@ -436,7 +436,7 @@ import sys
 import numpy as np
 from phoonnx.engines.base import AdapterSynthesisRequest
 from phoonnx.engines.orpheus import OrpheusAdapter
-from tests.test_orpheus import (AUDIO_TOKEN_BASE, CODEBOOK_SIZE, END_OF_SPEECH, EN_VOICES,
+from tests.engines.test_orpheus import (AUDIO_TOKEN_BASE, CODEBOOK_SIZE, END_OF_SPEECH, EN_VOICES,
                                 TOKENS_PER_FRAME, _Cfg, _FakeSession, _FakeTokenizer,
                                 _logits_emitting)
 
@@ -471,7 +471,7 @@ def _synthesize_in_a_fresh_process(snac_path, *steps):
     from pathlib import Path
     env = {**os.environ, "PHOONNX_SHARE_ONNX_SESSIONS": "0"}
     run = subprocess.run([sys.executable, "-c", _SYNTHESIZE, str(snac_path), *steps],
-                         cwd=Path(__file__).resolve().parents[1], capture_output=True,
+                         cwd=Path(__file__).resolve().parents[2], capture_output=True,
                          text=True, check=False, env=env)
     assert run.returncode == 0, run.stderr
     return [bytes.fromhex(line) for line in run.stdout.split()]

@@ -313,7 +313,7 @@ def test_a_pitch_the_call_sets_is_shifted_from_where_it_is(shifts):
 # -- the voice index -------------------------------------------------------------------------
 
 def _index(name):
-    path = Path(__file__).parent.parent / "phoonnx" / "voice_index" / name
+    path = Path(__file__).parent.parent.parent / "phoonnx" / "voice_index" / name
     return {vid: entry.get("engine_options", {}) for vid, entry in json.loads(path.read_text()).items()}
 
 

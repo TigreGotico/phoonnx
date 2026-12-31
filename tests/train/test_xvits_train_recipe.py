@@ -21,7 +21,7 @@ from phoonnx_train.engines.base import TrainingEngineConfig  # noqa: E402
 from phoonnx_train.vits import wavfile  # noqa: E402
 from phoonnx_train.xvits import fit_template, recipe  # noqa: E402
 from phoonnx_train.xvits.score_prosody import compare  # noqa: E402
-from tests.test_xvits_train_stages import SMALL  # noqa: E402
+from tests.train.test_xvits_train_stages import SMALL  # noqa: E402
 
 
 def _utt(dur, f0):

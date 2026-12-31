@@ -8,7 +8,7 @@ import onnx
 import onnxruntime
 from onnx import TensorProto, helper, numpy_helper
 
-_SCRIPT = Path(__file__).parent.parent / "scripts" / "conversion" / "coqui_fastpitch_export" / "add_pace.py"
+_SCRIPT = Path(__file__).parent.parent.parent / "scripts" / "conversion" / "coqui_fastpitch_export" / "add_pace.py"
 spec = importlib.util.spec_from_file_location("add_pace", _SCRIPT)
 add_pace = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(add_pace)

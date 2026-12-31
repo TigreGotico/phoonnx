@@ -1,7 +1,7 @@
 """A VITS voice with a language input: preprocess, the training start, the export and the runtime.
 
 The models are tiny and run on the CPU. The dataset is the toy clips of
-tests/train_roundtrip.py, preprocessed as two lects of one voice.
+tests/train/train_roundtrip.py, preprocessed as two lects of one voice.
 """
 import json
 import shutil
@@ -23,7 +23,7 @@ from phoonnx_train import export_onnx
 from phoonnx_train.engines import get_engine
 from phoonnx_train.engines.base import TrainingEngineConfig
 from phoonnx_train.vits.lightning import VitsModel
-from tests import train_roundtrip as rt
+from tests.train import train_roundtrip as rt
 
 pytestmark = pytest.mark.usefixtures("release_memory_each_test")
 

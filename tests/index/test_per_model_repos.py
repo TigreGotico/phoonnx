@@ -11,8 +11,8 @@ from huggingface_hub.errors import LocalEntryNotFoundError, RemoteEntryNotFoundE
 
 from phoonnx import downloads, model_manager
 from phoonnx.downloads import HF_URL, _hf_fetch
-from tests.test_model_manager import _external_data_graph
-from tests.test_offline_pinned_cache import _Cache
+from tests.index.test_model_manager import _external_data_graph
+from tests.index.test_offline_pinned_cache import _Cache
 
 PACKAGE = Path(model_manager.__file__).parent
 SPLIT = json.loads((PACKAGE / "split_repos.json").read_text(encoding="utf-8"))

@@ -1,7 +1,7 @@
 """The x-vits 0.4 runtime: the prosody limits, the style embeddings, the level and pace of a style,
 the load of a voice folder and the index entries of the published voices.
 
-The expected values come from arithmetic on the stand-in graphs of ``tests.test_xvits``, from the
+The expected values come from arithmetic on the stand-in graphs of ``tests.engines.test_xvits``, from the
 tests of the x-vits repository (``tests/test_xvits.py`` and ``tests/test_effort.py`` at commit
 ae1afdf) and from the model cards of the three voices.
 """
@@ -21,8 +21,8 @@ from phoonnx.engines.xvits import (XVitsAdapter, cap_stress_frames, fix_voicing,
                                    soft_pitch_ceiling, template_offset, voiced_effort)
 from phoonnx.model_manager import TTSModelManager
 from phoonnx.voice import TTSVoice
-from tests.test_prepare_render import CONFIG
-from tests.test_xvits import HOP, TEMPLATE, _adapter, _constant, _encoder, _request, _runtime
+from tests.runtime.test_prepare_render import CONFIG
+from tests.engines.test_xvits import HOP, TEMPLATE, _adapter, _constant, _encoder, _request, _runtime
 
 # ----------------------------------------------------------------------------- helpers
 

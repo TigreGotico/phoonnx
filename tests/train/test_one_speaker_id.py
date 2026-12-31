@@ -11,7 +11,7 @@ from phoonnx_train.engines.rapido import _QUALITY_PRESETS
 from phoonnx_train.rapido.dataset import collate_rapido
 from phoonnx_train.rapido.lightning import RapidoModule
 from phoonnx_train.vits.dataset import PhoonnxDataset, UtteranceCollate
-from tests import train_roundtrip as rt
+from tests.train import train_roundtrip as rt
 
 
 @pytest.fixture(scope="module", params=[None, 0, 5], ids=["no-id", "id-0", "id-5"])

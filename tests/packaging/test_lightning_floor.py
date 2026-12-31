@@ -14,7 +14,7 @@ from packaging.requirements import Requirement
 
 from phoonnx_train.engines import get_engine
 
-PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
+PYPROJECT = Path(__file__).resolve().parents[2] / "pyproject.toml"
 
 
 def test_no_extra_accepts_an_affected_lightning():

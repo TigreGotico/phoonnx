@@ -1,4 +1,4 @@
-"""Shared pieces of the train, export and run round trip (tests/test_train_export_run.py).
+"""Shared pieces of the train, export and run round trip (tests/train/test_train_export_run.py).
 
 A toy dataset of a few short synthetic clips goes through phoonnx_train's own
 preprocess with the grapheme phonemizer, so the ids training reads and the ids

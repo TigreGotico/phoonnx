@@ -20,7 +20,7 @@ try:
 except ImportError:
     ReferenceTokenizer = None
 
-from tests.test_bpe_reader import TEXTS, FUZZ_ALPHABET, fixture_files
+from tests.runtime.test_bpe_reader import TEXTS, FUZZ_ALPHABET, fixture_files
 
 # Text the reader must survive, on top of the corpus the encoder is held to.
 EXTRA_TEXTS = [

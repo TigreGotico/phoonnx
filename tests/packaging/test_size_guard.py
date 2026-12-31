@@ -6,7 +6,7 @@ import ast
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 MAX_MODULE_LINES = 800
 MAX_FUNCTION_LINES = 80
 # A reason that starts with this marks a function or module that nothing justifies.

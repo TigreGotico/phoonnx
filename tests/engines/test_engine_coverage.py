@@ -8,7 +8,7 @@ from pathlib import Path
 
 from phoonnx.engines import list_engines
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 INDEX = ROOT / "phoonnx" / "voice_index"
 DOCS = ROOT / "docs" / "engines.md"
 

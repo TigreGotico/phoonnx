@@ -246,7 +246,7 @@ def test_f5tts_voice_index_catalog():
     import json
     import os
     from phoonnx.model_manager import TTSModelInfo
-    index = os.path.join(os.path.dirname(__file__), "..", "phoonnx",
+    index = os.path.join(os.path.dirname(__file__), "..", "..", "phoonnx",
                          "voice_index", "f5tts.json")
     with open(index, "r", encoding="utf-8") as f:
         entries = json.load(f)
@@ -351,7 +351,7 @@ def test_silma_voice_index_entries():
     import os
     from phoonnx.model_manager import TTSModelInfo
 
-    index = os.path.join(os.path.dirname(__file__), "..", "phoonnx",
+    index = os.path.join(os.path.dirname(__file__), "..", "..", "phoonnx",
                          "voice_index", "f5tts.json")
     with open(index, "r", encoding="utf-8") as f:
         entries = json.load(f)
@@ -393,7 +393,7 @@ def test_namaa_saudi_voice_index_entry():
     import os
     from phoonnx.model_manager import TTSModelInfo
 
-    index = os.path.join(os.path.dirname(__file__), "..", "phoonnx",
+    index = os.path.join(os.path.dirname(__file__), "..", "..", "phoonnx",
                          "voice_index", "f5tts.json")
     with open(index, "r", encoding="utf-8") as f:
         entries = json.load(f)
@@ -720,7 +720,7 @@ def test_name_bound_export_feeds_an_int64_step_index():
 def _f5_index():
     import json
     import os
-    index = os.path.join(os.path.dirname(__file__), "..", "phoonnx",
+    index = os.path.join(os.path.dirname(__file__), "..", "..", "phoonnx",
                          "voice_index", "f5tts.json")
     with open(index, "r", encoding="utf-8") as f:
         return json.load(f)
@@ -835,7 +835,7 @@ def test_base_install_brings_the_pinyin_text_function_dependencies():
     from pathlib import Path
     from packaging.requirements import Requirement
 
-    pyproject = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text(encoding="utf-8"))
+    pyproject = tomllib.loads((Path(__file__).parents[2] / "pyproject.toml").read_text(encoding="utf-8"))
     base = {Requirement(r).name.lower() for r in pyproject["project"]["dependencies"]}
     pinyin_voices = {v for v, e in _f5_index().items() if e["phoneme_type"] == "f5tts_pinyin"}
     assert {"f5tts/v1-base", "openbible/tw-asante"} <= pinyin_voices

@@ -1,6 +1,6 @@
 """Which resamplers of the runtime are the same filter.
 
-``python tests/test_resamplers_agree.py`` prints the measurement table.
+``python tests/runtime/test_resamplers_agree.py`` prints the measurement table.
 """
 import math
 import sys

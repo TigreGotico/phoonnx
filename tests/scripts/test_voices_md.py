@@ -4,7 +4,7 @@ from pathlib import Path
 
 from phoonnx.model_manager import TTSModelManager
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "scripts"))
 
 import voices_md  # noqa: E402
 

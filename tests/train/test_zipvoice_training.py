@@ -23,7 +23,7 @@ from phoonnx_train.engines.zipvoice import (
     split_model_params,
 )
 
-_JSONL = Path(__file__).parent.parent / "phoonnx_train" / "matcha" / "jsonl.py"
+_JSONL = Path(__file__).parent.parent.parent / "phoonnx_train" / "matcha" / "jsonl.py"
 spec = importlib.util.spec_from_file_location("shared_jsonl", _JSONL)
 shared_jsonl = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(shared_jsonl)

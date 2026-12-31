@@ -291,7 +291,7 @@ def test_encode_text_without_a_tokenizer_is_an_error(adapter):
 
 
 # ------------------------------------------------- the checkpoint's own front end
-FIXTURES = __import__("pathlib").Path(__file__).parent / "fixtures"
+FIXTURES = __import__("pathlib").Path(__file__).parent.parent / "fixtures"
 
 
 def _upstream_polish():

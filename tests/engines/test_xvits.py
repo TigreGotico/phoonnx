@@ -17,7 +17,7 @@ from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult
 from phoonnx.engines.xvits import (XVitsAdapter, align_words, apply_template, parse_marked, token_words,
                                    tonic_offsets, words_from_ids)
 from phoonnx.voice import TTSVoice
-from tests.test_prepare_render import CONFIG
+from tests.runtime.test_prepare_render import CONFIG
 
 STYLES = ["confused", "default", "enunciated", "happy", "laughing", "sad"]
 CHANNELS = 4

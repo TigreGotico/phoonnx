@@ -31,7 +31,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures" / "preprocess_parity"
 SAMPLE_RATE = 22050
 SENTENCES = [

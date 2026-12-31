@@ -21,10 +21,10 @@ from phoonnx.engines.mosstts import (
 )
 from phoonnx.engines.orpheus import AUDIO_TOKEN_BASE, AUDIO_TOKEN_LAST, END_OF_SPEECH
 from phoonnx.util import LOG
-from tests import test_chatterbox, test_llasa, test_mosstts, test_neutts, test_orpheus
-from tests import test_outetts, test_sparktts
-from tests.test_llasa import adapter as llasa_adapter  # noqa: F401  (fixture)
-from tests.test_neutts import adapter as neutts_adapter  # noqa: F401  (fixture)
+from tests.engines import test_chatterbox, test_llasa, test_mosstts, test_neutts, test_orpheus
+from tests.engines import test_outetts, test_sparktts
+from tests.engines.test_llasa import adapter as llasa_adapter  # noqa: F401  (fixture)
+from tests.engines.test_neutts import adapter as neutts_adapter  # noqa: F401  (fixture)
 
 PROMPT = [1, 2, 3, 12, 13, 14]
 CAP = 80

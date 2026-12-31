@@ -21,7 +21,7 @@ from phoonnx.ssml.pieces import Piece
 from phoonnx.ssml.render import Renderer
 from phoonnx.voice import TTSVoice
 
-EXPECTED = Path(__file__).parent / "fixtures" / "param_merge.json"
+EXPECTED = Path(__file__).parent.parent / "fixtures" / "param_merge.json"
 CONFIG = {"phoonnx_version": "1.0", "engine": "phoonnx", "phoneme_type": "unicode",
           "alphabet": "unicode", "lang_code": "en-US", "audio": {"sample_rate": 16000},
           "num_symbols": 8, "phoneme_id_map": {"_": [0], "^": [1], "$": [2], "a": [3]}}

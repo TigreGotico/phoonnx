@@ -8,8 +8,8 @@ from unittest.mock import MagicMock
 
 from phoonnx.postprocess import VoiceConversion
 from phoonnx.voice import TTSVoice, Utterance
-from tests.test_pockettts_stream import DECODE_CHUNK_FRAMES, _RecordingFlowLM, _voice as _pocket_adapter
-from tests.test_prepare_render import CONFIG, _session, _text_voice
+from tests.engines.test_pockettts_stream import DECODE_CHUNK_FRAMES, _RecordingFlowLM, _voice as _pocket_adapter
+from tests.runtime.test_prepare_render import CONFIG, _session, _text_voice
 
 TEXT = "Hi there, my friend. Who is it at the door?"
 FRAMES = 2 * DECODE_CHUNK_FRAMES + 3

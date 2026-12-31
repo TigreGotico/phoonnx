@@ -11,7 +11,7 @@ import pytest
 torch = pytest.importorskip("torch")
 ort = pytest.importorskip("onnxruntime")
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 REMOVED = re.compile(r"@torch\.jit\.(script|trace)\b|torch\.jit\.(script|trace|load|save)\(")
 
 

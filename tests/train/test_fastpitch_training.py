@@ -27,7 +27,7 @@ from phoonnx_train.engines.fastpitch import (
 )
 
 _PITCH_STATS = (
-    Path(__file__).parent.parent / "phoonnx_train" / "fastpitch" / "pitch_stats.py"
+    Path(__file__).parent.parent.parent / "phoonnx_train" / "fastpitch" / "pitch_stats.py"
 )
 spec = importlib.util.spec_from_file_location("fp_pitch_stats", _PITCH_STATS)
 pitch_stats = importlib.util.module_from_spec(spec)

@@ -32,7 +32,7 @@ from phoonnx.model_manager import TTSModelInfo
 from phoonnx.util import normalize_lang
 from phoonnx.voice import TTSVoice
 
-from tests.test_model_manager import HUB, HubTestCase
+from tests.index.test_model_manager import HUB, HubTestCase
 
 
 class TestCheckLangSupported(unittest.TestCase):

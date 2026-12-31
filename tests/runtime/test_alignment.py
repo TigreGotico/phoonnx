@@ -5,10 +5,10 @@ Integration tests require the downloaded eu-ES dii espeak voice and a patched
 alignment ONNX model at ALIGNED_MODEL (set up by setUpClass).
 
 Run unit tests only:
-    pytest tests/test_alignment.py -k "not Integration"
+    pytest tests/runtime/test_alignment.py -k "not Integration"
 
 Run everything (requires network on first run to download the voice):
-    pytest tests/test_alignment.py
+    pytest tests/runtime/test_alignment.py
 """
 import os
 import shutil

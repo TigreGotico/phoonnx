@@ -22,7 +22,7 @@ from phoonnx.engines.sparktts import SparkTTSAdapter
 from phoonnx.engines.supertonic import SuperTonicAdapter
 from phoonnx.engines.tinyvoca import PEAK, TinyVocaAdapter
 from phoonnx.voice import TTSVoice
-from tests.test_prepare_render import CONFIG
+from tests.runtime.test_prepare_render import CONFIG
 
 SENTENCES = ("Alpha one two.", "Bravo three four.", "Carol five six.")
 TEXT = " ".join(SENTENCES)

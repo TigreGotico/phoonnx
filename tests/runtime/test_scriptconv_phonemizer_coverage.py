@@ -74,7 +74,7 @@ _misaki_ceiling = pytest.mark.skipif(
 )
 
 FIXTURES = json.loads(
-    (Path(__file__).parent / "fixtures_scriptconv_vocabs.json").read_text()
+    (Path(__file__).parent.parent / "fixtures_scriptconv_vocabs.json").read_text()
 )
 
 

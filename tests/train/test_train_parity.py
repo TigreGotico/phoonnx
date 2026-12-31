@@ -22,9 +22,9 @@ import torch
 from pytorch_lightning import Trainer
 
 from phoonnx_train import train
-from tests import train_roundtrip as rt
+from tests.train import train_roundtrip as rt
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures" / "train_parity"
 HELP = ROOT / "tests" / "fixtures" / "train_help.txt"
 WRITE = os.environ.get("PHOONNX_WRITE_GOLDEN") == "1"

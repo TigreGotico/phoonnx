@@ -830,7 +830,7 @@ class TestLoad(HubTestCase):
     def test_a_chatterbox_voice_with_a_config_url_reads_its_tokenizer_and_lang_tokens(self):
         """A native chatterbox config holds no tokenizer; the entry's tokenizer.json and
         lang_tokens reach the voice as they do for an entry with no config."""
-        bpe = Path(__file__).parent / "fixtures" / "tokenizer_bpe_whitespace.json"
+        bpe = Path(__file__).parent.parent / "fixtures" / "tokenizer_bpe_whitespace.json"
         self.hub.stage(f"{HUB}/model.onnx", b"onnxdata")
         self.hub.stage(f"{HUB}/phoonnx.json", {
             "phoonnx_version": "1.0.0", "engine": "chatterbox", "phoneme_type": "unicode",
@@ -1061,7 +1061,7 @@ class TestChatterboxIndexRequiresReference(unittest.TestCase):
     failure every run."""
 
     def test_every_chatterbox_entry_is_flagged(self):
-        index_dir = Path(__file__).resolve().parents[1] / "phoonnx" / "voice_index"
+        index_dir = Path(__file__).resolve().parents[2] / "phoonnx" / "voice_index"
         with open(index_dir / "chatterbox.json", "r", encoding="utf-8") as f:
             data = json.load(f)
         self.assertGreater(len(data), 0)
@@ -1080,7 +1080,7 @@ class TestStyleTTS2IndexRequiresReference(unittest.TestCase):
     must NOT carry the flag."""
 
     def _load(self):
-        index_dir = Path(__file__).resolve().parents[1] / "phoonnx" / "voice_index"
+        index_dir = Path(__file__).resolve().parents[2] / "phoonnx" / "voice_index"
         with open(index_dir / "styletts2.json", "r", encoding="utf-8") as f:
             return json.load(f)
 

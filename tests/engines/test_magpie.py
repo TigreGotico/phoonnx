@@ -218,7 +218,7 @@ def test_supported_language_sets_do_not_overlap():
 # ---- exports that record each sub-tokenizer's kind -------------------
 # Assets dumped by scripts/conversion/magpie/dump_assets.py from two fine-tunes, and the
 # ids NeMo itself gives them: ``model.tokenizer.encode(text, name) + [model.eos_id]``.
-FIXTURES = __import__("pathlib").Path(__file__).parent / "fixtures"
+FIXTURES = __import__("pathlib").Path(__file__).parent.parent / "fixtures"
 GEORGIAN = FIXTURES / "magpie_ka_tokenizer.json"   # NMikka/Magpie-TTS-Geo-357m
 BASE = FIXTURES / "magpie_base_tokenizer.json"   # OpenVoiceOS-Model-Exports/magpietts-multi-357m-unicode
 THIRTEEN = FIXTURES / "magpie_13lang_tokenizer.json"   # infiniatechnologies/magpie-tts-13lang-357m
@@ -976,7 +976,7 @@ def test_single_graph_hooks_are_refused():
 
 def test_voice_index_entries_are_consistent():
     from pathlib import Path
-    path = Path(__file__).parent.parent / "phoonnx" / "voice_index" / "magpie.json"
+    path = Path(__file__).parent.parent.parent / "phoonnx" / "voice_index" / "magpie.json"
     index = json.loads(path.read_text(encoding="utf-8"))
     assert index
     for voice_id, entry in index.items():
@@ -994,7 +994,7 @@ def test_voice_index_entries_are_consistent():
 
 def test_voice_index_covers_every_speaker_and_language():
     from pathlib import Path
-    path = Path(__file__).parent.parent / "phoonnx" / "voice_index" / "magpie.json"
+    path = Path(__file__).parent.parent.parent / "phoonnx" / "voice_index" / "magpie.json"
     index = json.loads(path.read_text(encoding="utf-8"))
     speakers = {e["engine_options"]["speaker"] for e in index.values()}
     langs = {e["lang"] for e in index.values()}

@@ -1,6 +1,6 @@
 """SSML beyond pauses: pitch, marks, effects, breaths, X-SAMPA, and their audio.
 
-tests/test_ssml_say_as.py holds ``<say-as>``.
+tests/ssml/test_ssml_say_as.py holds ``<say-as>``.
 """
 from __future__ import annotations
 

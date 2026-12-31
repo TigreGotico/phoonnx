@@ -52,6 +52,6 @@ def test_the_xdist_controller_reads_two_warnings_at_the_same_time(
     env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(tmp_path), env.get("PYTHONPATH")]))
     result = subprocess.run(
         [sys.executable, "-m", "pytest", "-n", "2", "-p", "controller_probe", __file__],
-        cwd=Path(__file__).parent.parent, env=env, capture_output=True, text=True, timeout=300)
+        cwd=Path(__file__).parent.parent.parent, env=env, capture_output=True, text=True, timeout=300)
     output = result.stdout + result.stderr
     assert result.returncode == 0 and "both warnings read" in output, output[-1000:]

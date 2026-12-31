@@ -215,7 +215,7 @@ def spm_adapter():
     """An adapter with a small BPE SentencePiece model: add_dummy_prefix and nmt_nfkc, as the real one."""
     from phoonnx._sentencepiece import SentencePieceProcessor
     ad = MossTTSNanoAdapter()
-    ad.sp = SentencePieceProcessor(str(Path(__file__).parent / "fixtures" / "sp_bpe_nfkc.model"))
+    ad.sp = SentencePieceProcessor(str(Path(__file__).parent.parent / "fixtures" / "sp_bpe_nfkc.model"))
     return ad
 
 

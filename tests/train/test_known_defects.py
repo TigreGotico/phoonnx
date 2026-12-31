@@ -22,7 +22,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parent.parent.parent
 
 
 def _wav(path: Path, seconds: float = 0.5, sr: int = 22050) -> Path:
@@ -589,7 +589,7 @@ def test_an_optispeech_voice_feeds_the_ids_that_training_reads(tmp_path):
     from phoonnx.voice import TTSVoice
     from phoonnx_train.engines import get_engine
     from phoonnx_train.engines.base import TrainingEngineConfig
-    from tests import train_roundtrip as rt
+    from tests.train import train_roundtrip as rt
 
     symbols = ["_", "^", "$", " ", ".", *"abcdefghijklmnopqrstuvwxyz"]
     config = tmp_path / "config.json"
@@ -691,7 +691,7 @@ def test_a_supertonic_export_gives_a_voice_that_speaks(tmp_path):
     from phoonnx_train.supertonic.export_onnx import export_all
     from phoonnx_train.supertonic.text import CharTokenizer
     from phoonnx_train.supertonic.text_to_latent import TextToLatentModel
-    from tests import train_roundtrip as rt
+    from tests.train import train_roundtrip as rt
 
     tokenizer = CharTokenizer.build_from_texts(list(rt.TEXTS), ["en"])
     config = tiny_config(vocab_size=tokenizer.vocab_size)

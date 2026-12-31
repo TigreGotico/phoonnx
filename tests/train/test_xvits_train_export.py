@@ -32,7 +32,7 @@ from phoonnx_train.vits.models import interp_prosody_frames  # noqa: E402
 from phoonnx_train.xvits import fit_template, recipe, train_dp_style, train_predictor  # noqa: E402
 from phoonnx_train.xvits.bundle import Bundle  # noqa: E402
 from phoonnx_train.xvits.export import interp_prosody_frames_onnx, verify_export  # noqa: E402
-from tests.test_xvits_train_stages import SMALL, _add_audio, _preprocess, _tone, _voice  # noqa: E402
+from tests.train.test_xvits_train_stages import SMALL, _add_audio, _preprocess, _tone, _voice  # noqa: E402
 
 WORDS = ["banana", "tomato", "computer", "tomorrow"]
 STYLES = ["happy", "neutral"]

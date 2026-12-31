@@ -8,7 +8,7 @@ French. ``test_the_docs_list_every_row`` keeps the page and the table the same.
 
 The voice's text frontend reads ``<say-as>`` (``TextFrontend.say_as``, and so text2spoken); phoonnx
 holds no reading rule. A say-as row checks what the reader hands to the frontend: the written value,
-``interpret-as``, ``format``, ``detail`` and the language in force. ``tests/test_ssml_say_as.py``
+``interpret-as``, ``format``, ``detail`` and the language in force. ``tests/ssml/test_ssml_say_as.py``
 checks the readings themselves.
 """
 from __future__ import annotations
@@ -237,7 +237,7 @@ def test_the_statuses_are_the_ones_the_docs_use():
 
 
 def test_the_docs_list_every_row():
-    page = (Path(__file__).parent.parent / "docs" / "ssml.md").read_text(encoding="utf-8")
+    page = (Path(__file__).parent.parent.parent / "docs" / "ssml.md").read_text(encoding="utf-8")
     table = page.split("## Support table", 1)[1].split("\n## ", 1)[0]
     rows = {(cells[1].strip(), cells[2].strip()) for line in table.splitlines()
             if line.startswith("| ") and len(cells := line.split("|")) > 3}

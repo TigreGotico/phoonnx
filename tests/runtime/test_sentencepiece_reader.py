@@ -20,7 +20,7 @@ import unittest
 from phoonnx._sentencepiece import (SentencePieceProcessor,
                                     UnsupportedSentencePieceModel)
 
-FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures")
+FIXTURES = os.path.join(os.path.dirname(os.path.dirname(__file__)), "fixtures")
 with open(os.path.join(FIXTURES, "sentencepiece_reference.json"), encoding="utf-8") as _handle:
     REFERENCE = json.load(_handle)["models"]
 

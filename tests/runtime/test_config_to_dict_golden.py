@@ -1,6 +1,6 @@
 """VoiceConfig.from_dict(...).to_dict() of every fixture config equals the stored output.
 
-Regenerate with ``python -m tests.test_config_to_dict_golden > tests/fixtures/config_to_dict.json``
+Regenerate with ``python -m tests.runtime.test_config_to_dict_golden > tests/fixtures/config_to_dict.json``
 when a change is meant to alter what a config loads into.
 """
 import copy
@@ -10,7 +10,7 @@ from pathlib import Path
 from phoonnx.config import VoiceConfig
 from tests.config_fixtures import CANONICAL, COQUI, PIPER, TRANSFORMERS, VOSK
 
-FIXTURES = Path(__file__).parent / "fixtures"
+FIXTURES = Path(__file__).parent.parent / "fixtures"
 GOLDEN = FIXTURES / "config_to_dict.json"
 
 

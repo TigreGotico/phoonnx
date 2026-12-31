@@ -190,7 +190,7 @@ def test_load_checkpoint_is_torch_version_portable(tmp_path):
 def test_matcha_engine_source_has_no_safe_globals_reference():
     """Regression: torch.serialization.safe_globals does not exist on the
     project's supported torch floor (>=2.1); the engine must not reference it."""
-    src = Path(__file__).resolve().parents[1] / "phoonnx_train" / "engines" / "matcha.py"
+    src = Path(__file__).resolve().parents[2] / "phoonnx_train" / "engines" / "matcha.py"
     assert "safe_globals" not in src.read_text(encoding="utf-8")
 
 

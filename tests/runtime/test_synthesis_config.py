@@ -109,7 +109,7 @@ def _digit_named_voice():
 
 def _magpie_speaker(request):
     from phoonnx.engines.base import AdapterSynthesisRequest
-    from tests.test_magpie import _adapter  # speakers {"Aria": 0, "Leo": 1}
+    from tests.engines.test_magpie import _adapter  # speakers {"Aria": 0, "Leo": 1}
     return _adapter()._resolve_speaker(AdapterSynthesisRequest(
         phoneme_ids=np.zeros((1, 1), np.int64), phoneme_lengths=np.array([1]), speaker_id=request.speaker_id))
 

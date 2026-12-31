@@ -2,14 +2,14 @@
 
 Each test builds a tiny model of one architecture through its engine's real
 ``create_model``, trains it a few steps on the toy dataset of
-tests/train_roundtrip.py, exports it with the engine's own ``export_onnx`` and
+tests/train/train_roundtrip.py, exports it with the engine's own ``export_onnx`` and
 loads the export with ``TTSVoice.load``. What each test then shows:
 
 - Every engine: the ids the graph reads for a sentence are the ids training read
   for it, and the raw audio, with no peak normalisation, is finite and has one
   decoder hop of samples per id at least.
 - VITS, YourTTS, Matcha, FastPitch, SpeedySpeech, Mixer-TTS, GlowTTS and Rápido:
-  the raw audio is above the floors of tests/train_roundtrip.py. Their raw output
+  the raw audio is above the floors of tests/train/train_roundtrip.py. Their raw output
   peaks under 5e4, so the same audio scaled down a millionfold fails, and through
   Griffin-Lim a silent mel fails. The floors do not tell saturated noise from
   speech: FastPitch clips 91 % of its samples at 1.
@@ -38,7 +38,7 @@ from phoonnx.config import SpeakerReference
 from phoonnx.voice import SynthesisConfig, TTSVoice
 from phoonnx_train.engines import get_engine
 from phoonnx_train.engines.base import TrainingEngineConfig
-from tests import train_roundtrip as rt
+from tests.train import train_roundtrip as rt
 
 
 pytestmark = pytest.mark.usefixtures("release_memory_each_test")
@@ -387,7 +387,7 @@ def test_zipvoice_round_trip_audio_run_only(toy_22k, tmp_path):
     from the start noise alone by at least a tenth of its size."""
     import importlib.util
 
-    script = Path(__file__).parent.parent / "scripts" / "conversion" / "zipvoice" / "export_mel.py"
+    script = Path(__file__).parent.parent.parent / "scripts" / "conversion" / "zipvoice" / "export_mel.py"
     spec = importlib.util.spec_from_file_location("zipvoice_export_mel", script)
     export_mel = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(export_mel)

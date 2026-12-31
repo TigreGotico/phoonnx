@@ -19,7 +19,7 @@ import torch
 from phoonnx_train.engines import get_engine
 from phoonnx_train.torch_compat import allowing_saved_paths
 from phoonnx_train.vits.lightning import VitsModel
-from tests.phonevits_support import build_model as build_phonevits
+from tests.train.phonevits_support import build_model as build_phonevits
 
 TINY = dict(
     num_symbols=11, num_speakers=1, inter_channels=16, hidden_channels=16, filter_channels=32, n_heads=2,

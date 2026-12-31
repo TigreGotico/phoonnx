@@ -144,14 +144,14 @@ import json  # noqa: E402
 import sys  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent
                        / "scripts" / "conversion" / "styletts2"))
 from gl_vocab import build_phoneme_id_map  # noqa: E402
 
 # the upstream training table, vendored so the vocabulary check runs offline
 _GL_TOKEN_MAP = json.loads(
-    (Path(__file__).parent / "proxectonos_gl_phoneme_token_maps.json").read_text())
-_VOICE_INDEX = Path(__file__).resolve().parent.parent / "phoonnx" / "voice_index" / "styletts2.json"
+    (Path(__file__).parent.parent / "proxectonos_gl_phoneme_token_maps.json").read_text())
+_VOICE_INDEX = Path(__file__).resolve().parent.parent.parent / "phoonnx" / "voice_index" / "styletts2.json"
 
 
 def _gl_index_entry(voice):
@@ -342,7 +342,7 @@ def test_bsc_parent_voices_stay_reference_only():
 
 def test_bsc_speaker_ids_match_the_exporter():
     """The voice index and the exporter must not drift apart."""
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent
                            / "scripts" / "conversion" / "styletts2"))
     from export_bsc_speakers import SPEAKERS
 

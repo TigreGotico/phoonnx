@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
-from tests.test_pockettts import _FlowLMSession, _adapter
+from tests.engines.test_pockettts import _FlowLMSession, _adapter
 
 TOKENS = tuple(range(1, 31))
 # Latent frames per decoder call, as Kyutai's reference decodes them.

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-_DATA = Path(__file__).parent.parent / "phoonnx_train" / "vocos" / "data.py"
+_DATA = Path(__file__).parent.parent.parent / "phoonnx_train" / "vocos" / "data.py"
 spec = importlib.util.spec_from_file_location("vocos_data", _DATA)
 vocos_data = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vocos_data)
@@ -41,7 +41,7 @@ def test_mel_defaults_match_acoustic_models():
 def test_mel_defaults_match_vits_source():
     """Cross-check against phoonnx_train/vits/lightning.py itself so the two
     files cannot drift silently."""
-    cfg = (Path(__file__).parent.parent / "phoonnx_train" / "vits" / "lightning.py").read_text()
+    cfg = (Path(__file__).parent.parent.parent / "phoonnx_train" / "vits" / "lightning.py").read_text()
     mel = MelConfig()
     assert f"filter_length: int = {mel.n_fft}" in cfg
     assert f"hop_length: int = {mel.hop_length}" in cfg
@@ -170,7 +170,7 @@ def test_warm_start_rejects_garbage(bad):
 # ----------------------------------------------------------------------
 
 def test_train_cli_arg_surface():
-    src = (Path(__file__).parent.parent / "phoonnx_train" / "train_vocos.py").read_text()
+    src = (Path(__file__).parent.parent.parent / "phoonnx_train" / "train_vocos.py").read_text()
     for opt in ["--audio-dir", "--sample-rate", "--batch-size", "--crop-seconds",
                 "--warm-start", "--max-epochs", "--checkpoint-epochs",
                 "--default-root-dir", "--accelerator", "--devices", "--precision",
@@ -180,7 +180,7 @@ def test_train_cli_arg_surface():
 
 
 def test_export_uses_registry_io_names_and_opset():
-    src = (Path(__file__).parent.parent / "phoonnx_train" / "export_vocos.py").read_text()
+    src = (Path(__file__).parent.parent.parent / "phoonnx_train" / "export_vocos.py").read_text()
     # the runtime VocosVocoder consumes 3 outputs (mag, real, imaginary)
     assert 'output_names=["mag", "x", "y"]' in src
     assert 'input_names=["mels"]' in src

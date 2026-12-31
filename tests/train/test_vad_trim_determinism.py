@@ -16,7 +16,7 @@ from phoonnx_train.norm_audio import make_silence_detector
 from phoonnx_train.norm_audio.trim import trim_silence
 
 _VAD_MODEL = (
-    Path(__file__).resolve().parent.parent
+    Path(__file__).resolve().parent.parent.parent
     / "phoonnx_train" / "norm_audio" / "models" / "silero_vad.onnx"
 )
 

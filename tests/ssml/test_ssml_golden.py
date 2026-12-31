@@ -20,7 +20,7 @@ from phoonnx.config import Alphabet, PhonemeType, VoiceConfig
 from phoonnx.ssml import parse_ssml
 from phoonnx.voice import AudioChunk, TTSVoice
 
-GOLDEN = Path(__file__).parent / "fixtures" / "ssml_golden.json"
+GOLDEN = Path(__file__).parent.parent / "fixtures" / "ssml_golden.json"
 
 
 def doc(body: str) -> str:

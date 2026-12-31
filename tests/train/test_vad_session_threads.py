@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from onnx import TensorProto, helper
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 VAD_FILES = {
     "norm_audio": ROOT / "phoonnx_train/norm_audio/vad.py",
 }

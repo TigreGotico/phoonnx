@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-_CORE = Path(__file__).parent.parent / "phoonnx_train" / "alignment_search.py"
+_CORE = Path(__file__).parent.parent.parent / "phoonnx_train" / "alignment_search.py"
 spec = importlib.util.spec_from_file_location("alignment_search", _CORE)
 alignment_search = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(alignment_search)

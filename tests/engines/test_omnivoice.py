@@ -680,7 +680,7 @@ def test_post_process_normalises_when_there_is_no_reference():
 def test_voice_index_entries_are_well_formed():
     import json
     from pathlib import Path
-    path = Path(__file__).resolve().parent.parent / "phoonnx" / "voice_index" / "omnivoice.json"
+    path = Path(__file__).resolve().parent.parent.parent / "phoonnx" / "voice_index" / "omnivoice.json"
     index = json.loads(path.read_text(encoding="utf-8"))
     assert len(index) > 500          # the checkpoint advertises 600+ languages
     for vid, entry in index.items():

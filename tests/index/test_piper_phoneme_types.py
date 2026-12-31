@@ -20,7 +20,7 @@ import pytest
 
 from phoonnx.formats import LoadRequest, PiperLoader
 
-FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "piper_phoneme_types.json").read_text(encoding="utf-8"))
+FIXTURE = json.loads((Path(__file__).parent.parent / "fixtures" / "piper_phoneme_types.json").read_text(encoding="utf-8"))
 TYPES = [kind for kind in FIXTURE if kind != "source"]
 
 # GROUP_END_PHONEMES of src/piper/phonemize_chinese.py (piper1-gpl v1.8.0)
@@ -71,7 +71,7 @@ def test_the_language_extra_installs_the_backend(kind, extra):
     from scriptconv.phonemizers.enums import Phonemizer
     from scriptconv.phonemizers.registry import PHONEMIZER_REGISTRY
 
-    pyproject = tomllib.loads((Path(__file__).parent.parent / "pyproject.toml").read_text(encoding="utf-8"))
+    pyproject = tomllib.loads((Path(__file__).parent.parent.parent / "pyproject.toml").read_text(encoding="utf-8"))
     name = LANGUAGE_EXTRAS[kind] if extra == "language" else "all"
     requirements = [Requirement(r) for r in pyproject["project"]["optional-dependencies"][name]]
     _, _, backend_extra = PHONEMIZER_REGISTRY[Phonemizer(BACKENDS[kind][0])]

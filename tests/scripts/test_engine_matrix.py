@@ -5,7 +5,7 @@ from pathlib import Path
 
 from phoonnx.engines import list_engines
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "scripts"))
 
 import engine_matrix  # noqa: E402
 

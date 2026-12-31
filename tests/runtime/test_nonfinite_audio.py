@@ -13,8 +13,8 @@ from phoonnx.config import SynthesisConfig, VoiceConfig, AudioPost
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.errors import NonFiniteAudioError, PhoonnxError
 from phoonnx.voice import TTSVoice
-from tests.test_failed_synthesis_cache import _plugin
-from tests.test_prepare_render import CONFIG, RAW, TEXT, _engine_audio, _session
+from tests.runtime.test_failed_synthesis_cache import _plugin
+from tests.runtime.test_prepare_render import CONFIG, RAW, TEXT, _engine_audio, _session
 
 STREAM_PARTS = SynthesisConfig(audio=AudioPost(normalize=False))
 """With no whole-sentence step, ``stream`` yields the engine's parts directly."""

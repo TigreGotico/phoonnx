@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from phoonnx_train.leak_check import HashList, leak_key, normalize
-from tests.test_preprocess_pipeline import _invoke, _jsonl, _wav_bytes
+from tests.train.test_preprocess_pipeline import _invoke, _jsonl, _wav_bytes
 
 # The key of the test word "nada" in the pt-gold test_hashes.tsv (agent-workspace 68657330)
 NADA = "41a698236b03374cdbd35a09c76cdea4caef37d4d202f18d3855250424ce98d0"

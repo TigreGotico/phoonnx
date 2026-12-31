@@ -19,7 +19,7 @@ from phoonnx_train.phonevits.warmstart import attach_teacher, init_input_layer  
 from phoonnx_train.torch_compat import trusting_torch_load  # noqa: E402
 from phoonnx_train.vits.lightning import VitsModel  # noqa: E402
 from phoonnx_train.vits.models import maximum_path_attn  # noqa: E402
-from tests.phonevits_support import (GRAPHEME_MAP, INVENTORY, NAMES, NUM_SYMBOLS, SEGMENT_FEATURES,  # noqa: E402
+from tests.train.phonevits_support import (GRAPHEME_MAP, INVENTORY, NAMES, NUM_SYMBOLS, SEGMENT_FEATURES,  # noqa: E402
                                      TEACHER_MAP, TINY, batch_in_mode, build_model, engine_config, make_teacher,
                                      write_dataset)
 
@@ -402,7 +402,7 @@ def test_the_adaptation_flags_apply_to_the_phonevits_engine_only(tmp_path, flag)
 def test_a_frozen_backbone_needs_a_warm_start(tmp_path):
     from click.testing import CliRunner
     from phoonnx_train.train import main
-    from tests.phonevits_support import config_fields
+    from tests.train.phonevits_support import config_fields
     write_dataset(tmp_path)
     (tmp_path / "config.json").write_text(json.dumps({"engine": "phonevits", "num_symbols": NUM_SYMBOLS,
                                                       **config_fields()}))
@@ -414,7 +414,7 @@ def test_a_frozen_backbone_needs_a_warm_start(tmp_path):
 def test_input_features_do_not_apply_to_phonevits(tmp_path):
     from click.testing import CliRunner
     from phoonnx_train.train import main
-    from tests.phonevits_support import config_fields
+    from tests.train.phonevits_support import config_fields
     write_dataset(tmp_path)
     (tmp_path / "config.json").write_text(json.dumps({"engine": "phonevits", "num_symbols": NUM_SYMBOLS,
                                                       **config_fields()}))

@@ -24,7 +24,7 @@ try:
 except ImportError:
     ReferenceTokenizer = None
 
-FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures")
+FIXTURES = os.path.join(os.path.dirname(os.path.dirname(__file__)), "fixtures")
 
 TEXTS = [
     "", " ", "\n", "a", "hello world",

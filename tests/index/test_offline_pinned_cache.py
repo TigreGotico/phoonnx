@@ -20,7 +20,7 @@ from huggingface_hub.errors import EntryNotFoundError, LocalEntryNotFoundError
 from phoonnx import downloads
 from phoonnx.downloads import _cached_path, _hf_fetch
 from phoonnx.model_manager import TTSModelInfo
-from tests.test_model_manager import _external_data_graph
+from tests.index.test_model_manager import _external_data_graph
 
 OLD = "1" * 40
 MID = "2" * 40

@@ -15,7 +15,7 @@ from phoonnx_train.engines import get_engine  # noqa: E402
 from phoonnx_train.phonevits.input_layer import PhoneInput  # noqa: E402
 from phoonnx_train.phonevits.lightning import PhoneVitsModel  # noqa: E402
 from phoonnx_train.phonevits.sampler import IPA, MIXED, TEXT, ModalitySampler  # noqa: E402
-from tests.phonevits_support import (GRAPHEME_MAP, INVENTORY, NAMES, NUM_SYMBOLS, SENTENCES,  # noqa: E402
+from tests.train.phonevits_support import (GRAPHEME_MAP, INVENTORY, NAMES, NUM_SYMBOLS, SENTENCES,  # noqa: E402
                                      SEGMENT_FEATURES, TINY, batch_in_mode, build_model, collate, config_fields,
                                      encode, engine_config, utterance, write_dataset)
 

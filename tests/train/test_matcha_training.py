@@ -22,7 +22,7 @@ from phoonnx_train.engines.matcha import (
     _QUALITY_PRESETS,
 )
 
-_JSONL = Path(__file__).parent.parent / "phoonnx_train" / "matcha" / "jsonl.py"
+_JSONL = Path(__file__).parent.parent.parent / "phoonnx_train" / "matcha" / "jsonl.py"
 spec = importlib.util.spec_from_file_location("matcha_jsonl", _JSONL)
 matcha_jsonl = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(matcha_jsonl)

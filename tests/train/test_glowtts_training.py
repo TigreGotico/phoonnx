@@ -71,7 +71,7 @@ def test_engine_module_importable_without_torch():
              if k.split(".")[0] in _Block.blocked}
     sys.meta_path.insert(0, blocker)
     try:
-        path = (Path(__file__).parent.parent
+        path = (Path(__file__).parent.parent.parent
                 / "phoonnx_train" / "engines" / "glowtts.py")
         s = importlib.util.spec_from_file_location("glowtts_engine_torchfree", path)
         mod = importlib.util.module_from_spec(s)

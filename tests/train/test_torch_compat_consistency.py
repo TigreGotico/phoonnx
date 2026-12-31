@@ -4,7 +4,7 @@ trusted-checkpoint loading must go through that one module."""
 import re
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 TRAIN_DIR = REPO_ROOT / "phoonnx_train"
 CANONICAL = TRAIN_DIR / "torch_compat.py"
 

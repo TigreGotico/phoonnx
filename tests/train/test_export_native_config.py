@@ -93,7 +93,7 @@ def test_zipvoice_exported_config_loads_with_training_facts(tmp_path):
 
 def test_styletts2_exported_config_loads_with_training_facts(tmp_path):
     from phoonnx_train.engines.styletts2 import StyleTTS2Module
-    from tests.test_styletts2_training import TINY_MODEL_PARAMS, tiny_config
+    from tests.train.test_styletts2_training import TINY_MODEL_PARAMS, tiny_config
 
     model_params = {**TINY_MODEL_PARAMS, "decoder": {
         "type": "hifigan",
@@ -181,7 +181,7 @@ def test_speedyspeech_export_names_one_engine(tmp_path):
 def _optispeech_checkpoint(path: Path) -> None:
     import pytorch_lightning as pl
 
-    from tests.test_optispeech_training import _tiny_config
+    from tests.train.test_optispeech_training import _tiny_config
 
     model = get_engine("optispeech").create_model(_tiny_config(), [])
     trainer = pl.Trainer(logger=False, enable_checkpointing=False, accelerator="cpu",

@@ -204,7 +204,7 @@ class TestPreprocess:
             assert not set(",.?!:;") & set(rows[QUESTION]["phonemes"])
 
 
-SIDE_CAR = Path(__file__).parent / "fixtures" / "miro_sv-SE.piper.json"
+SIDE_CAR = Path(__file__).parent.parent / "fixtures" / "miro_sv-SE.piper.json"
 
 
 class TestPhoonnxPiperSideCars:

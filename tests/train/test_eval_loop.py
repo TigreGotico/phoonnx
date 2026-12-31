@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-_UTILS = Path(__file__).parent.parent / "phoonnx_train" / "eval_utils.py"
+_UTILS = Path(__file__).parent.parent.parent / "phoonnx_train" / "eval_utils.py"
 spec = importlib.util.spec_from_file_location("eval_utils", _UTILS)
 eval_utils = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(eval_utils)

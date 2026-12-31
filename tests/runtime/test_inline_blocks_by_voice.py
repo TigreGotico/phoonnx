@@ -17,7 +17,7 @@ from phoonnx.engines.chatterbox import ChatterboxAdapter
 from phoonnx.engines.tinyvoca import TinyVocaAdapter
 from phoonnx.voice import TTSVoice
 
-TINYVOCA = json.loads((Path(__file__).parent / "fixtures" / "tinyvoca_config.json").read_text())
+TINYVOCA = json.loads((Path(__file__).parent.parent / "fixtures" / "tinyvoca_config.json").read_text())
 
 
 class _Echo(BasePhonemizer):

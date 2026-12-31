@@ -13,7 +13,7 @@ class TestMantoqPhonemizer(unittest.TestCase):
     """Comprehensive unit tests for MantoqPhonemizer class.
     
     Testing Framework: unittest (Python standard library)
-    Following existing project patterns from tests/test_util.py
+    Following existing project patterns from tests/runtime/test_util.py
     """
 
     def setUp(self):

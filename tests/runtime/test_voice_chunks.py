@@ -9,7 +9,7 @@ streams stay in step with its symbols through ``TextFrontend.segments``.
 
 Every expected value comes from outside the voice text path: symbols written by
 hand from the contract's table of chunk sizes, or the Shami phonemizer called
-alone on text2spoken's normalised text. tests/test_tinyvoca.py holds the
+alone on text2spoken's normalised text. tests/engines/test_tinyvoca.py holds the
 dizione side of the same path.
 """
 import types

@@ -15,7 +15,7 @@ import unittest
 
 import pytest
 
-_ROOT = pathlib.Path(__file__).resolve().parent.parent
+_ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 _SPEC = importlib.util.spec_from_file_location(
     "export_matoub",
     _ROOT / "scripts" / "conversion" / "styletts2" / "export_matoub.py")

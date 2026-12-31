@@ -23,7 +23,7 @@ from phoonnx.model_manager import TTSModelManager
 from phoonnx.voice import TTSVoice
 from tests.conftest import retry_download
 
-UPSTREAM = json.loads((Path(__file__).parent / "fixtures" / "tiny_vanya_m1.json").read_text(encoding="utf-8"))
+UPSTREAM = json.loads((Path(__file__).parent.parent / "fixtures" / "tiny_vanya_m1.json").read_text(encoding="utf-8"))
 
 
 def _config(**engine_params):

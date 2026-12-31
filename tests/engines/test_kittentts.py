@@ -22,7 +22,7 @@ from phoonnx.engines.base import AdapterSynthesisRequest
 from phoonnx.config import VoiceConfig
 
 VOICE_INDEX = json.loads(
-    (Path(__file__).parent.parent / "phoonnx" / "voice_index" / "styletts2.json").read_text()
+    (Path(__file__).parent.parent.parent / "phoonnx" / "voice_index" / "styletts2.json").read_text()
 )
 
 kittentts = pytest.importorskip("kittentts")
@@ -69,7 +69,7 @@ def test_upstream_kittentts_symbols_match_embedded_literal():
     copy. Fails loudly if the "verbatim, copied not retyped" transcription
     was ever wrong."""
     import importlib.util
-    script_path = (Path(__file__).parent.parent / "scripts" / "conversion"
+    script_path = (Path(__file__).parent.parent.parent / "scripts" / "conversion"
                     / "styletts2" / "export_kittentts.py")
     spec = importlib.util.spec_from_file_location("export_kittentts", script_path)
     mod = importlib.util.module_from_spec(spec)
@@ -111,7 +111,7 @@ def test_every_kittentts_symbol_is_tokenizable():
     # it the same way export_kittentts.py does and check parity here so a
     # vocab regression is caught without a network fetch.
     import importlib.util
-    script_path = (Path(__file__).parent.parent / "scripts" / "conversion"
+    script_path = (Path(__file__).parent.parent.parent / "scripts" / "conversion"
                     / "styletts2" / "export_kittentts.py")
     spec = importlib.util.spec_from_file_location("export_kittentts", script_path)
     mod = importlib.util.module_from_spec(spec)
@@ -129,7 +129,7 @@ def test_every_kittentts_symbol_is_tokenizable():
 
 def test_kittentts_vocab_ids_line_up_with_embedding_table_size():
     import importlib.util
-    script_path = (Path(__file__).parent.parent / "scripts" / "conversion"
+    script_path = (Path(__file__).parent.parent.parent / "scripts" / "conversion"
                     / "styletts2" / "export_kittentts.py")
     spec = importlib.util.spec_from_file_location("export_kittentts", script_path)
     mod = importlib.util.module_from_spec(spec)
@@ -148,7 +148,7 @@ def test_kittentts_vocab_ids_line_up_with_embedding_table_size():
 
 def test_kittentts_config_is_canonical_phoonnx_shape():
     import importlib.util
-    script_path = (Path(__file__).parent.parent / "scripts" / "conversion"
+    script_path = (Path(__file__).parent.parent.parent / "scripts" / "conversion"
                     / "styletts2" / "export_kittentts.py")
     spec = importlib.util.spec_from_file_location("export_kittentts", script_path)
     mod = importlib.util.module_from_spec(spec)

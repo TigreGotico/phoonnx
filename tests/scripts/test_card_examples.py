@@ -12,7 +12,7 @@ import scriptconv.frontend
 import text2tashkeel
 from onnx import TensorProto, helper
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "scripts"))
 
 from card_examples import UnsupportedExample, graph_io, standalone_example  # noqa: E402
 import card_examples  # noqa: E402
@@ -887,7 +887,7 @@ def test_onnx_io_doubles_its_wait_when_the_hub_names_none(monkeypatch):
 
 # --- engines of several graphs, from the voice index entry ------------------
 
-INDEX_DIR = Path(__file__).resolve().parent.parent / "phoonnx" / "voice_index"
+INDEX_DIR = Path(__file__).resolve().parent.parent.parent / "phoonnx" / "voice_index"
 INDEX_ENTRIES = [entry for path in sorted(INDEX_DIR.glob("*.json")) for entry in json.loads(path.read_text()).values()
                  if isinstance(entry, dict) and entry.get("engine") in
                  {**card_examples.INDEX_TEMPLATES, **card_examples.REFUSED_ENGINES}]

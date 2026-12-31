@@ -22,7 +22,7 @@ from phoonnx_train.engines.mixer import (
     resolve_module_kwargs,
 )
 
-_PRIOR = Path(__file__).parent.parent / "phoonnx_train" / "mixertts" / "prior.py"
+_PRIOR = Path(__file__).parent.parent.parent / "phoonnx_train" / "mixertts" / "prior.py"
 spec = importlib.util.spec_from_file_location("mixer_prior", _PRIOR)
 prior = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(prior)

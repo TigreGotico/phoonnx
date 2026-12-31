@@ -178,7 +178,7 @@ def test_tokenization_mimic3_gruut_ids():
     from phoonnx.engines import get_adapter
     from phoonnx.voice import TTSVoice
 
-    path = os.path.join(os.path.dirname(__file__), "fixtures", "mimic3_en_us_vctk_low.json")
+    path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "fixtures", "mimic3_en_us_vctk_low.json")
     with open(path, encoding="utf-8") as f:
         fixture = json.load(f)
     voice = TTSVoice(config=VoiceConfig.from_dict(fixture["config"]), session=None,
