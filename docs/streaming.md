@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: what TTSVoice.stream yields for each engine, and how split VITS voices stream, split, tune and are checked
-source: phoonnx/engines/base.py:BaseOnnxAdapter.synthesize_stream, phoonnx/engines/vits_streaming.py:VitsStreamingAdapter, phoonnx/engines/vits_split.py:ensure_split_vits, phoonnx/voice.py:TTSVoice.load, phoonnx/voice.py:TTSVoice.stream
+source: phoonnx/engines/base.py:BaseOnnxAdapter.synthesize_stream, phoonnx/encoders.py:TextEncoder, phoonnx/engines/text_chunks.py:chunk_text, phoonnx/engines/vits_streaming.py:VitsStreamingAdapter, phoonnx/engines/vits_split.py:ensure_split_vits, phoonnx/voice.py:TTSVoice.load, phoonnx/voice.py:TTSVoice.stream
 generated: no
 verify: .venv/bin/python -m doctest -o NORMALIZE_WHITESPACE docs/streaming.md && .venv/bin/python -c "import re, sys; from phoonnx.engines.vits_streaming import _DEFAULT_STREAMING as D; rows = re.findall(r'^\| \x60(\w+)\x60 \| (\d+) \|', open('docs/streaming.md').read(), re.M); sys.exit(0 if {k: int(v) for k, v in rows} == D else 1)"
 see: engines.md, benchmarking.md, alignment.md
@@ -28,8 +28,9 @@ always do so.
 
 `stream()` reads the text as a list of model calls. A model call reads one sentence, or one
 piece of the text on an engine that cuts its own text. A piece holds one or more whole
-sentences, or a part of a sentence that is longer than the limit. Each model call gives one
-chunk or more, so the first chunk never waits for the model to run on later text.
+sentences, or a part of a sentence that is longer than the limit. A model call gives its
+chunks before the next call starts, so the first chunk never waits for the model to run on
+later text. A `libratts` call that makes no audio gives no chunk.
 
 Some settings need the whole audio of a model call: `audio.normalize`, which is `True` by
 default, `audio.target_loudness`, voice conversion, super-resolution and a pace stretch.
@@ -41,8 +42,8 @@ makes parts inside a call does so only when all of them are off.
 | Engine | One part, with the whole-audio settings off |
 |--------|----------------------------------------------|
 | `vits_streaming` | A window of decoded frames. A sentence of `fallback_frames` frames or fewer is one part. See [Split VITS voices](#split-vits-voices) |
-| `pockettts` | The audio of 15 latent frames, from one text chunk |
-| `libratts` | A run of audio as the decoder gives it. Silence after speech is held until speech comes back or the utterance ends |
+| `pockettts` | The audio of at most 15 latent frames, from one text chunk |
+| `libratts` | One codec frame that holds speech, with the silent frames before it. Silence is held until speech comes back or the utterance ends |
 | `pawp` | A silence of 0.08 s, then windows of decoded frames (3 frames, then 32), then a silence of 0.08 s |
 | `arktts`, `neutts`, `sparktts` | One text piece of at most 200 characters |
 | `llasa`, `orpheus`, `qwen3tts` | One text piece of at most 300 characters |
@@ -58,6 +59,10 @@ makes parts inside a call does so only when all of them are off.
 `SynthesisConfig.extra` can change a limit: `max_chunk_chars` for a limit in characters,
 `max_chunk_words` for `outetts`, and `max_text_tokens` for `mosstts`. On an engine that does
 not cut its own text, `stages.chunk` can name a size other than a sentence.
+
+The table is for plain text. With `SynthesisConfig.input_alphabet` set to a phonemic alphabet,
+phoonnx gives each sentence to one model call and does not cut a sentence that is longer than
+the limit.
 
 ## Split VITS voices
 
@@ -257,7 +262,7 @@ The table gives the time in milliseconds for the voice `piper/en_US-lessac-mediu
 AMD Ryzen 9 9950X with 4 logical CPUs that other jobs also used, onnxruntime 1.32.0, as the
 median of 7 runs.
 "One-shot" is the wait for the audio of the first sentence without the split, and "split"
-is the wait for the first part with it.
+is the wait for the first part with it and with `audio.normalize=False`.
 
 | Words | Audio s | One-shot, 1 thread | Split, 1 thread | One-shot, 4 threads | Split, 4 threads |
 |-------|---------|--------------------|-----------------|---------------------|------------------|
