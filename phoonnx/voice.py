@@ -146,6 +146,7 @@ class TTSVoice:
                 phoneme_lengths=np.array([1], dtype=np.int64),
                 speaker_id=0,
                 language_id=0,
+                # Not _voice_params(): the adapter's defaults only, with no inference block or engine_params.
                 params=dict(self._engine_defaults),
             )
             self.adapter.synthesize(request, self.session)
@@ -594,8 +595,8 @@ class TTSVoice:
 
     def _voice_length_scale(self) -> Any:
         """The voice's own length scale, the one a call's is measured against: the voice's
-        ``engine_params``, then its ``inference`` block, then the engine's default, then 1.
-        It is the order in which :meth:`_request` merges them."""
+        ``engine_params``, then its ``inference`` block, then the engine's default, then 1."""
+        # Unlike _voice_params(), a None in engine_params falls through to the next layer, and the last value is 1.
         for value in (self.config.engine_params.get("length_scale"), self.config.length_scale,
                       self._engine_defaults.get("length_scale")):
             if value is not None:
@@ -654,6 +655,7 @@ class TTSVoice:
         audio = level_audio(audio, syn_config, self.config.sample_rate)
         volume = syn_config.audio.volume
         if isinstance(self.adapter, BaseOnnxAdapter):
+            # Not _call_params(): no adapter defaults, inference block or call scales reach output_gain.
             volume *= self.adapter.output_gain({**self.config.engine_params, **syn_config.extra})
         if volume == 1.0:
             return np.clip(audio, -1.0, 1.0).astype(np.float32, copy=False)
@@ -733,8 +735,8 @@ class TTSVoice:
         """The engine's own pitch keys for a piece's ``<prosody pitch>`` and ``range``, and
         whether they make the pitch shift (else it is left to the finished audio).
 
-        The keys build on the engine's settings as the call resolves them: its defaults, the
-        voice's ``engine_params``, then the call's ``extra``. The range is applied first, then
+        The keys build on the engine's defaults, the voice's ``engine_params``, then the call's
+        ``extra``. The range is applied first, then
         the shift. The part of the pitch that ``vocal-tract-length`` asks for is never sent to
         the engine: it moves the formants too, which only the audio shift does.
         """
@@ -743,6 +745,7 @@ class TTSVoice:
         pitch_range = piece.pitch_range
         if not semitones and pitch_range == 1.0:
             return {}, False
+        # Not _call_params(): the pitch hooks get no inference block and no call scales.
         params = {**self._engine_defaults,
                   **self.config.engine_params, **base.extra}
         session = self.session
@@ -874,42 +877,30 @@ class TTSVoice:
         audio = None if reference.audio is None else load_reference_audio(reference.audio)
         return replace(config, reference=replace(reference, audio=audio, text=None), extra=extra)
 
-    def _request(
-            self, phoneme_ids: Sequence[int], syn_config: SynthesisConfig,
-            streams: Optional[Mapping[str, Sequence[int]]] = None,
-            text: Optional[str] = None,
-    ) -> AdapterSynthesisRequest:
-        """The engine request for one id sequence, with the parameters merged from the
-        adapter, the voice config and *syn_config*."""
-        phoneme_ids_array = np.expand_dims(
-            np.array(phoneme_ids, dtype=np.int64), 0
-        )
-        phoneme_ids_lengths = np.array(
-            [phoneme_ids_array.shape[1]], dtype=np.int64
-        )
-        # Merge defaults from adapter → VoiceConfig → SynthesisConfig
-        params = dict(self._engine_defaults)
-        # Override with voice-config level defaults
-        params.update({
-            k: v for k, v in {
-                "noise_scale": self.config.noise_scale,
-                "length_scale": self.config.length_scale,
-                "noise_w_scale": self.config.noise_w_scale,
-            }.items() if v is not None
-        })
-        # Override with any engine-specific extras from voice config
-        params.update(self.config.engine_params)
-        # The voice's own length scale, before the call changes it
-        voice_length = params.get("length_scale")
-        # Override with per-call SynthesisConfig
-        if syn_config.noise_scale is not None:
-            params["noise_scale"] = syn_config.noise_scale
-        if syn_config.length_scale is not None:
-            params["length_scale"] = syn_config.length_scale
-        if syn_config.noise_w_scale is not None:
-            params["noise_w_scale"] = syn_config.noise_w_scale
-        # Engine-specific extras from SynthesisConfig
-        params.update(syn_config.extra)
+    def _voice_params(self) -> Dict[str, Any]:
+        """The voice's own engine parameters before a call: the adapter's defaults, then the
+        config's ``inference`` block, then ``engine_params``. An unset ``inference`` scale is
+        skipped; a ``None`` in ``engine_params`` wins."""
+        inference = {"noise_scale": self.config.noise_scale,
+                     "length_scale": self.config.length_scale,
+                     "noise_w_scale": self.config.noise_w_scale}
+        return {**self._engine_defaults,
+                **{key: value for key, value in inference.items() if value is not None},
+                **self.config.engine_params}
+
+    def _call_params(self, syn_config: SynthesisConfig) -> Dict[str, Any]:
+        """:meth:`_voice_params`, then the call's scales, then its ``extra``. An unset scale is
+        skipped; a ``None`` in ``extra`` wins."""
+        scales = {"noise_scale": syn_config.noise_scale,
+                  "length_scale": syn_config.length_scale,
+                  "noise_w_scale": syn_config.noise_w_scale}
+        return {**self._voice_params(),
+                **{key: value for key, value in scales.items() if value is not None},
+                **syn_config.extra}
+
+    def _set_speed_keys(self, params: Dict[str, Any], voice_length: Any,
+                        syn_config: SynthesisConfig) -> None:
+        """Set the engine's own speed keys in *params* from its length scale."""
         # An engine with a speed key of its own gets it from the length scale,
         # unless the voice config or the call names that key itself. A call that
         # changes the length scale (an SSML rate, or a length_scale of its own)
@@ -929,6 +920,24 @@ class TTSVoice:
                                if key in named and key not in extra and normal.get(key)
                                and isinstance(named[key], (int, float))
                                and not isinstance(named[key], bool)})
+
+    def _request(
+            self, phoneme_ids: Sequence[int], syn_config: SynthesisConfig,
+            streams: Optional[Mapping[str, Sequence[int]]] = None,
+            text: Optional[str] = None,
+    ) -> AdapterSynthesisRequest:
+        """The engine request for one id sequence, with the parameters merged from the
+        adapter, the voice config and *syn_config*."""
+        phoneme_ids_array = np.expand_dims(
+            np.array(phoneme_ids, dtype=np.int64), 0
+        )
+        phoneme_ids_lengths = np.array(
+            [phoneme_ids_array.shape[1]], dtype=np.int64
+        )
+        # The voice's own length scale, before the call changes it
+        voice_length = self._voice_params().get("length_scale")
+        params = self._call_params(syn_config)
+        self._set_speed_keys(params, voice_length, syn_config)
         # Voice cloning: hand the cloning adapter the reference clip and — for
         # in-context engines (ZipVoice) — the prompt tokens of its transcription.
         reference = syn_config.reference or SpeakerReference()

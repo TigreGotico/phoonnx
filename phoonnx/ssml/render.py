@@ -35,7 +35,7 @@ class Renderer:
         self.seed = seed
         base_length = base.length_scale
         if base_length is None:
-            # the voice's own length scale, in the order _request merges it
+            # Unlike voice._call_params(), a None in engine_params falls through, and extra is not read.
             base_length = voice.config.engine_params.get("length_scale")
         if base_length is None:
             base_length = voice.config.length_scale
