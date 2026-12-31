@@ -19,6 +19,14 @@ if TYPE_CHECKING:
     from phoonnx.voice import TTSVoice
 
 
+def text_lang(voice: TTSVoice, config: SynthesisConfig) -> str:
+    """The language of a text whose markup says none: the one that the call asks for, else the voice's."""
+    asked = config.language if voice.takes_language(config.language) else None
+    if isinstance(asked, int):  # an id of lang_id_map: the markup reads codes
+        asked = next(code for code, ident in voice.config.lang_id_map.items() if ident == asked)
+    return asked or voice.config.lang_code
+
+
 class Renderer:
     """Speaks the pieces of one document with *voice*. One instance serves one document.
 
@@ -49,7 +57,7 @@ class Renderer:
         self.base_length = base_length
         # The language of the text where the markup says none: the caller's, which an engine
         # that is told the tag may also get as SynthesisConfig.language, else the voice's.
-        self.voice_lang = lang or voice._text_lang(base)
+        self.voice_lang = lang or text_lang(voice, base)
         # Set by the first speech chunk: voice conversion and super-resolution can move it off
         # the model's own rate, and every chunk of one stream must share it.
         self.rate: Optional[int] = None

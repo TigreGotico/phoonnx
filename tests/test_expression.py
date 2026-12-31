@@ -13,6 +13,7 @@ from phoonnx.sounds import Sounds
 from phoonnx.ssml import Piece, parse_ssml
 from phoonnx.ssml.pieces import Mark
 from phoonnx.ssml.reader import within_budget
+from phoonnx.ssml.render import text_lang
 from tests.test_pauses import RATE, _config, _make
 
 LENGTHS = {"laugh": 1500, "giggle": 900, "sob": 1500, "cry": 1800, "scream": 1200, "sigh": 900, "gasp": 500}
@@ -386,8 +387,8 @@ def test_a_mark_left_alone_after_a_quotation_is_not_said(voice):
 def test_the_language_with_the_id_zero_is_kept(voice):
     voice.config = replace(voice.config, lang_code="fr-FR", lang_id_map={"en-US": 0, "fr-FR": 1})
     assert voice.takes_language(0)
-    assert voice._text_lang(replace(_config(None), language=0)) == "en-US"
-    assert voice._text_lang(replace(_config(None), language=None)) == "fr-FR"
+    assert text_lang(voice, replace(_config(None), language=0)) == "en-US"
+    assert text_lang(voice, replace(_config(None), language=None)) == "fr-FR"
 
 
 @pytest.mark.parametrize("ssml, lang, name, level", [

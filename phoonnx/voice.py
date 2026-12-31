@@ -33,7 +33,7 @@ from phoonnx.expression import dramatized
 from phoonnx.sounds import Sounds
 from phoonnx.ssml import Piece, parse_ssml, strip_ssml
 from phoonnx.ssml.reader import within_budget
-from phoonnx.ssml.render import Renderer
+from phoonnx.ssml.render import Renderer, text_lang
 from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError
 from phoonnx.language_readers import LanguageReaders, reading_corrections
 from phoonnx.line_breaks import pause_at_line_breaks
@@ -469,7 +469,7 @@ class TTSVoice:
         syn_config = self._resolve_reference(syn_config or SynthesisConfig())
         if syn_config.audio.expression and _join is None and syn_config.input_alphabet in (None, Alphabet.GRAPHEMES):
             self._language_id(syn_config.language)  # a language that the voice does not speak is refused as without expression
-            whole = [Piece(text, self._text_lang(syn_config))]
+            whole = [Piece(text, text_lang(self, syn_config))]
             pieces = dramatized(whole, whole[0].lang, self._sound_length(syn_config))
             if pieces != whole:
                 yield from self.synthesize_ssml(text, syn_config, include_alignments=include_alignments, _pieces=pieces)
@@ -495,13 +495,6 @@ class TTSVoice:
         if self.sounds is None or config.reference is not None or config.audio.voice_conversion is not None:
             return lambda _name: None
         return self.sounds.length_ms
-
-    def _text_lang(self, config: SynthesisConfig) -> str:
-        """The language of the text of a call that gives no markup: the one it asks for, else the voice's."""
-        asked = config.language if self.takes_language(config.language) else None
-        if isinstance(asked, int):  # an id of lang_id_map: the markup reads codes
-            asked = next(code for code, ident in self.config.lang_id_map.items() if ident == asked)
-        return asked or self.config.lang_code
 
     def _paused(self, text: str, config: SynthesisConfig, include_alignments: bool, post: PostRun,
                 join: Join) -> Iterator[AudioChunk]:
@@ -784,7 +777,7 @@ class TTSVoice:
         base = self._resolve_reference(syn_config or SynthesisConfig())
         post = self._post.start(base)  # one for all pieces: one rate
         join = Join(pauses_for(base.audio.pauses, strip_ssml(ssml) if _pieces is None else ssml), shared=True)
-        voice_lang = lang or self._text_lang(base)
+        voice_lang = lang or text_lang(self, base)
         length_of = self._sound_length(base)
         pieces = _pieces
         if pieces is None:
