@@ -32,7 +32,7 @@ def _voice(adapter, sent):
     return voice
 
 
-def _warnings(monkeypatch, module="phoonnx.voice"):
+def _warnings(monkeypatch, module):
     logged = []
     log = MagicMock()
     log.warning.side_effect = lambda message, *args: logged.append(message % args)

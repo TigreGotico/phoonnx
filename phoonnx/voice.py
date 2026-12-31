@@ -21,8 +21,9 @@ from phoonnx.alignment import UNSET, ensure_alignment_session, fold_alignments
 # level_audio is a public name of this module
 from phoonnx.audio import (AudioChunk, PhonemeAlignment as PhonemeAlignment, level_audio as level_audio,
                            stretched_counts, write_wav)
-from phoonnx.config import VoiceConfig, SynthesisConfig, Alphabet, _voice_phonemizer, \
-    check_lang_supported, spoken_lang_id
+# voice_frontend is a public name of this module
+from phoonnx.config import (VoiceConfig, SynthesisConfig, Alphabet, _voice_phonemizer, check_lang_supported,
+                            spoken_lang_id, voice_frontend as voice_frontend)
 from phoonnx.engines import detect_engine, get_adapter
 from phoonnx.encoders import Encoder, Utterance, stages_of
 from phoonnx.engines.base import AdapterSynthesisRequest, BaseOnnxAdapter
