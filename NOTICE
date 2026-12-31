@@ -9,7 +9,7 @@ https://github.com/rhasspy/piper (src/python/piper_train)
 
 phoonnx_train/vits/
 phoonnx_train/norm_audio/
-parts of phoonnx_train/preprocess.py, phoonnx_train/engines/vits.py and
+parts of phoonnx_train/preprocess/, phoonnx_train/engines/vits.py and
 phoonnx_train/optispeech/dataset/feature_extractors/__init__.py
 ------------------------------------------------------------------------------
 

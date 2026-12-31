@@ -69,6 +69,11 @@ def streaming_graphs(model_path, config_dict: dict, config_dir: str,
     return model_path, params, streams
 
 
+def reads_tokenizer_json(engine: Optional[str]) -> bool:
+    """Whether a voice of *engine* is tokenized by its ``tokenizer.json``, with no vocab or tokens file."""
+    return engine in list_engines() and get_adapter(engine).READS_TOKENIZER_JSON
+
+
 def check_num_symbols(config: VoiceConfig, adapter: BaseOnnxAdapter, source: object) -> None:
     """Raise VoiceLoadError when a VITS-family vocabulary uses an id the embedding does not have.
 
