@@ -20,7 +20,9 @@ norm), tilt [n_tok] (vocal effort: log 2-5 kHz / 50 Hz-1 kHz power), f0
 
 import json
 import logging
+import multiprocessing
 import os
+import threading
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
@@ -162,7 +164,14 @@ def speaker_f0_range(rows, sr, n=160, seed=0):
     return m / 2.2, upper
 
 
+def _end_with_parent():
+    multiprocessing.parent_process().join()
+    os._exit(1)
+
+
 def _init(checkpoint, sr, f0_range=None):
+    # a worker of ProcessPoolExecutor waits for work without end when its parent is killed
+    threading.Thread(target=_end_with_parent, daemon=True).start()
     torch.set_num_threads(1)
     if f0_range:
         _STATE["fmin"], _STATE["fmax"] = f0_range

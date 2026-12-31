@@ -8,6 +8,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -54,29 +55,41 @@ def _preprocess(root, sentences, *options):
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def _extract_in_a_subprocess(root, program):
-    """Exit code and output of the extract step over one tone; the test fails after 60 s.
+def _start_extract(root, program, rows=1):
+    """The extract step over ``rows`` rows of one tone, in a process group of its own.
 
-    ``program`` is what the interpreter runs. The step has its own process group, so the
-    time limit ends its workers too.
+    ``program`` is what the interpreter runs. The output goes to ``root/log``.
     """
     torch.save(_tone(100), root / "a.pt")
     (root / "config.json").write_text(json.dumps({"audio": {"sample_rate": 22050}}))
-    (root / "dataset.jsonl").write_text(json.dumps({"audio_path": "/x/a.wav", "audio_norm_path": str(root / "a.pt")}))
+    (root / "dataset.jsonl").write_text("".join(
+        json.dumps({"audio_path": f"/x/{i}.wav", "audio_norm_path": str(root / "a.pt")}) + "\n" for i in range(rows)))
     command = [sys.executable, *program, "--dataset-dir", str(root), "--checkpoint", str(root / "none.ckpt"),
                "--max-workers", "2"]
     path = os.pathsep.join(filter(None, [str(ROOT), os.environ.get("PYTHONPATH")]))
-    with open(root / "log", "w+") as log:
-        process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, env={**os.environ, "PYTHONPATH": path},
-                                   start_new_session=True)
-        try:
-            code = process.wait(timeout=60)
-        except subprocess.TimeoutExpired:
-            os.killpg(process.pid, signal.SIGKILL)
-            process.wait()
-            raise AssertionError("the extract step did not end in 60 s") from None
-        log.seek(0)
-        return code, log.read()
+    with open(root / "log", "w") as log:
+        return subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, env={**os.environ, "PYTHONPATH": path},
+                                start_new_session=True)
+
+
+def _extract_in_a_subprocess(root, program):
+    """Exit code and output of the extract step; the test fails after 60 s."""
+    process = _start_extract(root, program)
+    try:
+        code = process.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
+        raise AssertionError("the extract step did not end in 60 s") from None
+    return code, (root / "log").read_text()
+
+
+def _alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
 
 
 # a worker that the system kills during a row, as the out-of-memory killer does
@@ -98,6 +111,30 @@ def killed(row):
 
 if __name__ == "__main__":
     extract._init, extract._work = no_model, killed
+    extract.main(sys.argv[1:])
+"""
+
+
+# workers that stay in a row; the model is not loaded, so the real initializer runs
+SLOW_WORKER = """
+import os
+import sys
+import time
+from pathlib import Path
+from types import SimpleNamespace
+
+from phoonnx_train.xvits import extract
+
+extract.load_model = lambda checkpoint: SimpleNamespace(model_g=None)
+
+
+def slow(row):
+    (Path(__file__).parent / f"worker-{os.getpid()}").touch()
+    time.sleep(600)
+
+
+if __name__ == "__main__":
+    extract._work = slow
     extract.main(sys.argv[1:])
 """
 
@@ -245,6 +282,32 @@ class ScriptTest(unittest.TestCase):
             code, output = _extract_in_a_subprocess(Path(d), [str(script)])
         self.assertEqual(code, 1, output)
         self.assertIn("a worker of the extract step ended", output)
+
+    def test_extract_workers_end_when_the_step_is_killed(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "slow_worker.py").write_text(SLOW_WORKER)
+            # two chunks of 8 rows: one for each worker
+            process = _start_extract(root, [str(root / "slow_worker.py")], rows=16)
+            try:
+                end = time.monotonic() + 60
+                while len(started := list(root.glob("worker-*"))) < 2:
+                    self.assertIsNone(process.poll(), (root / "log").read_text())
+                    self.assertLess(time.monotonic(), end, "the workers did not start in 60 s")
+                    time.sleep(0.1)
+                workers = [int(f.name.removeprefix("worker-")) for f in started]
+                process.kill()  # as subprocess.run does to the step after Ctrl-C on a recipe run
+                process.wait()
+                end = time.monotonic() + 20
+                while any(map(_alive, workers)) and time.monotonic() < end:
+                    time.sleep(0.1)
+                self.assertEqual([pid for pid in workers if _alive(pid)], [], "workers alive 20 s after the step")
+            finally:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)  # the step and each worker of it
+                except ProcessLookupError:
+                    pass
+                process.wait()
 
     def test_synthesize_lowers_the_level_of_a_style_with_a_negative_gain(self):
         class Model:
