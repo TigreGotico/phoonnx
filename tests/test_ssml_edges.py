@@ -1,6 +1,7 @@
 """SSML edge cases: odd XML, hostile and huge input, and what streaming does with the audio."""
 from __future__ import annotations
 
+import gc
 import time
 from dataclasses import replace
 from types import SimpleNamespace
@@ -187,7 +188,14 @@ def test_reading_cost_grows_in_proportion_to_the_size_of_the_document(wrapper):
             best = min(best, time.perf_counter() - started)
         return best
 
-    small, large = cost(10_000), cost(40_000)
+    # The collector scans every object that earlier tests left alive each time the reader makes
+    # enough new ones, and that cost grows with the document. It is not a cost of the reader.
+    gc.collect()
+    gc.disable()
+    try:
+        small, large = cost(10_000), cost(40_000)
+    finally:
+        gc.enable()
     assert large < 9 * max(small, 0.01), (small, large)
 
 

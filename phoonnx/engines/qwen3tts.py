@@ -48,15 +48,15 @@ HuggingFace's ``MinNewTokensLengthLogitsProcessor`` class; the two are behaviora
 identical here because every call starts from an empty cache (``step`` is always
 tokens-generated-so-far, never an offset into a pre-filled prompt).
 """
-import re
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import onnxruntime
 
 from phoonnx.engines.base import (
-    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, pack_sentences,
+    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter,
 )
+from phoonnx.engines.text_chunks import paragraph_chunker
 from phoonnx.providers import make_session
 from phoonnx.tokenizer import BPETokenizer
 from phoonnx.util import LOG
@@ -165,18 +165,7 @@ def resolve_language_id(language: str, speaker: str) -> Optional[int]:
     return LANGUAGE_IDS[language]
 
 
-def chunk_text(text: str, max_len: int = MAX_CHUNK_CHARS) -> List[str]:
-    """Pack whole sentences into chunks of at most ``max_len`` characters.
-
-    One chunk is one autoregressive pass. Sentence boundaries come from
-    ``quebra_frases``, the splitter the rest of phoonnx uses.
-    """
-    chunks: List[str] = []
-    for paragraph in (p.strip() for p in re.split(r"\n\s*\n+", text.strip())):
-        if not paragraph:
-            continue
-        chunks.extend(pack_sentences(paragraph, max_len))
-    return chunks or ([text.strip()] if text.strip() else [])
+chunk_text = paragraph_chunker(MAX_CHUNK_CHARS)
 
 
 def apply_logits_processors(logits: np.ndarray, generated: List[int],

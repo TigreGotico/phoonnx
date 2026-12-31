@@ -1,10 +1,10 @@
-"""docs/voice_qa.md is what tools/build_voice_table.py writes from docs/data/voice_qa.json."""
+"""docs/voice_qa.md is what scripts/build_voice_table.py writes from docs/data/voice_qa.json."""
 import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "scripts"))
 import build_voice_table  # noqa: E402
 import pytest  # noqa: E402
 import voice_qa  # noqa: E402

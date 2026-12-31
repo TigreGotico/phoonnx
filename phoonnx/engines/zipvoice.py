@@ -26,7 +26,7 @@ from typing import Any, Dict, Optional
 import numpy as np
 import onnxruntime
 
-from phoonnx.audio_fx import resample_rate
+from phoonnx.audio import resample
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
 from phoonnx.providers import make_session
 
@@ -80,7 +80,7 @@ class ZipVoiceAdapter(BaseOnnxAdapter):
 
     def _prompt_mel(self, audio: np.ndarray, sr: int):
         """ref wav -> 24kHz -> rms-norm to target_rms -> log-mel * feat_scale ([1,T,100])."""
-        audio = resample_rate(np.asarray(audio, np.float32).reshape(-1), int(sr), self.SAMPLE_RATE)
+        audio = resample(np.asarray(audio, np.float32).reshape(-1), int(sr), self.SAMPLE_RATE)
         rms = float(np.sqrt(np.mean(audio ** 2)) + 1e-9)
         audio = audio * self.TARGET_RMS / rms
         mel = self.mel.run(None, {"waveform": audio[None, :].astype(np.float32)})[0]   # [1,100,T]

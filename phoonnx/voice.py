@@ -4,10 +4,8 @@ The engine adapters of ``phoonnx.engines`` do the ONNX input and output, so one 
 """
 import copy
 import json
-import os.path
 import threading
 import wave
-from collections import deque
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from functools import cached_property
@@ -20,23 +18,24 @@ import onnxruntime
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 
 from phoonnx.alignment import UNSET, ensure_alignment_session, fold_alignments
-from phoonnx.audio import AudioChunk, PhonemeAlignment, level_audio, stretched_counts, write_wav
-from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, Engine, _voice_phonemizer, \
+from phoonnx.audio import AudioChunk, PhonemeAlignment as PhonemeAlignment, level_audio, stretched_counts, write_wav
+from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, _voice_phonemizer, \
     check_lang_supported, get_text_casing, spoken_lang_id, voice_frontend, without_normalizer
 from scriptconv.graph import DEFAULT_GRAPH
 from phoonnx.engines import detect_engine, get_adapter
-from phoonnx.engines.xvits import XVitsAdapter
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, stages_of
 from phoonnx.engines.base import AdapterSynthesisRequest, BaseOnnxAdapter
 from scriptconv.phonemizers.base import BasePhonemizer, PhonemizedChunks
-from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads
+from phoonnx.providers import ProviderSpec
 from phoonnx.reference_audio import load_reference_audio
 from phoonnx import audio_fx
 from phoonnx.ssml import Piece, parse_ssml
-from phoonnx.ssml.pieces import Mark
-from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError, VoiceLoadError
+from phoonnx.ssml.render import Renderer
+from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError
 from phoonnx.language_readers import LanguageReaders
-from phoonnx.loading import adapter_name, check_num_symbols, streaming_graphs
+# streaming_graphs is a public name of this module
+from phoonnx.loading import (adapter_name, check_num_symbols, open_session, read_voice_files,
+                             streaming_graphs as streaming_graphs)
 from phoonnx.phonemic import inline_blocks, phonemic_chunks, respell_rhotics
 from phoonnx.postprocess import PostProcessing, PostRun
 from phoonnx.provenance import check_provenance, has_provenance_block
@@ -148,6 +147,7 @@ class TTSVoice:
                 phoneme_lengths=np.array([1], dtype=np.int64),
                 speaker_id=0,
                 language_id=0,
+                # Not _voice_params(): the adapter's defaults only, with no inference block or engine_params.
                 params=dict(self._engine_defaults),
             )
             self.adapter.synthesize(request, self.session)
@@ -203,68 +203,23 @@ class TTSVoice:
         """
         if config_path is None:
             config_path = f"{model_path}.json"
-
-        if not os.path.isfile(config_path):
-            raise VoiceLoadError(f"No voice config at {config_path}; pass config_path to TTSVoice.load")
-        with open(config_path, "r", encoding="utf-8") as config_file:
-            config_dict = json.load(config_file)
-
-        vocab_dict = {}
-        tokenizer_dict = {}
-        if vocab_path and os.path.isfile(vocab_path):
-            with open(vocab_path, "r", encoding="utf-8") as vocab_file:
-                vocab_dict = json.load(vocab_file)
-            if tokenizer_config_path and os.path.isfile(tokenizer_config_path):
-                with open(tokenizer_config_path, "r", encoding="utf-8") as tokenizer_file:
-                    tokenizer_dict = json.load(tokenizer_file)
-        resolved_providers = resolve_providers(providers)
-        resolved_threads = resolve_threads(threads)
-
-        model_path, config_params, streams = streaming_graphs(
-            model_path, config_dict, os.path.dirname(os.path.abspath(config_path)), engine_params)
-        if config_params:
-            config_dict["engine_params"] = config_params
-
-        session = make_session(model_path, providers=resolved_providers, threads=resolved_threads)
-
-        # Auto-detect engine adapter from config + session
-        adapter = get_adapter("vits_streaming") if streams else detect_engine(config=config_dict, session=session)
-
-        # Engines load auxiliary graphs of their own (vocoders, speaker encoders, text encoders) on
-        # these providers and threads. A caller key wins over them; they win over a config key.
-        engine_params = dict(engine_params or {})
-        engine_params.setdefault("providers", resolved_providers)
-        if resolved_threads is not None:
-            engine_params.setdefault("threads", resolved_threads)
+        config_dict, vocab_dict, tokenizer_dict = read_voice_files(config_path, vocab_path, tokenizer_config_path)
+        session, adapter, model_path, engine_params = open_session(
+            model_path, config_path, config_dict, engine_params, providers, threads)
 
         try:
             voice_config = VoiceConfig.from_dict(
-                config_dict,
-                vocab=vocab_dict,
-                tokenizer_config=tokenizer_dict,
-                alphabet=alphabet_str,
-                tokens_txt=phonemes_txt,
-                lang_code=lang_code,
-                phonemizer_lang=phonemizer_lang,
-                phoneme_type=phoneme_type_str,
-                # an x-vits voice has a Piper config that names no engine
-                engine=Engine.XVITS if isinstance(adapter, XVitsAdapter) else None,
-                engine_params=engine_params,
-            )
+                config_dict, vocab=vocab_dict, tokenizer_config=tokenizer_dict, alphabet=alphabet_str,
+                tokens_txt=phonemes_txt, lang_code=lang_code, phonemizer_lang=phonemizer_lang,
+                phoneme_type=phoneme_type_str, engine=adapter.ENGINE, engine_params=engine_params)
         except (UnicodeDecodeError, json.JSONDecodeError):
             raise  # an unreadable tokens file, not a fault of the config
         except ValueError as e:
             raise ValueError(f"{config_path}: {e}") from e
-
         if "num_symbols" in config_dict:
             check_num_symbols(voice_config, adapter, config_path)
 
-        voice = TTSVoice(
-            config=voice_config,
-            session=session,
-            adapter=adapter,
-            model_path=str(model_path),
-        )
+        voice = TTSVoice(config=voice_config, session=session, adapter=adapter, model_path=str(model_path))
         if frontend is not None:
             voice = voice.with_frontend(frontend)
         if warmup:
@@ -597,8 +552,8 @@ class TTSVoice:
 
     def _voice_length_scale(self) -> Any:
         """The voice's own length scale, the one a call's is measured against: the voice's
-        ``engine_params``, then its ``inference`` block, then the engine's default, then 1.
-        It is the order in which :meth:`_request` merges them."""
+        ``engine_params``, then its ``inference`` block, then the engine's default, then 1."""
+        # Unlike _voice_params(), a None in engine_params falls through to the next layer, and the last value is 1.
         for value in (self.config.engine_params.get("length_scale"), self.config.length_scale,
                       self._engine_defaults.get("length_scale")):
             if value is not None:
@@ -657,6 +612,7 @@ class TTSVoice:
         audio = level_audio(audio, syn_config, self.config.sample_rate)
         volume = syn_config.audio.volume
         if isinstance(self.adapter, BaseOnnxAdapter):
+            # Not _call_params(): no adapter defaults, inference block or call scales reach output_gain.
             volume *= self.adapter.output_gain({**self.config.engine_params, **syn_config.extra})
         if volume == 1.0:
             return np.clip(audio, -1.0, 1.0).astype(np.float32, copy=False)
@@ -712,25 +668,8 @@ class TTSVoice:
     ) -> Iterable[AudioChunk]:
         """Synthesize SSML, yielding silence, speech and sound chunks in order.
 
-        The markup is read by :func:`phoonnx.ssml.parse_ssml`. ``<break>``, ``<p>`` and ``<s>``
-        become silence; ``<prosody rate>`` and ``<emphasis>`` change the length scale (a rate of
-        1.25 is ``length_scale / 1.25``); ``<prosody volume>`` scales the samples; ``<prosody
-        pitch>`` is made by an engine with pitch controls of its own (``pitch_shift_params``), and
-        else shifts the finished audio (:mod:`phoonnx.audio_fx`), as ``vocal-tract-length`` always
-        does; ``<prosody range>`` reaches only an engine with a range control
-        (``pitch_range_params``);
-        ``<prosody duration>`` and ``amazon:max-duration`` stretch the speech to the time asked
-        for (within a factor of two); ``<lang>`` (or ``xml:lang`` on any element) picks the language
-        id of a multilingual voice when it has one, and the language of an engine that is told the
-        tag itself (SuperTonic; a monolingual voice says the words in its own
-        language); :meth:`scriptconv.frontend.TextFrontend.say_as` of :attr:`frontend` reads
-        ``<say-as>``; ``<sub>`` and ``<phoneme>`` are read as words and phonemes;
-        ``<amazon:effect>`` whispers, softens or compresses the audio; ``<amazon:auto-breaths>`` and
-        ``<amazon:breath>`` add breaths; an expletive is a bleep. A text that is not SSML is
-        synthesized as it is.
-
-        Silences are exactly ``rate * ms // 1000`` samples, and speech that starts or stops on a
-        loud sample is faded over a few milliseconds so a join does not click.
+        A text that is not SSML is synthesized as it is. What each element does is in
+        ``docs/ssml.md``.
 
         :param ssml: A ``<speak>`` document, or plain text.
         :param syn_config: Base synthesis configuration; each piece adjusts a copy.
@@ -745,138 +684,16 @@ class TTSVoice:
         """
         base = self._resolve_reference(syn_config or SynthesisConfig())
         post = self._post.start(base)  # one for all pieces: one rate
-        base_length = base.length_scale
-        if base_length is None:
-            # the voice's own length scale, in the order _request merges it
-            base_length = self.config.engine_params.get("length_scale")
-        if base_length is None:
-            base_length = self.config.length_scale
-        if base_length is None:
-            base_length = self._engine_defaults.get("length_scale", 1.0)
-        # The language of the text where the markup says none: the caller's, which an engine
-        # that is told the tag may also get as SynthesisConfig.language, else the voice's.
-        asked = base.language if self.takes_language(base.language) else None
-        if isinstance(asked, int):  # an id of lang_id_map: the markup reads codes
-            asked = next(code for code, ident in self.config.lang_id_map.items() if ident == asked)
-        voice_lang = lang or asked or self.config.lang_code
-        # Set by the first speech chunk: voice conversion and super-resolution can move it off
-        # the model's own rate, and every chunk of one stream must share it.
-        rate: Optional[int] = None
-        waiting: deque = deque()  # sounds and marks ahead of the first speech, made once rate is known
-        written = 0  # samples yielded so far
-        noises = 0  # whispers and breaths made so far: each gets its own seed
-
-        def elapsed() -> float:
-            return written / rate if rate else 0.0
-
-        def passed(chunk: AudioChunk) -> AudioChunk:
-            nonlocal written, rate
-            rate = chunk.sample_rate
-            written += len(chunk.audio_float_array)
-            return chunk
-
-        def next_seed() -> Dict[str, int]:
-            nonlocal noises
-            noises += 1
-            return {} if seed is None else {"seed": seed + noises}
-
-        def silence(samples: int, at_rate: int) -> AudioChunk:
-            return AudioChunk(sample_rate=at_rate, sample_width=2, sample_channels=1,
-                              audio_float_array=np.zeros(samples, dtype=np.float32))
-
-        def tone(kind: str, ms: int, volume: float, at_rate: int) -> AudioChunk:
-            samples = audio_fx.beep(at_rate, ms) if kind == "beep" else audio_fx.breath(
-                at_rate, ms, volume, **next_seed())
-            exact = at_rate * ms // 1000  # not int(at_rate * ms / 1000): a float can land under it
-            if len(samples) != exact:
-                samples = np.pad(samples[:exact], (0, max(0, exact - len(samples))))
-            return AudioChunk(sample_rate=at_rate, sample_width=2, sample_channels=1,
-                              audio_float_array=samples)
-
-        def lead_in(pause_ms: int, marks: Sequence[Mark], at_rate: int) -> Iterable[AudioChunk]:
-            """A pause with its marks inside it, each at the millisecond it was written at."""
-            done_ms = 0
-            for mark in marks:
-                at = min(max(mark.at_ms, done_ms), pause_ms)
-                if at > done_ms:
-                    yield passed(silence(at_rate * at // 1000 - at_rate * done_ms // 1000, at_rate))
-                    done_ms = at
-                if on_mark is not None:
-                    on_mark(mark.name, elapsed())
-            if pause_ms > done_ms:
-                yield passed(silence(at_rate * pause_ms // 1000 - at_rate * done_ms // 1000, at_rate))
-
-        def sound(piece: Piece, at_rate: int) -> Iterable[AudioChunk]:
-            """A piece with no words: its pause and marks, then its sound if it has one."""
-            yield from lead_in(piece.pause_ms, piece.marks, at_rate)
-            if piece.sound is not None:
-                yield passed(tone(piece.sound.kind, piece.sound.ms, piece.sound.volume, at_rate))
-
-        for piece in parse_ssml(ssml, voice_lang, self.frontend, self.adapter.takes_symbols):
-            if piece.sound is not None or not piece.text:
-                if rate is None:
-                    waiting.append(piece)
-                else:
-                    yield from sound(piece, rate)
-                continue
-            lead = [piece.pause_ms, piece.marks]
-
-            def before_audio(at_rate: int) -> Iterable[AudioChunk]:
-                """The sounds still waiting, then the pause and the marks, ahead of a piece's audio."""
-                while waiting:
-                    yield from sound(waiting.popleft(), at_rate)
-                pause_ms, marks = lead
-                lead[:] = [0, ()]
-                yield from lead_in(pause_ms, marks, at_rate)
-
-            settings: Dict[str, Any] = {}
-            if piece.rate != 1.0:
-                settings["length_scale"] = base_length / piece.rate
-            if piece.volume != 1.0:
-                settings["audio"] = replace(base.audio, volume=base.audio.volume * piece.volume)
-            spoken_in = piece.voice_lang or piece.lang
-            lang_id = spoken_lang_id(self.config.lang_id_map, spoken_in)
-            if lang_id is not None:
-                settings["language"] = lang_id
-            elif self.takes_language(spoken_in):
-                settings["language"] = spoken_in
-            elif self.takes_language(base.language):
-                # A language the model lacks keeps the voice's own, not the one the call asked.
-                settings["language"] = None
-            native, shifted = self._native_pitch(piece, base)
-            if native:
-                settings["extra"] = {**base.extra, **native}
-            piece_config = replace(base, **settings) if settings else base
-            # The engine made the prosody pitch itself: only the vocal tract is left to the audio.
-            effects_piece = replace(piece, pitch=piece.tract) if shifted else piece
-            if rate is not None:
-                # The silence and the marks ahead of this speech do not wait for it to be made: a
-                # listener should not wait for the model to hear the pause they asked for.
-                yield from before_audio(rate)
-            spoken = self.synthesize(piece.text, syn_config=piece_config,
-                                     include_alignments=include_alignments, _post_run=post)
-            if piece.duration_ms is not None or piece.max_duration_ms is not None:
-                spoken = self._fitted(list(spoken), piece)
-            for index, chunk in enumerate(spoken):
-                # Silence is made at the rate of the speech that follows it, which post-processing
-                # (e.g. super-resolution) may have moved off the model's native rate.
-                yield from before_audio(chunk.sample_rate)
-                if piece.breaths and index and index % piece.breaths.every == 0:
-                    yield passed(tone("breath", piece.breaths.ms, piece.breaths.volume, chunk.sample_rate))
-                chunk = self._with_effects(chunk, effects_piece,
-                                           seed=None if seed is None else seed + 1000 + index)
-                yield passed(self._declicked(chunk))
-            # A piece that made no audio still owes its pause and its marks.
-            yield from before_audio(rate or self.config.sample_rate)
-        for piece in waiting:  # no words at all: the model's own rate
-            yield from sound(piece, self.config.sample_rate)
+        renderer = Renderer(self, base, post, lang, include_alignments, on_mark, seed)
+        yield from renderer.chunks(parse_ssml(ssml, renderer.voice_lang, self.frontend,
+                                              self.adapter.takes_symbols))
 
     def _native_pitch(self, piece: Piece, base: SynthesisConfig) -> Tuple[Dict[str, Any], bool]:
         """The engine's own pitch keys for a piece's ``<prosody pitch>`` and ``range``, and
         whether they make the pitch shift (else it is left to the finished audio).
 
-        The keys build on the engine's settings as the call resolves them: its defaults, the
-        voice's ``engine_params``, then the call's ``extra``. The range is applied first, then
+        The keys build on the engine's defaults, the voice's ``engine_params``, then the call's
+        ``extra``. The range is applied first, then
         the shift. The part of the pitch that ``vocal-tract-length`` asks for is never sent to
         the engine: it moves the formants too, which only the audio shift does.
         """
@@ -885,6 +702,7 @@ class TTSVoice:
         pitch_range = piece.pitch_range
         if not semitones and pitch_range == 1.0:
             return {}, False
+        # Not _call_params(): the pitch hooks get no inference block and no call scales.
         params = {**self._engine_defaults,
                   **self.config.engine_params, **base.extra}
         session = self.session
@@ -920,65 +738,6 @@ class TTSVoice:
             return None if speaker is None else int(speaker)
         except (TypeError, ValueError):
             return None
-
-    @staticmethod
-    def _fitted(chunks: list, piece: Piece) -> list:
-        """`chunks` stretched or squeezed together to the piece's ``duration`` (or under its maximum).
-
-        The factor is the same for every chunk and stays within 0.5 to 2: past that the speech is
-        not speech any more, and the nearest the limit allows is as close as it gets. The phoneme
-        samples and alignments of a chunk are stretched with its audio, so they still sum to it.
-        """
-        spoken = sum(len(c.audio_float_array) / c.sample_rate for c in chunks)
-        if not chunks or spoken <= 0:
-            return chunks
-        target = (piece.duration_ms / 1000.0) if piece.duration_ms is not None else spoken
-        if piece.max_duration_ms is not None:
-            target = min(target, piece.max_duration_ms / 1000.0)
-        factor = min(2.0, max(0.5, target / spoken))
-        if abs(factor - 1.0) < 0.02:
-            return chunks
-        fitted = []
-        for chunk in chunks:
-            audio = audio_fx.time_stretch(np.asarray(chunk.audio_float_array, dtype=np.float32),
-                                          factor, chunk.sample_rate)
-            ratio = len(audio) / max(1, len(chunk.audio_float_array))
-            samples, alignments = chunk.phoneme_id_samples, chunk.phoneme_alignments
-            if samples is not None:
-                samples = stretched_counts(samples, ratio)
-            if alignments is not None:
-                counts = stretched_counts([a.num_samples for a in alignments], ratio)
-                alignments = [PhonemeAlignment(a.phoneme, int(n)) for a, n in zip(alignments, counts)]
-            fitted.append(replace(chunk, audio_float_array=audio, phoneme_id_samples=samples,
-                                  phoneme_alignments=alignments,
-                                  _audio_int16_array=None, _audio_int16_bytes=None))
-        return fitted
-
-    @staticmethod
-    def _declicked(chunk: AudioChunk) -> AudioChunk:
-        """`chunk`, faded in or out where it would start or stop on a loud sample (else itself)."""
-        samples = np.asarray(chunk.audio_float_array, dtype=np.float32)
-        smoothed = audio_fx.declick(samples, chunk.sample_rate)
-        if smoothed is samples or len(samples) < 2:
-            return chunk
-        return replace(chunk, audio_float_array=smoothed, _audio_int16_array=None, _audio_int16_bytes=None)
-
-    @staticmethod
-    def _with_effects(chunk: AudioChunk, piece: Piece, seed: Optional[int] = None) -> AudioChunk:
-        """`chunk` with the piece's pitch shift and effects applied (the chunk itself if none)."""
-        if not piece.pitch and not piece.effects:
-            return chunk
-        samples = np.asarray(chunk.audio_float_array, dtype=np.float32)
-        if piece.pitch:
-            samples = audio_fx.pitch_shift(samples, chunk.sample_rate, piece.pitch)
-        if "whisper" in piece.effects:
-            samples = audio_fx.whisper(samples, chunk.sample_rate, **({} if seed is None else {"seed": seed}))
-        if "soft" in piece.effects:
-            samples = audio_fx.soft(samples, chunk.sample_rate)
-        if "drc" in piece.effects:
-            samples = audio_fx.compress(samples, chunk.sample_rate)
-        return replace(chunk, audio_float_array=samples,
-                       _audio_int16_array=None, _audio_int16_bytes=None)
 
     def _speaker_id(self, speaker: Optional[Union[int, str]]) -> Optional[Union[int, str]]:
         """The speaker that the engine gets: the id of a name in the voice's
@@ -1075,42 +834,30 @@ class TTSVoice:
         audio = None if reference.audio is None else load_reference_audio(reference.audio)
         return replace(config, reference=replace(reference, audio=audio, text=None), extra=extra)
 
-    def _request(
-            self, phoneme_ids: Sequence[int], syn_config: SynthesisConfig,
-            streams: Optional[Mapping[str, Sequence[int]]] = None,
-            text: Optional[str] = None,
-    ) -> AdapterSynthesisRequest:
-        """The engine request for one id sequence, with the parameters merged from the
-        adapter, the voice config and *syn_config*."""
-        phoneme_ids_array = np.expand_dims(
-            np.array(phoneme_ids, dtype=np.int64), 0
-        )
-        phoneme_ids_lengths = np.array(
-            [phoneme_ids_array.shape[1]], dtype=np.int64
-        )
-        # Merge defaults from adapter → VoiceConfig → SynthesisConfig
-        params = dict(self._engine_defaults)
-        # Override with voice-config level defaults
-        params.update({
-            k: v for k, v in {
-                "noise_scale": self.config.noise_scale,
-                "length_scale": self.config.length_scale,
-                "noise_w_scale": self.config.noise_w_scale,
-            }.items() if v is not None
-        })
-        # Override with any engine-specific extras from voice config
-        params.update(self.config.engine_params)
-        # The voice's own length scale, before the call changes it
-        voice_length = params.get("length_scale")
-        # Override with per-call SynthesisConfig
-        if syn_config.noise_scale is not None:
-            params["noise_scale"] = syn_config.noise_scale
-        if syn_config.length_scale is not None:
-            params["length_scale"] = syn_config.length_scale
-        if syn_config.noise_w_scale is not None:
-            params["noise_w_scale"] = syn_config.noise_w_scale
-        # Engine-specific extras from SynthesisConfig
-        params.update(syn_config.extra)
+    def _voice_params(self) -> Dict[str, Any]:
+        """The voice's own engine parameters before a call: the adapter's defaults, then the
+        config's ``inference`` block, then ``engine_params``. An unset ``inference`` scale is
+        skipped; a ``None`` in ``engine_params`` wins."""
+        inference = {"noise_scale": self.config.noise_scale,
+                     "length_scale": self.config.length_scale,
+                     "noise_w_scale": self.config.noise_w_scale}
+        return {**self._engine_defaults,
+                **{key: value for key, value in inference.items() if value is not None},
+                **self.config.engine_params}
+
+    def _call_params(self, syn_config: SynthesisConfig) -> Dict[str, Any]:
+        """:meth:`_voice_params`, then the call's scales, then its ``extra``. An unset scale is
+        skipped; a ``None`` in ``extra`` wins."""
+        scales = {"noise_scale": syn_config.noise_scale,
+                  "length_scale": syn_config.length_scale,
+                  "noise_w_scale": syn_config.noise_w_scale}
+        return {**self._voice_params(),
+                **{key: value for key, value in scales.items() if value is not None},
+                **syn_config.extra}
+
+    def _set_speed_keys(self, params: Dict[str, Any], voice_length: Any,
+                        syn_config: SynthesisConfig) -> None:
+        """Set the engine's own speed keys in *params* from its length scale."""
         # An engine with a speed key of its own gets it from the length scale,
         # unless the voice config or the call names that key itself. A call that
         # changes the length scale (an SSML rate, or a length_scale of its own)
@@ -1130,6 +877,24 @@ class TTSVoice:
                                if key in named and key not in extra and normal.get(key)
                                and isinstance(named[key], (int, float))
                                and not isinstance(named[key], bool)})
+
+    def _request(
+            self, phoneme_ids: Sequence[int], syn_config: SynthesisConfig,
+            streams: Optional[Mapping[str, Sequence[int]]] = None,
+            text: Optional[str] = None,
+    ) -> AdapterSynthesisRequest:
+        """The engine request for one id sequence, with the parameters merged from the
+        adapter, the voice config and *syn_config*."""
+        phoneme_ids_array = np.expand_dims(
+            np.array(phoneme_ids, dtype=np.int64), 0
+        )
+        phoneme_ids_lengths = np.array(
+            [phoneme_ids_array.shape[1]], dtype=np.int64
+        )
+        # The voice's own length scale, before the call changes it
+        voice_length = self._voice_params().get("length_scale")
+        params = self._call_params(syn_config)
+        self._set_speed_keys(params, voice_length, syn_config)
         # Voice cloning: hand the cloning adapter the reference clip and — for
         # in-context engines (ZipVoice) — the prompt tokens of its transcription.
         reference = syn_config.reference or SpeakerReference()
