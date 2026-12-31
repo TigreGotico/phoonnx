@@ -359,11 +359,15 @@ def test_two_marks_take_two_silences(middle):
     assert [100 + 1000 * n / RATE for n in added] == [pytest.approx(225, abs=6), pytest.approx(375, abs=6)]
 
 
-def test_a_silence_with_two_marks_is_widened_once():
-    """The sound between the two marks cannot be heard, so they share one silence."""
-    audio = _speech(0.5, -0.3, 0.5)
-    spans = [("comma", RATE * 5 // 10, RATE * 6 // 10), ("semicolon", RATE * 7 // 10, RATE * 8 // 10)]
-    assert [bool(n) for n in widen(audio, RATE, spans, Pauses(comma=800, semicolon=900))[1]] == [True, False]
+@pytest.mark.parametrize("between, second", [
+    (np.zeros(RATE // 5, np.float32), 0.7),  # the sound between the two marks cannot be heard
+    (0.03 * _tone(RATE // 50), 0.605),  # it is faint, and the second mark has no silence of its own
+])
+def test_a_silence_with_two_marks_is_widened_once(between, second):
+    audio = np.concatenate([_speech(0.5, -0.1), between, _speech(0.5)])
+    spans = [("comma", RATE // 2, RATE * 6 // 10), ("semicolon", int(second * RATE), int(second * RATE) + RATE // 100)]
+    out, _ = widen(audio, RATE, spans, Pauses(comma=800, semicolon=900))
+    assert max(_silences([SimpleNamespace(audio_float_array=out)])) == pytest.approx(0.75 * 800, abs=30)
 
 
 def test_a_mark_with_no_silence_near_it_is_left_alone():
