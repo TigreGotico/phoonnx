@@ -29,15 +29,15 @@ class Renderer:
 
     def __init__(self, voice: TTSVoice, base: SynthesisConfig, post: PostRun, lang: Optional[str],
                  include_alignments: bool, on_mark: Optional[Callable[[str, float], None]],
-                 seed: Optional[int], join: Join):
+                 seed: Optional[int], join: Optional[Join] = None):
         self.voice = voice
         self.base = base
         self.post = post
         self.include_alignments = include_alignments
         self.on_mark = on_mark
         self.seed = seed
-        self.join = join
-        self.voice_pauses = join.pauses
+        self.join = join or Join(None, shared=True)
+        self.voice_pauses = self.join.pauses
         base_length = base.length_scale
         if base_length is None:
             # Unlike voice._call_params(), a None in engine_params falls through, and extra is not read.
