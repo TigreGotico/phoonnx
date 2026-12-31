@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write docs/voice_qa.md from docs/data/voice_qa.json.
 
-Run ``python tools/build_voice_table.py`` after ``tools/voice_qa.py``.
+Run ``python scripts/build_voice_table.py`` after ``scripts/voice_qa.py``.
 ``tests/test_voice_table.py`` fails while docs/voice_qa.md differs from ``render()``.
 """
 import json
@@ -67,14 +67,14 @@ def render(records: list) -> str:
         "",
         "<!-- agent-hint",
         "covers: the ASR round trip of the default voice of each leader language, through the manual, index and plugin load paths",
-        "source: tools/voice_qa.py, docs/data/voice_qa.json, tools/build_voice_table.py",
-        "generated: yes, by tools/build_voice_table.py from docs/data/voice_qa.json",
-        "verify: .venv/bin/python -I tools/build_voice_table.py --check",
+        "source: scripts/voice_qa.py, docs/data/voice_qa.json, scripts/build_voice_table.py",
+        "generated: yes, by scripts/build_voice_table.py from docs/data/voice_qa.json",
+        "verify: .venv/bin/python -I scripts/build_voice_table.py --check",
         "see: voice_sweep.md, voice_manager.md",
         "-->",
         "",
         f"This table shows how well the default voice of each leader language speaks. "
-        f"`tools/voice_qa.py` measured it with phoonnx {', '.join(versions)} and wrote "
+        f"`scripts/voice_qa.py` measured it with phoonnx {', '.join(versions)} and wrote "
         f"`docs/data/voice_qa.json`. The plugin picks each voice from the language tag alone. "
         f"Each voice speaks two fixed sentences with a digit and punctuation through three load paths, except mwr, which has no sentence. "
         "A path cell gives the class and the mean WER of the two sentences. "
