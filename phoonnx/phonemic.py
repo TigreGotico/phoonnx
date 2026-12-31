@@ -1,38 +1,13 @@
 """Input that is already phonemes, and the inline ``[[...]]`` blocks of plain text."""
 import re
-from typing import Mapping, Optional
+from typing import Optional
 
 from scriptconv.graph import DEFAULT_GRAPH
 from scriptconv.phonemizers.base import BasePhonemizer, PhonemizedChunks
 
-from phoonnx.config import Alphabet, PhonemeType
+from phoonnx.config import Alphabet
 from phoonnx.engines.base import INLINE_BLOCK
 from phoonnx.util import LOG
-
-# Spellings of the r-coloured vowels for a voice whose map lacks the first one,
-# best first. ɹ comes before r because English phonemizers write ɹ.
-_RHOTIC_FALLBACKS = {
-    "ɝ": ("ɜɹ", "ɚ", "əɹ"),
-    "ɚ": ("əɹ",),
-}
-# espeak-ng writes the stressed r-coloured vowel of en-us and en-gb as ɜː, never ɜɹ.
-_ESPEAK_NURSE = "ɜː"
-
-
-def respell_rhotics(ipa: str, phoneme_map: Mapping[str, int],
-                    phoneme_type: Optional[PhonemeType] = None) -> str:
-    """Replace each r-coloured vowel that ``phoneme_map`` cannot encode with the
-    first fallback it can. For an espeak voice, ɝ becomes ɜː first. A vowel with no
-    such fallback stays in place, so the tokenizer warns about it."""
-    def held(spelling: str) -> bool:
-        return all(c in phoneme_map for c in spelling)
-
-    for vowel, fallbacks in _RHOTIC_FALLBACKS.items():
-        if vowel == "ɝ" and phoneme_type == PhonemeType.ESPEAK:
-            fallbacks = (_ESPEAK_NURSE, *fallbacks)
-        if not held(vowel):
-            ipa = ipa.replace(vowel, next(filter(held, fallbacks), vowel))
-    return ipa
 
 
 def phonemic_chunks(text: str, alphabet: Optional[Alphabet]) -> PhonemizedChunks:

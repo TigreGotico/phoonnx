@@ -374,7 +374,7 @@ def test_missing_snac_decoder_is_reported():
 
 def test_chunking_packs_whole_sentences():
     a = _adapter()
-    chunks = a.chunk_text("One two three. Four five six. Seven eight nine.", 20)
+    chunks = a.utterances("One two three. Four five six. Seven eight nine.", max_len=20)
     assert all(len(c) <= 20 for c in chunks)
     assert " ".join(chunks).split() == \
         "One two three. Four five six. Seven eight nine.".split()
@@ -382,7 +382,7 @@ def test_chunking_packs_whole_sentences():
 
 def test_chunking_splits_an_over_long_sentence_on_words():
     a = _adapter()
-    chunks = a.chunk_text(" ".join(["word"] * 40), 20)
+    chunks = a.utterances(" ".join(["word"] * 40), max_len=20)
     assert chunks and all(len(c) <= 20 for c in chunks)
     assert " ".join(chunks).split() == ["word"] * 40
 

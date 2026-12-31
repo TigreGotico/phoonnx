@@ -27,11 +27,47 @@ jobs:
       # The job installs the built wheel, which does not carry [tool.uv.sources], so torch would
       # come from PyPI with 3 GB of CUDA packages. These are the same extras, read from
       # pyproject.toml, which takes torch from the CPU index.
-      pre_install_pip: >-
+      pre_install_pip: &test_deps >-
         -r pyproject.toml --extra test --extra train --extra train-styletts2 --extra train-eval
         --extra train-data --extra train-optispeech --extra train-pyworld --extra train-features
       test_path: 'tests'
       system_deps: 'espeak-ng'
       # Two workers: with four, the training tests ran at once and the runner was shut down.
       # A test file stays on one worker, so its module state is not shared.
-      pytest_args: '-n 2 --dist loadfile --durations=20'
+      # The docs_verify job runs tests/test_docs_verify.py.
+      pytest_args: '-n 2 --dist loadfile --durations=20 --ignore=tests/test_docs_verify.py'
+      # The suite takes 20 to 30 minutes on a hosted runner, and the default limit of 30 cancels the job.
+      test_timeout_minutes: 45
+
+  # The verify line of each docs page, on one Python version. It installs what the build job
+  # installs. The reusable workflow cannot run here a second time: both calls would upload an
+  # artifact with the name build-result-3.14.
+  docs_verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    env:
+      UV_SYSTEM_PYTHON: "1"
+      UV_PRERELEASE: allow
+      TEST_DEPS: *test_deps
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install system packages
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq python3-dev libssl-dev espeak-ng
+      - name: Install the built package
+        run: |
+          pip install uv
+          uv pip install build wheel
+          # shellcheck disable=SC2086
+          uv pip install $TEST_DEPS
+          uv build
+          uv pip install dist/*.whl
+          uv pip install pytest
+      - name: Check the docs pages
+        run: pytest tests/test_docs_verify.py -v --durations=20

@@ -11,11 +11,11 @@ from phoonnx.engines.magpie import (
     BYTE_TOKENIZER_PREFIX,
     CHAR_LANGUAGES,
     IPA_PHONEMIZERS,
-    MAX_CHUNK_CHARS,
     MagpieAdapter,
     MagpieTokenizer,
-    chunk_text,
 )
+
+chunk_text = MagpieAdapter().utterances
 
 #: The languages of the indexed voices: the byte and character ones, and the language of
 #: each IPA sub-tokenizer that scriptconv reads.
@@ -461,7 +461,7 @@ def test_pipes_do_not_change_the_chunks_of_a_language_without_spans():
     assert chunk_text("Il a dit | non. Elle a répondu | oui. Fin.") == [
         "Il a dit | non.", "Elle a répondu | oui.", "Fin."]
     text = " ".join(["mot"] * 200) + " | " + " ".join(["mot"] * 200) + " | fin"
-    assert all(len(chunk) <= MAX_CHUNK_CHARS for chunk in chunk_text(text))
+    assert all(len(chunk) <= MagpieAdapter.max_utterance_len for chunk in chunk_text(text))
 
 
 def test_an_english_voice_reads_a_span_with_a_full_stop_as_phonemes():

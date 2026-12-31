@@ -445,23 +445,23 @@ def test_valid_substitutions_compile_in_their_order():
 
 # --------------------------------------------------------------------- chunking
 def test_short_text_is_one_chunk(adapter):
-    assert adapter.chunk_text("Meda wo ase.", 200) == ["Meda wo ase."]
+    assert adapter.utterances("Meda wo ase.", max_len=200) == ["Meda wo ase."]
 
 
 def test_empty_text_yields_no_chunks(adapter):
-    assert adapter.chunk_text("   ", 200) == []
+    assert adapter.utterances("   ", max_len=200) == []
 
 
 def test_sentences_are_packed_up_to_the_budget(adapter):
     text = "aaaa bbbb. cccc dddd. eeee ffff."
-    chunks = adapter.chunk_text(text, 22)
+    chunks = adapter.utterances(text, max_len=22)
     assert all(len(c) <= 22 for c in chunks)
     assert "".join(chunks).replace(" ", "") == text.replace(" ", "")
 
 
 def test_an_over_long_sentence_is_split_not_dropped(adapter):
     text = " ".join(["word"] * 40)
-    chunks = adapter.chunk_text(text, 30)
+    chunks = adapter.utterances(text, max_len=30)
     assert chunks and all(len(c) <= 30 for c in chunks)
     assert sum(c.count("word") for c in chunks) == 40
 

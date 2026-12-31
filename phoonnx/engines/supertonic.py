@@ -60,7 +60,6 @@ import onnxruntime
 from phoonnx.engines.base import (
     AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter,
 )
-from phoonnx.engines.text_chunks import paragraph_chunker
 from scriptconv.phonemizers.base import UnicodeCodepointPhonemizer
 from phoonnx.providers import make_session
 from phoonnx.tokenizer import TTSTokenizer, Vocabulary
@@ -140,9 +139,6 @@ def preprocess_text(text: str, lang: str) -> str:
     if text and not _TERMINAL_PUNCT.search(text):
         text += "."
     return f"<{lang}>{text}</{lang}>"
-
-
-chunk_text = paragraph_chunker(300)
 
 
 def load_unicode_indexer(path: str) -> List[int]:
@@ -233,6 +229,7 @@ class SuperTonicAdapter(BaseOnnxAdapter):
     #: amount differs from call to call. A fast rate drops words from about 1.5x. A time
     #: stretch of the speech made at the voice's own pace gives the pace asked for.
     PACE_BY_STRETCH = True
+    max_utterance_len = 300  # ``encode_text`` gives 120 for ko and ja, as upstream does
 
     def __init__(self, total_step: int = 8, speed: float = 1.05, silence_duration: float = 0.3):
         self.duration_predictor: Optional[onnxruntime.InferenceSession] = None
@@ -344,9 +341,8 @@ class SuperTonicAdapter(BaseOnnxAdapter):
                 or (voice.config.lang_code or "en").split("-")[0].lower())
         if lang not in AVAILABLE_LANGS:
             raise ValueError(f"Invalid language for supertonic: {lang}")
-        max_len = 120 if lang in ("ko", "ja") else 300
-        chunks = chunk_text(text, max_len=max_len)
-        return [self.tokenizer.tokenize(preprocess_text(chunk, lang)) for chunk in chunks if chunk]
+        chunks = self.utterances(text, syn_config, max_len=120 if lang in ("ko", "ja") else None)
+        return [self.tokenizer.tokenize(preprocess_text(chunk, lang)) for chunk in chunks]
 
     def synthesize(self, request: AdapterSynthesisRequest,
                    session: onnxruntime.InferenceSession) -> AdapterSynthesisResult:
