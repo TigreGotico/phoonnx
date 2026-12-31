@@ -43,6 +43,8 @@ dependencies = [
     "ovos-plugin-manager>=2.2.0",
     "ovos-utils",
     "regex",
+    # the closest phone for a symbol that an IPA voice lacks
+    "phonematcher>=3.3.0a1",
 ]
 
 [project.urls]
