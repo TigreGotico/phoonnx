@@ -61,9 +61,7 @@ class TTSVoice:
 
     # The file behind ``session``; None for a voice made from a session, which gets no alignment retrofit.
     model_path: Optional[str] = None
-    # Mend the words and liaisons that eSpeak misreads in French and English (scriptconv's
-    # ``espeak_corrections``). Off, an eSpeak voice gets the phonemes of eSpeak, as in training.
-    # A voice of another phonemizer never reads it.
+    # Mend what eSpeak misreads in French and English. Off, the phonemes are those of eSpeak, as in training.
     correct_readings: bool = False
     # UNSET until the first request for alignments; then the patched session, or None if there is none.
     _alignment_session: Any = field(default=UNSET, repr=False, compare=False)
@@ -293,8 +291,7 @@ class TTSVoice:
             return self._pinned_frontend
         phonemizer = self.phonemizer
         key = (self.config.phoneme_type, self.config.lang_code, self.config.phonemizer_lang,
-               self.config.text_casing, phonemizer.keep_punctuation, phonemizer.normalizer,
-               self.correct_readings)
+               self.config.text_casing, phonemizer.keep_punctuation, phonemizer.normalizer, self.correct_readings)
         if self._frontend is None or key != self._frontend_key:
             casing = None if self.config.text_casing == "ignore" else get_text_casing(self.config.text_casing)
             self._frontend = voice_frontend(phonemizer, self.config.lang_code, Stages(casing=casing),
