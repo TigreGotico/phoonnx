@@ -86,6 +86,14 @@ def test_a_replacement_is_logged_once_and_still_counts_as_not_found():
     assert tokenizer.not_found_characters == {"z"}
 
 
+def test_the_decomposed_and_lowercase_forms_come_before_the_closest_phone():
+    # ã is a + U+0303 in this map; the closest phone alone is a, without the nasal mark
+    tokenizer = _tokenizer({"a": 10, "\u0303": 11, "o": 12, "t": 14})
+    assert tokenizer.encode("\u00e3") == [10, 11]
+    assert tokenizer.encode("\u00c3") == [10, 11]
+    assert tokenizer.not_found_characters == set()
+
+
 def test_phonematcher_is_not_imported_for_known_symbols():
     code = ("import sys\n"
             "from phoonnx.closest_symbol import ClosestSymbols\n"

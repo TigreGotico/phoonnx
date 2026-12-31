@@ -59,7 +59,7 @@ phoonnx chooses the stand-in once for each voice and symbol, and logs one warnin
 
 A voice config can carry `phoneme_counts`, an object from symbol to the number of times training saw it. Piper writes the key from version 1.9.0, and `python3 -m piper.train.phoneme_counts` adds it to an older voice.
 
-- With a `phoneme_counts` that is not empty, a voice of IPA phones reads only phones that training saw. A phone outside the map, and a phone in the map without a count, reads as the closest phone with a count. A count of 1 is enough. A symbol that reads as the ids of counted symbols, such as a precomposed `ç`, is also trained. A symbol that is not a phone keeps its id.
+- With a `phoneme_counts` that is not empty, a phone outside the map, and a phone in the map without a count, reads as the closest phone with a count. A symbol with a count is trained, whatever the number is. A symbol that reads as the ids of counted symbols, such as a precomposed `ç`, is also trained. A symbol that is not a phone keeps its id. Two cases still reach a symbol without a count: a multi-character key of the map, such as a diphthong with its own id, keeps its id, and the lowercase or decomposed form of a symbol outside the map is not checked against the counts.
 - With no `phoneme_counts`, or an empty one, every phone of the map is a candidate, and only a symbol outside the map is replaced. The map of a Piper voice holds every eSpeak symbol, also those that the voice never had in training. phoonnx cannot know these symbols, so the model reads them.
 
 ## The scriptconv conversion graph
