@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.6.2a1](https://github.com/TigreGotico/phoonnx/tree/15.6.2a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.1a3...15.6.2a1)
+
+**Merged pull requests:**
+
+- fix\(train\): the x-vits extract step stops when a worker cannot start or ends [\#1738](https://github.com/TigreGotico/phoonnx/pull/1738) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.6.1a3](https://github.com/TigreGotico/phoonnx/tree/15.6.1a3) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.1a2...15.6.1a3)
