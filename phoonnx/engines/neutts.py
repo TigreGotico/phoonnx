@@ -227,6 +227,7 @@ class NeuTTSAdapter(BaseOnnxAdapter):
     MAX_NEW_TOKENS = 600
     #: characters of target text per model call (upstream's chunk budget)
     max_utterance_len = 200
+    paragraphs_end_pieces = False  # the model is not stable on a call of a few words
 
     def __init__(self):
         self.codec: Optional[onnxruntime.InferenceSession] = None

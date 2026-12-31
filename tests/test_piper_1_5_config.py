@@ -13,6 +13,7 @@ import text2spoken
 from scriptconv.phonemizers import GraphemePhonemizer
 
 from phoonnx.config import SynthesisConfig, VoiceConfig
+from phoonnx.request import build_request
 from phoonnx.voice import TTSVoice
 
 TUGAO = {
@@ -36,8 +37,12 @@ TUGAO = {
     "language": {"code": "pt_PT", "family": "pt", "region": "PT", "name_native": "Português",
                  "name_english": "Portuguese", "country_english": "Portugal"},
     "dataset": "tugão",
-    "phoneme_counts": {" ": 11136, "a": 1307, "aɪ": 211, "ɪ": 702},
+    "phoneme_counts": {" ": 11136, ".": 824, "a": 1307, "d": 2654, "e": 2426, "l": 1281, "m": 2058,
+                       "o": 1189, "p": 1673, "s": 2346, "v": 874, "ɔ": 676, "ɪ": 289, "ʊ": 2950, "ˈ": 7453,
+                       "aɪ": 211, "aʊ": 130, "ɔɪ": 2, "eɪ": 661, "oʊ": 133},
 }
+# the same map for the tests of how Piper reads "ç", which no training count of this voice names
+UNCOUNTED = {**TUGAO, "phoneme_counts": {}}
 
 
 def load(config):
@@ -100,18 +105,23 @@ def test_a_phoonnx_side_car_without_vowel_clusters_keeps_the_folding():
 
 def test_a_precomposed_symbol_reads_as_its_decomposition():
     # Piper reads its phonemes in NFD: "ç" is "c" and U+0327, and id 40 never reaches the model
-    assert load(TUGAO).tokenizer.tokenize("ˈɪç") == [1, 0, 120, 0, 74, 0, 16, 0, 140, 0, 2]
-    assert load(TUGAO).tokenizer.tokenize("ˈɪç") == [1, 0, 120, 0, 74, 0, 16, 0, 140, 0, 2]
+    assert load(UNCOUNTED).tokenizer.tokenize("ˈɪç") == [1, 0, 120, 0, 74, 0, 16, 0, 140, 0, 2]
+    assert load(UNCOUNTED).tokenizer.tokenize("ˈɪç") == [1, 0, 120, 0, 74, 0, 16, 0, 140, 0, 2]
 
 
 def test_a_decomposition_part_missing_from_the_map_gives_no_id():
-    config = copy.deepcopy(TUGAO)
+    config = copy.deepcopy(UNCOUNTED)
     del config["phoneme_id_map"]["̧"]  # piper 0.2.0 voices map "ç" but not U+0327
     assert load(config).tokenizer.tokenize("ç") == [1, 0, 16, 0, 2]
 
 
+def test_a_phone_that_training_never_saw_reads_as_the_closest_trained_one():
+    # this voice counts neither "c" nor U+0327, so "ç" reads as "s", its closest trained phone
+    assert load(TUGAO).tokenizer.tokenize("ç") == [1, 0, 31, 0, 2]
+
+
 def test_a_phoonnx_side_car_keeps_the_precomposed_id():
-    side_car = {**TUGAO, "piper_version": "phoonnx-1.0"}
+    side_car = {**UNCOUNTED, "piper_version": "phoonnx-1.0"}
     assert load(side_car).tokenizer.tokenize("ç") == [1, 0, 40, 0, 2]
 
 
@@ -164,7 +174,7 @@ def test_a_text_model_keeps_the_language_code():
 
 def test_the_config_loads_without_a_warning(caplog):
     with caplog.at_level(logging.WARNING):
-        config = load(TUGAO)
+        config = load(UNCOUNTED)
         config.tokenizer.tokenize("pˈaɪ mˈaʊ lˈeɪ vˈoʊ dˈɔɪ ç.")
     assert [r for r in caplog.records if r.levelno >= logging.WARNING] == []
     assert config.tokenizer.not_found_characters == set()
@@ -173,7 +183,8 @@ def test_the_config_loads_without_a_warning(caplog):
 
 def _speaker(config, syn_config=SynthesisConfig()):
     voice = TTSVoice(session=None, config=load(config), phonemizer=GraphemePhonemizer())
-    return voice._request([1, 0, 2], syn_config).speaker_id
+    return build_request(voice.config, voice.adapter, [1, 0, 2], syn_config,
+                         defaults=voice._engine_defaults).speaker_id
 
 
 def test_default_speaker_id_is_the_speaker_of_a_multi_speaker_voice():

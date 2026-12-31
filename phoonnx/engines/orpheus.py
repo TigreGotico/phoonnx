@@ -155,6 +155,7 @@ class OrpheusAdapter(BaseOnnxAdapter):
     MAX_NEW_TOKENS = 1200
     #: characters of target text per model call
     max_utterance_len = 300
+    paragraphs_end_pieces = False  # as NeuTTS: audio written token by token; a call of a few words is not measured
 
     def __init__(self):
         self.snac: Optional[onnxruntime.InferenceSession] = None

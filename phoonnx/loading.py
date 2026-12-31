@@ -1,19 +1,17 @@
 """The steps of a voice load: its files, the adapter name, the graph to open, and the session."""
 import json
 import os
-from typing import Any, Dict, Optional, Sequence, Tuple
+from typing import Any, Optional, Sequence, Tuple
 
 import onnxruntime
 
 from phoonnx.config import VoiceConfig
 from phoonnx.engines import detect_engine, get_adapter, list_engines
-from phoonnx.engines.base import BaseOnnxAdapter
-from phoonnx.engines.vits import VitsAdapter
-from phoonnx.engines.vits_streaming import VitsStreamingAdapter
+# config_files is a public name of this module
+from phoonnx.engines.base import BaseOnnxAdapter, config_files as config_files
 from phoonnx.errors import VoiceLoadError
 from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads
 from phoonnx.tokenizer import TTSTokenizer
-from phoonnx.util import LOG
 
 # config formats whose voices are single VITS graphs, read by the vits adapter
 _VITS_FORMATS = ("piper", "mimic3", "coqui", "phoonnx", "transformers")
@@ -47,48 +45,23 @@ def adapter_name(engine) -> str:
 
 
 def splits_to_stream(engine) -> bool:
-    """Whether a voice of *engine* streams through the ``vits_streaming`` adapter once its graph is split.
-
-    Only a plain VITS graph splits at the flow/HiFiGAN boundary. Other VITS-family
-    adapters (shami, yourtts, xvits) take inputs the streaming encoder does not, and a
-    VitsAdapter subclass such as vits_prior_split reads other graphs, so it does not qualify.
-    """
+    """Whether a voice of *engine* streams through another adapter once its graph is split."""
     name = adapter_name(engine)
-    return name in list_engines() and type(get_adapter(name)) in (VitsAdapter, VitsStreamingAdapter)
-
-
-def config_files(engine_params: dict) -> Dict[str, str]:
-    """The ``*_path`` values of a config's ``engine_params`` that are relative to the config folder."""
-    return {key: value for key, value in engine_params.items()
-            if key.endswith("_path") and isinstance(value, str) and value and not os.path.isabs(value)}
+    return name in list_engines() and get_adapter(name).streaming_adapter() is not None
 
 
 def streaming_graphs(model_path, config_dict: dict, config_dir: str,
-                     engine_params: Optional[dict] = None) -> Tuple[Any, dict, bool]:
-    """Give the graph to open, the config ``engine_params`` of a voice, and whether it streams.
+                     engine_params: Optional[dict] = None) -> Tuple[Any, dict, Optional[str]]:
+    """Give the graph to open, the config ``engine_params`` of a voice, and the adapter that must read it.
 
-    A config names its files (each ``*_path``) relative to its own folder. A voice whose
-    config sets ``"streaming": true`` and names no decoder graph gets one: its
-    single VITS graph is split into an encoder and a decoder, cached next to
-    it, so it can stream with no re-export. A graph that does not split loads
-    as a normal voice. The voice streams when its config sets ``"streaming": true``,
-    it has a decoder graph, and :func:`splits_to_stream` accepts its engine; it then reads
-    the encoder graph through the ``vits_streaming`` adapter.
+    The adapter of the config's engine answers:
+    see :meth:`~phoonnx.engines.base.BaseOnnxAdapter.graphs_to_open`.
     """
-    params = config_dict.get("engine_params") or {}
-    params = {**params, **{key: os.path.join(config_dir, name) for key, name in config_files(params).items()}}
-    has_decoder = bool(params.get("decoder_path") or (engine_params or {}).get("decoder_path"))
-    if config_dict.get("streaming") and not has_decoder:
-        try:
-            from phoonnx.engines.vits_split import ensure_split_vits
-            model_path, decoder_path = ensure_split_vits(str(model_path))
-            params = {**params, "decoder_path": decoder_path}
-            has_decoder = True
-        except Exception as e:
-            LOG.warning(f"Streaming requested but auto-split of '{model_path}' failed ({e}); "
-                        f"loading as a normal single-graph voice.")
-    streams = bool(config_dict.get("streaming")) and has_decoder and splits_to_stream(config_dict.get("engine"))
-    return model_path, params, streams
+    engine = config_dict.get("engine")
+    # a config can hold any JSON value here
+    name = adapter_name(engine) if isinstance(engine, str) or not engine else None
+    adapter = get_adapter(name) if name in list_engines() else BaseOnnxAdapter
+    return adapter.graphs_to_open(model_path, config_dict, config_dir, engine_params)
 
 
 def open_session(model_path, config_path, config_dict: dict, engine_params: Optional[dict],
@@ -98,7 +71,7 @@ def open_session(model_path, config_path, config_dict: dict, engine_params: Opti
     resolved_providers = resolve_providers(providers)
     resolved_threads = resolve_threads(threads)
 
-    model_path, config_params, streams = streaming_graphs(
+    model_path, config_params, streaming = streaming_graphs(
         model_path, config_dict, os.path.dirname(os.path.abspath(config_path)), engine_params)
     if config_params:
         config_dict["engine_params"] = config_params
@@ -106,7 +79,7 @@ def open_session(model_path, config_path, config_dict: dict, engine_params: Opti
     session = make_session(model_path, providers=resolved_providers, threads=resolved_threads)
 
     # Auto-detect engine adapter from config + session
-    adapter = get_adapter("vits_streaming") if streams else detect_engine(config=config_dict, session=session)
+    adapter = get_adapter(streaming) if streaming else detect_engine(config=config_dict, session=session)
 
     # Engines load auxiliary graphs of their own (vocoders, speaker encoders, text encoders) on
     # these providers and threads. A caller key wins over them; they win over a config key.

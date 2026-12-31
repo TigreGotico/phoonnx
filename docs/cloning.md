@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how to clone a voice from a reference clip in Python or the OVOS plugin, which engines clone and how, and how to fine-tune a YourTTS voice
-source: phoonnx/config.py:SynthesisConfig, phoonnx/reference_audio.py:load_reference_audio, phoonnx/engines/speaker_encoders/__init__.py, phoonnx/voice.py:TTSVoice._request, phoonnx/opm.py, phoonnx/engines/neutts.py, phoonnx/engines/llasa.py, phoonnx/engines/mosstts.py, phoonnx_train/engines/yourtts.py, phoonnx_train/preprocess/command.py
+source: phoonnx/config.py:SynthesisConfig, phoonnx/reference_audio.py:load_reference_audio, phoonnx/engines/speaker_encoders/__init__.py, phoonnx/request.py:build_request, phoonnx/opm.py, phoonnx/engines/neutts.py, phoonnx/engines/llasa.py, phoonnx/engines/mosstts.py, phoonnx_train/engines/yourtts.py, phoonnx_train/preprocess/command.py
 generated: no
 verify: .venv/bin/python -m doctest -o NORMALIZE_WHITESPACE docs/cloning.md
 see: voice_conversion.md, training/engines/chatterbox.md, ovos_plugin.md

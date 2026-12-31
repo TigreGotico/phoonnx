@@ -1,8 +1,8 @@
 # Alphabet conversion model
 
 <!-- agent-hint
-covers: how VoiceConfig.alphabet, VoiceConfig.phoneme_type and SynthesisConfig.input_alphabet select the conversion of input text, the scriptconv conversion graph, and the respelling of r-coloured vowels
-source: phoonnx/voice.py:TTSVoice._iter_phonemes, phoonnx/phonemic.py:respell_rhotics, phoonnx/config.py:SynthesisConfig, scriptconv.graph:DEFAULT_GRAPH, pyproject.toml:cjk
+covers: how VoiceConfig.alphabet, VoiceConfig.phoneme_type and SynthesisConfig.input_alphabet select the conversion of input text, the scriptconv conversion graph, and the symbol that stands in for one the voice does not have
+source: phoonnx/voice.py:TTSVoice._iter_phonemes, phoonnx/closest_symbol.py:ClosestSymbols, phoonnx/config.py:SynthesisConfig, scriptconv.graph:DEFAULT_GRAPH, pyproject.toml:cjk
 generated: no
 verify: .venv/bin/python -m doctest -o ELLIPSIS -o NORMALIZE_WHITESPACE docs/alphabet_model.md && .venv/bin/python -c "import re,sys,tomllib; p=open('docs/alphabet_model.md').read(); cjk=tomllib.load(open('pyproject.toml','rb'))['project']['optional-dependencies']['cjk']; doc=re.search(chr(10)+'# installs: (.*)',p).group(1).split(', '); print(doc,cjk); sys.exit(0 if doc==cjk else 1)"
 see: phonemizers.md, architecture.md, configuration.md
@@ -34,22 +34,33 @@ This example gives ARPABET to an IPA voice. The graph converts `B ER D` to `bɝd
 ```python
 >>> from phoonnx.config import Alphabet, SynthesisConfig, VoiceConfig
 >>> from phoonnx.voice import TTSVoice
->>> symbols = {"_": [0], "^": [1], "$": [2], " ": [3], "b": [4], "d": [5], "ɜ": [6], "ɹ": [7], "ː": [8]}
->>> def arpabet_to_voice(phoneme_type):
-...     config = VoiceConfig.from_dict({"phoonnx_version": "1.0", "lang_code": "en-US",
-...                                     "phoneme_type": phoneme_type, "alphabet": "ipa",
-...                                     "phoneme_id_map": symbols,
-...                                     "audio": {"sample_rate": 22050}})
-...     voice = TTSVoice(session=None, config=config)
-...     return [u.symbols for u in voice.prepare("B ER D", SynthesisConfig(input_alphabet=Alphabet.ARPA))]
->>> arpabet_to_voice("gruut")
-[('b', 'ɜ', 'ɹ', 'd')]
->>> arpabet_to_voice("espeak")
-[('b', 'ɜ', 'ː', 'd')]
+>>> symbols = {"_": [0], "^": [1], "$": [2], " ": [3], "b": [4], "d": [5], "ɝ": [6]}
+>>> config = VoiceConfig.from_dict({"phoonnx_version": "1.0", "lang_code": "en-US",
+...                                 "phoneme_type": "espeak", "alphabet": "ipa",
+...                                 "phoneme_id_map": symbols,
+...                                 "audio": {"sample_rate": 22050}})
+>>> voice = TTSVoice(session=None, config=config)
+>>> [u.symbols for u in voice.prepare("B ER D", SynthesisConfig(input_alphabet=Alphabet.ARPA))]
+[('b', 'ɝ', 'd')]
 
 ```
 
-The vocabulary of this voice has no `ɝ`. ARPABET text on an IPA voice can name an r-coloured vowel that the vocabulary does not have. The voice then uses the first spelling in this list that its vocabulary has: `ɝ` as `ɜɹ`, `ɚ` or `əɹ`, and `ɚ` as `əɹ`. For a voice with `phoneme_type: espeak`, `ɝ` becomes `ɜː` first, because espeak-ng writes the stressed r-coloured vowel that way. A voice that has the symbol keeps it. When no spelling fits, the tokenizer drops the symbol and logs a warning. phoonnx respells only ARPABET input on an IPA voice.
+## A symbol that the voice does not have
+
+The `phoneme_id_map` of a voice can lack a symbol that the text gives. On a voice whose tokens are IPA phones, phoonnx reads the phone of the map with the smallest [phonematcher](https://github.com/TigreGotico/phonematcher) feature distance to that symbol. When two phones are equally close, the smaller id wins. So `t̪` reads as `t` on a voice that has no `t̪`.
+
+A voice has IPA phones when its `alphabet` is `ipa` and its `phoneme_type` is not `graphemes`, `unicode` or `leokani`. A combining mark, a modifier letter, a tone letter, punctuation and a diphthong in one token are not phones. The tokenizer drops them and logs a warning. It does the same on each other voice. An F5-TTS voice gives its unknown id to each symbol that its map lacks.
+
+The r-coloured vowels `ɝ` and `ɚ` follow the same rule. A voice with neither `ɝ` nor `ɚ` reads them as a plain vowel, so the r colour is lost for that voice. A `misaki*` map writes some diphthongs as capital letters. These letters are not phones, so they are never candidates.
+
+phoonnx chooses the stand-in once for each voice and symbol, and logs one warning that names both.
+
+## Training counts
+
+A voice config can carry `phoneme_counts`, an object from symbol to the number of times training saw it. Piper writes the key from version 1.9.0, and `python3 -m piper.train.phoneme_counts` adds it to an older voice.
+
+- With a `phoneme_counts` that is not empty, a phone outside the map, and a phone in the map without a count, reads as the closest phone with a count. A symbol with a count is trained, whatever the number is. A symbol that reads as the ids of counted symbols, such as a precomposed `ç`, is also trained. A symbol that is not a phone keeps its id. Two cases still reach a symbol without a count: a multi-character key of the map, such as a diphthong with its own id, keeps its id, and the lowercase or decomposed form of a symbol outside the map is not checked against the counts.
+- With no `phoneme_counts`, or an empty one, every phone of the map is a candidate, and only a symbol outside the map is replaced. The map of a Piper voice holds every eSpeak symbol, also those that the voice never had in training. phoonnx cannot know these symbols, so the model reads them.
 
 ## The scriptconv conversion graph
 

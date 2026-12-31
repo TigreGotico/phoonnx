@@ -10,6 +10,7 @@ import phoonnx.version
 from phoonnx.config import Alphabet, AudioPost, SpeakerReference, SynthesisConfig, VoiceConfig
 from phoonnx.encoders import stages_of
 from phoonnx.engines.magpie import MagpieAdapter
+from phoonnx.request import build_request
 from phoonnx.voice import TTSVoice
 
 
@@ -58,6 +59,10 @@ def test_a_language_code_sets_the_stage_language():
     assert stages_of(SynthesisConfig(language=1)).lang is None
 
 
+def _build(voice, syn_config):
+    return build_request(voice.config, voice.adapter, [3], syn_config, defaults=voice._engine_defaults)
+
+
 def _voice(speaker_names=False):
     """A voice whose engine has speaker names of its own when *speaker_names* is set, as Magpie has."""
     config = VoiceConfig.from_dict({
@@ -74,14 +79,14 @@ def _voice(speaker_names=False):
 
 
 def test_a_speaker_name_and_a_language_code_reach_the_engine_as_ids():
-    request = _voice()._request([3], SynthesisConfig(speaker="rui", language="en"))
+    request = _build(_voice(), SynthesisConfig(speaker="rui", language="en"))
     assert (request.speaker_id, request.language_id) == (2, 1)
     np.testing.assert_array_equal(request.phoneme_ids, [[3]])
 
 
 def test_an_unknown_speaker_name_fails_before_the_engine_request():
     with pytest.raises(ValueError, match=r"no speaker 'Leo'.*\['ana', 'rui'\]"):
-        _voice()._request([3], SynthesisConfig(speaker="Leo"))
+        _build(_voice(), SynthesisConfig(speaker="Leo"))
 
 
 def test_an_unknown_language_code_fails_before_the_text_is_read():
@@ -92,7 +97,7 @@ def test_an_unknown_language_code_fails_before_the_text_is_read():
 
 
 def test_a_speaker_id_and_a_language_id_pass_through():
-    request = _voice()._request([3], SynthesisConfig(speaker=1, language=0))
+    request = _build(_voice(), SynthesisConfig(speaker=1, language=0))
     assert (request.speaker_id, request.language_id) == (1, 0)
 
 
@@ -110,18 +115,18 @@ def _magpie_speaker(request):
 
 
 def test_a_speaker_name_that_the_voice_map_lacks_reaches_the_engine():
-    request = _voice(speaker_names=MagpieAdapter.SPEAKER_NAMES)._request([3], SynthesisConfig(speaker="Leo"))
+    request = _build(_voice(speaker_names=MagpieAdapter.SPEAKER_NAMES), SynthesisConfig(speaker="Leo"))
     assert request.speaker_id == "Leo"
     assert _magpie_speaker(request) == 1
 
 
 def test_the_engine_refuses_a_name_it_does_not_have():
     with pytest.raises(ValueError, match="no voice"):
-        _magpie_speaker(_voice(speaker_names=MagpieAdapter.SPEAKER_NAMES)._request([3], SynthesisConfig(speaker="zé")))
+        _magpie_speaker(_build(_voice(speaker_names=MagpieAdapter.SPEAKER_NAMES), SynthesisConfig(speaker="zé")))
 
 
 def test_the_speaker_field_reads_a_name_in_the_voice_map():
-    assert _digit_named_voice()._request([3], SynthesisConfig(speaker="40")).speaker_id == 6
+    assert _build(_digit_named_voice(), SynthesisConfig(speaker="40")).speaker_id == 6
 
 
 def _full_config():
