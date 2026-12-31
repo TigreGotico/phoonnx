@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: what TTSVoice.stream yields for each engine, and how split VITS voices stream, split, tune and are checked
-source: phoonnx/engines/base.py:BaseOnnxAdapter.synthesize_stream, phoonnx/encoders.py:TextEncoder, phoonnx/engines/text_chunks.py:chunk_text, phoonnx/engines/vits_streaming.py:VitsStreamingAdapter, phoonnx/engines/vits_split.py:ensure_split_vits, phoonnx/voice.py:TTSVoice.load, phoonnx/voice.py:TTSVoice.stream
+source: phoonnx/engines/base.py:BaseOnnxAdapter.synthesize_stream, phoonnx/encoders.py:TextEncoder, phoonnx/engines/text_chunks.py:chunk_text, phoonnx/engines/vits_streaming.py:VitsStreamingAdapter, phoonnx/engines/vits_streaming.py:VitsStreamingAdapter.graphs_to_open, phoonnx/engines/vits_split.py:ensure_split_vits, phoonnx/voice.py:TTSVoice.load, phoonnx/voice.py:TTSVoice.stream
 generated: no
 verify: .venv/bin/python -m doctest -o NORMALIZE_WHITESPACE docs/streaming.md && .venv/bin/python -c "import re, sys; from phoonnx.engines.vits_streaming import _DEFAULT_STREAMING as D; rows = re.findall(r'^\| \x60(\w+)\x60 \| (\d+) \|', open('docs/streaming.md').read(), re.M); sys.exit(0 if {k: int(v) for k, v in rows} == D else 1)"
 see: engines.md, benchmarking.md, alignment.md
@@ -50,7 +50,7 @@ makes parts inside a call does so only when all of them are off.
 | `supertonic` | One text piece of at most 300 characters, or 120 for Korean and Japanese |
 | `magpie` | One sentence. A sentence of more than 200 characters is cut into pieces |
 | `outetts` | One text piece of at most 30 words |
-| `mosstts` | One group of sentences of at most 75 tokens |
+| `mosstts` | One text piece of at most 75 tokens |
 | `indic_parler` | One sentence |
 | `omnivoice` | The whole text of the call |
 | `tinyvoca` | One sentence. For a sentence of more than 500 ids the graph runs more than one time, and it is still one part, because the engine levels the whole sentence |
@@ -78,8 +78,10 @@ The `VitsStreamingAdapter` does this. phoonnx selects it for a voice whose confi
 
 Streaming needs a model in two ONNX graphs: an encoder and a decoder, with
 `"streaming": true` in the voice config. A single-graph Piper or VITS model cannot stream
-on its own. If a config names no decoder, the voice loads with the ordinary
-[`VitsAdapter`](engines.md), which does not stream.
+on its own. If its config sets `"streaming": true` and names no decoder, phoonnx splits the
+model at load. See [Auto-split](#auto-split). If the config does not set `"streaming": true`,
+or the split fails, the voice loads with the ordinary [`VitsAdapter`](engines.md), which does
+not stream.
 
 There are three ways to get a split model:
 
@@ -107,6 +109,10 @@ input of the 192-channel `conv_pre` of the decoder, and extracts the two subgrap
 The split holds the same operations as the original graph, cut in two. It re-exports no
 weights, so it cannot change the durations. The chunked decode of a split model gives the
 same audio as the original model, to float precision.
+
+phoonnx splits only a voice whose `engine` is unset, `vits`, `vosk`, `vits_streaming`, or a
+VITS format name (`piper`, `mimic3`, `coqui`, `phoonnx`, `transformers`). On another engine,
+`"streaming": true` changes nothing in the load.
 
 To use it, set streaming on in the config of an ordinary voice. You do not need a
 `decoder_path`:
