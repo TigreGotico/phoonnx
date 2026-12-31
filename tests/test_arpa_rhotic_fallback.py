@@ -1,5 +1,5 @@
-"""ARPABET text on an IPA voice: a voice whose map lacks an r-coloured vowel
-speaks a spelling its own map holds.
+"""An IPA voice whose map lacks an r-coloured vowel reads the closest phone its
+own map holds.
 
 Each test expects ids read straight from the voice's map, in a spelling written
 out by hand. The ARPABET text is converted with the default scriptconv table, in
@@ -11,6 +11,7 @@ from unittest.mock import patch
 import pytest
 from scriptconv.phonemizers.base import BasePhonemizer
 
+from phoonnx.closest_symbol import ClosestSymbols, reads_ipa_phones
 from phoonnx.config import Alphabet, PhonemeType, SynthesisConfig
 from phoonnx.tokenizer import TTSTokenizer, Vocabulary
 from phoonnx.voice import TTSVoice
@@ -29,6 +30,9 @@ def _voice(symbols, phonemizer=None, phoneme_type=None):
     tokenizer = TTSTokenizer(Vocabulary(char2idx=phoneme_map),
                              add_blank_char=False, add_blank_word=False,
                              use_eos_bos=False, blank_at_end=False, blank_at_start=False)
+    # what VoiceConfig sets on the tokenizer of a voice of IPA phones
+    if reads_ipa_phones("ipa", (phoneme_type or PhonemeType.GRUUT).value):
+        tokenizer.closest = ClosestSymbols(tokenizer.vocabulary)
     voice = TTSVoice.__new__(TTSVoice)
     voice.phonemizer = phonemizer or _FixedPhonemizer("")
     voice.config = types.SimpleNamespace(phonemizer_identity_by_lang={}, lang_code="en-US", lang_id_map={}, phonemizer_lang=None, alphabet=Alphabet.IPA, text_casing="ignore",
@@ -49,42 +53,41 @@ def _spelled(phoneme_map, spelling):
 
 
 @pytest.mark.parametrize("arpa, symbols, spelling", [
-    ("HH ER1 T", ESPEAK_NO_RHOTIC, "hɜɹt"),
-    ("HH ER2 T", ESPEAK_NO_RHOTIC, "hɜɹt"),
-    ("HH ER T", MISAKI_NO_RHOTICS, "hɜɹt"),
+    ("HH ER1 T", ESPEAK_NO_RHOTIC, "hɜt"),     # ɜ and ɚ are as close, ɜ has the smaller id
+    ("HH ER2 T", ESPEAK_NO_RHOTIC, "hɜt"),
+    ("HH ER T", MISAKI_NO_RHOTICS, "hɜt"),
     ("HH ER1 T", GLOWTTS_NO_NURSE, "hɚt"),
-    ("HH ER1 T", "əɹ", "həɹt"),
-    ("B ER0", MISAKI_NO_RHOTICS, "bəɹ"),
-    ("B AXR", MISAKI_NO_RHOTICS, "bəɹ"),
-    ("HH ER1 T B ER0", MISAKI_NO_RHOTICS, "hɜɹtbəɹ"),
+    ("HH ER1 T", "əɹ", "hət"),
+    ("B ER0", MISAKI_NO_RHOTICS, "bə"),
+    ("B AXR", MISAKI_NO_RHOTICS, "bə"),
+    ("HH ER1 T B ER0", MISAKI_NO_RHOTICS, "hɜtbə"),
 ])
-def test_missing_rhotic_speaks_a_spelling_the_map_holds(arpa, symbols, spelling):
+def test_missing_rhotic_reads_the_closest_phone(arpa, symbols, spelling):
     voice, phoneme_map = _voice(symbols)
     assert _ids(voice, arpa) == _spelled(phoneme_map, spelling)
-    assert voice.tokenizer.not_found_characters == set()
 
 
 @pytest.mark.parametrize("phoneme_type, spelling", [
-    (PhonemeType.ESPEAK, "hɜːt"),      # espeak-ng writes the stressed vowel as ɜː
-    (PhonemeType.MISAKI_EN, "hɜɹt"),
-    (PhonemeType.MISAKI, "hɜɹt"),
-    (PhonemeType.GRUUT, "hɜɹt"),
-    (PhonemeType.GORUUT, "hɜɹt"),
-    (None, "hɜɹt"),
+    (PhonemeType.ESPEAK, "hɜt"),
+    (PhonemeType.MISAKI_EN, "ht"),      # misaki codes are not IPA phones: dropped
+    (PhonemeType.MISAKI, "ht"),
+    (PhonemeType.GRUUT, "hɜt"),
+    (PhonemeType.GORUUT, "hɜt"),
+    (None, "hɜt"),
 ])
-def test_nurse_spelling_follows_the_training_phonemizer(phoneme_type, spelling):
+def test_stressed_vowel_by_training_phonemizer(phoneme_type, spelling):
     voice, phoneme_map = _voice("ɜːəɛɹɚ", phoneme_type=phoneme_type)
     assert _ids(voice, "HH ER1 T") == _spelled(phoneme_map, spelling)
 
 
-def test_espeak_voice_without_the_long_mark_uses_the_shared_order():
+def test_espeak_voice_without_the_long_mark_reads_the_closest_phone():
     voice, phoneme_map = _voice(ESPEAK_NO_RHOTIC, phoneme_type=PhonemeType.ESPEAK)
-    assert _ids(voice, "HH ER1 T") == _spelled(phoneme_map, "hɜɹt")
+    assert _ids(voice, "HH ER1 T") == _spelled(phoneme_map, "hɜt")
 
 
-def test_espeak_voice_respells_the_unstressed_vowel_in_the_shared_order():
+def test_espeak_voice_reads_the_unstressed_vowel_as_schwa():
     voice, phoneme_map = _voice("ɜːəɛɹ", phoneme_type=PhonemeType.ESPEAK)
-    assert _ids(voice, "B ER0") == _spelled(phoneme_map, "bəɹ")
+    assert _ids(voice, "B ER0") == _spelled(phoneme_map, "bə")
 
 
 @pytest.mark.parametrize("arpa, spelling", [
@@ -97,19 +100,19 @@ def test_voice_with_the_symbol_keeps_it(arpa, spelling):
     assert _ids(voice, arpa) == _spelled(phoneme_map, spelling)
 
 
-def test_voice_with_one_rhotic_respells_only_the_other():
+def test_voice_with_one_rhotic_reads_the_other_as_it():
     voice, phoneme_map = _voice("ɝəɹ")
-    assert _ids(voice, "HH ER1 T B ER0") == _spelled(phoneme_map, "hɝtbəɹ")
+    assert _ids(voice, "HH ER1 T B ER0") == _spelled(phoneme_map, "hɝtbɝ")
 
 
 @pytest.mark.parametrize("arpa, symbols, missing, spelling", [
-    ("HH ER1 T", "ɜɛ", "ɝ", "ht"),      # ɜ with no r sound
-    ("HH ER1 T", "ɹɛ", "ɝ", "ht"),      # an r sound with no vowel of the set
-    ("B ER0", "ɜɹ", "ɚ", "b"),          # ɜ does not stand in for ə
+    ("HH ER1 T", "ɜɛ", "ɝ", "hɜt"),
+    ("HH ER1 T", "ɹɛ", "ɝ", "hɛt"),     # a plain vowel, not the r sound
+    ("B ER0", "ɜɹ", "ɚ", "bɜ"),
 ])
-def test_no_fallback_keeps_the_warning(arpa, symbols, missing, spelling):
+def test_no_rhotic_vowel_reads_a_plain_vowel(arpa, symbols, missing, spelling):
     voice, phoneme_map = _voice(symbols)
-    with patch("phoonnx.tokenizer.LOG.warning") as warning:
+    with patch("phoonnx.closest_symbol.LOG.warning") as warning:
         ids = _ids(voice, arpa)
     assert ids == _spelled(phoneme_map, spelling)
     assert voice.tokenizer.not_found_characters == {missing}
@@ -127,18 +130,16 @@ class _FixedPhonemizer(BasePhonemizer):
         return self.ipa
 
 
-def test_default_path_never_respells():
-    """Text with no SynthesisConfig.alphabet gets what the phonemizer gave: the
-    tokenizer still drops ɝ and warns."""
+def test_phonemizer_output_reads_the_closest_phone():
+    """The stand-in is at the id lookup, so it serves plain text too."""
     voice, phoneme_map = _voice(ESPEAK_NO_RHOTIC, phonemizer=_FixedPhonemizer("hɝt"))
-    assert _ids(voice, "hurt", src=Alphabet.GRAPHEMES) == _spelled(phoneme_map, "ht")
+    assert _ids(voice, "hurt", src=Alphabet.GRAPHEMES) == _spelled(phoneme_map, "hɜt")
     assert voice.tokenizer.not_found_characters == {"ɝ"}
 
 
-def test_ipa_input_is_never_respelled():
-    """IPA text names its symbols itself, so only ARPABET text gets a fallback."""
+def test_ipa_input_reads_the_closest_phone():
     voice, phoneme_map = _voice(ESPEAK_NO_RHOTIC)
-    assert _ids(voice, "hɝt", src=Alphabet.IPA) == _spelled(phoneme_map, "ht")
+    assert _ids(voice, "hɝt", src=Alphabet.IPA) == _spelled(phoneme_map, "hɜt")
     assert voice.tokenizer.not_found_characters == {"ɝ"}
 
 

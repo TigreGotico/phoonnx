@@ -10,7 +10,8 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | `phoonnx/ssml/` | The SSML reader (`parse_ssml`) and its pieces, and in `render.py` the chunks and mark events of a document |
 | `phoonnx/postprocess.py` | Voice conversion and super-resolution of the finished audio |
 | `phoonnx/language_readers.py`, `phoonnx/provenance.py` | The phonemizer of each language of a multilingual voice, and the check of the phonemizer of training |
-| `phoonnx/phonemic.py` | Input that is already phonemes, the respelling of r-coloured vowels, inline `[[...]]` blocks |
+| `phoonnx/phonemic.py` | Input that is already phonemes, inline `[[...]]` blocks |
+| `phoonnx/closest_symbol.py` | The closest phone for a symbol that an IPA voice lacks |
 | `phoonnx/audio.py`, `phoonnx/alignment.py` | `AudioChunk`, levelling and WAV output; per-phoneme sample counts |
 | `phoonnx/loading.py`, `phoonnx/spellings.py` | The files, graph, adapter and session of a load; the phonetic spellings of a language |
 | `phoonnx/config.py` | `VoiceConfig`, `SynthesisConfig` and the text frontend on `scriptconv.frontend` |
