@@ -15,7 +15,7 @@ SPAN_CHARACTER = re.compile(r"\|[^|]*\||.", re.DOTALL)
 
 
 def chunk_text(text: str, max_len: int, *, length: Callable[[str], int] = len,
-               spans: bool = False) -> List[str]:
+               spans: bool = False, pack: bool = True) -> List[str]:
     """``text`` in pieces of at most ``max_len``, as ``length`` measures a text.
 
     1. A blank line ends a piece.
@@ -27,22 +27,26 @@ def chunk_text(text: str, max_len: int, *, length: Callable[[str], int] = len,
     5. With ``spans``, rules 2 to 4 never cut a ``|...|`` phoneme span. A span longer
        than ``max_len`` is a piece of its own.
     6. A blank text gives no piece.
+    7. Without ``pack``, rule 2 is off: each sentence starts its own piece.
     """
     return [piece
             for paragraph in re.split(r"\n\s*\n", text) if paragraph.strip()
-            for piece in _cut_paragraph(paragraph.strip(), max_len, length, spans)]
+            for piece in _cut_paragraph(paragraph.strip(), max_len, length, spans, pack)]
 
 
 def _cut_paragraph(paragraph: str, max_len: int, length: Callable[[str], int],
-                   spans: bool) -> List[str]:
+                   spans: bool, pack: bool) -> List[str]:
     pieces: List[str] = []
     first = last = None  # the bounds of the sentences packed so far
     for start, end in _sentences(paragraph, spans):
-        if first is not None and length(paragraph[first:end].strip()) > max_len:
+        if first is not None and (not pack or length(paragraph[first:end].strip()) > max_len):
             pieces.append(paragraph[first:last].strip())
             first = None
         sentence = paragraph[start:end].strip()
         if length(sentence) > max_len:
+            if first is not None:  # ``length`` need not grow with the text
+                pieces.append(paragraph[first:last].strip())
+                first = None
             pieces += _cut_sentence(sentence, max_len, length, spans)
             continue
         if first is None:

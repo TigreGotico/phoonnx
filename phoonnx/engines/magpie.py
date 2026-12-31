@@ -213,6 +213,8 @@ class MagpieAdapter(BaseOnnxAdapter):
     # The attention prior tracks one text position at a time, and ``max_decoder_steps``
     # caps a pass at a few seconds of audio, so the model drifts on a long input.
     max_utterance_len = 200
+    # The model drops words and adds long pauses when one call holds several sentences.
+    packs_sentences = False
 
     MEMOIZED_WRITES = {
         # The decoder step graph, when the voice layer's own session is it.

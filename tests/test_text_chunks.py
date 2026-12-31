@@ -65,6 +65,24 @@ def test_a_phoneme_span_is_never_cut():
     assert chunk_text("Use a | be. Go on.", 11, spans=True) == ["Use a | be.", "Go on."]
 
 
+def test_without_packing_each_sentence_is_a_piece():
+    assert chunk_text("One up. Two in. Six on.", 100, pack=False) == ["One up.", "Two in.", "Six on."]
+    assert chunk_text("Go. Alpha beta gamma delta. End.", 12, pack=False) == [
+        "Go.", "Alpha beta", "gamma delta.", "End."]
+    assert chunk_text("One up\n\nTwo in. Six on.", 100, pack=False) == ["One up", "Two in.", "Six on."]
+    assert chunk_text("ab abcdefghij. cd", 5, pack=False) == ["ab", "abcde", "fghij", ".", "cd"]
+    assert chunk_text("Say |ah. Bo| now. Go.", 18, spans=True, pack=False) == ["Say |ah. Bo| now.", "Go."]
+
+
+def test_the_text_order_holds_when_a_length_does_not_grow_with_the_text():
+    assert chunk_text("Hi. Aaaa bbbb cccc dddd. End.", 8, length=lambda t: 0 if "Hi" in t else len(t)) == [
+        "Hi.", "Aaaa", "bbbb", "cccc", "dddd.", "End."]
+
+
+def test_a_pipe_that_nothing_closes_does_not_join_sentences():
+    assert chunk_text("| Go on. Go on.", 12, spans=True) == ["| Go on.", "Go on."]
+
+
 @pytest.mark.parametrize("text", ["", "   ", "\n\n", " \n \t\n "])
 def test_a_blank_text_gives_no_piece(text):
     assert chunk_text(text, 10) == []
@@ -110,12 +128,13 @@ CORPUS = _corpus()
 SPAN = re.compile(r"\|[^|]*\|")
 
 
+@pytest.mark.parametrize("pack", [False, True])
 @pytest.mark.parametrize("spans", [False, True])
 @pytest.mark.parametrize("max_len,length", [(1, len), (7, len), (120, len), (200, len), (300, len),
                                             (1, count_words), (30, count_words)])
-def test_no_piece_is_too_long_and_no_text_is_lost(max_len, length, spans):
+def test_no_piece_is_too_long_and_no_text_is_lost(max_len, length, spans, pack):
     for text in CORPUS:
-        pieces = chunk_text(text, max_len, length=length, spans=spans)
+        pieces = chunk_text(text, max_len, length=length, spans=spans, pack=pack)
         assert all(piece and piece == piece.strip() for piece in pieces)
         assert [p for p in pieces if length(p) > max_len and not (spans and SPAN.fullmatch(p))] == []
         assert "".join("".join(p.split()) for p in pieces) == "".join(text.split())
@@ -129,9 +148,34 @@ def test_no_piece_is_too_long_and_no_text_is_lost(max_len, length, spans):
 # ------------------------------------------------------------------ the engines
 
 @pytest.mark.parametrize("adapter,limit", LIMITS.items(), ids=lambda v: getattr(v, "__name__", str(v)))
-def test_each_engine_gives_its_limit(adapter, limit):
-    assert adapter.max_utterance_len == limit
-    assert adapter.utterance_length is (count_words if adapter is OuteTTSAdapter else len)
+def test_each_engine_cuts_at_its_limit(adapter, limit):
+    word = "a " if adapter is OuteTTSAdapter else "a"
+    assert len(adapter().utterances((word * limit).strip())) == 1
+    assert len(adapter().utterances((word * (limit + 1)).strip())) == 2
+
+
+def test_magpie_alone_does_not_pack_sentences():
+    for adapter in LIMITS:
+        pieces = adapter().utterances("One. Two. Three.")
+        assert pieces == (["One.", "Two.", "Three."] if adapter is MagpieAdapter else ["One. Two. Three."])
+
+
+@pytest.mark.parametrize("adapter", LIMITS)
+def test_a_null_limit_reads_as_an_absent_key(adapter):
+    text = "Alpha beta gamma. " * 40
+    nulls = {key: None for key in adapter.utterance_len_keys}
+    assert adapter().utterances(text, _extra(**nulls)) == adapter().utterances(text)
+
+
+def test_a_null_word_key_leaves_the_character_key():
+    assert OuteTTSAdapter().utterances("one two three four", _extra(max_chunk_words=None, max_chunk_chars=2)) == [
+        "one two", "three four"]
+
+
+@pytest.mark.parametrize("value", ["abc", [200], {}, float("inf")])
+def test_a_limit_that_is_no_number_names_the_key(value):
+    with pytest.raises(ValueError, match="max_chunk_chars must be a number, got "):
+        LlasaAdapter().utterances("Hello.", _extra(max_chunk_chars=value))
 
 
 @pytest.mark.parametrize("adapter", LIMITS)
@@ -141,7 +185,7 @@ def test_the_call_sets_the_limit(adapter):
     assert adapter().utterances(text, _extra(max_chunk_chars="3" if measure is count_words else "18")) \
         == ["Alpha beta gamma."] * 4
     # the key wins over the limit the engine passes
-    assert len(adapter().utterances(text, _extra(max_chunk_chars=1000), max_len=1)) == 1
+    assert len(adapter().utterances("Alpha beta gamma " * 4, _extra(max_chunk_chars=1000), max_len=1)) == 1
 
 
 def test_outetts_reads_the_word_key_before_the_character_key():
@@ -185,11 +229,11 @@ def test_magpie_keeps_a_span_whole_for_an_ipa_sub_tokenizer(kind, pieces):
     assert read == pieces
 
 
-def test_magpie_reads_a_line_break_between_packed_sentences_as_a_space():
+def test_magpie_reads_a_line_break_in_a_sentence_as_a_space():
     read = []
     voice = SimpleNamespace(config=SimpleNamespace(lang_code="en"))
-    _magpie("byt5", read).encode_text("One up.\nTwo in.", voice, None)
-    assert read == ["One up. Two in."]
+    _magpie("byt5", read).encode_text("One up\ntwo in.", voice, None)
+    assert read == ["One up two in."]
 
 
 def test_outetts_reads_a_line_break_in_a_piece_as_a_space():
@@ -200,3 +244,17 @@ def test_outetts_reads_a_line_break_in_a_piece_as_a_space():
     adapter.encode_text("one up\ntwo in", SimpleNamespace(config=SimpleNamespace(engine_params={})), None)
     assert len(prompts) == 1
     assert "one up two in" in prompts[0]
+
+
+@pytest.mark.parametrize("lang", ["ko", "ja"])
+def test_supertonic_reads_120_characters_of_korean_and_japanese_in_one_call(lang):
+    read = []
+    adapter = SuperTonicAdapter()
+    adapter.tokenizer = SimpleNamespace(tokenize=lambda text: read.append(text) or [1])
+    voice = SimpleNamespace(config=SimpleNamespace(lang_code=lang))
+    syn = SimpleNamespace(language=None, extra={})
+    adapter.encode_text("a" * 120, voice, syn)
+    assert len(read) == 1
+    del read[:]
+    adapter.encode_text("a" * 121, voice, syn)
+    assert len(read) == 2

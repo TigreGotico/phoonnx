@@ -184,6 +184,8 @@ class BaseOnnxAdapter(ABC):
     utterance_length: Callable[[str], int] = len
     # The keys of ``SynthesisConfig.extra`` that set the limit of one call; the first present wins.
     utterance_len_keys: Tuple[str, ...] = ("max_chunk_chars",)
+    # False: each sentence is its own model call.
+    packs_sentences: bool = True
 
     # The most ids one model call reads. ``None`` means the engine is never cut.
     # An engine that sets it also sets ``bos``, ``eos``, ``word_gap`` and
@@ -320,12 +322,19 @@ class BaseOnnxAdapter(ABC):
         """``text`` in pieces of at most ``max_utterance_len``, one for each model call.
 
         ``max_len`` replaces the engine's limit, and a key of ``utterance_len_keys`` in
-        ``syn_config.extra`` replaces both. ``spans`` keeps ``|...|`` phoneme spans whole.
+        ``syn_config.extra`` replaces both. A null value reads as an absent key. ``spans``
+        keeps ``|...|`` phoneme spans whole.
         """
         limit = self.max_utterance_len if max_len is None else max_len
         extra = {} if syn_config is None else syn_config.extra
-        limit = next((int(extra[key]) for key in self.utterance_len_keys if key in extra), limit)
-        return chunk_text(text, max(1, limit), length=self.utterance_length, spans=spans)
+        key = next((k for k in self.utterance_len_keys if extra.get(k) is not None), None)
+        if key is not None:
+            try:
+                limit = int(extra[key])
+            except (TypeError, ValueError, OverflowError):
+                raise ValueError(f"{key} must be a number, got {extra[key]!r}") from None
+        return chunk_text(text, max(1, limit), length=self.utterance_length, spans=spans,
+                          pack=self.packs_sentences)
 
     def make_encoder(self, voice_config: Any, frontend: TextFrontend, tokenizer: Any) -> Encoder:
         """The encoder that turns text into this engine's ids.

@@ -404,7 +404,7 @@ def test_encode_text_returns_one_id_list_per_chunk(tmp_path):
     adapter = _adapter(tmp_path)
 
     french = SimpleNamespace(config=SimpleNamespace(lang_code="fr"))
-    chunks = adapter.encode_text("Bonjour. Ca va?", french, SimpleNamespace(extra={"max_chunk_chars": 8}))
+    chunks = adapter.encode_text("Bonjour. Ca va?", french, None)
     assert len(chunks) == 2
     assert all(ids[-1] == adapter.tokenizer.eos_id for ids in chunks)
 
@@ -419,8 +419,7 @@ def test_encode_text_without_a_tokenizer_is_an_error():
 # ----------------------------------------------------------------------
 
 def test_chunk_text_splits_on_sentences():
-    assert chunk_text("One. Two. Three.") == ["One. Two. Three."]
-    assert chunk_text("One. Two. Three.", max_len=6) == ["One.", "Two.", "Three."]
+    assert chunk_text("One. Two. Three.") == ["One.", "Two.", "Three."]
 
 
 def test_chunk_text_breaks_an_oversized_sentence_on_whitespace():
@@ -432,7 +431,7 @@ def test_chunk_text_breaks_an_oversized_sentence_on_whitespace():
 
 
 def test_chunk_text_keeps_a_phoneme_span_whole():
-    assert chunk_text("Say |h ə . ˈ l o ʊ| now. Then go.", max_len=24, spans=True) == [
+    assert chunk_text("Say |h ə . ˈ l o ʊ| now. Then go.", spans=True) == [
         "Say |h ə . ˈ l o ʊ| now.", "Then go."]
 
 
@@ -455,11 +454,11 @@ def test_a_span_longer_than_the_limit_is_a_chunk_of_its_own():
 
 
 def test_an_unclosed_pipe_keeps_the_sentence_ends():
-    assert chunk_text("Use a | b here. Then go. Stop.", max_len=15, spans=True) == ["Use a | b here.", "Then go. Stop."]
+    assert chunk_text("Use a | b here. Then go. Stop.", spans=True) == ["Use a | b here.", "Then go.", "Stop."]
 
 
 def test_pipes_do_not_change_the_chunks_of_a_language_without_spans():
-    assert chunk_text("Il a dit | non. Elle a répondu | oui. Fin.", max_len=21) == [
+    assert chunk_text("Il a dit | non. Elle a répondu | oui. Fin.") == [
         "Il a dit | non.", "Elle a répondu | oui.", "Fin."]
     text = " ".join(["mot"] * 200) + " | " + " ".join(["mot"] * 200) + " | fin"
     assert all(len(chunk) <= MagpieAdapter.max_utterance_len for chunk in chunk_text(text))
