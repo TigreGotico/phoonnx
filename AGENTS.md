@@ -20,7 +20,7 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | `phoonnx/voice_index/*.json` | The bundled voice index, one file per source, checked by `phoonnx/index_schema.py` |
 | `phoonnx/config.schema.json` | The schema of the native `config.json` |
 | `phoonnx/formats/` | Readers for the Piper, Mimic 3, Coqui and other config formats, one module per format; `registry.py` holds their order, `export.py` writes Piper and sherpa-onnx. `phoonnx/compat.py` gives the same public names |
-| `phoonnx/engines/` | One inference adapter per engine, the shared parts of the token loop in `token_loop.py`, the text chunkers in `text_chunks.py`, and the vocoders in `vocoders/` |
+| `phoonnx/engines/` | One inference adapter per engine, the shared parts of the token loop in `token_loop.py`, the text chunker in `text_chunks.py`, and the vocoders in `vocoders/` |
 | `phoonnx/tokenizer.py`, `phoonnx/providers.py`, `phoonnx/voice_cache.py` | Tokenizers, ONNX Runtime sessions and providers, the voice cache of the plugin |
 | `phoonnx/cli.py`, `phoonnx/opm.py` | The `phoonnx-voices` command and the `ovos-tts-plugin-phoonnx` plugin |
 | `phoonnx_train/` | `preprocess/`, `train.py` (options in `train_settings.py`), `export_onnx.py`, `eval_loop.py`, `alignment_search.py` (alignment paths and masks) and one module per training engine |

@@ -56,7 +56,6 @@ import onnxruntime
 from phoonnx.engines.base import (
     AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter,
 )
-from phoonnx.engines.text_chunks import paragraph_chunker
 from phoonnx.providers import make_session
 from phoonnx.tokenizer import BPETokenizer
 from phoonnx.util import LOG
@@ -87,9 +86,6 @@ MIN_NEW_TOKENS = 2
 
 MAX_NEW_TOKENS = 4096
 """Upstream generation budget — about 5.5 minutes of audio at 12.5 frames per second."""
-
-MAX_CHUNK_CHARS = 300
-"""Longest text handed to one autoregressive pass; longer input is split on sentences."""
 
 DECODE_CHUNK, DECODE_LEFT_CONTEXT = 300, 25
 """Frames per codec-decoder call and the left context each call re-reads."""
@@ -165,9 +161,6 @@ def resolve_language_id(language: str, speaker: str) -> Optional[int]:
     return LANGUAGE_IDS[language]
 
 
-chunk_text = paragraph_chunker(MAX_CHUNK_CHARS)
-
-
 def apply_logits_processors(logits: np.ndarray, generated: List[int],
                             repetition_penalty: float, step: int) -> np.ndarray:
     """Apply the processors HuggingFace ``generate`` builds for this model, in order.
@@ -231,6 +224,7 @@ def roll_cache(outputs: Dict[str, np.ndarray], layers: int) -> Dict[str, np.ndar
 class Qwen3TTSAdapter(BaseOnnxAdapter):
     """Adapter for Qwen3-TTS (talker + code predictor + 12.5 Hz codec decoder)."""
     PACE_CONTROL = False  # a codec language model: the model decides when the speech ends
+    max_utterance_len = 300
 
     def __init__(self):
         self.text_embed: Optional[onnxruntime.InferenceSession] = None
@@ -301,7 +295,7 @@ class Qwen3TTSAdapter(BaseOnnxAdapter):
             raise RuntimeError("Qwen3-TTS voice missing bpe_tokenizer_path in engine_params")
         return [self.tokenizer.tokenize(
             f"<|im_start|>assistant\n{chunk}<|im_end|>\n<|im_start|>assistant\n")
-            for chunk in chunk_text(text) if chunk.strip()]
+            for chunk in self.utterances(text, syn_config)]
 
     # ------------------------------------------------------------------
     # Prompt

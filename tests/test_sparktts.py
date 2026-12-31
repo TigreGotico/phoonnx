@@ -11,12 +11,13 @@ from phoonnx.engines.sparktts import (
     SAMPLE_RATE,
     SEMANTIC_CODEBOOK,
     SparkTTSAdapter,
-    chunk_text,
     magnitude_spectrogram,
     reference_clip,
     sample_token,
     volume_normalize,
 )
+
+chunk_text = SparkTTSAdapter().utterances
 
 SPECIAL = {
     "<|task_tts|>": 1000,
@@ -174,6 +175,7 @@ def test_encode_text_does_not_stash_reference_state_on_the_adapter():
 
     class _Syn:
         speaker_reference_text = "ab"
+        extra = {}
 
     ad.tokenizer = _Bpe()
     ad.encode_text("hi", None, _Syn())
@@ -629,9 +631,11 @@ def test_synthesize_uses_the_reference_text_from_request_params_not_from_encode_
 
     class _SynA:
         speaker_reference_text = "AAA"
+        extra = {}
 
     class _SynB:
         speaker_reference_text = "BBB"
+        extra = {}
 
     # simulate interleaving: request A's encode_text runs, then request B's encode_text
     # runs on the same shared adapter (as would happen under a threaded server), and

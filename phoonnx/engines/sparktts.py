@@ -54,7 +54,6 @@ from phoonnx.engines._sampling import ranked
 from phoonnx.engines.base import (
     AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter,
 )
-from phoonnx.engines.text_chunks import paragraph_chunker
 from phoonnx.engines.token_loop import decode, read_kv_shape
 from phoonnx.providers import make_session
 from phoonnx.tokenizer import BPETokenizer
@@ -70,9 +69,6 @@ N_FFT, WIN_LENGTH, HOP_LENGTH = 1024, 640, 320
 
 MAX_NEW_TOKENS = 3000
 """Upstream's generation budget — about 60 s of audio at 50 tokens per second."""
-
-MAX_CHUNK_CHARS = 200
-"""Longest text handed to one autoregressive pass; longer input is split on sentences."""
 
 _SPECIAL_TOKENS = (
     "<|task_tts|>", "<|start_content|>", "<|end_content|>",
@@ -166,12 +162,10 @@ def sample_token(logits: np.ndarray, temperature: float, top_k: int,
     return int(rng.choice(keep, p=p))
 
 
-chunk_text = paragraph_chunker(MAX_CHUNK_CHARS)
-
-
 class SparkTTSAdapter(BaseOnnxAdapter):
     """Adapter for Spark-TTS (Qwen2 codec-LM + BiCodec, preset or cloned speakers)."""
     PACE_CONTROL = False  # a codec language model: the model decides when the speech ends
+    max_utterance_len = 200
 
     MEMOIZED_WRITES = {
         # KV-cache geometry, read off the model's own input shapes.
@@ -274,7 +268,7 @@ class SparkTTSAdapter(BaseOnnxAdapter):
         """
         if self.tokenizer is None:
             raise RuntimeError("Spark-TTS voice missing bpe_tokenizer_path in engine_params")
-        return [self.tokenizer.tokenize(chunk) for chunk in chunk_text(text) if chunk.strip()]
+        return [self.tokenizer.tokenize(chunk) for chunk in self.utterances(text, syn_config)]
 
     # ------------------------------------------------------------------
     # Speaker
