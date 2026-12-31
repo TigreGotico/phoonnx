@@ -26,8 +26,9 @@ CUDA needs ``onnxruntime-gpu``.
 
 The number of threads a session runs one operator with comes from a
 ``threads`` argument, then the ``PHOONNX_ORT_THREADS`` environment variable.
-Unset, ONNX Runtime uses one thread per core. A voice passes its thread count
-to every auxiliary graph, as it does its providers.
+Unset, ONNX Runtime uses one thread per core, or phoonnx one per CPU that the
+process may use when that is fewer (a container limit, a CPU affinity). A voice
+passes its thread count to every auxiliary graph, as it does its providers.
 """
 import hashlib
 import os
@@ -67,8 +68,8 @@ CACHE_DIR_ENV_VAR = "PHOONNX_ORT_CACHE_DIR"
 SHARE_SESSIONS_ENV_VAR = "PHOONNX_SHARE_ONNX_SESSIONS"
 
 #: Environment variable holding the number of threads a session runs one graph
-#: operator with (``intra_op_num_threads``). Unset or ``0``, ONNX Runtime uses
-#: one thread per core.
+#: operator with (``intra_op_num_threads``). ``0``, ONNX Runtime uses one thread
+#: per core. Unset, the same, but never more than :func:`usable_cpus`.
 THREADS_ENV_VAR = "PHOONNX_ORT_THREADS"
 
 #: Auto-detection preference order, best first. Only providers the installed
@@ -199,20 +200,82 @@ def resolve_threads(threads: Optional[Union[int, str]] = None) -> Optional[int]:
             return resolve_threads(raw)
         except ValueError:
             LOG.warning(f"{THREADS_ENV_VAR}={raw!r} is not a whole number of zero or more; "
-                        "ONNX Runtime uses one thread per core")
+                        "it is ignored")
             return None
     if isinstance(threads, bool) or not str(threads).strip().isdigit():
         raise ValueError(f"threads must be a whole number of zero or more, got {threads!r}")
     return int(threads)
 
 
+#: Where Linux lists the cores and the CPU feature flags.
+_CPUINFO = "/proc/cpuinfo"
+
+#: Where Linux keeps the CPU limit of a container, cgroup v2 then v1.
+_CGROUP = "/sys/fs/cgroup"
+
+
+def _cgroup_cpus() -> Optional[float]:
+    """The CPUs that the container's limit gives the process, or ``None`` without a limit."""
+    def read(name: str) -> List[str]:
+        """The words of one cgroup file, or none when it cannot be read."""
+        try:
+            with open(os.path.join(_CGROUP, name), encoding="ascii") as handle:
+                return handle.read().split()
+        except (OSError, UnicodeDecodeError):
+            return []
+
+    pair = read("cpu.max") or read("cpu/cpu.cfs_quota_us") + read("cpu/cpu.cfs_period_us")
+    try:
+        quota, period = (int(word) for word in pair)
+    except ValueError:  # "max", no such file, or an unknown format
+        return None
+    return quota / period if quota > 0 and period > 0 else None
+
+
+def usable_cpus() -> int:
+    """How many CPUs this process may keep busy: its affinity and its container's limit.
+
+    A limit of 2.5 CPUs gives 2: a third thread would spend its time waiting for the others.
+    """
+    try:
+        count = len(os.sched_getaffinity(0))
+    except (AttributeError, OSError):  # not Linux
+        count = os.cpu_count() or 1
+    limit = _cgroup_cpus()
+    return max(1, count if limit is None else min(count, int(limit)))
+
+
+def _physical_cores() -> int:
+    """The cores of the machine, which is the thread count ONNX Runtime takes by itself."""
+    cores, package = set(), ""
+    try:
+        with open(_CPUINFO, encoding="utf-8", errors="replace") as handle:
+            for line in handle:
+                name, _, value = line.partition(":")
+                if name.strip() == "physical id":
+                    package = value.strip()
+                elif name.strip() == "core id":
+                    cores.add((package, value.strip()))
+    except OSError:
+        pass
+    return len(cores) or os.cpu_count() or 1
+
+
+def _default_threads() -> Optional[int]:
+    """The thread count when nothing sets one: ``None`` leaves it to ONNX Runtime.
+
+    ONNX Runtime counts the cores of the machine, also in a container that may use two of
+    them. Its threads spin while they wait, so they use up the container's share and the
+    process is stopped for the rest of each period: with a limit of 2 CPUs on 16 cores, a
+    small voice took 2.0 s for a sentence that 2 threads read in 0.08 s.
+    """
+    usable = usable_cpus()
+    return usable if usable < _physical_cores() else None
+
+
 def uses_gpu(providers: Sequence[ProviderSpec]) -> bool:
     """Whether a resolved provider list holds a GPU provider."""
     return any(_name(p) in GPU_PROVIDERS for p in providers)
-
-
-#: Where Linux lists the CPU feature flags.
-_CPUINFO = "/proc/cpuinfo"
 
 
 def _cpu_identity() -> str:
@@ -418,6 +481,8 @@ def make_session(
     """
     resolved = resolve_providers(providers)
     threads = resolve_threads(threads)
+    if threads is None:
+        threads = _default_threads()
     cache_dir = cache_dir if cache_dir is not None else os.environ.get(CACHE_DIR_ENV_VAR)
 
     if sess_options is not None or not _sharing_enabled():
