@@ -735,8 +735,8 @@ class TTSVoice:
         """The engine's own pitch keys for a piece's ``<prosody pitch>`` and ``range``, and
         whether they make the pitch shift (else it is left to the finished audio).
 
-        The keys build on the engine's settings as the call resolves them: its defaults, the
-        voice's ``engine_params``, then the call's ``extra``. The range is applied first, then
+        The keys build on the engine's defaults, the voice's ``engine_params``, then the call's
+        ``extra``. The range is applied first, then
         the shift. The part of the pitch that ``vocal-tract-length`` asks for is never sent to
         the engine: it moves the formants too, which only the audio shift does.
         """
