@@ -105,7 +105,7 @@ def _run(monkeypatch, caplog, data: Path, root: Path, *args):
         "epoch": checkpoint["epoch"],
         "global_step": checkpoint["global_step"],
         "hparams": {name: plain(value) for name, value in checkpoint["hyper_parameters"].items()},
-        "parameters": {name: list(value.shape) for name, value in checkpoint["state_dict"].items()},
+        "parameters": len(checkpoint["state_dict"]),
     }
     return facts, checkpoints[0], checkpoint["state_dict"]
 
@@ -125,6 +125,7 @@ def test_runs(toy, tmp_path, monkeypatch, caplog):
         facts, _, state = _run(monkeypatch, caplog, toy, tmp_path / name,
                                "--resume-from-checkpoint", str(source), *args)
         facts["tensors_equal_to_source"] = sum(torch.equal(state[k], v) for k, v in source_state.items())
+        facts["parameters_not_in_source"] = sorted(set(state) - set(source_state))
         _check(FIXTURES / f"{name}.json", _json(facts))
 
     # the same dataset with two speakers, started from the single-speaker checkpoint
@@ -140,6 +141,7 @@ def test_runs(toy, tmp_path, monkeypatch, caplog):
                            "--resume-from-single-speaker-checkpoint", str(source))
     facts["tensors_equal_to_source"] = sum(k in state and state[k].shape == v.shape and torch.equal(state[k], v)
                                            for k, v in source_state.items())
+    facts["parameters_not_in_source"] = sorted(set(state) - set(source_state))
     _check(FIXTURES / "single_speaker.json", _json(facts))
 
 
