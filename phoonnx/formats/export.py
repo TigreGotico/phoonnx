@@ -29,7 +29,7 @@ def to_piper_config(config: Dict[str, Any]) -> Dict[str, Any]:
         "num_symbols": config.get("num_symbols"),
         "num_speakers": config.get("num_speakers"),
         "phoneme_id_map": {p: i if isinstance(i, list) else [i]
-                           for p, i in config.get("phoneme_id_map", {}).items()},
+                           for p, i in (config.get("phoneme_id_map") or {}).items()},
         "speaker_id_map": config.get("speaker_id_map", {}),
         "default_speaker_id": config.get("default_speaker_id"),
         "language": config.get("language") or {"code": lang_code},
