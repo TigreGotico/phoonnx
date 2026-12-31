@@ -316,6 +316,13 @@ def _build_feature_extractor(ocfg: "OptiSpeechEngineConfig"):
         PyinPitchExtractor,
     )
 
+    if ocfg.f0_method in ("jdc", "ensemble"):
+        raise NotImplementedError(
+            f"f0_method {ocfg.f0_method!r} is not available: this repository "
+            "does not include the JDC pitch extractor "
+            "(phoonnx_train.optispeech.vendor.jdc); use 'pyin', 'dio' or "
+            "'harvest'"
+        )
     pitch_extractor_classes = {
         "pyin": PyinPitchExtractor,
         "dio": DIOPitchExtractor,

@@ -17,7 +17,7 @@ log = pylogger.get_pylogger(__name__)
 
 # Optional pitch extraction backends — each extractor imports its own
 # library lazily so missing deps don't break the whole module.
-_torchcrepe = _penn = _jdc = None
+_torchcrepe = _penn = None
 
 
 def _get_torchcrepe():
@@ -37,11 +37,11 @@ def _get_penn():
 
 
 def _get_jdc():
-    global _jdc
-    if _jdc is None:
-        from phoonnx_train.optispeech.vendor.jdc import load_F0_model as _jdc_mod
-        _jdc = _jdc_mod
-    return _jdc
+    raise NotImplementedError(
+        "the JDC pitch extractor is not available: this repository does not "
+        "include phoonnx_train.optispeech.vendor.jdc; use f0_method 'pyin', "
+        "'dio' or 'harvest' instead"
+    )
 
 
 log = pylogger.get_pylogger(__name__)
