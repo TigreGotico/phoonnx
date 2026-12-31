@@ -33,6 +33,7 @@ from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
 import numpy as np
 import onnxruntime
 
+from phoonnx.config import Engine
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
 from phoonnx.providers import make_session
 
@@ -308,6 +309,9 @@ def template_offset(offsets: np.ndarray, template: Mapping[str, Any], scale: flo
 class XVitsAdapter(BaseOnnxAdapter):
     """Adapter for x-vits: prosody sampled by flow matching, then a VITS acoustic model."""
     VITS_GRAPH = True
+
+    # an x-vits voice has a Piper config that names no engine
+    ENGINE = Engine.XVITS
 
     READS_TEXT = True
 
