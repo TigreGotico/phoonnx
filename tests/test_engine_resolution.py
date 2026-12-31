@@ -61,6 +61,17 @@ class TestIndexEngine(unittest.TestCase):
             _load("vosk", config_engine="vits")
         warning.assert_not_called()
 
+    def test_only_two_engines_that_split_to_stream_differ_silently(self):
+        for listed, given, warnings in (("vosk", "vits_streaming", 0), ("vits", "vits_prior_split", 1),
+                                        ("vits_streaming", "shami", 1)):
+            info = TTSModelInfo(voice_id="x/voice", lang="en", model_url="http://h/m.onnx",
+                                config_url="http://h/config.json", engine=listed,
+                                phoneme_type="graphemes", alphabet="unicode")
+            info.download_config = lambda: {**CONFIG, "engine": given}
+            with self.subTest(listed=listed, given=given), mock.patch.object(mm.LOG, "warning") as warning:
+                info.config
+                self.assertEqual(warning.call_count, warnings)
+
     def test_an_unset_engine_gets_the_vits_adapter(self):
         config = VoiceConfig.from_dict(dict(CONFIG))
         config.engine = None

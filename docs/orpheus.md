@@ -109,7 +109,7 @@ appears in the audio part of a run, so it stops nothing. Generation ends on
 | `top_p` | 0.8 | Nucleus, applied after the temperature. |
 | `repetition_penalty` | 1.3 | Divides the scores of the tokens already seen. |
 | `max_new_tokens` | 1200 | Limit on the generation loop, about 14.6 s of audio. |
-| `max_chunk_chars` | 300 | Characters of text per model call. |
+| `max_chunk_chars` | 300 | Characters of text per model call. See [How text is cut](engines.md#how-text-is-cut). |
 
 These are the values of the upstream server. The `generation_config.json` of the checkpoint
 sets `top_p` to 0.9. The model was tuned against the served values, so the adapter uses them.

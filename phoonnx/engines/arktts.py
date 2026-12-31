@@ -66,7 +66,6 @@ import onnxruntime
 from phoonnx.engines.base import (
     AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs,
 )
-from phoonnx.engines.text_chunks import paragraph_chunker
 from phoonnx.providers import make_session
 from phoonnx.tokenizer import BPETokenizer
 from phoonnx.util import LOG
@@ -103,16 +102,8 @@ RAS_TEMPERATURE = 1.0
 SEMANTIC_BEGIN_ID = 151678
 """First semantic token in the text vocabulary; sliced index ``i`` is this plus ``i``."""
 
-MAX_CHUNK_CHARS = 200
-"""Longest text handed to one autoregressive pass; longer input is split on sentences."""
-
 SYSTEM_PROMPT = "convert the provided text to speech reference to the following:\n\nText:\n"
 """Opens the reference block. Upstream ``ArkttsProcessor._prompt_segments`` builds this."""
-
-
-# One chunk is one autoregressive pass. ArkTTS emits 21.5 frames per second against a
-# 512-frame default, so a long chunk runs out of frames before it runs out of text.
-chunk_text = paragraph_chunker(MAX_CHUNK_CHARS)
 
 
 def filter_top_k_top_p(logits: np.ndarray, top_k: int, top_p: float) -> np.ndarray:
@@ -181,6 +172,9 @@ def sample_semantic(logits: np.ndarray, window: List[int], rng: np.random.Genera
 class ArkTTSAdapter(BaseOnnxAdapter):
     """Adapter for ArkTTS (slow AR + fast AR + 44.1 kHz codec decoder)."""
     PACE_CONTROL = False  # a codec language model: the model decides when the speech ends
+    # 21.5 frames per second against a 512-frame default: a long piece runs out of frames
+    # before it runs out of text.
+    max_utterance_len = 200
 
     MEMOIZED_WRITES = {
         # The reference system block never changes for a loaded voice.
@@ -281,7 +275,7 @@ class ArkTTSAdapter(BaseOnnxAdapter):
              for part in ("<|im_end|>\n", "<|im_start|>user\n", " ".join(chunk.split()),
                           "<|im_end|>\n", "<|im_start|>assistant\n<|voice|>")
              for token in self.tokenizer.tokenize(part)]
-            for chunk in chunk_text(text) if chunk.strip()
+            for chunk in self.utterances(text, syn_config)
         ]
 
     # ------------------------------------------------------------------

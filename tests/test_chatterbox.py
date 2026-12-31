@@ -97,8 +97,9 @@ def test_chatterbox_requires_reference():
 
 def test_a_reference_voice_without_a_reference_names_the_need():
     # TTSVoice.synthesize and the OVOS plugin both build the request in
-    # TTSVoice._request; with no SpeakerReference it carries no reference_audio.
+    # phoonnx.request.build_request; with no SpeakerReference it carries no reference_audio.
     from phoonnx.config import SynthesisConfig
+    from phoonnx.request import build_request
     from phoonnx.voice import TTSVoice
 
     voice = TTSVoice.__new__(TTSVoice)
@@ -107,7 +108,8 @@ def test_a_reference_voice_without_a_reference_names_the_need():
     voice.config = SimpleNamespace(noise_scale=None, length_scale=None, noise_w_scale=None,
                                    engine_params={}, num_speakers=1, num_langs=1,
                                    speaker_id_map={}, lang_id_map={})
-    request = voice._request([1, 2, 3], SynthesisConfig())
+    request = build_request(voice.config, voice.adapter, [1, 2, 3], SynthesisConfig(),
+                            defaults=voice._engine_defaults)
     assert "reference_audio" not in request.params
     with pytest.raises(RuntimeError, match=r"needs a reference clip: pass SynthesisConfig\(reference=SpeakerReference"):
         voice.adapter.synthesize(request, None)
