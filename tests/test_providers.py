@@ -55,7 +55,8 @@ class TestExplicitProviders(unittest.TestCase):
             resolved = resolve_providers(["CUDAExecutionProvider"])
         self.assertEqual(
             resolved[0],
-            ("CUDAExecutionProvider", {"cudnn_conv_algo_search": "HEURISTIC"}))
+            ("CUDAExecutionProvider", {"cudnn_conv_algo_search": "HEURISTIC",
+                                       "arena_extend_strategy": "kSameAsRequested"}))
 
 
 class TestAutoDetection(unittest.TestCase):
@@ -111,7 +112,8 @@ class TestCudaProvider(unittest.TestCase):
             resolved = resolve_providers(["CUDAExecutionProvider"])
         self.assertEqual(_names(resolved), ["CUDAExecutionProvider", CPU_PROVIDER])
         self.assertEqual(
-            resolved[0][1], {"cudnn_conv_algo_search": "HEURISTIC"})
+            resolved[0][1], {"cudnn_conv_algo_search": "HEURISTIC",
+                             "arena_extend_strategy": "kSameAsRequested"})
 
     def test_cuda_falls_back_to_cpu_without_cuda(self):
         with _available(ROCM_BOX):
@@ -163,7 +165,7 @@ class TestMakeSession(unittest.TestCase):
         import os
         os.environ.pop(PROVIDERS_ENV_VAR, None)
         with _available(CUDA_BOX):
-            with patch.object(providers.onnxruntime, "InferenceSession") as session:
+            with patch.object(providers, "_CudaSession") as session:
                 make_session("model.onnx", providers=["CUDAExecutionProvider"])
         _, kwargs = session.call_args
         self.assertEqual(

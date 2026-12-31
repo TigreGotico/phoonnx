@@ -537,6 +537,12 @@ import onnxruntime
 print(onnxruntime.get_available_providers())
 ```
 
+### GPU memory
+
+On `CUDAExecutionProvider`, a session frees the GPU memory that it no longer uses after each
+run. ONNX Runtime alone keeps this memory: each sentence has its own length, so the memory of
+a server grows for hours, until the GPU is full. The weights of the loaded voices stay on the GPU.
+
 ### Thread count
 
 ONNX Runtime runs each graph operator on one thread per core. Several voices in

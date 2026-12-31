@@ -48,6 +48,7 @@ from phoonnx.util import LOG
 ProviderSpec = Union[str, Tuple[str, Dict[str, Any]]]
 
 CPU_PROVIDER = "CPUExecutionProvider"
+CUDA_PROVIDER = "CUDAExecutionProvider"
 
 #: Environment variable holding a comma-separated provider list, or ``auto``.
 PROVIDERS_ENV_VAR = "PHOONNX_ONNX_PROVIDERS"
@@ -96,7 +97,10 @@ GPU_PROVIDERS = frozenset({
 #: Default session options per provider, applied when a provider is requested
 #: by name only.
 PROVIDER_OPTIONS: Dict[str, Dict[str, Any]] = {
-    "CUDAExecutionProvider": {"cudnn_conv_algo_search": "HEURISTIC"},
+    # The arena grows by what a call asks for, not by the next power of two: a later
+    # release (see _CudaSession) then gives back everything the call added.
+    "CUDAExecutionProvider": {"cudnn_conv_algo_search": "HEURISTIC",
+                              "arena_extend_strategy": "kSameAsRequested"},
 }
 
 
@@ -462,6 +466,38 @@ def _thread_options(threads: Optional[int]) -> Optional[onnxruntime.SessionOptio
     return options
 
 
+class _CudaSession(onnxruntime.InferenceSession):
+    """A session on CUDA that gives its spare GPU memory back after each run.
+
+    ONNX Runtime keeps the GPU memory of a run for the next one. Every sentence has its own
+    length, so every run asks for other sizes, and the memory a session holds only grows: a
+    server that reads a few hundred short sentences can hold several times what its voices
+    need, until another program, or its own next sentence, finds the GPU full. The option
+    ``memory.enable_memory_arena_shrinkage`` frees the blocks that no tensor uses at the end
+    of a run. A caller that passes its own run options keeps them as they are.
+    """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        """Load the model, and prepare the run options of its CUDA device."""
+        super().__init__(*args, **kwargs)
+        self._release_options: Optional[onnxruntime.RunOptions] = None
+        cuda = self.get_provider_options().get(CUDA_PROVIDER)
+        if cuda is not None:
+            self._release_options = onnxruntime.RunOptions()
+            self._release_options.add_run_config_entry(
+                "memory.enable_memory_arena_shrinkage", f"gpu:{cuda.get('device_id', 0)}")
+
+    def run(self, output_names: Optional[Sequence[str]], input_feed: Dict[str, Any],
+            run_options: Optional[onnxruntime.RunOptions] = None) -> List[Any]:
+        """Run the model, then free the GPU memory that the run no longer uses."""
+        return super().run(output_names, input_feed, run_options or self._release_options)
+
+
+def _session_class(resolved: Sequence[ProviderSpec]) -> type:
+    """The session class for a resolved provider list."""
+    return _CudaSession if any(_name(p) == CUDA_PROVIDER for p in resolved) else onnxruntime.InferenceSession
+
+
 def _build_session(
         model_path: Any,
         resolved: Sequence[ProviderSpec],
@@ -469,8 +505,9 @@ def _build_session(
         cache_dir: Optional[Union[str, Path]],
 ) -> onnxruntime.InferenceSession:
     """Load a fresh session; see :func:`make_session` for the sharing."""
+    session_class = _session_class(resolved)
     if not cache_dir:
-        session = onnxruntime.InferenceSession(
+        session = session_class(
             str(model_path),
             sess_options=sess_options or onnxruntime.SessionOptions(),
             providers=resolved,
@@ -487,7 +524,7 @@ def _build_session(
             cached_options.graph_optimization_level = (
                 onnxruntime.GraphOptimizationLevel.ORT_DISABLE_ALL
             )
-            session = onnxruntime.InferenceSession(
+            session = session_class(
                 str(cache_path), sess_options=cached_options, providers=resolved,
             )
             _warn_on_provider_fallback(resolved, session)
@@ -516,7 +553,7 @@ def _build_session(
         build_options.add_session_config_entry(
             "session.optimized_model_external_initializers_file_name",
             os.path.basename(staged_weights))
-        session = onnxruntime.InferenceSession(
+        session = session_class(
             str(model_path), sess_options=build_options, providers=resolved,
         )
         if os.path.isfile(staged_weights):
