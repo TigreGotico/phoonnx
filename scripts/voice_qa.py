@@ -15,7 +15,7 @@ ASR-UNVERIFIED, with no WER, because then the WER of the voice tells nothing.
 WER: text2spoken reads the digits of the reference, then both sides are lower-cased,
 stripped of punctuation (``voice_sweep.normalise``; the nonspacing marks of the Arabic script go for every language, other marks stay).
 
-    tools/voice_qa.py [--lang pt-PT ...] [--out docs/data/voice_qa.json]
+    scripts/voice_qa.py [--lang pt-PT ...] [--out docs/data/voice_qa.json]
 
 Each run replaces the records of the languages it ran and keeps the others.
 CI does not run this script: it downloads voices and ASR models.
@@ -36,8 +36,6 @@ import soundfile as sf
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from voice_sweep import normalise, wer  # noqa: E402
-
-sys.path.insert(0, str(ROOT / "tools"))
 from build_voice_table import LOW_RESOURCE, LOW_RESOURCE_PASS_WER, MAX_FLOOR, PASS_WER  # noqa: E402
 
 LANGS = ["pt-PT", "pt-BR", "es-CO", "fr-FR", "it-IT", "de-DE", "nl-NL", "da-DK",

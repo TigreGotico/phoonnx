@@ -11,8 +11,8 @@ from tests.config_fixtures import PIPER
 
 @pytest.fixture
 def fake_runtime():
-    with patch("phoonnx.voice.make_session", return_value=MagicMock()), \
-            patch("phoonnx.voice.detect_engine", return_value=MagicMock()):
+    with patch("phoonnx.loading.make_session", return_value=MagicMock()), \
+            patch("phoonnx.loading.detect_engine", return_value=MagicMock(ENGINE=None)):
         yield
 
 
@@ -42,8 +42,8 @@ def test_config_and_caller_engine_params_both_reach_the_adapter(tmp_path, fake_r
 
 
 def test_load_arguments_win_over_the_config_threads_and_providers_with_no_caller_dict(tmp_path):
-    with patch("phoonnx.voice.make_session", return_value=MagicMock()) as make_session, \
-            patch("phoonnx.voice.detect_engine", return_value=MagicMock()):
+    with patch("phoonnx.loading.make_session", return_value=MagicMock()) as make_session, \
+            patch("phoonnx.loading.detect_engine", return_value=MagicMock(ENGINE=None)):
         voice = _load(tmp_path, {"threads": 7, "providers": ["X"]}, None, threads=2)
     assert voice.config.engine_params == {"threads": 2, "providers": ["CPUExecutionProvider"]}
     assert make_session.call_args.kwargs == {"providers": ["CPUExecutionProvider"], "threads": 2}

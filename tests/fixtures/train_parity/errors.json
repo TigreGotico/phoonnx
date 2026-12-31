@@ -1,0 +1,38 @@
+{
+ "dataset_dir": {
+  "exit_code": 2,
+  "output": "Usage: main [OPTIONS]\nTry 'main --help' for help.\n\nError: Invalid value for '--dataset-dir': Directory 'missing' does not exist.\n"
+ },
+ "engine": {
+  "exit_code": 2,
+  "output": "Usage: main [OPTIONS]\nTry 'main --help' for help.\n\nError: Invalid value for '--engine': Unknown engine 'nope'. Choose from: vits, phonevits, glowtts, matcha, optispeech, fastpitch, speedyspeech, zipvoice, mixer, mixertts, styletts2, styletts2-aligner, styletts2-plbert, styletts2-pitch, yourtts, supertonic, rapido, xvits\n"
+ },
+ "eval_engine": {
+  "exit_code": 2,
+  "output": "Usage: main [OPTIONS]\nTry 'main --help' for help.\n\nError: engine 'glowtts' does not support in-training evaluation (--eval-sentences / --eval-every); it has no eval_synthesize implementation. Engines that do: matcha, optispeech, rapido, vits, xvits.\n"
+ },
+ "input_layer_alone": {
+  "exit_code": 2,
+  "output": "Usage: main [OPTIONS]\nTry 'main --help' for help.\n\nError: --input-features needs --input-layer residual or composition, and those layers need --input-features\n"
+ },
+ "input_layer_engine": {
+  "exit_code": 2,
+  "output": "Usage: main [OPTIONS]\nTry 'main --help' for help.\n\nError: --input-layer and --input-features apply to the vits engine only\n"
+ },
+ "keep_checkpoints": {
+  "exit_code": 2,
+  "output": "Usage: main [OPTIONS]\nTry 'main --help' for help.\n\nError: Invalid value for '--keep-checkpoints': must be 1 or more, or -1 to keep every checkpoint\n"
+ },
+ "phonevits_dataset": {
+  "exit_code": 2,
+  "output": "Usage: main [OPTIONS]\nTry 'main --help' for help.\n\nError: the dataset config is not a PhoneVITS config (engine None, missing ['special_ids', 'grapheme_id_map', 'feature_names', 'phonematcher_version', 'ctc_segments', 'segment_features']): preprocess the dataset with --phonevits\n"
+ },
+ "phonevits_flag": {
+  "exit_code": 2,
+  "output": "Usage: main [OPTIONS]\nTry 'main --help' for help.\n\nError: --c-cons apply to the phonevits engine only\n"
+ },
+ "phonevits_input_layer": {
+  "exit_code": 2,
+  "output": "Usage: main [OPTIONS]\nTry 'main --help' for help.\n\nError: the phonevits engine builds its own input layer: do not pass --input-layer\n"
+ }
+}

@@ -22,6 +22,7 @@ import onnxruntime
 from quebra_frases import span_indexed_sentence_tokenize
 from scriptconv.frontend import Stages, TextFrontend
 
+from phoonnx.config import Engine
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, TextEncoder
 
 _GRAPH_INPUTS: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
@@ -166,6 +167,14 @@ class BaseOnnxAdapter(ABC):
     # NOT guarantee a given checkpoint's export has it — real exports vary;
     # this only makes detection automatic once a model *does* expose one.
     DURATION_OUTPUT_NAMES: List[str] = []
+
+    # The engine that ``TTSVoice.load`` gives the voice config, over the one the config
+    # names. ``None`` leaves the engine to the config.
+    ENGINE: Optional[Engine] = None
+
+    # True for an engine that reads the ``tokenizer.json`` of an index entry, which then
+    # has no vocab or tokens file.
+    READS_TOKENIZER_JSON: bool = False
 
     # True for an adapter that reads the text of a phonemizing voice itself, in ``read_text``.
     READS_TEXT: bool = False
