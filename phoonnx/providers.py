@@ -210,26 +210,61 @@ def resolve_threads(threads: Optional[Union[int, str]] = None) -> Optional[int]:
 #: Where Linux lists the cores and the CPU feature flags.
 _CPUINFO = "/proc/cpuinfo"
 
-#: Where Linux keeps the CPU limit of a container, cgroup v2 then v1.
-_CGROUP = "/sys/fs/cgroup"
+#: Where Linux gives the cgroups of this process, and the folders they are mounted on.
+_PROC_CGROUP = "/proc/self/cgroup"
+_PROC_MOUNTS = "/proc/self/mountinfo"
+
+
+def _lines(path: str) -> List[str]:
+    """The lines of a system file, or none when it cannot be read."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            return handle.read().splitlines()
+    except OSError:
+        return []
+
+
+def _cgroup_folders() -> List[str]:
+    """The folders of the process's CPU cgroup and of every group above it, v2 and v1."""
+    member = {}
+    for line in _lines(_PROC_CGROUP):  # "0::/path" for v2, "4:cpu,cpuacct:/path" for v1
+        _, _, rest = line.partition(":")
+        controllers, _, path = rest.partition(":")
+        if not controllers:
+            member["cgroup2"] = path
+        elif "cpu" in controllers.split(","):
+            member["cgroup"] = path
+    folders = []
+    for line in _lines(_PROC_MOUNTS):  # "... ROOT FOLDER options - TYPE source super-options"
+        left, _, right = line.partition(" - ")
+        fields, kind = left.split(), right.split()
+        if len(fields) < 5 or len(kind) < 3 or kind[0] not in member:
+            continue
+        if kind[0] == "cgroup" and "cpu" not in kind[2].split(","):
+            continue
+        root, folder, path = fields[3].rstrip("/"), fields[4], member[kind[0]].rstrip("/")
+        # A container often sees its own group as the root of the mount.
+        inside = path[len(root):] if (path + "/").startswith(root + "/") else ""
+        parts = [part for part in inside.split("/") if part]
+        if ".." not in parts:
+            folders += [os.path.join(folder, *parts[:n]) for n in range(len(parts), -1, -1)]
+    return folders
 
 
 def _cgroup_cpus() -> Optional[float]:
-    """The CPUs that the container's limit gives the process, or ``None`` without a limit."""
-    def read(name: str) -> List[str]:
-        """The words of one cgroup file, or none when it cannot be read."""
+    """The CPUs that the tightest limit above the process gives it, or ``None`` without a limit."""
+    limits = []
+    for folder in _cgroup_folders():
+        words = " ".join(_lines(os.path.join(folder, "cpu.max")) or
+                         _lines(os.path.join(folder, "cpu.cfs_quota_us")) +
+                         _lines(os.path.join(folder, "cpu.cfs_period_us"))).split()
         try:
-            with open(os.path.join(_CGROUP, name), encoding="ascii") as handle:
-                return handle.read().split()
-        except (OSError, UnicodeDecodeError):
-            return []
-
-    pair = read("cpu.max") or read("cpu/cpu.cfs_quota_us") + read("cpu/cpu.cfs_period_us")
-    try:
-        quota, period = (int(word) for word in pair)
-    except ValueError:  # "max", no such file, or an unknown format
-        return None
-    return quota / period if quota > 0 and period > 0 else None
+            quota, period = (int(word) for word in words)
+        except ValueError:  # "max", no such file, or an unknown format
+            continue
+        if quota > 0 and period > 0:
+            limits.append(quota / period)
+    return min(limits, default=None)
 
 
 def usable_cpus() -> int:
@@ -261,7 +296,7 @@ def _physical_cores() -> int:
     return len(cores) or os.cpu_count() or 1
 
 
-def _default_threads() -> Optional[int]:
+def default_threads() -> Optional[int]:
     """The thread count when nothing sets one: ``None`` leaves it to ONNX Runtime.
 
     ONNX Runtime counts the cores of the machine, also in a container that may use two of
@@ -482,7 +517,7 @@ def make_session(
     resolved = resolve_providers(providers)
     threads = resolve_threads(threads)
     if threads is None:
-        threads = _default_threads()
+        threads = default_threads()
     cache_dir = cache_dir if cache_dir is not None else os.environ.get(CACHE_DIR_ENV_VAR)
 
     if sess_options is not None or not _sharing_enabled():

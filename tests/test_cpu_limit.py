@@ -4,6 +4,7 @@ import pytest
 from onnx import TensorProto, helper
 
 from phoonnx import providers
+from phoonnx.engines.libratts import _spinless_options
 from phoonnx.providers import THREADS_ENV_VAR, make_session, usable_cpus
 
 CPU = ["CPUExecutionProvider"]
@@ -15,12 +16,17 @@ def machine(tmp_path, monkeypatch):
     monkeypatch.delenv(THREADS_ENV_VAR, raising=False)
     monkeypatch.setenv("PHOONNX_SHARE_ONNX_SESSIONS", "0")
 
-    def set_up(cpus=16, cores=8, files=None):
+    def set_up(cpus=16, cores=8, files=None, member="0::/", root="/", folder="", kind="cgroup2 cgroup rw"):
         for name, text in (files or {}).items():
             path = tmp_path / "cgroup" / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
-        monkeypatch.setattr(providers, "_CGROUP", str(tmp_path / "cgroup"))
+        (tmp_path / "member").write_text(f"1:name=systemd:/other\n{member}\n")
+        (tmp_path / "mounts").write_text(
+            f"20 1 0:5 / /proc rw - proc proc rw\n"
+            f"31 24 0:27 {root} {tmp_path / 'cgroup' / folder} ro,nosuid shared:9 - {kind}\n")
+        monkeypatch.setattr(providers, "_PROC_CGROUP", str(tmp_path / "member"))
+        monkeypatch.setattr(providers, "_PROC_MOUNTS", str(tmp_path / "mounts"))
         monkeypatch.setattr(providers.os, "sched_getaffinity", lambda pid: set(range(cpus)), raising=False)
         # Two sockets with half of the cores each, and two CPUs a core.
         info = "".join(f"processor\t: {n}\nphysical id\t: {n % 2}\ncore id\t\t: {n % cores // 2}\n\n"
@@ -51,12 +57,45 @@ def threads_of_a_session(tmp_path, **kwargs):
     (16, {"cpu.max": "max 100000\n"}, 16),
     (1, {"cpu.max": "400000 100000\n"}, 1),
     (16, {"cpu.max": "nonsense\n"}, 16),
-    (16, {"cpu/cpu.cfs_quota_us": "300000\n", "cpu/cpu.cfs_period_us": "100000\n"}, 3),
-    (16, {"cpu/cpu.cfs_quota_us": "-1\n", "cpu/cpu.cfs_period_us": "100000\n"}, 16),
 ])
 def test_usable_cpus(machine, cpus, files, expected):
     machine(cpus=cpus, files=files)
     assert usable_cpus() == expected
+
+
+@pytest.mark.parametrize("quotas, expected", [
+    ({"system.slice/tts.service": 2}, 2),
+    ({"system.slice/tts.service": 4, "system.slice": 3}, 3),  # the tightest one counts
+    ({"other.slice": 1}, 16),  # the limit of another group
+])
+def test_a_limit_below_the_mount_and_the_limits_above_it(machine, quotas, expected):
+    machine(files={f"{name}/cpu.max": f"{cpus}00000 100000\n" for name, cpus in quotas.items()},
+            member="0::/system.slice/tts.service")
+    assert usable_cpus() == expected
+
+
+@pytest.mark.parametrize("quota, expected", [("300000", 3), ("-1", 16)])
+@pytest.mark.parametrize("folder", ["cpu", "cpu,cpuacct"])
+@pytest.mark.parametrize("member, root, inside", [
+    ("/docker/abc", "/docker/abc", ""),  # the group of the container is the root of the mount
+    ("/user/tts", "/", "/user/tts"),
+])
+def test_cgroup_v1(machine, quota, expected, folder, member, root, inside):
+    machine(files={f"{folder}{inside}/cpu.cfs_quota_us": quota, f"{folder}{inside}/cpu.cfs_period_us": "100000\n"},
+            member=f"4:cpu,cpuacct:{member}", root=root, folder=folder, kind="cgroup cgroup rw,cpu,cpuacct")
+    assert usable_cpus() == expected
+
+
+def test_no_cgroup_files(machine, monkeypatch, tmp_path):
+    machine()
+    for name in ("_PROC_CGROUP", "_PROC_MOUNTS"):
+        monkeypatch.setattr(providers, name, str(tmp_path / "missing"))
+    assert usable_cpus() == 16
+
+
+def test_engines_that_build_their_own_options_follow_the_limit(machine):
+    machine(files={"cpu.max": "200000 100000\n"})
+    assert [_spinless_options(n).intra_op_num_threads for n in (None, 0, 5)] == [2, 0, 5]
 
 
 def test_a_container_limit_sets_the_threads(machine, tmp_path):
