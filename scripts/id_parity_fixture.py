@@ -91,7 +91,6 @@ def loaded_voice(entry: dict, files: dict):
                 mock.patch.object(model_manager.TTSModelInfo, "_fetch_onnx",
                                   lambda self, url: Path(folder) / "model.onnx"), \
                 mock.patch.object(model_manager, "make_session", lambda *a, **k: None), \
-                mock.patch.object(voice_module, "make_session", lambda *a, **k: None), \
                 mock.patch.object(voice_module, "detect_engine", lambda *a, **k: get_adapter("vits")):
             yield model_manager.TTSModelInfo(**entry).load()
 
