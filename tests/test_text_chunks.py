@@ -33,6 +33,10 @@ def test_a_blank_line_ends_a_piece():
         "One up. Two in.", "Six on.", "Ten out."]
 
 
+def test_without_paragraphs_a_blank_line_does_not_end_a_piece():
+    assert chunk_text("Aa.\n\nBb.", 9, paragraphs=False) == ["Aa.\n\nBb."]
+
+
 def test_whole_sentences_are_packed_while_they_fit():
     text = "One up. Two in. Six on."
     assert chunk_text(text, 15) == ["One up. Two in.", "Six on."]

@@ -50,7 +50,7 @@ makes parts inside a call does so only when all of them are off.
 | `supertonic` | One text piece of at most 300 characters, or 120 for Korean and Japanese |
 | `magpie` | One sentence. A sentence of more than 200 characters is cut into pieces |
 | `outetts` | One text piece of at most 30 words |
-| `mosstts` | One group of sentences of at most 75 tokens |
+| `mosstts` | One text piece of at most 75 tokens |
 | `indic_parler` | One sentence |
 | `omnivoice` | The whole text of the call |
 | `tinyvoca` | One sentence. For a sentence of more than 500 ids the graph runs more than one time, and it is still one part, because the engine levels the whole sentence |
