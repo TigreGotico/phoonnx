@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.6.1a1](https://github.com/TigreGotico/phoonnx/tree/15.6.1a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.0a2...15.6.1a1)
+
+**Merged pull requests:**
+
+- fix\(engines\): a blank line does not end a piece for NeuTTS, Llasa, Orpheus and OuteTTS [\#1728](https://github.com/TigreGotico/phoonnx/pull/1728) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.6.0a2](https://github.com/TigreGotico/phoonnx/tree/15.6.0a2) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.0a1...15.6.0a2)
