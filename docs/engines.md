@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how inference adapters and training engines register, detect and run, the two kinds of inference adapter and their shared modules, and how to add one
-source: phoonnx/engines/__init__.py, phoonnx/engines/base.py:BaseOnnxAdapter, phoonnx_train/engines/__init__.py, phoonnx_train/engines/base.py:BaseTrainingEngine, phoonnx_train/train.py, phoonnx_train/export_onnx.py, scripts/engine_matrix.py, phoonnx/engines/token_loop.py, phoonnx/engines/text_chunks.py, phoonnx/engines/vocoders/__init__.py, tests/test_adapter_contract.py
+source: phoonnx/engines/__init__.py, phoonnx/engines/base.py:BaseOnnxAdapter, phoonnx_train/engines/__init__.py, phoonnx_train/engines/base.py:BaseTrainingEngine, phoonnx_train/train.py, phoonnx_train/export_onnx.py, scripts/engine_matrix.py, phoonnx/engines/token_loop.py, phoonnx/engines/text_chunks.py:chunk_text, phoonnx/engines/vocoders/__init__.py, tests/test_adapter_contract.py
 generated: yes, by scripts/engine_matrix.py for the table between the engine-matrix markers; edit the generator, not that table
 verify: .venv/bin/python -c "import ast,pathlib,importlib,sys; p=open('docs/engines.md').read(); q=chr(96); s=p.split(chr(10)+'#### Shared modules',1)[1].split('####',1)[0]; rows=[r.split('|') for r in s.splitlines() if r.startswith('| '+q)]; E=pathlib.Path('phoonnx/engines'); imp=[(n.module,a.name,f.stem) for f in E.rglob('*.py') if 'vocoders' not in f.parts for n in ast.walk(ast.parse(f.read_text())) if isinstance(n,ast.ImportFrom) for a in n.names]; bad=[]; [bad.append((m,x)) for r in rows for m,x in [(('phoonnx.engines.'+r[1].strip(' '+q)[:-3].replace('/','.')).replace('.__init__',''), r[2].strip(' '+q))] if not hasattr(importlib.import_module(m),x) or set(r[4].split(q)[1::2])!={u for k,a,u in imp if (k,a)==(m,x)}]; print(len(rows),bad); sys.exit(1 if bad or not rows else 0)" && .venv/bin/python -c "import re,sys,inspect; from phoonnx.engines import list_engines, get_adapter; p=open('docs/engines.md').read(); t=p.split(chr(10)+'### Existing adapters',1)[1].split('####',1)[0]; q=chr(96); rows=[[c.strip().strip(q) for c in r.split('|')[1:4]] for r in t.splitlines() if r.startswith('| '+q)]; got={n: (type(get_adapter(n)).__name__, inspect.getfile(type(get_adapter(n))).split('phoonnx/engines/')[1]) for n in list_engines()}; doc={n.strip(q): (a, f) for ns,a,f in rows for n in ns.split(q+', '+q)}; bad=sorted(n for n in set(got)|set(doc) if got.get(n)!=tuple(x.replace('phoonnx/engines/','') for x in doc.get(n,('',''))) ); print(bad); sys.exit(1 if bad else 0)" && .venv/bin/python -m pytest -q tests/test_engine_matrix.py tests/test_engine_coverage.py tests/test_adapter_contract.py
 see: architecture.md, vocoders.md, streaming.md, training/training.md
@@ -60,17 +60,14 @@ No class attribute marks the kind. The methods that the class overrides set it. 
 
 #### Shared modules
 
-Use these modules before you write a loop, a text cut or a vocoder of your own. The paths are relative to `phoonnx/engines/`. The last column names the adapter files that import each name. `fastpitch` gets the vocoder code of `mixertts` by inheritance.
+Use these modules before you write a loop, a text cut or a vocoder of your own. The paths are relative to `phoonnx/engines/`. The last column names the files that import each name. `fastpitch` gets the vocoder code of `mixertts` by inheritance.
 
 | Module | Name | What it gives | Imported by |
 |---|---|---|---|
 | `token_loop.py` | `read_kv_shape` | The KV-cache input names of a graph, with the head count and head size | `chatterbox`, `llasa`, `neutts`, `orpheus`, `outetts`, `sparktts` |
 | `token_loop.py` | `decode` | A prefill and then one token for each step. The graph takes `input_ids`, `attention_mask` and `position_ids`. | `llasa`, `neutts`, `outetts`, `sparktts` |
 | `token_loop.py` | `filter_top_k_top_p` | The top-k and then the nucleus filter of the scores | `neutts`, `outetts` |
-| `text_chunks.py` | `paragraph_chunker` | A chunker of whole sentences up to a length. A blank line ends a chunk. | `arktts`, `qwen3tts`, `sparktts`, `supertonic` |
-| `text_chunks.py` | `word_split_chunks` | Whole sentences up to a length. A longer sentence is cut between words. | `llasa`, `neutts`, `orpheus` |
-| `text_chunks.py` | `phoneme_span_chunker` | A chunker of one sentence for each chunk. A sentence over the length is cut at white space. It can keep a phoneme span between pipe marks whole. | `magpie` |
-| `text_chunks.py` | `word_count_chunks` | Chunks of at most 30 words by default. A chunk under 10 words can take the first words of the next sentence. Chinese and Japanese text is counted by character. | `outetts` |
+| `text_chunks.py` | `chunk_text` | The pieces of a text, one for each model call. An adapter calls it through `BaseOnnxAdapter.utterances`. See [How text is cut](#how-text-is-cut). | `base` |
 | `vocoders/__init__.py` | `vocoder_from_params` | The vocoder that the `engine_params` of a voice name, or `None` | `glowtts`, `matcha`, `mixertts` |
 | `vocoders/__init__.py` | `build_vocoder` | A vocoder by its type, or by detection from the ONNX outputs. The same file holds the vocoder registry. | `f5tts`, `zipvoice` |
 | `vocoders/base.py` | `BaseVocoder` | The `mel_to_audio` interface, the lazy session and the `stats_norm` mel scaling | `glowtts`, `matcha`, `mixertts` |
@@ -78,7 +75,7 @@ Use these modules before you write a loop, a text cut or a vocoder of your own. 
 | `vocoders/raw.py` | `RawWaveformVocoder` | A graph that gives the waveform. `WavenextVocoder` and `HiFiGANVocoder` are subclasses. | the registry only |
 | `vocoders/griffinlim.py` | `GriffinLimVocoder` | Griffin-Lim, which needs `librosa` and no model file | the registry only |
 
-`paragraph_chunker` packs its sentences with `pack_sentences` of `base.py`. See [Vocoders](vocoders.md) for the vocoder registry.
+See [Vocoders](vocoders.md) for the vocoder registry.
 
 `_sampling.py` gives `softmax`, `ranked` and `apply_repetition_penalty` to the sampler of an engine. A sampler follows the order of its upstream runtime, and thus `arktts.py` has a `filter_top_k_top_p` of its own.
 
@@ -151,16 +148,49 @@ The base class gives a default for each hook below. Override a hook only when th
 |---|---|---|
 | `make_encoder(voice_config, frontend, tokenizer)` | A `SymbolEncoder`: the symbols of the front end go through the tokenizer of the voice. An adapter that overrides `encode_text` gets a `TextEncoder` that gives `encode_text` the whole prepared text. | The engine reads text through its own tokenizer, such as a BPE. See [The encoder](api.md#the-encoder). |
 | `max_input_tokens` | `None`: phoonnx never cuts a request. | The model reads a limited number of ids. A longer request runs as several pieces, and phoonnx joins their audio. A piece ends after the last clause mark that fits, or else at the last word gap that fits. Each piece gets `bos` and `eos` again. A word longer than the limit raises `ValueError`. An adapter that sets `max_input_tokens` also sets `bos`, `eos`, `word_gap` and `clause_marks` in `configure`. |
+| `max_utterance_len` | `None` | The engine reads text and the model reads a limited text in one call. `encode_text` calls `utterances`, and each piece is one call. See [How text is cut](#how-text-is-cut). |
 | `pitch_shift_params(semitones, params, session, speaker)` | Returns nothing: SSML pitch shifts the finished audio. | The engine has a pitch offset of its own. Return its keys for a shift of `semitones` from `params` (the engine defaults, the voice's `engine_params` and the call's `extra`). Return nothing when `session` lacks the inputs. `speaker` is the speaker id the call resolves to, or `None`. See [SSML](ssml.md#pitch-made-by-the-engine). |
 | `pitch_range_params(pitch_range, params, session, speaker)` | Returns nothing: `<prosody range>` has no effect. | The engine can scale its pitch movement around the speaker's mean, without moving the mean. |
 | `synthesize(request, session)` | `build_feed_dict`, `session.run` and `parse_outputs`, one time for each piece of the request. | The engine runs more than one graph or a sampling loop. |
 | `synthesize_stream(request, session)` | Yields the one result of `synthesize`. | The engine makes audio in steps, and `TTSVoice.stream` must yield each part when it exists. Joined, the parts must give the audio of `synthesize`. |
+| `graphs_to_open(model_path, config_dict, config_dir, engine_params)` (class method) | Makes the relative `*_path` values of the config's `engine_params` absolute, and names no adapter. | The engine opens another graph at load, or another adapter must read the voice. |
+| `streaming_adapter()` (class method) | `None`: the engine does not stream from split graphs. | A split voice of the engine streams. Return the name of the adapter that reads it, such as `vits_streaming`, and have `graphs_to_open` name it. See [Streaming](streaming.md). |
 | `configure(voice_config)` | Does nothing. | The engine loads auxiliary graphs or reads `engine_params` one time at load. |
 | `length_scale_params(length_scale)` | Returns nothing: the engine reads `length_scale` itself. | The engine has a speed key of its own, such as `speed` or `pace`. Return that key for the length scale, scaled the way the engine reads it. |
 | `PACE_CONTROL` | `True` | The engine cannot change its pace at all: it reads neither `length_scale` nor a speed key, as a codec language model does. Set it to `False`, and `audio.stretch_pace` then time-stretches its audio. See [SSML](ssml.md#engines-without-pace-control). |
 | `PACE_BY_STRETCH` | `False` | The engine has a pace control that does not make the speech at the pace asked for. Set it to `True`, and `audio.stretch_pace` then has the engine speak at the voice's own pace and time-stretches its audio, unless the call names the engine's speed key. See [SSML](ssml.md#supertonics-pace). |
 | `ENGINE` | `None`: the config gives the engine. | A voice config of this engine names no engine, as an x-vits voice does. `TTSVoice.load` gives the config this engine, over the one the config names. |
 | `READS_TOKENIZER_JSON` | `False` | The engine reads the `tokenizer.json` of the index entry. The model manager then gets that file and no vocab or tokens file. |
+
+### How text is cut
+
+The ten engines of the table below cut their text into pieces, one for each model call, with one function, `chunk_text`. LibraTTS cuts its text with code of its own, by the estimated seconds of speech: at most 20 s, and at clause marks in a long sentence. The function has these rules:
+
+1. A blank line ends a piece. MOSS-TTS-Nano, NeuTTS, Llasa, Orpheus and OuteTTS are the exceptions: for them a blank line is a line break like any other. NeuTTS and MOSS-TTS-Nano are not stable on a call of a few words. Llasa, Orpheus and OuteTTS write their audio token by token as NeuTTS does, and their short calls are not measured.
+2. Inside a paragraph, whole sentences go into one piece while the piece is not longer than the limit. The piece keeps the space between two sentences as the text has it. Magpie is the exception: it puts each sentence in its own piece, because the model drops words and adds long pauses when one call holds several sentences.
+3. A sentence that is longer than the limit is cut between words. Its pieces contain no other sentence.
+4. A word that is longer than the limit is cut between characters. Chinese and Japanese text has no spaces, so this rule applies to it.
+5. A `|...|` phoneme span is not cut by rules 2 to 4, when Magpie uses an IPA sub-tokenizer. A span that is longer than the limit is one piece. A blank line inside a span ends the piece.
+6. An empty text, or a text of white space only, gives no piece.
+
+| Engine | Limit of one piece | Key of `SynthesisConfig.extra` | Several sentences in one piece |
+|---|---|---|---|
+| ArkTTS | 200 characters | `max_chunk_chars` | yes |
+| Llasa | 300 characters | `max_chunk_chars` | yes |
+| Magpie | 200 characters | `max_chunk_chars` | no |
+| NeuTTS | 200 characters | `max_chunk_chars` | yes |
+| Orpheus | 300 characters | `max_chunk_chars` | yes |
+| Qwen3-TTS | 300 characters | `max_chunk_chars` | yes |
+| Spark-TTS | 200 characters | `max_chunk_chars` | yes |
+| SuperTonic | 300 characters, 120 for Korean and Japanese | `max_chunk_chars` | yes |
+| OuteTTS | 30 words | `max_chunk_words`, or `max_chunk_chars` | yes |
+| MOSS-TTS-Nano | 75 SentencePiece tokens | `max_text_tokens` | yes |
+
+The key sets the limit for one call. A value below 1 is read as 1. A null value is read as an absent key. A value that is not a number raises `ValueError`, and the message names the key.
+
+OuteTTS counts words. In a piece that has Hiragana, Katakana or Han characters, it counts each character as a word. Both keys give OuteTTS a count of words. When a call has both keys, `max_chunk_words` wins.
+
+`max_input_tokens` is a different limit. It counts phoneme ids in one graph call, for an engine that reads phonemes.
 
 ### Existing adapters
 

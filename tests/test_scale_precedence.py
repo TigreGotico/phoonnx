@@ -235,6 +235,7 @@ class _RecordingVoice(TTSVoice):
     """A voice whose synthesize() records its settings instead of running a model."""
 
     frontend = None  # no phonemizer: the document holds no say-as
+    session = None  # read by native_pitch, which no piece here needs
 
     def __init__(self, inference):  # no model: skip TTSVoice.__init__
         self.config, self.adapter, self.calls = _config(inference), _Engine(), []

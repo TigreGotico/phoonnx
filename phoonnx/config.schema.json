@@ -91,6 +91,12 @@
         "type": "string"
       }
     },
+    "phoneme_counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
     "phonemizer_model": {
       "type": [
         "string",

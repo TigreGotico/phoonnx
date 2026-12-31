@@ -61,7 +61,6 @@ import onnxruntime
 from phoonnx.engines.base import (
     AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter,
 )
-from phoonnx.engines.text_chunks import paragraph_chunker
 from scriptconv.phonemizers.base import UnicodeCodepointPhonemizer
 from phoonnx.providers import make_session
 from phoonnx.tokenizer import TTSTokenizer, Vocabulary
@@ -141,9 +140,6 @@ def preprocess_text(text: str, lang: str) -> str:
     if text and not _TERMINAL_PUNCT.search(text):
         text += "."
     return f"<{lang}>{text}</{lang}>"
-
-
-chunk_text = paragraph_chunker(300)
 
 
 def load_unicode_indexer(path: str) -> List[int]:
@@ -234,6 +230,7 @@ class SuperTonicAdapter(BaseOnnxAdapter):
     #: amount differs from call to call. A fast rate drops words from about 1.5x. A time
     #: stretch of the speech made at the voice's own pace gives the pace asked for.
     PACE_BY_STRETCH = True
+    max_utterance_len = 300  # ``encode_text`` gives 120 for ko and ja, as upstream does
 
     def __init__(self, total_step: int = 8, speed: float = 1.05, silence_duration: float = 0.3):
         self.duration_predictor: Optional[onnxruntime.InferenceSession] = None
@@ -344,22 +341,21 @@ class SuperTonicAdapter(BaseOnnxAdapter):
         lang = self._language(voice.config, syn_config)
         if lang not in AVAILABLE_LANGS:
             raise ValueError(f"Invalid language for supertonic: {lang}")
-        return [self.tokenizer.tokenize(preprocess_text(chunk, lang)) for chunk in self._chunks(text, lang)]
+        return [self.tokenizer.tokenize(preprocess_text(chunk, lang)) for chunk in self._chunks(text, syn_config, lang)]
 
     @staticmethod
     def _language(voice_config: Any, syn_config: Any) -> str:
         """The language the model is told: the call's where the model speaks it, else the voice's."""
         return language_of(syn_config.language) or (voice_config.lang_code or "en").split("-")[0].lower()
 
-    @staticmethod
-    def _chunks(text: str, lang: str) -> List[str]:
+    def _chunks(self, text: str, syn_config: Any, lang: str) -> List[str]:
         """The parts of *text* that the model reads one at a time."""
-        return [chunk for chunk in chunk_text(text, max_len=120 if lang in ("ko", "ja") else 300) if chunk]
+        return self.utterances(text, syn_config, max_len=120 if lang in ("ko", "ja") else None)
 
     def make_encoder(self, voice_config: Any, frontend: Any, tokenizer: Any) -> Any:
         """The encoder of :meth:`encode_text`, where each part of a long text keeps its own words."""
         return replace(super().make_encoder(voice_config, frontend, tokenizer), split=lambda text, config: self._chunks(
-            text, self._language(voice_config, config)))
+            text, config, self._language(voice_config, config)))
 
     def synthesize(self, request: AdapterSynthesisRequest,
                    session: onnxruntime.InferenceSession) -> AdapterSynthesisResult:

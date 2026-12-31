@@ -26,8 +26,7 @@ class FakeVoice:
     def takes_language(self, code):
         return False
 
-    def _native_pitch(self, piece, base):
-        return {}, False
+    adapter = session = _engine_defaults = None  # read by native_pitch, which no piece here needs
 
     def synthesize(self, text, syn_config=None, include_alignments=False, _post_run=None, _join=None):
         self.events.append(("synthesize", text))

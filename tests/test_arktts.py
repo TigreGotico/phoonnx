@@ -29,12 +29,13 @@ from phoonnx.engines.arktts import (
     SLOW_KV_HEADS,
     SLOW_LAYERS,
     ArkTTSAdapter,
-    chunk_text,
     draw,
     filter_top_k_top_p,
     sample_semantic,
 )
 from phoonnx.engines.base import AdapterSynthesisRequest
+
+chunk_text = ArkTTSAdapter().utterances
 
 HIDDEN = 896
 

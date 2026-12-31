@@ -23,6 +23,7 @@ from typing import Any, Dict, List, Optional, Type, Union
 from scriptconv.phonemizers.enums import Alphabet, Phonemizer as PhonemeType
 
 from phoonnx.config import Engine
+from phoonnx.tokenizer import TTSTokenizer
 from phoonnx.formats.base import ConfigLoader, LoadedFields, LoadRequest, resolve_overrides
 from phoonnx.formats.canonical import CanonicalLoader
 from phoonnx.formats.chatterbox import ChatterboxLoader
@@ -143,6 +144,8 @@ def build_voice_config(config: Dict[str, Any],
     num_speakers = config.get("num_speakers", 1)
     if num_speakers is None:
         raise ValueError("config field num_speakers is null")
+    if isinstance(loaded.tokenizer, TTSTokenizer):
+        loaded.tokenizer.vocabulary.counts = config.get("phoneme_counts") or {}
     return VoiceConfig(
         tokenizer=loaded.tokenizer,
         num_langs=_default_if_null(config.get("num_langs"), 1),

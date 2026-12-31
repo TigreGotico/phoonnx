@@ -237,7 +237,7 @@ class RampVoice(TTSVoice):
     """A voice with no model: each synthesize() call yields three equal ramps."""
 
     frontend = None
-    adapter = MagicMock()
+    adapter = MagicMock(**{"default_params.return_value": {}})
     session = object()
 
     def __init__(self):  # no model: skip TTSVoice.__init__
