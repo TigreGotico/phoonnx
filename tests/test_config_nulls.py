@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
+import phoonnx.loading
 import phoonnx.voice
 from phoonnx.config import VoiceConfig
 from phoonnx.formats import from_mimic3_config, to_piper_config
@@ -104,8 +105,8 @@ def test_an_index_voice_with_no_config_needs_a_sample_rate(engine, vocab):
 
 @pytest.fixture
 def no_graph(monkeypatch):
-    monkeypatch.setattr(phoonnx.voice, "make_session", lambda *args, **kwargs: None)
-    monkeypatch.setattr(phoonnx.voice, "detect_engine", lambda **kwargs: SimpleNamespace(ENGINE=None))
+    monkeypatch.setattr(phoonnx.loading, "make_session", lambda *args, **kwargs: None)
+    monkeypatch.setattr(phoonnx.loading, "detect_engine", lambda **kwargs: SimpleNamespace(ENGINE=None))
 
 
 @pytest.mark.parametrize("name, content, error", [
