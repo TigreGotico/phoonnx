@@ -279,10 +279,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.2a1...14.3.3a1)
 
-**Merged pull requests:**
-
-- fix: preprocess no longer waits without end for a forked worker [\#1516](https://github.com/TigreGotico/phoonnx/pull/1516) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [14.3.2a1](https://github.com/TigreGotico/phoonnx/tree/14.3.2a1) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.1a2...14.3.2a1)
