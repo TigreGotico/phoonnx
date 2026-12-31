@@ -50,7 +50,6 @@ class TestBundledIndexFiles(unittest.TestCase):
                     TTSModelInfo(**entry)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="phoonnx#1422")
 @pytest.mark.parametrize("engine", ["f5tts", "mosstts"])
 def test_a_voice_that_only_clones_says_that_it_needs_a_reference(engine):
     """The adapter of each engine here refuses a request with no reference clip."""
