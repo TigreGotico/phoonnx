@@ -25,6 +25,9 @@ import urllib3
 # ends with SIGSEGV. Set before anything imports numba; each xdist worker takes its own folder.
 _NUMBA_CACHE = tempfile.TemporaryDirectory(prefix="numba-")
 os.environ["NUMBA_CACHE_DIR"] = _NUMBA_CACHE.name
+# phoonnx_train.xvits.extract sets this when it is imported. A test process that imports numba before
+# that compiles for another CPU than its pool workers, and the workers then fill one cache together.
+os.environ.setdefault("NUMBA_CPU_NAME", "generic")
 
 # Exception classes that indicate a transient, retryable network failure
 # (as opposed to a real bug in the code under test).
