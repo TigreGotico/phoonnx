@@ -12,6 +12,7 @@ from phoonnx.audio import AudioChunk, PhonemeAlignment, stretched_counts
 from phoonnx.config import SynthesisConfig, spoken_lang_id
 from phoonnx.pacing import Join
 from phoonnx.pauses import edges, pauses_for
+from phoonnx.request import native_pitch
 from phoonnx.ssml.pieces import Mark, Piece
 
 if TYPE_CHECKING:
@@ -40,7 +41,7 @@ class Renderer:
         self.voice_pauses = self.join.pauses
         base_length = base.length_scale
         if base_length is None:
-            # Unlike voice._call_params(), a None in engine_params falls through, and extra is not read.
+            # Unlike call_params(), a None in engine_params falls through, and extra is not read.
             base_length = voice.config.engine_params.get("length_scale")
         if base_length is None:
             base_length = voice.config.length_scale
@@ -138,7 +139,8 @@ class Renderer:
         elif self.voice.takes_language(base.language):
             # A language the model lacks keeps the voice's own, not the one the call asked.
             settings["language"] = None
-        native, shifted = self.voice._native_pitch(piece, base)
+        native, shifted = native_pitch(self.voice.config, self.voice.adapter, self.voice.session, piece, base,
+                                       self.voice._engine_defaults)
         if native:
             settings["extra"] = {**base.extra, **native}
         piece_config = replace(base, **settings) if settings else base

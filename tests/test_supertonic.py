@@ -6,11 +6,13 @@ import pytest
 
 from phoonnx.engines.base import AdapterSynthesisRequest
 from phoonnx.engines.supertonic import (
-    SuperTonicAdapter, AVAILABLE_LANGS, preprocess_text, chunk_text,
+    SuperTonicAdapter, AVAILABLE_LANGS, preprocess_text,
     load_unicode_indexer, length_to_mask, sample_noisy_latent, bucket_size, PAD_ENV,
 )
 from phoonnx.tokenizer import TTSTokenizer, Vocabulary
 from phoonnx.voice import SynthesisConfig, TTSVoice
+
+chunk_text = SuperTonicAdapter().utterances
 
 
 def _req(**params):
@@ -642,6 +644,7 @@ def test_ssml_lang_and_the_call_language_reach_supertonic():
 
     class _Spoken(TTSVoice):
         frontend = None  # the documents hold no say-as
+        session = None  # read by native_pitch, which no piece here needs
 
         def __init__(self):
             self.config = SimpleNamespace(sample_rate=44100, length_scale=1.0, lang_code="en",

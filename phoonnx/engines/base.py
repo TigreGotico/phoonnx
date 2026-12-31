@@ -10,20 +10,21 @@ Each TTS architecture (VITS, OptiSpeech, Matcha-TTS, etc.) has different:
 An OnnxAdapter encapsulates these differences behind a single interface
 so that TTSVoice.render works identically for any engine.
 """
+import os
 import re
 import weakref
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
 from types import SimpleNamespace
-from typing import Any, Dict, Iterator, List, Mapping, Optional
+from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Tuple
 
 import numpy as np
 import onnxruntime
-from quebra_frases import span_indexed_sentence_tokenize
 from scriptconv.frontend import Stages, TextFrontend
 
 from phoonnx.config import Engine
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, TextEncoder
+from phoonnx.engines.text_chunks import chunk_text
 
 _GRAPH_INPUTS: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
 
@@ -42,29 +43,14 @@ def graph_inputs(session: onnxruntime.InferenceSession) -> Dict[str, "onnxruntim
     return cached[1]
 
 
-def pack_sentences(paragraph: str, max_len: int) -> List[str]:
-    """Pack whole sentences of ``paragraph`` into chunks of at most ``max_len`` characters.
-
-    A chunk is a slice of ``paragraph``, so the gap between two sentences stays as the
-    text has it: none in Chinese or Japanese, a space in Latin script. A sentence longer
-    than ``max_len`` is a chunk of its own.
-    """
-    chunks: List[str] = []
-    start = end = None
-    for sentence_start, sentence_end, _ in span_indexed_sentence_tokenize(paragraph):
-        if start is not None and sentence_end - start > max_len:
-            chunks.append(paragraph[start:end].strip())
-            start = None
-        if start is None:
-            start = sentence_start
-        end = sentence_end
-    if start is not None:
-        chunks.append(paragraph[start:end].strip())
-    return chunks
-
-
 INLINE_BLOCK = re.compile(r"\[\[(.*?)\]\]")
 """An inline phoneme block: the shortest ``[[...]]`` on one line, as scriptconv's frontend reads it."""
+
+
+def config_files(engine_params: dict) -> Dict[str, str]:
+    """The ``*_path`` values of a config's ``engine_params`` that are relative to the config folder."""
+    return {key: value for key, value in engine_params.items()
+            if key.endswith("_path") and isinstance(value, str) and value and not os.path.isabs(value)}
 
 
 @dataclass
@@ -130,6 +116,8 @@ class BaseOnnxAdapter(ABC):
     - ``parse_onnx_meta``  — pull engine-specific fields from ONNX metadata
     - ``max_input_tokens`` — the most ids one model call reads; a longer
                              request is cut (see :meth:`_cut`)
+    - ``max_utterance_len`` — the most text one model call reads, for an engine
+                             that reads text; :meth:`utterances` cuts by it
     - ``DURATION_OUTPUT_NAMES`` — candidate ONNX output names that carry a
                              per-phoneme duration/frame-count tensor, used by
                              :meth:`_find_duration_output` for the alignment
@@ -196,6 +184,17 @@ class BaseOnnxAdapter(ABC):
     # its audio is stretched, as for an engine without pace control. A call that names the
     # engine's own speed key still goes to the engine.
     PACE_BY_STRETCH: bool = False
+
+    # The most text one model call reads, as ``utterance_length`` measures it: characters
+    # unless the engine says otherwise. ``None`` for an engine that does not cut its text.
+    max_utterance_len: Optional[int] = None
+    utterance_length: Callable[[str], int] = len
+    # The keys of ``SynthesisConfig.extra`` that set the limit of one call; the first present wins.
+    utterance_len_keys: Tuple[str, ...] = ("max_chunk_chars",)
+    # False: each sentence is its own model call.
+    packs_sentences: bool = True
+    # False: a blank line does not end a piece.
+    paragraphs_end_pieces: bool = True
 
     # The most ids one model call reads. ``None`` means the engine is never cut.
     # An engine that sets it also sets ``bos``, ``eos``, ``word_gap`` and
@@ -327,6 +326,25 @@ class BaseOnnxAdapter(ABC):
         stages = Stages(normalize=False, diacritize=False)
         return [voice.tokenizer.tokenize(p) for p in voice.frontend.phonemize(text, stages) if p]
 
+    def utterances(self, text: str, syn_config: Any = None, max_len: Optional[int] = None,
+                   spans: bool = False) -> List[str]:
+        """``text`` in pieces of at most ``max_utterance_len``, one for each model call.
+
+        ``max_len`` replaces the engine's limit, and a key of ``utterance_len_keys`` in
+        ``syn_config.extra`` replaces both. A null value reads as an absent key. ``spans``
+        keeps ``|...|`` phoneme spans whole.
+        """
+        limit = self.max_utterance_len if max_len is None else max_len
+        extra = {} if syn_config is None else syn_config.extra
+        key = next((k for k in self.utterance_len_keys if extra.get(k) is not None), None)
+        if key is not None:
+            try:
+                limit = int(extra[key])
+            except (TypeError, ValueError, OverflowError):
+                raise ValueError(f"{key} must be a number, got {extra[key]!r}") from None
+        return chunk_text(text, max(1, limit), length=self.utterance_length, spans=spans,
+                          pack=self.packs_sentences, paragraphs=self.paragraphs_end_pieces)
+
     def make_encoder(self, voice_config: Any, frontend: TextFrontend, tokenizer: Any) -> Encoder:
         """The encoder that turns text into this engine's ids.
 
@@ -387,6 +405,23 @@ class BaseOnnxAdapter(ABC):
         default yields the one result of :meth:`synthesize`.
         """
         yield self.synthesize(request, session)
+
+    @classmethod
+    def graphs_to_open(cls, model_path, config_dict: dict, config_dir: str,
+                       engine_params: Optional[dict] = None) -> Tuple[Any, dict, Optional[str]]:
+        """The graph to open, the config ``engine_params``, and the name of the adapter that must read the voice.
+
+        A config names its files (each ``*_path``) relative to its own folder. The name is
+        None when the usual choice of adapter applies. *engine_params* are those of the caller.
+        """
+        params = config_dict.get("engine_params") or {}
+        params = {**params, **{key: os.path.join(config_dir, name) for key, name in config_files(params).items()}}
+        return model_path, params, None
+
+    @classmethod
+    def streaming_adapter(cls) -> Optional[str]:
+        """The adapter that reads a split voice of this engine; None when the engine cannot stream split graphs."""
+        return None
 
     @staticmethod
     def detect(

@@ -17,6 +17,7 @@ from phoonnx.pauses import (heard, STYLES, VERSE_LINE_END, Passage, Pauses, end_
 from phoonnx.encoders import Utterance
 from phoonnx.line_breaks import pause_at_line_breaks
 from phoonnx.pacing import without_end
+from phoonnx.request import build_request
 from phoonnx.voice import TTSVoice
 
 RATE = 16000
@@ -89,7 +90,8 @@ def _make(durations=True):
     voice.adapter, voice.session, voice.model_path = _Engine(durations), None, None
     voice._infer = lambda ids, config, alignments, streams=None, text=None: (
         lambda result: (result.audio, result.extras["counts"] if alignments else None))(
-        voice.adapter.synthesize(voice._request(ids, config, streams, text), None))
+        voice.adapter.synthesize(build_request(voice.config, voice.adapter, ids, config, streams, text,
+                                               defaults=voice._engine_defaults), None))
     return voice
 
 
