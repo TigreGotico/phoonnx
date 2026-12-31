@@ -9,7 +9,7 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | `phoonnx/voice.py` | `TTSVoice`: load a voice, run the text frontend, synthesize, stream, align |
 | `phoonnx/ssml/` | The SSML reader (`parse_ssml`) and its pieces, and in `render.py` the chunks and mark events of a document |
 | `phoonnx/request.py` | The engine request of one id sequence: parameters, speaker, language, pitch keys |
-| `phoonnx/postprocess.py` | Voice conversion and super-resolution of the finished audio |
+| `phoonnx/postprocess.py` | The pace and level of the engine's audio, then voice conversion and super-resolution |
 | `phoonnx/language_readers.py`, `phoonnx/provenance.py` | The phonemizer of each language of a multilingual voice, and the check of the phonemizer of training |
 | `phoonnx/phonemic.py` | Input that is already phonemes, inline `[[...]]` blocks |
 | `phoonnx/closest_symbol.py` | The closest phone for a symbol that an IPA voice lacks |

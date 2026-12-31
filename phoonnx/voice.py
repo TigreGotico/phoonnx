@@ -18,7 +18,9 @@ import onnxruntime
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 
 from phoonnx.alignment import UNSET, ensure_alignment_session, fold_alignments
-from phoonnx.audio import AudioChunk, PhonemeAlignment as PhonemeAlignment, level_audio, stretched_counts, write_wav
+# level_audio is a public name of this module
+from phoonnx.audio import (AudioChunk, PhonemeAlignment as PhonemeAlignment, level_audio as level_audio,
+                           stretched_counts, write_wav)
 from phoonnx.config import VoiceConfig, SynthesisConfig, Alphabet, _voice_phonemizer, \
     check_lang_supported, get_text_casing, spoken_lang_id, voice_frontend, without_normalizer
 from scriptconv.graph import DEFAULT_GRAPH
@@ -32,13 +34,14 @@ from phoonnx.request import build_request, language_id
 from phoonnx import audio_fx
 from phoonnx.ssml import parse_ssml
 from phoonnx.ssml.render import Renderer
-from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError
+from phoonnx.errors import FrontendMismatchError
 from phoonnx.language_readers import LanguageReaders
 # streaming_graphs is a public name of this module
 from phoonnx.loading import (adapter_name, check_num_symbols, open_session, read_voice_files,
                              streaming_graphs as streaming_graphs)
 from phoonnx.phonemic import inline_blocks, phonemic_chunks
-from phoonnx.postprocess import PostProcessing, PostRun
+from phoonnx.postprocess import (PostProcessing, PostRun, level_engine_audio, pace_stretch,
+                                 with_params)
 from phoonnx.provenance import check_provenance, has_provenance_block
 from phoonnx.spellings import PhoneticSpellings
 from phoonnx.tokenizer import TTSTokenizer
@@ -464,19 +467,20 @@ class TTSVoice:
         config = self._resolve_reference(config or SynthesisConfig())
         post = self._post.start(config)
         whole_sentence = (config.audio.normalize or config.audio.target_loudness is not None
-                          or post.active or self._pace_stretch(config) != 1.0)
+                          or post.active or pace_stretch(self, config) != 1.0)
         for utterance in self.prepare(text, config):
             if whole_sentence:
                 yield self._render(utterance, config, False, post)
                 continue
             phonemes, ids = list(utterance.symbols or []), list(utterance.ids)
-            request = build_request(self.config, self.adapter, utterance.ids, self._with_params(config, utterance),
+            request = build_request(self.config, self.adapter, utterance.ids, with_params(config, utterance),
                                     utterance.streams, utterance.text,
                                     defaults=self._engine_defaults, model_path=self.model_path)
             for part in self.adapter.synthesize_stream(request, self.session):
                 yield AudioChunk(sample_rate=self.config.sample_rate, sample_width=2,
-                                 sample_channels=1, audio_float_array=self._level(part.audio, config),
-                                 phonemes=phonemes, phoneme_ids=ids)
+                                 sample_channels=1, phonemes=phonemes, phoneme_ids=ids,
+                                 audio_float_array=level_engine_audio(
+                                     part.audio, self.config, self.adapter, config, self.model_path))
                 phonemes, ids = [], []
 
     def render(self, utterance: Utterance, config: Optional[SynthesisConfig] = None, *,
@@ -506,8 +510,8 @@ class TTSVoice:
             tokenizer = self.config.tokenizer
             include_alignments = tokenizer is not None and tokenizer.vocabulary is not None
 
-        syn_config = self._with_params(syn_config, utterance)
-        factor = self._pace_stretch(syn_config)
+        syn_config = with_params(syn_config, utterance)
+        factor = pace_stretch(self, syn_config)
         engine_config = syn_config
         if factor != 1.0 and self.adapter.PACE_CONTROL:
             # The stretch is the whole change of pace: the engine speaks at the voice's own.
@@ -526,7 +530,7 @@ class TTSVoice:
                                                        len(stretched) / max(1, mono.size))
             audio = stretched
 
-        audio = self._level(audio, syn_config)
+        audio = level_engine_audio(audio, self.config, self.adapter, syn_config, self.model_path)
 
         ids = list(utterance.ids)
         phoneme_alignments = None
@@ -548,76 +552,10 @@ class TTSVoice:
             phoneme_alignments=phoneme_alignments,
         )
 
-    def _voice_length_scale(self) -> Any:
-        """The voice's own length scale, the one a call's is measured against: the voice's
-        ``engine_params``, then its ``inference`` block, then the engine's default, then 1."""
-        # Unlike voice_params(), a None in engine_params falls through to the next layer, and the last value is 1.
-        for value in (self.config.engine_params.get("length_scale"), self.config.length_scale,
-                      self._engine_defaults.get("length_scale")):
-            if value is not None:
-                return value
-        return 1.0
-
-    def _pace_stretch(self, syn_config: SynthesisConfig) -> float:
-        """How much ``audio.stretch_pace`` stretches this call's audio (1.0: not at all).
-
-        Only an engine without pace control, or one that sets ``PACE_BY_STRETCH``, is
-        stretched, and the latter not when the call names the engine's own speed key. The
-        factor is the call's length scale (``extra`` first, then ``length_scale``) over the
-        voice's own (:meth:`_voice_length_scale`), within 0.5 to 2.
-        """
-        if not syn_config.audio.stretch_pace:
-            return 1.0
-        if self.adapter.PACE_CONTROL and (
-                not self.adapter.PACE_BY_STRETCH
-                or any(key in syn_config.extra for key in self.adapter.length_scale_params(1.0))):
-            return 1.0
-        call = syn_config.extra.get("length_scale", syn_config.length_scale)
-        if call is None:
-            return 1.0
-        try:
-            factor = float(call) / float(self._voice_length_scale())
-        except (TypeError, ValueError, ZeroDivisionError):
-            return 1.0
-        if not np.isfinite(factor) or factor <= 0 or abs(factor - 1.0) < 1e-3:
-            return 1.0
-        return min(2.0, max(0.5, factor))
-
-    @staticmethod
-    def _with_params(syn_config: SynthesisConfig, utterance: Utterance) -> SynthesisConfig:
-        """*syn_config* with the language id of *utterance* where the call names none, and its params joined to ``extra``."""
-        if syn_config.language is None and utterance.language_id is not None:
-            syn_config = replace(syn_config, language=utterance.language_id)
-        if not utterance.params:
-            return syn_config
-        return replace(syn_config, extra={**syn_config.extra, **utterance.params})
-
     @cached_property
     def _engine_defaults(self) -> Mapping[str, Any]:
         """The adapter's default params, which are fixed once the adapter is configured."""
         return MappingProxyType(self.adapter.default_params())
-
-    def _level(self, audio: np.ndarray, syn_config: SynthesisConfig) -> np.ndarray:
-        """The engine's *audio* levelled, scaled by ``syn_config.audio.volume`` and clipped to [-1, 1].
-
-        The adapter's ``output_gain`` for the parameters of the call also scales it.
-
-        Raises :class:`NonFiniteAudioError` when the engine returned NaN or inf, which
-        the int16 cast would write as silence.
-        """
-        if not np.isfinite(audio).all():
-            raise NonFiniteAudioError(self.model_path or "<voice>")
-        audio = level_audio(audio, syn_config, self.config.sample_rate)
-        volume = syn_config.audio.volume
-        if isinstance(self.adapter, BaseOnnxAdapter):
-            # Not call_params(): no adapter defaults, inference block or call scales reach output_gain.
-            volume *= self.adapter.output_gain({**self.config.engine_params, **syn_config.extra})
-        if volume == 1.0:
-            return np.clip(audio, -1.0, 1.0).astype(np.float32, copy=False)
-        # A new array, so the clip writes into it. asarray: a 0-d audio times a float is a scalar.
-        scaled = np.asarray(audio * volume)
-        np.clip(scaled, -1.0, 1.0, out=scaled)
-        return scaled.astype(np.float32, copy=False)
 
     def _ensure_alignment_session(self) -> Optional[onnxruntime.InferenceSession]:
         """A session of this model with a duration output, or None. Tried once per voice, the
