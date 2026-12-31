@@ -8,7 +8,8 @@ from phoonnx_train.preprocess.dataset import assign_speakers, check_leaks, load_
 from phoonnx_train.preprocess.filtering import filter_utterances
 from phoonnx_train.preprocess.identity import prepare_text, record_phonemizer
 from phoonnx_train.preprocess.phoneme_map import build_phoneme_map, dataset_config
-from phoonnx_train.preprocess.resume import read_prior_config, resume_manifest, resumed_options
+from phoonnx_train.preprocess.resume import (check_resumed_map, read_prior_config, resume_manifest,
+                                              resumed_options)
 from phoonnx_train.preprocess.settings import Settings
 from phoonnx_train.preprocess.workers import process_utterances
 from phoonnx_train.preprocess.writer import log_summary, publish_dataset, write_config, write_dataset
@@ -57,14 +58,15 @@ def run(settings: Settings) -> None:
 
     make_frontend, phonemizer = prepare_text(config, utterances, keep_punctuation, settings.lang_column,
                                              settings.lang_id_map)
+    prior_config = read_prior_config(config, resume_rows)
+    check_resumed_map(settings, config, phonemizer.alphabet.value, prior_config, resume_rows)
     processed = process_utterances(config, utterances, make_frontend)
 
-    final_phoneme_id_map, prev_num_symbols = build_phoneme_map(settings, phonemizer, processed)
+    final_phoneme_id_map, num_symbols = build_phoneme_map(settings, phonemizer, processed, prior_config,
+                                                          resume_rows)
 
     config_data = dataset_config(settings, config, num_langs, keep_punctuation, phonemizer, speakers,
-                                 final_phoneme_id_map, prev_num_symbols)
-
-    prior_config = read_prior_config(config, resume_rows)
+                                 final_phoneme_id_map, num_symbols)
 
     dataset_tmp = config.output_dir / "dataset.jsonl.tmp"
     counts, phone_rows = write_dataset(settings, config, config_data, processed.utterances, speakers,

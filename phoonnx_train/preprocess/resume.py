@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import click
 
+from phoonnx.config import lang_key
 from phoonnx_train.dataset_loaders import PreprocessorConfig, Utterance
 from phoonnx_train.leak_check import HashList, describe
 from phoonnx_train.preprocess.settings import Settings
@@ -149,3 +150,39 @@ def read_prior_config(config: PreprocessorConfig, resume_rows: List[Dict[str, An
         prior_config = json.loads(prior_config_path.read_text(encoding="utf-8"))
 
     return prior_config
+
+
+def check_resumed_map(settings: Settings, config: PreprocessorConfig, alphabet: str,
+                      prior_config: Dict[str, Any], resume_rows: List[Dict[str, Any]]) -> None:
+    """Stop a resume that cannot keep the phoneme ids of *resume_rows*.
+
+    *alphabet* is the one of the phonemizer, as config.json records it.
+    """
+    if not resume_rows:
+        return
+    config_path = config.output_dir / "config.json"
+    stop = f"--resume cannot keep the phoneme ids of the rows in {config.output_dir / 'dataset.jsonl'}: "
+    phoneme_map = prior_config.get("phoneme_id_map")
+    if not phoneme_map:
+        raise click.UsageError(f"{stop}there is no phoneme_id_map in {config_path}. Run again without --resume.")
+    for option, first, this in (
+            ("--language", prior_config.get("lang_code", ""), config.language),
+            ("--phoneme-type", prior_config.get("phoneme_type", ""), config.phoneme_type.value),
+            ("--alphabet", prior_config.get("alphabet", ""), alphabet)):
+        same = lang_key(first) == lang_key(this) if option == "--language" else first == this
+        if not same:
+            raise click.UsageError(
+                f"{stop}{config_path} has {option} {first!r}, and this run has {this!r}. "
+                f"Give the {option} of the first run, or run again without --resume.")
+    ids = set(phoneme_map.values())
+    if any(i not in ids for row in resume_rows for i in row.get("phoneme_ids") or []):
+        raise click.UsageError(f"{stop}they hold ids that the phoneme_id_map of {config_path} does not have. "
+                               "Run again without --resume.")
+    if settings.prev_config:
+        previous = json.loads(Path(settings.prev_config).read_text(encoding="utf-8"))["phoneme_id_map"]
+        # a list of ids counts as its first one, as build_phoneme_map reads it
+        previous = {k: v[0] if isinstance(v, list) else v for k, v in previous.items()}
+        if any(previous.get(symbol) != i for symbol, i in phoneme_map.items()):
+            raise click.UsageError(
+                f"{stop}--prev-config {settings.prev_config} does not give the ids of {config_path}. "
+                "Give the --prev-config of the first run, or run again without --resume.")
