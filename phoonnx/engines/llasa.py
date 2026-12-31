@@ -156,7 +156,7 @@ class LlasaAdapter(BaseOnnxAdapter):
     max_utterance_len = 300
     #: resample attempts when the LM ends the run before emitting any speech token
     MAX_ATTEMPTS = 3
-    paragraphs_end_pieces = False  # the model is not stable on a call of a few words
+    paragraphs_end_pieces = False  # as NeuTTS: audio written token by token; a call of a few words is not measured
 
     def __init__(self):
         self.codec: Optional[onnxruntime.InferenceSession] = None
