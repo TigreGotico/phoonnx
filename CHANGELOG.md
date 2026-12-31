@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.3.4a4](https://github.com/TigreGotico/phoonnx/tree/15.3.4a4) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.4a3...15.3.4a4)
+
+## [15.3.4a3](https://github.com/TigreGotico/phoonnx/tree/15.3.4a3) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.4a2...15.3.4a3)
+
 ## [15.3.4a2](https://github.com/TigreGotico/phoonnx/tree/15.3.4a2) (2026-12-30)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.4a1...15.3.4a2)
@@ -250,7 +258,6 @@
 **Merged pull requests:**
 
 - fix: training no longer runs the code in a tensor file of a dataset [\#1532](https://github.com/TigreGotico/phoonnx/pull/1532) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- ci: start fewer workflow runs for a pull request [\#1512](https://github.com/TigreGotico/phoonnx/pull/1512) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [14.3.3a1](https://github.com/TigreGotico/phoonnx/tree/14.3.3a1) (2026-12-23)
 
