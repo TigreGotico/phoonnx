@@ -1,15 +1,34 @@
 {
- "callbacks": {
-  "ModelCheckpoint": {
-   "_every_n_epochs": "1",
-   "mode": "max",
-   "monitor": "step",
-   "save_top_k": "3"
-  },
-  "RichModelSummary": {},
-  "RichProgressBar": {},
-  "StopFileCallback": {}
- },
+ "callbacks": [
+  [
+   "StopFileCallback",
+   {}
+  ],
+  [
+   "EvalScoreboardCallback",
+   {
+    "every_n_epochs": "5",
+    "patience": "None"
+   }
+  ],
+  [
+   "RichProgressBar",
+   {}
+  ],
+  [
+   "RichModelSummary",
+   {}
+  ],
+  [
+   "ModelCheckpoint",
+   {
+    "_every_n_epochs": "1",
+    "mode": "max",
+    "monitor": "step",
+    "save_top_k": "3"
+   }
+  ]
+ ],
  "checkpoint": "epoch=0-step=2.ckpt",
  "epoch": 0,
  "global_step": 2,
@@ -77,6 +96,7 @@
   "Model created: VitsModel",
   "<TMP>/fresh/lightning_logs/version_0/checkpoints/epoch=0-step=2.ckpt is loaded with --weights-only: loading its weights only, so the optimizer state and the step count start again",
   "Warm-started weights from checkpoint: <TMP>/fresh/lightning_logs/version_0/checkpoints/epoch=0-step=2.ckpt",
+  "In-training evaluation enabled: every 5 epoch(s), patience=None, scoreboard=<TMP>/weights_only/eval",
   "Training started!"
  ],
  "parameters": 658,

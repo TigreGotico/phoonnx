@@ -64,7 +64,7 @@ def toy(tmp_path_factory):
     return data
 
 
-def _run(monkeypatch, caplog, data: Path, root: Path, *args):
+def _run(monkeypatch, caplog, data: Path, root: Path, *args, start_seed=0):
     """One run of ``main`` and what it built: the trainer, the log of train.py and the checkpoint."""
     trainers = []
 
@@ -74,7 +74,7 @@ def _run(monkeypatch, caplog, data: Path, root: Path, *args):
             trainers.append(self)
 
     monkeypatch.setattr(train, "Trainer", RecordedTrainer)
-    torch.manual_seed(0)
+    torch.manual_seed(start_seed)
     caplog.clear()
     result = click.testing.CliRunner().invoke(train.main, [
         "--dataset-dir", str(data), "--default-root-dir", str(root), "--accelerator", "cpu",
@@ -88,9 +88,10 @@ def _run(monkeypatch, caplog, data: Path, root: Path, *args):
     def plain(value):
         return str(value).replace(str(data.parent), "<DATA>").replace(str(root.parent), "<TMP>")
 
-    callbacks = {}
+    callbacks = []
     for callback in trainer.callbacks:
-        facts = callbacks[type(callback).__name__] = {}
+        facts = {}
+        callbacks.append([type(callback).__name__, facts])
         for name in ("every_n_epochs", "_every_n_epochs", "save_top_k", "monitor", "mode", "patience", "path"):
             if name in vars(callback):
                 facts[name] = plain(vars(callback)[name])
@@ -120,8 +121,11 @@ def test_runs(toy, tmp_path, monkeypatch, caplog):
         "--keep-checkpoints", "-1", "--precision", "bf16-mixed",
         "--eval-sentences", str(sentences), "--eval-every", "5", "--early-stop-patience", "2")
     _check(FIXTURES / "fresh.json", _json(fresh))
+    # the seed of the options is set before the model is built: another state of the generator gives the same tensors
+    _, _, again = _run(monkeypatch, caplog, toy, tmp_path / "again", "--seed", "7", start_seed=1)
+    assert sum(torch.equal(again[k], v) for k, v in source_state.items()) == len(source_state)
 
-    for name, args in (("resume", ["--max-epochs", "2"]), ("weights_only", ["--weights-only"])):
+    for name, args in (("resume", ["--max-epochs", "2"]), ("weights_only", ["--weights-only", "--eval-sentences", str(sentences), "--eval-every", "5"])):
         facts, _, state = _run(monkeypatch, caplog, toy, tmp_path / name,
                                "--resume-from-checkpoint", str(source), *args)
         facts["tensors_equal_to_source"] = sum(torch.equal(state[k], v) for k, v in source_state.items())

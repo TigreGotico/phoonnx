@@ -1,15 +1,27 @@
 {
- "callbacks": {
-  "ModelCheckpoint": {
-   "_every_n_epochs": "1",
-   "mode": "max",
-   "monitor": "step",
-   "save_top_k": "3"
-  },
-  "RichModelSummary": {},
-  "RichProgressBar": {},
-  "StopFileCallback": {}
- },
+ "callbacks": [
+  [
+   "StopFileCallback",
+   {}
+  ],
+  [
+   "RichProgressBar",
+   {}
+  ],
+  [
+   "RichModelSummary",
+   {}
+  ],
+  [
+   "ModelCheckpoint",
+   {
+    "_every_n_epochs": "1",
+    "mode": "max",
+    "monitor": "step",
+    "save_top_k": "3"
+   }
+  ]
+ ],
  "checkpoint": "epoch=0-step=2.ckpt",
  "epoch": 0,
  "global_step": 2,
