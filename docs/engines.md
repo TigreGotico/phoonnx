@@ -162,7 +162,7 @@ The base class gives a default for each hook below. Override a hook only when th
 
 ### How text is cut
 
-The nine engines of the table below cut their text into pieces, one for each model call, with one function, `chunk_text`. LibraTTS and MOSS-TTS-Nano cut their text with code of their own. The function has these rules:
+The ten engines of the table below cut their text into pieces, one for each model call, with one function, `chunk_text`. LibraTTS cuts its text with code of its own, by the estimated seconds of speech: at most 20 s, and at clause marks in a long sentence. The function has these rules:
 
 1. A blank line ends a piece.
 2. Inside a paragraph, whole sentences go into one piece while the piece is not longer than the limit. The piece keeps the space between two sentences as the text has it. Magpie is the exception: it puts each sentence in its own piece, because the model drops words and adds long pauses when one call holds several sentences.
@@ -182,6 +182,7 @@ The nine engines of the table below cut their text into pieces, one for each mod
 | Spark-TTS | 200 characters | `max_chunk_chars` | yes |
 | SuperTonic | 300 characters, 120 for Korean and Japanese | `max_chunk_chars` | yes |
 | OuteTTS | 30 words | `max_chunk_words`, or `max_chunk_chars` | yes |
+| MOSS-TTS-Nano | 75 SentencePiece tokens | `max_text_tokens` | yes |
 
 The key sets the limit for one call. A value below 1 is read as 1. A null value is read as an absent key. A value that is not a number raises `ValueError`, and the message names the key.
 

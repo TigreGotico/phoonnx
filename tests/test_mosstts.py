@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from phoonnx.config import SynthesisConfig
 from phoonnx.engines.base import AdapterSynthesisRequest
 from phoonnx.engines.mosstts import (
     AUDIO_ASSISTANT_SLOT_TOKEN_ID, AUDIO_END_TOKEN_ID, AUDIO_PAD_TOKEN_ID,
@@ -183,10 +184,15 @@ def test_build_prompt_rows_layout():
 
 
 # ---------------------------------------------------------------------- chunking
+def _cut(ad, text, budget=None):
+    extra = {} if budget is None else {"max_text_tokens": budget}
+    return ad.encode_text(text, None, SynthesisConfig(extra=extra))
+
+
 def test_chunking_respects_the_token_budget():
     ad = MossTTSNanoAdapter()
     ad.sp = _FakeSp()
-    chunks = ad._chunk("One two. Three four. Five six.", 12)
+    chunks = _cut(ad, "One two. Three four. Five six.", 12)
     assert chunks and all(0 < len(c) <= 12 for c in chunks)
     # nothing is dropped: every character of every sentence survives somewhere
     assert sum(len(c) for c in chunks) > 0
@@ -195,7 +201,7 @@ def test_chunking_respects_the_token_budget():
 def test_chunking_hard_splits_an_oversized_sentence():
     ad = MossTTSNanoAdapter()
     ad.sp = _FakeSp()
-    chunks = ad._chunk("a" * 200, 25)
+    chunks = _cut(ad, "a" * 200, 25)
     assert len(chunks) == 8 and all(len(c) == 25 for c in chunks)
 
 
@@ -217,7 +223,7 @@ def _space_id(ad):
 
 
 def test_chunking_chinese_has_no_space_token_between_sentences(spm_adapter):
-    chunks = spm_adapter._chunk(ZH, 1000)
+    chunks = _cut(spm_adapter, ZH, 1000)
     assert chunks == [spm_adapter._encode(ZH)]
     pieces = [spm_adapter.sp.IdToPiece(i) for i in chunks[0]]
     assert not any(p == "\u2581" for p in pieces[1:])
@@ -231,12 +237,12 @@ def test_chunking_chinese_splits_only_at_sentence_ends(spm_adapter, monkeypatch)
         if ch in "\u3002\uff1f\uff01":
             spans.append((start, i + 1, ZH[start:i + 1]))
             start = i + 1
-    monkeypatch.setattr("phoonnx.engines.mosstts.span_indexed_sentence_tokenize",
+    monkeypatch.setattr("phoonnx.engines.text_chunks.span_indexed_sentence_tokenize",
                         lambda _text: spans)
     enc = spm_adapter._encode
     budget = len(enc(ZH[:spans[1][1]]))
     assert len(enc(ZH)) > budget
-    chunks = spm_adapter._chunk(ZH, budget)
+    chunks = _cut(spm_adapter, ZH, budget)
     assert chunks == [enc(ZH[:spans[1][1]]), enc(ZH[spans[2][0]:])]
     assert all(len(c) <= budget for c in chunks)
 
@@ -245,16 +251,72 @@ def test_chunking_latin_matches_per_sentence_encoding(spm_adapter):
     text = "Hello there. How are you? Fine thanks and you?"
     enc = spm_adapter._encode
     sentences = ["Hello there.", "How are you?", "Fine thanks and you?"]
-    assert spm_adapter._chunk(text, 1000) == [sum((enc(s) for s in sentences), [])]
+    assert _cut(spm_adapter, text, 1000) == [sum((enc(s) for s in sentences), [])]
     budget = len(enc(sentences[0])) + len(enc(sentences[1]))
-    assert spm_adapter._chunk(text, budget) == [
+    assert _cut(spm_adapter, text, budget) == [
         enc(sentences[0]) + enc(sentences[1]), enc(sentences[2])]
 
 
 def test_chunking_empty_text():
     ad = MossTTSNanoAdapter()
     ad.sp = _FakeSp()
-    assert ad._chunk("   ", 10) == []
+    assert _cut(ad, "   ", 10) == []
+
+
+class _TwoPerCharSp:
+    """SentencePiece stand-in: two tokens per character."""
+
+    def Encode(self, text):
+        return [ord(c) for c in text for _ in range(2)]
+
+
+def _text(ids):
+    return "".join(chr(i) for i in ids[::2])
+
+
+def _pieces_of(text, extra=None):
+    ad = MossTTSNanoAdapter()
+    ad.sp = _TwoPerCharSp()
+    return [_text(ids) for ids in ad.encode_text(text, None, SynthesisConfig(extra=extra or {}))]
+
+
+# "Aaaa ... ." is 18 characters, so 36 tokens; with "Bbbb ... ." one piece is 37 characters, 74 tokens
+FIRST = "A" + "a" * 16 + "."
+SECOND = "B" + "b" * 16 + "."
+
+
+def test_default_limit_is_75_tokens():
+    at_limit = f"{FIRST}  {SECOND}"  # 38 characters, 76 tokens
+    assert _pieces_of(f"{FIRST} {SECOND}") == [f"{FIRST} {SECOND}"]  # 74 tokens
+    assert _pieces_of(at_limit) == [FIRST, SECOND]
+
+
+@pytest.mark.parametrize("budget, pieces", [
+    (74, [f"{FIRST} {SECOND}"]),
+    (73, [FIRST, SECOND]),
+])
+def test_max_text_tokens_at_and_over_the_limit(budget, pieces):
+    assert _pieces_of(f"{FIRST} {SECOND}", {"max_text_tokens": budget}) == pieces
+
+
+def test_a_long_sentence_is_cut_between_words_then_characters():
+    assert _pieces_of("one two three fourfivesix.", {"max_text_tokens": 14}) == [
+        "one two", "three", "fourfiv", "esix."]
+
+
+def test_each_piece_is_encoded_from_its_text():
+    ad = MossTTSNanoAdapter()
+    ad.sp = _TwoPerCharSp()
+    assert ad.encode_text("ab\n\ncd", None, None) == [[97, 97, 98, 98], [99, 99, 100, 100]]
+
+
+def test_null_max_text_tokens_reads_as_the_default():
+    assert _pieces_of(f"{FIRST}  {SECOND}", {"max_text_tokens": None}) == [FIRST, SECOND]
+
+
+def test_a_max_text_tokens_that_is_not_a_number_is_named():
+    with pytest.raises(ValueError, match="max_text_tokens must be a number"):
+        _pieces_of("ab.", {"max_text_tokens": "many"})
 
 
 def test_encode_text_without_a_tokenizer_is_a_clear_error():
