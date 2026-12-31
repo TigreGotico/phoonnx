@@ -165,3 +165,18 @@ def test_a_null_mimic3_phonemes_block_reads_as_an_absent_one(tmp_path):
 def test_a_piper_export_of_a_null_id_map_is_that_of_an_absent_one():
     absent = to_piper_config({"lang_code": "en"})
     assert to_piper_config({"lang_code": "en", "phoneme_id_map": None}) == absent
+
+
+CANONICAL_ESPEAK = {k: v for k, v in PIPER.items() if k != "piper_version"}
+
+
+@pytest.mark.parametrize("config", [
+    NATIVE,
+    CANONICAL,
+    CANONICAL_ESPEAK,
+    {**CANONICAL_ESPEAK, "engine": "vosk"},
+], ids=["native", "canonical", "piper-without-version", "vosk-engine"])
+def test_a_null_id_map_reads_as_an_absent_one(config):
+    absent = VoiceConfig.from_dict({k: v for k, v in config.items() if k != "phoneme_id_map"})
+    null = VoiceConfig.from_dict({**config, "phoneme_id_map": None})
+    assert null.to_dict() == absent.to_dict()
