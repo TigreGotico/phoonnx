@@ -10,7 +10,9 @@ propagate.
 """
 import ctypes
 import gc
+import os
 import sys
+import tempfile
 import threading
 import time
 
@@ -18,6 +20,11 @@ import httpx2
 import pytest
 import requests
 import urllib3
+
+# numba's on-disk cache is not safe for processes that fill it at the same time: librosa.pyin then
+# ends with SIGSEGV. Set before anything imports numba; each xdist worker takes its own folder.
+_NUMBA_CACHE = tempfile.TemporaryDirectory(prefix="numba-")
+os.environ["NUMBA_CACHE_DIR"] = _NUMBA_CACHE.name
 
 # Exception classes that indicate a transient, retryable network failure
 # (as opposed to a real bug in the code under test).
