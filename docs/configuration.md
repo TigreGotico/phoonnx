@@ -261,6 +261,7 @@ These keys of the native format control how the phonemes become ids.
 | `fold_compounds` | `true` | Read the longest map key that starts at each symbol, so that `t͡ʃ` gives one id. A Piper config with no `vowel_clusters` whose only multi-character keys are Piper's default diphthongs (`aɪ`, `aʊ`, `ɔɪ`, `eɪ`, `oʊ` at ids 161 to 165) loads with `false`, because Piper reads `aɪ` as `a` and `ɪ` for such a voice. |
 | `blank_after` | `null` | A list of symbols. When it is set, the `blank` symbol follows only these symbols, and `add_blank_char` and `blank_at_start` have no effect. `blank_at_end` then adds only the trailing `blank_word` of `add_blank_word`. Piper's pinyin voices (`zh_CN-chaowen-medium`, `zh_CN-xiao_ya-medium`) set it to the tone digits `1` to `5`, the pause marks and the space. |
 | `keep_punctuation` | `false` | Keep the clause punctuation `, . ? ! : ;` for the map to read. |
+| `phoneme_counts` | none | Symbol to its count in training, as Piper 1.9.0 writes it. See [training counts](alphabet_model.md#training-counts). |
 
 A Mimic 3 voice has its tokenizer rules in a `phonemes` section and in a
 `phoneme_map.txt` file. Its native config has the same rules in the keys above:

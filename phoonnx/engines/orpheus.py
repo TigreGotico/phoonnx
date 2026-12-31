@@ -82,7 +82,6 @@ import onnxruntime
 from phoonnx.engines._sampling import apply_repetition_penalty
 from phoonnx.engines._sampling import NUCLEUS_HEAD, ranked, softmax
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
-from phoonnx.engines.text_chunks import word_split_chunks
 from phoonnx.engines.token_loop import read_kv_shape
 from phoonnx.providers import make_session, resolve_threads
 from phoonnx.util import LOG
@@ -155,7 +154,8 @@ class OrpheusAdapter(BaseOnnxAdapter):
     #: so 1200 is ~14.6 s of audio.
     MAX_NEW_TOKENS = 1200
     #: characters of target text per model call
-    MAX_CHUNK_CHARS = 300
+    max_utterance_len = 300
+    paragraphs_end_pieces = False  # as NeuTTS: audio written token by token; a call of a few words is not measured
 
     def __init__(self):
         self.snac: Optional[onnxruntime.InferenceSession] = None
@@ -185,7 +185,7 @@ class OrpheusAdapter(BaseOnnxAdapter):
             "top_p": 0.8,
             "repetition_penalty": 1.3,
             "max_new_tokens": float(self.MAX_NEW_TOKENS),
-            "max_chunk_chars": float(self.MAX_CHUNK_CHARS),
+            "max_chunk_chars": float(self.max_utterance_len),
         }
 
     def configure(self, voice_config: Any) -> None:
@@ -243,9 +243,6 @@ class OrpheusAdapter(BaseOnnxAdapter):
             raise ValueError(f"unknown Orpheus voice {name!r}; available: {sorted(self.voices)}")
         return name
 
-    # each chunk is an independent prompt with its own 1200-token generation
-    chunk_text = staticmethod(word_split_chunks)
-
     def build_prompt_ids(self, text: str, voice: Optional[str]) -> List[int]:
         """The exact id sequence upstream's vLLM server receives — including the
         double BOS documented in the module docstring."""
@@ -264,12 +261,9 @@ class OrpheusAdapter(BaseOnnxAdapter):
         """
         if self.tokenizer is None:
             raise RuntimeError("Orpheus voice missing tokenizer_path in engine_params")
-        budget = int(self.MAX_CHUNK_CHARS)
-        if syn_config is not None:
-            budget = int(syn_config.extra.get("max_chunk_chars", budget))
         name = self.resolve_voice(voice, syn_config)
         return [self.build_prompt_ids(chunk, name)
-                for chunk in self.chunk_text(text, max(1, budget))]
+                for chunk in self.utterances(text, syn_config)]
 
     # ------------------------------------------------------------------
     # codec

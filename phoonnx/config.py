@@ -10,6 +10,7 @@ from phoonnx.pauses import Pauses
 from phoonnx.util import LOG, is_arabic, lookup_distance, normalize_lang
 from phoonnx.version import VERSION_STR
 from phoonnx.errors import UnsupportedVoiceLanguage
+from phoonnx.closest_symbol import ClosestSymbols, reads_ipa_phones
 from phoonnx.tokenizer import (TTSTokenizer, Vocabulary, BlankBetween,
                                  DEFAULT_BLANK_WORD_TOKEN, DEFAULT_BLANK_TOKEN,
                                  DEFAULT_PAD_TOKEN, DEFAULT_BOS_TOKEN, DEFAULT_EOS_TOKEN)
@@ -292,6 +293,10 @@ class VoiceConfig:
             # every voice of this shape.
             self.phoneme_type = PhonemeType.GRAPHEMES
 
+        if isinstance(self.tokenizer, TTSTokenizer):
+            self.tokenizer.closest = (ClosestSymbols(self.tokenizer.vocabulary)
+                                      if reads_ipa_phones(self.alphabet.value, self.phoneme_type.value) else None)
+
         if self.add_diacritics is None:
             self.add_diacritics = False
             if self.lang_code and is_arabic(self.lang_code):
@@ -432,6 +437,8 @@ class VoiceConfig:
             native["phonemizer_identity"] = dict(self.phonemizer_identity)
         if self.phonemizer_identity_by_lang:
             native["phonemizer_identity_by_lang"] = {k: dict(v) for k, v in self.phonemizer_identity_by_lang.items()}
+        if voc.counts:
+            native["phoneme_counts"] = dict(voc.counts)
         return native
 
 
