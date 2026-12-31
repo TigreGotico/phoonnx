@@ -37,6 +37,8 @@ class Join:
     """The silence that the words before ask for. What is owed is the part that the last chunk did not have."""
     aside: Optional[float] = None
     """What :attr:`stop` is instead when the words of the next piece go on with the sentence."""
+    broke: bool = False
+    """A ``<break>`` came after the last words. Marks at the start of the next words then add nothing."""
 
     def follows(self, trailing: float) -> None:
         """Start again after a chunk that ends with *trailing* seconds of silence."""

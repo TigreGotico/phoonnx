@@ -89,7 +89,7 @@ class Renderer:
         """The silence that the marks before *piece* still ask for, less the pause written ahead of it."""
         join = self.join
         if piece.broke:
-            join.owed = 0.0
+            join.owed, join.broke = 0.0, True
         elif piece.edge == "p" and join.pauses is not None and self.rate is not None:
             join.at_least(join.pauses.paragraph)
         join.paid(piece.pause_ms / 1000)
@@ -127,6 +127,7 @@ class Renderer:
             chunk = _with_effects(chunk, effects_piece,
                                   seed=None if self.seed is None else self.seed + 1000 + index)
             yield self._passed(_declicked(chunk))
+        self.join.broke = False
         # A piece that made no audio still owes its pause and its marks.
         yield from self._before_audio(self.rate or self.voice.config.sample_rate)
 

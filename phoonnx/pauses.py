@@ -259,14 +259,20 @@ def kinds_of(symbols: Sequence[str], text: Optional[str]) -> List[str]:
 
 
 def end_of(text: Optional[str], symbols: Sequence[str]) -> str:
-    """The kind of the mark that ends *text*, or ``""`` when it ends in a word."""
+    """The kind of the mark that ends *text*, or ``""`` when it ends in a word or in a symbol such as "%".
+
+    A bracket that closes after the end of a sentence, as in "(Really?)", gives the kind of that end."""
     tail = (text or "").rstrip(" \n\t\u00a0\u202f" + _QUOTES + VERSE_LINE_END)
-    if tail:
-        if tail[-1].isalnum():
-            return ""
-        kinds = marks_of(tail)
-        return kinds[-1] if kinds else ""
-    return _KIND_OF.get(symbols[-1], "") if symbols else ""
+    if not tail:
+        return _KIND_OF.get(symbols[-1], "") if symbols else ""
+    ending, end = "", len(tail)
+    for match, kind in reversed(list(zip(_MARKS.finditer(tail), marks_of(tail)))):
+        if any(map(str.isalnum, tail[match.end():end])):
+            break  # words come after this mark: it is inside the text
+        if kind != "bracket":
+            return kind if not ending or kind in SENTENCE_ENDS else ending
+        ending, end = kind, match.start()
+    return ending
 
 
 _FRAME_MS = 5
@@ -378,8 +384,9 @@ def widen(audio: np.ndarray, rate: int, spans: Sequence[Tuple[str, int, int]],
         there, below zero where that many samples were cut.
 
     The silence goes in at the quietest point of the span, with a fade of a few milliseconds on each side. A mark
-    where the voice did not come near silence stays as it is, because a stop there would cut a sound. A silence far
-    longer than its mark asks for loses its middle."""
+    where the voice did not come near silence stays as it is, because a stop there would cut a sound. Each silence
+    serves one mark: the search goes a little past the span, but not past the middle of the sound before the next one.
+    A silence far longer than its mark asks for loses its middle."""
     levels, size = _levels(audio, rate)
     changes = [(0, 0)] * len(spans)
     if not len(levels) or not levels.max():
@@ -388,9 +395,11 @@ def widen(audio: np.ndarray, rate: int, spans: Sequence[Tuple[str, int, int]],
     given, audio = audio, audio.copy()
     pieces: List[np.ndarray] = []
     done, phrase = 0, edges(audio, rate)[0]
-    settled = -1  # the end of the last silence that has its length
+    taken = searched = 0  # the frames up to here have the silence of the mark before, or were its to search
     for number, (kind, start, end) in enumerate(spans):
-        first, last = max(0, start // size - 4), min(len(levels), end // size + 5)
+        middle = (end + spans[number + 1][1]) // 2 // size if number + 1 < len(spans) else len(levels)
+        first, last = max(taken, searched, start // size - 4), min(len(levels), middle, end // size + 5)
+        searched = middle
         if last <= first:
             continue
         window = levels[first:last]
@@ -401,10 +410,11 @@ def widen(audio: np.ndarray, rate: int, spans: Sequence[Tuple[str, int, int]],
         while right + 1 < len(levels) and levels[right + 1] <= quiet:
             right += 1
         silent = (right + 1 - left) * size if levels[low] <= quiet else 0
-        if levels[low] > quiet * 4 or right + 1 >= len(levels):
+        if levels[low] > quiet * 4 or right + 1 >= len(levels) or left < taken:  # the last: next to a silence taken
             continue
         target = _scaled(getattr(pauses, kind, 0), max(0, left * size - phrase) / rate, kind) * rate / 1000
         phrase = (right + 1) * size
+        taken = right + 1
         missing = int(target - silent)
         excess = int(silent - target * _TOO_LONG) if target > 0 else 0
         if max(missing, excess) < rate // 100:
@@ -413,9 +423,6 @@ def widen(audio: np.ndarray, rate: int, spans: Sequence[Tuple[str, int, int]],
         if excess >= rate // 100:
             stops = max(left * size, stops - excess // 2)
             starts = min((right + 1) * size, stops + excess)
-        if stops < done or low <= settled:  # the same silence as the mark before
-            continue
-        settled = right
         fade_out, fade_in = min(size * 2, stops - done), min(size * 2, len(audio) - starts)
         if starts > stops:  # what is left of the silence can be shorter than a fade
             fade_out, fade_in = min(fade_out, stops - left * size), min(fade_in, (right + 1) * size - starts)

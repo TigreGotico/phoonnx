@@ -248,9 +248,10 @@ The normal pace itself had 8.2% word errors.
 With `SynthesisConfig.audio.pauses` set, plain text and SSML get a pause of a known length at each
 punctuation mark, and [Pauses](usage.md#pauses) lists the times. The markup comes first:
 
-* A `<break>` says the whole time of its pause: the mark before it adds nothing, and
+* A `<break>` says the whole time of its pause: the mark before it or right after it adds nothing, and
   `strength="none"` takes the pause away.
-* The edge of a `<p>` is at least the `paragraph` time, also when its last sentence has no mark.
+* The edge of a `<p>` is at least the `paragraph` time, also when its last sentence has no mark. A
+  blank line beside a tag counts as such an edge. Between two `<s>` it is only layout.
 * The time of a `<prosody duration>` is that of its words. The pause before it is not in it.
 * A sentence that ends just before a tag keeps its stop, as in `Il part. <prosody rate="slow">Elle
   reste.</prosody>`.

@@ -24,7 +24,7 @@ def reading_corrections(voice: "TTSVoice", phoneme_type: PhonemeType) -> Any:
     return espeak_corrections()
 
 
-def _corrects(frontend: TextFrontend) -> bool:
+def has_corrections(frontend: TextFrontend) -> bool:
     """True when *frontend* corrects the readings of its phonemizer."""
     return getattr(frontend.config, "corrections", None) is not None
 
@@ -60,7 +60,7 @@ class LanguageReaders:
             entry = voice.config.phonemizer_identity_by_lang[name]
             corrects = voice.correct_readings and PhonemeType(entry["backend"]) == PhonemeType.ESPEAK
             encoder = self.encoders.get(name)
-            if encoder is None or corrects != _corrects(encoder.frontend):
+            if encoder is None or corrects != has_corrections(encoder.frontend):
                 phonemizer = _voice_phonemizer(PhonemeType(entry["backend"]), voice.config.alphabet,
                                                voice.config.phonemizer_model,
                                                keep_punctuation=voice.config.keep_punctuation)

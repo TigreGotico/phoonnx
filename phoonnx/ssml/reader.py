@@ -77,29 +77,23 @@ class _Reader:
         self.pieces.append(Piece("", self.style.lang, sound=Sound(kind, ms, volume), **self._carried()))
 
     def flush(self) -> None:
-        written = " ".join(self.text)
-        self._blank_line(written[:len(written) - len(written.lstrip())])
-        self._flush(written)
-        self._blank_line(written[len(written.rstrip()):] if written.strip() else "")
+        """Make a piece of the text gathered so far.
 
-    def _blank_line(self, space: str) -> None:
-        """A blank line beside a tag ends a paragraph as one between two words does."""
-        if self.pieces and _BLANK_LINE.search(space):
-            self.edge = "p"
-
-    def _flush(self, written: str) -> None:
-        paragraphs = _BLANK_LINE.split(written)
+        A blank line at the start or at the end of the text, beside a tag, is the edge of a paragraph."""
+        paragraphs = _BLANK_LINE.split(" ".join(self.text))
         text = "\n\n".join(" ".join(paragraph.split()) for paragraph in paragraphs if paragraph.strip())
         # A tag between a word and its full stop leaves a space nobody wrote.
         text = re.sub(r"\s+([.,;:!?])", r"\1", text)
         self.text = []
-        if not text or self.style.volume <= 0:
-            return
-        if not any(ch.isalnum() for ch in text):
-            # A lone "." left behind by a language switch: nothing to say, and
-            # a synthesiser asked to say it anyway answers with a click.
-            return
-        self.pieces.append(replace(self.style, text=text, **self._carried()))
+        blank_first, blank_last = (len(paragraphs) > 1 and not paragraphs[i].strip() for i in (0, -1))
+        if blank_first and (text or not self.edge):  # between two <s>, a blank line is only layout
+            self.edge = "p"
+        # A lone "." left behind by a language switch has nothing to say, and
+        # a synthesiser asked to say it anyway answers with a click.
+        if self.style.volume > 0 and any(ch.isalnum() for ch in text):
+            self.pieces.append(replace(self.style, text=text, **self._carried()))
+        if text and blank_last:
+            self.edge = "p"
 
     def silence(self, ms: int, *, boundary: bool = False) -> None:
         """Pause before whatever comes next. A <break> adds to what is pending;

@@ -5,6 +5,7 @@ gives the samples of each id, so no model runs.
 """
 import time
 from dataclasses import replace
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -252,6 +253,35 @@ def test_the_long_form_domain_reads_a_story(voice):
     assert story[0] > _ssml(voice, "un. Deux", "natural")[0]
 
 
+@pytest.mark.parametrize("body", [
+    "un.\n\n<emphasis>Deux</emphasis>", "<emphasis>un.</emphasis>\n\nDeux", "<emphasis>un</emphasis>.\n\nDeux",
+    "<emphasis>un.</emphasis>\n\n<emphasis>Deux</emphasis>", '<lang xml:lang="fr-FR">un.</lang>\n \nDeux',
+    "un.\n\n<s>Deux</s>", "<s>un.</s>\n\nDeux", 'un.\n\n<mark name="m"/>Deux',
+])
+def test_a_blank_line_beside_a_tag_is_a_paragraph(voice, body):
+    assert _ssml(voice, body) == [pytest.approx(900, abs=10)]
+
+
+def test_a_blank_line_adds_nothing_where_it_ends_no_paragraph(voice):
+    first = next(iter(voice.synthesize_ssml("<speak>\n\n<emphasis>Un</emphasis></speak>", _config(FLAT))))
+    assert np.abs(first.audio_float_array[:RATE // 50]).max() > 0.02  # no silence before the first words
+    assert _ssml(voice, "<s>un.</s>\n\n<s>Deux</s>") == _ssml(voice, "<s>un.</s><s>Deux</s>")
+    assert _ssml(voice, 'un.\n\n<break time="300ms"/><emphasis>Deux</emphasis>')[0] == pytest.approx(350, abs=10)
+
+
+@pytest.mark.parametrize("mark", [",", ".", "\u2026", ".\n\n"])
+def test_a_break_wins_over_the_mark_after_it(voice, mark):
+    assert _ssml(voice, f'un<break time="1s"/>{mark} deux') == [pytest.approx(1000, abs=10)]
+    assert _ssml(voice, f'un<break strength="none"/>{mark} deux') in ([], [0])
+    fitted = f'un<break time="1s"/><prosody duration="100ms">{mark} deux</prosody>'
+    assert _ssml(voice, fitted) == [pytest.approx(1000, abs=10)]
+
+
+def test_a_break_wins_for_its_own_words_only(voice):
+    body = 'un<break time="1s"/>, deux <emphasis>trois</emphasis>, quatre'
+    assert _ssml(voice, body)[-1] == _ssml(voice, "<emphasis>trois</emphasis>, quatre")[-1] >= 100
+
+
 # The settings.
 def test_auto_reads_a_long_text_as_a_story():
     assert pauses_for("auto", "Il est midi.") is STYLES["natural"]
@@ -328,6 +358,42 @@ def test_marks():
     assert kinds_of([";", ",", "."], "Il attendit… puis, seul, partit.") == ["ellipsis", "comma", "stop"]
     assert kinds_of([";", "."], None) == ["semicolon", "stop"]
     assert end_of("Il dit : « oui. »", ()) == "stop" and end_of("Il dit", (".",)) == ""
+
+
+@pytest.mark.parametrize("text, kind", [
+    ("He left. (Nobody saw him.)", "stop"), ("(Really?)", "question"), ("(« Oui ! »)", "exclamation"),
+    ("[He left.]", "stop"), ("Hi (there)", "bracket"), ("Really? (yes)", "bracket"), ("(there,)", "bracket"),
+    ("Prices rose, by 50%", ""), ("Yes: 5 €", ""), ("He left. 50%.", "stop"), ("He left.", "stop"),
+])
+def test_the_mark_that_ends_a_text(text, kind):
+    assert end_of(text, ()) == kind
+
+
+def test_a_bracket_around_a_sentence_keeps_its_paragraph(voice):
+    voice.prepare = lambda text, config=None: [Utterance(text=text, symbols=("a",), ids=(3,))]
+    assert _silences(voice.synthesize("(Un.)\n\nDeux", _config(FLAT))) == [pytest.approx(900, abs=10)]
+
+
+@pytest.mark.parametrize("middle", [0.016, 0.05, 0.2])
+def test_two_marks_take_two_silences(middle):
+    """The sound between the two marks can be shorter than the reach of the search for a silence."""
+    audio = _speech(0.5, -0.1, middle, -0.1, 0.5)
+    ends = [int(seconds * RATE) for seconds in (0.5, 0.6, 0.6 + middle, 0.7 + middle)]
+    out, added = widen(audio, RATE, [("comma", *ends[:2]), ("semicolon", *ends[2:])], Pauses(comma=300, semicolon=500))
+    comma, semicolon = _silences([SimpleNamespace(audio_float_array=out)])
+    assert (comma, semicolon) == (pytest.approx(225, abs=12), pytest.approx(375, abs=12))
+    assert [100 + 1000 * n / RATE for _, n in added] == [pytest.approx(225, abs=6), pytest.approx(375, abs=6)]
+
+
+@pytest.mark.parametrize("between, second", [
+    (np.zeros(RATE // 5, np.float32), 0.7),  # the sound between the two marks cannot be heard
+    (0.03 * _tone(RATE // 50), 0.605),  # it is faint, and the second mark has no silence of its own
+])
+def test_a_silence_with_two_marks_is_widened_once(between, second):
+    audio = np.concatenate([_speech(0.5, -0.1), between, _speech(0.5)])
+    spans = [("comma", RATE // 2, RATE * 6 // 10), ("semicolon", int(second * RATE), int(second * RATE) + RATE // 100)]
+    out, _ = widen(audio, RATE, spans, Pauses(comma=800, semicolon=900))
+    assert max(_silences([SimpleNamespace(audio_float_array=out)])) == pytest.approx(0.75 * 800, abs=30)
 
 
 def test_a_mark_with_no_silence_near_it_is_left_alone():
