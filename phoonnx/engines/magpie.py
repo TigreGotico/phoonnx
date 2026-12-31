@@ -37,7 +37,6 @@ import numpy as np
 import onnxruntime
 
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
-from phoonnx.engines.text_chunks import phoneme_span_chunker
 from phoonnx.providers import make_session
 
 # Byte-level tokenizers are byt5: <pad>, </s>, <unk>, then the 256 raw byte values.
@@ -72,17 +71,10 @@ TEXT_PREPROCESSING: Dict[str, Callable[[str], str]] = {
 AUDIO_BOS, AUDIO_EOS = 0, 1
 N_SPECIAL_TOKENS = 8
 
-MAX_CHUNK_CHARS = 200
-
 def _softmax(x: np.ndarray, axis: int = -1) -> np.ndarray:
     x = x - np.max(x, axis=axis, keepdims=True)
     e = np.exp(x)
     return e / np.sum(e, axis=axis, keepdims=True)
-
-
-# Magpie drifts on long inputs: the attention prior only tracks one text position at a
-# time, and ``max_decoder_steps`` caps a pass at a few seconds of audio.
-chunk_text = phoneme_span_chunker(MAX_CHUNK_CHARS)
 
 
 class MagpieTokenizer:
@@ -218,6 +210,9 @@ class MagpieAdapter(BaseOnnxAdapter):
     PACE_CONTROL = False  # a codec language model: the model decides when the speech ends
 
     SPEAKER_NAMES = True
+    # The attention prior tracks one text position at a time, and ``max_decoder_steps``
+    # caps a pass at a few seconds of audio, so the model drifts on a long input.
+    max_utterance_len = 200
 
     MEMOIZED_WRITES = {
         # The decoder step graph, when the voice layer's own session is it.
@@ -377,7 +372,9 @@ class MagpieAdapter(BaseOnnxAdapter):
         lang = self._params.get("lang") or voice.config.lang_code or self._lang
         name = self.sub_tokenizer_name(lang)
         spans = self.tokenizer.kinds.get(name, {}).get("kind") == "IPATokenizer"
-        return [self.tokenizer.encode(chunk, lang, name) for chunk in chunk_text(text, spans=spans)]
+        # NeMo's character tokenizers drop a line break, which would join two words.
+        return [self.tokenizer.encode(" ".join(chunk.split()), lang, name)
+                for chunk in self.utterances(text, syn_config, spans=spans)]
 
     # ------------------------------------------------------------------
     # Sampling

@@ -251,12 +251,12 @@ def test_unknown_preset_is_an_error(adapter):
 
 # ------------------------------------------------------------------ chunking
 def test_short_text_is_a_single_chunk():
-    assert LlasaAdapter().chunk_text("one short sentence.", 300) == ["one short sentence."]
+    assert LlasaAdapter().utterances("one short sentence.", max_len=300) == ["one short sentence."]
 
 
 def test_long_text_is_split_on_sentence_boundaries():
     text = "First sentence here. Second sentence here. Third sentence here."
-    chunks = LlasaAdapter().chunk_text(text, 30)
+    chunks = LlasaAdapter().utterances(text, max_len=30)
     assert len(chunks) > 1
     assert all(len(c) <= 30 for c in chunks)
     assert " ".join(chunks).replace("  ", " ") == text
@@ -264,13 +264,13 @@ def test_long_text_is_split_on_sentence_boundaries():
 
 def test_an_oversized_sentence_is_split_on_words_not_dropped():
     text = "word " * 40
-    chunks = LlasaAdapter().chunk_text(text, 25)
+    chunks = LlasaAdapter().utterances(text, max_len=25)
     assert chunks
     assert sum(c.count("word") for c in chunks) == 40
 
 
 def test_empty_text_produces_no_chunks():
-    assert LlasaAdapter().chunk_text("   ", 300) == []
+    assert LlasaAdapter().utterances("   ", max_len=300) == []
 
 
 # ------------------------------------------------------------------ codes

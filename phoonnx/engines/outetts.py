@@ -76,10 +76,6 @@ import onnxruntime
 from phoonnx.engines._sampling import softmax
 from phoonnx.audio_fx import normalize_loudness
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
-from phoonnx.engines.text_chunks import (
-    CHUNK_MAX_WORDS, CHUNK_MIN_WORDS as CHUNK_MIN_WORDS, split_into_sentences as split_into_sentences,
-    word_count_chunks as chunk_text,
-)
 from phoonnx.engines.token_loop import decode, filter_top_k_top_p, read_kv_shape
 from phoonnx.providers import make_session
 from phoonnx.util import LOG
@@ -120,6 +116,25 @@ REPETITION_WINDOW = 64
 # ----------------------------------------------------------------------------------
 # text
 # ----------------------------------------------------------------------------------
+def _is_cjk(text: str) -> bool:
+    """True when *text* contains Hiragana, Katakana or Han — upstream's language probe."""
+    return any("぀" <= c <= "ゟ" or "゠" <= c <= "ヿ"
+               or "一" <= c <= "鿿" for c in text)
+
+
+def count_words(text: str) -> int:
+    """The words of *text*; of a text with Hiragana, Katakana or Han, its characters.
+    Both are counted in the NFKC form, which the prompt holds.
+
+    Upstream segments CJK text with MeCab, a heavyweight Japanese-only analyser. A
+    character is a tighter bound than a MeCab word, so a piece stays under the budget.
+    """
+    text = unicodedata.normalize("NFKC", text)
+    if _is_cjk(text):
+        return sum(not c.isspace() for c in text)
+    return len(text.split())
+
+
 def text_normalizations(text: str) -> str:
     """Upstream's ``PromptProcessor.text_normalizations``.
 
@@ -202,6 +217,9 @@ def _sample(scores: np.ndarray, temperature: float, top_k: int, top_p: float,
 class OuteTTSAdapter(BaseOnnxAdapter):
     """Adapter for OuteTTS 1.0 (codec-LM + DAC.speech decoder)."""
     PACE_CONTROL = False  # a codec language model: the model decides when the speech ends
+    max_utterance_len = 30  # words; the model degrades on a long prompt
+    utterance_length = staticmethod(count_words)
+    utterance_len_keys = ("max_chunk_words", "max_chunk_chars")
 
     MEMOIZED_WRITES = {
         # KV-cache geometry, read off the model's own input shapes.
@@ -245,7 +263,7 @@ class OuteTTSAdapter(BaseOnnxAdapter):
             "min_p": 0.05,
             "repetition_penalty": 1.1,
             "max_new_tokens": float(self.MAX_NEW_TOKENS),
-            "max_chunk_words": float(CHUNK_MAX_WORDS),
+            "max_chunk_words": float(self.max_utterance_len),
         }
 
     def configure(self, voice_config: Any) -> None:
@@ -381,12 +399,10 @@ class OuteTTSAdapter(BaseOnnxAdapter):
         """
         if self.tokenizer is None:
             raise RuntimeError("OuteTTS voice missing tokenizer_path in engine_params")
-        budget = CHUNK_MAX_WORDS
-        if syn_config is not None:
-            budget = int(syn_config.extra.get("max_chunk_words", budget))
         speaker = self.resolve_speaker(voice, syn_config)
-        prompts = [self.build_prompt(chunk, speaker)
-                   for chunk in chunk_text(text, max_words=max(1, budget))]
+        # ``text_normalizations`` deletes a line break, so it is made a space first.
+        prompts = [self.build_prompt(" ".join(chunk.split()), speaker)
+                   for chunk in self.utterances(text, syn_config)]
         return [list(self.tokenizer.encode(p, add_special_tokens=False).ids)
                 for p in prompts]
 

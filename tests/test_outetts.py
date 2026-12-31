@@ -16,9 +16,10 @@ from phoonnx.audio_fx import integrated_loudness, normalize_loudness
 from phoonnx.engines.outetts import (
     AUDIO_END, AUDIO_START, BOS, C1, C2, CODE, CODEBOOK_TOKENS, EOS, FEATURES,
     REPETITION_WINDOW, SAMPLE_RATE, TEXT_END, TEXT_START, WORD_END, WORD_START,
-    OuteTTSAdapter, _apply_repetition_penalty, _sample, chunk_text,
-    split_into_sentences, text_normalizations,
+    OuteTTSAdapter, _apply_repetition_penalty, _sample, text_normalizations,
 )
+
+chunk_text = OuteTTSAdapter().utterances
 
 LAYERS = 2
 KV_HEADS = 4
@@ -188,7 +189,7 @@ def test_normalization_handles_non_strings():
 # chunking
 # ----------------------------------------------------------------------------------
 def test_split_into_sentences_keeps_terminators():
-    assert split_into_sentences("One. Two! Three?") == ["One.", "Two!", "Three?"]
+    assert chunk_text("One. Two! Three?", max_len=1) == ["One.", "Two!", "Three?"]
 
 
 def test_chunk_text_returns_short_text_whole():
@@ -197,26 +198,26 @@ def test_chunk_text_returns_short_text_whole():
 
 def test_chunk_text_never_exceeds_max_words():
     text = " ".join(f"word{i}" for i in range(100)) + "."
-    chunks = chunk_text(text, max_words=10)
+    chunks = chunk_text(text, max_len=10)
     assert chunks and all(len(c.split()) <= 10 for c in chunks)
     assert " ".join(chunks) == text
 
 
 def test_chunk_text_preserves_every_word():
     text = ". ".join(" ".join(f"w{i}{j}" for j in range(12)) for i in range(4)) + "."
-    joined = " ".join(chunk_text(text, max_words=15))
+    joined = " ".join(chunk_text(text, max_len=15))
     for token in text.replace(".", " ").split():
         assert token in joined
 
 
 def test_chunk_text_packs_short_sentences_together():
     text = "One two three. Four five six. Seven eight nine."
-    assert chunk_text(text, min_words=3, max_words=30) == [text]
+    assert chunk_text(text, max_len=30) == [text]
 
 
 def test_chunk_text_splits_when_max_reached():
     text = "One two three four five. Six seven eight nine ten."
-    chunks = chunk_text(text, min_words=5, max_words=5)
+    chunks = chunk_text(text, max_len=5)
     assert len(chunks) == 2
 
 
@@ -226,7 +227,7 @@ def test_chunk_text_empty_input():
 
 def test_chunk_text_cjk_splits_on_characters():
     # no MeCab in phoonnx: CJK is counted per character, which is a tighter bound
-    chunks = chunk_text("你好世界你好世界你好世界。", max_words=4)
+    chunks = chunk_text("你好世界你好世界你好世界。", max_len=4)
     assert chunks
     assert all(len(c) <= 4 for c in chunks)
 
