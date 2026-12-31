@@ -11,6 +11,7 @@ from pytorch_lightning.callbacks import ModelCheckpoint
 
 from phoonnx_train.engines import get_engine, list_engines
 from phoonnx_train.engines.base import TrainingEngineConfig
+from phoonnx_train.train_settings import TrainSettings
 from phoonnx_train.vits.input_features import INPUT_LAYERS, load_input_features
 
 # Matrix multiplications benefit from TF32/reduced precision on Ampere+ GPUs;
@@ -136,6 +137,303 @@ def _validate_engine(ctx, param, value):
     return value.lower()
 
 
+def _read_dataset_config(config_path: Path) -> dict:
+    if config_path.is_file():
+        with open(config_path, "r", encoding="utf-8") as f:
+            dataset_config = json.load(f)
+    else:
+        # the styletts2* engines use the upstream list layout
+        # (train_list.txt/val_list.txt + wavs/), which has no config.json
+        dataset_config = {}
+        _LOGGER.warning("No %s — using engine defaults", config_path)
+    return dataset_config
+
+
+def _quality_preset(training_engine, quality: str):
+    """The quality that the engine has for *quality*, and its preset."""
+    presets = training_engine.quality_presets()
+    if quality not in presets:
+        fallback = "medium" if "medium" in presets else next(iter(presets))
+        _LOGGER.warning(
+            "Quality %r not found in engine presets %s — falling back to %r",
+            quality, list(presets), fallback,
+        )
+        quality = fallback
+    quality_kwargs = presets.get(quality, {})
+    return quality, quality_kwargs
+
+
+def _add_phonevits_options(settings: TrainSettings, dataset_config: dict, dataset_path: Path, extra: dict) -> None:
+    """Check the PhoneVITS options, and add them to *extra* for the phonevits engine."""
+    phonevits_flags = ("residual_dropout", "feature_dropout", "c_ctc", "c_cons", "cons_warmup_steps", "cons_every_n",
+                       "modality_probs", "mix_word_ratio", "freeze_backbone", "duration_start_step",
+                       "consistency_teacher", "init_phone_emb_from_checkpoint", "checkpoint_config")
+    if settings.engine == "phonevits":
+        if settings.input_layer != "ids":
+            raise click.UsageError("the phonevits engine builds its own input layer: do not pass --input-layer")
+        if settings.input_features:
+            raise click.UsageError("the phonevits engine reads the phone features from phonematcher by name: "
+                                   "do not pass --input-features")
+        extra.update(_phonevits_extra(dataset_config, dataset_path,
+                                      residual_dropout=settings.residual_dropout,
+                                      feature_dropout=settings.feature_dropout,
+                                      c_ctc=settings.c_ctc, c_cons=settings.c_cons,
+                                      cons_warmup_steps=settings.cons_warmup_steps,
+                                      cons_every_n=settings.cons_every_n, modality_probs=settings.modality_probs,
+                                      mix_word_ratio=settings.mix_word_ratio,
+                                      freeze_backbone=settings.freeze_backbone,
+                                      duration_start_step=settings.duration_start_step,
+                                      consistency_teacher=settings.consistency_teacher,
+                                      init_phone_emb_from_checkpoint=settings.init_phone_emb_from_checkpoint,
+                                      checkpoint_config=settings.checkpoint_config))
+        if settings.resume_from_checkpoint and (
+                rows := _checkpoint_langs(settings.resume_from_checkpoint, dataset_config.get("num_langs", 0))):
+            _LOGGER.info("The checkpoint has %d languages and the dataset %d: the model has %d",
+                         rows, dataset_config.get("num_langs", 0), rows)
+            extra["n_langs"] = rows
+        if settings.freeze_backbone and not settings.resume_from_checkpoint:
+            raise click.UsageError("--freeze-backbone needs --resume-from-checkpoint: the checkpoint to adapt "
+                                   "(with --discard-encoder), or the checkpoint of the frozen run to continue")
+        if settings.init_phone_emb_from_checkpoint and not (
+                settings.resume_from_checkpoint and settings.discard_encoder):
+            raise click.UsageError("--init-phone-emb-from-checkpoint needs a warm start: "
+                                   "--resume-from-checkpoint with --discard-encoder")
+        if settings.duration_start_step and not settings.freeze_backbone:
+            raise click.UsageError("--duration-start-step needs --freeze-backbone")
+    elif given := [n for n in phonevits_flags
+                   if click.get_current_context().get_parameter_source(n).name == "COMMANDLINE"]:
+        raise click.UsageError(f"{', '.join('--' + n.replace('_', '-') for n in given)} "
+                               "apply to the phonevits engine only")
+
+
+def _add_input_layer(settings: TrainSettings, dataset_config: dict, config_path: Path, num_symbols: int,
+                     extra: dict) -> None:
+    """Check ``--input-layer`` and ``--input-features``, and add the feature layer to *extra*."""
+    if settings.engine != "phonevits" and (settings.input_layer != "ids" or settings.input_features):
+        if settings.engine != "vits":
+            raise click.UsageError("--input-layer and --input-features apply to the vits engine only")
+        if settings.input_layer == "ids" or not settings.input_features:
+            raise click.UsageError("--input-features needs --input-layer residual or composition, "
+                                   "and those layers need --input-features")
+        if "phoneme_id_map" not in dataset_config:
+            raise click.UsageError(f"--input-features needs a phoneme_id_map in {config_path}")
+        extra["input_layer"] = settings.input_layer
+        extra["input_features"] = load_input_features(
+            Path(settings.input_features), dataset_config["phoneme_id_map"], num_symbols)
+        _LOGGER.info("Text-encoder input: %s over %s (%d features)", settings.input_layer, settings.input_features,
+                     len(extra["input_features"]["feature_names"]))
+
+
+def build_model(settings: TrainSettings):
+    """The model of the options, with its training engine and the dataset config."""
+    dataset_path = Path(settings.dataset_dir)
+    config_path = dataset_path / "config.json"
+    dataset_config = _read_dataset_config(config_path)
+
+    styletts2_engine = settings.engine.startswith("styletts2")
+    num_symbols = dataset_config.get("num_symbols",
+                                     178 if styletts2_engine else 256)
+    num_speakers = dataset_config.get("num_speakers", 1)
+    sample_rate = dataset_config.get("audio", {}).get(
+        "sample_rate", 24000 if styletts2_engine else 22050)
+
+    training_engine = get_engine(settings.engine)
+    quality, quality_kwargs = _quality_preset(training_engine, settings.quality)
+
+    _LOGGER.info(
+        "Training engine=%s  quality=%s  symbols=%d  speakers=%d  sr=%d",
+        settings.engine, quality, num_symbols, num_speakers, sample_rate,
+    )
+
+    extra = _build_extra(
+        quality_kwargs,
+        # engine-specific knobs (asr_path, plbert_dir, stage, backbone,
+        # download_aux, ...) ride in an "engine_params" dict in config.json
+        _engine_params(dataset_config),
+        batch_size=settings.batch_size,
+        validation_split=settings.validation_split,
+        num_workers=settings.num_workers,
+        log_audio_samples=settings.log_audio_samples,
+    )
+    _add_phonevits_options(settings, dataset_config, dataset_path, extra)
+    _add_input_layer(settings, dataset_config, config_path, num_symbols, extra)
+    engine_config = TrainingEngineConfig(
+        num_symbols=num_symbols,
+        num_speakers=num_speakers,
+        sample_rate=sample_rate,
+        extra=extra,
+    )
+    model = training_engine.create_model(
+        config=engine_config,
+        dataset_paths=[dataset_path],
+    )
+    _LOGGER.info("Model created: %s", type(model).__name__)
+    return model, training_engine, dataset_config
+
+
+def load_checkpoint(settings: TrainSettings, training_engine, model) -> Optional[str]:
+    """Load the checkpoints of the options into *model*.
+
+    Returns the checkpoint that ``Trainer.fit`` resumes from, or None for a start from weights.
+    """
+    resume_from_checkpoint = settings.resume_from_checkpoint
+    discard_encoder = settings.discard_encoder
+    # A plain --resume-from-checkpoint (same architecture, not discarding the
+    # encoder) is a *true resume*: optimizer state, LR scheduler, epoch and
+    # global_step must all continue from the checkpoint, otherwise Adam's
+    # moment estimates are lost, the epoch counter restarts and max_epochs is
+    # miscounted. Lightning only restores those when the checkpoint is handed to
+    # Trainer.fit(ckpt_path=...); a manual state_dict load copies weights only.
+    # The --discard-encoder and single-speaker paths intentionally change the
+    # architecture, so they stay weight-only warm starts (fit_ckpt_path=None).
+    # So does a local file that Lightning did not write (e.g. an upstream
+    # release): it holds weights and no training state to resume. So does a
+    # checkpoint that the engine refuses, such as one without the language
+    # embedding of the model.
+    fit_ckpt_path: Optional[str] = None
+    weights_only = None
+    if settings.load_weights_only and not resume_from_checkpoint:
+        _LOGGER.warning("--weights-only has no effect without --resume-from-checkpoint")
+    if resume_from_checkpoint and not discard_encoder:
+        weights_only = ("is loaded with --weights-only" if settings.load_weights_only
+                        else _weights_only_reason(resume_from_checkpoint, training_engine, model))
+    if resume_from_checkpoint and not discard_encoder and not weights_only:
+        fit_ckpt_path = resume_from_checkpoint
+        _LOGGER.info("Resuming full training state from checkpoint: %s",
+                     resume_from_checkpoint)
+    elif resume_from_checkpoint:
+        if weights_only:
+            _LOGGER.warning("%s %s: loading its weights only, so "
+                            "the optimizer state and the step count start again",
+                            resume_from_checkpoint, weights_only)
+        training_engine.load_checkpoint(
+            model,
+            Path(resume_from_checkpoint),
+            discard_encoder=discard_encoder,
+        )
+        _LOGGER.info("Warm-started weights from checkpoint: %s", resume_from_checkpoint)
+
+    if settings.resume_from_single_speaker_checkpoint:
+        training_engine.load_checkpoint(
+            model,
+            Path(settings.resume_from_single_speaker_checkpoint),
+            resume_from_single_speaker_checkpoint=True,
+        )
+        _LOGGER.info(
+            "Loaded single-speaker checkpoint: %s",
+            settings.resume_from_single_speaker_checkpoint,
+        )
+    return fit_ckpt_path
+
+
+def _eval_callback(settings: TrainSettings, training_engine, dataset_config: dict, run_dir: Path):
+    """The callback that scores the checkpoints on ``--eval-sentences``."""
+    from phoonnx_train.evaluation.callbacks import EvalScoreboardCallback
+    from phoonnx_train.engines.base import BaseTrainingEngine
+    from phoonnx_train.evaluation import (CheckpointScorer, MetricsTracker,
+                                          SelectionPolicy)
+    from phoonnx_train.eval_utils import read_sentences
+
+    # In-training scoring loads each checkpoint through
+    # engine.eval_synthesize; engines that never implemented it would fail
+    # silently at the first scoring firing (deep inside a swallowed
+    # callback exception) after wasting a full training run. Fail loudly at
+    # startup instead, naming the engines that DO support it.
+    if type(training_engine).eval_synthesize is BaseTrainingEngine.eval_synthesize:
+        supported = sorted(
+            name for name in list_engines()
+            if type(get_engine(name)).eval_synthesize
+            is not BaseTrainingEngine.eval_synthesize
+        )
+        raise click.UsageError(
+            f"engine {settings.engine!r} does not support in-training evaluation "
+            f"(--eval-sentences / --eval-every); it has no eval_synthesize "
+            f"implementation. Engines that do: {', '.join(supported) or 'none'}."
+        )
+
+    sentences = read_sentences(settings.eval_sentences)
+    eval_dir = run_dir / "eval"
+    scorer = CheckpointScorer(
+        training_engine, dataset_config, sentences,
+        speaker_ref_dir=Path(settings.eval_speaker_ref_dir) if settings.eval_speaker_ref_dir else None,
+        speaker_id=settings.eval_speaker_id,
+        seed=settings.eval_seed,
+    )
+    selection = SelectionPolicy(metric="utmos_mean", min_spk_sim=settings.min_spk_sim)
+    tracker = MetricsTracker(eval_dir)
+    callback = EvalScoreboardCallback(
+        scorer, tracker, selection, eval_dir,
+        every_n_epochs=settings.eval_every,
+        patience=settings.early_stop_patience or None,
+    )
+    _LOGGER.info("In-training evaluation enabled: every %d epoch(s), "
+                 "patience=%s, scoreboard=%s", settings.eval_every,
+                 settings.early_stop_patience or None, eval_dir)
+    return callback
+
+
+def build_trainer(settings: TrainSettings, training_engine, dataset_config: dict) -> Trainer:
+    """The ``Trainer`` with its checkpoint, stop file and evaluation callbacks."""
+    checkpoint_callback = periodic_checkpoint_callback(settings.checkpoint_epochs, settings.keep_checkpoints)
+    callbacks = [checkpoint_callback]
+
+    # StopFileCallback is ALWAYS added: it watches the run directory for a
+    # stop.flag written by an external sidecar scoreboard (the sidecar->trainer
+    # bridge). With no flag present it is a no-op.
+    from phoonnx_train.evaluation.callbacks import StopFileCallback
+
+    run_dir = Path(settings.default_root_dir) if settings.default_root_dir else Path.cwd()
+    run_dir.mkdir(parents=True, exist_ok=True)
+    callbacks.append(StopFileCallback(run_dir / "stop.flag"))
+
+    # In-training scoreboard is opt-in: only wired up when both an eval
+    # sentences file and a positive --eval-every are given.
+    if settings.eval_sentences and settings.eval_every > 0:
+        callbacks.append(_eval_callback(settings, training_engine, dataset_config, run_dir))
+
+    return Trainer(
+        max_epochs=settings.max_epochs,
+        devices=settings.devices,
+        accelerator=settings.accelerator,
+        default_root_dir=settings.default_root_dir,
+        precision=settings.precision,
+        callbacks=callbacks,
+        **training_engine.trainer_kwargs(),
+    )
+
+
+def compile_model(model, engine: str, compile_mode: str) -> None:
+    """Compile the parts of *model* that torch.compile can take; a failure leaves it uncompiled."""
+    # torch.compile can raise at call time on unsupported python/torch
+    # combinations (e.g. dynamo has no CPython 3.12 backend on torch<2.3).
+    # A compile failure must never abort a training run that would have
+    # been perfectly fine uncompiled: warn and continue.
+    try:
+        from phoonnx_train.torch_compat import disable_compile_on_transforms
+        if hasattr(model, "model_g") and hasattr(model, "model_d"):
+            _LOGGER.info("Compiling model_g/model_d with torch.compile (mode=%s)", compile_mode)
+            model.model_g = torch.compile(model.model_g, mode=compile_mode)
+            model.model_d = torch.compile(model.model_d, mode=compile_mode)
+            # Exclude the VITS spline transforms from graph capture — their
+            # data-dependent control flow cannot be traced by dynamo. Only
+            # once compile succeeded; export paths never see the wrapper.
+            disable_compile_on_transforms()
+        elif engine == "rapido":
+            # the Rápido loop calls the text, condition and velocity stages and
+            # never model.forward, so a compiled wrapper would only rename every
+            # checkpoint key to model._orig_mod.* and break the export
+            _LOGGER.warning("compile not supported for engine %r — running uncompiled", engine)
+        elif isinstance(getattr(model, "model", None), torch.nn.Module):
+            _LOGGER.info("Compiling model with torch.compile (mode=%s)", compile_mode)
+            model.model = torch.compile(model.model, mode=compile_mode)
+        else:
+            _LOGGER.warning("compile not supported for engine %r yet — running uncompiled", engine)
+    except Exception as err:
+        _LOGGER.warning(
+            "torch.compile unavailable: %s — continuing uncompiled", err
+        )
+
+
 @click.command(context_settings=dict(ignore_unknown_options=True))
 @click.option('--dataset-dir', required=True,
               type=click.Path(exists=True, file_okay=False),
@@ -237,318 +535,17 @@ def _validate_engine(ctx, param, value):
 @click.option('--compile-mode', default='default',
               type=click.Choice(['default', 'reduce-overhead', 'max-autotune', 'max-autotune-no-cudagraphs']),
               help='torch.compile mode (default: default)')
-def main(
-    dataset_dir: str,
-    engine: str,
-    checkpoint_epochs: int,
-    keep_checkpoints: int,
-    quality: str,
-    resume_from_checkpoint: Optional[str],
-    load_weights_only: bool,
-    resume_from_single_speaker_checkpoint: Optional[str],
-    seed: int,
-    max_epochs: int,
-    devices,
-    accelerator: str,
-    default_root_dir: Optional[str],
-    precision,
-    batch_size: int,
-    validation_split: float,
-    num_workers: int,
-    log_audio_samples: bool,
-    discard_encoder: bool,
-    input_layer: str,
-    input_features: Optional[str],
-    residual_dropout: float,
-    feature_dropout: float,
-    c_ctc: float,
-    c_cons: float,
-    cons_warmup_steps: int,
-    cons_every_n: int,
-    freeze_backbone: bool,
-    duration_start_step: int,
-    consistency_teacher: Optional[str],
-    init_phone_emb_from_checkpoint: bool,
-    checkpoint_config: Optional[str],
-    modality_probs: str,
-    mix_word_ratio: str,
-    eval_sentences: Optional[str],
-    eval_every: int,
-    early_stop_patience: int,
-    eval_speaker_ref_dir: Optional[str],
-    min_spk_sim: Optional[float],
-    eval_speaker_id: Optional[int],
-    eval_seed: int,
-    use_compile: bool,
-    compile_mode: str,
-):
+
+def main(**options):
+    settings = TrainSettings(**options)
     logging.basicConfig(level=logging.DEBUG)
-    torch.manual_seed(seed)
+    torch.manual_seed(settings.seed)
 
-    # ------------------------------------------------------------------
-    # Load dataset config
-    # ------------------------------------------------------------------
-    dataset_path = Path(dataset_dir)
-    config_path = dataset_path / "config.json"
-    if config_path.is_file():
-        with open(config_path, "r", encoding="utf-8") as f:
-            dataset_config = json.load(f)
-    else:
-        # the styletts2* engines use the upstream list layout
-        # (train_list.txt/val_list.txt + wavs/), which has no config.json
-        dataset_config = {}
-        _LOGGER.warning("No %s — using engine defaults", config_path)
-
-    styletts2_engine = engine.startswith("styletts2")
-    num_symbols = dataset_config.get("num_symbols",
-                                     178 if styletts2_engine else 256)
-    num_speakers = dataset_config.get("num_speakers", 1)
-    sample_rate = dataset_config.get("audio", {}).get(
-        "sample_rate", 24000 if styletts2_engine else 22050)
-
-    # ------------------------------------------------------------------
-    # Resolve engine + quality preset
-    # ------------------------------------------------------------------
-    training_engine = get_engine(engine)
-    presets = training_engine.quality_presets()
-    if quality not in presets:
-        fallback = "medium" if "medium" in presets else next(iter(presets))
-        _LOGGER.warning(
-            "Quality %r not found in engine presets %s — falling back to %r",
-            quality, list(presets), fallback,
-        )
-        quality = fallback
-    quality_kwargs = presets.get(quality, {})
-
-    _LOGGER.info(
-        "Training engine=%s  quality=%s  symbols=%d  speakers=%d  sr=%d",
-        engine, quality, num_symbols, num_speakers, sample_rate,
-    )
-
-    # ------------------------------------------------------------------
-    # Build model via the engine
-    # ------------------------------------------------------------------
-    extra = _build_extra(
-        quality_kwargs,
-        # engine-specific knobs (asr_path, plbert_dir, stage, backbone,
-        # download_aux, ...) ride in an "engine_params" dict in config.json
-        _engine_params(dataset_config),
-        batch_size=batch_size,
-        validation_split=validation_split,
-        num_workers=num_workers,
-        log_audio_samples=log_audio_samples,
-    )
-    phonevits_flags = ("residual_dropout", "feature_dropout", "c_ctc", "c_cons", "cons_warmup_steps", "cons_every_n", "modality_probs", "mix_word_ratio",
-                       "freeze_backbone", "duration_start_step", "consistency_teacher",
-                       "init_phone_emb_from_checkpoint", "checkpoint_config")
-    if engine == "phonevits":
-        if input_layer != "ids":
-            raise click.UsageError("the phonevits engine builds its own input layer: do not pass --input-layer")
-        if input_features:
-            raise click.UsageError("the phonevits engine reads the phone features from phonematcher by name: "
-                                   "do not pass --input-features")
-        extra.update(_phonevits_extra(dataset_config, dataset_path,
-                                      residual_dropout=residual_dropout, feature_dropout=feature_dropout,
-                                      c_ctc=c_ctc, c_cons=c_cons, cons_warmup_steps=cons_warmup_steps,
-                                      cons_every_n=cons_every_n, modality_probs=modality_probs,
-                                      mix_word_ratio=mix_word_ratio, freeze_backbone=freeze_backbone,
-                                      duration_start_step=duration_start_step,
-                                      consistency_teacher=consistency_teacher,
-                                      init_phone_emb_from_checkpoint=init_phone_emb_from_checkpoint,
-                                      checkpoint_config=checkpoint_config))
-        if resume_from_checkpoint and (
-                rows := _checkpoint_langs(resume_from_checkpoint, dataset_config.get("num_langs", 0))):
-            _LOGGER.info("The checkpoint has %d languages and the dataset %d: the model has %d",
-                         rows, dataset_config.get("num_langs", 0), rows)
-            extra["n_langs"] = rows
-        if freeze_backbone and not resume_from_checkpoint:
-            raise click.UsageError("--freeze-backbone needs --resume-from-checkpoint: the checkpoint to adapt "
-                                   "(with --discard-encoder), or the checkpoint of the frozen run to continue")
-        if init_phone_emb_from_checkpoint and not (resume_from_checkpoint and discard_encoder):
-            raise click.UsageError("--init-phone-emb-from-checkpoint needs a warm start: "
-                                   "--resume-from-checkpoint with --discard-encoder")
-        if duration_start_step and not freeze_backbone:
-            raise click.UsageError("--duration-start-step needs --freeze-backbone")
-    elif given := [n for n in phonevits_flags
-                   if click.get_current_context().get_parameter_source(n).name == "COMMANDLINE"]:
-        raise click.UsageError(f"{', '.join('--' + n.replace('_', '-') for n in given)} "
-                               "apply to the phonevits engine only")
-    if engine != "phonevits" and (input_layer != "ids" or input_features):
-        if engine != "vits":
-            raise click.UsageError("--input-layer and --input-features apply to the vits engine only")
-        if input_layer == "ids" or not input_features:
-            raise click.UsageError("--input-features needs --input-layer residual or composition, "
-                                   "and those layers need --input-features")
-        if "phoneme_id_map" not in dataset_config:
-            raise click.UsageError(f"--input-features needs a phoneme_id_map in {config_path}")
-        extra["input_layer"] = input_layer
-        extra["input_features"] = load_input_features(
-            Path(input_features), dataset_config["phoneme_id_map"], num_symbols)
-        _LOGGER.info("Text-encoder input: %s over %s (%d features)", input_layer, input_features,
-                     len(extra["input_features"]["feature_names"]))
-    engine_config = TrainingEngineConfig(
-        num_symbols=num_symbols,
-        num_speakers=num_speakers,
-        sample_rate=sample_rate,
-        extra=extra,
-    )
-    model = training_engine.create_model(
-        config=engine_config,
-        dataset_paths=[dataset_path],
-    )
-    _LOGGER.info("Model created: %s", type(model).__name__)
-
-    # ------------------------------------------------------------------
-    # Resume from checkpoint (engine-specific logic)
-    # ------------------------------------------------------------------
-    # A plain --resume-from-checkpoint (same architecture, not discarding the
-    # encoder) is a *true resume*: optimizer state, LR scheduler, epoch and
-    # global_step must all continue from the checkpoint, otherwise Adam's
-    # moment estimates are lost, the epoch counter restarts and max_epochs is
-    # miscounted. Lightning only restores those when the checkpoint is handed to
-    # Trainer.fit(ckpt_path=...); a manual state_dict load copies weights only.
-    # The --discard-encoder and single-speaker paths intentionally change the
-    # architecture, so they stay weight-only warm starts (fit_ckpt_path=None).
-    # So does a local file that Lightning did not write (e.g. an upstream
-    # release): it holds weights and no training state to resume. So does a
-    # checkpoint that the engine refuses, such as one without the language
-    # embedding of the model.
-    fit_ckpt_path: Optional[str] = None
-    weights_only = None
-    if load_weights_only and not resume_from_checkpoint:
-        _LOGGER.warning("--weights-only has no effect without --resume-from-checkpoint")
-    if resume_from_checkpoint and not discard_encoder:
-        weights_only = ("is loaded with --weights-only" if load_weights_only
-                        else _weights_only_reason(resume_from_checkpoint, training_engine, model))
-    if resume_from_checkpoint and not discard_encoder and not weights_only:
-        fit_ckpt_path = resume_from_checkpoint
-        _LOGGER.info("Resuming full training state from checkpoint: %s",
-                     resume_from_checkpoint)
-    elif resume_from_checkpoint:
-        if weights_only:
-            _LOGGER.warning("%s %s: loading its weights only, so "
-                            "the optimizer state and the step count start again",
-                            resume_from_checkpoint, weights_only)
-        training_engine.load_checkpoint(
-            model,
-            Path(resume_from_checkpoint),
-            discard_encoder=discard_encoder,
-        )
-        _LOGGER.info("Warm-started weights from checkpoint: %s", resume_from_checkpoint)
-
-    if resume_from_single_speaker_checkpoint:
-        training_engine.load_checkpoint(
-            model,
-            Path(resume_from_single_speaker_checkpoint),
-            resume_from_single_speaker_checkpoint=True,
-        )
-        _LOGGER.info(
-            "Loaded single-speaker checkpoint: %s",
-            resume_from_single_speaker_checkpoint,
-        )
-
-    # ------------------------------------------------------------------
-    # Trainer
-    # ------------------------------------------------------------------
-    checkpoint_callback = periodic_checkpoint_callback(checkpoint_epochs, keep_checkpoints)
-    callbacks = [checkpoint_callback]
-
-    # ------------------------------------------------------------------
-    # Evaluation / early stopping
-    # ------------------------------------------------------------------
-    # StopFileCallback is ALWAYS added: it watches the run directory for a
-    # stop.flag written by an external sidecar scoreboard (the sidecar->trainer
-    # bridge). With no flag present it is a no-op, so behaviour is byte-identical
-    # to before unless a flag actually appears.
-    from phoonnx_train.evaluation.callbacks import (EvalScoreboardCallback,
-                                                    StopFileCallback)
-
-    run_dir = Path(default_root_dir) if default_root_dir else Path.cwd()
-    run_dir.mkdir(parents=True, exist_ok=True)
-    callbacks.append(StopFileCallback(run_dir / "stop.flag"))
-
-    # In-training scoreboard is opt-in: only wired up when both an eval
-    # sentences file and a positive --eval-every are given.
-    if eval_sentences and eval_every > 0:
-        from phoonnx_train.engines.base import BaseTrainingEngine
-        from phoonnx_train.evaluation import (CheckpointScorer, MetricsTracker,
-                                              SelectionPolicy)
-        from phoonnx_train.eval_utils import read_sentences
-
-        # In-training scoring loads each checkpoint through
-        # engine.eval_synthesize; engines that never implemented it would fail
-        # silently at the first scoring firing (deep inside a swallowed
-        # callback exception) after wasting a full training run. Fail loudly at
-        # startup instead, naming the engines that DO support it.
-        if type(training_engine).eval_synthesize is BaseTrainingEngine.eval_synthesize:
-            supported = sorted(
-                name for name in list_engines()
-                if type(get_engine(name)).eval_synthesize
-                is not BaseTrainingEngine.eval_synthesize
-            )
-            raise click.UsageError(
-                f"engine {engine!r} does not support in-training evaluation "
-                f"(--eval-sentences / --eval-every); it has no eval_synthesize "
-                f"implementation. Engines that do: {', '.join(supported) or 'none'}."
-            )
-
-        sentences = read_sentences(eval_sentences)
-        eval_dir = run_dir / "eval"
-        scorer = CheckpointScorer(
-            training_engine, dataset_config, sentences,
-            speaker_ref_dir=Path(eval_speaker_ref_dir) if eval_speaker_ref_dir else None,
-            speaker_id=eval_speaker_id,
-            seed=eval_seed,
-        )
-        selection = SelectionPolicy(metric="utmos_mean", min_spk_sim=min_spk_sim)
-        tracker = MetricsTracker(eval_dir)
-        callbacks.append(EvalScoreboardCallback(
-            scorer, tracker, selection, eval_dir,
-            every_n_epochs=eval_every,
-            patience=early_stop_patience or None,
-        ))
-        _LOGGER.info("In-training evaluation enabled: every %d epoch(s), "
-                     "patience=%s, scoreboard=%s", eval_every,
-                     early_stop_patience or None, eval_dir)
-
-    trainer = Trainer(
-        max_epochs=max_epochs,
-        devices=devices,
-        accelerator=accelerator,
-        default_root_dir=default_root_dir,
-        precision=precision,
-        callbacks=callbacks,
-        **training_engine.trainer_kwargs(),
-    )
-    if use_compile:
-        # torch.compile can raise at call time on unsupported python/torch
-        # combinations (e.g. dynamo has no CPython 3.12 backend on torch<2.3).
-        # A compile failure must never abort a training run that would have
-        # been perfectly fine uncompiled: warn and continue.
-        try:
-            from phoonnx_train.torch_compat import disable_compile_on_transforms
-            if hasattr(model, "model_g") and hasattr(model, "model_d"):
-                _LOGGER.info("Compiling model_g/model_d with torch.compile (mode=%s)", compile_mode)
-                model.model_g = torch.compile(model.model_g, mode=compile_mode)
-                model.model_d = torch.compile(model.model_d, mode=compile_mode)
-                # Exclude the VITS spline transforms from graph capture — their
-                # data-dependent control flow cannot be traced by dynamo. Only
-                # once compile succeeded; export paths never see the wrapper.
-                disable_compile_on_transforms()
-            elif engine == "rapido":
-                # the Rápido loop calls the text, condition and velocity stages and
-                # never model.forward, so a compiled wrapper would only rename every
-                # checkpoint key to model._orig_mod.* and break the export
-                _LOGGER.warning("compile not supported for engine %r — running uncompiled", engine)
-            elif isinstance(getattr(model, "model", None), torch.nn.Module):
-                _LOGGER.info("Compiling model with torch.compile (mode=%s)", compile_mode)
-                model.model = torch.compile(model.model, mode=compile_mode)
-            else:
-                _LOGGER.warning("compile not supported for engine %r yet — running uncompiled", engine)
-        except Exception as err:
-            _LOGGER.warning(
-                "torch.compile unavailable: %s — continuing uncompiled", err
-            )
+    model, training_engine, dataset_config = build_model(settings)
+    fit_ckpt_path = load_checkpoint(settings, training_engine, model)
+    trainer = build_trainer(settings, training_engine, dataset_config)
+    if settings.use_compile:
+        compile_model(model, settings.engine, settings.compile_mode)
 
     _LOGGER.info("Training started!")
     # torch>=2.6 defaults torch.load(weights_only=True), which rejects our own
