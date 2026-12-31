@@ -14,7 +14,8 @@ from typing import Dict, List, Optional, Union
 
 import numpy as np
 
-from phoonnx.audio_fx import declick, resample_rate
+from phoonnx.audio import resample
+from phoonnx.audio_fx import declick
 
 NAMES = ("laugh", "giggle", "sob", "cry", "scream", "gasp", "sigh")
 """The sounds that :mod:`phoonnx.expression` asks for. A folder can hold others, for ``<audio src>``."""
@@ -74,5 +75,5 @@ class Sounds:
         if seed is None:
             seed = self._played[name] = self._played.get(name, -1) + 1
         samples, own = takes[seed % len(takes)]
-        samples = resample_rate(samples, own, rate) if own != rate else samples
+        samples = resample(samples, own, rate)
         return declick(np.clip(samples * volume, -1.0, 1.0).astype(np.float32), rate)
