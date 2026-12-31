@@ -77,7 +77,7 @@ import numpy as np
 import onnxruntime
 from quebra_frases import span_indexed_sentence_tokenize
 
-from phoonnx.audio_fx import resample_rate
+from phoonnx.audio import resample
 from phoonnx.engines._sampling import softmax
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
 from phoonnx.providers import make_session
@@ -326,7 +326,7 @@ class MossTTSNanoAdapter(BaseOnnxAdapter):
     def encode_reference(self, audio: np.ndarray, sr: int) -> List[List[int]]:
         """Reference clip -> RVQ-16 prompt codes. Mono is duplicated to stereo, since
         the tokenizer was trained on 2-channel 48 kHz audio."""
-        wav = resample_rate(np.asarray(audio, np.float32).reshape(-1), int(sr), SAMPLE_RATE)
+        wav = resample(np.asarray(audio, np.float32).reshape(-1), int(sr), SAMPLE_RATE)
         stereo = np.repeat(wav[None, None, :], CHANNELS, axis=1).astype(np.float32)
         codes, lengths = self.codec_encode.run(None, {
             "waveform": stereo,
@@ -533,13 +533,6 @@ class MossTTSNanoAdapter(BaseOnnxAdapter):
         frames = self.generate_frames(session, rows, {**self.default_params(), **p}, rng)
         audio = self.decode_frames(frames)
         return AdapterSynthesisResult(audio=audio, extras={"frames": len(frames)})
-
-    # required by the ABC but unused — synthesize() drives the multi-graph loop.
-    def build_feed_dict(self, request, session):
-        raise NotImplementedError("MOSS-TTS-Nano is autoregressive — use synthesize()")
-
-    def parse_outputs(self, outputs, request, output_names=None):
-        raise NotImplementedError("MOSS-TTS-Nano is autoregressive — use synthesize()")
 
     @staticmethod
     def detect(config: Optional[Dict[str, Any]] = None,

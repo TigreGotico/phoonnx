@@ -65,7 +65,7 @@ from typing import Any, Callable, Dict, List, Optional
 import numpy as np
 import onnxruntime
 
-from phoonnx.audio_fx import resample_rate
+from phoonnx.audio import resample
 from phoonnx.engines.base import (
     AdapterSynthesisRequest,
     AdapterSynthesisResult,
@@ -212,7 +212,7 @@ class F5TTSAdapter(BaseOnnxAdapter):
         ref_audio_arr = np.asarray(ref_audio[0], np.float32).reshape(1, 1, -1)
         if ref_audio[1] != self.SAMPLE_RATE:
             ref_audio_arr = np.asarray(
-                resample_rate(ref_audio_arr.reshape(-1), ref_audio[1], self.SAMPLE_RATE),
+                resample(ref_audio_arr.reshape(-1), ref_audio[1], self.SAMPLE_RATE),
                 np.float32,
             ).reshape(1, 1, -1)
 
@@ -339,12 +339,6 @@ class F5TTSAdapter(BaseOnnxAdapter):
 
     # --- ABC stubs (unused — synthesize() drives the loop) ---
 
-    def build_feed_dict(self, request, session):
-        raise NotImplementedError("F5-TTS is iterative — use synthesize()")
-
-    def parse_outputs(self, outputs, request, output_names=None):
-        raise NotImplementedError("F5-TTS is iterative — use synthesize()")
-
     @staticmethod
     def detect(
         config: Optional[Dict[str, Any]] = None,
@@ -454,4 +448,3 @@ class F5TTSAdapter(BaseOnnxAdapter):
                           dtype=text_ids.dtype)
         suffix = np.array([[self._char2idx[chars[2]]]], dtype=text_ids.dtype)
         return np.concatenate([prefix, text_ids, suffix], axis=1)
-

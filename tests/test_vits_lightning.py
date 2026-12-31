@@ -537,7 +537,7 @@ class TestVitsSidecarExporters(unittest.TestCase):
             data = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(data["language"], {"code": "eu"})
 
-    # The training config exactly as phoonnx_train/preprocess.py writes it.
+    # The training config exactly as phoonnx_train.preprocess writes it.
     _PREPROCESS_CONFIG = {
         "dataset": "kab-test", "audio": {"sample_rate": 22050, "quality": "medium"},
         "lang_code": "kab",

@@ -5,7 +5,7 @@ import types
 import numpy as np
 import pytest
 
-from phoonnx.audio_fx import resample_rate
+from phoonnx.audio import resample
 from phoonnx.engines.base import AdapterSynthesisRequest
 from phoonnx.engines.f5tts import F5TTSAdapter
 from tests.conftest import retry_download
@@ -317,9 +317,9 @@ def test_aux_model_urls_resolved_in_engine_params(tmp_path, monkeypatch):
                         "decode_path": "https://example.com/F5_Decode.onnx"})
     # these graphs are self-hosted, so they take the direct-download path;
     # keep it inside the test's own cache root
-    import phoonnx.model_manager as mm
-    monkeypatch.setattr(mm, "HF_HUB_CACHE", str(tmp_path))
-    expected = mm._direct_dir("https://example.com/F5_Preprocess.onnx")
+    from phoonnx import downloads
+    monkeypatch.setattr(downloads, "HF_HUB_CACHE", str(tmp_path))
+    expected = downloads._direct_dir("https://example.com/F5_Preprocess.onnx")
 
     class _Resp:
         status_code = 200
@@ -329,7 +329,7 @@ def test_aux_model_urls_resolved_in_engine_params(tmp_path, monkeypatch):
         def __enter__(self): return self
         def __exit__(self, *a): return False
 
-    monkeypatch.setattr(mm.requests, "get", lambda *a, **k: _Resp())
+    monkeypatch.setattr(downloads.requests, "get", lambda *a, **k: _Resp())
 
     params = info.engine_params()
     assert params["preprocess_path"] == str(expected / "F5_Preprocess.onnx")
@@ -339,8 +339,8 @@ def test_aux_model_urls_resolved_in_engine_params(tmp_path, monkeypatch):
 
 def test_f5tts_resample():
     a = np.zeros(1000, np.float32)
-    assert resample_rate(a, 24000, 24000) is a  # no-op
-    out = resample_rate(a, 22050, 24000)
+    assert resample(a, 24000, 24000) is a  # no-op
+    out = resample(a, 22050, 24000)
     assert abs(len(out) - 1000 * 24000 / 22050) <= 2
 
 

@@ -44,16 +44,18 @@ code (Apache-2.0, ``SparkAudio/Spark-TTS``): the model is generated with Hugging
 repetition penalty.
 """
 import json
-import re
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import onnxruntime
 
+from phoonnx.audio import resample
 from phoonnx.engines._sampling import ranked
 from phoonnx.engines.base import (
-    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, pack_sentences,
+    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter,
 )
+from phoonnx.engines.text_chunks import paragraph_chunker
+from phoonnx.engines.token_loop import decode, read_kv_shape
 from phoonnx.providers import make_session
 from phoonnx.tokenizer import BPETokenizer
 from phoonnx.util import LOG
@@ -127,23 +129,6 @@ def magnitude_spectrogram(wav: np.ndarray) -> np.ndarray:
     return spec[None].astype(np.float32)
 
 
-def resample(audio: np.ndarray, sr: int, target_sr: int = SAMPLE_RATE) -> np.ndarray:
-    """Resample a mono clip to ``target_sr``, preferring a polyphase filter."""
-    audio = np.asarray(audio, np.float32).reshape(-1)
-    if sr == target_sr:
-        return audio
-    try:
-        from math import gcd
-
-        from scipy.signal import resample_poly
-        g = gcd(sr, target_sr)
-        return resample_poly(audio, target_sr // g, sr // g).astype(np.float32)
-    except ImportError:
-        n = int(round(len(audio) * target_sr / sr))
-        return np.interp(np.linspace(0, len(audio) - 1, n),
-                         np.arange(len(audio)), audio).astype(np.float32)
-
-
 def reference_clip(wav: np.ndarray) -> np.ndarray:
     """The fixed-length slice the speaker encoder reads, repeating a short clip."""
     wav = np.asarray(wav, np.float32).reshape(-1)
@@ -181,18 +166,7 @@ def sample_token(logits: np.ndarray, temperature: float, top_k: int,
     return int(rng.choice(keep, p=p))
 
 
-def chunk_text(text: str, max_len: int = MAX_CHUNK_CHARS) -> List[str]:
-    """Pack whole sentences into chunks of at most ``max_len`` characters.
-
-    One chunk is one autoregressive pass. Sentence boundaries come from
-    ``quebra_frases``, the splitter the rest of phoonnx uses.
-    """
-    chunks: List[str] = []
-    for paragraph in (p.strip() for p in re.split(r"\n\s*\n+", text.strip())):
-        if not paragraph:
-            continue
-        chunks.extend(pack_sentences(paragraph, max_len))
-    return chunks or ([text.strip()] if text.strip() else [])
+chunk_text = paragraph_chunker(MAX_CHUNK_CHARS)
 
 
 class SparkTTSAdapter(BaseOnnxAdapter):
@@ -276,12 +250,8 @@ class SparkTTSAdapter(BaseOnnxAdapter):
 
     def _read_kv_shape(self, session: onnxruntime.InferenceSession) -> None:
         """Read the KV-cache layout from the LM's own input signature."""
-        for inp in session.get_inputs():
-            if inp.name.startswith("past_key_values"):
-                self.past_names.append(inp.name)
-                if not self.num_kv_heads:
-                    self.num_kv_heads = int(inp.shape[1])
-                    self.head_dim = int(inp.shape[3])
+        self.past_names, self.num_kv_heads, self.head_dim = read_kv_shape(session,
+                                                                          "past_key_values")
 
     # ------------------------------------------------------------------
     # Text
@@ -331,7 +301,7 @@ class SparkTTSAdapter(BaseOnnxAdapter):
         """
         self.speaker_tokenizer = self._cloning_session(
             "speaker_tokenizer", "speaker_tokenizer_path")
-        wav = volume_normalize(resample(audio, sr))
+        wav = volume_normalize(resample(np.asarray(audio, np.float32).reshape(-1), sr, SAMPLE_RATE))
         spec = magnitude_spectrogram(reference_clip(wav))
         global_tokens = np.asarray(
             self.speaker_tokenizer.run(None, {"spec": spec})[0], np.int64).reshape(-1)
@@ -407,28 +377,15 @@ class SparkTTSAdapter(BaseOnnxAdapter):
         """Run the KV-cached autoregressive loop and return the emitted token ids."""
         if not self.past_names:
             self._read_kv_shape(session)
-        names = [o.name for o in session.get_outputs()]
-        past = {n: np.zeros((1, self.num_kv_heads, 0, self.head_dim), np.float32)
-                for n in self.past_names}
-        prompt_len = prompt.shape[1]
-        feed = {"input_ids": prompt,
-                "attention_mask": np.ones((1, prompt_len), np.int64),
-                "position_ids": np.arange(prompt_len, dtype=np.int64)[None], **past}
+        cache = {n: n.replace("past_key_values", "present") for n in self.past_names}
+        empty = np.zeros((1, self.num_kv_heads, 0, self.head_dim), np.float32)
         eos = self.special["<|im_end|>"]
-        emitted: List[int] = []
-        for step in range(MAX_NEW_TOKENS):
-            outputs = dict(zip(names, session.run(None, feed)))
+
+        def pick(outputs, _):
             token = sample_token(outputs["logits"][0, -1], temperature, top_k, top_p, rng)
-            if token == eos:
-                break
-            emitted.append(token)
-            past = {n: outputs[n.replace("past_key_values", "present")]
-                    for n in self.past_names}
-            position = prompt_len + step
-            feed = {"input_ids": np.array([[token]], np.int64),
-                    "attention_mask": np.ones((1, position + 1), np.int64),
-                    "position_ids": np.array([[position]], np.int64), **past}
-        return emitted
+            return None if token == eos else token
+
+        return decode(session, prompt, cache, empty, pick, MAX_NEW_TOKENS)
 
     def synthesize(self, request: AdapterSynthesisRequest,
                    session: onnxruntime.InferenceSession) -> AdapterSynthesisResult:
@@ -462,17 +419,6 @@ class SparkTTSAdapter(BaseOnnxAdapter):
         audio = np.asarray(wav, np.float32).reshape(-1)
         return AdapterSynthesisResult(
             audio=audio, extras={"semantic_token_count": len(semantic)})
-
-    # build_feed_dict / parse_outputs are required by the ABC but unused — synthesize()
-    # drives the autoregressive pipeline directly.
-    def build_feed_dict(self, request: AdapterSynthesisRequest,
-                        session: onnxruntime.InferenceSession) -> Dict[str, np.ndarray]:
-        raise NotImplementedError("Spark-TTS is autoregressive — use synthesize()")
-
-    def parse_outputs(self, outputs: List[np.ndarray],
-                      request: AdapterSynthesisRequest,
-                      output_names: Optional[List[str]] = None) -> AdapterSynthesisResult:
-        raise NotImplementedError("Spark-TTS is autoregressive — use synthesize()")
 
     @staticmethod
     def detect(config: Optional[Dict[str, Any]] = None,

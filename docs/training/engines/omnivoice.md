@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how OmniVoice decodes, how to clone with it, its parameters and its cost
-source: phoonnx/engines/omnivoice.py, phoonnx/voice_index/omnivoice.json
+source: phoonnx/engines/omnivoice/adapter.py, phoonnx/voice_index/omnivoice.json
 generated: no
 verify: .venv/bin/python -c "import re,sys,json; from phoonnx.engines.omnivoice import OmniVoiceAdapter as A; p=open('docs/training/engines/omnivoice.md').read().replace(chr(96),''); d={k:float(v) for k,v in re.findall(r'^\| ([a-z_]+) \| ([\d.]+) \| [A-Z]',p,re.M)}; n=int(re.search(r'holds (\d+) OmniVoice voices',p).group(1)); sys.exit(0 if d=={k:float(x) for k,x in A().default_params().items()} and n==len(json.load(open('phoonnx/voice_index/omnivoice.json'))) else 1)"
 see: ../../cloning.md, zipvoice.md, f5tts.md

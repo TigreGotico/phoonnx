@@ -1,5 +1,111 @@
 # Changelog
 
+## [15.3.4a2](https://github.com/TigreGotico/phoonnx/tree/15.3.4a2) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.4a1...15.3.4a2)
+
+## [15.3.4a1](https://github.com/TigreGotico/phoonnx/tree/15.3.4a1) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.3a5...15.3.4a1)
+
+## [15.3.3a5](https://github.com/TigreGotico/phoonnx/tree/15.3.3a5) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.3a4...15.3.3a5)
+
+## [15.3.3a4](https://github.com/TigreGotico/phoonnx/tree/15.3.3a4) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.3a3...15.3.3a4)
+
+## [15.3.3a3](https://github.com/TigreGotico/phoonnx/tree/15.3.3a3) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.3a2...15.3.3a3)
+
+**Merged pull requests:**
+
+- docs: correct eleven statements that do not agree with the code [\#1645](https://github.com/TigreGotico/phoonnx/pull/1645) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(xvits\): verify the voice arrays, stop early on bad recipe input, and document the stage scripts [\#1643](https://github.com/TigreGotico/phoonnx/pull/1643) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(ssml\): SSML is a package with typed pieces and one table of tags [\#1626](https://github.com/TigreGotico/phoonnx/pull/1626) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.3.3a2](https://github.com/TigreGotico/phoonnx/tree/15.3.3a2) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.3a1...15.3.3a2)
+
+## [15.3.3a1](https://github.com/TigreGotico/phoonnx/tree/15.3.3a1) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.2a2...15.3.3a1)
+
+## [15.3.2a2](https://github.com/TigreGotico/phoonnx/tree/15.3.2a2) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.2a1...15.3.2a2)
+
+## [15.3.2a1](https://github.com/TigreGotico/phoonnx/tree/15.3.2a1) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.1a9...15.3.2a1)
+
+## [15.3.1a9](https://github.com/TigreGotico/phoonnx/tree/15.3.1a9) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.1a8...15.3.1a9)
+
+## [15.3.1a8](https://github.com/TigreGotico/phoonnx/tree/15.3.1a8) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.1a7...15.3.1a8)
+
+## [15.3.1a7](https://github.com/TigreGotico/phoonnx/tree/15.3.1a7) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.1a6...15.3.1a7)
+
+**Merged pull requests:**
+
+- refactor\(train\): one maximum\_path, sequence\_mask and generate\_path [\#1638](https://github.com/TigreGotico/phoonnx/pull/1638) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(voice\): post-processing, language readers, provenance and phonemic input leave voice.py [\#1634](https://github.com/TigreGotico/phoonnx/pull/1634) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(formats\): one module for each voice config format [\#1633](https://github.com/TigreGotico/phoonnx/pull/1633) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(optispeech\): silence trimming uses the detector that the package ships [\#1630](https://github.com/TigreGotico/phoonnx/pull/1630) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(engines\): an adapter with its own loop carries no stub methods [\#1624](https://github.com/TigreGotico/phoonnx/pull/1624) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.3.1a6](https://github.com/TigreGotico/phoonnx/tree/15.3.1a6) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.1a5...15.3.1a6)
+
+**Merged pull requests:**
+
+- fix\(scripts\): the conversion scripts read no code and no graph from a fixed /tmp name [\#1648](https://github.com/TigreGotico/phoonnx/pull/1648) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: merge three pairs of pages that overlap and rename the voice QA page [\#1644](https://github.com/TigreGotico/phoonnx/pull/1644) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(engines\): the codec-LM engines share the token loop parts that are equal [\#1639](https://github.com/TigreGotico/phoonnx/pull/1639) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(engines\): the mel adapters share one vocoder build [\#1637](https://github.com/TigreGotico/phoonnx/pull/1637) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs\(train\): the contract of a training engine, with a test [\#1631](https://github.com/TigreGotico/phoonnx/pull/1631) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(styletts2\): the two decoders share their blocks [\#1629](https://github.com/TigreGotico/phoonnx/pull/1629) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(model-manager\): downloads and precision have their own modules [\#1628](https://github.com/TigreGotico/phoonnx/pull/1628) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(scripts\): card\_examples is a package with one module per engine family [\#1627](https://github.com/TigreGotico/phoonnx/pull/1627) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor\(tools\): the licence report has one record per model repository [\#1625](https://github.com/TigreGotico/phoonnx/pull/1625) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor: the OmniVoice engine is one package and phoonnx/thirdparty is gone [\#1619](https://github.com/TigreGotico/phoonnx/pull/1619) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(tests\): delete the temp folder of each test that passes [\#1615](https://github.com/TigreGotico/phoonnx/pull/1615) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.3.1a5](https://github.com/TigreGotico/phoonnx/tree/15.3.1a5) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.1a4...15.3.1a5)
+
+## [15.3.1a4](https://github.com/TigreGotico/phoonnx/tree/15.3.1a4) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.1a3...15.3.1a4)
+
+**Merged pull requests:**
+
+- chore\(scripts\): one copy of the shared Coqui export code, and no file without an importer [\#1620](https://github.com/TigreGotico/phoonnx/pull/1620) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- test: pin the names and signatures of the public API [\#1618](https://github.com/TigreGotico/phoonnx/pull/1618) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.3.1a3](https://github.com/TigreGotico/phoonnx/tree/15.3.1a3) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.1a2...15.3.1a3)
+
+## [15.3.1a2](https://github.com/TigreGotico/phoonnx/tree/15.3.1a2) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.1a1...15.3.1a2)
+
+**Merged pull requests:**
+
+- refactor\(train\): the F0 module is phoonnx\_train.f0 [\#1622](https://github.com/TigreGotico/phoonnx/pull/1622) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- chore\(train\): delete the training files that nothing imports [\#1621](https://github.com/TigreGotico/phoonnx/pull/1621) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.3.1a1](https://github.com/TigreGotico/phoonnx/tree/15.3.1a1) (2026-12-30)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.0a1...15.3.1a1)
@@ -77,14 +183,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.12a2...15.0.0a1)
 
-**Breaking changes:**
-
-- fix!: raise a named error for a voice config with no sample rate [\#1481](https://github.com/TigreGotico/phoonnx/pull/1481) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
-**Merged pull requests:**
-
-- fix: export a VITS checkpoint whose hyperparameters hold a Path [\#1492](https://github.com/TigreGotico/phoonnx/pull/1492) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [14.3.12a2](https://github.com/TigreGotico/phoonnx/tree/14.3.12a2) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.12a1...14.3.12a2)
@@ -153,9 +251,6 @@
 
 - fix: training no longer runs the code in a tensor file of a dataset [\#1532](https://github.com/TigreGotico/phoonnx/pull/1532) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - ci: start fewer workflow runs for a pull request [\#1512](https://github.com/TigreGotico/phoonnx/pull/1512) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(styletts2\): give the exported Matoub voice the STFT phase of PyTorch [\#1483](https://github.com/TigreGotico/phoonnx/pull/1483) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(index\): pin the SuperTonic voices to the config that names its files [\#1482](https://github.com/TigreGotico/phoonnx/pull/1482) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: name the language entry in the provenance warning that cannot compare it [\#1473](https://github.com/TigreGotico/phoonnx/pull/1473) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [14.3.3a1](https://github.com/TigreGotico/phoonnx/tree/14.3.3a1) (2026-12-23)
 
@@ -177,25 +272,13 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.1a1...14.3.1a2)
 
-**Merged pull requests:**
-
-- ci: install the CPU build of torch in Build Tests [\#1501](https://github.com/TigreGotico/phoonnx/pull/1501) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [14.3.1a1](https://github.com/TigreGotico/phoonnx/tree/14.3.1a1) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.3.0a1...14.3.1a1)
 
-**Merged pull requests:**
-
-- fix: remove the unused CC-BY-NC AudioDec code from the training package [\#1498](https://github.com/TigreGotico/phoonnx/pull/1498) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [14.3.0a1](https://github.com/TigreGotico/phoonnx/tree/14.3.0a1) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.2.0a2...14.3.0a1)
-
-**Merged pull requests:**
-
-- feat\(index\): list every language of a multi-language voice \(IberianVITS speaks mwl\) [\#1464](https://github.com/TigreGotico/phoonnx/pull/1464) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [14.2.0a2](https://github.com/TigreGotico/phoonnx/tree/14.2.0a2) (2026-12-22)
 
@@ -209,10 +292,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.8a2...14.1.0a1)
 
-**Merged pull requests:**
-
-- ci\(docker\): fail the image build when English misaki cannot phonemize [\#1480](https://github.com/TigreGotico/phoonnx/pull/1480) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [14.0.8a2](https://github.com/TigreGotico/phoonnx/tree/14.0.8a2) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.8a1...14.0.8a2)
@@ -225,10 +304,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.6a2...14.0.7a1)
 
-**Merged pull requests:**
-
-- feat: test-set leak check in the preprocess \(--leak-hashes\) [\#1468](https://github.com/TigreGotico/phoonnx/pull/1468) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [14.0.6a2](https://github.com/TigreGotico/phoonnx/tree/14.0.6a2) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.6a1...14.0.6a2)
@@ -237,18 +312,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.5a1...14.0.6a1)
 
-**Merged pull requests:**
-
-- fix: ship the copyright notices of Piper and the other copied training code [\#1490](https://github.com/TigreGotico/phoonnx/pull/1490) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [14.0.5a1](https://github.com/TigreGotico/phoonnx/tree/14.0.5a1) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.4a1...14.0.5a1)
-
-**Merged pull requests:**
-
-- fix: remove the marks of Arabic Extended-B and Extended-C in the WER normalisation [\#1470](https://github.com/TigreGotico/phoonnx/pull/1470) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: the voice sweep records the ASR commit, precision and package versions, and fails too-long sentences [\#1459](https://github.com/TigreGotico/phoonnx/pull/1459) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [14.0.4a1](https://github.com/TigreGotico/phoonnx/tree/14.0.4a1) (2026-12-22)
 
@@ -258,85 +324,41 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.2a1...14.0.3a1)
 
-**Merged pull requests:**
-
-- fix: read each relative file of a voice config from the config folder [\#1477](https://github.com/TigreGotico/phoonnx/pull/1477) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(index\): pin IberianVITS\_dii\_o2i to 7c51e360 \(trimmed o2i revision\) [\#1467](https://github.com/TigreGotico/phoonnx/pull/1467) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: check the provenance of each language of a multi-language voice at its first read [\#1465](https://github.com/TigreGotico/phoonnx/pull/1465) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: pin the Dii tugaphone voices to the revisions their owner names [\#1457](https://github.com/TigreGotico/phoonnx/pull/1457) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test: pin the text-frontend contract of scriptconv, text2spoken and the pt phonemizers [\#1456](https://github.com/TigreGotico/phoonnx/pull/1456) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [14.0.2a1](https://github.com/TigreGotico/phoonnx/tree/14.0.2a1) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.1a1...14.0.2a1)
-
-**Merged pull requests:**
-
-- fix\(train\): stop calling the TorchScript API that torch 2.16 removes [\#1463](https://github.com/TigreGotico/phoonnx/pull/1463) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [14.0.1a1](https://github.com/TigreGotico/phoonnx/tree/14.0.1a1) (2026-12-20)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/14.0.0a1...14.0.1a1)
 
-**Merged pull requests:**
-
-- fix: join marks to their base in PhoneVITS list phonemes and teacher ids [\#1454](https://github.com/TigreGotico/phoonnx/pull/1454) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [14.0.0a1](https://github.com/TigreGotico/phoonnx/tree/14.0.0a1) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.5.1a2...14.0.0a1)
-
-**Breaking changes:**
-
-- feat!: PhoneVITS reads phonematcher feature vectors with a residual row [\#1451](https://github.com/TigreGotico/phoonnx/pull/1451) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [13.5.1a2](https://github.com/TigreGotico/phoonnx/tree/13.5.1a2) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.5.1a1...13.5.1a2)
 
-**Merged pull requests:**
-
-- chore: drop the deleted family mirrors from network paths [\#1447](https://github.com/TigreGotico/phoonnx/pull/1447) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [13.5.1a1](https://github.com/TigreGotico/phoonnx/tree/13.5.1a1) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.5.0a1...13.5.1a1)
-
-**Merged pull requests:**
-
-- fix: read phonematcher tone features by name [\#1449](https://github.com/TigreGotico/phoonnx/pull/1449) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [13.5.0a1](https://github.com/TigreGotico/phoonnx/tree/13.5.0a1) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.4.1a1...13.5.0a1)
 
-**Merged pull requests:**
-
-- feat: adapt a trained VITS checkpoint with a PhoneVITS run \(frozen backbone, teacher, language ids\) [\#1445](https://github.com/TigreGotico/phoonnx/pull/1445) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [13.4.1a1](https://github.com/TigreGotico/phoonnx/tree/13.4.1a1) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.4.0a2...13.4.1a1)
-
-**Merged pull requests:**
-
-- fix: drop a voice whose repo is private from the index [\#1444](https://github.com/TigreGotico/phoonnx/pull/1444) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [13.4.0a2](https://github.com/TigreGotico/phoonnx/tree/13.4.0a2) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.4.0a1...13.4.0a2)
 
-**Merged pull requests:**
-
-- chore: point the index at the OpenVoiceOS-Model-Exports and OpenVoiceOS ids of moved models [\#1442](https://github.com/TigreGotico/phoonnx/pull/1442) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [13.4.0a1](https://github.com/TigreGotico/phoonnx/tree/13.4.0a1) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/13.3.0a2...13.4.0a1)
-
-**Merged pull requests:**
-
-- feat: list the pt multilect tugaphone voice in the index [\#1440](https://github.com/TigreGotico/phoonnx/pull/1440) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [13.3.0a2](https://github.com/TigreGotico/phoonnx/tree/13.3.0a2) (2026-12-13)
 

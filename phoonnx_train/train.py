@@ -271,6 +271,8 @@ def load_checkpoint(settings: TrainSettings, training_engine, model) -> Optional
     # embedding of the model.
     fit_ckpt_path: Optional[str] = None
     weights_only = None
+    if settings.load_weights_only and not resume_from_checkpoint:
+        _LOGGER.warning("--weights-only has no effect without --resume-from-checkpoint")
     if resume_from_checkpoint and not discard_encoder:
         weights_only = ("is loaded with --weights-only" if settings.load_weights_only
                         else _weights_only_reason(resume_from_checkpoint, training_engine, model))

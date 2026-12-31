@@ -20,13 +20,7 @@ Hub, with 26 speakers per language. The 7m and 18m English bundles add 27 speake
 
 ## Use a voice
 
-Install the `pockettts` extra first:
-
-```bash
-pip install --pre "phoonnx[pockettts]"
-```
-
-Then download and load a voice:
+Pocket TTS needs no extra. Download and load a voice:
 
 ```python
 from phoonnx.model_manager import TTSModelManager
@@ -44,7 +38,7 @@ for chunk in voice.synthesize("Hello world."):
 24000 float32 1
 ```
 
-[Choose a voice](choose_voice.md) shows the download size of each voice.
+[Voice manager](voice_manager.md#3-check-the-download-size) shows the download size of each voice.
 
 Voice ids follow `pockettts/<language>/<speaker>`. The languages are `en`, `fr`, `de`, `it`, `pt` and `es`.
 

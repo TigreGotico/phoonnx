@@ -78,11 +78,12 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 import onnxruntime
-from quebra_frases import span_indexed_sentence_tokenize
 
 from phoonnx.engines._sampling import apply_repetition_penalty
 from phoonnx.engines._sampling import NUCLEUS_HEAD, ranked, softmax
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
+from phoonnx.engines.text_chunks import word_split_chunks
+from phoonnx.engines.token_loop import read_kv_shape
 from phoonnx.providers import make_session, resolve_threads
 from phoonnx.util import LOG
 
@@ -207,15 +208,10 @@ class OrpheusAdapter(BaseOnnxAdapter):
 
     def _read_kv_shape(self, session: onnxruntime.InferenceSession) -> None:
         """Read the KV-cache names and geometry off the graph's own signature."""
-        self.past_names = [i.name for i in session.get_inputs()
-                           if i.name.startswith("past_key_values")]
+        self.past_names, self.num_kv_heads, self.head_dim = read_kv_shape(session,
+                                                                          "past_key_values")
         self.present_names = [o.name for o in session.get_outputs()
                               if o.name.startswith("present")]
-        for spec in session.get_inputs():
-            if spec.name.startswith("past_key_values"):
-                self.num_kv_heads = int(spec.shape[1])
-                self.head_dim = int(spec.shape[3])
-                break
 
     # ------------------------------------------------------------------
     # text
@@ -247,51 +243,8 @@ class OrpheusAdapter(BaseOnnxAdapter):
             raise ValueError(f"unknown Orpheus voice {name!r}; available: {sorted(self.voices)}")
         return name
 
-    def chunk_text(self, text: str, max_chars: int) -> List[str]:
-        """Pack whole sentences up to ``max_chars`` per model call.
-
-        Each call is an independent prompt, so a long passage is split before synthesis
-        rather than pushed through one 1200-token generation. Sentences come from the same
-        ``quebra_frases`` splitter the rest of phoonnx uses; an over-long single sentence is
-        split on word boundaries rather than dropped.
-        """
-        text = (text or "").strip()
-        if not text:
-            return []
-        if len(text) <= max_chars:
-            return [text]
-        chunks: List[str] = []
-        current = ""
-        previous_end = None
-        for start, end, _ in span_indexed_sentence_tokenize(text) or [(0, len(text), text)]:
-            sentence = text[start:end].strip()
-            if not sentence:
-                continue
-            # no space between sentences where the text has none (Chinese, Japanese)
-            joint = "" if start == previous_end else " "
-            previous_end = end
-            pieces = [sentence]
-            if len(sentence) > max_chars:
-                pieces, word_chunk = [], ""
-                for word in sentence.split():
-                    if word_chunk and len(word_chunk) + 1 + len(word) > max_chars:
-                        pieces.append(word_chunk)
-                        word_chunk = word
-                    else:
-                        word_chunk = f"{word_chunk} {word}".strip()
-                if word_chunk:
-                    pieces.append(word_chunk)
-            for index, piece in enumerate(pieces):
-                separator = joint if index == 0 else " "
-                if current and len(current) + len(separator) + len(piece) > max_chars:
-                    chunks.append(current)
-                    current = ""
-                if current:
-                    current += separator
-                current += piece
-        if current:
-            chunks.append(current)
-        return chunks
+    # each chunk is an independent prompt with its own 1200-token generation
+    chunk_text = staticmethod(word_split_chunks)
 
     def build_prompt_ids(self, text: str, voice: Optional[str]) -> List[int]:
         """The exact id sequence upstream's vLLM server receives — including the
@@ -472,13 +425,6 @@ class OrpheusAdapter(BaseOnnxAdapter):
         return AdapterSynthesisResult(audio=audio,
                                       extras={"frames": len(streams[0]),
                                               "tokens": len(token_ids)})
-
-    # required by the ABC but unused — synthesize() drives the AR loop.
-    def build_feed_dict(self, request, session):
-        raise NotImplementedError("Orpheus is autoregressive — use synthesize()")
-
-    def parse_outputs(self, outputs, request, output_names=None):
-        raise NotImplementedError("Orpheus is autoregressive — use synthesize()")
 
     @staticmethod
     def detect(config: Optional[Dict[str, Any]] = None,
