@@ -6,11 +6,13 @@ import pytest
 
 from phoonnx.engines.base import AdapterSynthesisRequest
 from phoonnx.engines.supertonic import (
-    SuperTonicAdapter, AVAILABLE_LANGS, preprocess_text, chunk_text,
+    SuperTonicAdapter, AVAILABLE_LANGS, preprocess_text,
     load_unicode_indexer, length_to_mask, sample_noisy_latent, bucket_size, PAD_ENV,
 )
 from phoonnx.tokenizer import TTSTokenizer, Vocabulary
 from phoonnx.voice import SynthesisConfig, TTSVoice
+
+chunk_text = SuperTonicAdapter().utterances
 
 
 def _req(**params):
