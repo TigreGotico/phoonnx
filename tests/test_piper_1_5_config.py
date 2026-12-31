@@ -13,6 +13,7 @@ import text2spoken
 from scriptconv.phonemizers import GraphemePhonemizer
 
 from phoonnx.config import SynthesisConfig, VoiceConfig
+from phoonnx.request import build_request
 from phoonnx.voice import TTSVoice
 
 TUGAO = {
@@ -182,7 +183,8 @@ def test_the_config_loads_without_a_warning(caplog):
 
 def _speaker(config, syn_config=SynthesisConfig()):
     voice = TTSVoice(session=None, config=load(config), phonemizer=GraphemePhonemizer())
-    return voice._request([1, 0, 2], syn_config).speaker_id
+    return build_request(voice.config, voice.adapter, [1, 0, 2], syn_config,
+                         defaults=voice._engine_defaults).speaker_id
 
 
 def test_default_speaker_id_is_the_speaker_of_a_multi_speaker_voice():

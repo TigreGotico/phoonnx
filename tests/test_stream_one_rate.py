@@ -20,6 +20,7 @@ def _voice():
     v = TTSVoice.__new__(TTSVoice)
     v.config = MagicMock(sample_rate=VOICE_RATE, alphabet=Alphabet.IPA)
     v.phonetic_spellings = None
+    v.session = None  # read by native_pitch, which no piece here needs
     return v
 
 
