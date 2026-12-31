@@ -4,6 +4,8 @@ from dataclasses import fields
 from typing import Callable, Dict, List, Optional, Set, Tuple
 from unittest.mock import patch
 
+import pytest
+
 from phoonnx import index_schema
 from phoonnx.index_schema import (KNOWN_FIELDS, REQUIRED_FIELDS, _describes,
                                   validate_entry, validate_index_file)
@@ -46,6 +48,16 @@ class TestBundledIndexFiles(unittest.TestCase):
             for voice_id, entry in index.items():
                 with self.subTest(index=path.name, voice=voice_id):
                     TTSModelInfo(**entry)
+
+
+@pytest.mark.parametrize("engine", ["f5tts", "mosstts"])
+def test_a_voice_that_only_clones_says_that_it_needs_a_reference(engine):
+    """The adapter of each engine here refuses a request with no reference clip."""
+    entries = {voice_id: entry for path in TTSModelManager.voice_index_files()
+               for voice_id, entry in json.loads(path.read_text(encoding="utf-8")).items()
+               if entry.get("engine") == engine}
+    assert entries
+    assert [voice_id for voice_id, entry in entries.items() if entry.get("requires_reference") is not True] == []
 
 
 def _bcp47_case(tag):
