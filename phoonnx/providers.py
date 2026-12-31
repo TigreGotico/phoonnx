@@ -35,6 +35,7 @@ import platform
 import shutil
 import tempfile
 import threading
+import time
 import weakref
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
@@ -49,6 +50,11 @@ ProviderSpec = Union[str, Tuple[str, Dict[str, Any]]]
 
 CPU_PROVIDER = "CPUExecutionProvider"
 CUDA_PROVIDER = "CUDAExecutionProvider"
+#: The run option that frees the unused blocks of the named memory arenas after the run.
+ARENA_SHRINKAGE = "memory.enable_memory_arena_shrinkage"
+#: Seconds from one release of a session to its next. A token loop runs its models hundreds of
+#: times for a sentence, and a release after each of these runs costs it a quarter of its speed.
+RELEASE_INTERVAL = 0.1
 
 #: Environment variable holding a comma-separated provider list, or ``auto``.
 PROVIDERS_ENV_VAR = "PHOONNX_ONNX_PROVIDERS"
@@ -467,30 +473,54 @@ def _thread_options(threads: Optional[int]) -> Optional[onnxruntime.SessionOptio
 
 
 class _CudaSession(onnxruntime.InferenceSession):
-    """A session on CUDA that gives its spare GPU memory back after each run.
+    """A session on CUDA that gives its spare GPU memory back after a run.
 
     ONNX Runtime keeps the GPU memory of a run for the next one. Every sentence has its own
     length, so every run asks for other sizes, and the memory a session holds only grows: a
     server that reads a few hundred short sentences can hold several times what its voices
     need, until another program, or its own next sentence, finds the GPU full. The option
-    ``memory.enable_memory_arena_shrinkage`` frees the blocks that no tensor uses at the end
-    of a run. A caller that passes its own run options keeps them as they are.
+    :data:`ARENA_SHRINKAGE` frees the blocks that no tensor uses at the end of a run. Runs that
+    follow each other within :data:`RELEASE_INTERVAL` share one release. A caller that passes
+    its own run options keeps them as they are.
     """
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         """Load the model, and prepare the run options of its CUDA device."""
-        super().__init__(*args, **kwargs)
         self._release_options: Optional[onnxruntime.RunOptions] = None
+        self._released_at = float("-inf")
+        super().__init__(*args, **kwargs)
+        self._point_release_options()
+
+    def set_providers(self, providers: Optional[Sequence[ProviderSpec]] = None,
+                      provider_options: Optional[Sequence[Dict[Any, Any]]] = None) -> None:
+        """Change the providers, and free the memory of the new CUDA device only, if there is one."""
+        super().set_providers(providers, provider_options)
+        self._point_release_options()
+
+    def _point_release_options(self) -> None:
+        """Make the run options name the arena of the active CUDA device, or no arena.
+
+        ONNX Runtime refuses a run that names a device with no arena: a session that left CUDA,
+        or one whose memory comes from an allocator of the caller. When a CUDA run fails, ONNX
+        Runtime moves the session to the CPU and runs again with the same options object, so
+        this object is changed in place. An empty value turns the option off.
+        """
         cuda = self.get_provider_options().get(CUDA_PROVIDER)
-        if cuda is not None:
+        has_arena = cuda is not None and str(cuda.get("gpu_external_alloc") or "0") == "0"
+        if has_arena and self._release_options is None:
             self._release_options = onnxruntime.RunOptions()
+        if self._release_options is not None:
             self._release_options.add_run_config_entry(
-                "memory.enable_memory_arena_shrinkage", f"gpu:{cuda.get('device_id', 0)}")
+                ARENA_SHRINKAGE, f"gpu:{cuda.get('device_id', 0)}" if has_arena else "")
 
     def run(self, output_names: Optional[Sequence[str]], input_feed: Dict[str, Any],
             run_options: Optional[onnxruntime.RunOptions] = None) -> List[Any]:
-        """Run the model, then free the GPU memory that the run no longer uses."""
-        return super().run(output_names, input_feed, run_options or self._release_options)
+        """Run the model, then free the unused GPU memory, if the last release is not recent."""
+        if (run_options is not None or self._release_options is None
+                or (now := time.monotonic()) - self._released_at < RELEASE_INTERVAL):
+            return super().run(output_names, input_feed, run_options)
+        self._released_at = now
+        return super().run(output_names, input_feed, self._release_options)
 
 
 def _session_class(resolved: Sequence[ProviderSpec]) -> type:

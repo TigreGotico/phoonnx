@@ -1,4 +1,4 @@
-"""A CUDA session gives its spare GPU memory back after each run.
+"""A CUDA session gives its spare GPU memory back after a run.
 
 No GPU is needed: the model runs on the CPU, the provider options say CUDA, and the tests
 read the run options that reach ONNX Runtime.
@@ -14,7 +14,7 @@ from onnx import TensorProto, helper
 from phoonnx import providers
 from phoonnx.providers import make_session
 
-SHRINK = "memory.enable_memory_arena_shrinkage"
+SHRINK = providers.ARENA_SHRINKAGE
 FEED = {"x": np.zeros((1, 4), np.float32)}
 
 
@@ -38,16 +38,29 @@ def cuda_session(model, **options):
 
 
 def options_of_a_run(session, *run_options):
-    """The run options that ONNX Runtime receives for one run."""
+    """The run options that ONNX Runtime receives for one run, when no release is recent."""
+    session._released_at = float("-inf")
     with patch.object(onnxruntime.InferenceSession, "run", return_value=["y"]) as run:
         assert session.run(None, FEED, *run_options) == ["y"]
     return run.call_args.args[2]
 
 
 @pytest.mark.parametrize("device, expected", [("0", "gpu:0"), ("1", "gpu:1")])
-def test_each_run_frees_the_memory_of_its_own_device(model, device, expected):
+def test_a_run_frees_the_memory_of_its_own_device(model, device, expected):
     options = options_of_a_run(cuda_session(model, device_id=device))
     assert options.get_run_config_entry(SHRINK) == expected
+
+
+def test_runs_that_follow_each_other_share_one_release(model, monkeypatch):
+    """A token loop runs its model hundreds of times for a sentence."""
+    session, now, received = cuda_session(model, device_id="0"), [100.0], []
+    monkeypatch.setattr(providers.time, "monotonic", lambda: now[0])
+    with patch.object(onnxruntime.InferenceSession, "run",
+                      side_effect=lambda names, feed, options: received.append(options)):
+        for step in (0.0, 0.001, 0.001, providers.RELEASE_INTERVAL, 0.001):
+            now[0] += step
+            session.run(None, FEED)
+    assert [options is not None for options in received] == [True, False, False, True, False]
 
 
 def test_run_options_of_the_caller_are_kept(model):
@@ -59,6 +72,50 @@ def test_a_session_that_fell_back_to_the_cpu_runs_without_the_option(model):
     session = providers._CudaSession(model, providers=["CPUExecutionProvider"])
     assert options_of_a_run(session) is None
     assert session.run(None, FEED)[0].shape == (1, 4)
+
+
+def test_a_caller_with_its_own_gpu_allocator_runs_without_the_option(model):
+    """That memory has no arena, and ONNX Runtime refuses a run that names one."""
+    theirs = cuda_session(model, device_id="0", gpu_external_alloc="140245", gpu_external_free="140246")
+    assert options_of_a_run(theirs) is None
+    none_given = cuda_session(model, device_id="0", gpu_external_alloc="0", gpu_external_free="0")
+    assert options_of_a_run(none_given).get_run_config_entry(SHRINK) == "gpu:0"
+
+
+def test_a_session_that_leaves_cuda_stops_naming_the_gpu(model):
+    """ONNX Runtime keeps the options object for the second try, so the object itself must change."""
+    session = cuda_session(model, device_id="0")
+    held = options_of_a_run(session)
+    assert held.get_run_config_entry(SHRINK) == "gpu:0"
+    session.set_providers(["CPUExecutionProvider"])
+    assert held.get_run_config_entry(SHRINK) == ""
+    assert options_of_a_run(session) is held
+    assert session.run(None, FEED)[0].shape == (1, 4)
+
+
+def test_a_cuda_run_that_fails_is_run_again_on_the_cpu(model):
+    """The recovery of ONNX Runtime itself: the first run raises EPFail, the second is on the CPU."""
+    session = cuda_session(model, device_id="0")
+    session.enable_fallback()
+    session._fallback_providers = ["CPUExecutionProvider"]
+    seen = []
+
+    class Failing:
+        """The inner session of ONNX Runtime, on a GPU that fails."""
+
+        def __init__(self, inner):
+            self.inner = inner
+
+        def __getattr__(self, name):
+            return getattr(self.inner, name)
+
+        def run(self, names, feed, options):
+            seen.append(options.get_run_config_entry(SHRINK))
+            raise onnxruntime.capi.onnxruntime_pybind11_state.EPFail("the GPU is gone")
+
+    session._sess = Failing(session._sess)
+    assert session.run(None, FEED)[0].shape == (1, 4)
+    assert seen == ["gpu:0"]
 
 
 @pytest.mark.parametrize("provider, releases", [
