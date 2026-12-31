@@ -14,7 +14,8 @@ OWED = "no reason: a split is owed"
 
 # An entry leaves a list when it is within its limit again.
 LONG_MODULES = {
-    "phoonnx/voice.py": "one public class, TTSVoice, whose methods are the API of a voice",
+    "phoonnx/voice.py":
+        f"{OWED}: one class, TTSVoice, holds the public methods of a voice and their private steps",
     "phoonnx/tokenizer.py": f"{OWED}: the vocabulary and several tokenizer classes are independent",
     "phoonnx/engines/libratts.py": f"{OWED}: sampling, lexicon, language split and adapter are independent",
 }
@@ -24,13 +25,13 @@ _ZIPFORMER = "port of k2-fsa/ZipVoice"
 _STYLETTS2 = "port of yl4579/StyleTTS2"
 _NEMO = "port of the NVIDIA NeMo Mixer-TTS model"
 _PIPER = "port of Piper (NOTICE)"
-_EXPORT = f"{OWED}: load, wrap, trace, metadata and sidecars are written out in this exporter"
+_EXPORT = f"{OWED}: the load, the wrap, the trace and the output files are in this one method"
 
 LONG_FUNCTIONS = {
     # phoonnx
     "phoonnx/_bpe.py::_decode_chain": "one if chain over the decoder types of a tokenizer.json",
     "phoonnx/engines/__init__.py::_register_builtins":
-        "one import and one registration for each built-in engine, with the reason for each priority",
+        "one import and one registration for each built-in engine, with its detection priority",
     "phoonnx/engines/f5tts.py::F5TTSAdapter.synthesize":
         f"{OWED}: the preprocess feeds, the Euler loop and the decode are separate steps",
     "phoonnx/engines/magpie.py::MagpieAdapter.generate_codes":
@@ -109,7 +110,8 @@ LONG_FUNCTIONS = {
     "phoonnx_train/zipvoice/model.py::ZipVoice.sample": f"{_ZIPFORMER}: condition, solve and cut off the prompt",
     "phoonnx_train/zipvoice/optim.py::ScaledAdam._get_clipping_scale":
         f"{_ZIPFORMER}: the running median of the gradient norm and the clip factor",
-    "phoonnx_train/zipvoice/optim.py::_test_scaled_adam": f"{_ZIPFORMER}: the self-test of the optimizer",
+    "phoonnx_train/zipvoice/optim.py::_test_scaled_adam":
+        f"{OWED}: a self-test from k2-fsa/ZipVoice that imports a package the repository does not hold",
     "phoonnx_train/zipvoice/optim.py::scaling_step": f"{_ZIPFORMER}: one ScaledAdam update of a parameter batch",
     "phoonnx_train/zipvoice/zipformer.py::RelPositionMultiheadAttentionWeights.forward":
         f"{_ZIPFORMER}: the attention scores with relative positions",
@@ -172,12 +174,14 @@ def _stale(sizes, limit, allowed):
 
 
 def test_module_size():
+    assert all(LONG_MODULES.values()), "each entry of LONG_MODULES has a reason"
     long = _too_long(MODULE_SIZES, MAX_MODULE_LINES, LONG_MODULES)
     assert not long, (f"over {MAX_MODULE_LINES} lines: split the module, or add it to LONG_MODULES "
                       f"with a reason: {long}")
 
 
 def test_function_size():
+    assert all(LONG_FUNCTIONS.values()), "each entry of LONG_FUNCTIONS has a reason"
     long = _too_long(FUNCTION_SIZES, MAX_FUNCTION_LINES, LONG_FUNCTIONS)
     assert not long, (f"over {MAX_FUNCTION_LINES} lines: split the function, or add it to LONG_FUNCTIONS "
                       f"with a reason: {long}")
