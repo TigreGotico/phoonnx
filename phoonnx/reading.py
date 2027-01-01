@@ -147,7 +147,7 @@ def read_utterances(voice: "TTSVoice", text: str, config: SynthesisConfig,
                 run_symbol_hooks, symbol_hooks, context, symbol_encoder.tokenizer))
         if graphemes:
             spoken = run_text_hooks(text_hooks, context, spoken)
-    if voice.phonetic_spellings and config.phonetic_spellings:
+    if graphemes and voice.phonetic_spellings and config.phonetic_spellings:
         spoken = voice.phonetic_spellings.apply(spoken)
 
     if graphemes:
