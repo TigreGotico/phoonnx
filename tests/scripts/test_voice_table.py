@@ -35,10 +35,18 @@ def test_the_floor_file_gives_floor_and_set(tmp_path):
     assert voice_qa.measured_floor("xx-XX", "asr-a", tmp_path) == (0.123, "org/set@abcdef0, test split")
 
 
-def test_the_floor_file_of_another_model_raises_valueerror(tmp_path):
+def test_the_floor_file_of_another_model_raises_valueerror(monkeypatch, tmp_path):
+    monkeypatch.setattr(voice_qa, "hub_id", lambda model: model)
     _floor_file(tmp_path, "asr-a")
     with pytest.raises(ValueError):
         voice_qa.measured_floor("xx-XX", "asr-b", tmp_path)
+
+
+def test_the_floor_file_of_a_moved_repo_gives_the_floor(monkeypatch, tmp_path):
+    # The Hub answers a moved repo under its old name too, with the id of the new one.
+    monkeypatch.setattr(voice_qa, "hub_id", {"org-a/asr": "org-b/asr", "org-b/asr": "org-b/asr"}.get)
+    _floor_file(tmp_path, "org-b/asr")
+    assert voice_qa.measured_floor("xx-XX", "org-a/asr", tmp_path) == (0.123, "org/set@abcdef0, test split")
 
 
 class _AuxEntry:
