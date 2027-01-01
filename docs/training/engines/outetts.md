@@ -58,7 +58,7 @@ Sampling can make the model repeat part of a sentence. Greedy decoding (`tempera
 ## How generation works
 
 ```
-text ─► normalize ─► chunk (10-30 words)
+text ─► pieces (30 words at most) ─► normalize
                           │
 speaker profile ──────────┤   transcript + per-word DAC codes
                           ▼
@@ -86,7 +86,7 @@ The adapter fades each decoder chunk in and out over 15 ms. Then it normalizes t
 
 The adapter applies temperature, then top-k, top-p and min-p, in the order of HuggingFace `generate`, because `outetts` runs this checkpoint through the HuggingFace backend by default. The repetition penalty looks back over the last 64 tokens only, as in the patched `RepetitionPenaltyLogitsProcessor` of upstream. The window includes the prompt.
 
-The adapter splits text into chunks of 10 to 30 words at sentence boundaries, and it synthesizes one chunk per pass. For Chinese and Japanese, it counts each CJK character as a word, where upstream segments with MeCab. This changes only where a long passage is cut.
+A piece has at most 30 words, counted in the NFKC form before `text_normalizations`. The normalization can add a space after a punctuation mark, so a prompt can hold more than 30 words. For Chinese and Japanese, the adapter counts each CJK character as a word, where upstream segments with MeCab. This changes only where a long passage is cut. See [How text is cut](../../engines.md#how-text-is-cut).
 
 ## Weights and licensing
 
@@ -152,7 +152,7 @@ OuteAI owns the model and the research credit. Do not clone a voice without the 
 | `min_p` | 0.05 | Drop every token below 5 % of the probability of the top token |
 | `repetition_penalty` | 1.1 | Applied over the last 64 tokens |
 | `max_new_tokens` | 4096 | Hard stop, about 44 seconds |
-| `max_chunk_words` | 30 | Words per autoregressive pass |
+| `max_chunk_words` | 30 | Words per autoregressive pass, at most |
 
 ---
 

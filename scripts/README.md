@@ -9,7 +9,7 @@ Run each script from the repository root. These scripts are not part of the inst
 | `engine_matrix.py` | generator | Writes the architecture table of `docs/engines.md` from the engine registries. |
 | `id_parity_fixture.py` | generator | Writes and checks `tests/fixtures/id_parity.json`, the token ids that phoonnx and phoonnx.js share. |
 | `index_licenses.py` | generator | Writes `docs/data/index_licenses_report.json`, a licence proposal for each model repository of the voice index. `--apply` writes the licences into `phoonnx/voice_index/*.json`. |
-| `make_sentencepiece_fixtures.py` | generator | Writes the SentencePiece models and reference data in `tests/fixtures/` for `tests/test_sentencepiece_reader.py`. |
+| `make_sentencepiece_fixtures.py` | generator | Writes the SentencePiece models and reference data in `tests/fixtures/` for `tests/runtime/test_sentencepiece_reader.py`. |
 | `voices_md.py` | generator | Writes `VOICES.md` from the voice index. |
 | `voice_qa.py` | QA | Speaks fixed sentences with the default voice of each leader language, scores them with ASR, and writes `docs/data/voice_qa.json`. |
 | `voice_sweep.py` | QA | Loads and speaks every voice of the voice index, and compares two runs. |
