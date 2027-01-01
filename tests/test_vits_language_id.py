@@ -25,8 +25,6 @@ from phoonnx_train.engines.base import TrainingEngineConfig
 from phoonnx_train.vits.lightning import VitsModel
 from tests import train_roundtrip as rt
 
-pytestmark = pytest.mark.usefixtures("release_memory_each_test")
-
 LANG_ID_MAP = {"pt": 0, "pt-PT": 1, "pt-BR": 2}
 LANG_ID_FLAG = "pt=0,pt-PT=1,pt-BR=2"
 TINY = dict(
