@@ -211,8 +211,6 @@ MATRIX: list[Row] = [
         lambda ps, t, lang: ps[0].breaths == Breaths(0.65, 250, 2)),
     Row("amazon:breath", EXTENSION, '<speak>{t}<amazon:breath duration="long" volume="x-soft"/>x</speak>',
         lambda ps, t, lang: [p.sound for p in ps] == [None, Sound("breath", 500, 0.4), None]),
-    Row("amazon:domain name=long-form", EXTENSION, '<speak><amazon:domain name="long-form">{t}</amazon:domain></speak>',
-        field("reading", "story")),
     Row("amazon:domain", DEGRADED, '<speak><amazon:domain name="news">{t}</amazon:domain></speak>', only("{t}")),
     Row("amazon:emotion", DEGRADED,
         '<speak><amazon:emotion name="excited" intensity="high">{t}</amazon:emotion></speak>', only("{t}")),

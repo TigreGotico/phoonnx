@@ -67,12 +67,29 @@ def stages_of(config: SynthesisConfig) -> Stages:
     return config.stages
 
 
+def final_marks_of(voice_config: Any) -> Mapping[str, str]:
+    """:attr:`phoonnx.config.VoiceConfig.final_marks` of *voice_config*, or none for an object without it."""
+    return getattr(voice_config, "final_marks", None) or {}
+
+
 @dataclass(frozen=True)
 class SymbolEncoder:
     """Frontend symbol chunks, tokenized by the voice's vocabulary tokenizer."""
 
     frontend: TextFrontend
     tokenizer: Any
+    final_marks: Mapping[str, str] = field(default_factory=dict)
+    """:attr:`phoonnx.config.VoiceConfig.final_marks` of the voice."""
+
+    def _given(self, symbols: Sequence[str]) -> List[str]:
+        """*symbols* with the mark that ends them as the voice reads it best.
+
+        The symbols are one engine call. That is one sentence with the default ``Stages.chunk``, a longer text with
+        a longer chunk, and one piece of an SSML document. Only the last mark of the call changes."""
+        given = list(symbols)
+        if given and given[-1] in self.final_marks:
+            given[-1:] = self.final_marks[given[-1]]
+        return given
 
     def encode(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
         stages = stages_of(config)
@@ -85,13 +102,13 @@ class SymbolEncoder:
             if streams:
                 ids, streams = self.tokenizer.tokenize_with_streams(list(segment.phonemes), streams)
             else:
-                ids = self.tokenizer.tokenize(list(segment.phonemes))
+                ids = self.tokenizer.tokenize(self._given(segment.phonemes))
             if ids:
                 yield Utterance(text=segment.text, symbols=tuple(segment.phonemes), ids=tuple(ids),
                                 streams=streams)
 
     def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Iterator[Utterance]:
-        yield Utterance(text=None, symbols=tuple(symbols), ids=tuple(self.tokenizer.tokenize(list(symbols))))
+        yield Utterance(text=None, symbols=tuple(symbols), ids=tuple(self.tokenizer.tokenize(self._given(symbols))))
 
 
 @dataclass(frozen=True)

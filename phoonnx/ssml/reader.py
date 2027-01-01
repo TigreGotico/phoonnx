@@ -23,7 +23,6 @@ _SENTENCE_MS = 150
 # A thousand breaks of ten seconds is asking for a hang too: the silence and the sounds of one document
 # (pauses, breaths, bleeps) share this budget; what does not fit is dropped, marks are kept.
 _MAX_NONSPEECH_MS = 120_000
-_BLANK_LINE = re.compile(r"\n[^\S\n]*\n\s*")
 
 
 def _language(element: ET.Element) -> str | None:
@@ -58,15 +57,12 @@ class _Reader:
         self.lead_break = 0
         # <mark> events wait here, with the pending pause that came before each, for the next piece.
         self.marks: list[Mark] = []
-        self.broke = False
-        self.edge = ""
 
     def _carried(self) -> dict:
         """The pause and marks pending, as the fields of the piece that takes them."""
         fields = {"pause_ms": self.pause,
-                  "marks": tuple(Mark(mark.name, min(mark.at_ms, self.pause)) for mark in self.marks),
-                  "broke": self.broke, "edge": self.edge}
-        self.pause, self.marks, self.broke, self.edge = 0, [], False, ""
+                  "marks": tuple(Mark(mark.name, min(mark.at_ms, self.pause)) for mark in self.marks)}
+        self.pause, self.marks = 0, []
         return fields
 
     def sound(self, kind: str, ms: int, volume: float = 1.0) -> None:
@@ -75,19 +71,7 @@ class _Reader:
         self.pieces.append(Piece("", self.style.lang, sound=Sound(kind, ms, volume), **self._carried()))
 
     def flush(self) -> None:
-        written = " ".join(self.text)
-        self._blank_line(written[:len(written) - len(written.lstrip())])
-        self._flush(written)
-        self._blank_line(written[len(written.rstrip()):] if written.strip() else "")
-
-    def _blank_line(self, space: str) -> None:
-        """A blank line beside a tag ends a paragraph as one between two words does."""
-        if self.pieces and _BLANK_LINE.search(space):
-            self.edge = "p"
-
-    def _flush(self, written: str) -> None:
-        paragraphs = _BLANK_LINE.split(written)
-        text = "\n\n".join(" ".join(paragraph.split()) for paragraph in paragraphs if paragraph.strip())
+        text = " ".join(" ".join(self.text).split())
         # A tag between a word and its full stop leaves a space nobody wrote.
         text = re.sub(r"\s+([.,;:!?])", r"\1", text)
         self.text = []
@@ -106,7 +90,6 @@ class _Reader:
         self.flush()
         ms = max(0, ms)
         self.pause = min(values.MAX_BREAK_MS, max(self.pause, ms) if boundary else self.pause + ms)
-        self.broke = self.broke or not boundary
         if not self.pieces and not boundary:
             self.lead_break = min(values.MAX_BREAK_MS, self.lead_break + ms)
 
@@ -120,7 +103,7 @@ class _Reader:
 
     def read(self, element) -> None:
         """The words of `element` and its children: what speak, w, token, lookup, seq, par, audio
-        (an <audio src> is not fetched: its fallback text is read), amazon:emotion,
+        (an <audio src> is not fetched: its fallback text is read), amazon:domain, amazon:emotion,
         alexa:name and anything unknown give."""
         if element.text:
             self.text.append(element.text)
@@ -185,11 +168,9 @@ class _Reader:
 
     def _edge(self, element) -> None:
         edge = _PARAGRAPH_MS if element.tag == "p" else _SENTENCE_MS
-        for inside in (True, False):
-            self.silence(edge, boundary=True)
-            self.edge = "p" if "p" in (element.tag, self.edge) else "s"
-            if inside:
-                self.read(element)
+        self.silence(edge, boundary=True)
+        self.read(element)
+        self.silence(edge, boundary=True)
 
     def _prosody(self, element) -> None:
         style = replace(
@@ -284,13 +265,6 @@ class _Reader:
         off = (element.get("frequency") or "").lower() == "off"
         self.styled(element, replace(self.style, breaths=None if off else Breaths(volume, ms, every)))
 
-    def _domain(self, element) -> None:
-        name = (element.get("name") or "").strip().lower()
-        if name in values.READINGS:
-            self.styled(element, replace(self.style, reading=values.READINGS[name]))
-        else:
-            self.read(element)
-
     def _breath(self, element) -> None:
         ms = values.BREATH_MS.get((element.get("duration") or "medium").lower(), 350)
         self.sound("breath", ms, values.volume(element.get("volume"), 1.0))
@@ -323,7 +297,7 @@ _TAGS: dict[str, Callable[[_Reader, ET.Element], None]] = {
     "amazon:effect": _Reader._effect,
     "amazon:auto-breaths": _Reader._auto_breaths,
     "amazon:breath": _Reader._breath,
-    "amazon:domain": _Reader._domain,
+    "amazon:domain": _Reader.read,
     "amazon:emotion": _Reader.read,
     "alexa:name": _Reader.read,
 }

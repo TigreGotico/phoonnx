@@ -2,11 +2,10 @@ import copy
 import os
 from dataclasses import asdict, dataclass, field, fields
 from enum import Enum
-from typing import TYPE_CHECKING, Any, Callable, Mapping, Optional, Union, Dict
+from typing import Any, Callable, Mapping, Optional, Union, Dict
 
 import text2spoken
 
-from phoonnx.pauses import Pauses
 from phoonnx.util import LOG, is_arabic, lookup_distance, normalize_lang
 from phoonnx.version import VERSION_STR
 from phoonnx.errors import UnsupportedVoiceLanguage
@@ -90,9 +89,6 @@ ENGINE_ALIASES = {"kokoro": Engine.STYLETTS2.value}
 # pickles resolve to the same class everywhere.
 from scriptconv.phonemizers.enums import Alphabet, Phonemizer as PhonemeType
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend, spoken_normalizer
-
-if TYPE_CHECKING:
-    from scriptconv.frontend import Corrections
 
 TEXT_CASINGS: Dict[str, Callable[[str], str]] = {
     "ignore": lambda s: s,
@@ -249,11 +245,11 @@ class VoiceConfig:
     """
 
     final_marks: Mapping[str, str] = field(default_factory=dict)
-    """What the model is given for the mark that ends a sentence, such as ``{"!": ".!"}``.
+    """What the model is given for the mark that ends an engine call, such as ``{"!": ".!"}``.
 
     A model learns the melody of a mark from the sentences of its training that end with it, and a voice with few of
     them can end each exclamation on a rise, as a question does. The entry names the symbols that bring the right
-    melody. A mark inside the sentence is given as it is, and so is a mark with no entry."""
+    melody. A mark before the last symbol of the call is given as it is, and so is a mark with no entry."""
 
     text_casing: str = "ignore"
     """The casing training applied to the text before phonemization: ``lower``,
@@ -494,12 +490,6 @@ class AudioPost:
     does nothing for an engine that changes its pace itself. :meth:`TTSVoice.stream` then
     yields each sentence as one chunk."""
 
-    pauses: Union[None, bool, str, Mapping[str, Any], Pauses] = None
-    """The silence at each punctuation mark and between paragraphs, read by
-    :func:`phoonnx.pauses.pauses_for`: ``None`` keeps the voice's own; ``"auto"`` takes ``"story"``
-    for a long text and ``"natural"`` for the rest; a mapping changes the times of a style, such as
-    ``{"style": "story", "comma": 300}``."""
-
 
 def _as_group(group: type, value: Any) -> Any:
     """*value*, or the *group* that *value* describes when it is a mapping."""
@@ -714,13 +704,10 @@ def without_normalizer(phonemizer: 'Phonemizer') -> 'Phonemizer':
 
 
 def voice_frontend(phonemizer: 'Phonemizer', lang: str, stages: Stages = Stages(),
-                   strict: bool = False, phonemizer_lang: Optional[str] = None,
-                   corrections: 'Optional[Corrections]' = None) -> TextFrontend:
+                   strict: bool = False, phonemizer_lang: Optional[str] = None) -> TextFrontend:
     """The text frontend of a voice that reads *phonemizer*, in language *lang*.
 
     *phonemizer_lang* is the language the backend reads when it differs from *lang*.
-    *corrections* mend what the backend misreads, as :func:`scriptconv.frontend.espeak_corrections`
-    does for eSpeak. Without them the voice gets the phonemes of the backend as they are.
 
     The phonemizer's ``normalizer`` becomes the frontend's normalisation hook
     and the frontend reads a copy of the phonemizer without it. The frontend
@@ -736,9 +723,7 @@ def voice_frontend(phonemizer: 'Phonemizer', lang: str, stages: Stages = Stages(
     normalizer = phonemizer.normalizer
     if normalizer is None and "normalize" in phonemizer.owned_stages:
         normalizer = spoken_normalizer()
-    # A scriptconv without the step still builds every frontend that asks for no corrections.
-    options = {} if corrections is None else {"corrections": corrections}
     return TextFrontend(
         FrontendConfig(lang=lang, normalizer=normalizer, keep_punctuation=phonemizer.keep_punctuation,
-                       stages=stages, strict=strict, phonemizer_lang=phonemizer_lang, **options),
+                       stages=stages, strict=strict, phonemizer_lang=phonemizer_lang),
         backend=without_normalizer(phonemizer))

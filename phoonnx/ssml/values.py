@@ -25,8 +25,6 @@ _MAX_RANGE = 2.0
 # `<amazon:auto-breaths frequency=...>`: a breath after every n-th sentence of the piece.
 BREATH_EVERY = {"x-low": 5, "low": 4, "medium": 3, "default": 3, "high": 2, "x-high": 1}
 BREATH_MS = {"x-short": 150, "short": 250, "medium": 350, "default": 350, "long": 500, "x-long": 700}
-# `<amazon:domain name>`: the way of reading that fits it, a style of phoonnx.pauses.
-READINGS = {"long-form": "story", "story": "story", "conversational": "natural"}
 # A number as float() reads it: "1.5", "2.", ".5". Not "1.2.3" or ".", which
 # a looser [\d.]+ admitted and float() then refused, losing the reply.
 _NUMBER = r"(?:\d+(?:\.\d*)?|\.\d+)"

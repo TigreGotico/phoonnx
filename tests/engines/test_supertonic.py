@@ -342,19 +342,6 @@ def test_encode_text_ko_uses_shorter_chunk_len():
     assert len(ko_chunks) > 1
 
 
-@pytest.mark.parametrize("lang, parts", [("en-US", 2), ("ko-KR", 4)])
-def test_each_part_of_a_long_text_keeps_its_own_words(lang, parts):
-    """The pause after a part depends on the mark that ends it, so the encoder says which words are in it."""
-    ad = SuperTonicAdapter()
-    ad.tokenizer = _tiny_tokenizer()
-    sentences = ["Is this a sentence of fifty characters or a little more?", "This is a sentence of fifty characters, a bit more!"]
-    text = " ".join(sentences * 4)
-    frontend = SimpleNamespace(prepare=lambda text, stages: text)
-    encoder = ad.make_encoder(SimpleNamespace(lang_code=lang), frontend, None)
-    utterances = list(encoder.encode(text, SynthesisConfig()))
-    assert len(utterances) == parts and " ".join(u.text for u in utterances) == text
-
-
 # ---------------------------------------------------------------------------
 # synthesize() — mocked multi-graph pipeline
 # ---------------------------------------------------------------------------

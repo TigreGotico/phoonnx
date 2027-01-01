@@ -101,7 +101,6 @@
         "alphabet": "ipa",
         "engine": "coqui",
         "lang": "en-US",
-        "keep_punctuation": true,
         "license": "BSD-3-Clause",
         "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-ljspeech-espeak"
     },
@@ -117,7 +116,6 @@
         "alphabet": "ipa",
         "engine": "coqui",
         "lang": "en-US",
-        "keep_punctuation": true,
         "license": "Apache-2.0",
         "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-en_us-vctk-espeak"
     },
@@ -193,7 +191,6 @@
         "alphabet": "unicode",
         "engine": "coqui",
         "lang": "fr",
-        "keep_punctuation": true,
         "license": "BSD-3-Clause",
         "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-fr-css10-graphemes"
     },
