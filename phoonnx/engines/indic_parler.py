@@ -37,6 +37,10 @@ Upstream defaults to sampling (``do_sample=True``); greedy decoding tends to ram
 the end of the sentence. Sampling is therefore the default here too, with ``temperature``
 and ``top_k`` exposed as engine parameters. Set ``do_sample`` to 0 for the deterministic
 path used by the parity tests.
+
+``top_k`` is 50 by default, the ``transformers`` generation default that upstream runs
+with: with no limit, one improbable draw can pick end-of-speech in the middle of a
+sentence. 0 turns the limit off.
 """
 import json
 from typing import Any, Dict, List, Optional, Tuple
@@ -147,7 +151,7 @@ class IndicParlerAdapter(BaseOnnxAdapter):
     #: hard ceiling from the upstream generation config (2610 total positions)
     MAX_LENGTH = 2610
 
-    def __init__(self, temperature: float = 1.0, top_k: int = 0,
+    def __init__(self, temperature: float = 1.0, top_k: int = 50,
                  do_sample: bool = True, max_new_tokens: int = 1500):
         self.text_encoder: Optional[onnxruntime.InferenceSession] = None
         self.decode_session: Optional[onnxruntime.InferenceSession] = None
@@ -350,7 +354,7 @@ class IndicParlerAdapter(BaseOnnxAdapter):
                                "(engine_options['description'])")
         do_sample = bool(int(p.get("do_sample", self.do_sample)))
         temperature = float(p.get("temperature", self.temperature))
-        top_k = int(p.get("top_k", self.top_k))
+        top_k = int(self.top_k if p.get("top_k") is None else p["top_k"])
         max_new_tokens = int(p.get("max_new_tokens", self.max_new_tokens))
         seed = p.get("seed", self.seed)
         rng = np.random.default_rng(None if seed is None else int(seed))
