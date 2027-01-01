@@ -120,21 +120,28 @@ def test_default_params():
     assert GlowTTSAdapter().default_params() == {"noise_scale": 0.667, "length_scale": 1.0}
 
 
+LARYNX_PHONEMES = "0 _\n1 |\n2 ‖\n3 #\n4 ˈ\n5 a\n6 b\n"
+
+
 def test_config_bridge():
-    phonemes = "0 _\n1 a\n2 b\n3 c\n4 d\n5 ˈ\n"
-    cfg = {"audio": {"sample_rate": 22050}, "model": {"num_symbols": 6, "n_speakers": 1}}
-    vc = voice_config_from_larynx(cfg, phonemes, lang_code="en-us")
+    cfg = {"audio": {"sample_rate": 22050}, "model": {"num_symbols": 7, "n_speakers": 1}}
+    vc = voice_config_from_larynx(cfg, LARYNX_PHONEMES, lang_code="en-us")
     assert vc.engine == Engine.GLOWTTS
     assert vc.phoneme_type == PhonemeType.GRUUT
     assert vc.sample_rate == 22050
-    assert vc.tokenizer.add_blank_char is True and vc.tokenizer.use_eos_bos is False
-    assert len(vc.tokenizer.vocabulary.char2idx) == 6
+    assert vc.num_symbols == 7
+    # "#" before the first word and after each word, and a break counts as a word
+    assert vc.tokenizer.tokenize("ab, ˈb.") == [3, 5, 6, 3, 1, 3, 4, 6, 3, 2, 3]
+
+
+def test_config_bridge_without_a_word_blank():
+    with pytest.raises(KeyError, match="#"):
+        voice_config_from_larynx({}, "0 _\n1 a\n", lang_code="en-us")
 
 
 def test_config_bridge_native_roundtrip():
-    phonemes = "0 _\n1 a\n2 b\n"
-    vc = voice_config_from_larynx({"audio": {"sample_rate": 22050}, "model": {"num_symbols": 3}},
-                                  phonemes, lang_code="en-us")
+    vc = voice_config_from_larynx({"audio": {"sample_rate": 22050}, "model": {"num_symbols": 7}},
+                                  LARYNX_PHONEMES, lang_code="en-us")
     native = vc.to_dict()
     assert native["engine"] == "glowtts"
     assert VoiceConfig.from_dict(dict(native)).engine == Engine.GLOWTTS

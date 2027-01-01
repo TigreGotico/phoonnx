@@ -1,7 +1,7 @@
 """The phoneme map of a corpus and the dataset config that records it."""
 import json
 import logging
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple, Union
 
 from phoonnx.config import Alphabet
 from phoonnx.tokenizer import DEFAULT_BLANK_WORD_TOKEN, DEFAULT_BOS_TOKEN, DEFAULT_EOS_TOKEN, DEFAULT_PAD_TOKEN, \
@@ -25,6 +25,18 @@ DEFAULT_SPECIAL_PHONEME_ID_MAP: Dict[str, int] = {
 MAX_PHONEMES = 256
 
 
+def id_list(value: Union[int, List[int]]) -> List[int]:
+    """The ids of one map value: a symbol gives one id, several, or none."""
+    return value if isinstance(value, list) else [value]
+
+
+def previous_map(cfg: Dict[str, Any]) -> Dict[str, Any]:
+    """The phoneme map of a --prev-config: a one-id list, as Piper writes, is that
+    id, and a symbol with no id or several keeps its list."""
+    return {k: v[0] if isinstance(v, list) and len(v) == 1 else v
+            for k, v in cfg["phoneme_id_map"].items()}
+
+
 def tokenizer_reading(cfg: Dict[str, Any], utterances: List[Utterance]) -> Tuple[Set[str], Set[str], Set[str]]:
     """How the tokenizer of *cfg* reads *utterances*: the symbols it cannot read
     in phonemized rows and in dataset-column rows, and the map keys it uses."""
@@ -34,7 +46,7 @@ def tokenizer_reading(cfg: Dict[str, Any], utterances: List[Utterance]) -> Tuple
         tokenizer = from_column if utt.phonemes_precomputed else phonemized
         used.update(tokenizer.encode(utt.phonemes))
     keys = {k for k, v in cfg["phoneme_id_map"].items()
-            if any(i in used for i in (v if isinstance(v, list) else [v]))}
+            if any(i in used for i in id_list(v))}
     return set(phonemized.not_found_characters), set(from_column.not_found_characters), keys
 
 
@@ -67,9 +79,7 @@ def build_phoneme_map(settings: Settings, phonemizer: Any, processed: Processed,
     if settings.prev_config:
         with open(settings.prev_config) as f:
             cfg = json.load(f)
-        # flatten list, same models (eg. piper) use a list of ids
-        prev_phoneme_id_map = {k: v if not isinstance(v, list) else v[0]
-                               for k, v in cfg["phoneme_id_map"].items()}
+        prev_phoneme_id_map = previous_map(cfg)
 
         prev_num_symbols = cfg.get("num_symbols", MAX_PHONEMES)
         _LOGGER.info(f"Loaded phoneme map from previous config: '{settings.prev_config}'")
@@ -105,7 +115,7 @@ def build_phoneme_map(settings: Settings, phonemizer: Any, processed: Processed,
             _LOGGER.error("training data contains different phonemes than previous phoneme map! "
                           "Discarding new phonemes to still allow model finetuning")
 
-    current_id: int = max(final_phoneme_id_map.values()) + 1
+    current_id: int = max(i for v in final_phoneme_id_map.values() for i in id_list(v)) + 1
     for pho in new_phonemes:
         if finetune_error:
             _LOGGER.info(f"Discarded phoneme: {pho}")
@@ -115,7 +125,7 @@ def build_phoneme_map(settings: Settings, phonemizer: Any, processed: Processed,
             _LOGGER.debug(f"New phoneme: {pho}")
 
     kept_ids = {i for row in resume_rows for i in row.get("phoneme_ids") or []}
-    corpus_phonemes |= {symbol for symbol, i in final_phoneme_id_map.items() if i in kept_ids}
+    corpus_phonemes |= {symbol for symbol, v in final_phoneme_id_map.items() if kept_ids.intersection(id_list(v))}
 
     unused = [] if settings.phonevits else untrained_map_symbols(final_phoneme_id_map, corpus_phonemes)
     if unused:
@@ -128,7 +138,7 @@ def build_phoneme_map(settings: Settings, phonemizer: Any, processed: Processed,
         _LOGGER.info("Final phoneme map contains %d phonemes.", len(final_phoneme_id_map))
 
     _check_precomputed_symbols(precomputed_symbols, final_phoneme_id_map, settings.phonemes_column)
-    num_symbols = prev_num_symbols if settings.prev_config else max(final_phoneme_id_map.values()) + 1
+    num_symbols = prev_num_symbols if settings.prev_config else current_id
     # never below the count of the kept rows
     return final_phoneme_id_map, max(num_symbols, prior_config.get("num_symbols", 0))
 

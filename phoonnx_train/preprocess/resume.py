@@ -11,6 +11,7 @@ import click
 from phoonnx.config import lang_key
 from phoonnx_train.dataset_loaders import PreprocessorConfig, Utterance
 from phoonnx_train.leak_check import HashList, describe
+from phoonnx_train.preprocess.phoneme_map import id_list, previous_map
 from phoonnx_train.preprocess.settings import Settings
 
 _LOGGER = logging.getLogger("preprocess")
@@ -177,17 +178,17 @@ def check_resumed_map(settings: Settings, config: PreprocessorConfig, alphabet: 
                 f"{stop}{config_path} has {option} {first!r}, and this run has {this!r}. "
                 f"Give the {option} of the first run, or run again without --resume.")
     for symbol, value in phoneme_map.items():
-        if not isinstance(value, int):
+        # only a --prev-config gives a symbol no id or several
+        listed = settings.prev_config and isinstance(value, list) and len(value) != 1
+        if not isinstance(value, int) and not listed:
             raise click.UsageError(f"{stop}the phoneme_id_map of {config_path} gives {symbol!r} the value "
                                    f"{value!r}, not one id. Run again without --resume.")
-    ids = set(phoneme_map.values())
+    ids = {i for value in phoneme_map.values() for i in id_list(value)}
     if any(i not in ids for row in resume_rows for i in row.get("phoneme_ids") or []):
         raise click.UsageError(f"{stop}they hold ids that the phoneme_id_map of {config_path} does not have. "
                                "Run again without --resume.")
     if settings.prev_config:
-        previous = json.loads(Path(settings.prev_config).read_text(encoding="utf-8"))["phoneme_id_map"]
-        # a list of ids counts as its first one, as build_phoneme_map reads it
-        previous = {k: v[0] if isinstance(v, list) else v for k, v in previous.items()}
+        previous = previous_map(json.loads(Path(settings.prev_config).read_text(encoding="utf-8")))
         if any(previous.get(symbol) != i for symbol, i in phoneme_map.items()):
             raise click.UsageError(
                 f"{stop}--prev-config {settings.prev_config} does not give the ids of {config_path}. "

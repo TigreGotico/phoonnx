@@ -297,9 +297,14 @@ class Vocabulary:
         
         Returns:
             idx2char (Dict[int, str]): A dictionary mapping each token ID to its character.
-            A symbol with a list of ids has no entry of its own.
+            A symbol with a list of ids has no entry of its own, and the first
+            symbol of a shared id names it.
         """
-        return {idx: char for char, idx in self.char2idx.items() if isinstance(idx, int)}
+        symbols: Dict[int, str] = {}
+        for char, idx in self.char2idx.items():
+            if isinstance(idx, int):
+                symbols.setdefault(idx, char)
+        return symbols
 
     @property
     def pad_id(self) -> Optional[int]:
@@ -506,6 +511,13 @@ class TTSTokenizer:
                     self.not_found_characters.add(char)
                 if idx is None:
                     self._warn_unknown(char)
+
+            # "." and ":" between two letters are the syllable break of IPA and an ASCII
+            # length mark, not the break that the entry gives
+            if (char in (".", ":") and isinstance(idx, list) and idx[:1] == [self.blank_word_id]
+                    and 0 < i < len(text) - 1 and unicodedata.category(text[i - 1][-1])[0] in "LM"
+                    and text[i + 1][:1].isalpha()):
+                continue
 
             if isinstance(idx, list):
                 # a break entry such as ".": [#, ·, ·] starts with the word blank;
