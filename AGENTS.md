@@ -14,6 +14,7 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | `phoonnx/request.py` | The engine request of one id sequence: parameters, speaker, language, pitch keys |
 | `phoonnx/postprocess.py` | The pace and level of the engine's audio, then voice conversion and super-resolution |
 | `phoonnx/language_readers.py`, `phoonnx/provenance.py` | The phonemizer of each language of a multilingual voice, and the check of the phonemizer of training |
+| `phoonnx/hooks.py` | The hooks of a call: their names, their context and the `text` and `symbols` points |
 | `phoonnx/phonemic.py` | Input that is already phonemes, inline `[[...]]` blocks |
 | `phoonnx/closest_symbol.py` | The closest phone for a symbol that an IPA voice lacks |
 | `phoonnx/audio.py`, `phoonnx/audio_fx.py` | `AudioChunk`, levelling and WAV output; the numpy audio effects of SSML, the time stretch and the loudness target |

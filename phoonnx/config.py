@@ -2,7 +2,7 @@ import copy
 import os
 from dataclasses import asdict, dataclass, field, fields
 from enum import Enum
-from typing import Any, Callable, Mapping, Optional, Union, Dict
+from typing import Any, Callable, Mapping, Optional, Tuple, Union, Dict
 
 import text2spoken
 
@@ -541,7 +541,12 @@ class SynthesisConfig:
     """The alphabet of the caller's text. ``None`` means graphemes. Set it for text
     that is already phonemic, such as IPA, so that it is converted and not phonemized."""
 
+    hooks: Tuple[Any, ...] = ()
+    """The hooks of the call, run in order: a name, ``{"name": ..., "options": {...}}``
+    or a callable. See ``docs/hooks.md``."""
+
     def __post_init__(self):
+        object.__setattr__(self, "hooks", tuple(self.hooks))
         object.__setattr__(self, "stages", _as_group(Stages, self.stages))
         object.__setattr__(self, "reference", _as_group(SpeakerReference, self.reference))
         if isinstance(self.audio, Mapping):
@@ -561,8 +566,8 @@ class SynthesisConfig:
         ``phoonnx/synthesis_config.schema.json`` describes.
 
         Raises:
-            ValueError: If ``stages.casing`` is set, or a reference holds samples
-                and not a path or URL.
+            ValueError: If ``stages.casing`` is set, a reference holds samples
+                and not a path or URL, or a hook is a callable.
         """
         def reference(ref: Optional[SpeakerReference]) -> Optional[Dict[str, Any]]:
             if ref is None:
@@ -581,6 +586,10 @@ class SynthesisConfig:
         data["audio"] = {**asdict(self.audio), "voice_conversion": reference(self.audio.voice_conversion)}
         data["reference"] = reference(self.reference)
         data["extra"] = dict(self.extra)
+        for hook in self.hooks:
+            if not isinstance(hook, (str, Mapping)):
+                raise ValueError(f"hook {hook!r} is a callable and has no plain-data form: name it")
+        data["hooks"] = [hook if isinstance(hook, str) else dict(hook) for hook in self.hooks]
         if self.input_alphabet is not None:
             data["input_alphabet"] = self.input_alphabet.value
         return data

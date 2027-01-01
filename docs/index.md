@@ -39,6 +39,7 @@ phoonnx runs text-to-speech voices from many ecosystems through ONNX Runtime, an
 ## Configure
 
 - [Configuration reference](configuration.md): every `VoiceConfig` and `SynthesisConfig` field, the native `config.json`, execution providers and precision.
+- [Hooks](hooks.md): change the text or the symbols of a call with a hook of your own or of a package.
 - [Phonemizers](phonemizers.md): every phonemizer backend and output alphabet, and how a voice selects one.
 - [Alphabet conversion model](alphabet_model.md): how text becomes the token sequence that a model expects.
 
