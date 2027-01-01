@@ -72,7 +72,7 @@ def evaluate_one(scorer, selection, tracker, ckpt_path, epoch, train_dir):
 
 @click.command()
 @click.option('--train-dir', required=True, type=click.Path(exists=True, file_okay=False), help='Training directory watched for epoch=*.ckpt checkpoints')
-@click.option('--config', 'config_path', required=True, type=click.Path(exists=True, dir_okay=False), help='config.json produced by preprocessing')
+@click.option('--config', 'config_path', required=True, type=click.Path(exists=True, dir_okay=False), help='config.json that preprocessing wrote, or the config.json of a Piper voice')
 @click.option('--sentences', 'sentences_path', required=True, type=click.Path(exists=True, dir_okay=False), help='Held-out sentences, one per line')
 @click.option('--output-dir', required=True, type=click.Path(file_okay=False), help='Where metrics.csv, perutt/ and samples/ are written')
 @click.option('--speaker-ref-dir', type=click.Path(exists=True, file_okay=False), default=None, help='Directory of reference wavs of the target speaker (optional; enables speaker similarity)')
