@@ -1,13 +1,14 @@
 """The text side of a voice: its frontend and encoder, the utterances of a text and the cloning reference."""
 import copy
 from dataclasses import replace
-from functools import partial
+from functools import lru_cache, partial
 from typing import TYPE_CHECKING, Any, Dict, Iterable, Iterator, List, Optional, Tuple, Union
 
 from linguatag import standardize_lang
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 from scriptconv.graph import DEFAULT_GRAPH
 from scriptconv.phonemizers.base import BasePhonemizer
+from scriptconv.phonemizers.registry import PHONEMIZER_REGISTRY
 
 from phoonnx.config import Alphabet, SynthesisConfig, VoiceConfig, get_text_casing, spoken_lang_id, voice_frontend, without_normalizer
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, stages_of
@@ -126,15 +127,19 @@ def iter_phonemes(
                                        if name in SIDE_STREAMS}, segment.text
 
 
-def phonemizer_of(voice: "TTSVoice", lang: str) -> Tuple[str, str]:
-    """``(phoneme type, language code)`` of the phonemizer call that reads text in *lang*."""
-    name = voice._languages.entry(voice, lang)
-    if name is not None:
-        entry = voice.config.phonemizer_identity_by_lang[name]
-        return entry["backend"], entry["lang"]
-    own = voice.config
-    same = standardize_lang(lang) == standardize_lang(own.lang_code)
-    return own.phoneme_type.value, own.phonemizer_lang if own.phonemizer_lang and same else lang
+@lru_cache(maxsize=None)
+def phoneme_type_of(backend: type) -> str:
+    """The name of the phonemizer class *backend* in the scriptconv registry, or its class name."""
+    names = {name: member.value for member, (_, name, _) in PHONEMIZER_REGISTRY.items()}
+    return next((names[cls.__name__] for cls in backend.__mro__ if cls.__name__ in names), backend.__name__)
+
+
+def phonemizer_of(frontend: TextFrontend, lang: Optional[str]) -> Tuple[str, str]:
+    """``(phoneme type, language code)`` of the phonemizer call of *frontend* for a call in *lang*."""
+    config = frontend.config
+    lang = lang or config.stages.lang or config.lang
+    same = standardize_lang(lang) == standardize_lang(config.lang)
+    return phoneme_type_of(type(frontend.backend)), config.phonemizer_lang if config.phonemizer_lang and same else lang
 
 
 def read_utterances(voice: "TTSVoice", text: str, config: SynthesisConfig,
@@ -148,9 +153,11 @@ def read_utterances(voice: "TTSVoice", text: str, config: SynthesisConfig,
     symbol_encoder = None
     if config.hooks:
         text_hooks, symbol_hooks = resolve_hooks(config.hooks)
-        lang = stages_of(config).lang or voice.config.lang_code
-        phonemizer, phonemizer_lang = phonemizer_of(voice, lang) if graphemes else (None, None)
-        context = HookContext(lang=lang, voice_name=voice._voice_name,
+        lang = stages_of(config).lang
+        # the frontend of a SymbolEncoder phonemizes; another encoder and a READS_TEXT engine read the text themselves
+        phonemizer, phonemizer_lang = (phonemizer_of(encoder.frontend, lang) if graphemes and isinstance(
+            encoder, SymbolEncoder) and voice.adapter.READS_TEXT is not True else (None, None))
+        context = HookContext(lang=lang or voice.config.lang_code, voice_name=voice._voice_name,
                               engine=voice.config.engine.value, alphabet=voice.config.alphabet.value,
                               sample_rate=voice.config.sample_rate, phonemizer=phonemizer,
                               phonemizer_lang=phonemizer_lang)

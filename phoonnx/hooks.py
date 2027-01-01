@@ -27,9 +27,10 @@ class HookContext:
     text: Optional[str] = None
     """For a ``symbols`` hook, the text of the utterance. None for phonemic input."""
     phonemizer: Optional[str] = None
-    """The phoneme type that reads the text of the call. None for phonemic input."""
+    """The phonemizer that reads the text: its scriptconv registry name, or its class name.
+    None for phonemic input and for an engine that reads the text itself."""
     phonemizer_lang: Optional[str] = None
-    """The language code that this phonemizer gets. None for phonemic input."""
+    """The language code that this phonemizer gets. None where ``phonemizer`` is None."""
     fixed_count: bool = False
     """For a ``symbols`` hook: the utterance has a value for each symbol, so the hook keeps their number."""
 
