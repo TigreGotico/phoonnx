@@ -2,7 +2,7 @@ import copy
 import os
 from dataclasses import asdict, dataclass, field, fields
 from enum import Enum
-from typing import TYPE_CHECKING, Any, Callable, Mapping, Optional, Tuple, Union, Dict
+from typing import Any, Callable, Mapping, Optional, Tuple, Union, Dict
 
 import text2spoken
 
@@ -89,9 +89,6 @@ ENGINE_ALIASES = {"kokoro": Engine.STYLETTS2.value}
 # pickles resolve to the same class everywhere.
 from scriptconv.phonemizers.enums import Alphabet, Phonemizer as PhonemeType
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend, spoken_normalizer
-
-if TYPE_CHECKING:
-    from scriptconv.frontend import Corrections
 
 TEXT_CASINGS: Dict[str, Callable[[str], str]] = {
     "ignore": lambda s: s,
@@ -712,13 +709,10 @@ def without_normalizer(phonemizer: 'Phonemizer') -> 'Phonemizer':
 
 
 def voice_frontend(phonemizer: 'Phonemizer', lang: str, stages: Stages = Stages(),
-                   strict: bool = False, phonemizer_lang: Optional[str] = None,
-                   corrections: 'Optional[Corrections]' = None) -> TextFrontend:
+                   strict: bool = False, phonemizer_lang: Optional[str] = None) -> TextFrontend:
     """The text frontend of a voice that reads *phonemizer*, in language *lang*.
 
     *phonemizer_lang* is the language the backend reads when it differs from *lang*.
-    *corrections* mend what the backend misreads, as :func:`scriptconv.frontend.espeak_corrections`
-    does for eSpeak. Without them the voice gets the phonemes of the backend as they are.
 
     The phonemizer's ``normalizer`` becomes the frontend's normalisation hook
     and the frontend reads a copy of the phonemizer without it. The frontend
@@ -734,9 +728,7 @@ def voice_frontend(phonemizer: 'Phonemizer', lang: str, stages: Stages = Stages(
     normalizer = phonemizer.normalizer
     if normalizer is None and "normalize" in phonemizer.owned_stages:
         normalizer = spoken_normalizer()
-    # A scriptconv without the step still builds every frontend that asks for no corrections.
-    options = {} if corrections is None else {"corrections": corrections}
     return TextFrontend(
         FrontendConfig(lang=lang, normalizer=normalizer, keep_punctuation=phonemizer.keep_punctuation,
-                       stages=stages, strict=strict, phonemizer_lang=phonemizer_lang, **options),
+                       stages=stages, strict=strict, phonemizer_lang=phonemizer_lang),
         backend=without_normalizer(phonemizer))

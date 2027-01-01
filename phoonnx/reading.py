@@ -13,7 +13,6 @@ from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, st
 from phoonnx.engines.base import BaseOnnxAdapter
 from phoonnx.errors import FrontendMismatchError, HookError
 from phoonnx.hooks import HookContext, resolve_hooks, run_symbol_hooks, run_text_hooks
-from phoonnx.language_readers import reading_corrections
 from phoonnx.phonemic import inline_blocks, phonemic_chunks
 from phoonnx.reference_audio import load_reference_audio
 from phoonnx.tokenizer import TTSTokenizer
@@ -24,17 +23,16 @@ if TYPE_CHECKING:
 
 
 def current_frontend(config: VoiceConfig, phonemizer: BasePhonemizer, frontend: Optional[TextFrontend], key: Any,
-                     built_from: Optional[BasePhonemizer], correct_readings: bool) -> Tuple[TextFrontend, Any]:
+                     built_from: Optional[BasePhonemizer]) -> Tuple[TextFrontend, Any]:
     """``(frontend, key)`` for *config* and *phonemizer*: *frontend*, built with *key* from
     *built_from*, when neither changed; with another backend when only the phonemizer
-    object did; else a new one. *correct_readings* is :attr:`TTSVoice.correct_readings`."""
+    object did; else a new one."""
     new_key = (config.phoneme_type, config.lang_code, config.phonemizer_lang,
-               config.text_casing, phonemizer.keep_punctuation, phonemizer.normalizer, correct_readings)
+               config.text_casing, phonemizer.keep_punctuation, phonemizer.normalizer)
     if frontend is None or new_key != key:
         casing = None if config.text_casing == "ignore" else get_text_casing(config.text_casing)
         return voice_frontend(phonemizer, config.lang_code, Stages(casing=casing),
-                              phonemizer_lang=config.phonemizer_lang,
-                              corrections=reading_corrections(correct_readings, config.phoneme_type)), new_key
+                              phonemizer_lang=config.phonemizer_lang), new_key
     if phonemizer is not built_from:
         return frontend.with_backend(without_normalizer(phonemizer)), key
     return frontend, key

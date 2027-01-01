@@ -96,6 +96,34 @@ This voice reads characters. No model runs: `prepare` gives the model input.
 
 ```
 
+### Words that eSpeak misreads
+
+`scriptconv_copyleft.espeak_corrections` corrects words and liaisons that eSpeak misreads in French and English.
+`respell` changes the text before eSpeak, and `correct` changes what no spelling can fix, so a voice needs two hooks:
+
+```text
+from scriptconv_copyleft.espeak_corrections import correct, respell
+from scriptconv_copyleft.phonemizers.mul import EspeakPhonemizer
+
+def espeak_spelling(text, context):
+    return respell(text, EspeakPhonemizer.get_lang(context.lang))
+
+espeak_spelling.point = "text"
+
+def espeak_sounds(symbols, context):
+    if not context.text or any(len(symbol) != 1 for symbol in symbols):
+        return symbols
+    return list(correct(context.text, "".join(symbols), EspeakPhonemizer.get_lang(context.lang)))
+
+espeak_sounds.point = "symbols"
+
+SynthesisConfig(hooks=[espeak_spelling, espeak_sounds])
+```
+
+Name them only for a voice that reads through eSpeak: the context does not say which phonemizer a voice has. The text
+of each utterance is then the respelled text. A text hook runs before the normalizer, so `cent ans` is corrected and
+`100 ans` is not.
+
 ## How a package registers a hook
 
 A package registers each hook in the entry-point group `phoonnx.hooks`. The entry-point name is the name of the hook.

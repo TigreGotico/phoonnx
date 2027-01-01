@@ -56,8 +56,6 @@ class TTSVoice:
 
     # The file behind ``session``; None for a voice made from a session, which gets no alignment retrofit.
     model_path: Optional[str] = None
-    # Mend what eSpeak misreads in French and English. Off, the phonemes are those of eSpeak, as in training.
-    correct_readings: bool = False
     # UNSET until the first request for alignments; then the patched session, or None if there is none.
     _alignment_session: Any = field(default=UNSET, repr=False, compare=False)
     # The built frontend, with the phonemizer and config values it was built from.
@@ -250,8 +248,7 @@ class TTSVoice:
             return self._pinned_frontend
         phonemizer = self.phonemizer
         self._frontend, self._frontend_key = current_frontend(
-            self.config, phonemizer, self._frontend, self._frontend_key, self._frontend_phonemizer,
-            self.correct_readings)
+            self.config, phonemizer, self._frontend, self._frontend_key, self._frontend_phonemizer)
         self._frontend_phonemizer = phonemizer
         return self._frontend
 
