@@ -243,9 +243,10 @@ The normal pace itself had 8.2% word errors.
 
 `<audio src="sound:laugh">ha ha</audio>` plays a sound of the voice. The text inside is read when the voice does not
 have it. The files are in the folder that the key [`inference.sounds`](configuration.md#sounds-of-a-voice) of the voice
-config names. The takes of a sound follow each other, so two laughs of one document differ, and each document starts at
-the first one. `soundLevel` and the `<prosody volume>` around the element change its level. A cloned or converted voice
-plays none, because the sounds have the timbre of the voice they were made for.
+config names. A sound with more than one take plays them in turn, and each document starts at the first one. A sound
+with one take is the same each time. `soundLevel` changes the level that the `<prosody volume>` around the element
+gives, and the two together stay within the bound of the volume. A cloned or converted voice plays none, because the
+sounds have the timbre of the voice they were made for.
 
 ## Bounds
 

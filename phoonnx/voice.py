@@ -506,7 +506,7 @@ class TTSVoice:
         post = self._post.start(base)  # one for all pieces: one rate
         renderer = Renderer(self, base, post, lang, include_alignments, on_mark, seed)
         yield from renderer.chunks(parse_ssml(ssml, renderer.voice_lang, self.frontend,
-                                              self.adapter.takes_symbols, renderer.sounds.length_ms))
+                                              self.adapter.takes_symbols, renderer.sounds.next))
 
     def takes_language(self, code: Optional[str]) -> bool:
         """Whether this voice speaks the language *code* when a call asks for it as

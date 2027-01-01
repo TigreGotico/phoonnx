@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from phoonnx.sounds import Take
 
 
 @dataclass(frozen=True)
@@ -11,6 +15,13 @@ class Sound:
     kind: str  # "beep", "breath", or "sound:" and the name of a sound of the voice
     ms: int
     volume: float = 1.0
+
+
+@dataclass(frozen=True)
+class Recording(Sound):
+    """A sound of the voice. The reader picks the *take*, so the time that it counts is the time that plays."""
+
+    take: Take | None = None
 
 
 @dataclass(frozen=True)

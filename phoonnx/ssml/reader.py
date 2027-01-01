@@ -6,14 +6,18 @@ import re
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from dataclasses import replace
+from typing import TYPE_CHECKING
 from xml.parsers import expat
 
 from scriptconv.frontend import TextFrontend
 
 from phoonnx.ssml import values
 from phoonnx.ssml.lenient import build, repair, strip_ssml
-from phoonnx.ssml.pieces import Breaths, Mark, Piece, Sound
+from phoonnx.ssml.pieces import Breaths, Mark, Piece, Recording, Sound
 from phoonnx.xsampa import xsampa_to_ipa
+
+if TYPE_CHECKING:
+    from phoonnx.sounds import Take
 
 LOG = logging.getLogger("phoonnx.ssml")
 
@@ -48,9 +52,9 @@ class _Reader:
     """Walks the tree once, gathering text into pieces."""
 
     def __init__(self, lang: str | None, frontend: TextFrontend | None = None,
-                 symbols: bool = True, length_of: Callable[[str], int | None] | None = None) -> None:
+                 symbols: bool = True, take_of: Callable[[str], Take | None] | None = None) -> None:
         self.frontend = frontend
-        self.length_of = length_of or (lambda name: None)
+        self.take_of = take_of or (lambda name: None)
         self.symbols = symbols
         self.pieces: list[Piece] = []
         self.text: list[str] = []
@@ -71,8 +75,12 @@ class _Reader:
 
     def sound(self, kind: str, ms: int, volume: float = 1.0) -> None:
         """A piece that is only a sound: a breath, or a bleep over an expletive."""
+        self.played(Sound(kind, ms, volume))
+
+    def played(self, sound: Sound) -> None:
+        """A piece that is only *sound*."""
         self.flush()
-        self.pieces.append(Piece("", self.style.lang, sound=Sound(kind, ms, volume), **self._carried()))
+        self.pieces.append(Piece("", self.style.lang, sound=sound, **self._carried()))
 
     def flush(self) -> None:
         text = " ".join(" ".join(self.text).split())
@@ -276,11 +284,12 @@ class _Reader:
         """A sound of the voice, or the text inside. Any other source is not fetched."""
         source = _SOUND.fullmatch(element.get("src") or "")
         name = source and source[1].lower()
-        ms = self.length_of(name) if name else None
-        if ms is None:
+        take = self.take_of(name) if name else None
+        if take is None:
             self.read(element)
         else:
-            self.sound(f"sound:{name}", ms, values.volume(element.get("soundLevel"), 1.0) * self.style.volume)
+            volume = values.clamp(values.volume(element.get("soundLevel"), self.style.volume), 0.0, 2.0)
+            self.played(Recording(f"sound:{name}", take.ms, volume, take))
 
 
 _TAGS: dict[str, Callable[[_Reader, ET.Element], None]] = {
@@ -363,13 +372,13 @@ def _plain(ssml: str, lang: str | None) -> list[Piece]:
 
 def parse_ssml(ssml: str, lang: str | None = None,
                frontend: TextFrontend | None = None, symbols: bool = True,
-               length_of: Callable[[str], int | None] | None = None) -> list[Piece]:
+               take_of: Callable[[str], Take | None] | None = None) -> list[Piece]:
     """Read `ssml` into pieces to synthesise one after another.
 
     `frontend` reads each ``<say-as>`` with :meth:`scriptconv.frontend.TextFrontend.say_as`, in
     the language in force at the element. Without a frontend, a ``<say-as>`` reads as written.
     A voice with no symbol input sets `symbols` to False, and a ``<phoneme>`` then reads its written word.
-    `length_of` gives the length in milliseconds of a sound of the voice, for ``<audio src="sound:laugh">``. The text
+    `take_of` gives the recording of a sound of the voice, for each ``<audio src="sound:laugh">`` in turn. The text
     inside is read for a sound that it answers ``None`` for, and for every sound when it is not given.
 
     Silence after the last piece is dropped, and so is the pause an opening
@@ -387,7 +396,7 @@ def parse_ssml(ssml: str, lang: str | None = None,
     except (expat.ExpatError, ET.ParseError, ValueError) as error:
         LOG.info("ssml: not well-formed (%s); reading the text without it", error)
         return _plain(ssml, lang)
-    reader = _Reader(lang, frontend, symbols, length_of)
+    reader = _Reader(lang, frontend, symbols, take_of)
     try:
         reader.visit(root)
         reader.flush()

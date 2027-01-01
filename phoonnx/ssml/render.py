@@ -12,7 +12,7 @@ from phoonnx.audio import AudioChunk, PhonemeAlignment, stretched_counts
 from phoonnx.config import SynthesisConfig, spoken_lang_id
 from phoonnx.request import native_pitch
 from phoonnx.sounds import Sounds
-from phoonnx.ssml.pieces import Mark, Piece
+from phoonnx.ssml.pieces import Mark, Piece, Recording
 
 if TYPE_CHECKING:
     from phoonnx.postprocess import PostRun
@@ -52,7 +52,7 @@ class Renderer:
         self.voice_lang = lang or asked or voice.config.lang_code
         # A cloned or converted voice has none: they are in the timbre of this voice.
         other = base.reference is not None or base.audio.voice_conversion is not None
-        self.sounds = Sounds(None if other else voice.config.sounds)
+        self.sounds = Sounds(None if other else getattr(voice.config.sounds, "path", None))
         # Set by the first speech chunk: voice conversion and super-resolution can move it off
         # the model's own rate, and every chunk of one stream must share it.
         self.rate: Optional[int] = None
@@ -138,7 +138,12 @@ class Renderer:
         """A piece with no words: its pause and marks, then its sound if it has one."""
         yield from self._lead_in(piece.pause_ms, piece.marks, at_rate)
         if piece.sound is not None:
-            yield self._passed(self._tone(piece.sound.kind, piece.sound.ms, piece.sound.volume, at_rate))
+            sound = piece.sound
+            if isinstance(sound, Recording):
+                yield self._passed(replace(self._silence(0, at_rate), audio_float_array=sound.take.at(
+                    at_rate, sound.volume * self.base.audio.volume)))
+            else:
+                yield self._passed(self._tone(sound.kind, sound.ms, sound.volume, at_rate))
 
     def _lead_in(self, pause_ms: int, marks: Sequence[Mark], at_rate: int) -> Iterable[AudioChunk]:
         """A pause with its marks inside it, each at the millisecond it was written at."""
@@ -171,9 +176,6 @@ class Renderer:
                           audio_float_array=np.zeros(samples, dtype=np.float32))
 
     def _tone(self, kind: str, ms: int, volume: float, at_rate: int) -> AudioChunk:
-        if kind.startswith("sound:"):  # as long as this take is: *ms* is the longest one
-            samples = self.sounds.take(kind[len("sound:"):], at_rate, volume * self.base.audio.volume)
-            return AudioChunk(sample_rate=at_rate, sample_width=2, sample_channels=1, audio_float_array=samples)
         samples = audio_fx.beep(at_rate, ms) if kind == "beep" else audio_fx.breath(
             at_rate, ms, volume, **self._next_seed())
         exact = at_rate * ms // 1000  # not int(at_rate * ms / 1000): a float can land under it

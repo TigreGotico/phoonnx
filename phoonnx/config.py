@@ -191,6 +191,7 @@ class VoiceConfig:
     noise_scale: Optional[float] = None
     noise_w_scale: Optional[float] = None
     # The folder of the voice's laughs, sobs and other sounds (phoonnx.sounds), from the same block.
+    # A config that a file gives has a phoonnx.sounds.SoundsFolder here, which also knows the path.
     sounds: Optional[str] = None
     add_diacritics: bool = None # arabic and hebrew
     # diacritizer model for languages that need one; scriptconv routes it to the
@@ -411,7 +412,7 @@ class VoiceConfig:
             "text_casing": self.text_casing,
             "inference": {
                 **{key: value for key, value in scales.items() if value is not None},
-                **({"sounds": self.sounds} if self.sounds is not None else {}),
+                **({"sounds": str(self.sounds)} if self.sounds is not None else {}),
                 "add_diacritics": self.add_diacritics,
                 "diacritizer_model": self.diacritizer_model,
             },

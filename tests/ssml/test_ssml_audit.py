@@ -17,8 +17,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+import numpy as np
 import pytest
 
+from phoonnx.sounds import Take
 from phoonnx.ssml import Piece, parse_ssml
 from phoonnx.ssml.pieces import Breaths, Mark, Sound
 
@@ -186,7 +188,7 @@ MATRIX: list[Row] = [
         only("{t} after")),
     Row("audio src=sound:laugh, a sound that the voice has", EXTENSION,
         '<speak><audio src="sound:laugh">ha</audio>{t}</speak>',
-        lambda ps, t, lang: ps[0].sound == Sound("sound:laugh", 800) and spoken(ps) == f" | {t}"),
+        lambda ps, t, lang: (ps[0].sound.kind, ps[0].sound.ms) == ("sound:laugh", 800) and spoken(ps) == f" | {t}"),
     Row("audio src without fallback", DEGRADED, '<speak><audio src="https://x/y.mp3"/>{t}</speak>', only("{t}")),
     Row("mark", SUPPORTED, '<speak>{t}<mark name="m"/> x</speak>',
         lambda ps, t, lang: [p.marks for p in ps] == [(), (Mark("m", 0),)]),
@@ -226,11 +228,14 @@ MATRIX: list[Row] = [
 ]
 
 
+LAUGH = Take(np.zeros(12_800, np.float32), 16_000)
+
+
 @pytest.mark.parametrize("lang", ["en", "fr"])
 @pytest.mark.parametrize("row", MATRIX, ids=lambda row: row.feature)
 def test_the_reader_does_what_the_table_says(row, lang):
     words = WORDS[lang]
-    pieces = parse_ssml(row.ssml.replace("{t}", words), lang, Frontend(), length_of={"laugh": 800}.get)
+    pieces = parse_ssml(row.ssml.replace("{t}", words), lang, Frontend(), take_of={"laugh": LAUGH}.get)
     assert row.check(pieces, words, lang), (row.feature, pieces)
 
 

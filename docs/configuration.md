@@ -258,8 +258,8 @@ sounds/sob.wav
 ```
 
 - The name of a sound has the characters `a-z`, `0-9` and `_`, and starts with a letter. `laugh.wav` and `laugh-1.wav` are takes of `laugh`.
-- A file is a 16-bit WAV file, mono or stereo, at any rate, and at most 10 seconds long.
-- The folder is inside the folder of the config file. `TTSVoice.load` raises `VoiceLoadError` for an absolute path, for a path that leaves that folder, also through a link, and for a value that is not text.
+- A file is a 16-bit WAV file, mono or stereo, at a rate of at most 192 kHz, and at most 10 seconds long.
+- The folder is inside the folder of the config file. `TTSVoice.load` raises `VoiceLoadError` for an absolute path, for a path that leaves that folder, also through a link, and for a value that is not text. A `VoiceConfig` keeps the value as written, so `to_dict` gives a config that loads again. `VoiceConfig.from_dict` knows no folder, so a voice made from a dict plays no sound.
 - phoonnx reads a file when a text asks for it. When the folder or the file is missing, or the file cannot play, the text inside the `<audio>` is read. A file that cannot play, or that is a link to a file outside the folder, gives a warning in the log.
 
 ### Tokenizer keys
