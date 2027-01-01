@@ -24,4 +24,4 @@ jobs:
       system_deps: 'espeak-ng'
       # The docs_verify job of build-tests.yml runs this file. Its commands run in
       # subprocesses, which this job does not measure.
-      pytest_args: '--ignore=tests/test_docs_verify.py'
+      pytest_args: '--ignore=tests/docs/test_docs_verify.py'
