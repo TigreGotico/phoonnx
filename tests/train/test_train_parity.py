@@ -76,6 +76,22 @@ class SmallDiscriminator(models.MultiPeriodDiscriminator):
             super().__init__(*args, **kwargs)
 
 
+def test_the_product_discriminator():
+    """test_runs trains the small one, so this builds the real one, with its channels and groups, and runs it."""
+    real = models.MultiPeriodDiscriminator(use_spectral_norm=False)
+    assert real.state_dict().keys() == SmallDiscriminator(use_spectral_norm=False).state_dict().keys()
+    assert sum(p.numel() for p in real.parameters()) == 46_747_132  # another group count gives another number
+    audio = torch.zeros(2, 1, 2048)
+    with torch.no_grad():
+        scores_real, scores_fake, maps_real, maps_fake = real(audio, audio)
+    assert [tuple(score.shape) for score in scores_real] == [(2, 8), (2, 26), (2, 27), (2, 30), (2, 28), (2, 33)]
+    assert [score.shape for score in scores_fake] == [score.shape for score in scores_real]
+    # the channels of each layer: the scale discriminator, then one discriminator for each period
+    assert [[layer.shape[1] for layer in maps] for maps in maps_real] == (
+        [[16, 64, 256, 1024, 1024, 1024, 1]] + [[32, 128, 512, 1024, 1024, 1]] * 5)
+    assert [len(maps) for maps in maps_fake] == [len(maps) for maps in maps_real]
+
+
 @pytest.fixture(scope="module")
 def toy(tmp_path_factory):
     data = rt.preprocess(tmp_path_factory.mktemp("train-parity"), 22050)
