@@ -3,19 +3,27 @@
 The phonemes are graphemes, so each expected count is read off the sentences by hand.
 """
 import json
+import logging
+import multiprocessing
 import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
 
+import pytest
+from click.testing import CliRunner
+
 from phoonnx.closest_symbol import ClosestSymbols
 from phoonnx.config import VoiceConfig
+from phoonnx_train import preprocess
 from tests.train.test_preprocess_parity import BASE_ARGS, ROOT, _environment
 
 FIRST = ["abba.", "ab ab"]
 ALL = FIRST + ["cab!"]
 # "abba." + "ab ab" + "cab!"
 ALL_COUNTS = {" ": 1, "!": 1, ".": 1, "a": 5, "b": 5, "c": 1}
+# ALL_COUNTS, plus "cab!" of a fine-tune
+TUNED_COUNTS = {" ": 1, "!": 2, ".": 1, "a": 6, "b": 6, "c": 2}
 
 
 def _write_data(folder: Path, sentences):
@@ -92,12 +100,70 @@ def test_a_resume_counts_the_kept_rows_and_the_new_rows(tmp_path):
     assert resumed["phoneme_counts"] == ALL_COUNTS
 
 
-def test_a_prev_config_run_counts_its_own_rows(tmp_path):
-    _preprocess(tmp_path, ALL)
+def _base(folder: Path, **changes) -> str:
+    """The config.json of a run over ALL, with *changes*; a None value removes the key."""
+    config = {**_preprocess(folder, ALL), **changes}
+    path = folder / "base.json"
+    path.write_text(json.dumps({k: v for k, v in config.items() if v is not None}), encoding="utf-8")
+    return str(path)
 
-    config = _preprocess(tmp_path, ["cab!"], "--prev-config", str(tmp_path / "out" / "config.json"), out="tuned")
 
-    assert config["phoneme_counts"] == {"!": 1, "a": 1, "b": 1, "c": 1}
+def test_a_fine_tune_adds_its_rows_to_the_counts_of_the_earlier_voice(tmp_path):
+    config = _preprocess(tmp_path, ["cab!"], "--prev-config", _base(tmp_path), out="tuned")
+
+    assert config["phoneme_counts"] == TUNED_COUNTS
+    assert config["prev_phoneme_counts"] == ALL_COUNTS
+
+
+def test_a_fine_tune_of_a_voice_without_counts_writes_none_and_warns(tmp_path, monkeypatch, caplog):
+    base = _base(tmp_path, phoneme_counts=None)
+    _write_data(tmp_path / "data", ["cab!"])
+    monkeypatch.setattr(preprocess.workers, "Process", multiprocessing.get_context("fork").Process)
+
+    with caplog.at_level(logging.WARNING, logger="preprocess"):
+        result = CliRunner().invoke(preprocess.cli, [
+            "--input-dir", str(tmp_path / "data"), "--output-dir", str(tmp_path / "tuned"), "--skip-audio",
+            *BASE_ARGS, "--prev-config", base])
+
+    assert result.exit_code == 0, result.output
+    config = json.loads((tmp_path / "tuned" / "config.json").read_text(encoding="utf-8"))
+    assert "phoneme_counts" not in config
+    assert config["prev_phoneme_counts"] is None
+    warnings = [r.getMessage() for r in caplog.records if "phoneme_counts" in r.getMessage()]
+    assert warnings == [
+        "No phoneme_counts: the earlier voice has none, so what it learned is unknown. Add the key to its "
+        "config.json with scripts/backfill_phoneme_counts.py and its dataset.jsonl, then to this one with "
+        "--prev-config."]
+
+
+@pytest.mark.parametrize("again", [True, False], ids=["with_prev_config", "without_prev_config"])
+def test_a_resumed_fine_tune_adds_the_earlier_counts_once(tmp_path, again):
+    base = _base(tmp_path)
+    _preprocess(tmp_path, ["cab!"], "--prev-config", base, out="tuned")
+
+    resumed = _preprocess(tmp_path, ["cab!", "abba."], "--resume", *(["--prev-config", base] if again else []),
+                          out="tuned")
+
+    # TUNED_COUNTS plus "abba."
+    expected = {" ": 1, "!": 2, ".": 2, "a": 8, "b": 8, "c": 2}
+    assert resumed["phoneme_counts"] == expected
+    assert resumed["prev_phoneme_counts"] == ALL_COUNTS
+    full = _preprocess(tmp_path, ["cab!", "abba."], "--prev-config", base, out="full")
+    assert full["phoneme_counts"] == expected
+
+
+def test_an_earlier_count_of_a_symbol_outside_the_map_stops_the_run(tmp_path):
+    base = _base(tmp_path, phoneme_counts={"§": 1})
+    _write_data(tmp_path / "data", ["cab!"])
+
+    done = subprocess.run(
+        [sys.executable, "-m", "phoonnx_train.preprocess", "--input-dir", str(tmp_path / "data"),
+         "--output-dir", str(tmp_path / "tuned"), "--skip-audio", *BASE_ARGS, "--prev-config", base],
+        cwd=ROOT, env=_environment(), capture_output=True, text=True, timeout=600)
+
+    assert done.returncode != 0
+    assert "does not hold: ['§']" in done.stderr
+    assert not (tmp_path / "tuned" / "dataset.jsonl").exists()
 
 
 def test_two_workers_count_as_one_worker_does(tmp_path):

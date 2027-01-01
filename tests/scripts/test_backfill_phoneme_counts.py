@@ -69,3 +69,40 @@ def test_an_id_without_a_symbol_stops_and_writes_nothing(tmp_path):
     assert done.returncode == 1
     assert "no symbol for the ids [9]" in done.stderr
     assert config.read_bytes() == before
+
+
+MAP = {"_": 0, "^": 1, "$": 2, "a": 3, "b": 4}
+
+
+@pytest.mark.parametrize("record", [{}, {"prev_phoneme_counts": None}], ids=["older_config", "fine_tune_record"])
+def test_prev_config_adds_the_counts_of_the_earlier_voice(tmp_path, record):
+    config, dataset = _write(tmp_path, MAP, [[1, 0, 3, 0, 3, 0, 2]], **record)
+    base = tmp_path / "base.json"
+    base.write_text(json.dumps({"phoneme_counts": {"a": 5, "b": 7}}), encoding="utf-8")
+
+    done = _backfill(config, dataset, "--prev-config", str(base))
+
+    assert done.returncode == 0, done.stderr
+    got = json.loads(config.read_text(encoding="utf-8"))
+    assert got["phoneme_counts"] == {"a": 7, "b": 7}
+    assert got.get("prev_phoneme_counts") == ({"a": 5, "b": 7} if record else None)
+    # the recorded counts serve a later check
+    assert _backfill(config, dataset, "--check", *([] if record else ["--prev-config", str(base)])).returncode == 0
+
+
+@pytest.mark.parametrize("base_config, record, args, message", [
+    ({}, {}, True, "has no phoneme_counts"),
+    ({}, {"prev_phoneme_counts": None}, False, "give its config.json as --prev-config"),
+    ({"phoneme_counts": {"z": 1}}, {}, True, "does not hold: ['z']"),
+], ids=["earlier_without_counts", "no_prev_config_given", "symbol_outside_the_map"])
+def test_a_fine_tune_without_usable_earlier_counts_writes_nothing(tmp_path, base_config, record, args, message):
+    config, dataset = _write(tmp_path, MAP, [[1, 0, 3, 0, 2]], **record)
+    base = tmp_path / "base.json"
+    base.write_text(json.dumps(base_config), encoding="utf-8")
+    before = config.read_bytes()
+
+    done = _backfill(config, dataset, *(["--prev-config", str(base)] if args else []))
+
+    assert done.returncode == 1
+    assert message in done.stderr
+    assert config.read_bytes() == before

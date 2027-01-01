@@ -37,7 +37,7 @@ Preprocess starts its worker processes with `spawn`. A script that calls `phoonn
 - A symbol that does not occur is not in it. The keys are in code point order.
 - Symbols that share one id each have the count of that id.
 - After `--resume`, the counts are of all the rows of `dataset.jsonl`: the kept rows and the new rows. A resume with no new row writes no file.
-- With `--prev-config`, the counts are of the rows of this dataset only, not of the rows that trained the earlier voice.
+- With `--prev-config`, the counts are those of the earlier `config.json` plus those of this dataset, and `prev_phoneme_counts` records the earlier ones, so that a resume adds them one time. When the earlier `config.json` has no counts, `prev_phoneme_counts` is `null`, `phoneme_counts` is absent and preprocess logs a warning, because synthesis replaces a symbol that has no count and what the earlier voice learned is not known.
 - With `--phonevits`, `config.json` does not have the key.
 
 To add the key to a voice `config.json` that does not have it, run `python scripts/backfill_phoneme_counts.py config.json dataset.jsonl` from the repository root. It counts with the same function, and its help shows the mode that only checks the key.
