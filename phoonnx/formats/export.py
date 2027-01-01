@@ -41,6 +41,7 @@ def to_piper_config(config: Dict[str, Any]) -> Dict[str, Any]:
         # punctuation unless told otherwise
         "keep_punctuation": bool(config.get("keep_punctuation", False)),
         "text_casing": config.get("text_casing"),
+        "phoneme_counts": config.get("phoneme_counts"),
     }
     return {k: v for k, v in piper.items() if v is not None}
 
