@@ -1,5 +1,14 @@
 # Changelog
 
+## [15.6.6a1](https://github.com/TigreGotico/phoonnx/tree/15.6.6a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.5a1...15.6.6a1)
+
+**Merged pull requests:**
+
+- fix\(encoders\): give phonemic input one utterance for each piece [\#1718](https://github.com/TigreGotico/phoonnx/pull/1718) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(formats\): a null block of a Piper config reads as an absent one [\#1690](https://github.com/TigreGotico/phoonnx/pull/1690) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.6.5a1](https://github.com/TigreGotico/phoonnx/tree/15.6.5a1) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.4a2...15.6.5a1)
@@ -296,7 +305,6 @@
 - refactor\(model-manager\): downloads and precision have their own modules [\#1628](https://github.com/TigreGotico/phoonnx/pull/1628) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - refactor\(scripts\): card\_examples is a package with one module per engine family [\#1627](https://github.com/TigreGotico/phoonnx/pull/1627) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - refactor\(tools\): the licence report has one record per model repository [\#1625](https://github.com/TigreGotico/phoonnx/pull/1625) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor: the OmniVoice engine is one package and phoonnx/thirdparty is gone [\#1619](https://github.com/TigreGotico/phoonnx/pull/1619) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.1a5](https://github.com/TigreGotico/phoonnx/tree/15.3.1a5) (2026-12-30)
 
