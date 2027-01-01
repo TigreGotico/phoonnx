@@ -1,5 +1,109 @@
 # Changelog
 
+## [15.6.4a1](https://github.com/TigreGotico/phoonnx/tree/15.6.4a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.3a3...15.6.4a1)
+
+**Merged pull requests:**
+
+- fix\(tests\): a test that leaves the process large is followed by a memory release [\#1753](https://github.com/TigreGotico/phoonnx/pull/1753) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.6.3a3](https://github.com/TigreGotico/phoonnx/tree/15.6.3a3) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.3a2...15.6.3a3)
+
+**Merged pull requests:**
+
+- refactor\(voice\): pace, level and the reading of text leave voice.py [\#1731](https://github.com/TigreGotico/phoonnx/pull/1731) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.6.3a2](https://github.com/TigreGotico/phoonnx/tree/15.6.3a2) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.3a1...15.6.3a2)
+
+**Merged pull requests:**
+
+- test: the fake misaki takes the options that scriptconv-copyleft 0.7.3 passes [\#1749](https://github.com/TigreGotico/phoonnx/pull/1749) ([goldyfruit](https://github.com/goldyfruit))
+
+## [15.6.3a1](https://github.com/TigreGotico/phoonnx/tree/15.6.3a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.2a1...15.6.3a1)
+
+**Merged pull requests:**
+
+- fix\(tests\): each pytest process has its own numba cache [\#1747](https://github.com/TigreGotico/phoonnx/pull/1747) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.6.2a1](https://github.com/TigreGotico/phoonnx/tree/15.6.2a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.1a3...15.6.2a1)
+
+**Merged pull requests:**
+
+- fix\(train\): the x-vits extract step stops when a worker cannot start or ends [\#1738](https://github.com/TigreGotico/phoonnx/pull/1738) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.6.1a3](https://github.com/TigreGotico/phoonnx/tree/15.6.1a3) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.1a2...15.6.1a3)
+
+**Merged pull requests:**
+
+- ci: the docs checks run in a job of their own [\#1689](https://github.com/TigreGotico/phoonnx/pull/1689) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.6.1a2](https://github.com/TigreGotico/phoonnx/tree/15.6.1a2) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.1a1...15.6.1a2)
+
+**Merged pull requests:**
+
+- test\(engines\): the paragraph test follows the blank-line rule of each engine [\#1734](https://github.com/TigreGotico/phoonnx/pull/1734) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.6.1a1](https://github.com/TigreGotico/phoonnx/tree/15.6.1a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.0a2...15.6.1a1)
+
+**Merged pull requests:**
+
+- fix\(engines\): a blank line does not end a piece for NeuTTS, Llasa, Orpheus and OuteTTS [\#1728](https://github.com/TigreGotico/phoonnx/pull/1728) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.6.0a2](https://github.com/TigreGotico/phoonnx/tree/15.6.0a2) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.0a1...15.6.0a2)
+
+**Merged pull requests:**
+
+- refactor\(voice\): the engine request is built in phoonnx/request.py [\#1714](https://github.com/TigreGotico/phoonnx/pull/1714) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.6.0a1](https://github.com/TigreGotico/phoonnx/tree/15.6.0a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.5.0a1...15.6.0a1)
+
+**Merged pull requests:**
+
+- feat\(tokenizer\): a phone that a voice lacks reads as the closest phone it has [\#1721](https://github.com/TigreGotico/phoonnx/pull/1721) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.5.0a1](https://github.com/TigreGotico/phoonnx/tree/15.5.0a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.4.1a1...15.5.0a1)
+
+**Merged pull requests:**
+
+- feat\(mosstts\): MOSS-TTS-Nano cuts its text with the one text chunker [\#1716](https://github.com/TigreGotico/phoonnx/pull/1716) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.4.1a1](https://github.com/TigreGotico/phoonnx/tree/15.4.1a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.4.0a2...15.4.1a1)
+
+**Merged pull requests:**
+
+- fix\(streaming\): the VITS adapters own the split of a voice that streams, and no other engine is split [\#1701](https://github.com/TigreGotico/phoonnx/pull/1701) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.4.0a2](https://github.com/TigreGotico/phoonnx/tree/15.4.0a2) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.4.0a1...15.4.0a2)
+
+**Merged pull requests:**
+
+- docs\(streaming\): say what one streamed part is for each engine [\#1713](https://github.com/TigreGotico/phoonnx/pull/1713) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.4.0a1](https://github.com/TigreGotico/phoonnx/tree/15.4.0a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.5a13...15.4.0a1)
@@ -217,33 +321,17 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.2.0a1...15.3.0a1)
 
-**Merged pull requests:**
-
-- feat\(train\): train and export an x-vits voice [\#1607](https://github.com/TigreGotico/phoonnx/pull/1607) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [15.2.0a1](https://github.com/TigreGotico/phoonnx/tree/15.2.0a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.1.2a1...15.2.0a1)
-
-**Merged pull requests:**
-
-- feat\(xvits\): the x-vits 0.4 runtime and the three published voices in the index [\#1606](https://github.com/TigreGotico/phoonnx/pull/1606) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.1.2a1](https://github.com/TigreGotico/phoonnx/tree/15.1.2a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.1.1a2...15.1.2a1)
 
-**Merged pull requests:**
-
-- fix: need the o2i packages that read unlisted compounds [\#1603](https://github.com/TigreGotico/phoonnx/pull/1603) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [15.1.1a2](https://github.com/TigreGotico/phoonnx/tree/15.1.1a2) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.1.1a1...15.1.1a2)
-
-**Merged pull requests:**
-
-- docs: link three training pages to the checkpoint warning [\#1598](https://github.com/TigreGotico/phoonnx/pull/1598) ([saisindhuja-code](https://github.com/saisindhuja-code))
 
 ## [15.1.1a1](https://github.com/TigreGotico/phoonnx/tree/15.1.1a1) (2026-12-24)
 
@@ -253,10 +341,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.0.2a1...15.1.0a1)
 
-**Merged pull requests:**
-
-- feat: add the Kabyle StyleTTS2 voice Matoub to the index [\#1588](https://github.com/TigreGotico/phoonnx/pull/1588) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [15.0.2a1](https://github.com/TigreGotico/phoonnx/tree/15.0.2a1) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.0.1a2...15.0.2a1)
@@ -264,10 +348,6 @@
 ## [15.0.1a2](https://github.com/TigreGotico/phoonnx/tree/15.0.1a2) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.0.1a1...15.0.1a2)
-
-**Merged pull requests:**
-
-- test: load torch and Lightning in the xdist controller before the workers start [\#1581](https://github.com/TigreGotico/phoonnx/pull/1581) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.0.1a1](https://github.com/TigreGotico/phoonnx/tree/15.0.1a1) (2026-12-24)
 

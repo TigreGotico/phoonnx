@@ -237,6 +237,7 @@ class OuteTTSAdapter(BaseOnnxAdapter):
     DECODE_CHUNK = 2048
     #: crossfade applied to every decoder chunk, in seconds (upstream's ``apply_fade``)
     FADE_SECONDS = 0.015
+    paragraphs_end_pieces = False  # as NeuTTS: audio written token by token; a call of a few words is not measured
 
     def __init__(self):
         self.codec: Optional[onnxruntime.InferenceSession] = None

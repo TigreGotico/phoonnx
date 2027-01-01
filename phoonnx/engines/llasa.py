@@ -140,7 +140,7 @@ class LlasaAdapter(BaseOnnxAdapter):
     anything that reaches ``token_ids_to_codes`` with an empty id list despite
     that mask (a zero ``max_new_tokens``, or a caller driving ``generate()``
     directly), and it still raises ``RuntimeError`` if every attempt comes back
-    empty — see the regression test in ``tests/test_llasa.py`` that forces this
+    empty — see the regression test in ``tests/engines/test_llasa.py`` that forces this
     path by monkeypatching ``token_ids_to_codes``.
     """
     PACE_CONTROL = False  # a codec language model: the model decides when the speech ends
@@ -156,6 +156,7 @@ class LlasaAdapter(BaseOnnxAdapter):
     max_utterance_len = 300
     #: resample attempts when the LM ends the run before emitting any speech token
     MAX_ATTEMPTS = 3
+    paragraphs_end_pieces = False  # as NeuTTS: audio written token by token; a call of a few words is not measured
 
     def __init__(self):
         self.codec: Optional[onnxruntime.InferenceSession] = None

@@ -2,9 +2,9 @@
 
 <!-- agent-hint
 covers: how inference adapters and training engines register, detect and run, the two kinds of inference adapter and their shared modules, and how to add one
-source: phoonnx/engines/__init__.py, phoonnx/engines/base.py:BaseOnnxAdapter, phoonnx_train/engines/__init__.py, phoonnx_train/engines/base.py:BaseTrainingEngine, phoonnx_train/train.py, phoonnx_train/export_onnx.py, scripts/engine_matrix.py, phoonnx/engines/token_loop.py, phoonnx/engines/text_chunks.py:chunk_text, phoonnx/engines/vocoders/__init__.py, tests/test_adapter_contract.py
+source: phoonnx/engines/__init__.py, phoonnx/engines/base.py:BaseOnnxAdapter, phoonnx_train/engines/__init__.py, phoonnx_train/engines/base.py:BaseTrainingEngine, phoonnx_train/train.py, phoonnx_train/export_onnx.py, scripts/engine_matrix.py, phoonnx/engines/token_loop.py, phoonnx/engines/text_chunks.py:chunk_text, phoonnx/engines/vocoders/__init__.py, tests/engines/test_adapter_contract.py
 generated: yes, by scripts/engine_matrix.py for the table between the engine-matrix markers; edit the generator, not that table
-verify: .venv/bin/python -c "import ast,pathlib,importlib,sys; p=open('docs/engines.md').read(); q=chr(96); s=p.split(chr(10)+'#### Shared modules',1)[1].split('####',1)[0]; rows=[r.split('|') for r in s.splitlines() if r.startswith('| '+q)]; E=pathlib.Path('phoonnx/engines'); imp=[(n.module,a.name,f.stem) for f in E.rglob('*.py') if 'vocoders' not in f.parts for n in ast.walk(ast.parse(f.read_text())) if isinstance(n,ast.ImportFrom) for a in n.names]; bad=[]; [bad.append((m,x)) for r in rows for m,x in [(('phoonnx.engines.'+r[1].strip(' '+q)[:-3].replace('/','.')).replace('.__init__',''), r[2].strip(' '+q))] if not hasattr(importlib.import_module(m),x) or set(r[4].split(q)[1::2])!={u for k,a,u in imp if (k,a)==(m,x)}]; print(len(rows),bad); sys.exit(1 if bad or not rows else 0)" && .venv/bin/python -c "import re,sys,inspect; from phoonnx.engines import list_engines, get_adapter; p=open('docs/engines.md').read(); t=p.split(chr(10)+'### Existing adapters',1)[1].split('####',1)[0]; q=chr(96); rows=[[c.strip().strip(q) for c in r.split('|')[1:4]] for r in t.splitlines() if r.startswith('| '+q)]; got={n: (type(get_adapter(n)).__name__, inspect.getfile(type(get_adapter(n))).split('phoonnx/engines/')[1]) for n in list_engines()}; doc={n.strip(q): (a, f) for ns,a,f in rows for n in ns.split(q+', '+q)}; bad=sorted(n for n in set(got)|set(doc) if got.get(n)!=tuple(x.replace('phoonnx/engines/','') for x in doc.get(n,('',''))) ); print(bad); sys.exit(1 if bad else 0)" && .venv/bin/python -m pytest -q tests/test_engine_matrix.py tests/test_engine_coverage.py tests/test_adapter_contract.py
+verify: .venv/bin/python -c "import ast,pathlib,importlib,sys; p=open('docs/engines.md').read(); q=chr(96); s=p.split(chr(10)+'#### Shared modules',1)[1].split('####',1)[0]; rows=[r.split('|') for r in s.splitlines() if r.startswith('| '+q)]; E=pathlib.Path('phoonnx/engines'); imp=[(n.module,a.name,f.stem) for f in E.rglob('*.py') if 'vocoders' not in f.parts for n in ast.walk(ast.parse(f.read_text())) if isinstance(n,ast.ImportFrom) for a in n.names]; bad=[]; [bad.append((m,x)) for r in rows for m,x in [(('phoonnx.engines.'+r[1].strip(' '+q)[:-3].replace('/','.')).replace('.__init__',''), r[2].strip(' '+q))] if not hasattr(importlib.import_module(m),x) or set(r[4].split(q)[1::2])!={u for k,a,u in imp if (k,a)==(m,x)}]; print(len(rows),bad); sys.exit(1 if bad or not rows else 0)" && .venv/bin/python -c "import re,sys,inspect; from phoonnx.engines import list_engines, get_adapter; p=open('docs/engines.md').read(); t=p.split(chr(10)+'### Existing adapters',1)[1].split('####',1)[0]; q=chr(96); rows=[[c.strip().strip(q) for c in r.split('|')[1:4]] for r in t.splitlines() if r.startswith('| '+q)]; got={n: (type(get_adapter(n)).__name__, inspect.getfile(type(get_adapter(n))).split('phoonnx/engines/')[1]) for n in list_engines()}; doc={n.strip(q): (a, f) for ns,a,f in rows for n in ns.split(q+', '+q)}; bad=sorted(n for n in set(got)|set(doc) if got.get(n)!=tuple(x.replace('phoonnx/engines/','') for x in doc.get(n,('',''))) ); print(bad); sys.exit(1 if bad else 0)" && .venv/bin/python -m pytest -q tests/scripts/test_engine_matrix.py tests/engines/test_engine_coverage.py tests/engines/test_adapter_contract.py
 see: architecture.md, vocoders.md, streaming.md, training/training.md
 -->
 
@@ -81,7 +81,7 @@ See [Vocoders](vocoders.md) for the vocoder registry.
 
 #### The contract test
 
-`tests/test_adapter_contract.py` fails when a registered adapter overrides neither `synthesize` nor both `build_feed_dict` and `parse_outputs`. When an adapter does not override `build_feed_dict`, the test also checks that the two graph methods raise `NotImplementedError` with the class name.
+`tests/engines/test_adapter_contract.py` fails when a registered adapter overrides neither `synthesize` nor both `build_feed_dict` and `parse_outputs`. When an adapter does not override `build_feed_dict`, the test also checks that the two graph methods raise `NotImplementedError` with the class name.
 
 ### Adapter lifecycle
 
@@ -153,6 +153,8 @@ The base class gives a default for each hook below. Override a hook only when th
 | `pitch_range_params(pitch_range, params, session, speaker)` | Returns nothing: `<prosody range>` has no effect. | The engine can scale its pitch movement around the speaker's mean, without moving the mean. |
 | `synthesize(request, session)` | `build_feed_dict`, `session.run` and `parse_outputs`, one time for each piece of the request. | The engine runs more than one graph or a sampling loop. |
 | `synthesize_stream(request, session)` | Yields the one result of `synthesize`. | The engine makes audio in steps, and `TTSVoice.stream` must yield each part when it exists. Joined, the parts must give the audio of `synthesize`. |
+| `graphs_to_open(model_path, config_dict, config_dir, engine_params)` (class method) | Makes the relative `*_path` values of the config's `engine_params` absolute, and names no adapter. | The engine opens another graph at load, or another adapter must read the voice. |
+| `streaming_adapter()` (class method) | `None`: the engine does not stream from split graphs. | A split voice of the engine streams. Return the name of the adapter that reads it, such as `vits_streaming`, and have `graphs_to_open` name it. See [Streaming](streaming.md). |
 | `configure(voice_config)` | Does nothing. | The engine loads auxiliary graphs or reads `engine_params` one time at load. |
 | `length_scale_params(length_scale)` | Returns nothing: the engine reads `length_scale` itself. | The engine has a speed key of its own, such as `speed` or `pace`. Return that key for the length scale, scaled the way the engine reads it. |
 | `PACE_CONTROL` | `True` | The engine cannot change its pace at all: it reads neither `length_scale` nor a speed key, as a codec language model does. Set it to `False`, and `audio.stretch_pace` then time-stretches its audio. See [SSML](ssml.md#engines-without-pace-control). |
@@ -162,9 +164,9 @@ The base class gives a default for each hook below. Override a hook only when th
 
 ### How text is cut
 
-The nine engines of the table below cut their text into pieces, one for each model call, with one function, `chunk_text`. LibraTTS and MOSS-TTS-Nano cut their text with code of their own. The function has these rules:
+The ten engines of the table below cut their text into pieces, one for each model call, with one function, `chunk_text`. LibraTTS cuts its text with code of its own, by the estimated seconds of speech: at most 20 s, and at clause marks in a long sentence. The function has these rules:
 
-1. A blank line ends a piece.
+1. A blank line ends a piece. MOSS-TTS-Nano, NeuTTS, Llasa, Orpheus and OuteTTS are the exceptions: for them a blank line is a line break like any other. NeuTTS and MOSS-TTS-Nano are not stable on a call of a few words. Llasa, Orpheus and OuteTTS write their audio token by token as NeuTTS does, and their short calls are not measured.
 2. Inside a paragraph, whole sentences go into one piece while the piece is not longer than the limit. The piece keeps the space between two sentences as the text has it. Magpie is the exception: it puts each sentence in its own piece, because the model drops words and adds long pauses when one call holds several sentences.
 3. A sentence that is longer than the limit is cut between words. Its pieces contain no other sentence.
 4. A word that is longer than the limit is cut between characters. Chinese and Japanese text has no spaces, so this rule applies to it.
@@ -182,6 +184,7 @@ The nine engines of the table below cut their text into pieces, one for each mod
 | Spark-TTS | 200 characters | `max_chunk_chars` | yes |
 | SuperTonic | 300 characters, 120 for Korean and Japanese | `max_chunk_chars` | yes |
 | OuteTTS | 30 words | `max_chunk_words`, or `max_chunk_chars` | yes |
+| MOSS-TTS-Nano | 75 SentencePiece tokens | `max_text_tokens` | yes |
 
 The key sets the limit for one call. A value below 1 is read as 1. A null value is read as an absent key. A value that is not a number raises `ValueError`, and the message names the key.
 
@@ -243,7 +246,7 @@ Each other registered adapter loads at least one voice of `phoonnx/voice_index/`
 | `yourtts` | `OpenVoiceOS-Model-Exports/yourtts-multi-graphemes` holds the model and six fixed-speaker configs, in English and Portuguese. The index has no entry for them. |
 | `zipvoice` | It clones from a reference clip and its transcript on each request, and the Phoonnx organisation has no converted ZipVoice model. |
 
-`tests/test_engine_coverage.py` fails when an adapter has no voice and is not in this table.
+`tests/engines/test_engine_coverage.py` fails when an adapter has no voice and is not in this table.
 
 #### Tiny Vanya
 
@@ -409,7 +412,7 @@ The table has one row for each name in the inference registry (`phoonnx.engines.
 | Id fixture | `yes` when a voice of `tests/fixtures/id_parity.json` loads with the adapter. |
 | Open task | The roadmap task that adds the first index voice of the adapter. |
 
-`python scripts/engine_matrix.py` writes the table. `tests/test_engine_matrix.py` fails when the table differs from the registries, and when an inference engine has no index voice and no open task. The open tasks are in `TRAINING_TASKS` and `VOICE_TASKS` in the script.
+`python scripts/engine_matrix.py` writes the table. `tests/scripts/test_engine_matrix.py` fails when the table differs from the registries, and when an inference engine has no index voice and no open task. The open tasks are in `TRAINING_TASKS` and `VOICE_TASKS` in the script.
 
 <!-- engine-matrix:begin -->
 | Architecture | Inference | Training | Export | Index voices | Id fixture | Open task |
@@ -546,10 +549,10 @@ syn = SynthesisConfig(
    - Use the [shared modules](#shared-modules) where they fit.
    - Write `detect()`, so that voices that do not name the engine find it.
    - Call `register_engine()` in your module, and import the module in `_register_builtins()` of `phoonnx/engines/__init__.py`. The steps below need a registered adapter.
-   - Add the name to `Engine` in `phoonnx/config.py` and to the `engine` enum of `phoonnx/config.schema.json`, in the same position. `tests/test_engine_registry.py` and `tests/test_voice_config_to_dict.py` check the two lists.
-   - Keep the data of one request off `self`. `tests/test_adapter_statelessness.py` checks this.
+   - Add the name to `Engine` in `phoonnx/config.py` and to the `engine` enum of `phoonnx/config.schema.json`, in the same position. `tests/engines/test_engine_registry.py` and `tests/runtime/test_voice_config_to_dict.py` check the two lists.
+   - Keep the data of one request off `self`. `tests/engines/test_adapter_statelessness.py` checks this.
    - Add a row to [Existing adapters](#existing-adapters).
-   - Add a voice to `phoonnx/voice_index/`. For an adapter with no voice, add a row to [Engines with no index voice](#engines-with-no-index-voice), to `NO_INDEX_VOICE` in `tests/test_engine_coverage.py` and to `VOICE_TASKS` in `scripts/engine_matrix.py`.
+   - Add a voice to `phoonnx/voice_index/`. For an adapter with no voice, add a row to [Engines with no index voice](#engines-with-no-index-voice), to `NO_INDEX_VOICE` in `tests/engines/test_engine_coverage.py` and to `VOICE_TASKS` in `scripts/engine_matrix.py`.
    - For a new folder in `scripts/conversion/`, add it to `CONVERSION_DIRS` in `scripts/engine_matrix.py`.
    - Run `python scripts/engine_matrix.py` to write the [architecture matrix](#architecture-matrix).
 

@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how to clone a voice with ZipVoice, configure its graphs, and train and export a ZipVoice model
-source: phoonnx/engines/zipvoice.py, phoonnx/voice.py, phoonnx_train/engines/zipvoice.py, phoonnx_train/zipvoice/lightning.py, scripts/conversion/zipvoice/
+source: phoonnx/engines/zipvoice.py, phoonnx/voice.py, phoonnx/reading.py, phoonnx_train/engines/zipvoice.py, phoonnx_train/zipvoice/lightning.py, scripts/conversion/zipvoice/
 generated: no
 verify: ! comm -23 <(grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' docs/training/engines/zipvoice.md | grep -vx -- --pre | sort -u) <(for m in preprocess train export_onnx; do .venv/bin/python -m phoonnx_train.$m --help; done | grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' | sort -u) | grep . && .venv/bin/python -W ignore -c "import inspect, re, sys; from phoonnx.engines.zipvoice import ZipVoiceAdapter; from phoonnx_train.zipvoice.lightning import ZipVoiceModule; p = open('docs/training/engines/zipvoice.md').read(); src = open('phoonnx/engines/zipvoice.py').read(); d = {**ZipVoiceAdapter().default_params(), 't_shift': float(re.search(r'get\(.t_shift., ([0-9.]+)\)', src).group(1)), 'target_rms': ZipVoiceAdapter.TARGET_RMS, 'feat_scale': ZipVoiceAdapter.FEAT_SCALE}; d.update({k: v.default for k, v in inspect.signature(ZipVoiceModule).parameters.items()}); rows = re.findall(r'^\| \x60(\w+)\x60 \| \x60([0-9.]+)\x60 \|', p, re.M); bad = [(k, v, d.get(k)) for k, v in rows if d.get(k) is None or float(v) != float(d[k])]; keys = re.findall(r'^    .(\w+).: .', p, re.M); bad += [k for k in keys if k not in re.findall(r'ep(?:\.get\(|\[).(\w+).', src)]; print(len(rows), len(keys), bad); sys.exit(bool(bad) or not rows or not keys)"
 see: ../../cloning.md, f5tts.md, chatterbox.md, ../training.md
