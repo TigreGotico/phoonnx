@@ -69,7 +69,6 @@ import onnxruntime
 
 from phoonnx.engines._sampling import NUCLEUS_HEAD, ranked, softmax
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
-from phoonnx.engines.text_chunks import word_split_chunks
 from phoonnx.engines.token_loop import decode, read_kv_shape
 from phoonnx.providers import make_session
 from phoonnx.util import LOG
@@ -141,7 +140,7 @@ class LlasaAdapter(BaseOnnxAdapter):
     anything that reaches ``token_ids_to_codes`` with an empty id list despite
     that mask (a zero ``max_new_tokens``, or a caller driving ``generate()``
     directly), and it still raises ``RuntimeError`` if every attempt comes back
-    empty — see the regression test in ``tests/test_llasa.py`` that forces this
+    empty — see the regression test in ``tests/engines/test_llasa.py`` that forces this
     path by monkeypatching ``token_ids_to_codes``.
     """
     PACE_CONTROL = False  # a codec language model: the model decides when the speech ends
@@ -154,9 +153,10 @@ class LlasaAdapter(BaseOnnxAdapter):
     #: hard ceiling on the AR loop; 50 tokens/s, so 1000 is ~20 s
     MAX_NEW_TOKENS = 1000
     #: characters of target text per model call — the LM degrades on long prompts
-    MAX_CHUNK_CHARS = 300
+    max_utterance_len = 300
     #: resample attempts when the LM ends the run before emitting any speech token
     MAX_ATTEMPTS = 3
+    paragraphs_end_pieces = False  # as NeuTTS: audio written token by token; a call of a few words is not measured
 
     def __init__(self):
         self.codec: Optional[onnxruntime.InferenceSession] = None
@@ -178,7 +178,7 @@ class LlasaAdapter(BaseOnnxAdapter):
             "temperature": 0.9,
             "top_p": 0.95,
             "max_new_tokens": float(self.MAX_NEW_TOKENS),
-            "max_chunk_chars": float(self.MAX_CHUNK_CHARS),
+            "max_chunk_chars": float(self.max_utterance_len),
         }
 
     def configure(self, voice_config: Any) -> None:
@@ -221,9 +221,6 @@ class LlasaAdapter(BaseOnnxAdapter):
                              f"available: {sorted(self.presets)}")
         return self.presets[name]
 
-    # trained at a 2048-token context: it drifts on long prompts
-    chunk_text = staticmethod(word_split_chunks)
-
     def build_prompt(self, target_text: str, reference_text: str = "") -> str:
         """The chat-template string the checkpoint was trained on.
 
@@ -249,9 +246,6 @@ class LlasaAdapter(BaseOnnxAdapter):
         """
         if self.tokenizer is None:
             raise RuntimeError("Llasa voice missing tokenizer_path in engine_params")
-        budget = int(self.MAX_CHUNK_CHARS)
-        if syn_config is not None:
-            budget = int(syn_config.extra.get("max_chunk_chars", budget))
         preset = self.resolve_preset(voice, syn_config)
         ref_text, ref_ids = "", []
         if preset is not None:
@@ -259,7 +253,7 @@ class LlasaAdapter(BaseOnnxAdapter):
             ref_ids = self.codes_to_token_ids(
                 list(preset.get("codes") or [])[:MAX_REFERENCE_CODES])
         out: List[List[int]] = []
-        for chunk in self.chunk_text(text, max(1, budget)):
+        for chunk in self.utterances(text, syn_config):
             prompt = self.build_prompt(chunk, ref_text)
             out.append(list(self.tokenizer.encode(prompt, add_special_tokens=False).ids) + ref_ids)
         return out
