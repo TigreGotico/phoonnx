@@ -62,7 +62,7 @@ test = [
     # CI runs the suite on two workers (pytest_args in build-tests.yml)
     "pytest-xdist",
     "jsonschema",
-    # tests/test_packaging_data.py builds a wheel with --no-isolation, so the
+    # tests/packaging/test_packaging_data.py builds a wheel with --no-isolation, so the
     # build backend must be installed here
     "build",
     "setuptools>=68",
@@ -90,10 +90,10 @@ test = [
     # >=0.0.2a297: euskaphone (scriptconv eu) needs it
     "text2spoken>=0.0.2a297",
     "bifonia>=0.7.0a1",
-    # tests/test_frontend_contract.py pins the stress call of lang_preprocess;
+    # tests/runtime/test_frontend_contract.py pins the stress call of lang_preprocess;
     # 0.0.3a42 is the first alpha that exports resolve_lang
     "stressonnx>=0.0.3a42",
-    # tests/test_frontend_contract.py pins the number and date calls of text2spoken
+    # tests/runtime/test_frontend_contract.py pins the number and date calls of text2spoken
     "numtag>=4.31.0a1",
     "chronologia>=0.60.13a1",
     "text2tashkeel>=0.3.1a3",
@@ -101,8 +101,8 @@ test = [
     # the voice-conversion end-to-end test runs the real engine (pure ONNX)
     "voiceclonnx>=0.0.3a3",
     "orthography2ipa>=12.1.0a2",
-    # tests/test_features_json.py runs the feature-table generator, and
-    # tests/test_segment_map.py cuts segments with its segment_spans();
+    # tests/train/test_features_json.py runs the feature-table generator, and
+    # tests/train/test_segment_map.py cuts segments with its segment_spans();
     # 3.0 puts a tone on its tone-bearing segment as four features
     "phonematcher>=3.3.0a1",
     "o2i-lexicons>=0.15.1a1",
@@ -110,7 +110,7 @@ test = [
     # >=1.0.1a1: the first alpha that imports with text2spoken>=0.0.2a297
     "euskaphone>=1.0.1a1",
     # the Kokoro-family voices phonemize through misaki. misaki declares
-    # Python <3.13, and its tests in tests/test_scriptconv_phonemizer_coverage.py
+    # Python <3.13, and its tests in tests/runtime/test_scriptconv_phonemizer_coverage.py
     # skip on 3.13 and later.
     "misaki[en]; python_version<'3.13'",
     "misaki[zh]; python_version<'3.13'",
@@ -128,7 +128,7 @@ test = [
     "pypinyin>=0.50",
     # cross-check reference for the Larynx/Mimic3 tokenization golden tests
     "gruut[en]>=2.3.0",
-    # the reference for tests/test_bpe_reader.py: phoonnx/_bpe.py must give
+    # the reference for tests/runtime/test_bpe_reader.py: phoonnx/_bpe.py must give
     # the same ids, because a wrong id makes wrong audio and no error
     "tokenizers",
     # onnx needs ml_dtypes.float4_e2m1fn (ml_dtypes 0.5), and ml_dtypes 0.5
@@ -136,7 +136,7 @@ test = [
     "onnx<1.18; python_version<'3.13'",
     "onnx>=1.18; python_version>='3.13'",
     "ml_dtypes>=0.5; python_version>='3.13'",
-    # tests/test_kittentts.py reads the KittenTTS symbol string with ast and
+    # tests/engines/test_kittentts.py reads the KittenTTS symbol string with ast and
     # compares it with the copy in export_kittentts.py
     "kittentts>=0.1.3",
     # the OmniVoice silence-trim tests run upstream's pydub path and the
