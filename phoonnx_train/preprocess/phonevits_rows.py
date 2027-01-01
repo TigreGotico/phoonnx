@@ -25,8 +25,9 @@ def phonevits_symbols(config_data: Dict[str, Any], utterances: List[Utterance],
     its feature vector. ``phoneme_type`` keeps the phonemizer that labelled the phones.
     The equal-vector pairs of the inventory are logged.
     """
-    from phoonnx_train.phonevits.units import (FIRST_GRAPHEME_ID, SPECIAL_IDS, equal_vector_pairs, feature_names,
-                                               phonematcher_version, segment_vector)
+    from phoonnx.phone_units import (FIRST_GRAPHEME_ID, SPECIAL_IDS, feature_names, phonematcher_version,
+                                     segment_vector)
+    from phoonnx_train.phonevits.units import equal_vector_pairs
 
     graphemes = sorted({c for utt in utterances for c in utt.prepared_text or "" if not c.isspace()})
     grapheme_map = {c: FIRST_GRAPHEME_ID + i for i, c in enumerate(graphemes)}
@@ -60,7 +61,8 @@ def phonevits_fields(utt: Utterance, units: List[Tuple[int, Optional[str]]], gra
     tokenization of *teacher_tokenizer* (a code point that it lacks is counted in
     *teacher_missing*), or absent.
     """
-    from phoonnx_train.phonevits.units import BOS, EOS, WORD, teacher_tokens
+    from phoonnx.phone_units import BOS, EOS, WORD
+    from phoonnx_train.phonevits.units import teacher_tokens
 
     text = utt.prepared_text or ""
     text_ids = [BOS] + [WORD if c.isspace() else grapheme_map[c] for c in text] + [EOS]
@@ -121,7 +123,7 @@ def prepare_phonevits(settings: Settings, config_data: Dict[str, Any], utterance
     teacher_tokenizer = None
     unreadable: Counter = Counter()
     teacher_missing: Counter = Counter()
-    from phoonnx_train.phonevits.units import phone_units
+    from phoonnx.phone_units import phone_units
     unit_lists = {id(utt): phone_units(utt.phonemes or (), joined=not utt.phonemes_precomputed,
                                        dropped=unreadable)
                   for utt in utterances}

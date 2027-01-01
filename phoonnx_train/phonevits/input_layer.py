@@ -5,7 +5,7 @@ from typing import Sequence
 import torch
 from torch import nn
 
-from phoonnx_train.phonevits.units import FIRST_GRAPHEME_ID, PHONE
+from phoonnx.phone_units import FIRST_GRAPHEME_ID, PHONE
 
 #: Rows of the kind embedding.
 PHONE_KIND = 2  # 0 is a special, 1 a grapheme

@@ -49,7 +49,7 @@ The normalization of numbers, dates and units is `text2spoken.normalize`. It run
 
 The loaders in `phoonnx/formats/` read the config of a voice (`build_voice_config`). `TTSVoice.load` opens the graph and selects the adapter in `open_session` — `phoonnx/loading.py`. A split voice that streams gets its streaming adapter from the `graphs_to_open` of its engine adapter (`VitsAdapter.graphs_to_open` — `phoonnx/engines/vits.py`, `VitsStreamingAdapter.graphs_to_open` — `phoonnx/engines/vits_streaming.py`). For every other voice, `detect_engine()` in `phoonnx/engines/__init__.py` selects the adapter, in this order:
 
-1. If the voice config names a registered engine in `engine`, phoonnx uses that adapter. A training-only engine, `phonevits`, raises `ValueError`.
+1. If the voice config names a registered engine in `engine`, phoonnx uses that adapter.
 2. If not, `detect_engine()` asks the registered adapters in order of `detect_priority`, lowest first. It returns the first adapter whose `detect()` accepts the config and the ONNX session.
 3. If no adapter accepts, phoonnx logs a warning and uses the VITS adapter.
 

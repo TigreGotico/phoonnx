@@ -6,9 +6,9 @@ import pytest
 
 phonematcher = pytest.importorskip("phonematcher")
 
-from phoonnx_train.phonevits.units import (  # noqa: E402
-    SPECIAL_IDS, equal_vector_pairs, feature_names, group_items, phone_units, readable_segment, segment_units, segment_vector,
-    teacher_tokens)
+from phoonnx.phone_units import (  # noqa: E402
+    SPECIAL_IDS, feature_names, group_items, phone_units, readable_segment, segment_units, segment_vector)
+from phoonnx_train.phonevits.units import equal_vector_pairs, teacher_tokens  # noqa: E402
 
 STRESS_1, STRESS_2, WORD, PHONE = 5, 6, 3, 4
 
@@ -94,6 +94,21 @@ def test_a_mark_never_joins_across_the_blank_stress_or_punctuation():
     for separator in (" ", "\u02c8", "\u02cc", ",", "."):
         assert group_items(["s", separator, "\u032f"]) == ["s", separator, "\u032f"]
     assert group_items(["\u032f", "s"]) == ["\u032f", "s"]
+
+
+def test_group_items_gives_nfc_items():
+    assert group_items(["c\u0327"]) == ["\u00e7"]
+
+
+def test_a_modifier_symbol_joins_its_base():
+    # the rhotic hook is of the Unicode category Sk
+    assert group_items(["a", "\u02de"]) == ["a\u02de"]
+
+
+def test_a_mark_after_a_stress_mark_never_joins_it():
+    assert group_items(["a", "\u02c8", "\u02d0"]) == ["a", "\u02c8", "\u02d0"]
+    # a step mark adds no segment, so only the stress rule keeps it apart
+    assert group_items(["a", "\u02c8", "\ua71c"]) == ["a", "\u02c8", "\ua71c"]
 
 
 def test_a_mark_after_a_blank_is_dropped_and_counted_not_joined_to_the_word_before():

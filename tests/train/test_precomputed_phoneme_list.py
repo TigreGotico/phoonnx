@@ -77,7 +77,7 @@ class TestLoader(unittest.TestCase):
 
 class TestWordSpans(unittest.TestCase):
     def test_the_spanish_example_has_ten_spans_aligned_to_its_ten_words(self):
-        from phoonnx_train.phonevits.units import BOS, EOS, FIRST_GRAPHEME_ID, WORD, phone_units
+        from phoonnx.phone_units import BOS, EOS, FIRST_GRAPHEME_ID, WORD, phone_units
         tokens = with_blanks(WORDS)
         graphemes = {c: FIRST_GRAPHEME_ID + i for i, c in enumerate(sorted({c for c in TEXT if c != " "}))}
         utt = Utterance(TEXT, Path("a.wav"), phonemes=tokens, phonemes_precomputed=False, prepared_text=TEXT)

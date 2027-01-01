@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Mapping, Optional
 
 import torch
 
-from phoonnx_train.phonevits.units import PHONE, SPECIAL_IDS
+from phoonnx.phone_units import PHONE, SPECIAL_IDS
 
 _LOGGER = logging.getLogger("phonevits.warmstart")
 

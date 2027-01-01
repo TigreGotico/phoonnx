@@ -109,6 +109,7 @@ missing, the voice load stops with an `ImportError` that names the package (see
 | `pockettts` | Nothing. phoonnx reads Pocket TTS voice states itself. | nothing |
 | `omnivoice` | Faster silence trimming for OmniVoice (a pure-numpy fallback runs without it) | `pydub` |
 | `indic-parler` | The Indic Parler tokenizers | `tokenizers` |
+| `phonevits` | Limits `phonematcher` to the 3.x releases for a [PhoneVITS](training/phonevits.md#synthesis) voice. The base install has `phonematcher` | `phonematcher<4` |
 | `chatterbox-multilingual` | Chatterbox per-language script transforms (ja/zh) | `pykakasi`, `spacy-pkuseg` |
 | `cjk` | Same CJK script-transform deps as `chatterbox-multilingual`, under a shorter name | `pykakasi`, `spacy-pkuseg` |
 | `o2i` | The multilingual data-driven IPA backend | `orthography2ipa`, `o2i-lexicons` |

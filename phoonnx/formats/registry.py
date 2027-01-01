@@ -112,7 +112,7 @@ def build_voice_config(config: Dict[str, Any],
     companion file that was not given, or when neither the config nor its format
     gives a sample rate.
     """
-    from phoonnx.config import DEFAULT_HOP_LENGTH, VoiceConfig
+    from phoonnx.config import DEFAULT_HOP_LENGTH, PHONEVITS_KEYS, VoiceConfig
 
     # before the loaders, which write a sample rate into this section
     if config.get("audio", {}) is None:
@@ -165,6 +165,8 @@ def build_voice_config(config: Dict[str, Any],
         phonemizer_model=config.get("phonemizer_model"),
         keep_punctuation=bool(config.get("keep_punctuation", loaded.keep_punctuation)),
         text_casing=config.get("text_casing", "ignore"),
+        phonevits={key: config[key] for key in PHONEVITS_KEYS
+                   if key in config and loaded.engine == Engine.PHONEVITS},
         phonemizer_identity=config.get("phonemizer_identity"),
         phonemizer_identity_by_lang=config.get("phonemizer_identity_by_lang") or {},
         phoneme_type=loaded.phoneme_type,
