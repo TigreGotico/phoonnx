@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any, Dict, Mapping, Optional, Tuple
 
 import numpy as np
 
+from phoonnx import audio_fx
 from phoonnx.audio import level_audio, resample
 from phoonnx.config import SynthesisConfig, VoiceConfig
 from phoonnx.encoders import Utterance
@@ -74,9 +75,11 @@ def with_params(syn_config: SynthesisConfig, utterance: Utterance) -> SynthesisC
 
 
 def level_engine_audio(audio: np.ndarray, config: VoiceConfig, adapter: BaseOnnxAdapter,
-                       syn_config: SynthesisConfig, model_path: Optional[str]) -> np.ndarray:
+                       syn_config: SynthesisConfig, model_path: Optional[str],
+                       stretch: float = 1.0) -> np.ndarray:
     """The engine's *audio* levelled, scaled by ``syn_config.audio.volume`` and clipped to [-1, 1].
 
+    One channel of samples is first time-stretched by *stretch* (:func:`pace_stretch`).
     The adapter's ``output_gain`` for the parameters of the call also scales it.
 
     Raises :class:`NonFiniteAudioError` when the engine returned NaN or inf, which
@@ -84,6 +87,10 @@ def level_engine_audio(audio: np.ndarray, config: VoiceConfig, adapter: BaseOnnx
     """
     if not np.isfinite(audio).all():
         raise NonFiniteAudioError(model_path or "<voice>")
+    if stretch != 1.0:  # after the check: a stretch turns NaN into silence
+        mono = np.squeeze(np.asarray(audio, dtype=np.float32))
+        if mono.ndim <= 1:
+            audio = audio_fx.time_stretch(mono.reshape(-1), stretch, config.sample_rate)
     audio = level_audio(audio, syn_config, config.sample_rate)
     volume = syn_config.audio.volume
     if isinstance(adapter, BaseOnnxAdapter):
