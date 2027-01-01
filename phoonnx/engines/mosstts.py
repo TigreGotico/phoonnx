@@ -59,9 +59,9 @@ Two deliberate divergences from upstream:
 * **No WeTextProcessing.** Upstream normalizes text with WeTextProcessing (a heavy
   pynini/CJK-oriented dependency). phoonnx has its own preprocessing pipeline
   (``prepare_text``) and applies it before ``encode_text`` is ever called, so this
-  adapter only adds the token-budget chunking upstream also does — sentence-split with
-  the same ``quebra_frases`` splitter every other phoonnx engine uses, packed to
-  ``max_text_tokens`` SentencePiece tokens per model call.
+  adapter only adds the token-budget chunking upstream also does:
+  :func:`~phoonnx.engines.text_chunks.chunk_text`, with ``max_text_tokens``
+  SentencePiece tokens per model call.
 * **Whole-utterance codec decode.** The codec also ships a streaming
   ``decode_step`` graph with 4 transformer offsets + 12 attention caches; it exists to
   emit audio while the LM is still generating. phoonnx's ``synthesize`` returns a
@@ -75,9 +75,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import onnxruntime
-from quebra_frases import span_indexed_sentence_tokenize
 
-from phoonnx.audio_fx import resample_rate
+from phoonnx.audio import resample
 from phoonnx.engines._sampling import softmax
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
 from phoonnx.providers import make_session
@@ -179,6 +178,9 @@ class MossTTSNanoAdapter(BaseOnnxAdapter):
     MAX_NEW_FRAMES = 375
     #: SentencePiece tokens per model call (upstream's voice-clone chunk budget)
     MAX_TEXT_TOKENS = 75
+    max_utterance_len = MAX_TEXT_TOKENS
+    utterance_len_keys = ("max_text_tokens",)
+    paragraphs_end_pieces = False  # the model adds words on a call of a few tokens
 
     def __init__(self):
         self.decode_step: Optional[onnxruntime.InferenceSession] = None
@@ -240,54 +242,21 @@ class MossTTSNanoAdapter(BaseOnnxAdapter):
     # ------------------------------------------------------------------
     # text
     # ------------------------------------------------------------------
-    def encode_text(self, text: str, voice: Any, syn_config: Any) -> List[List[int]]:
-        """SentencePiece-tokenize *text*, one id list per model call.
+    def utterance_length(self, text: str) -> int:
+        return len(self._encode(text))
 
-        MOSS-TTS-Nano degrades on long prompts, so upstream chunks by a token budget.
-        Sentences come from the same ``quebra_frases`` splitter the rest of phoonnx
-        uses; they are then packed greedily up to ``max_text_tokens`` tokens.
+    def encode_text(self, text: str, voice: Any, syn_config: Any) -> List[List[int]]:
+        """SentencePiece ids of *text*, one list per model call.
+
+        MOSS-TTS-Nano degrades on long prompts, so upstream chunks by a token budget:
+        ``max_text_tokens``.
         """
         if self.sp is None:
             raise RuntimeError("MOSS-TTS-Nano voice missing sp_model_path in engine_params")
-        budget = self.MAX_TEXT_TOKENS
-        if syn_config is not None:
-            budget = int(syn_config.extra.get("max_text_tokens", budget))
-        return self._chunk(text, max(1, budget))
+        return [self._encode(piece) for piece in self.utterances(text, syn_config)]
 
     def _encode(self, text: str) -> List[int]:
         return self.sp.Encode(text)
-
-    def _chunk(self, text: str, budget: int) -> List[List[int]]:
-        """Pack whole sentences into chunks of at most ``budget`` tokens.
-
-        A chunk is encoded from its slice of ``text``, so the gap between two
-        sentences stays as the text has it: none in Chinese or Japanese, a space
-        in Latin script. A sentence longer than the budget is hard-split.
-        """
-        text = (text or "").strip()
-        if not text:
-            return []
-        chunks: List[List[int]] = []
-        current: List[int] = []
-        start = end = None
-        for sentence_start, sentence_end, sentence in (
-                span_indexed_sentence_tokenize(text) or [(0, len(text), text)]):
-            if not sentence.strip():
-                continue
-            if start is not None:
-                joined = self._encode(text[start:sentence_end].strip())
-                if len(joined) <= budget:
-                    current, end = joined, sentence_end
-                    continue
-                chunks.append(current)
-            start, end = sentence_start, sentence_end
-            current = self._encode(text[start:end].strip())
-            if len(current) > budget:
-                chunks.extend(current[i:i + budget] for i in range(0, len(current), budget))
-                start = None
-        if start is not None:
-            chunks.append(current)
-        return chunks
 
     # ------------------------------------------------------------------
     # prompt construction
@@ -326,7 +295,7 @@ class MossTTSNanoAdapter(BaseOnnxAdapter):
     def encode_reference(self, audio: np.ndarray, sr: int) -> List[List[int]]:
         """Reference clip -> RVQ-16 prompt codes. Mono is duplicated to stereo, since
         the tokenizer was trained on 2-channel 48 kHz audio."""
-        wav = resample_rate(np.asarray(audio, np.float32).reshape(-1), int(sr), SAMPLE_RATE)
+        wav = resample(np.asarray(audio, np.float32).reshape(-1), int(sr), SAMPLE_RATE)
         stereo = np.repeat(wav[None, None, :], CHANNELS, axis=1).astype(np.float32)
         codes, lengths = self.codec_encode.run(None, {
             "waveform": stereo,

@@ -1,0 +1,517 @@
+"""The preprocess command and its options."""
+import os
+from collections import Counter
+from pathlib import Path
+from typing import Dict, Optional, Tuple
+
+import click
+
+from phoonnx.config import PhonemeType, Alphabet, lang_key
+from phoonnx_train.preprocess.pipeline import run
+from phoonnx_train.preprocess.settings import Settings
+
+
+def _parse_lang_id_map(ctx: click.Context, param: click.Parameter, text: Optional[str]) -> Dict[str, int]:
+    """The map of ``--lang-id-map``: ``'pt=0,pt-PT=1'`` gives ``{"pt": 0, "pt-PT": 1}``."""
+    if not text:
+        return {}
+    try:
+        pairs = [(code.strip(), int(ident)) for code, ident in
+                 (item.split("=") for item in text.split(","))]
+    except ValueError:
+        pairs = []
+    if not pairs or any(not code or ident < 0 for code, ident in pairs):
+        raise click.BadParameter(f"needs LANGUAGE=ID pairs separated by commas, with ids from 0; got {text!r}",
+                                 param_hint="--lang-id-map")
+    seen = Counter(lang_key(code) for code, _ in pairs)
+    repeated = [code for code, _ in pairs if seen[lang_key(code)] > 1]
+    if repeated:
+        raise click.BadParameter(f"has one language more than once: {', '.join(repeated)}",
+                                 param_hint="--lang-id-map")
+    return dict(pairs)
+
+
+@click.command(context_settings={"help_option_names": ["-h", "--help"]})
+@click.option(
+    "-i",
+    "--input-dir",
+    "input_sources",
+    multiple=True,
+    required=True,
+    help="Dataset source. Repeatable (or comma-separated) to merge multiple "
+         "datasets; per-source speaker ids are namespaced to avoid collisions. "
+         "A source may be an LJSpeech-style directory (metadata.csv + wav(s)/), "
+         "a .jsonl file, a .parquet file / shard glob / directory of shards, or "
+         "a Hugging Face 'org/name' repo id (see --dataset-format).",
+)
+@click.option(
+    "--dataset-format",
+    "dataset_format",
+    type=click.Choice(["auto", "ljspeech", "jsonl", "parquet", "hf"]),
+    default="auto",
+    show_default=True,
+    help="Input format. 'auto' detects from each source: a directory with "
+         "metadata.csv -> ljspeech; a .jsonl file -> jsonl; a .parquet file, "
+         "shard glob, or directory of shards -> parquet; an 'org/name' string "
+         "that is not an existing path -> hf.",
+)
+@click.option("--text-column", "text_column", default=None,
+              help="Column holding transcript text (jsonl/parquet/hf). "
+                   "Default: first of text, sentence, transcription, transcript.")
+@click.option("--audio-column", "audio_column", default=None,
+              help="Column holding audio path or embedded bytes "
+                   "(jsonl/parquet/hf). Default: audio.")
+@click.option("--speaker-column", "speaker_column", default=None,
+              help="Column holding the speaker label (jsonl/parquet/hf). "
+                   "Default: first of speaker, speaker_id.")
+@click.option("--phonemes-column", "phonemes_column", default=None,
+              help="Opt-in: column holding precomputed phoneme symbols, a "
+                   "whitespace-separated string or a list with one symbol for "
+                   "each element (jsonl/parquet/hf). Rows with a non-empty "
+                   "value skip phonemization and are used verbatim; their "
+                   "symbols are validated against the final phoneme map.")
+@click.option("--lang-column", "lang_column", default=None,
+              help="Column holding a per-row language code (jsonl/parquet/hf). "
+                   "Carried through into dataset.jsonl extras. Default: unset.")
+@click.option("--resume", "resume", is_flag=True,
+              help="Skip rows already present (by row_id/audio path) in an "
+                   "existing output dataset.jsonl and append only new rows. "
+                   "Writes are atomic (temp file + rename). Incompatible with "
+                   "--corpus-only-map, which cannot be reconstructed from "
+                   "already-written rows.")
+@click.option("--metrics-out", "metrics_out", type=click.Path(dir_okay=False, path_type=Path),
+              default=None,
+              help="Write every computed --filter metric value per row_id to "
+                   "this parquet sidecar during filtering.")
+@click.option("--metrics-in", "metrics_in", type=click.Path(exists=True, dir_okay=False, path_type=Path),
+              default=None,
+              help="Read a previously written metrics sidecar; with "
+                   "--filter-from-columns its values are preferred over "
+                   "recomputation.")
+@click.option("--filter-from-columns", "filter_from_columns", is_flag=True,
+              help="Make --filter prefer a per-row value from a dataset column "
+                   "of the same name (or from --metrics-in) before computing it "
+                   "on demand.")
+@click.option(
+    "-o",
+    "--output-dir",
+    "output_dir",
+    type=click.Path(file_okay=False, path_type=Path),
+    required=True,
+    help="Directory to write output files for training (config.json, dataset.jsonl)",
+)
+@click.option(
+    "-l",
+    "--language",
+    "language",
+    required=True,
+    help="phonemizer language code (e.g., 'en', 'es', 'fr')",
+)
+@click.option(
+    "-c",
+    "--prev-config",
+    "prev_config",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    default=None,
+    help="Optional path to a previous config.json from which to reuse phoneme_id_map. (for fine-tuning only)",
+)
+@click.option(
+    "--drop-extra-phonemes",
+    "drop_extra_phonemes",
+    type=bool,
+    default=True,
+    help="If training data has more symbols than base model, discard new symbols. (for fine-tuning only)",
+)
+@click.option(
+    "--corpus-only-map",
+    "corpus_only_map",
+    is_flag=True,
+    default=False,
+    help="Build the phoneme map only from symbols present in the corpus, instead of "
+         "seeding it with the full default IPA table. Symbols outside the map fail at "
+         "tokenization instead of mapping to embeddings the model never trained. "
+         "Models preprocessed this way can only be fine-tuned from configs with a "
+         "compatible (subset) map.",
+)
+@click.option(
+    "--segment-map",
+    "segment_map",
+    is_flag=True,
+    default=False,
+    help="Give each phoneme segment one id: a symbol with its combining marks, "
+         "its attaching modifier letters (ʲ ː ʰ ...), and the symbol joined by a "
+         "tie bar. A features.json table needs this, because it describes whole "
+         "segments. Implies --corpus-only-map.",
+)
+@click.option(
+    "-r",
+    "--sample-rate",
+    "sample_rate",
+    type=int,
+    default=22050,
+    help="Target sample rate for voice (hertz, Default: 22050)",
+)
+@click.option(
+    "--cache-dir",
+    "cache_dir",
+    type=click.Path(file_okay=False, path_type=Path),
+    default=None,
+    help="Directory to cache processed audio files. Defaults to <output-dir>/cache/<sample-rate>.",
+)
+@click.option(
+    "-w",
+    "--max-workers",
+    "max_workers",
+    type=click.IntRange(min=1),
+    default=os.cpu_count() or 1,
+    help="Maximum number of worker processes to use for parallel processing. Defaults to CPU count.",
+)
+@click.option(
+    "--single-speaker",
+    "single_speaker",
+    is_flag=True,
+    help="Force treating the dataset as single speaker, ignoring metadata speaker columns.",
+)
+@click.option(
+    "--speaker-id",
+    "speaker_id",
+    type=int,
+    default=None,
+    help="Write a fixed speaker ID (0, 1, etc.) in each row of a single speaker dataset. "
+         "The trained voice still has one speaker and no speaker input.",
+)
+@click.option(
+    "--phoneme-type",
+    "phoneme_type",
+    type=click.Choice([p.value for p in PhonemeType]),
+    default=PhonemeType.ESPEAK.value,
+    help="Type of phonemes to use.",
+)
+@click.option(
+    "--alphabet",
+    "alphabet",
+    type=click.Choice([a.value for a in Alphabet]),
+    default=Alphabet.IPA.value,
+    help="Phoneme alphabet to use (e.g., IPA).",
+)
+@click.option(
+    "--phonemizer-model",
+    "phonemizer_model",
+    default="",
+    help="Path or name of a custom phonemizer model, if applicable.",
+)
+@click.option(
+    "--text-casing",
+    "text_casing",
+    type=click.Choice(("ignore", "lower", "upper", "casefold")),
+    default="ignore",
+    help="Casing applied to utterance text before phonemization.",
+)
+@click.option(
+    "--dataset-name",
+    "dataset_name",
+    default=None,
+    help="Name of dataset to put in config (default: name of <output_dir>/../).",
+)
+@click.option(
+    "--audio-quality",
+    "audio_quality",
+    default=None,
+    help="Audio quality description to put in config (default: name of <output_dir>).",
+)
+@click.option(
+    "--skip-audio",
+    "skip_audio",
+    is_flag=True,
+    help="Do not preprocess or cache audio files.",
+)
+@click.option(
+    "--phonevits",
+    "phonevits",
+    is_flag=True,
+    help="Write the PhoneVITS fields of each utterance: text_ids, phone_ids, segment_index "
+         "and word_spans, and the grapheme ids, the feature names and the segment inventory "
+         "in config.json. See docs/training/preprocess.md.",
+)
+@click.option(
+    "--teacher-config",
+    "teacher_config",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    default=None,
+    help="PhoneVITS: the config.json of the VITS voice that is the consistency teacher. "
+         "Each row gets teacher_ids, the phones in the tokenization of its phoneme_id_map. "
+         "A row with a phoneme_ids column keeps that column instead.",
+)
+@click.option(
+    "--allow-unreadable",
+    "allow_unreadable",
+    is_flag=True,
+    help="PhoneVITS: go on when phonematcher cannot read a phone item. Without it the run fails "
+         "and names each symbol with its count.",
+)
+@click.option(
+    "--allow-teacher-gaps",
+    "allow_teacher_gaps",
+    is_flag=True,
+    help="PhoneVITS: go on when the teacher has no symbol for a phone code point. Without it the "
+         "run fails and names each code point with its count.",
+)
+@click.option(
+    "--debug",
+    "debug",
+    is_flag=True,
+    help="Print DEBUG messages to the console.",
+)
+@click.option(
+    "--add-diacritics",
+    "add_diacritics",
+    is_flag=True,
+    help="Add diacritics to text (phonemizer specific, e.g., to denote stress).",
+)
+@click.option(
+    "--keep-punctuation/--no-keep-punctuation",
+    "keep_punctuation",
+    default=True,
+    show_default=True,
+    help="Keep clause punctuation (, . ? ! : ;) in the phonemes, as Piper does. "
+         "Recorded in config.json so synthesis feeds the model the same symbols. "
+         "--resume keeps whatever the existing config.json recorded.",
+)
+@click.option(
+    "--jsonl-audio-path",
+    default=None,
+    help="Replace the base folder of each audio_path in dataset.jsonl: the parent of the "
+         "folder that holds every audio file. In a dataset directory, that folder is the top "
+         "folder with the audio, such as wav/, so the base is the dataset directory. "
+         "The rest of each path stays."
+)
+@click.option(
+    "--jsonl-audio-spec-path",
+    default=None,
+    help="Replace the base folder of each cache path in dataset.jsonl, such as audio_norm_path, "
+         "audio_spec_path and the d_vector_path of --engine yourtts: "
+         "the parent of --cache-dir, or --output-dir when --cache-dir is not given. "
+         "The rest of each path stays."
+)
+@click.option(
+    "--engine",
+    default=None,
+    help="run this training engine's extra feature extraction per utterance "
+         "(e.g. 'yourtts' d-vectors, 'fastpitch' F0) and record the produced "
+         "fields in dataset.jsonl",
+)
+@click.option(
+    "--speaker-encoder-path",
+    default=None,
+    help="[--engine yourtts] path to the Coqui ResNet ONNX speaker encoder "
+         "used to compute d-vectors",
+)
+@click.option(
+    "--language-id",
+    default=None,
+    type=int,
+    help="Language id recorded on every utterance, for a voice with a language "
+         "input. Default with --lang-id-map: the id of --language.",
+)
+@click.option(
+    "--lang-id-map",
+    "lang_id_map",
+    default=None,
+    callback=_parse_lang_id_map,
+    help="The languages of a voice with a language input and their ids, such as "
+         "'pt=0,pt-PT=1,pt-BR=2'. config.json records them as lang_id_map, with "
+         "num_langs. Give the same map for each language of the voice.",
+)
+@click.option(
+    "--num-langs",
+    "num_langs_flag",
+    type=click.IntRange(min=1),
+    default=None,
+    help="The number of languages of the voice, when it is larger than the highest id of "
+         "the language map plus one: a checkpoint with ids that have no rows. config.json records "
+         "it as num_langs. Default: the highest id of the map plus one.",
+)
+@click.option(
+    "--f0-method",
+    "f0_method",
+    default="pyin",
+    type=click.Choice(["pyin", "dio", "harvest"]),
+    show_default=True,
+    help="[--engine fastpitch/speedyspeech/mixer] ground-truth F0 (pitch) "
+         "extractor: 'pyin' (librosa, default, no extra native dependency) "
+         "or 'dio'/'harvest' (WORLD via pyworld, ~50x faster at "
+         "preprocessing time, requires the 'train-pyworld' extra). Must "
+         "match the f0_method the training engine config uses, since it "
+         "selects which F0 sidecar cache filename is read at train time.",
+)
+@click.option(
+    "--filter",
+    "quality_filters",
+    multiple=True,
+    metavar="COLUMN:MIN:MAX",
+    help="Drop utterances outside [MIN, MAX] on an on-demand-computed quality "
+         "metric. Repeatable; a sample must pass every --filter to be kept. "
+         "MIN or MAX may be empty for unbounded on that side. Metrics are "
+         "computed fresh per sample (not read from precomputed dataset "
+         "columns): 'wpm' (words per minute, arithmetic), 'snr' (energy-based "
+         "signal-to-noise dB estimate, arithmetic), 'clipping' (fraction of "
+         "near-full-scale samples, arithmetic), 'is_music_like' (0/1 "
+         "onset-rhythmicity heuristic, not a trained classifier -- roughly "
+         "25-30% error rate at any threshold, a coarse pre-filter only), "
+         "'vad_ratio' (speech-activity fraction via vadonnx, see "
+         "--vad-model), 'speaker_consistency' (min pairwise cosine "
+         "similarity between windows via speakeronnx, see --speaker-model), "
+         "'utmos' (speechonnxmetrics UTMOS naturalness), 'dnsmos_sig'/'dnsmos_bak'/"
+         "'dnsmos_ovrl' (DNSMOS P.835), 'plcmos' (packet-loss-concealment "
+         "quality, catches VoIP/dropped-packet artifacts), 'aecmos' "
+         "(echo-cancellation quality, catches speakerphone/echo artifacts; "
+         "plcmos/aecmos are most relevant to call-based corpora and require "
+         "the 'speechmos' package), 'wer' (word error rate of an onnx_asr "
+         "transcription against the sample's own text, see --asr-model; the "
+         "most expensive filter, always evaluated last). Referencing an "
+         "unknown column warns and skips that filter instead of failing. "
+         "Examples: --filter utmos:3.0: --filter wpm:80:400 "
+         "--filter is_music_like:0:0 --filter snr:15: --filter clipping:0:0.01 "
+         "--filter vad_ratio:0.5: --filter speaker_consistency:0.6: "
+         "--filter plcmos:3.0: --filter aecmos:3.0: --filter wer:0:0.3",
+)
+@click.option(
+    "--vad-model",
+    "vad_model",
+    default="silero",
+    show_default=True,
+    help="vadonnx model name used by the 'vad_ratio' quality filter.",
+)
+@click.option(
+    "--speaker-model",
+    "speaker_model",
+    default="wespeaker-resnet34",
+    show_default=True,
+    help="speakeronnx model name used by the 'speaker_consistency' quality filter.",
+)
+@click.option(
+    "--asr-model",
+    "asr_model",
+    default="whisper-base",
+    show_default=True,
+    help="Model identifier or path loadable via onnx_asr.load_model(), used "
+         "by the 'wer' quality filter. Must be onnx-asr-compatible; an "
+         "unloadable value fails loudly instead of silently skipping 'wer'.",
+)
+@click.option(
+    "--leak-hashes",
+    "leak_hashes",
+    multiple=True,
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    help="Hash list of a test set (TSV: sha256, n_words, split, lect, id; such as the pt-gold "
+         "test_hashes.tsv). Repeatable. A row whose text is a test row is a leak: the run stops "
+         "with exit code 1 before it phonemizes, and again before it renames dataset.jsonl. "
+         "See docs/training/preprocess.md, 'Test-set leak check'.",
+)
+@click.option(
+    "--drop-leaks",
+    "drop_leaks",
+    is_flag=True,
+    help="With --leak-hashes: drop the leaking rows and continue, instead of stopping.",
+)
+@click.option(
+    "--fail-on-contained",
+    "fail_on_contained",
+    is_flag=True,
+    help="With --leak-hashes: a test word or phrase inside a longer text is also a leak. "
+         "Use it when the phone labels come from a lexicon that holds the gold IPA.",
+)
+def cli(
+    input_sources: Tuple[str, ...],
+    dataset_format: str,
+    text_column: Optional[str],
+    audio_column: Optional[str],
+    speaker_column: Optional[str],
+    phonemes_column: Optional[str],
+    lang_column: Optional[str],
+    resume: bool,
+    metrics_out: Optional[Path],
+    metrics_in: Optional[Path],
+    filter_from_columns: bool,
+    output_dir: Path,
+    language: str,
+    prev_config: Path,
+    drop_extra_phonemes: bool,
+    corpus_only_map: bool,
+    segment_map: bool,
+    sample_rate: int,
+    cache_dir: Optional[Path],
+    max_workers: Optional[int],
+    single_speaker: bool,
+    speaker_id: Optional[int],
+    phoneme_type: str,
+    alphabet: str,
+    phonemizer_model: str,
+    text_casing: str,
+    dataset_name: Optional[str],
+    audio_quality: Optional[str],
+    skip_audio: bool,
+    phonevits: bool,
+    teacher_config: Optional[Path],
+    allow_unreadable: bool,
+    allow_teacher_gaps: bool,
+    debug: bool,
+    add_diacritics: bool,
+    keep_punctuation: bool,
+    jsonl_audio_path: Optional[str],
+    jsonl_audio_spec_path: Optional[str],
+    engine: Optional[str],
+    speaker_encoder_path: Optional[str],
+    language_id: Optional[int],
+    lang_id_map: Dict[str, int],
+    num_langs_flag: Optional[int],
+    f0_method: str,
+    quality_filters: Tuple[str, ...],
+    vad_model: str,
+    speaker_model: str,
+    asr_model: str,
+    leak_hashes: Tuple[Path, ...],
+    drop_leaks: bool,
+    fail_on_contained: bool,
+) -> None:
+    """
+    Preprocess a TTS dataset into a JSONL and config suitable for training a VITS-style model.
+    
+    Builds a phoneme map, phonemizes texts, optionally normalizes audio, and writes a phoonnx-compatible
+    config.json and dataset.jsonl in the output directory.
+    
+    Parameters:
+        input_dir (Path): Root directory of the input dataset (e.g., LJSpeech-style).
+        output_dir (Path): Directory where output config and dataset files will be written.
+        language (str): Language code used by the phonemizer.
+        prev_config (Path): Path to a previous dataset config to load an existing phoneme map (for finetuning).
+        drop_extra_phonemes (bool): If True, discard phonemes that differ from prev_config to allow finetuning.
+        sample_rate (int): Target audio sample rate for normalization.
+        cache_dir (Optional[Path]): Directory to store cached normalized audio and spectrograms (defaults to output_dir/cache/<sample_rate>).
+        max_workers (Optional[int]): Number of worker processes to use for phonemization and audio processing (defaults to CPU count).
+        single_speaker (bool): Treat the entire dataset as a single speaker (overrides per-utterance speaker labels).
+        speaker_id (Optional[int]): Fixed speaker ID to assign to all utterances (cannot be used with --single-speaker).
+        phoneme_type (str): Phoneme type identifier used to initialize the phonemizer.
+        alphabet (str): Alphabet identifier (e.g., IPA) used by the phonemizer.
+        phonemizer_model (str): Model name or identifier for the phonemizer.
+        text_casing (str): Text casing transform to apply before phonemization (e.g., "lower", "upper", "casefold").
+        dataset_name (Optional[str]): Optional dataset name to store in the generated config (defaults to output directory name).
+        audio_quality (Optional[str]): Optional audio quality label stored in the generated config.
+        skip_audio (bool): If True, skip audio processing and only phonemize text.
+        debug (bool): Enable debug logging.
+        add_diacritics (bool): Instruct the inference settings in the config to add diacritics.
+        keep_punctuation (bool): Keep clause punctuation in the phonemes and record it in the config.
+        jsonl_audio_path (Optional[str]): Optional base path override for audio paths written into dataset.jsonl.
+        jsonl_audio_spec_path (Optional[str]): Optional base path override for the cache paths in dataset.jsonl.
+        quality_filters (Tuple[str, ...]): Repeatable 'column:min:max' quality-metric filters (e.g. 'utmos:3.0:'),
+            applied at manifest-load time before phonemization/audio caching. See phoonnx_train.quality_filter.
+        vad_model (str): vadonnx model name used by the 'vad_ratio' quality filter.
+        speaker_model (str): speakeronnx model name used by the 'speaker_consistency' quality filter.
+        asr_model (str): Model identifier/path loadable via onnx_asr.load_model(), used by the 'wer' quality filter.
+
+    Raises:
+        click.Abort: If mutually exclusive CLI options are provided (e.g., both --single-speaker and --speaker-id).
+        ValueError: If finetuning with a previous config and the new dataset contains phonemes not present in that config and drop_extra_phonemes is False.
+    """
+    # the parameters are the only locals here, and each names a field of Settings
+    run(Settings(**locals()))
