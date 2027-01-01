@@ -119,7 +119,7 @@ def test_a_missing_file_gives_one_line(tmp_path, missing):
 
     assert done.returncode == 1
     # onnxruntime can write device warnings to stderr when it is imported
-    own = [line for line in done.stderr.splitlines() if "onnxruntime" not in line]
+    own = [line for line in done.stderr.splitlines() if "[W:onnxruntime:" not in line]
     assert own == [f"[Errno 2] No such file or directory: '{tmp_path / 'absent'}'"]
 
 
