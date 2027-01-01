@@ -30,7 +30,6 @@ from phoonnx.engines.base import AdapterSynthesisRequest, BaseOnnxAdapter
 from scriptconv.phonemizers.base import BasePhonemizer, PhonemizedChunks
 from phoonnx.providers import ProviderSpec
 from phoonnx.request import build_request, language_id
-from phoonnx import audio_fx
 from phoonnx.ssml import parse_ssml
 from phoonnx.ssml.render import Renderer
 from phoonnx.language_readers import LanguageReaders
@@ -411,16 +410,10 @@ class TTSVoice:
             utterance.ids, engine_config, include_alignments, utterance.streams,
             text=utterance.text)
 
-        mono = np.squeeze(np.asarray(audio, dtype=np.float32))
-        if factor != 1.0 and mono.ndim <= 1:  # a stretch is for one channel of samples
-            mono = mono.reshape(-1)
-            stretched = audio_fx.time_stretch(mono, factor, self.config.sample_rate)
-            if phoneme_id_samples is not None:
-                phoneme_id_samples = stretched_counts(phoneme_id_samples,
-                                                       len(stretched) / max(1, mono.size))
-            audio = stretched
-
-        audio = level_engine_audio(audio, self.config, self.adapter, syn_config, self.model_path)
+        spoken = np.size(audio)
+        audio = level_engine_audio(audio, self.config, self.adapter, syn_config, self.model_path, factor)
+        if factor != 1.0 and phoneme_id_samples is not None:
+            phoneme_id_samples = stretched_counts(phoneme_id_samples, audio.size / max(1, spoken))
 
         ids = list(utterance.ids)
         phoneme_alignments = None

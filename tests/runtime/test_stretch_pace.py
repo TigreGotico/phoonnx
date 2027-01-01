@@ -12,6 +12,7 @@ from phoonnx.engines import get_adapter, list_engines
 from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.engines.supertonic import SuperTonicAdapter
 from phoonnx.engines.vits import VitsAdapter
+from phoonnx.errors import NonFiniteAudioError
 from phoonnx.postprocess import voice_length_scale
 from phoonnx.voice import AudioChunk, TTSVoice, Utterance
 
@@ -309,3 +310,43 @@ def test_stream_yields_an_approximate_engines_stretched_sentence_whole():
     chunks = list(voice.stream("a", SynthesisConfig(length_scale=1.5, audio=ON)))
     assert [c.audio_float_array.size / RATE for c in chunks] == [pytest.approx(SECONDS * 1.5, abs=1 / RATE)]
     assert adapter.speeds == [pytest.approx(1.05)]
+
+
+class _Broken(_Codec):
+    """A codec engine whose audio holds *poison* at the samples *where* selects."""
+
+    def __init__(self, poison, where):
+        super().__init__()
+        self.poison, self.where = poison, where
+
+    def synthesize(self, request, session):
+        audio = _tone()
+        audio[self.where] = self.poison
+        return AdapterSynthesisResult(audio=audio)
+
+
+@pytest.mark.parametrize("method", ["render", "stream"])
+@pytest.mark.parametrize("poison, where", [
+    (np.nan, slice(None)), (np.nan, 3), (np.inf, slice(None)), (np.inf, 3), (-np.inf, 3),
+], ids=["nan", "one-nan", "inf", "one-inf", "one-minus-inf"])
+def test_non_finite_audio_raises_before_the_stretch(method, poison, where):
+    voice = _voice(_Broken(poison, where))
+    utterance = Utterance(text="a", symbols=("a",), ids=(3,))
+    voice.prepare = lambda text, config: iter([utterance])
+    config = SynthesisConfig(length_scale=1.2, audio=ON)
+    with pytest.raises(NonFiniteAudioError):
+        if method == "render":
+            voice.render(utterance, config)
+        else:
+            list(voice.stream("a", config))
+
+
+def test_finite_audio_keeps_its_samples():
+    utterance = Utterance(text="a", symbols=("a",), ids=(3,))
+    off = _voice(_Codec()).render(utterance, SynthesisConfig(length_scale=1.5, audio=OFF))
+    np.testing.assert_array_equal(off.audio_float_array, _tone())
+    on = _voice(_Codec()).render(utterance, SynthesisConfig(length_scale=1.5, audio=ON)).audio_float_array
+    assert on.shape == (12000,)
+    np.testing.assert_allclose(on[[1, 1000, 4001, 7777, 11999]],
+                               [1.0428e-06, -0.4999401, 0.0587687, -0.1921064, -0.0234111], atol=1e-6)
+    assert float(np.abs(on.astype(np.float64)).sum()) == pytest.approx(3753.623, abs=1e-2)
