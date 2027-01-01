@@ -21,11 +21,12 @@ def vocabulary_from_mimic3_config(cfg: Dict[str, Any], tokens_txt: str) -> 'Voca
         Vocabulary: A Vocabulary populated from the tokens file with special tokens (pad, bos, eos, blank, blank_word) set from the configuration when present.
     """
     voc: 'Vocabulary' = vocabulary_from_tokens_txt(tokens_txt, id_first=True)
-    voc.pad = cfg.get("phonemes", {}).get("pad") or cfg.get("phonemes", {}).get("phoneme_separator")
-    voc.eos = cfg.get("phonemes", {}).get("eos")
-    voc.bos = cfg.get("phonemes", {}).get("bos")
-    voc.blank = cfg.get("phonemes", {}).get("blank")
-    voc.blank_word = cfg.get("phonemes", {}).get("blank_word") or cfg.get("phonemes", {}).get("word_separator")
+    phonemes = cfg.get("phonemes") or {}
+    voc.pad = phonemes.get("pad") or phonemes.get("phoneme_separator")
+    voc.eos = phonemes.get("eos")
+    voc.bos = phonemes.get("bos")
+    voc.blank = phonemes.get("blank")
+    voc.blank_word = phonemes.get("blank_word") or phonemes.get("word_separator")
     return voc
 
 
@@ -41,7 +42,7 @@ def from_mimic3_config(cfg: Dict[str, Any], tokens_txt: str) -> 'TTSTokenizer':
         A configured TTSTokenizer instance.
     """
     voc: Vocabulary = vocabulary_from_mimic3_config(cfg, tokens_txt)
-    phonemes_cfg: Dict[str, Any] = cfg.get("phonemes", {})
+    phonemes_cfg: Dict[str, Any] = cfg.get("phonemes") or {}
     blank_between: str = phonemes_cfg.get("blank_between", BlankBetween.TOKENS_AND_WORDS)
     blank_at_end: bool = phonemes_cfg.get("blank_at_end", True)
     blank_at_start: bool = phonemes_cfg.get("blank_at_start", True)

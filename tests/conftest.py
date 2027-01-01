@@ -10,7 +10,9 @@ propagate.
 """
 import ctypes
 import gc
+import os
 import sys
+import tempfile
 import threading
 import time
 
@@ -18,6 +20,14 @@ import httpx2
 import pytest
 import requests
 import urllib3
+
+# numba's on-disk cache is not safe for processes that fill it at the same time: librosa.pyin then
+# ends with SIGSEGV. Set before anything imports numba; each xdist worker takes its own folder.
+_NUMBA_CACHE = tempfile.TemporaryDirectory(prefix="numba-")
+os.environ["NUMBA_CACHE_DIR"] = _NUMBA_CACHE.name
+# phoonnx_train.xvits.extract sets this when it is imported. A test process that imports numba before
+# that compiles for another CPU than its pool workers, and the workers then fill one cache together.
+os.environ.setdefault("NUMBA_CPU_NAME", "generic")
 
 # Exception classes that indicate a transient, retryable network failure
 # (as opposed to a real bug in the code under test).
@@ -72,10 +82,25 @@ def _join_provenance_threads():
 
 
 
+def _resident_mib() -> int:
+    with open("/proc/self/statm") as f:
+        return int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE") >> 20
+
+
+# the resident memory of this process after its last release
+_resident_floor = 0
+
+
 def release_memory():
+    """Collect the unreachable models and return the freed memory to the system.
+
+    glibc keeps freed memory in the process, so the collection alone leaves the process as large as before.
+    """
+    global _resident_floor
     gc.collect()
     if sys.platform == "linux":
         ctypes.CDLL("libc.so.6").malloc_trim(0)
+        _resident_floor = _resident_mib()
 
 
 @pytest.fixture(autouse=True, scope="module")
@@ -88,12 +113,16 @@ def _release_memory_after_module():
     release_memory()
 
 
-@pytest.fixture
-def release_memory_each_test():
-    """For a file whose tests each build a model: torch memory is outside the Python
-    allocation counters, so the cyclic collector does not run between tests."""
+@pytest.fixture(autouse=True)
+def _release_memory_after_a_large_test():
+    """A test that leaves the process 400 MiB larger is followed by a release.
+
+    Torch memory is outside the Python allocation counters, so the cyclic collector does not run
+    between the tests of a file whose tests each build a model, and the file holds each test's peak.
+    """
     yield
-    gc.collect()
+    if sys.platform == "linux" and _resident_mib() > _resident_floor + 400:
+        release_memory()
 
 
 def pytest_configure(config):
