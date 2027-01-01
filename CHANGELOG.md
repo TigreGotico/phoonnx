@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.6.4a1](https://github.com/TigreGotico/phoonnx/tree/15.6.4a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.3a3...15.6.4a1)
+
+**Merged pull requests:**
+
+- fix\(tests\): a test that leaves the process large is followed by a memory release [\#1753](https://github.com/TigreGotico/phoonnx/pull/1753) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.6.3a3](https://github.com/TigreGotico/phoonnx/tree/15.6.3a3) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.3a2...15.6.3a3)
@@ -312,10 +320,6 @@
 ## [15.3.0a1](https://github.com/TigreGotico/phoonnx/tree/15.3.0a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.2.0a1...15.3.0a1)
-
-**Merged pull requests:**
-
-- feat\(train\): train and export an x-vits voice [\#1607](https://github.com/TigreGotico/phoonnx/pull/1607) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.2.0a1](https://github.com/TigreGotico/phoonnx/tree/15.2.0a1) (2026-12-29)
 
