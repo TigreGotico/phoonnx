@@ -12,10 +12,10 @@ if TYPE_CHECKING:
     from phoonnx.voice import TTSVoice
 
 
-def reading_corrections(voice: "TTSVoice", phoneme_type: PhonemeType) -> Any:
+def reading_corrections(correct_readings: bool, phoneme_type: PhonemeType) -> Any:
     """The corrections of the readings of *phoneme_type*: those of eSpeak with
     :attr:`TTSVoice.correct_readings`, else none."""
-    if not voice.correct_readings or phoneme_type != PhonemeType.ESPEAK:
+    if not correct_readings or phoneme_type != PhonemeType.ESPEAK:
         return None
     try:
         from scriptconv.frontend import espeak_corrections
@@ -67,7 +67,7 @@ class LanguageReaders:
                 text_casing = voice.config.text_casing
                 casing = None if text_casing == "ignore" else get_text_casing(text_casing)
                 frontend = voice_frontend(phonemizer, name, Stages(casing=casing), phonemizer_lang=entry["lang"],
-                                          corrections=reading_corrections(voice, PhonemeType(entry["backend"])))
+                                          corrections=reading_corrections(voice.correct_readings, PhonemeType(entry["backend"])))
                 encoder = voice.adapter.make_encoder(voice.config, frontend, voice.tokenizer)
                 self.encoders[name] = encoder
                 if name != self.entry(voice, voice.config.lang_code) and name not in self.checks:

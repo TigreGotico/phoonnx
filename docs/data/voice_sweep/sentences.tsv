@@ -1,0 +1,16 @@
+lang	id	category	text	source
+ca	plain	udhr	Tots els éssers humans neixen lliures i iguals en dignitat i en drets.	eric-muller/udhr@e6a1b6f8cb04 udhr_cat.xml article 1
+en	plain	udhr	All human beings are born free and equal in dignity and rights.	eric-muller/udhr@e6a1b6f8cb04 udhr_eng.xml article 1
+en	digits	digits	I bought 3 books, and the train leaves at 8.	written for this file
+en-GB	plain	udhr	All human beings are born free and equal in dignity and rights.	eric-muller/udhr@e6a1b6f8cb04 udhr_eng.xml article 1
+en-GB	digits	digits	I bought 3 books, and the train leaves at 8.	written for this file
+en-IN	plain	udhr	All human beings are born free and equal in dignity and rights.	eric-muller/udhr@e6a1b6f8cb04 udhr_eng.xml article 1
+en-IN	digits	digits	I bought 3 books, and the train leaves at 8.	written for this file
+en-US	plain	udhr	All human beings are born free and equal in dignity and rights.	eric-muller/udhr@e6a1b6f8cb04 udhr_eng.xml article 1
+en-US	digits	digits	I bought 3 books, and the train leaves at 8.	written for this file
+gl-ES	plain	udhr	Tódolos seres humanos nacen libres e iguais en dignidade e dereitos e, dotados como están de razón e conciencia, díbense comportar fraternalmente uns cos outros.	eric-muller/udhr@e6a1b6f8cb04 udhr_glg.xml article 1
+pt-BR	plain	udhr	Todos os seres humanos nascem livres e iguais em dignidade e direitos.	eric-muller/udhr@e6a1b6f8cb04 udhr_por_BR.xml article 1
+pt-BR	digits	digits	Tenho 2 irmãos e uma irmã.	docs/data/voice_qa.json pt-BR
+ru	plain	udhr	Все люди рождаются свободными и равными в своем достоинстве и правах.	eric-muller/udhr@e6a1b6f8cb04 udhr_rus.xml article 1
+ru-RU	plain	udhr	Все люди рождаются свободными и равными в своем достоинстве и правах.	eric-muller/udhr@e6a1b6f8cb04 udhr_rus.xml article 1
+tw	plain	udhr	Nnipa nyinaa yɛ pɛ. Na wɔde adwene ne nyansa na abɔ obiara.	eric-muller/udhr@e6a1b6f8cb04 udhr_aka_asante.xml article 1

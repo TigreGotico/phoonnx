@@ -153,7 +153,7 @@ The metrics take time to calculate, `wer` most of all. You can keep the values a
 
 ## Resuming an interrupted run
 
-`--resume` skips the rows that an existing `dataset.jsonl` already holds, by row id or audio path, and adds only the other rows. Preprocess writes to a temporary file and renames it, so an interrupted run does not leave a half-written manifest.
+`--resume` skips the rows that an existing `dataset.jsonl` already holds, by row id or audio path, and adds only the other rows. Preprocess writes to a temporary file and renames it, so an interrupted run does not leave a half-written manifest. The kept rows keep their phoneme ids: see [Preprocess: Resuming](preprocess.md#resuming).
 
 You cannot use `--resume` together with `--corpus-only-map`, because the rows already written cannot rebuild the corpus-only phoneme map. Preprocess stops with an error when you give both.
 
