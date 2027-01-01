@@ -4,15 +4,13 @@ The engine adapters of ``phoonnx.engines`` do the ONNX input and output, so one 
 """
 import copy
 import json
-import os.path
 import threading
 import wave
-from collections import deque
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from functools import cached_property
 from types import MappingProxyType
-from typing import (Any, Callable, Iterable, Iterator, List, Mapping, Optional, Sequence, Tuple,
+from typing import (Any, Callable, Iterable, Iterator, Mapping, Optional, Sequence, Tuple,
                     Union, Dict)
 
 import numpy as np
@@ -20,26 +18,29 @@ import onnxruntime
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 
 from phoonnx.alignment import UNSET, ensure_alignment_session, fold_alignments
-from phoonnx.audio import AudioChunk, PhonemeAlignment, level_audio, stretched_counts, write_wav
-from phoonnx.config import VoiceConfig, SynthesisConfig, SpeakerReference, Alphabet, Engine, _voice_phonemizer, \
-    check_lang_supported, get_text_casing, spoken_lang_id, voice_frontend, without_normalizer
-from scriptconv.graph import DEFAULT_GRAPH
+# level_audio is a public name of this module
+from phoonnx.audio import (AudioChunk, PhonemeAlignment as PhonemeAlignment, level_audio as level_audio,
+                           stretched_counts, write_wav)
+# voice_frontend is a public name of this module
+from phoonnx.config import (VoiceConfig, SynthesisConfig, Alphabet, _voice_phonemizer, check_lang_supported,
+                            spoken_lang_id, voice_frontend as voice_frontend)
 from phoonnx.engines import detect_engine, get_adapter
-from phoonnx.engines.xvits import XVitsAdapter
-from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, stages_of
+from phoonnx.encoders import Encoder, Utterance, stages_of
 from phoonnx.engines.base import AdapterSynthesisRequest, BaseOnnxAdapter
 from scriptconv.phonemizers.base import BasePhonemizer, PhonemizedChunks
-from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads
-from phoonnx.reference_audio import load_reference_audio
-from phoonnx import audio_fx
-from phoonnx.ssml import Piece, parse_ssml
-from phoonnx.ssml.pieces import Mark
-from phoonnx.errors import FrontendMismatchError, NonFiniteAudioError, VoiceLoadError
+from phoonnx.providers import ProviderSpec
+from phoonnx.request import build_request, language_id
+from phoonnx.ssml import parse_ssml
+from phoonnx.ssml.render import Renderer
 from phoonnx.language_readers import LanguageReaders
-from phoonnx.loading import adapter_name, check_num_symbols, streaming_graphs
-from phoonnx.phonemic import inline_blocks, phonemic_chunks, respell_rhotics
-from phoonnx.postprocess import PostProcessing, PostRun
-from phoonnx.provenance import check_provenance, check_revision_packages, has_provenance_block
+# streaming_graphs is a public name of this module
+from phoonnx.loading import (adapter_name, check_num_symbols, open_session, read_voice_files,
+                             streaming_graphs as streaming_graphs)
+from phoonnx.postprocess import (PostProcessing, PostRun, level_engine_audio, pace_stretch,
+                                 with_params)
+from phoonnx.provenance import check_revision_packages, start_provenance_check
+from phoonnx.reading import (build_encoder, checked_frontend, current_frontend, read_utterances, resolve_reference,
+                             with_voice_defaults)
 from phoonnx.spellings import PhoneticSpellings
 from phoonnx.tokenizer import TTSTokenizer
 from phoonnx.util import LOG
@@ -118,25 +119,7 @@ class TTSVoice:
         # Engine runtime state, e.g. the vocoder of Matcha.
         self.adapter.configure(self.config)
         check_revision_packages(self, voice_name)
-        self._provenance_thread = self._start_provenance_check(voice_name)
-
-    def _start_provenance_check(self, voice_name: str) -> Optional[threading.Thread]:
-        """Start :func:`check_provenance` in a daemon thread, or return None when there is nothing to check.
-
-        The frontend is built here, so that the thread and a first synthesis never build it
-        twice. Only its ``identity()``, which can take seconds, runs in the thread. A frontend
-        that fails to build is built again in the thread, which reports it.
-        """
-        if not has_provenance_block(self):
-            return None
-        try:
-            frontend = self.frontend
-        except Exception:
-            frontend = None
-        thread = threading.Thread(target=check_provenance, args=(self, voice_name, frontend),
-                                  name=f"phoonnx-provenance-{voice_name}", daemon=True)
-        thread.start()
-        return thread
+        self._provenance_thread = start_provenance_check(self, voice_name)
 
     def warmup(self) -> None:
         """Run one inference of a single id, to pay ONNX Runtime's first-call cost before a request.
@@ -149,6 +132,7 @@ class TTSVoice:
                 phoneme_lengths=np.array([1], dtype=np.int64),
                 speaker_id=0,
                 language_id=0,
+                # Not voice_params(): the adapter's defaults only, with no inference block or engine_params.
                 params=dict(self._engine_defaults),
             )
             self.adapter.synthesize(request, self.session)
@@ -204,68 +188,23 @@ class TTSVoice:
         """
         if config_path is None:
             config_path = f"{model_path}.json"
-
-        if not os.path.isfile(config_path):
-            raise VoiceLoadError(f"No voice config at {config_path}; pass config_path to TTSVoice.load")
-        with open(config_path, "r", encoding="utf-8") as config_file:
-            config_dict = json.load(config_file)
-
-        vocab_dict = {}
-        tokenizer_dict = {}
-        if vocab_path and os.path.isfile(vocab_path):
-            with open(vocab_path, "r", encoding="utf-8") as vocab_file:
-                vocab_dict = json.load(vocab_file)
-            if tokenizer_config_path and os.path.isfile(tokenizer_config_path):
-                with open(tokenizer_config_path, "r", encoding="utf-8") as tokenizer_file:
-                    tokenizer_dict = json.load(tokenizer_file)
-        resolved_providers = resolve_providers(providers)
-        resolved_threads = resolve_threads(threads)
-
-        model_path, config_params, streams = streaming_graphs(
-            model_path, config_dict, os.path.dirname(os.path.abspath(config_path)), engine_params)
-        if config_params:
-            config_dict["engine_params"] = config_params
-
-        session = make_session(model_path, providers=resolved_providers, threads=resolved_threads)
-
-        # Auto-detect engine adapter from config + session
-        adapter = get_adapter("vits_streaming") if streams else detect_engine(config=config_dict, session=session)
-
-        # Engines load auxiliary graphs of their own (vocoders, speaker encoders, text encoders) on
-        # these providers and threads. A caller key wins over them; they win over a config key.
-        engine_params = dict(engine_params or {})
-        engine_params.setdefault("providers", resolved_providers)
-        if resolved_threads is not None:
-            engine_params.setdefault("threads", resolved_threads)
+        config_dict, vocab_dict, tokenizer_dict = read_voice_files(config_path, vocab_path, tokenizer_config_path)
+        session, adapter, model_path, engine_params = open_session(
+            model_path, config_path, config_dict, engine_params, providers, threads)
 
         try:
             voice_config = VoiceConfig.from_dict(
-                config_dict,
-                vocab=vocab_dict,
-                tokenizer_config=tokenizer_dict,
-                alphabet=alphabet_str,
-                tokens_txt=phonemes_txt,
-                lang_code=lang_code,
-                phonemizer_lang=phonemizer_lang,
-                phoneme_type=phoneme_type_str,
-                # an x-vits voice has a Piper config that names no engine
-                engine=Engine.XVITS if isinstance(adapter, XVitsAdapter) else None,
-                engine_params=engine_params,
-            )
+                config_dict, vocab=vocab_dict, tokenizer_config=tokenizer_dict, alphabet=alphabet_str,
+                tokens_txt=phonemes_txt, lang_code=lang_code, phonemizer_lang=phonemizer_lang,
+                phoneme_type=phoneme_type_str, engine=adapter.ENGINE, engine_params=engine_params)
         except (UnicodeDecodeError, json.JSONDecodeError):
             raise  # an unreadable tokens file, not a fault of the config
         except ValueError as e:
             raise ValueError(f"{config_path}: {e}") from e
-
         if "num_symbols" in config_dict:
             check_num_symbols(voice_config, adapter, config_path)
 
-        voice = TTSVoice(
-            config=voice_config,
-            session=session,
-            adapter=adapter,
-            model_path=str(model_path),
-        )
+        voice = TTSVoice(config=voice_config, session=session, adapter=adapter, model_path=str(model_path))
         if frontend is not None:
             voice = voice.with_frontend(frontend)
         if warmup:
@@ -286,25 +225,7 @@ class TTSVoice:
             FrontendMismatchError: the alphabet or the punctuation setting differs,
                 or the probe gives a symbol that the vocabulary lacks.
         """
-        if isinstance(frontend, FrontendConfig):
-            frontend = TextFrontend(frontend)
-        own = self.frontend
-        for name, new, old in (("alphabet", frontend.backend.alphabet, own.backend.alphabet),
-                               ("keep_punctuation", frontend.config.keep_punctuation,
-                                own.config.keep_punctuation)):
-            if new != old:
-                raise FrontendMismatchError(f"the frontend gives {name} {new!r}, and the voice reads {old!r}")
-        if probe_text and self.adapter.takes_symbols:
-            tokenizer = copy.copy(self.tokenizer)
-            tokenizer.not_found_characters = set()
-            encoder = (self.adapter.make_encoder(self.config, frontend, tokenizer)
-                       if isinstance(self.adapter, BaseOnnxAdapter) else SymbolEncoder(frontend, tokenizer))
-            for _ in encoder.encode(probe_text, SynthesisConfig()):
-                pass
-            if tokenizer.not_found_characters:
-                raise FrontendMismatchError(
-                    f"the frontend gives symbols that the voice vocabulary lacks: "
-                    f"{sorted(tokenizer.not_found_characters)}")
+        frontend = checked_frontend(self, frontend, probe_text)
         voice = copy.copy(self)
         voice.phonemizer = frontend.backend
         voice._pinned_frontend = frontend
@@ -326,15 +247,8 @@ class TTSVoice:
         if self._pinned_frontend is not None:
             return self._pinned_frontend
         phonemizer = self.phonemizer
-        key = (self.config.phoneme_type, self.config.lang_code, self.config.phonemizer_lang,
-               self.config.text_casing, phonemizer.keep_punctuation, phonemizer.normalizer)
-        if self._frontend is None or key != self._frontend_key:
-            casing = None if self.config.text_casing == "ignore" else get_text_casing(self.config.text_casing)
-            self._frontend = voice_frontend(phonemizer, self.config.lang_code, Stages(casing=casing),
-                                            phonemizer_lang=self.config.phonemizer_lang)
-            self._frontend_key = key
-        elif phonemizer is not self._frontend_phonemizer:
-            self._frontend = self._frontend.with_backend(without_normalizer(phonemizer))
+        self._frontend, self._frontend_key = current_frontend(
+            self.config, phonemizer, self._frontend, self._frontend_key, self._frontend_phonemizer)
         self._frontend_phonemizer = phonemizer
         return self._frontend
 
@@ -349,23 +263,9 @@ class TTSVoice:
         """
         parts = (self.frontend, self.tokenizer, self.adapter)
         if self._encoder is None or any(new is not old for new, old in zip(parts, self._encoder_parts)):
-            frontend, tokenizer, adapter = parts
-            if isinstance(adapter, BaseOnnxAdapter):
-                self._encoder = adapter.make_encoder(self.config, frontend, tokenizer)
-            else:
-                self._encoder = SymbolEncoder(frontend, tokenizer)
+            self._encoder = build_encoder(self.config, *parts)
             self._encoder_parts = parts
         return self._encoder
-
-    def _with_voice_defaults(self, syn_config: SynthesisConfig) -> SynthesisConfig:
-        """*syn_config* with the voice's own text settings where it sets none."""
-        stages = syn_config.stages
-        diacritize = stages.diacritize
-        if diacritize is None:
-            diacritize = self.config.add_diacritics
-        return replace(syn_config, stages=replace(
-            stages, diacritize=diacritize,
-            diacritizer_model=stages.diacritizer_model or self.config.diacritizer_model))
 
     def phonemize(self, text: str, lang: Optional[str] = None) -> PhonemizedChunks:
         """Text to phonemes grouped by sentence, with no diacritizer.
@@ -382,35 +282,6 @@ class TTSVoice:
         if name is None:
             return self.frontend.phonemize(text, Stages(diacritize=False, lang=lang))
         return self._languages.encoder(self, name).frontend.phonemize(text, Stages(diacritize=False, lang=name))
-
-    def _iter_phonemes(
-            self, text: str, src_alphabet: Alphabet, tgt_alphabet: Alphabet, stages: Stages,
-    ) -> Iterable[Tuple[List[str], Dict[str, List[int]], Optional[str]]]:
-        """Yield ``(phonemes, streams, text)`` per chunk of *text*, converted as its alphabet asks.
-
-        ``streams`` holds the per-symbol values a phonemizer gives beside its symbols, keyed by
-        ``AdapterSynthesisRequest`` field. Phonemic input has no streams, and its text is None.
-        """
-        # Already-phonemic input: transcode to the model's alphabet through
-        # scriptconv's graph (a no-op when src == tgt), then split.
-        if src_alphabet != Alphabet.GRAPHEMES:
-            try:
-                text = DEFAULT_GRAPH.convert(text, src_alphabet.value, tgt_alphabet.value,
-                                             lang=self.config.lang_code)
-            except ValueError:
-                LOG.debug("no conversion path %s -> %s; passing through", src_alphabet, tgt_alphabet)
-            if (src_alphabet == Alphabet.ARPA and tgt_alphabet == Alphabet.IPA
-                    and isinstance(self.tokenizer, TTSTokenizer)):
-                text = respell_rhotics(text, self.tokenizer.vocabulary.char2idx,
-                                       self.config.phoneme_type)
-            for phonemes in phonemic_chunks(text, tgt_alphabet):
-                yield phonemes, {}, None
-            return
-
-        # Graphemes: the text frontend reads the whole text, then yields one chunk at a time.
-        for segment in self.frontend.segments(text, stages):
-            yield list(segment.phonemes), {name: list(values) for name, values in segment.streams.items()
-                                           if name in SIDE_STREAMS}, segment.text
 
     @property
     def _voice_name(self) -> str:
@@ -435,50 +306,23 @@ class TTSVoice:
         :raises ValueError: If ``config.language`` is a code that a
             multilingual voice does not speak.
         """
-        config = self._with_voice_defaults(config or SynthesisConfig())
+        config = with_voice_defaults(self.config, config or SynthesisConfig())
         # An unknown language code fails here, before the phonemizer reads it.
-        language_id = self._language_id(config.language)
-        if language_id is None and config.input_alphabet in (None, Alphabet.GRAPHEMES):
+        language = language_id(self.config, config.language, self.model_path)
+        if language is None and config.input_alphabet in (None, Alphabet.GRAPHEMES):
             # Plain text with no language is read in the voice's own language. Phonemic
             # input keeps None: id 0 of a multi-language model is its IPA mode.
-            language_id = spoken_lang_id(self.config.lang_id_map, self.config.lang_code)
+            language = spoken_lang_id(self.config.lang_id_map, self.config.lang_code)
         encoder = self.encoder
-        if (self.config.phonemizer_identity_by_lang and language_id == 0
+        if (self.config.phonemizer_identity_by_lang and language == 0
                 and config.input_alphabet in (None, Alphabet.GRAPHEMES)):
             # id 0 of a multi-language model reads IPA: no phonemizer
             config = replace(config, input_alphabet=Alphabet.IPA)
-        elif (name := self._languages.entry(self, language_id)) is not None:
+        elif (name := self._languages.entry(self, language)) is not None:
             encoder = self._languages.encoder(self, name)
             config = replace(config, stages=replace(stages_of(config), lang=name))
-        for utterance in self._read(text, config, encoder):
-            yield replace(utterance, language_id=language_id)
-
-    def _read(self, text: str, config: SynthesisConfig, encoder: Encoder) -> Iterator[Utterance]:
-        """The utterances of :meth:`prepare`, with no language id."""
-        LOG.debug("text=%s", text)
-        spoken = text
-        if self.phonetic_spellings and config.phonetic_spellings:
-            spoken = self.phonetic_spellings.apply(spoken)
-
-        src_alphabet = config.input_alphabet if config.input_alphabet is not None else Alphabet.GRAPHEMES
-        if src_alphabet == Alphabet.GRAPHEMES:
-            spoken = inline_blocks(spoken, self.config.alphabet, self.adapter.takes_symbols,
-                                   self.config.lang_code, self._voice_name)
-            if self.adapter.READS_TEXT is True:
-                yield from self.adapter.read_text(spoken, self, config, stages_of(config))
-            else:
-                yield from encoder.encode(spoken, config)
-            return
-
-        if not self.adapter.takes_symbols:
-            LOG.warning("Voice %s takes no symbol input: phonetic input in %s is not supported",
-                        self._voice_name, src_alphabet.value)
-        for symbols, _, _ in self._iter_phonemes(spoken, src_alphabet, self.config.alphabet,
-                                                 stages_of(config)):
-            if symbols:
-                utterance = self.encoder.encode_symbols(symbols, config)
-                if utterance.ids:
-                    yield utterance
+        for utterance in read_utterances(self, text, config, encoder):
+            yield replace(utterance, language_id=language)
 
     def synthesize(
             self,
@@ -495,7 +339,7 @@ class TTSVoice:
         ``phoneme_alignments`` when the model exposes durations; the audio is the same
         either way, and both fields stay ``None`` when it does not.
         """
-        syn_config = self._resolve_reference(syn_config or SynthesisConfig())
+        syn_config = resolve_reference(self, syn_config or SynthesisConfig())
         # Loaded before the text is read, so a missing extra or reference fails first.
         post = _post_run or self._post.start(syn_config)
         for utterance in self.prepare(text, syn_config):
@@ -510,21 +354,23 @@ class TTSVoice:
         the whole sentence, so with any of them on each sentence is one chunk. The first
         part of a sentence carries its phonemes and ids.
         """
-        config = self._resolve_reference(config or SynthesisConfig())
+        config = resolve_reference(self, config or SynthesisConfig())
         post = self._post.start(config)
         whole_sentence = (config.audio.normalize or config.audio.target_loudness is not None
-                          or post.active or self._pace_stretch(config) != 1.0)
+                          or post.active or pace_stretch(self, config) != 1.0)
         for utterance in self.prepare(text, config):
             if whole_sentence:
                 yield self._render(utterance, config, False, post)
                 continue
             phonemes, ids = list(utterance.symbols or []), list(utterance.ids)
-            request = self._request(utterance.ids, self._with_params(config, utterance),
-                                    utterance.streams, utterance.text)
+            request = build_request(self.config, self.adapter, utterance.ids, with_params(config, utterance),
+                                    utterance.streams, utterance.text,
+                                    defaults=self._engine_defaults, model_path=self.model_path)
             for part in self.adapter.synthesize_stream(request, self.session):
                 yield AudioChunk(sample_rate=self.config.sample_rate, sample_width=2,
-                                 sample_channels=1, audio_float_array=self._level(part.audio, config),
-                                 phonemes=phonemes, phoneme_ids=ids)
+                                 sample_channels=1, phonemes=phonemes, phoneme_ids=ids,
+                                 audio_float_array=level_engine_audio(
+                                     part.audio, self.config, self.adapter, config, self.model_path))
                 phonemes, ids = [], []
 
     def render(self, utterance: Utterance, config: Optional[SynthesisConfig] = None, *,
@@ -543,7 +389,7 @@ class TTSVoice:
         :param alignments: As ``include_alignments`` in :meth:`synthesize`.
         :return: One chunk, also when the model gives no durations.
         """
-        config = self._resolve_reference(config or SynthesisConfig())
+        config = resolve_reference(self, config or SynthesisConfig())
         return self._render(utterance, config, alignments, self._post.start(config))
 
     def _render(self, utterance: Utterance, syn_config: SynthesisConfig, include_alignments: bool,
@@ -554,8 +400,8 @@ class TTSVoice:
             tokenizer = self.config.tokenizer
             include_alignments = tokenizer is not None and tokenizer.vocabulary is not None
 
-        syn_config = self._with_params(syn_config, utterance)
-        factor = self._pace_stretch(syn_config)
+        syn_config = with_params(syn_config, utterance)
+        factor = pace_stretch(self, syn_config)
         engine_config = syn_config
         if factor != 1.0 and self.adapter.PACE_CONTROL:
             # The stretch is the whole change of pace: the engine speaks at the voice's own.
@@ -565,16 +411,10 @@ class TTSVoice:
             utterance.ids, engine_config, include_alignments, utterance.streams,
             text=utterance.text)
 
-        mono = np.squeeze(np.asarray(audio, dtype=np.float32))
-        if factor != 1.0 and mono.ndim <= 1:  # a stretch is for one channel of samples
-            mono = mono.reshape(-1)
-            stretched = audio_fx.time_stretch(mono, factor, self.config.sample_rate)
-            if phoneme_id_samples is not None:
-                phoneme_id_samples = stretched_counts(phoneme_id_samples,
-                                                       len(stretched) / max(1, mono.size))
-            audio = stretched
-
-        audio = self._level(audio, syn_config)
+        spoken = np.size(audio)
+        audio = level_engine_audio(audio, self.config, self.adapter, syn_config, self.model_path, factor)
+        if factor != 1.0 and phoneme_id_samples is not None:
+            phoneme_id_samples = stretched_counts(phoneme_id_samples, audio.size / max(1, spoken))
 
         ids = list(utterance.ids)
         phoneme_alignments = None
@@ -596,75 +436,10 @@ class TTSVoice:
             phoneme_alignments=phoneme_alignments,
         )
 
-    def _voice_length_scale(self) -> Any:
-        """The voice's own length scale, the one a call's is measured against: the voice's
-        ``engine_params``, then its ``inference`` block, then the engine's default, then 1.
-        It is the order in which :meth:`_request` merges them."""
-        for value in (self.config.engine_params.get("length_scale"), self.config.length_scale,
-                      self._engine_defaults.get("length_scale")):
-            if value is not None:
-                return value
-        return 1.0
-
-    def _pace_stretch(self, syn_config: SynthesisConfig) -> float:
-        """How much ``audio.stretch_pace`` stretches this call's audio (1.0: not at all).
-
-        Only an engine without pace control, or one that sets ``PACE_BY_STRETCH``, is
-        stretched, and the latter not when the call names the engine's own speed key. The
-        factor is the call's length scale (``extra`` first, then ``length_scale``) over the
-        voice's own (:meth:`_voice_length_scale`), within 0.5 to 2.
-        """
-        if not syn_config.audio.stretch_pace:
-            return 1.0
-        if self.adapter.PACE_CONTROL and (
-                not self.adapter.PACE_BY_STRETCH
-                or any(key in syn_config.extra for key in self.adapter.length_scale_params(1.0))):
-            return 1.0
-        call = syn_config.extra.get("length_scale", syn_config.length_scale)
-        if call is None:
-            return 1.0
-        try:
-            factor = float(call) / float(self._voice_length_scale())
-        except (TypeError, ValueError, ZeroDivisionError):
-            return 1.0
-        if not np.isfinite(factor) or factor <= 0 or abs(factor - 1.0) < 1e-3:
-            return 1.0
-        return min(2.0, max(0.5, factor))
-
-    @staticmethod
-    def _with_params(syn_config: SynthesisConfig, utterance: Utterance) -> SynthesisConfig:
-        """*syn_config* with the language id of *utterance* where the call names none, and its params joined to ``extra``."""
-        if syn_config.language is None and utterance.language_id is not None:
-            syn_config = replace(syn_config, language=utterance.language_id)
-        if not utterance.params:
-            return syn_config
-        return replace(syn_config, extra={**syn_config.extra, **utterance.params})
-
     @cached_property
     def _engine_defaults(self) -> Mapping[str, Any]:
         """The adapter's default params, which are fixed once the adapter is configured."""
         return MappingProxyType(self.adapter.default_params())
-
-    def _level(self, audio: np.ndarray, syn_config: SynthesisConfig) -> np.ndarray:
-        """The engine's *audio* levelled, scaled by ``syn_config.audio.volume`` and clipped to [-1, 1].
-
-        The adapter's ``output_gain`` for the parameters of the call also scales it.
-
-        Raises :class:`NonFiniteAudioError` when the engine returned NaN or inf, which
-        the int16 cast would write as silence.
-        """
-        if not np.isfinite(audio).all():
-            raise NonFiniteAudioError(self.model_path or "<voice>")
-        audio = level_audio(audio, syn_config, self.config.sample_rate)
-        volume = syn_config.audio.volume
-        if isinstance(self.adapter, BaseOnnxAdapter):
-            volume *= self.adapter.output_gain({**self.config.engine_params, **syn_config.extra})
-        if volume == 1.0:
-            return np.clip(audio, -1.0, 1.0).astype(np.float32, copy=False)
-        # A new array, so the clip writes into it. asarray: a 0-d audio times a float is a scalar.
-        scaled = np.asarray(audio * volume)
-        np.clip(scaled, -1.0, 1.0, out=scaled)
-        return scaled.astype(np.float32, copy=False)
 
     def _ensure_alignment_session(self) -> Optional[onnxruntime.InferenceSession]:
         """A session of this model with a duration output, or None. Tried once per voice, the
@@ -713,25 +488,8 @@ class TTSVoice:
     ) -> Iterable[AudioChunk]:
         """Synthesize SSML, yielding silence, speech and sound chunks in order.
 
-        The markup is read by :func:`phoonnx.ssml.parse_ssml`. ``<break>``, ``<p>`` and ``<s>``
-        become silence; ``<prosody rate>`` and ``<emphasis>`` change the length scale (a rate of
-        1.25 is ``length_scale / 1.25``); ``<prosody volume>`` scales the samples; ``<prosody
-        pitch>`` is made by an engine with pitch controls of its own (``pitch_shift_params``), and
-        else shifts the finished audio (:mod:`phoonnx.audio_fx`), as ``vocal-tract-length`` always
-        does; ``<prosody range>`` reaches only an engine with a range control
-        (``pitch_range_params``);
-        ``<prosody duration>`` and ``amazon:max-duration`` stretch the speech to the time asked
-        for (within a factor of two); ``<lang>`` (or ``xml:lang`` on any element) picks the language
-        id of a multilingual voice when it has one, and the language of an engine that is told the
-        tag itself (SuperTonic; a monolingual voice says the words in its own
-        language); :meth:`scriptconv.frontend.TextFrontend.say_as` of :attr:`frontend` reads
-        ``<say-as>``; ``<sub>`` and ``<phoneme>`` are read as words and phonemes;
-        ``<amazon:effect>`` whispers, softens or compresses the audio; ``<amazon:auto-breaths>`` and
-        ``<amazon:breath>`` add breaths; an expletive is a bleep. A text that is not SSML is
-        synthesized as it is.
-
-        Silences are exactly ``rate * ms // 1000`` samples, and speech that starts or stops on a
-        loud sample is faded over a few milliseconds so a join does not click.
+        A text that is not SSML is synthesized as it is. What each element does is in
+        ``docs/ssml.md``.
 
         :param ssml: A ``<speak>`` document, or plain text.
         :param syn_config: Base synthesis configuration; each piece adjusts a copy.
@@ -744,276 +502,11 @@ class TTSVoice:
         :param seed: Seeds the noise of whispers and breaths: the same markup and seed give the
             same samples. Without it they use the defaults of :mod:`phoonnx.audio_fx`.
         """
-        base = self._resolve_reference(syn_config or SynthesisConfig())
+        base = resolve_reference(self, syn_config or SynthesisConfig())
         post = self._post.start(base)  # one for all pieces: one rate
-        base_length = base.length_scale
-        if base_length is None:
-            # the voice's own length scale, in the order _request merges it
-            base_length = self.config.engine_params.get("length_scale")
-        if base_length is None:
-            base_length = self.config.length_scale
-        if base_length is None:
-            base_length = self._engine_defaults.get("length_scale", 1.0)
-        # The language of the text where the markup says none: the caller's, which an engine
-        # that is told the tag may also get as SynthesisConfig.language, else the voice's.
-        asked = base.language if self.takes_language(base.language) else None
-        if isinstance(asked, int):  # an id of lang_id_map: the markup reads codes
-            asked = next(code for code, ident in self.config.lang_id_map.items() if ident == asked)
-        voice_lang = lang or asked or self.config.lang_code
-        # Set by the first speech chunk: voice conversion and super-resolution can move it off
-        # the model's own rate, and every chunk of one stream must share it.
-        rate: Optional[int] = None
-        waiting: deque = deque()  # sounds and marks ahead of the first speech, made once rate is known
-        written = 0  # samples yielded so far
-        noises = 0  # whispers and breaths made so far: each gets its own seed
-
-        def elapsed() -> float:
-            return written / rate if rate else 0.0
-
-        def passed(chunk: AudioChunk) -> AudioChunk:
-            nonlocal written, rate
-            rate = chunk.sample_rate
-            written += len(chunk.audio_float_array)
-            return chunk
-
-        def next_seed() -> Dict[str, int]:
-            nonlocal noises
-            noises += 1
-            return {} if seed is None else {"seed": seed + noises}
-
-        def silence(samples: int, at_rate: int) -> AudioChunk:
-            return AudioChunk(sample_rate=at_rate, sample_width=2, sample_channels=1,
-                              audio_float_array=np.zeros(samples, dtype=np.float32))
-
-        def tone(kind: str, ms: int, volume: float, at_rate: int) -> AudioChunk:
-            samples = audio_fx.beep(at_rate, ms) if kind == "beep" else audio_fx.breath(
-                at_rate, ms, volume, **next_seed())
-            exact = at_rate * ms // 1000  # not int(at_rate * ms / 1000): a float can land under it
-            if len(samples) != exact:
-                samples = np.pad(samples[:exact], (0, max(0, exact - len(samples))))
-            return AudioChunk(sample_rate=at_rate, sample_width=2, sample_channels=1,
-                              audio_float_array=samples)
-
-        def lead_in(pause_ms: int, marks: Sequence[Mark], at_rate: int) -> Iterable[AudioChunk]:
-            """A pause with its marks inside it, each at the millisecond it was written at."""
-            done_ms = 0
-            for mark in marks:
-                at = min(max(mark.at_ms, done_ms), pause_ms)
-                if at > done_ms:
-                    yield passed(silence(at_rate * at // 1000 - at_rate * done_ms // 1000, at_rate))
-                    done_ms = at
-                if on_mark is not None:
-                    on_mark(mark.name, elapsed())
-            if pause_ms > done_ms:
-                yield passed(silence(at_rate * pause_ms // 1000 - at_rate * done_ms // 1000, at_rate))
-
-        def sound(piece: Piece, at_rate: int) -> Iterable[AudioChunk]:
-            """A piece with no words: its pause and marks, then its sound if it has one."""
-            yield from lead_in(piece.pause_ms, piece.marks, at_rate)
-            if piece.sound is not None:
-                yield passed(tone(piece.sound.kind, piece.sound.ms, piece.sound.volume, at_rate))
-
-        for piece in parse_ssml(ssml, voice_lang, self.frontend, self.adapter.takes_symbols):
-            if piece.sound is not None or not piece.text:
-                if rate is None:
-                    waiting.append(piece)
-                else:
-                    yield from sound(piece, rate)
-                continue
-            lead = [piece.pause_ms, piece.marks]
-
-            def before_audio(at_rate: int) -> Iterable[AudioChunk]:
-                """The sounds still waiting, then the pause and the marks, ahead of a piece's audio."""
-                while waiting:
-                    yield from sound(waiting.popleft(), at_rate)
-                pause_ms, marks = lead
-                lead[:] = [0, ()]
-                yield from lead_in(pause_ms, marks, at_rate)
-
-            settings: Dict[str, Any] = {}
-            if piece.rate != 1.0:
-                settings["length_scale"] = base_length / piece.rate
-            if piece.volume != 1.0:
-                settings["audio"] = replace(base.audio, volume=base.audio.volume * piece.volume)
-            spoken_in = piece.voice_lang or piece.lang
-            lang_id = spoken_lang_id(self.config.lang_id_map, spoken_in)
-            if lang_id is not None:
-                settings["language"] = lang_id
-            elif self.takes_language(spoken_in):
-                settings["language"] = spoken_in
-            elif self.takes_language(base.language):
-                # A language the model lacks keeps the voice's own, not the one the call asked.
-                settings["language"] = None
-            native, shifted = self._native_pitch(piece, base)
-            if native:
-                settings["extra"] = {**base.extra, **native}
-            piece_config = replace(base, **settings) if settings else base
-            # The engine made the prosody pitch itself: only the vocal tract is left to the audio.
-            effects_piece = replace(piece, pitch=piece.tract) if shifted else piece
-            if rate is not None:
-                # The silence and the marks ahead of this speech do not wait for it to be made: a
-                # listener should not wait for the model to hear the pause they asked for.
-                yield from before_audio(rate)
-            spoken = self.synthesize(piece.text, syn_config=piece_config,
-                                     include_alignments=include_alignments, _post_run=post)
-            if piece.duration_ms is not None or piece.max_duration_ms is not None:
-                spoken = self._fitted(list(spoken), piece)
-            for index, chunk in enumerate(spoken):
-                # Silence is made at the rate of the speech that follows it, which post-processing
-                # (e.g. super-resolution) may have moved off the model's native rate.
-                yield from before_audio(chunk.sample_rate)
-                if piece.breaths and index and index % piece.breaths.every == 0:
-                    yield passed(tone("breath", piece.breaths.ms, piece.breaths.volume, chunk.sample_rate))
-                chunk = self._with_effects(chunk, effects_piece,
-                                           seed=None if seed is None else seed + 1000 + index)
-                yield passed(self._declicked(chunk))
-            # A piece that made no audio still owes its pause and its marks.
-            yield from before_audio(rate or self.config.sample_rate)
-        for piece in waiting:  # no words at all: the model's own rate
-            yield from sound(piece, self.config.sample_rate)
-
-    def _native_pitch(self, piece: Piece, base: SynthesisConfig) -> Tuple[Dict[str, Any], bool]:
-        """The engine's own pitch keys for a piece's ``<prosody pitch>`` and ``range``, and
-        whether they make the pitch shift (else it is left to the finished audio).
-
-        The keys build on the engine's settings as the call resolves them: its defaults, the
-        voice's ``engine_params``, then the call's ``extra``. The range is applied first, then
-        the shift. The part of the pitch that ``vocal-tract-length`` asks for is never sent to
-        the engine: it moves the formants too, which only the audio shift does.
-        """
-        # pitch and tract are each within +-12 st, so their difference can reach 24
-        semitones = max(-12.0, min(12.0, piece.pitch - piece.tract))
-        pitch_range = piece.pitch_range
-        if not semitones and pitch_range == 1.0:
-            return {}, False
-        params = {**self._engine_defaults,
-                  **self.config.engine_params, **base.extra}
-        session = self.session
-        speaker = self._pitch_speaker(base)
-        keys: Dict[str, Any] = {}
-        if pitch_range != 1.0:
-            ranged = self.adapter.pitch_range_params(pitch_range, params, session, speaker)
-            if isinstance(ranged, Mapping):
-                keys.update(ranged)
-                params.update(ranged)
-        shifted = False
-        if semitones:
-            shift = self.adapter.pitch_shift_params(semitones, params, session, speaker)
-            if isinstance(shift, Mapping) and shift:
-                keys.update(shift)
-                shifted = True
-        return keys, shifted
-
-    def _pitch_speaker(self, syn_config: SynthesisConfig) -> Optional[int]:
-        """The speaker id a call resolves to, as :meth:`_request` resolves it: the call's
-        speaker (a name through the voice's ``speaker_id_map``), else the voice's default on a
-        multi-speaker voice. ``None`` when there is none, which the engine reads as speaker 0:
-        a single-speaker voice, a multi-speaker voice without a default, or a name only the
-        engine knows."""
-        config = self.config
-        try:
-            speaker = self._speaker_id(syn_config.speaker)
-        except ValueError:
-            return None
-        if speaker is None and config.num_speakers > 1:
-            speaker = config.default_speaker_id
-        try:
-            return None if speaker is None else int(speaker)
-        except (TypeError, ValueError):
-            return None
-
-    @staticmethod
-    def _fitted(chunks: list, piece: Piece) -> list:
-        """`chunks` stretched or squeezed together to the piece's ``duration`` (or under its maximum).
-
-        The factor is the same for every chunk and stays within 0.5 to 2: past that the speech is
-        not speech any more, and the nearest the limit allows is as close as it gets. The phoneme
-        samples and alignments of a chunk are stretched with its audio, so they still sum to it.
-        """
-        spoken = sum(len(c.audio_float_array) / c.sample_rate for c in chunks)
-        if not chunks or spoken <= 0:
-            return chunks
-        target = (piece.duration_ms / 1000.0) if piece.duration_ms is not None else spoken
-        if piece.max_duration_ms is not None:
-            target = min(target, piece.max_duration_ms / 1000.0)
-        factor = min(2.0, max(0.5, target / spoken))
-        if abs(factor - 1.0) < 0.02:
-            return chunks
-        fitted = []
-        for chunk in chunks:
-            audio = audio_fx.time_stretch(np.asarray(chunk.audio_float_array, dtype=np.float32),
-                                          factor, chunk.sample_rate)
-            ratio = len(audio) / max(1, len(chunk.audio_float_array))
-            samples, alignments = chunk.phoneme_id_samples, chunk.phoneme_alignments
-            if samples is not None:
-                samples = stretched_counts(samples, ratio)
-            if alignments is not None:
-                counts = stretched_counts([a.num_samples for a in alignments], ratio)
-                alignments = [PhonemeAlignment(a.phoneme, int(n)) for a, n in zip(alignments, counts)]
-            fitted.append(replace(chunk, audio_float_array=audio, phoneme_id_samples=samples,
-                                  phoneme_alignments=alignments,
-                                  _audio_int16_array=None, _audio_int16_bytes=None))
-        return fitted
-
-    @staticmethod
-    def _declicked(chunk: AudioChunk) -> AudioChunk:
-        """`chunk`, faded in or out where it would start or stop on a loud sample (else itself)."""
-        samples = np.asarray(chunk.audio_float_array, dtype=np.float32)
-        smoothed = audio_fx.declick(samples, chunk.sample_rate)
-        if smoothed is samples or len(samples) < 2:
-            return chunk
-        return replace(chunk, audio_float_array=smoothed, _audio_int16_array=None, _audio_int16_bytes=None)
-
-    @staticmethod
-    def _with_effects(chunk: AudioChunk, piece: Piece, seed: Optional[int] = None) -> AudioChunk:
-        """`chunk` with the piece's pitch shift and effects applied (the chunk itself if none)."""
-        if not piece.pitch and not piece.effects:
-            return chunk
-        samples = np.asarray(chunk.audio_float_array, dtype=np.float32)
-        if piece.pitch:
-            samples = audio_fx.pitch_shift(samples, chunk.sample_rate, piece.pitch)
-        if "whisper" in piece.effects:
-            samples = audio_fx.whisper(samples, chunk.sample_rate, **({} if seed is None else {"seed": seed}))
-        if "soft" in piece.effects:
-            samples = audio_fx.soft(samples, chunk.sample_rate)
-        if "drc" in piece.effects:
-            samples = audio_fx.compress(samples, chunk.sample_rate)
-        return replace(chunk, audio_float_array=samples,
-                       _audio_int16_array=None, _audio_int16_bytes=None)
-
-    def _speaker_id(self, speaker: Optional[Union[int, str]]) -> Optional[Union[int, str]]:
-        """The speaker that the engine gets: the id of a name in the voice's
-        ``speaker_id_map``, or else *speaker* as it is. An engine with its own
-        speaker names, such as Magpie, reads a name that the map lacks.
-
-        Raises:
-            ValueError: If *speaker* is a name that the map lacks and the engine has no
-                speaker names of its own.
-        """
-        if isinstance(speaker, str):
-            if speaker in self.config.speaker_id_map:
-                return int(self.config.speaker_id_map[speaker])
-            # A digit string is an id, which the engine reads with int().
-            if not self.adapter.SPEAKER_NAMES and not speaker.isdigit():
-                raise ValueError(f"voice {self._voice_name} has no speaker {speaker!r}. "
-                                 f"Its speakers are: {sorted(self.config.speaker_id_map)}")
-        return speaker
-
-    def _language_id(self, language: Optional[Union[int, str]]) -> Optional[Union[int, str]]:
-        """The language that the engine gets: the id of a code in the voice's
-        ``lang_id_map``, or else *language* as it is. A code on a voice with no map
-        gives ``None``, because the code then only sets the text-stage language.
-
-        Raises:
-            ValueError: If *language* is a code that a multilingual voice does not speak.
-        """
-        if not isinstance(language, str):
-            return language
-        language_id = spoken_lang_id(self.config.lang_id_map, language)
-        if language_id is None and self.config.lang_id_map:
-            raise ValueError(f"voice {self._voice_name} has no language {language!r}. "
-                             f"Its languages are: {sorted(self.config.lang_id_map)}")
-        return language_id
+        renderer = Renderer(self, base, post, lang, include_alignments, on_mark, seed)
+        yield from renderer.chunks(parse_ssml(ssml, renderer.voice_lang, self.frontend,
+                                              self.adapter.takes_symbols))
 
     def takes_language(self, code: Optional[str]) -> bool:
         """Whether this voice speaks the language *code* when a call asks for it as
@@ -1042,128 +535,6 @@ class TTSVoice:
                                        seed=seed),
                   wav_file, sample_rate=self.config.sample_rate, set_wav_format=set_wav_format)
 
-    def _prompt_token_ids(self, text: str, lang: Optional[str] = None) -> list[int]:
-        """Tokenize a cloning reference transcription into prompt token ids, reusing
-        the voice's own phonemizer + tokenizer (for in-context engines like ZipVoice).
-
-        ``lang`` phonemizes the transcription in the reference's own language (which
-        may differ from the target's); defaults to the voice's ``lang_code``.
-        """
-        ids: list[int] = []
-        for phonemes in self.phonemize(text, lang):
-            if phonemes:
-                ids.extend(self.tokenizer.tokenize(phonemes))
-        return ids
-
-    def _resolve_reference(self, config: SynthesisConfig) -> SynthesisConfig:
-        """*config* with its cloning reference read once for the whole request.
-
-        The clip becomes an ``(samples, rate)`` tuple, which :func:`load_reference_audio`
-        passes through unchanged. The transcription becomes the ``prompt_tokens`` and
-        ``speaker_reference_text`` request params, in ``extra``, and leaves the reference,
-        so it is phonemized once and not for each chunk. The result belongs
-        to one request: nothing is cached across requests.
-        """
-        reference = config.reference
-        if reference is None or (reference.audio is None and not reference.text):
-            return config
-        extra = config.extra
-        if reference.text:
-            extra = {**extra,
-                     "prompt_tokens": self._prompt_token_ids(reference.text, reference.lang),
-                     "speaker_reference_text": self.frontend.prepare(
-                         reference.text, Stages(diacritize=False, lang=reference.lang))}
-        audio = None if reference.audio is None else load_reference_audio(reference.audio)
-        return replace(config, reference=replace(reference, audio=audio, text=None), extra=extra)
-
-    def _request(
-            self, phoneme_ids: Sequence[int], syn_config: SynthesisConfig,
-            streams: Optional[Mapping[str, Sequence[int]]] = None,
-            text: Optional[str] = None,
-    ) -> AdapterSynthesisRequest:
-        """The engine request for one id sequence, with the parameters merged from the
-        adapter, the voice config and *syn_config*."""
-        phoneme_ids_array = np.expand_dims(
-            np.array(phoneme_ids, dtype=np.int64), 0
-        )
-        phoneme_ids_lengths = np.array(
-            [phoneme_ids_array.shape[1]], dtype=np.int64
-        )
-        # Merge defaults from adapter → VoiceConfig → SynthesisConfig
-        params = dict(self._engine_defaults)
-        # Override with voice-config level defaults
-        params.update({
-            k: v for k, v in {
-                "noise_scale": self.config.noise_scale,
-                "length_scale": self.config.length_scale,
-                "noise_w_scale": self.config.noise_w_scale,
-            }.items() if v is not None
-        })
-        # Override with any engine-specific extras from voice config
-        params.update(self.config.engine_params)
-        # The voice's own length scale, before the call changes it
-        voice_length = params.get("length_scale")
-        # Override with per-call SynthesisConfig
-        if syn_config.noise_scale is not None:
-            params["noise_scale"] = syn_config.noise_scale
-        if syn_config.length_scale is not None:
-            params["length_scale"] = syn_config.length_scale
-        if syn_config.noise_w_scale is not None:
-            params["noise_w_scale"] = syn_config.noise_w_scale
-        # Engine-specific extras from SynthesisConfig
-        params.update(syn_config.extra)
-        # An engine with a speed key of its own gets it from the length scale,
-        # unless the voice config or the call names that key itself. A call that
-        # changes the length scale (an SSML rate, or a length_scale of its own)
-        # still scales a speed the voice config names: the configured speed is the
-        # voice's normal pace, and the call's change is relative to the voice's own
-        # length scale. A speed the call names wins outright.
-        if "length_scale" in params:
-            named, extra = self.config.engine_params, syn_config.extra
-            own = self.adapter.length_scale_params(params["length_scale"])
-            params.update({key: value for key, value in own.items()
-                           if key not in named and key not in extra})
-            base = 1.0 if voice_length is None else voice_length
-            if params["length_scale"] != base:
-                normal = self.adapter.length_scale_params(base)
-                params.update({key: float(named[key]) * value / normal[key]
-                               for key, value in own.items()
-                               if key in named and key not in extra and normal.get(key)
-                               and isinstance(named[key], (int, float))
-                               and not isinstance(named[key], bool)})
-        # Voice cloning: hand the cloning adapter the reference clip and — for
-        # in-context engines (ZipVoice) — the prompt tokens of its transcription.
-        reference = syn_config.reference or SpeakerReference()
-        if reference.audio is not None:
-            params["reference_audio"] = load_reference_audio(reference.audio)
-        if syn_config.exaggeration is not None:
-            params["exaggeration"] = syn_config.exaggeration
-        if syn_config.temperature is not None:
-            params["temperature"] = syn_config.temperature
-        if syn_config.top_p is not None:
-            params["top_p"] = syn_config.top_p
-
-        side_streams = {}
-        for name, values in (streams or {}).items():
-            if len(values) != len(phoneme_ids):
-                raise ValueError(f"side stream {name!r} has {len(values)} values for {len(phoneme_ids)} phoneme ids")
-            side_streams[name] = np.array([values], dtype=np.int64)
-
-        speaker_id = self._speaker_id(syn_config.speaker)
-        if speaker_id is None and self.config.num_speakers > 1:
-            speaker_id = self.config.default_speaker_id
-        language_id = self._language_id(syn_config.language)
-
-        return AdapterSynthesisRequest(
-            phoneme_ids=phoneme_ids_array,
-            phoneme_lengths=phoneme_ids_lengths,
-            speaker_id=speaker_id,
-            language_id=language_id,
-            params=params,
-            text=text,
-            **side_streams,
-        )
-
     def _infer(
             self, phoneme_ids: Sequence[int], syn_config: SynthesisConfig,
             include_alignments: bool = False,
@@ -1178,7 +549,8 @@ class TTSVoice:
         not requested, or the model has no duration output and none can be added.
         The audio is the same with and without alignments.
         """
-        request = self._request(phoneme_ids, syn_config, streams, text)
+        request = build_request(self.config, self.adapter, phoneme_ids, syn_config, streams, text,
+                                defaults=self._engine_defaults, model_path=self.model_path)
 
         # A retrofitted alignment session from an earlier call: use it directly.
         session_to_use = self.session
