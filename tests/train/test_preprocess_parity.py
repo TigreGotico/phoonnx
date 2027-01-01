@@ -18,7 +18,7 @@ Three kinds of value differ between machines and are not in the stored files:
 - ``phoonnx_version`` in config.json: the release number of this package;
 - ``phonemizer_registry_version`` and the ``version`` and ``revision`` of
   ``phonemizer_identity`` in config.json: the release of the installed
-  scriptconv.
+  scriptconv. A later release can also add a field to that block.
 """
 import hashlib
 import json
@@ -50,6 +50,8 @@ SENTENCES = [
 ]
 SPEAKERS = ["ana"] * 6 + ["rui"] * 4 + ["eva"] * 2
 BASE_ARGS = ["--language", "en-US", "--phoneme-type", "graphemes", "--max-workers", "1"]
+# The fields of phonemizer_identity that do not follow the scriptconv release.
+IDENTITY_NAMES = ("backend", "distribution", "lang", "frontend")
 
 
 def _clip_name(index: int) -> str:
@@ -99,8 +101,7 @@ def _outputs(tmp: Path) -> dict:
     config = json.loads((out / "config.json").read_text(encoding="utf-8"))
     del config["phoonnx_version"]
     del config["phonemizer_registry_version"]
-    del config["phonemizer_identity"]["version"]
-    del config["phonemizer_identity"]["revision"]
+    config["phonemizer_identity"] = {name: config["phonemizer_identity"][name] for name in IDENTITY_NAMES}
     files = sorted(_without_paths(str(p.relative_to(out)), tmp) for p in out.rglob("*") if p.is_file())
     return {
         "dataset.jsonl": _without_paths((out / "dataset.jsonl").read_text(encoding="utf-8"), tmp),

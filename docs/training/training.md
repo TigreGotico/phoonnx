@@ -585,7 +585,7 @@ Preprocess writes a `config.json` that training and inference read. These are it
 | `text_casing` | The casing of the text before phonemization (`ignore`, `lower`, `upper` or `casefold`, from `--text-casing`). Synthesis applies the same casing |
 | `fold_compounds` | `true` with `--segment-map`, so the tokenizer finds the longest segment first |
 | `phonemizer_registry`, `phonemizer_registry_version` | The distribution that resolved the phonemizer, and its version |
-| `phonemizer_identity` | The engine that phonemized the rows. Its keys are `backend`, `distribution`, `version` (for espeak-ng, the binary), `lang` (the resolved lect), `revision` and `frontend`. `revision` is the scriptconv hash of the source, package versions, engine release and data files that make the phonemes. `frontend` is null, because preprocess reads the identity from the backend. The object is empty when every row came from a phonemes column |
+| `phonemizer_identity` | The engine that phonemized the rows. Its keys are `backend`, `distribution`, `version` (for espeak-ng, the binary), `lang` (the resolved lect), `revision` and `frontend`. `revision` is the scriptconv hash of the source, package versions, engine release and data files that make the phonemes. `frontend` is null, because preprocess reads the identity from the backend. A later scriptconv release can add a key after these six. The object is empty when every row came from a phonemes column |
 | `phonemes_phonemized`, `phonemes_from_column` | The number of rows that preprocess phonemized, and the number that came from a phonemes column |
 
 The [Configuration reference](../configuration.md) describes the full loaded form, with the tokenizer flags, the special tokens and `engine_params`.
