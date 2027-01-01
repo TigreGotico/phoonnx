@@ -169,7 +169,7 @@ def test_the_switch_turns_the_release_off(model, monkeypatch, value, expected):
 
 
 def test_the_growth_of_the_arena_is_left_to_onnx_runtime():
-    """With kSameAsRequested the memory of a token loop grows between two releases."""
+    """With kSameAsRequested a token loop adds more memory between two releases."""
     with patch.object(onnxruntime, "get_available_providers",
                       return_value=["CUDAExecutionProvider", "CPUExecutionProvider"]):
         (_, options), _ = providers.resolve_providers(["CUDAExecutionProvider"])

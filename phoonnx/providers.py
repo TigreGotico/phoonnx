@@ -109,7 +109,8 @@ GPU_PROVIDERS = frozenset({
 #: by name only.
 PROVIDER_OPTIONS: Dict[str, Dict[str, Any]] = {
     # No arena_extend_strategy: between two releases (see _CudaSession) the tensors of a token
-    # loop grow, and with kSameAsRequested a freed block cannot hold the next, larger one.
+    # loop grow, and with kSameAsRequested a freed block cannot hold the next, larger one. A
+    # Magpie sentence then added 890 MiB before a release, against 296 MiB.
     "CUDAExecutionProvider": {"cudnn_conv_algo_search": "HEURISTIC"},
 }
 

@@ -572,8 +572,9 @@ token by token runs its models hundreds of times for a sentence, and these runs 
 of the loaded voices stay on the GPU.
 
 The release also applies when you pass your own provider options. phoonnx does not set
-`arena_extend_strategy`. Do not set it to `kSameAsRequested` for a voice that reads token by token: a freed
-block then cannot hold the next, larger tensor, and the memory grows between two releases.
+`arena_extend_strategy`. With `kSameAsRequested` the weights take less GPU memory. But a freed block then
+cannot hold the next, larger tensor of a voice that reads token by token, so its memory rises and falls
+more during a sentence. Measure your voice before you set it.
 
 To turn the release off, set this variable before the voice loads:
 
