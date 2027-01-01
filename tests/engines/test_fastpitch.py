@@ -60,6 +60,7 @@ def test_config_bridge_fastpitch_engine():
                                  phoneme_type=PhonemeType.MANTOQ, alphabet=Alphabet.BUCKWALTER,
                                  num_speakers=4, word_sep_token="_+_", engine=Engine.FASTPITCH)
     assert vc.engine == Engine.FASTPITCH
+    assert vc.keep_punctuation is False
     native = vc.to_dict()
     assert native["engine"] == "fastpitch"
     assert VoiceConfig.from_dict(dict(native)).engine == Engine.FASTPITCH
