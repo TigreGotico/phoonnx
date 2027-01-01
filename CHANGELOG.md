@@ -1,5 +1,9 @@
 # Changelog
 
+## [15.6.11a1](https://github.com/TigreGotico/phoonnx/tree/15.6.11a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.10a1...15.6.11a1)
+
 ## [15.6.10a1](https://github.com/TigreGotico/phoonnx/tree/15.6.10a1) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.9a1...15.6.10a1)
@@ -329,7 +333,6 @@
 - refactor\(engines\): the mel adapters share one vocoder build [\#1637](https://github.com/TigreGotico/phoonnx/pull/1637) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - docs\(train\): the contract of a training engine, with a test [\#1631](https://github.com/TigreGotico/phoonnx/pull/1631) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - refactor\(styletts2\): the two decoders share their blocks [\#1629](https://github.com/TigreGotico/phoonnx/pull/1629) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor\(model-manager\): downloads and precision have their own modules [\#1628](https://github.com/TigreGotico/phoonnx/pull/1628) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.1a5](https://github.com/TigreGotico/phoonnx/tree/15.3.1a5) (2026-12-30)
 
