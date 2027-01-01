@@ -2,6 +2,9 @@
  "canonical-bad-alphabet|0": {
   "config_after": {
    "alphabet": "not-an-alphabet",
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "engine": "matcha",
@@ -17,6 +20,9 @@
  "canonical-bad-alphabet|1": {
   "config_after": {
    "alphabet": "not-an-alphabet",
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "engine": "matcha",
@@ -32,6 +38,9 @@
  "canonical-bad-alphabet|2": {
   "config_after": {
    "alphabet": "not-an-alphabet",
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "engine": "matcha",
@@ -47,6 +56,9 @@
  "canonical-bad-alphabet|3": {
   "config_after": {
    "alphabet": "not-an-alphabet",
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "engine": "matcha",
@@ -112,6 +124,9 @@
  "canonical-bad-alphabet|4": {
   "config_after": {
    "alphabet": "not-an-alphabet",
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "engine": "matcha",
@@ -127,6 +142,9 @@
  "canonical-bad-alphabet|5": {
   "config_after": {
    "alphabet": "not-an-alphabet",
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "engine": "matcha",
@@ -192,6 +210,9 @@
  "canonical-bad-alphabet|6": {
   "config_after": {
    "alphabet": "not-an-alphabet",
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "engine": "matcha",
@@ -206,6 +227,9 @@
  },
  "canonical-bare|0": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "eos": "$",
@@ -269,6 +293,9 @@
  },
  "canonical-bare|1": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "eos": "$",
@@ -332,6 +359,9 @@
  },
  "canonical-bare|2": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "eos": "$",
@@ -395,6 +425,9 @@
  },
  "canonical-bare|3": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "eos": "$",
@@ -458,6 +491,9 @@
  },
  "canonical-bare|4": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "eos": "$",
@@ -521,6 +557,9 @@
  },
  "canonical-bare|5": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "eos": "$",
@@ -584,6 +623,9 @@
  },
  "canonical-bare|6": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "eos": "$",
@@ -6970,54 +7012,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "coqui",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "und",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "graphemes",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:arktts|5": {
   "config_after": {
@@ -7026,54 +7021,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "matcha",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "xx",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "espeak",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:arktts|6": {
   "config_after": {
@@ -7361,54 +7309,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "coqui",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "und",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "graphemes",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:indic_parler|5": {
   "config_after": {
@@ -7417,54 +7318,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "matcha",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "xx",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "espeak",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:indic_parler|6": {
   "config_after": {
@@ -7752,54 +7606,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "coqui",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "und",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "graphemes",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:llasa|5": {
   "config_after": {
@@ -7808,54 +7615,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "matcha",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "xx",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "espeak",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:llasa|6": {
   "config_after": {
@@ -8143,54 +7903,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "coqui",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "und",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "graphemes",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:magpie|5": {
   "config_after": {
@@ -8199,54 +7912,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "matcha",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "xx",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "espeak",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:magpie|6": {
   "config_after": {
@@ -8534,54 +8200,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "coqui",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "und",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "graphemes",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:mosstts|5": {
   "config_after": {
@@ -8590,54 +8209,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "matcha",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "xx",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "espeak",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:mosstts|6": {
   "config_after": {
@@ -8925,54 +8497,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "coqui",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "und",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "graphemes",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:neutts|5": {
   "config_after": {
@@ -8981,54 +8506,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "matcha",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "xx",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "espeak",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:neutts|6": {
   "config_after": {
@@ -9316,54 +8794,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "coqui",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "und",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "graphemes",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:omnivoice|5": {
   "config_after": {
@@ -9372,54 +8803,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "matcha",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "xx",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "espeak",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:omnivoice|6": {
   "config_after": {
@@ -9707,54 +9091,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "coqui",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "und",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "graphemes",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:orpheus|5": {
   "config_after": {
@@ -9763,54 +9100,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "matcha",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "xx",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "espeak",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:orpheus|6": {
   "config_after": {
@@ -10098,54 +9388,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "coqui",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "und",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "graphemes",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:outetts|5": {
   "config_after": {
@@ -10154,54 +9397,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "matcha",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "xx",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "espeak",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:outetts|6": {
   "config_after": {
@@ -10489,54 +9685,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "coqui",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "und",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "graphemes",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:pockettts|5": {
   "config_after": {
@@ -10545,54 +9694,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "matcha",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "xx",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "espeak",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:pockettts|6": {
   "config_after": {
@@ -10880,54 +9982,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "coqui",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "und",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "graphemes",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:qwen3tts|5": {
   "config_after": {
@@ -10936,54 +9991,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "matcha",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "xx",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "espeak",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:qwen3tts|6": {
   "config_after": {
@@ -11271,54 +10279,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "coqui",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "und",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "graphemes",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:sparktts|5": {
   "config_after": {
@@ -11327,54 +10288,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "matcha",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "xx",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "espeak",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:sparktts|6": {
   "config_after": {
@@ -11662,54 +10576,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "coqui",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "und",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "graphemes",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:supertonic|5": {
   "config_after": {
@@ -11718,54 +10585,7 @@
    "eos": "$",
    "pad": "_"
   },
-  "voice_config": {
-   "add_diacritics": false,
-   "alphabet": "ipa",
-   "blank_at_end": true,
-   "blank_at_start": true,
-   "blank_between": "tokens_and_words",
-   "blank_token": "_",
-   "bos_token": "^",
-   "default_speaker_id": null,
-   "diacritizer_model": null,
-   "engine": "matcha",
-   "engine_params": {},
-   "eos_token": "$",
-   "hop_length": 256,
-   "keep_punctuation": false,
-   "lang_code": "xx",
-   "lang_id_map": {},
-   "lang_tokens": {},
-   "length_scale": null,
-   "noise_scale": null,
-   "noise_w_scale": null,
-   "num_langs": 1,
-   "num_speakers": 1,
-   "num_symbols": 256,
-   "pad_token": "_",
-   "phoneme_type": "espeak",
-   "phonemizer_identity": null,
-   "phonemizer_identity_by_lang": {},
-   "phonemizer_lang": null,
-   "phonemizer_model": null,
-   "phonevits": {},
-   "sample_rate": 16000,
-   "speaker_id_map": {},
-   "text_casing": "ignore",
-   "tokenizer": {
-    "add_blank_char": true,
-    "add_blank_word": false,
-    "blank": "_",
-    "blank_at_end": true,
-    "blank_at_start": true,
-    "bos": "^",
-    "char2idx": {},
-    "eos": "$",
-    "pad": "_",
-    "use_eos_bos": true
-   },
-   "word_sep_token": " "
-  }
+  "raised": "ValueError: config has no audio.sample_rate"
  },
  "codec-kwarg:supertonic|6": {
   "config_after": {
@@ -14880,6 +13700,9 @@
  "native-bad-alphabet|0": {
   "config_after": {
    "alphabet": "not-an-alphabet",
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "eos": "$",
@@ -14895,6 +13718,9 @@
  "native-bad-alphabet|1": {
   "config_after": {
    "alphabet": "not-an-alphabet",
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "eos": "$",
@@ -14910,6 +13736,9 @@
  "native-bad-alphabet|2": {
   "config_after": {
    "alphabet": "not-an-alphabet",
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "eos": "$",
@@ -14925,6 +13754,9 @@
  "native-bad-alphabet|3": {
   "config_after": {
    "alphabet": "not-an-alphabet",
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "eos": "$",
@@ -14990,6 +13822,9 @@
  "native-bad-alphabet|4": {
   "config_after": {
    "alphabet": "not-an-alphabet",
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "eos": "$",
@@ -15005,6 +13840,9 @@
  "native-bad-alphabet|5": {
   "config_after": {
    "alphabet": "not-an-alphabet",
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "eos": "$",
@@ -15070,6 +13908,9 @@
  "native-bad-alphabet|6": {
   "config_after": {
    "alphabet": "not-an-alphabet",
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "bos": "^",
    "eos": "$",
@@ -15082,9 +13923,110 @@
   },
   "raised": "ValueError: 'not-an-alphabet' is not a valid Alphabet"
  },
+ "native-no-rate|0": {
+  "config_after": {
+   "blank": "_",
+   "bos": "^",
+   "eos": "$",
+   "pad": "_",
+   "phoneme_id_map": {
+    "_": 0,
+    "a": 1
+   },
+   "phoonnx_version": "1.0"
+  },
+  "raised": "ValueError: config has no audio.sample_rate"
+ },
+ "native-no-rate|1": {
+  "config_after": {
+   "blank": "_",
+   "bos": "^",
+   "eos": "$",
+   "pad": "_",
+   "phoneme_id_map": {
+    "_": 0,
+    "a": 1
+   },
+   "phoonnx_version": "1.0"
+  },
+  "raised": "ValueError: config has no audio.sample_rate"
+ },
+ "native-no-rate|2": {
+  "config_after": {
+   "blank": "_",
+   "bos": "^",
+   "eos": "$",
+   "pad": "_",
+   "phoneme_id_map": {
+    "_": 0,
+    "a": 1
+   },
+   "phoonnx_version": "1.0"
+  },
+  "raised": "ValueError: config has no audio.sample_rate"
+ },
+ "native-no-rate|3": {
+  "config_after": {
+   "blank": "_",
+   "bos": "^",
+   "eos": "$",
+   "pad": "_",
+   "phoneme_id_map": {
+    "_": 0,
+    "a": 1
+   },
+   "phoonnx_version": "1.0"
+  },
+  "raised": "ValueError: config has no audio.sample_rate"
+ },
+ "native-no-rate|4": {
+  "config_after": {
+   "blank": "_",
+   "bos": "^",
+   "eos": "$",
+   "pad": "_",
+   "phoneme_id_map": {
+    "_": 0,
+    "a": 1
+   },
+   "phoonnx_version": "1.0"
+  },
+  "raised": "ValueError: config has no audio.sample_rate"
+ },
+ "native-no-rate|5": {
+  "config_after": {
+   "blank": "_",
+   "bos": "^",
+   "eos": "$",
+   "pad": "_",
+   "phoneme_id_map": {
+    "_": 0,
+    "a": 1
+   },
+   "phoonnx_version": "1.0"
+  },
+  "raised": "ValueError: config has no audio.sample_rate"
+ },
+ "native-no-rate|6": {
+  "config_after": {
+   "blank": "_",
+   "bos": "^",
+   "eos": "$",
+   "pad": "_",
+   "phoneme_id_map": {
+    "_": 0,
+    "a": 1
+   },
+   "phoonnx_version": "1.0"
+  },
+  "raised": "ValueError: config has no audio.sample_rate"
+ },
  "native-nulls|0": {
   "config_after": {
    "alphabet": null,
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": null,
    "engine": null,
    "inference": {
@@ -15104,6 +14046,9 @@
  "native-nulls|1": {
   "config_after": {
    "alphabet": null,
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": null,
    "engine": null,
    "inference": {
@@ -15123,6 +14068,9 @@
  "native-nulls|2": {
   "config_after": {
    "alphabet": null,
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": null,
    "engine": null,
    "inference": {
@@ -15142,6 +14090,9 @@
  "native-nulls|3": {
   "config_after": {
    "alphabet": null,
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": null,
    "engine": null,
    "inference": {
@@ -15161,6 +14112,9 @@
  "native-nulls|4": {
   "config_after": {
    "alphabet": null,
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": null,
    "engine": null,
    "inference": {
@@ -15180,6 +14134,9 @@
  "native-nulls|5": {
   "config_after": {
    "alphabet": null,
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": null,
    "engine": null,
    "inference": {
@@ -15199,6 +14156,9 @@
  "native-nulls|6": {
   "config_after": {
    "alphabet": null,
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": null,
    "engine": null,
    "inference": {
@@ -18328,6 +17288,9 @@
  },
  "sherpa-json|0": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "pad": "_"
   },
   "voice_config": {
@@ -18389,6 +17352,9 @@
  },
  "sherpa-json|1": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "pad": "_"
   },
   "voice_config": {
@@ -18450,6 +17416,9 @@
  },
  "sherpa-json|2": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "pad": "_"
   },
   "voice_config": {
@@ -18511,6 +17480,9 @@
  },
  "sherpa-json|3": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "pad": "_"
   },
   "voice_config": {
@@ -18572,6 +17544,9 @@
  },
  "sherpa-json|4": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "pad": "_"
   },
   "voice_config": {
@@ -18633,6 +17608,9 @@
  },
  "sherpa-json|5": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "pad": "_"
   },
   "voice_config": {
@@ -18694,6 +17672,9 @@
  },
  "sherpa-json|6": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "pad": "_"
   },
   "voice_config": {
@@ -18757,8 +17738,40 @@
    "word_sep_token": " "
   }
  },
- "sherpa-txt|0": {
+ "sherpa-no-rate|0": {
   "config_after": {},
+  "raised": "ValueError: config has no audio.sample_rate"
+ },
+ "sherpa-no-rate|1": {
+  "config_after": {},
+  "raised": "ValueError: config has no audio.sample_rate"
+ },
+ "sherpa-no-rate|2": {
+  "config_after": {},
+  "raised": "ValueError: config has no audio.sample_rate"
+ },
+ "sherpa-no-rate|3": {
+  "config_after": {},
+  "raised": "ValueError: config has no audio.sample_rate"
+ },
+ "sherpa-no-rate|4": {
+  "config_after": {},
+  "raised": "ValueError: config has no audio.sample_rate"
+ },
+ "sherpa-no-rate|5": {
+  "config_after": {},
+  "raised": "ValueError: config has no audio.sample_rate"
+ },
+ "sherpa-no-rate|6": {
+  "config_after": {},
+  "raised": "ValueError: config has no audio.sample_rate"
+ },
+ "sherpa-txt|0": {
+  "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   }
+  },
   "voice_config": {
    "add_diacritics": false,
    "alphabet": "unicode",
@@ -18809,7 +17822,11 @@
   }
  },
  "sherpa-txt|1": {
-  "config_after": {},
+  "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   }
+  },
   "voice_config": {
    "add_diacritics": false,
    "alphabet": "unicode",
@@ -18860,7 +17877,11 @@
   }
  },
  "sherpa-txt|2": {
-  "config_after": {},
+  "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   }
+  },
   "voice_config": {
    "add_diacritics": false,
    "alphabet": "unicode",
@@ -18911,7 +17932,11 @@
   }
  },
  "sherpa-txt|3": {
-  "config_after": {},
+  "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   }
+  },
   "voice_config": {
    "add_diacritics": false,
    "alphabet": "arpa",
@@ -18962,7 +17987,11 @@
   }
  },
  "sherpa-txt|4": {
-  "config_after": {},
+  "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   }
+  },
   "voice_config": {
    "add_diacritics": false,
    "alphabet": "unicode",
@@ -19013,7 +18042,11 @@
   }
  },
  "sherpa-txt|5": {
-  "config_after": {},
+  "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   }
+  },
   "voice_config": {
    "add_diacritics": false,
    "alphabet": "ipa",
@@ -19064,7 +18097,11 @@
   }
  },
  "sherpa-txt|6": {
-  "config_after": {},
+  "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   }
+  },
   "voice_config": {
    "add_diacritics": false,
    "alphabet": "unicode",
@@ -19118,8 +18155,421 @@
    "word_sep_token": " "
   }
  },
+ "transformers-sampling-rate|0": {
+  "config_after": {
+   "blank": "_",
+   "model_type": "vits",
+   "sampling_rate": 22050
+  },
+  "voice_config": {
+   "add_diacritics": false,
+   "alphabet": "unicode",
+   "blank_at_end": true,
+   "blank_at_start": true,
+   "blank_between": "tokens_and_words",
+   "blank_token": "_",
+   "bos_token": null,
+   "default_speaker_id": null,
+   "diacritizer_model": null,
+   "engine": "phoonnx",
+   "engine_params": {},
+   "eos_token": null,
+   "hop_length": 256,
+   "keep_punctuation": false,
+   "lang_code": "und",
+   "lang_id_map": {},
+   "lang_tokens": {},
+   "length_scale": null,
+   "noise_scale": null,
+   "noise_w_scale": null,
+   "num_langs": 1,
+   "num_speakers": 1,
+   "num_symbols": 256,
+   "pad_token": null,
+   "phoneme_type": "graphemes",
+   "phonemizer_identity": null,
+   "phonemizer_identity_by_lang": {},
+   "phonemizer_lang": null,
+   "phonemizer_model": null,
+   "phonevits": {},
+   "sample_rate": 22050,
+   "speaker_id_map": {},
+   "text_casing": "ignore",
+   "tokenizer": {
+    "add_blank_char": true,
+    "add_blank_word": false,
+    "blank": "_",
+    "blank_at_end": true,
+    "blank_at_start": true,
+    "bos": null,
+    "char2idx": {
+     "_": 0,
+     "a": 1
+    },
+    "eos": null,
+    "pad": null,
+    "use_eos_bos": false
+   },
+   "word_sep_token": " "
+  }
+ },
+ "transformers-sampling-rate|1": {
+  "config_after": {
+   "blank": "_",
+   "model_type": "vits",
+   "sampling_rate": 22050
+  },
+  "voice_config": {
+   "add_diacritics": false,
+   "alphabet": "unicode",
+   "blank_at_end": true,
+   "blank_at_start": true,
+   "blank_between": "tokens_and_words",
+   "blank_token": "_",
+   "bos_token": null,
+   "default_speaker_id": null,
+   "diacritizer_model": null,
+   "engine": "phoonnx",
+   "engine_params": {},
+   "eos_token": null,
+   "hop_length": 256,
+   "keep_punctuation": false,
+   "lang_code": "xx",
+   "lang_id_map": {},
+   "lang_tokens": {},
+   "length_scale": null,
+   "noise_scale": null,
+   "noise_w_scale": null,
+   "num_langs": 1,
+   "num_speakers": 1,
+   "num_symbols": 256,
+   "pad_token": null,
+   "phoneme_type": "graphemes",
+   "phonemizer_identity": null,
+   "phonemizer_identity_by_lang": {},
+   "phonemizer_lang": null,
+   "phonemizer_model": null,
+   "phonevits": {},
+   "sample_rate": 22050,
+   "speaker_id_map": {},
+   "text_casing": "ignore",
+   "tokenizer": {
+    "add_blank_char": true,
+    "add_blank_word": false,
+    "blank": "_",
+    "blank_at_end": true,
+    "blank_at_start": true,
+    "bos": null,
+    "char2idx": {
+     "_": 0,
+     "a": 1
+    },
+    "eos": null,
+    "pad": null,
+    "use_eos_bos": false
+   },
+   "word_sep_token": " "
+  }
+ },
+ "transformers-sampling-rate|2": {
+  "config_after": {
+   "blank": "_",
+   "model_type": "vits",
+   "sampling_rate": 22050
+  },
+  "voice_config": {
+   "add_diacritics": false,
+   "alphabet": "unicode",
+   "blank_at_end": true,
+   "blank_at_start": true,
+   "blank_between": "tokens_and_words",
+   "blank_token": "_",
+   "bos_token": null,
+   "default_speaker_id": null,
+   "diacritizer_model": null,
+   "engine": "phoonnx",
+   "engine_params": {},
+   "eos_token": null,
+   "hop_length": 256,
+   "keep_punctuation": false,
+   "lang_code": "und",
+   "lang_id_map": {},
+   "lang_tokens": {},
+   "length_scale": null,
+   "noise_scale": null,
+   "noise_w_scale": null,
+   "num_langs": 1,
+   "num_speakers": 1,
+   "num_symbols": 256,
+   "pad_token": null,
+   "phoneme_type": "gruut",
+   "phonemizer_identity": null,
+   "phonemizer_identity_by_lang": {},
+   "phonemizer_lang": null,
+   "phonemizer_model": null,
+   "phonevits": {},
+   "sample_rate": 22050,
+   "speaker_id_map": {},
+   "text_casing": "ignore",
+   "tokenizer": {
+    "add_blank_char": true,
+    "add_blank_word": false,
+    "blank": "_",
+    "blank_at_end": true,
+    "blank_at_start": true,
+    "bos": null,
+    "char2idx": {
+     "_": 0,
+     "a": 1
+    },
+    "eos": null,
+    "pad": null,
+    "use_eos_bos": false
+   },
+   "word_sep_token": " "
+  }
+ },
+ "transformers-sampling-rate|3": {
+  "config_after": {
+   "blank": "_",
+   "model_type": "vits",
+   "sampling_rate": 22050
+  },
+  "voice_config": {
+   "add_diacritics": false,
+   "alphabet": "arpa",
+   "blank_at_end": true,
+   "blank_at_start": true,
+   "blank_between": "tokens_and_words",
+   "blank_token": "_",
+   "bos_token": null,
+   "default_speaker_id": null,
+   "diacritizer_model": null,
+   "engine": "phoonnx",
+   "engine_params": {},
+   "eos_token": null,
+   "hop_length": 256,
+   "keep_punctuation": false,
+   "lang_code": "und",
+   "lang_id_map": {},
+   "lang_tokens": {},
+   "length_scale": null,
+   "noise_scale": null,
+   "noise_w_scale": null,
+   "num_langs": 1,
+   "num_speakers": 1,
+   "num_symbols": 256,
+   "pad_token": null,
+   "phoneme_type": "graphemes",
+   "phonemizer_identity": null,
+   "phonemizer_identity_by_lang": {},
+   "phonemizer_lang": null,
+   "phonemizer_model": null,
+   "phonevits": {},
+   "sample_rate": 22050,
+   "speaker_id_map": {},
+   "text_casing": "ignore",
+   "tokenizer": {
+    "add_blank_char": true,
+    "add_blank_word": false,
+    "blank": "_",
+    "blank_at_end": true,
+    "blank_at_start": true,
+    "bos": null,
+    "char2idx": {
+     "_": 0,
+     "a": 1
+    },
+    "eos": null,
+    "pad": null,
+    "use_eos_bos": false
+   },
+   "word_sep_token": " "
+  }
+ },
+ "transformers-sampling-rate|4": {
+  "config_after": {
+   "blank": "_",
+   "model_type": "vits",
+   "sampling_rate": 22050
+  },
+  "voice_config": {
+   "add_diacritics": false,
+   "alphabet": "unicode",
+   "blank_at_end": true,
+   "blank_at_start": true,
+   "blank_between": "tokens_and_words",
+   "blank_token": "_",
+   "bos_token": null,
+   "default_speaker_id": null,
+   "diacritizer_model": null,
+   "engine": "coqui",
+   "engine_params": {},
+   "eos_token": null,
+   "hop_length": 256,
+   "keep_punctuation": false,
+   "lang_code": "und",
+   "lang_id_map": {},
+   "lang_tokens": {},
+   "length_scale": null,
+   "noise_scale": null,
+   "noise_w_scale": null,
+   "num_langs": 1,
+   "num_speakers": 1,
+   "num_symbols": 256,
+   "pad_token": null,
+   "phoneme_type": "graphemes",
+   "phonemizer_identity": null,
+   "phonemizer_identity_by_lang": {},
+   "phonemizer_lang": null,
+   "phonemizer_model": null,
+   "phonevits": {},
+   "sample_rate": 22050,
+   "speaker_id_map": {},
+   "text_casing": "ignore",
+   "tokenizer": {
+    "add_blank_char": true,
+    "add_blank_word": false,
+    "blank": "_",
+    "blank_at_end": true,
+    "blank_at_start": true,
+    "bos": null,
+    "char2idx": {
+     "_": 0,
+     "a": 1
+    },
+    "eos": null,
+    "pad": null,
+    "use_eos_bos": false
+   },
+   "word_sep_token": " "
+  }
+ },
+ "transformers-sampling-rate|5": {
+  "config_after": {
+   "blank": "_",
+   "model_type": "vits",
+   "sampling_rate": 22050
+  },
+  "voice_config": {
+   "add_diacritics": false,
+   "alphabet": "ipa",
+   "blank_at_end": true,
+   "blank_at_start": true,
+   "blank_between": "tokens_and_words",
+   "blank_token": "_",
+   "bos_token": null,
+   "default_speaker_id": null,
+   "diacritizer_model": null,
+   "engine": "matcha",
+   "engine_params": {},
+   "eos_token": null,
+   "hop_length": 256,
+   "keep_punctuation": false,
+   "lang_code": "xx",
+   "lang_id_map": {},
+   "lang_tokens": {},
+   "length_scale": null,
+   "noise_scale": null,
+   "noise_w_scale": null,
+   "num_langs": 1,
+   "num_speakers": 1,
+   "num_symbols": 256,
+   "pad_token": null,
+   "phoneme_type": "espeak",
+   "phonemizer_identity": null,
+   "phonemizer_identity_by_lang": {},
+   "phonemizer_lang": null,
+   "phonemizer_model": null,
+   "phonevits": {},
+   "sample_rate": 22050,
+   "speaker_id_map": {},
+   "text_casing": "ignore",
+   "tokenizer": {
+    "add_blank_char": true,
+    "add_blank_word": false,
+    "blank": "_",
+    "blank_at_end": true,
+    "blank_at_start": true,
+    "bos": null,
+    "char2idx": {
+     "_": 0,
+     "a": 1
+    },
+    "eos": null,
+    "pad": null,
+    "use_eos_bos": false
+   },
+   "word_sep_token": " "
+  }
+ },
+ "transformers-sampling-rate|6": {
+  "config_after": {
+   "blank": "_",
+   "model_type": "vits",
+   "sampling_rate": 22050
+  },
+  "voice_config": {
+   "add_diacritics": false,
+   "alphabet": "unicode",
+   "blank_at_end": true,
+   "blank_at_start": true,
+   "blank_between": "tokens_and_words",
+   "blank_token": "_",
+   "bos_token": null,
+   "default_speaker_id": null,
+   "diacritizer_model": null,
+   "engine": "phoonnx",
+   "engine_params": {
+    "x": 1
+   },
+   "eos_token": null,
+   "hop_length": 256,
+   "keep_punctuation": false,
+   "lang_code": "und",
+   "lang_id_map": {},
+   "lang_tokens": {
+    "pt": "<pt>"
+   },
+   "length_scale": null,
+   "noise_scale": null,
+   "noise_w_scale": null,
+   "num_langs": 1,
+   "num_speakers": 1,
+   "num_symbols": 256,
+   "pad_token": null,
+   "phoneme_type": "graphemes",
+   "phonemizer_identity": null,
+   "phonemizer_identity_by_lang": {},
+   "phonemizer_lang": null,
+   "phonemizer_model": null,
+   "phonevits": {},
+   "sample_rate": 22050,
+   "speaker_id_map": {},
+   "text_casing": "ignore",
+   "tokenizer": {
+    "add_blank_char": true,
+    "add_blank_word": false,
+    "blank": "_",
+    "blank_at_end": true,
+    "blank_at_start": true,
+    "bos": null,
+    "char2idx": {
+     "_": 0,
+     "a": 1
+    },
+    "eos": null,
+    "pad": null,
+    "use_eos_bos": false
+   },
+   "word_sep_token": " "
+  }
+ },
  "transformers-tokcfg-nolang|0": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -19177,6 +18627,9 @@
  },
  "transformers-tokcfg-nolang|1": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -19234,6 +18687,9 @@
  },
  "transformers-tokcfg-nolang|2": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -19291,6 +18747,9 @@
  },
  "transformers-tokcfg-nolang|3": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -19348,6 +18807,9 @@
  },
  "transformers-tokcfg-nolang|4": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -19405,6 +18867,9 @@
  },
  "transformers-tokcfg-nolang|5": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -19462,6 +18927,9 @@
  },
  "transformers-tokcfg-nolang|6": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -19523,6 +18991,9 @@
  },
  "transformers-tokcfg|0": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -19580,6 +19051,9 @@
  },
  "transformers-tokcfg|1": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -19637,6 +19111,9 @@
  },
  "transformers-tokcfg|2": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -19694,6 +19171,9 @@
  },
  "transformers-tokcfg|3": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -19751,6 +19231,9 @@
  },
  "transformers-tokcfg|4": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -19808,6 +19291,9 @@
  },
  "transformers-tokcfg|5": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -19865,6 +19351,9 @@
  },
  "transformers-tokcfg|6": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -19926,6 +19415,9 @@
  },
  "transformers|0": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -19984,6 +19476,9 @@
  },
  "transformers|1": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -20042,6 +19537,9 @@
  },
  "transformers|2": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -20100,6 +19598,9 @@
  },
  "transformers|3": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -20158,6 +19659,9 @@
  },
  "transformers|4": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -20216,6 +19720,9 @@
  },
  "transformers|5": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },
@@ -20274,6 +19781,9 @@
  },
  "transformers|6": {
   "config_after": {
+   "audio": {
+    "sample_rate": 16000
+   },
    "blank": "_",
    "num_symbols": 5
   },

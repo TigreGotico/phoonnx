@@ -99,6 +99,8 @@ python -m phoonnx_train.preprocess -i DATASET -o train_out -l pt-PT --sample-rat
   --num-langs 16 --teacher-config IberianVITS_dii_o2i/config.json
 ```
 
+> **Warning:** A checkpoint can contain code, and this command can run that code. Read the [warning about checkpoints](training.md#resuming-and-fine-tuning) before you use a file from another person.
+
 Train:
 
 ```bash
@@ -168,13 +170,11 @@ The export stops with an error, before it writes a file, when a special id is no
 
 ## Synthesis
 
-A voice config with `"engine": "phonevits"` selects `PhoneVitsAdapter`. No other config or graph selects it. IPA input needs phonematcher, which the `phonevits` extra installs:
+A voice config with `"engine": "phonevits"` selects `PhoneVitsAdapter`. No other config or graph selects it. IPA input reads phone features from phonematcher, which phoonnx installs. A 3.x release of phonematcher keeps the feature names and values that a voice was trained with, and the `phonevits` extra limits the install to those releases:
 
 ```bash
 pip install phoonnx[phonevits]
 ```
-
-Without phonematcher, the voice loads with a warning and reads plain text. A phone then raises an `ImportError` that names the extra.
 
 There are two input modes:
 
@@ -206,9 +206,9 @@ This table shows the units of a voice with the graphemes `a` 13, `b` 14, `c` 15,
 | `[[ka.to]].` | `text` | `[1, 4, 4, 4, 4, 8, 2]` | `k`, `a`, `t`, `o` |
 | `a bat.` | `ipa` | `[1, 4, 3, 4, 4, 4, 8, 2]` | `a`, `b`, `a`, `t` |
 
-`tests/test_phonevits_inference.py` holds these rows.
+`tests/engines/test_phonevits_inference.py` holds these rows.
 
-The adapter then fills the graph inputs. `features` takes the values of the `feature_names` of the voice, by name, from the installed phonematcher. `segment_index` is the position of the segment in `ctc_segments`. A segment outside the inventory has its features and the index -1. A multi-language voice gets `langid` from `SynthesisConfig.language`, or from the `lang_code` of the voice. When `lang_id_map` has no id for `lang_code`, `langid` is 0. This applies to text and to phonemic input, because training gives each row the id of its language in all modes.
+The adapter then fills the graph inputs. `features` takes the values of the `feature_names` of the voice, by name, from the installed phonematcher. `segment_index` is the position of the segment in `ctc_segments`. A segment outside the inventory has its features and the index -1. A multi-language voice gets `langid` from `SynthesisConfig.language`, or from the `lang_code` of the voice, which finds its id as [Language codes](../configuration.md#language-codes) tells. When the map has no id for `lang_code`, `langid` is 0. This applies to text and to phonemic input, because training gives each row the id of its language in all modes.
 
 The load stops with a `VoiceLoadError` in these cases:
 

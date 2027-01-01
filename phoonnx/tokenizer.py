@@ -231,6 +231,8 @@ class Vocabulary:
     bos: Optional[str] = None
     blank: Optional[str] = None
     blank_word: Optional[str] = None
+    counts: Dict[str, int] = field(default_factory=dict)
+    """``phoneme_counts`` of Piper 1.9.0: symbol to its count in training. Empty when not known."""
 
     @staticmethod
     def from_phoonnx_config(cfg: Dict[str, Any]) -> 'Vocabulary':
@@ -248,7 +250,7 @@ class Vocabulary:
         Returns:
             Vocabulary: Vocabulary populated with the parsed char-to-index map and configured special tokens.
         """
-        symbols = cfg.get("phoneme_id_map")
+        symbols = cfg.get("phoneme_id_map")  # a null block reads as an absent one
         if symbols is None:
             # a PhoneVITS config names its ids in these two maps, and a phone has no id of its own
             symbols = {**cfg.get("special_ids", {}), **cfg.get("grapheme_id_map", {})}
@@ -391,6 +393,7 @@ class TTSTokenizer:
     fallbacks, because the model reads that id where its own inference code
     puts it."""
     not_found_characters: Set[str] = field(default_factory=set)
+    closest = None  # ClosestSymbols of an IPA voice; no annotation, so not a field
     # multi-character keys by length, longest first; built at the first encode
     _compounds: Optional[List[Tuple[int, Set[str]]]] = field(
         default=None, init=False, repr=False, compare=False)
@@ -429,7 +432,7 @@ class TTSTokenizer:
         """
         Map input characters (string or list of single-character strings) to their vocabulary token IDs.
         
-        If `add_blank_word` is enabled, space characters are mapped to the vocabulary's blank-word token. An unknown character takes `unknown_id` when it is set, and is discarded otherwise; its first occurrence is recorded in `self.not_found_characters`. If `add_blank_word` and `blank_at_end` are enabled and a blank-word token exists, a trailing blank-word token is appended.
+        If `add_blank_word` is enabled, space characters are mapped to the vocabulary's blank-word token. An unknown character takes `unknown_id` when set, else the stand-in of `closest`, else is discarded; its first occurrence is recorded in `self.not_found_characters`. If `add_blank_word` and `blank_at_end` are enabled and a blank-word token exists, a trailing blank-word token is appended.
         
         Parameters:
             text (str | List[str]): Input text as a string or a list of single-character strings to encode.
@@ -454,6 +457,8 @@ class TTSTokenizer:
         sources: List[Optional[int]] = []
 
         compound_idxs: Set[int] = set()
+        untrained = () if self.closest is None else self.closest.untrained
+        lookup = self.vocabulary.char2idx.get
 
         for i, char in enumerate(text):
             if i in compound_idxs:
@@ -461,7 +466,9 @@ class TTSTokenizer:
             elif self.add_blank_word and char == " ":
                 idx = self.blank_word_id if self._ends_word(token_ids) else None
             else:
-                idx = self.vocabulary.char2idx.get(char)
+                idx = lookup(char)
+                if char in untrained:
+                    idx = self.closest.ids(char) or idx
 
                 # Try to match compound phonemes starting at index i, such as
                 # the diphthongs with their own id in mimic3 vocabularies
@@ -499,6 +506,8 @@ class TTSTokenizer:
                         if len(decomposed) > 1 and all(c in self.vocabulary.char2idx for c in decomposed):
                             idx = [self.vocabulary.char2idx[c] for c in decomposed]
 
+                if idx is None and self.closest is not None and (idx := self.closest.ids(char)) is not None:
+                    self.not_found_characters.add(char)
                 if idx is None:
                     self._warn_unknown(char)
 

@@ -11,7 +11,7 @@ flow-matching decoder, ``zipformer.py``/``scaling.py``/``solver.py``,
 Vocos log-mel fbank) and driven by the Lightning loop in
 ``phoonnx_train/zipvoice/lightning.py``.
 
-Dataset: the shared ``preprocess.py`` output (``dataset.jsonl`` +
+Dataset: the shared ``phoonnx_train.preprocess`` output (``dataset.jsonl`` +
 ``config.json``, phoneme_ids + cached normalized audio); audio is
 resampled to 24 kHz and turned into the 100-bin Vocos log-mel features
 ZipVoice expects (cached next to the audio cache).

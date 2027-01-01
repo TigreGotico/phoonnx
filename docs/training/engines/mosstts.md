@@ -42,6 +42,8 @@ Each line of the output has this form:
 
 ## 2. Fine-tune from the released weights
 
+> **Warning:** A checkpoint can contain code, and this command can run that code. Read the [warning about checkpoints](../training.md#resuming-and-fine-tuning) before you use a file from another person.
+
 ```bash
 python -m phoonnx_train.mosstts.train \
   --train-jsonl data/train.codes.jsonl \
@@ -95,7 +97,7 @@ This writes the graphs that the runtime engine loads:
 
 `--external-data` puts the shared weights in `moss_tts_global_shared.data` and `moss_tts_local_shared.data`, as the released export does. For a small model, leave out the flag to keep the weights in the graphs.
 
-`tests/test_mosstts_export.py` compares the exported graphs with the PyTorch module, and runs the full `prefill`, local frame and `decode_step` loop.
+`tests/engines/test_mosstts_export.py` compares the exported graphs with the PyTorch module, and runs the full `prefill`, local frame and `decode_step` loop.
 
 ## Which scheme this implements
 

@@ -2,7 +2,7 @@
 
 Run ``python scripts/engine_matrix.py`` after a change to an engine registry,
 to ``phoonnx/voice_index`` or to ``tests/fixtures/id_parity.json``.
-``tests/test_engine_matrix.py`` fails while docs/engines.md differs from what
+``tests/scripts/test_engine_matrix.py`` fails while docs/engines.md differs from what
 this script writes.
 """
 import json
@@ -40,9 +40,10 @@ CONVERTERS = {
 }
 
 # The folders of scripts/conversion by the architecture whose upstream checkpoint they
-# export. None: the folder holds tools around an export, not a model exporter.
+# export. None: the folder holds shared code or tools around an export, not a model exporter.
 CONVERSION_DIRS = {
     "arktts": "arktts",
+    "coqui_common": None,  # the code that the three Coqui exporters share
     "coqui_fastpitch_export": "fastpitch",
     "coqui_glowtts_export": "glowtts",
     "coqui_vits_export": "vits",
@@ -68,12 +69,11 @@ EXPORT_TASKS: dict = {}
 # or an inference engine with no index voice.
 TRAINING_TASKS = {name: "R4.8" for name in (
     "arktts", "chatterbox", "f5tts", "indic_parler", "llasa", "magpie", "mosstts", "neutts",
-    "omnivoice", "orpheus", "outetts", "pockettts", "qwen3tts", "sparktts", "tinyvoca", "xvits",
+    "omnivoice", "orpheus", "outetts", "pockettts", "qwen3tts", "sparktts", "tinyvoca",
     "shami", "vits_prior_split", "vosk", "vits_streaming")}
 VOICE_TASKS = {
     "phonevits": "R2.7",
     "vits_streaming": "R2.7",
-    "xvits": "R2.7",
     "yourtts": "R2.7",
     "zipvoice": "R2.7",
 }

@@ -21,12 +21,12 @@ the prompt wav is RMS-normalized to ``target_rms`` (0.1) before the mel, and the
 works in feature space scaled by ``feat_scale`` (0.1) — the prompt mel is multiplied by
 it and the generated mel is divided by it before the vocoder.
 """
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 import numpy as np
 import onnxruntime
 
-from phoonnx.audio_fx import resample_rate
+from phoonnx.audio import resample
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
 from phoonnx.providers import make_session
 
@@ -80,7 +80,7 @@ class ZipVoiceAdapter(BaseOnnxAdapter):
 
     def _prompt_mel(self, audio: np.ndarray, sr: int):
         """ref wav -> 24kHz -> rms-norm to target_rms -> log-mel * feat_scale ([1,T,100])."""
-        audio = resample_rate(np.asarray(audio, np.float32).reshape(-1), int(sr), self.SAMPLE_RATE)
+        audio = resample(np.asarray(audio, np.float32).reshape(-1), int(sr), self.SAMPLE_RATE)
         rms = float(np.sqrt(np.mean(audio ** 2)) + 1e-9)
         audio = audio * self.TARGET_RMS / rms
         mel = self.mel.run(None, {"waveform": audio[None, :].astype(np.float32)})[0]   # [1,100,T]
@@ -133,16 +133,6 @@ class ZipVoiceAdapter(BaseOnnxAdapter):
         if prompt_rms < self.TARGET_RMS:
             audio = audio * prompt_rms / self.TARGET_RMS
         return AdapterSynthesisResult(audio=audio)
-
-    # build_feed_dict / parse_outputs are required by the ABC but unused — synthesize()
-    # drives the multi-ONNX loop directly.
-    def build_feed_dict(self, request: AdapterSynthesisRequest,
-                        session: onnxruntime.InferenceSession) -> Dict[str, np.ndarray]:
-        raise NotImplementedError("ZipVoice is iterative — use synthesize()")
-
-    def parse_outputs(self, outputs: List[np.ndarray], request: AdapterSynthesisRequest,
-                      output_names: Optional[List[str]] = None) -> AdapterSynthesisResult:
-        raise NotImplementedError("ZipVoice is iterative — use synthesize()")
 
     @staticmethod
     def detect(config: Optional[Dict[str, Any]] = None,

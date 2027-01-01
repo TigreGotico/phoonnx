@@ -15,7 +15,7 @@ if TYPE_CHECKING:  # heavy imports — only needed for type annotations
     import pytorch_lightning as pl
     import torch
 
-from phoonnx.compat import PIPER_GRAPH_INPUTS, to_piper_config, to_sherpa_tokens
+from phoonnx.formats import PIPER_GRAPH_INPUTS, to_piper_config, to_sherpa_tokens
 from phoonnx.config import lang_id_for
 from phoonnx.errors import ExportNotSupported
 from phoonnx_train.engines.base import BaseTrainingEngine, TrainingEngineConfig
@@ -80,7 +80,7 @@ class VitsTrainingEngine(BaseTrainingEngine):
         ]
 
         extra = dict(config.extra)
-        num_langs = _dataset_config(dataset_files).get("num_langs")
+        num_langs = read_config_beside(dataset_files).get("num_langs")
         if isinstance(num_langs, int) and num_langs > 1:
             extra.setdefault("n_langs", num_langs)
         # the language embedding has the size of the conditioning vector
@@ -226,8 +226,11 @@ class VitsTrainingEngine(BaseTrainingEngine):
         return output_path
 
     def _load_for_export(self, checkpoint_path: Path) -> "pl.LightningModule":
+        from phoonnx_train.torch_compat import allowing_saved_paths
         from phoonnx_train.vits.lightning import VitsModel
-        return VitsModel.load_from_checkpoint(checkpoint_path, dataset=None)
+
+        with allowing_saved_paths():
+            return VitsModel.load_from_checkpoint(checkpoint_path, dataset=None)
 
     def _prepare_input(self, model_g: "torch.nn.Module") -> None:
         """Make the text-encoder input exportable. A feature input layer exports as the id table it computes."""
@@ -329,8 +332,14 @@ class VitsTrainingEngine(BaseTrainingEngine):
         checkpoint_path: Path,
         discard_encoder: bool = False,
         resume_from_single_speaker_checkpoint: bool = False,
+        zero_init_speaker_cond: bool = False,
     ) -> "pl.LightningModule":
-        """VITS-specific checkpoint loading with encoder size mismatch handling."""
+        """VITS-specific checkpoint loading with encoder size mismatch handling.
+
+        *zero_init_speaker_cond* starts the new conditioning layers of a
+        single-speaker conversion at zero, so training starts from the
+        single-speaker voice.
+        """
         from phoonnx_train.torch_compat import trusting_torch_load
         from phoonnx_train.vits.lightning import VitsModel
 
@@ -361,6 +370,8 @@ class VitsTrainingEngine(BaseTrainingEngine):
 
             self._tolerant_load(model.model_g, g_dict)
             self._tolerant_load(model.model_d, ckpt_single.model_d.state_dict())
+            if zero_init_speaker_cond:
+                _zero_conditioning(model.model_g)
             _LOG.info(
                 "Converted single-speaker checkpoint to multi-speaker: %s",
                 checkpoint_path,
@@ -370,7 +381,7 @@ class VitsTrainingEngine(BaseTrainingEngine):
         # ------------------------------------------------------------------
         # Normal checkpoint loading
         # ------------------------------------------------------------------
-        ckpt = self._checkpoint_model(checkpoint_path)
+        ckpt = self.checkpoint_model(checkpoint_path)
         if model.model_g.enc_p.input_layer is None and ckpt.model_g.enc_p.input_layer is not None:
             _LOG.info("Baking the checkpoint's feature input layer into an id embedding")
             ckpt.model_g.enc_p.bake_input()
@@ -406,13 +417,14 @@ class VitsTrainingEngine(BaseTrainingEngine):
         return model
 
     def resumes_training_state(self, model: "pl.LightningModule", checkpoint: Dict[str, Any]) -> bool:
-        """False for a checkpoint without the language embedding of *model*: the
-        embedding and its conditioning layers are parameters that the optimizer
-        state of the checkpoint does not have."""
-        return not _adds_language_embedding(model, checkpoint["state_dict"])
+        """False for a checkpoint without the language embedding or a prosody layer
+        of *model*: these are parameters that the optimizer state of the checkpoint
+        does not have."""
+        state_dict = checkpoint["state_dict"]
+        return not (_adds_language_embedding(model, state_dict) or _adds_prosody(model, state_dict))
 
     @staticmethod
-    def _checkpoint_model(checkpoint_path: Path) -> "pl.LightningModule":
+    def checkpoint_model(checkpoint_path: Path) -> "pl.LightningModule":
         """The model of a checkpoint. A file that Lightning did not write holds
         ``hyper_parameters`` and ``state_dict``, as a Lightning checkpoint does."""
         from phoonnx_train.torch_compat import read_checkpoint, trusting_torch_load
@@ -441,13 +453,10 @@ class VitsTrainingEngine(BaseTrainingEngine):
         import torch
 
         if checkpoint_g.n_speakers > 1 or checkpoint_g.external_speaker_embedding:
-            zeroed = [model_g.emb_l.weight]
+            with torch.no_grad():
+                model_g.emb_l.weight.zero_()
         else:
-            zeroed = [parameter for name, parameter in model_g.named_parameters()
-                      if _is_conditioning(name) and not name.endswith(("weight_v", "original1"))]
-        with torch.no_grad():
-            for parameter in zeroed:
-                parameter.zero_()
+            _zero_conditioning(model_g)
 
     @staticmethod
     def _drop_input_layer(saved_state_dict: Dict[str, Any], model_state: Dict[str, Any],
@@ -485,12 +494,28 @@ def _is_conditioning(key: str) -> bool:
     return key.startswith(("dec.cond", "dp.cond")) or "enc.cond_layer" in key
 
 
+def _zero_conditioning(model_g: "torch.nn.Module") -> None:
+    """Zero every conditioning layer. A weight-norm layer is zero through its
+    gain, because a zero direction gives NaN."""
+    import torch
+
+    with torch.no_grad():
+        for name, parameter in model_g.named_parameters():
+            if _is_conditioning(name) and not name.endswith(("weight_v", "original1")):
+                parameter.zero_()
+
+
+def _adds_prosody(model: "pl.LightningModule", state_dict: Dict[str, Any]) -> bool:
+    """Whether *model* has a prosody parameter that *state_dict* has not."""
+    return any(key.startswith("model_g.prosody_") and key not in state_dict for key in model.state_dict())
+
+
 def _adds_language_embedding(model: "pl.LightningModule", state_dict: Dict[str, Any]) -> bool:
     """Whether *model* has a language embedding and *state_dict* has none."""
     return model.model_g.emb_l is not None and "model_g.emb_l.weight" not in state_dict
 
 
-def _dataset_config(dataset_files: List[Path]) -> Dict[str, Any]:
+def read_config_beside(dataset_files: List[Path]) -> Dict[str, Any]:
     """The ``config.json`` beside the first dataset file that has one."""
     for path in dataset_files:
         config_path = path.parent / "config.json"
@@ -505,12 +530,12 @@ def _dataset_config(dataset_files: List[Path]) -> Dict[str, Any]:
 # ------------------------------------------------------------------
 
 def _write_tokens_txt(phoneme_id_map: Dict[str, Any], path: Path) -> None:
-    """Write the sherpa-onnx ``tokens.txt`` of :func:`phoonnx.compat.to_sherpa_tokens`."""
+    """Write the sherpa-onnx ``tokens.txt`` of :func:`phoonnx.formats.to_sherpa_tokens`."""
     path.write_text(to_sherpa_tokens(phoneme_id_map), encoding="utf-8")
 
 
 def _write_piper_json(model_config: Dict[str, Any], path: Path) -> None:
-    """Write the Piper-shaped config of :func:`phoonnx.compat.to_piper_config`."""
+    """Write the Piper-shaped config of :func:`phoonnx.formats.to_piper_config`."""
     with open(path, "w", encoding="utf-8") as f:
         json.dump(to_piper_config(model_config), f, indent=2, ensure_ascii=False)
 
@@ -521,9 +546,9 @@ def write_sidecars(model_config: Dict[str, Any], output_dir: Path, stem: str,
 
     ``<stem>.json`` is always written: the training config in phoonnx's own
     format, so the export folder loads on its own. ``--piper`` adds
-    ``<stem>.piper.json`` (:func:`phoonnx.compat.to_piper_config`) and
+    ``<stem>.piper.json`` (:func:`phoonnx.formats.to_piper_config`) and
     ``--generate-tokens`` adds sherpa-onnx's ``<stem>.tokens.txt``
-    (:func:`phoonnx.compat.to_sherpa_tokens`). ``phoonnx-voices export`` turns the
+    (:func:`phoonnx.formats.to_sherpa_tokens`). ``phoonnx-voices export`` turns the
     folder into a Piper or sherpa-onnx voice, after it checks that the target gives
     the ids of the voice.
     """

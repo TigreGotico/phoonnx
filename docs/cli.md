@@ -5,7 +5,7 @@ covers: every phoonnx-voices subcommand, its options, its output and its exit st
 source: phoonnx/cli.py, pyproject.toml [project.scripts]
 generated: no
 verify: diff <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices --help) <(sed -n '/^\$ phoonnx-voices --help$/,/^\x60\x60\x60$/{//!p}' docs/cli.md) && diff <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices update-cache | sed -E 's/(: |Languages \(|Voices \(|^Found )[0-9]+/\1.../') <(sed -n '/^\$ phoonnx-voices update-cache$/,/^\x60\x60\x60$/{//!p}' docs/cli.md) && [ $(sed -n '/^\$ phoonnx-voices list-langs | head -5$/,/^\x60\x60\x60$/{//!p}' docs/cli.md | wc -l) -gt 3 ] && ! grep -vxF -e '...' -f <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices list-langs | sed -E 's/(: |Languages \(|Voices \(|^Found )[0-9]+/\1.../') <(sed -n '/^\$ phoonnx-voices list-langs | head -5$/,/^\x60\x60\x60$/{//!p}' docs/cli.md) && [ $(sed -n '/^\$ phoonnx-voices list-voices --lang pt-PT | head -4$/,/^\x60\x60\x60$/{//!p}' docs/cli.md | wc -l) -gt 3 ] && ! grep -vxF -e '...' -f <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices list-voices --lang pt-PT | sed -E 's/(: |Languages \(|Voices \(|^Found )[0-9]+/\1.../') <(sed -n '/^\$ phoonnx-voices list-voices --lang pt-PT | head -4$/,/^\x60\x60\x60$/{//!p}' docs/cli.md) && [ $(sed -n '/^\$ phoonnx-voices list-available | head -6$/,/^\x60\x60\x60$/{//!p}' docs/cli.md | wc -l) -gt 3 ] && ! grep -vxF -e '...' -f <(XDG_CACHE_HOME=.venv/verify-cache HF_HUB_OFFLINE=1 .venv/bin/phoonnx-voices list-available | sed -E 's/(: |Languages \(|Voices \(|^Found )[0-9]+/\1.../') <(sed -n '/^\$ phoonnx-voices list-available | head -6$/,/^\x60\x60\x60$/{//!p}' docs/cli.md) && ! comm -3 <(sed '/<!-- agent-hint/,/-->/d' docs/cli.md | grep -oP -- '(?<![\w-])--[a-z][a-z-]*' | sort -u) <(for c in update-cache list-langs list-voices list-available download add-alignment export; do .venv/bin/phoonnx-voices $c --help; done | grep -oP -- '(?<![\w-])--[a-z][a-z-]*' | sort -u) | grep .
-see: quickstart.md, choose_voice.md, voice_manager.md, offline.md
+see: usage.md, voice_manager.md, offline.md
 -->
 
 This page shows how to manage voices from the shell with the `phoonnx-voices` command. It is for anyone who finds, downloads or prepares voices without Python code.
@@ -108,7 +108,7 @@ Lists the voices in the local catalog. When the catalog is empty, it prints `No 
 
 | Option | Effect |
 |---|---|
-| `--lang LANG` | List the voices for a language. A tag with a region (`pt-PT`) keeps the voices of that region. A tag with no region (`pt`), or a region with no voice (`en-AU`), lists the nearest voices first. [Choose a voice](choose_voice.md) shows the output of each case. |
+| `--lang LANG` | List the voices for a language. A tag with a region (`pt-PT`) keeps the voices of that region. A tag with no region (`pt`), or a region with no voice (`en-AU`), lists the nearest voices first. [Voice manager](voice_manager.md#1-list-the-voices-for-your-language) shows the output of each case. |
 | `-v`, `--verbose` | Print the id, name, language, engine, phoneme type, model URL and config URL of each voice. A voice that needs a reference clip also gets the line `Requires reference: yes (needs a SynthesisConfig.reference / a style path)`. |
 
 Each line starts with the voice id. A voice with a display name shows that name after the language, for example `* pockettts/it/alba (it) - Pocket TTS Alba`.
@@ -137,7 +137,7 @@ Downloads every file that a voice needs: the ONNX model, the config, the tokeniz
 
 The command looks the id up in the local catalog first. When the id is not there, it reads the bundled index files, so you can download a voice without `update-cache`.
 
-The files go into the Hugging Face hub cache, `~/.cache/huggingface/hub/` by default, or the folder that `HF_HOME` or `HF_HUB_CACHE` names. Other programs share this cache. A file that another voice or program already downloaded is not downloaded again.
+The files go into the Hugging Face hub cache, `~/.cache/huggingface/hub/` by default. `HF_HUB_CACHE` names a different folder. If only `HF_HOME` is set, the cache is `$HF_HOME/hub`. Other programs share this cache. A file that another voice or program already downloaded is not downloaded again.
 
 The command exits with status 1 when the id is unknown, when the network fails, and when the machine is offline and the voice is not cached. The last line on stderr names the error. [Use phoonnx offline](offline.md) shows the offline case.
 
@@ -184,6 +184,8 @@ The command refuses a voice that the runtime cannot read with the ids that phoon
 $ phoonnx-voices export de_DE-thorsten-medium/model.onnx thorsten-sherpa --to sherpa --config de_DE-thorsten-medium/config.json
 Error: sherpa-onnx reads one code point per symbol; this voice reads 'aɪ' (2 code points) as the ids [161]
 ```
+
+A voice that does not load, for example because its config is wrong, also gives an `Error:` line with the reason and exit status 1.
 
 [Run a voice in Piper or sherpa-onnx](training/export.md#run-a-voice-in-piper-or-sherpa-onnx) shows a full export and the runtime that reads it.
 

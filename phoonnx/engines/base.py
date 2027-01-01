@@ -10,19 +10,21 @@ Each TTS architecture (VITS, OptiSpeech, Matcha-TTS, etc.) has different:
 An OnnxAdapter encapsulates these differences behind a single interface
 so that TTSVoice.render works identically for any engine.
 """
+import os
 import re
 import weakref
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
 from types import SimpleNamespace
-from typing import Any, Dict, Iterator, List, Mapping, Optional
+from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Tuple
 
 import numpy as np
 import onnxruntime
-from quebra_frases import span_indexed_sentence_tokenize
 from scriptconv.frontend import Stages, TextFrontend
 
+from phoonnx.config import Engine
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, TextEncoder
+from phoonnx.engines.text_chunks import chunk_text
 
 _GRAPH_INPUTS: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
 
@@ -41,29 +43,14 @@ def graph_inputs(session: onnxruntime.InferenceSession) -> Dict[str, "onnxruntim
     return cached[1]
 
 
-def pack_sentences(paragraph: str, max_len: int) -> List[str]:
-    """Pack whole sentences of ``paragraph`` into chunks of at most ``max_len`` characters.
-
-    A chunk is a slice of ``paragraph``, so the gap between two sentences stays as the
-    text has it: none in Chinese or Japanese, a space in Latin script. A sentence longer
-    than ``max_len`` is a chunk of its own.
-    """
-    chunks: List[str] = []
-    start = end = None
-    for sentence_start, sentence_end, _ in span_indexed_sentence_tokenize(paragraph):
-        if start is not None and sentence_end - start > max_len:
-            chunks.append(paragraph[start:end].strip())
-            start = None
-        if start is None:
-            start = sentence_start
-        end = sentence_end
-    if start is not None:
-        chunks.append(paragraph[start:end].strip())
-    return chunks
-
-
 INLINE_BLOCK = re.compile(r"\[\[(.*?)\]\]")
 """An inline phoneme block: the shortest ``[[...]]`` on one line, as scriptconv's frontend reads it."""
+
+
+def config_files(engine_params: dict) -> Dict[str, str]:
+    """The ``*_path`` values of a config's ``engine_params`` that are relative to the config folder."""
+    return {key: value for key, value in engine_params.items()
+            if key.endswith("_path") and isinstance(value, str) and value and not os.path.isabs(value)}
 
 
 @dataclass
@@ -106,6 +93,10 @@ class AdapterSynthesisResult:
     extras: Dict[str, Any] = field(default_factory=dict)
 
 
+_NO_SINGLE_GRAPH = ("{0} has no {1}(): an adapter of one graph defines build_feed_dict() and "
+                    "parse_outputs(), and any other adapter defines its own synthesize()")
+
+
 class BaseOnnxAdapter(ABC):
     """
     Translates between the generic phoonnx voice layer and a specific
@@ -113,9 +104,10 @@ class BaseOnnxAdapter(ABC):
 
     Subclasses **must** implement
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    - ``build_feed_dict``  — SynthesisRequest → ONNX feed dict
-    - ``parse_outputs``    — raw ONNX outputs  → SynthesisResult
     - ``default_params``   — engine-default control parameters
+    - an engine of one graph: ``build_feed_dict`` (SynthesisRequest → ONNX feed
+      dict) and ``parse_outputs`` (raw ONNX outputs → SynthesisResult)
+    - an engine of several graphs, or with a sampling loop: ``synthesize``
 
     Subclasses **may** override
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -124,6 +116,8 @@ class BaseOnnxAdapter(ABC):
     - ``parse_onnx_meta``  — pull engine-specific fields from ONNX metadata
     - ``max_input_tokens`` — the most ids one model call reads; a longer
                              request is cut (see :meth:`_cut`)
+    - ``max_utterance_len`` — the most text one model call reads, for an engine
+                             that reads text; :meth:`utterances` cuts by it
     - ``DURATION_OUTPUT_NAMES`` — candidate ONNX output names that carry a
                              per-phoneme duration/frame-count tensor, used by
                              :meth:`_find_duration_output` for the alignment
@@ -144,7 +138,7 @@ class BaseOnnxAdapter(ABC):
     allowed to memoize, named one by one in ``MEMOIZED_WRITES``. A memoized
     value must be safe to serve to the next request — a lazily opened
     auxiliary session, a KV-cache shape read off the model, a cache keyed on
-    the input it was derived from. ``tests/test_adapter_statelessness.py``
+    the input it was derived from. ``tests/engines/test_adapter_statelessness.py``
     holds every adapter to this.
     """
 
@@ -161,6 +155,14 @@ class BaseOnnxAdapter(ABC):
     # NOT guarantee a given checkpoint's export has it — real exports vary;
     # this only makes detection automatic once a model *does* expose one.
     DURATION_OUTPUT_NAMES: List[str] = []
+
+    # The engine that ``TTSVoice.load`` gives the voice config, over the one the config
+    # names. ``None`` leaves the engine to the config.
+    ENGINE: Optional[Engine] = None
+
+    # True for an engine that reads the ``tokenizer.json`` of an index entry, which then
+    # has no vocab or tokens file.
+    READS_TOKENIZER_JSON: bool = False
 
     # True for an adapter that reads the text of a phonemizing voice itself, in ``read_text``.
     READS_TEXT: bool = False
@@ -183,6 +185,17 @@ class BaseOnnxAdapter(ABC):
     # engine's own speed key still goes to the engine.
     PACE_BY_STRETCH: bool = False
 
+    # The most text one model call reads, as ``utterance_length`` measures it: characters
+    # unless the engine says otherwise. ``None`` for an engine that does not cut its text.
+    max_utterance_len: Optional[int] = None
+    utterance_length: Callable[[str], int] = len
+    # The keys of ``SynthesisConfig.extra`` that set the limit of one call; the first present wins.
+    utterance_len_keys: Tuple[str, ...] = ("max_chunk_chars",)
+    # False: each sentence is its own model call.
+    packs_sentences: bool = True
+    # False: a blank line does not end a piece.
+    paragraphs_end_pieces: bool = True
+
     # The most ids one model call reads. ``None`` means the engine is never cut.
     # An engine that sets it also sets ``bos``, ``eos``, ``word_gap`` and
     # ``clause_marks`` (a set of ids) in ``configure``; :meth:`_cut` reads them.
@@ -193,38 +206,30 @@ class BaseOnnxAdapter(ABC):
     clause_marks: set
 
     # ------------------------------------------------------------------
-    # Required
+    # One graph: these two. More than one graph, or a loop: synthesize().
     # ------------------------------------------------------------------
 
-    @abstractmethod
     def build_feed_dict(
         self,
         request: AdapterSynthesisRequest,
         session: onnxruntime.InferenceSession,
     ) -> Dict[str, np.ndarray]:
-        """
-        Build the exact ``{name: array}`` dict that goes into
-        ``session.run(None, feed_dict)``.
-        """
+        """The ``{name: array}`` dict of the one ``session.run`` call of :meth:`synthesize`."""
+        raise NotImplementedError(_NO_SINGLE_GRAPH.format(type(self).__name__, "build_feed_dict"))
 
-    @abstractmethod
     def parse_outputs(
         self,
         outputs: List[np.ndarray],
         request: AdapterSynthesisRequest,
         output_names: Optional[List[str]] = None,
     ) -> AdapterSynthesisResult:
-        """
-        Extract the audio waveform (and optional extras) from the raw
-        list of ONNX output tensors.
+        """The audio, and the extras, of the output tensors of that call.
 
-        ``output_names`` — the names reported by ``session.get_outputs()``,
-        positionally aligned with ``outputs`` when available (``None`` if the
-        session doesn't expose them, e.g. in unit tests with a bare mock).
-        Engines that support alignment use this (via
-        :meth:`_find_duration_output`) to locate a durations tensor by name
-        rather than by hardcoded position.
+        ``output_names`` are the names of ``session.get_outputs()``, in the order of
+        ``outputs``, or ``None`` when the session has none (a mock in a test). An engine
+        with alignments finds its duration tensor by name (:meth:`_find_duration_output`).
         """
+        raise NotImplementedError(_NO_SINGLE_GRAPH.format(type(self).__name__, "parse_outputs"))
 
     @abstractmethod
     def default_params(self) -> Dict[str, float]:
@@ -241,6 +246,15 @@ class BaseOnnxAdapter(ABC):
     # ------------------------------------------------------------------
     # Optional
     # ------------------------------------------------------------------
+
+    def output_gain(self, params: Mapping[str, Any]) -> float:
+        """The factor of the audio of a call with the request *params*.
+
+        ``TTSVoice`` applies it after it levels the sentence. A level that is part of the
+        voice, such as a quiet whisper style, comes from here, because the levelling of the
+        sentence would remove it from the audio of the engine.
+        """
+        return 1.0
 
     def length_scale_params(self, length_scale: float) -> Dict[str, float]:
         """The engine's own speed parameters for a VITS-style ``length_scale``.
@@ -312,6 +326,25 @@ class BaseOnnxAdapter(ABC):
         stages = Stages(normalize=False, diacritize=False)
         return [voice.tokenizer.tokenize(p) for p in voice.frontend.phonemize(text, stages) if p]
 
+    def utterances(self, text: str, syn_config: Any = None, max_len: Optional[int] = None,
+                   spans: bool = False) -> List[str]:
+        """``text`` in pieces of at most ``max_utterance_len``, one for each model call.
+
+        ``max_len`` replaces the engine's limit, and a key of ``utterance_len_keys`` in
+        ``syn_config.extra`` replaces both. A null value reads as an absent key. ``spans``
+        keeps ``|...|`` phoneme spans whole.
+        """
+        limit = self.max_utterance_len if max_len is None else max_len
+        extra = {} if syn_config is None else syn_config.extra
+        key = next((k for k in self.utterance_len_keys if extra.get(k) is not None), None)
+        if key is not None:
+            try:
+                limit = int(extra[key])
+            except (TypeError, ValueError, OverflowError):
+                raise ValueError(f"{key} must be a number, got {extra[key]!r}") from None
+        return chunk_text(text, max(1, limit), length=self.utterance_length, spans=spans,
+                          pack=self.packs_sentences, paragraphs=self.paragraphs_end_pieces)
+
     def make_encoder(self, voice_config: Any, frontend: TextFrontend, tokenizer: Any) -> Encoder:
         """The encoder that turns text into this engine's ids.
 
@@ -372,6 +405,23 @@ class BaseOnnxAdapter(ABC):
         default yields the one result of :meth:`synthesize`.
         """
         yield self.synthesize(request, session)
+
+    @classmethod
+    def graphs_to_open(cls, model_path, config_dict: dict, config_dir: str,
+                       engine_params: Optional[dict] = None) -> Tuple[Any, dict, Optional[str]]:
+        """The graph to open, the config ``engine_params``, and the name of the adapter that must read the voice.
+
+        A config names its files (each ``*_path``) relative to its own folder. The name is
+        None when the usual choice of adapter applies. *engine_params* are those of the caller.
+        """
+        params = config_dict.get("engine_params") or {}
+        params = {**params, **{key: os.path.join(config_dir, name) for key, name in config_files(params).items()}}
+        return model_path, params, None
+
+    @classmethod
+    def streaming_adapter(cls) -> Optional[str]:
+        """The adapter that reads a split voice of this engine; None when the engine cannot stream split graphs."""
+        return None
 
     @staticmethod
     def detect(

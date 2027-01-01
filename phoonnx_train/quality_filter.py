@@ -7,7 +7,7 @@ every metric named on the CLI is instead computed on demand, once per
 sample, from its raw audio/text, by a small registry of named "scorers".
 
 New metrics are added by registering a new scorer function here; the
-``--filter`` CLI flag in ``phoonnx_train/preprocess.py`` stays generic and
+``--filter`` CLI flag in ``phoonnx_train.preprocess`` stays generic and
 never needs a dedicated flag per metric.
 
 Scorers are evaluated cheapest-first (arithmetic, then heuristic, then
@@ -541,7 +541,7 @@ def configure_asr_model(name: str) -> None:
     _asr_model_cache_key = None
 
 
-def _get_asr_model():
+def get_asr_model():
     global _asr_model, _asr_model_cache_key
     if _asr_model_name is None:
         raise RuntimeError(
@@ -571,7 +571,7 @@ def _get_asr_model():
     return _asr_model
 
 
-def _word_error_rate(reference: str, hypothesis: str) -> float:
+def word_error_rate(reference: str, hypothesis: str) -> float:
     """Word error rate: word-level Levenshtein edit distance / reference
     word count. An empty reference with a non-empty hypothesis scores 1.0
     (fully wrong); an empty reference with an empty hypothesis scores 0.0."""
@@ -598,11 +598,11 @@ def wer_score(audio: object, sr: int, text: str, duration: float) -> float:
     so it is evaluated last. Model set via configure_asr_model()/
     --asr-model; loading a model that onnx_asr.load_model() rejects raises
     immediately rather than silently skipping this filter."""
-    model = _get_asr_model()
+    model = get_asr_model()
     hypothesis = model.recognize(audio, sample_rate=sr or 16000)
     if isinstance(hypothesis, list):
         hypothesis = hypothesis[0] if hypothesis else ""
-    return _word_error_rate(text, str(hypothesis))
+    return word_error_rate(text, str(hypothesis))
 
 
 # Cheapest first: pure arithmetic, then a lightweight heuristic, then

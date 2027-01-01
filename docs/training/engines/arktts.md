@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: which ArkTTS checkpoints and voices exist, how the engine samples, and what it costs
-source: phoonnx/engines/arktts.py, phoonnx/voice_index/arktts.json
+source: phoonnx/engines/arktts.py, phoonnx/engines/text_chunks.py, phoonnx/voice_index/arktts.json
 generated: no
 verify: .venv/bin/python -c "import re,sys,json; import phoonnx.engines.arktts as K; p=open('docs/training/engines/arktts.md').read().replace(chr(96),''); d={k:float(v) for k,v in re.findall(r'^\| ([a-z_]+) \| ([\d.]+) \| [A-Z]',p,re.M)}; ids=set(re.findall(r'(arktts/[a-z0-9-]+/[a-z]+)',p)); idx=set(json.load(open('phoonnx/voice_index/arktts.json'))); n=int(re.search(r'holds (\d+) ArkTTS voices',p).group(1)); r=re.search(r'last (\d+) emitted.*?top-p (\d+\.\d+) at temperature (\d+\.\d+)',p,re.S).groups(); sys.exit(0 if d==K.ArkTTSAdapter().default_params() and ids<=idx and n==len(idx) and (int(r[0]),float(r[1]),float(r[2]))==(K.RAS_WINDOW_SIZE,K.RAS_TOP_P,K.RAS_TEMPERATURE) else 1)"
 see: qwen3tts.md, sparktts.md, ../../engines.md
@@ -95,7 +95,7 @@ The Audio8 and Zortzi mirrors hold fp16 graphs. The Realistic-Air mirror holds f
 
 The KV cache is a fixed window of 2048 positions, not a growing tensor. Each graph writes its keys and values for the step at `input_pos` and attends over the whole window. The logits of the slow AR are sliced to 4097 entries: the 4096 semantic logits, then end-of-speech. So an index below 4096 is already the value of codebook 0.
 
-The adapter splits text longer than 200 characters at sentence boundaries and synthesizes one chunk per autoregressive pass, because the frame budget of the model runs out before a long chunk ends.
+One autoregressive pass reads at most 200 characters, because the frame budget of the model runs out before a long text ends. The call parameter `max_chunk_chars` changes the limit. See [How text is cut](../../engines.md#how-text-is-cut).
 
 ## Limitations
 

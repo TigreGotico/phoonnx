@@ -20,7 +20,7 @@ from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence
 import numpy as np
 from scriptconv.frontend import Chunk, TextFrontend
 
-from phoonnx.config import Alphabet, SynthesisConfig, lang_id_for
+from phoonnx.config import Alphabet, SynthesisConfig, spoken_lang_id
 from phoonnx.encoders import Utterance, stages_of
 from phoonnx.engines.base import INLINE_BLOCK, AdapterSynthesisRequest
 from phoonnx.engines.vits import VitsAdapter
@@ -67,12 +67,12 @@ class PhoneVitsEncoder:
             if units := phone_units(segment.phonemes, joined=True):
                 yield self.utterance(units, segment.text, segment.phonemes)
 
-    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Utterance:
+    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Iterator[Utterance]:
         ipa = "".join(symbols)
         # the conversion of ARPA removes the spaces, so there a "." between two phones ends a word
         if config.input_alphabet != Alphabet.ARPA:
             ipa = SYLLABLE_DOT.sub("", ipa)
-        return self.utterance(phone_units(ipa, joined=True), None, symbols)
+        yield self.utterance(phone_units(ipa, joined=True), None, symbols)
 
     def text_units(self, text: str) -> List[Unit]:
         """One unit per character of *text*, and the phones of each ``[[...]]`` block."""
@@ -120,7 +120,7 @@ class PhoneVitsAdapter(VitsAdapter):
             raise VoiceLoadError(f"special_ids is {fields['special_ids']}; phoonnx reads {SPECIAL_IDS}")
         self.feature_names = fields["feature_names"]
         self.segment_ids = {segment: index for index, segment in enumerate(fields["ctc_segments"])}
-        self.language_id = lang_id_for(voice_config.lang_id_map, voice_config.lang_code)
+        self.language_id = spoken_lang_id(voice_config.lang_id_map, voice_config.lang_code)
         try:
             known = feature_names()
         except ImportError as e:

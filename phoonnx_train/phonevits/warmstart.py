@@ -28,7 +28,7 @@ def load_encoder(checkpoint_path: Path):
     if "ctc_segments" in read_checkpoint(checkpoint_path)["hyper_parameters"]:
         raise ValueError(f"{checkpoint_path} is a PhoneVITS checkpoint: a warm start or a consistency "
                          "teacher needs a VITS checkpoint, which reads ids")
-    model = VitsTrainingEngine._checkpoint_model(checkpoint_path)
+    model = VitsTrainingEngine.checkpoint_model(checkpoint_path)
     model.model_g.enc_p.bake_input()
     return model
 

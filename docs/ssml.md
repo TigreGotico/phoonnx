@@ -2,9 +2,9 @@
 
 <!-- agent-hint
 covers: what each SSML 1.1, Polly and Alexa element and attribute does in phoonnx, its status, the time rules, the bounds and the cost
-source: phoonnx/ssml.py:parse_ssml, phoonnx/voice.py:TTSVoice.synthesize_ssml, phoonnx/audio_fx.py, tests/test_ssml_audit.py:MATRIX, tests/test_ssml_edges.py
+source: phoonnx/ssml/reader.py:parse_ssml, phoonnx/voice.py:TTSVoice.synthesize_ssml, phoonnx/ssml/render.py:Renderer, phoonnx/audio_fx.py, tests/ssml/test_ssml_audit.py:MATRIX, tests/ssml/test_ssml_edges.py
 generated: no
-verify: .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_ssml_audit.py
+verify: .venv/bin/python -m pytest -q -p no:cacheprovider tests/ssml/test_ssml_audit.py
 see: usage.md, alignment.md
 -->
 
@@ -30,7 +30,7 @@ Each row says what `parse_ssml` gives for the element: the text said, then the s
 pace, pitch, effects, marks and sounds that go with it. "words" is the text inside the
 element, such as `Hello world` or `Bonjour le monde`. The text frontend of the voice reads
 `say-as`, so a `say-as` row says what `parse_ssml` gives to the frontend.
-`tests/test_ssml_audit.py` checks each row in English and in French, and it fails when a row
+`tests/ssml/test_ssml_audit.py` checks each row in English and in French, and it fails when a row
 or a status on this page differs from its table.
 
 | Element or attribute | Status | What the reader does |
@@ -165,8 +165,8 @@ pitch with the range (+3.1 st at x-high, against 0.04 st on Mixer-TTS).
 * An unknown element is read as its words. `desc`, `metadata`, `meta` and `lexicon` describe
   the document, so they are not read.
 * `xml:lang` on any element sets the language of its content, and of a `say-as` in it. The
-  words are then spoken in that language by a multilingual voice that has it in its
-  `lang_id_map`, and by an engine that is told the language tag itself: every SuperTonic voice
+  words are then spoken in that language by a multilingual voice that has it, or
+  [a near form of it](configuration.md#language-codes), in its `lang_id_map`, and by an engine that is told the language tag itself: every SuperTonic voice
   speaks the 31 languages of its model, whatever the language in its name. Any other voice, and
   a language the model lacks, keeps the voice's own language.
 * `say-as` goes to `TextFrontend.say_as` of the voice with its written value,
@@ -303,4 +303,4 @@ the audio it changes.
 
 ---
 
-[← Usage guide](usage.md) · [Home](index.md) · [Voice cloning →](cloning.md)
+[← BSC multispeaker StyleTTS2](bsc_multispeaker.md) · [Home](index.md) · [Voice cloning →](cloning.md)

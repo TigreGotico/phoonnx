@@ -35,7 +35,7 @@ pip install --pre "phoonnx[pt]"               # tugaphone, for Portuguese
 
 ## Data and tokens
 
-Rápido trains on the shared `preprocess.py` output (`dataset.jsonl` and
+Rápido trains on the shared `phoonnx_train.preprocess` output (`dataset.jsonl` and
 `config.json`). Preprocessing interleaves a blank token between the phonemes.
 The model does not read the blanks. It reads the phonemes, the word
 separator, the clause punctuation, BOS and EOS. The exported voice config turns
@@ -123,6 +123,8 @@ Engine options go in the `engine_params` object of the dataset `config.json`:
 The total loss is the flow loss plus `prior_weight` times the prior loss plus `duration_weight` times the duration loss.
 
 ## Fine-tune from the released weights
+
+> **Warning:** A checkpoint can contain code, and this command can run that code. Read the [warning about checkpoints](../training.md#resuming-and-fine-tuning) before you use a file from another person.
 
 Give the upstream `rapido.pt` (from `edwixx/rapido-tts`) as a warm start:
 

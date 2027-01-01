@@ -103,7 +103,7 @@ class RapidoModule(pl.LightningModule):
             generator=torch.Generator().manual_seed(1234))
 
     def _alignable(self, utt: Dict[str, Any]) -> bool:
-        frames = torch.load(latent_cache_path(utt["audio_norm_path"])).shape[0]
+        frames = torch.load(latent_cache_path(utt["audio_norm_path"]), weights_only=True).shape[0]
         letters = len(strip_blanks(utt["phoneme_ids"], self.hparams.blank))
         return letters <= frames * self.hparams.mas_upsample
 
@@ -148,7 +148,10 @@ class RapidoModule(pl.LightningModule):
         dur_loss = (((log_dur - torch.log1p(durations)) ** 2) * letters).sum() / letters.sum()
 
         cw, wstart, fw, fp = batch_layout(ids, mask, durations, fmask, self.boundary_ids)
-        cond = self.model.condition(h, durations, mask, cw, wstart, fw, fp, batch["speakers"])
+        speakers = batch["speakers"]
+        if self.model.spk.num_embeddings == 1:
+            speakers = torch.zeros_like(speakers)  # the one row, whatever id the dataset holds
+        cond = self.model.condition(h, durations, mask, cw, wstart, fw, fp, speakers)
         if cond_drop > 0:
             keep = torch.rand(cond.shape[0], 1, 1, device=cond.device) >= cond_drop
             cond = cond * keep

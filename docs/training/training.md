@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: every phoonnx_train.train flag, the training engines, their quality presets, a VITS voice with a language input, the evaluation and vocoder tools, and the features.json generator
-source: phoonnx_train/train.py:main, phoonnx_train/train.py:_build_extra, phoonnx_train/engines/__init__.py:_register_builtins, phoonnx_train/engines/*.py:_QUALITY_PRESETS, phoonnx_train/eval_loop.py:main, phoonnx_train/train_vocos.py:main, phoonnx_train/export_vocos.py:main, phoonnx_train/features_json.py:cli, phoonnx_train/vits/input_features.py
+source: phoonnx_train/train.py:main, phoonnx_train/train.py:_build_extra, phoonnx_train/train.py:_engine_params, phoonnx_train/engines/__init__.py:_register_builtins, phoonnx_train/engines/*.py:_QUALITY_PRESETS, phoonnx_train/eval_loop.py:main, phoonnx_train/train_vocos.py:main, phoonnx_train/export_vocos.py:main, phoonnx_train/features_json.py:cli, phoonnx_train/vits/input_features.py
 generated: no
 verify: ! comm -3 <(sed -n '/^## train.py options/,/^## Engines/p' docs/training/training.md | grep -P '^\| \x60--' | grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' | sort -u) <(.venv/bin/python -m phoonnx_train.train --help | grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' | grep -vx -- --help | sort -u) | grep . && .venv/bin/python -W ignore -c "import re, subprocess, sys; from phoonnx_train.engines import list_engines, get_engine; p = open('docs/training/training.md').read(); table = p.split(chr(10) + '| Presets | Engines |')[1].split(chr(10) + chr(10))[0]; rows = {e: tuple(re.findall(r'\x60([a-z-]+)\x60', r.split('|')[1])) for r in table.splitlines()[1:] for e in re.findall(r'\x60([a-z0-9-]+)\x60', r.split('|')[2])}; bad = [e for e in list_engines() if rows.get(e) != tuple(get_engine(e).quality_presets())] + sorted(set(rows) - set(list_engines())); fence = chr(96) * 3; m = re.search(r\"^echo '(.*)' > small_map.json$\", p, re.M).group(1); want = p.split(fence + 'text' + chr(10))[1].split(fence)[0]; got = subprocess.run([sys.executable, '-W', 'ignore', '-m', 'phoonnx_train.features_json', '/dev/stdin', '--source', 'phonematcher', '--out', __import__('tempfile').mkdtemp() + '/small_features.json'], input=m, capture_output=True, text=True).stdout; got = re.sub(r'wrote \S+ \(phonematcher [^,]+, [0-9]+ features,', 'wrote small_features.json (phonematcher <version>, <n> features,', got); bad += [] if got == want else ['features_json report differs: ' + repr(got)]; print(bad); sys.exit(bool(bad))" && .venv/bin/python -W ignore -c "import re, sys, click; from phoonnx_train.train import _build_extra; p = open('docs/training/training.md').read().split('## engine_params and precedence')[-1].split(chr(10) + '## ')[0]; keys = {'command line': 'flag', 'engine_params': 'engine_params', 'quality preset': 'preset', 'default value': 'default'}; page = [next(v for k, v in keys.items() if k in item) for item in re.findall(r'^[0-9]+[.] (.*)$', p, re.M)]; on = {'flag', 'engine_params', 'preset', 'default'}; got = []; out = {}; cmd = click.Command('c', params=[click.Option(['--k'], default='default')], callback=lambda k: out.update(r=_build_extra({'k': 'preset'} if 'preset' in on else {}, {'k': 'engine_params'} if 'engine_params' in on else {}, k=k)['k'])); [(cmd.main(['--k', 'flag'] if 'flag' in on else [], standalone_mode=False), got.append(out['r']), on.discard(out['r'])) for _ in range(4)]; print(page, got); sys.exit(page != got)"
 see: preprocess.md, export.md, engines/matcha.md, ../vocoders.md
@@ -25,6 +25,14 @@ tensorboard --logdir <default-root-dir>/lightning_logs
 ```
 
 ## Resuming and fine-tuning
+
+> **Warning:** A checkpoint can contain code, and a command that loads the file can run that code. The code can read, change or delete your files.
+>
+> This warning applies to every training, evaluation and export command on this page. It covers every option, argument and `engine_params` key that takes a checkpoint or a pretrained model. Some examples are `--resume-from-checkpoint`, `--consistency-teacher`, `--warm-start`, `--warm-start-from`, `f0_path`, `plbert_dir` and the checkpoint that you give to `export_onnx`. It also covers a preprocessed dataset from another person, because its `.pt` files can contain code too.
+>
+> These commands need PyTorch Lightning 2.6.6 or later and PyTorch 2.10 or later. To upgrade an older release, follow [Training extras](../installation.md#training-extras). No version makes an untrusted file safe. When a checkpoint loads as "weights only", the run does not restore the optimizer. This does not mean that the file is safe.
+>
+> Use only a file that you made, or one from a person or publisher that you know and trust. A file on the Hugging Face Hub is not safe by default. Load any other file only in an isolated container or virtual machine that holds no passwords, keys or private data. A Python virtual environment gives no protection.
 
 To resume an interrupted run, with its optimizer, scheduler and epoch, give the last checkpoint:
 
@@ -98,7 +106,7 @@ voice = TTSVoice.load("exported/epoch=99-step=25000.ckpt.onnx", "exported/epoch=
 chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 ```
 
-`language` takes an id or a code. `lang_id_for` (`phoonnx/config.py`) finds the id of a code in `lang_id_map`: first the full code, then its primary subtag, so `pt-AO` gets the id of `pt`. It ignores the case of the code and reads `_` as `-`. Preprocess finds the id of `--language` with the same function, and so do the scoreboard and `eval_loop.py` for the config's `lang_code`. A code with no match gives a `ValueError` that lists the codes of the voice. A code also sets the language of the text stages (see [SynthesisConfig](../configuration.md)). A call with no `language` feeds plain text the id of the voice's `lang_code`, found with `lang_id_for`. When the map has no id for that code, and for phonemic input, the engine feeds id 0, so give id 0 to the IPA mode of the model. A [PhoneVITS](phonevits.md#synthesis) voice needs no such id, because it feeds phonemic input the id of its `lang_code`.
+`language` takes an id or a code. `lang_id_for` (`phoonnx/config.py`) finds the id of a code in `lang_id_map`: first the full code, then its primary subtag, so `pt-AO` gets the id of `pt`. It ignores the case of the code and reads `_` as `-`. Preprocess finds the id of `--language` with the same function, and so do the scoreboard and `eval_loop.py` for the config's `lang_code`. Synthesis then also takes the nearest code of the map (see [Language codes](../configuration.md#language-codes)), so `pt-AO` gets the id of `pt-PT` in a map without `pt`. A code with no match gives a `ValueError` that lists the codes of the voice. A code also sets the language of the text stages (see [SynthesisConfig](../configuration.md)). A call with no `language` feeds plain text the id of the voice's `lang_code`, found in the same way. When the map has no id for that code, and for phonemic input, the engine feeds id 0, so give id 0 to the IPA mode of the model. A [PhoneVITS](phonevits.md#synthesis) voice needs no such id, because it feeds phonemic input the id of its `lang_code`.
 
 ## train.py options
 
@@ -118,8 +126,9 @@ chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 | `--precision TEXT` | `32` | `16`, `32`, `bf16`, `16-mixed` and the other Lightning precisions |
 | `--default-root-dir DIR` | none | The folder for logs and checkpoints |
 | `--seed INT` | `1234` | The random seed |
-| `--resume-from-checkpoint PATH` | none | Resume the run of a Lightning checkpoint, a URL or a remote path. A local file that Lightning did not write loads as weights only, and the log gives a warning. For `vits`, such a file holds `state_dict` and `hyper_parameters`, the keys of a Lightning checkpoint. A `vits` checkpoint with no language embedding also loads as weights only when the model has one (see [A voice with a language input](#a-voice-with-a-language-input)) |
-| `--resume-from-single-speaker-checkpoint PATH` | none | Change a single-speaker checkpoint into a multi-speaker model and continue |
+| `--resume-from-checkpoint PATH` | none | Resume the run of a Lightning checkpoint, a URL or a remote path. The [warning about checkpoints](#resuming-and-fine-tuning) applies. A local file that Lightning did not write loads as weights only, and the log gives a warning. For `vits`, such a file holds `state_dict` and `hyper_parameters`, the keys of a Lightning checkpoint. A `vits` checkpoint with no language embedding also loads as weights only when the model has one (see [A voice with a language input](#a-voice-with-a-language-input)) |
+| `--weights-only` | off | Take only the weights of `--resume-from-checkpoint`. The optimizer state, the epoch and the step count start again, so `--max-epochs` counts from zero |
+| `--resume-from-single-speaker-checkpoint PATH` | none | Change a single-speaker checkpoint into a multi-speaker model and continue. The [warning about checkpoints](#resuming-and-fine-tuning) applies |
 | `--discard-encoder` | off | Do not load the encoder weights of the base checkpoint. Not every engine supports it |
 | `--input-layer ids\|residual\|composition` | `ids` | The input of the VITS text encoder. `ids` learns one vector per id. `residual` and `composition` read `--input-features` (see [Training with a feature table](#training-with-a-feature-table)) |
 | `--input-features PATH` | none | A `features.json` made from the `phoneme_id_map` of this dataset. For `vits`, it needs `--input-layer residual` or `composition`. For `phonevits`, it is optional: without it, the phone features come from phonematcher. The other engines do not read it |
@@ -171,12 +180,13 @@ There is no `--learning-rate` flag. The engine and its quality preset set the op
 | `styletts2-plbert` | StyleTTS2 prosodic text encoder (PL-BERT) | An auxiliary model |
 | `styletts2-pitch` | StyleTTS2 JDC pitch extractor | An auxiliary model |
 | `rapido` | Rápido | See the [Rápido guide](engines/rapido.md) |
+| `xvits` | x-vits, VITS with a prosody input, styles and stressed words | One stage of a recipe. See the [x-vits guide](engines/xvits.md#train-a-voice) |
 
 `--quality` selects a preset that the engine defines:
 
 | Presets | Engines |
 |---|---|
-| `x-low`, `medium`, `high` | `vits`, `phonevits`, `glowtts`, `matcha`, `fastpitch`, `speedyspeech`, `mixer`, `mixertts`, `optispeech`, `yourtts` |
+| `x-low`, `medium`, `high` | `vits`, `phonevits`, `glowtts`, `matcha`, `fastpitch`, `speedyspeech`, `mixer`, `mixertts`, `optispeech`, `yourtts`, `xvits` |
 | `low`, `medium`, `high` | `styletts2` |
 | `base`, `low` | `zipvoice`, `supertonic`, `rapido` |
 | `low`, `medium` | `styletts2-aligner`, `styletts2-plbert` |
@@ -192,6 +202,8 @@ The settings of one engine, such as `asr_path`, `plbert_dir`, `stage`, `backbone
 2. `engine_params` in `config.json`,
 3. the quality preset,
 4. the default value of the flag.
+
+`engine_params` cannot change `sample_rate`, `num_symbols`, `num_speakers` or `num_langs` when `config.json` gives the value (`audio.sample_rate` for the rate). It can repeat one of these keys only with that value. With a different value, the run stops before it builds the model.
 
 ## ZipVoice engine (`--engine zipvoice`)
 
@@ -225,7 +237,7 @@ python -m phoonnx_train.mosstts.export_onnx --checkpoint runs/moss-pt/last.ckpt 
   --output-dir exported/moss-pt --external-data
 ```
 
-The [MOSS-TTS-Nano guide](engines/mosstts.md) describes the data format, the warm start, the resume and the export.
+The [MOSS-TTS-Nano guide](engines/mosstts.md) describes the data format, the warm start, the resume and the export. The [warning about checkpoints](#resuming-and-fine-tuning) applies to `--warm-start-from` and `--resume-from`.
 
 ## GlowTTS engine (`--engine glowtts`)
 
@@ -255,7 +267,7 @@ These engines train the Coqui ForwardTTS family, a text-to-mel model that is not
 | Pitch predictor | on | off |
 | Size | larger | smaller |
 
-Both names use the same engine class, `ForwardTTSTrainingEngine`. The `--engine` name only changes the default `variant`. You can also set `variant: speedyspeech` in `engine_params`.
+`speedyspeech` has the class `SpeedySpeechTrainingEngine`, a subclass of `ForwardTTSTrainingEngine` that changes only the default `variant`. You can also set `variant: speedyspeech` in `engine_params`.
 
 The FastPitch pitch predictor needs an F0 target for each frame. The `extra_preprocess` of the engine extracts F0 and caches it, aligned with the mel frames. The preprocess flag `--f0-method` selects the extractor. The default, `pyin`, uses `librosa.pyin`, which the `train` extra installs. `dio` and `harvest` use WORLD through `pyworld`, from the `train-pyworld` extra, and are faster. When `pyworld` is missing for `dio` or `harvest`, preprocess logs a warning and skips the F0 extraction. Training then runs, but the pitch predictor trains without its target loss. SpeedySpeech uses no pitch.
 
@@ -273,7 +285,7 @@ Select the stage with `stage` in `engine_params`:
 | `second` | PL-BERT, the duration and prosody predictors, style diffusion after `diff_epoch`, and the joint decoder with SLM adversarial loss after `joint_epoch`. It starts from the stage 1 checkpoint (`first_stage_path`) |
 | `finetune` | The `second` recipe with diffusion and the joint stage on from epoch 0, to adapt a checkpoint to another speaker or dataset |
 
-These `engine_params` keys set the auxiliary models:
+These `engine_params` keys set the auxiliary models. The [warning about checkpoints](#resuming-and-fine-tuning) applies to each of these files, and to `first_stage_path`:
 
 | Key | Model | Source |
 |---|---|---|
@@ -304,7 +316,7 @@ A model in another language needs a text aligner and a prosodic text encoder for
 | `styletts2-plbert` | PL-BERT (`backbone: albert` or `modernbert`) | `plbert_dir` |
 | `styletts2-pitch` | JDC pitch extractor, with pyworld targets | `f0_path` |
 
-All three can also fine-tune, with a warm start from `pretrained_path` or `pretrained_dir`.
+All three can also fine-tune, with a warm start from `pretrained_path` or `pretrained_dir`. The [warning about checkpoints](#resuming-and-fine-tuning) applies to both.
 
 ```bash
 # 0. phonemize with phoonnx's own phonemizers
@@ -478,7 +490,7 @@ python -m phoonnx_train.train_vocos \
   --max-epochs 100 --default-root-dir vocos_train
 ```
 
-`--warm-start` takes a local `.ckpt` or `.bin` file, or a Hugging Face repo id with reference Vocos weights. The command copies the parameters that match and logs the fraction that matched. `--resume-from-checkpoint` continues an interrupted run. The command keeps the newest 3 periodic checkpoints and writes no `last.ckpt`. `--keep-checkpoints N` changes the count, and `-1` keeps every checkpoint. The command also takes the `train.py` flags `--checkpoint-epochs`, `--devices`, `--accelerator`, `--precision`, `--num-workers` and `--seed`.
+`--warm-start` takes a local `.ckpt` or `.bin` file, or a Hugging Face repo id with reference Vocos weights. The [warning about checkpoints](#resuming-and-fine-tuning) applies to these files. The command copies the parameters that match and logs the fraction that matched. `--resume-from-checkpoint` continues an interrupted run. The command keeps the newest 3 periodic checkpoints and writes no `last.ckpt`. `--keep-checkpoints N` changes the count, and `-1` keeps every checkpoint. The command also takes the `train.py` flags `--checkpoint-epochs`, `--devices`, `--accelerator`, `--precision`, `--num-workers` and `--seed`.
 
 Export the vocoder:
 
