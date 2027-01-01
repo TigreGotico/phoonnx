@@ -20,7 +20,7 @@ import torch
 from phoonnx_train.engines import get_engine
 from phoonnx_train.torch_compat import read_checkpoint
 from phoonnx_train.vits.lightning import VitsModel
-from tests import train_roundtrip as rt
+from tests.train import train_roundtrip as rt
 
 TINY = dict(
     inter_channels=16, hidden_channels=16, filter_channels=32, n_heads=2, n_layers=1,

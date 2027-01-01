@@ -28,7 +28,7 @@ def test_no_extra_accepts_an_affected_lightning():
 
 
 # glowtts reads weights only, and matcha trusts the pickle: Lightning refuses the name in both.
-# vits ignores the name: tests/test_piper_1_5_checkpoint.py
+# vits ignores the name: tests/train/test_piper_1_5_checkpoint.py
 @pytest.mark.parametrize("engine", ["glowtts", "matcha"])
 def test_an_export_does_not_call_the_instantiator_that_a_checkpoint_names(tmp_path, monkeypatch, engine):
     calls = []
