@@ -37,6 +37,8 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 
 The phonemizers are in other packages: `scriptconv` (Apache-2.0), `scriptconv-copyleft` (GPL) and `scriptconv-nonfree` (non-commercial). Change a phonemizer in its own repository. See [Phonemizers](docs/phonemizers.md).
 
+A new text step goes to `scriptconv` too. A text step takes text and gives text, and needs no voice and no audio. Examples are a sentence split, a rule for a line break and a repair of quotes. Add such a step there and call it from phoonnx. Do not add it to phoonnx.
+
 ## Setup and tests
 
 `pyproject.toml` sets floors on alpha releases, so the install must allow prereleases. The `test` extra installs every library that the test files import, `torch` included. The `train` and `train-data` extras let the training commands and the `verify` lines of the training pages run.
