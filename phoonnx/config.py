@@ -8,7 +8,7 @@ import text2spoken
 
 from phoonnx.util import LOG, is_arabic, lookup_distance, normalize_lang
 from phoonnx.version import VERSION_STR
-from phoonnx.errors import UnsupportedVoiceLanguage
+from phoonnx.errors import HookError, UnsupportedVoiceLanguage
 from phoonnx.closest_symbol import ClosestSymbols, reads_ipa_phones
 from phoonnx.tokenizer import (TTSTokenizer, Vocabulary, BlankBetween,
                                  DEFAULT_BLANK_WORD_TOKEN, DEFAULT_BLANK_TOKEN,
@@ -546,6 +546,8 @@ class SynthesisConfig:
     or a callable. See ``docs/hooks.md``."""
 
     def __post_init__(self):
+        if isinstance(self.hooks, (str, Mapping)) or callable(self.hooks):
+            raise HookError(f"hooks is a list: give [hook], not {self.hooks!r}")
         object.__setattr__(self, "hooks", tuple(self.hooks))
         object.__setattr__(self, "stages", _as_group(Stages, self.stages))
         object.__setattr__(self, "reference", _as_group(SpeakerReference, self.reference))
@@ -589,7 +591,9 @@ class SynthesisConfig:
         for hook in self.hooks:
             if not isinstance(hook, (str, Mapping)):
                 raise ValueError(f"hook {hook!r} is a callable and has no plain-data form: name it")
-        data["hooks"] = [hook if isinstance(hook, str) else dict(hook) for hook in self.hooks]
+        del data["hooks"]
+        if self.hooks:  # a config with no hook keeps the keys that an older phoonnx reads
+            data["hooks"] = [hook if isinstance(hook, str) else dict(hook) for hook in self.hooks]
         if self.input_alphabet is not None:
             data["input_alphabet"] = self.input_alphabet.value
         return data

@@ -13,6 +13,7 @@ from phoonnx.errors import HookError
 from phoonnx.hooks import HookContext, load_hook, resolve_hooks, run_symbol_hooks
 from phoonnx.spellings import PhoneticSpellings
 from phoonnx.voice import TTSVoice
+from tests.runtime.test_phonemizer_by_lang import _voice as multilingual_voice
 
 LETTERS = " abcdefghijklmnopqrstuvwxyz.!"
 CONFIG = {"phoonnx_version": "1.0", "engine": "phoonnx", "phoneme_type": "unicode", "alphabet": "unicode",
@@ -151,7 +152,7 @@ def test_the_context_names_the_call():
     text = hook("text", lambda value, context: seen.append(context) or value)
     symbols = hook("symbols", lambda value, context: seen.append(context) or value)
     list(voice().prepare("ab. cd.", SynthesisConfig(hooks=[text, symbols], language="pt-PT")))
-    assert [(c.lang, c.voice_id, c.engine, c.alphabet, c.sample_rate, c.text) for c in seen] == [
+    assert [(c.lang, c.voice_name, c.engine, c.alphabet, c.sample_rate, c.text) for c in seen] == [
         ("pt-PT", "demo", "phoonnx", "unicode", 16000, None),
         ("pt-PT", "demo", "phoonnx", "unicode", 16000, "ab."),
         ("pt-PT", "demo", "phoonnx", "unicode", 16000, "cd.")]
@@ -189,6 +190,10 @@ def test_an_unknown_name_lists_the_installed_names(installed):
     (len, "point attribute is None"),
     (hook("audio", lambda value, context: value), "point attribute is 'audio'"),
     ({"name": "suffix", "option": {}}, "keys 'name' and 'options'"),
+    ({"options": {}}, "keys 'name' and 'options'"),
+    ({"name": ["suffix"]}, "a str 'name'"),
+    ({"name": "suffix", "options": 3}, "a mapping 'options'"),
+    ({"name": "suffix", "options": None}, "a mapping 'options'"),
     (3, "not 3"),
 ])
 def test_an_item_that_is_no_hook_is_refused(installed, item, message):
@@ -242,9 +247,12 @@ def test_a_voice_with_side_streams_keeps_the_number_of_symbols():
 
     (utterance,) = encoded(upper_a)
     assert utterance.symbols == ("z", "b")
+    assert utterance.ids == tuple(own.tokenizer.tokenize(["z", "b"]))
     assert len(utterance.streams["stress"]) == len(utterance.ids)
     with pytest.raises(HookError, match="must keep 2 symbols, not give 1"):
         encoded(hook("symbols", lambda symbols, context: symbols[1:]))
+    with pytest.raises(HookError, match="must keep 2 symbols, not give 3"):
+        encoded(hook("symbols", lambda symbols, context: symbols + ["a"]))
 
 
 def test_an_utterance_with_no_symbols_left_is_not_read():
@@ -273,7 +281,7 @@ def test_to_dict_and_from_dict_keep_names_and_options():
     assert data["hooks"] == ["suffix", {"name": "swap", "options": {"to": "o"}}]
     assert SynthesisConfig.from_dict(data) == config
     assert SynthesisConfig.from_dict(data).hooks == ("suffix", {"name": "swap", "options": {"to": "o"}})
-    assert SynthesisConfig().to_dict()["hooks"] == []
+    assert "hooks" not in SynthesisConfig().to_dict()
 
 
 def test_to_dict_refuses_a_callable():
@@ -293,3 +301,83 @@ def test_the_schema_reads_the_hooks_that_to_dict_writes():
     jsonschema.validate(SynthesisConfig(hooks=["a", {"name": "b", "options": {"x": 1}}]).to_dict(), schema)
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate({"hooks": [{"options": {}}]}, schema)
+
+
+def test_a_second_hook_cannot_add_a_symbol_outside_the_map():
+    keep = hook("symbols", lambda symbols, context: symbols)
+    add = hook("symbols", lambda symbols, context: symbols + ["Q"])
+    with pytest.raises(HookError, match="symbol 'Q'"):
+        said(voice(), "a", keep, add)
+
+
+def test_a_hook_adds_a_space_only_on_a_voice_with_a_word_blank():
+    letters = {"_": [0], "^": [1], "$": [2], "a": [3], "#": [4]}
+    add_space = hook("symbols", lambda symbols, context: symbols + [" ", "a"])
+    spoken = voice(phoneme_id_map=letters, add_blank_word=True, blank_word="#")
+    (utterance,) = spoken.prepare("a", SynthesisConfig(hooks=[add_space]))
+    assert utterance.symbols == ("a", " ", "a")
+    assert 4 in utterance.ids
+    with pytest.raises(HookError, match="symbol ' '"):
+        said(voice(phoneme_id_map=letters), "a", add_space)
+
+
+@pytest.mark.parametrize("returned, kind", [(None, "NoneType"), ("ab", "str")])
+def test_a_symbols_hook_returns_a_list(returned, kind):
+    # None is what a hook gives that edits its list in place and returns nothing
+    with pytest.raises(HookError, match=f"returns a list of symbols, not {kind}"):
+        said(voice(), "a", hook("symbols", lambda symbols, context: returned))
+
+
+@pytest.mark.parametrize("hooks", ["suffix", {"name": "suffix"}, suffix])
+def test_hooks_is_a_list(hooks):
+    with pytest.raises(HookError, match=r"hooks is a list: give \[hook\]"):
+        SynthesisConfig(hooks=hooks)
+
+
+def test_phonemic_input_gives_the_symbols_hook_no_text():
+    seen = []
+    record = hook("symbols", lambda symbols, context: seen.append(context.text) or symbols)
+    said(voice(), "ab", record, input_alphabet=Alphabet.UNICODE)
+    assert seen == [None]
+
+
+def test_an_engine_that_reads_text_runs_a_symbols_hook_on_phonemic_input():
+    assert said(voice(Reader()), "aba", upper_a, input_alphabet=Alphabet.UNICODE) == ["zbz"]
+
+
+def test_the_voice_name_is_the_stem_of_the_model_file():
+    seen = []
+    record = hook("text", lambda text, context: seen.append(context.voice_name) or text)
+    said(voice(), "a", record)
+    unnamed = TTSVoice(config=VoiceConfig.from_dict(dict(CONFIG)), session=object(), adapter=Engine())
+    said(unnamed, "a", record)
+    assert seen == ["demo", "<voice>"]
+
+
+def test_each_language_of_a_multilingual_voice_runs_the_hooks():
+    spoken = multilingual_voice()
+    texts = []
+    record = hook("text", lambda text, context: texts.append(text) or text)
+    keep = hook("symbols", lambda symbols, context: symbols)
+    text = "O can corre pola rúa"
+    plain = said(spoken, text, language="gl")
+    assert plain != said(spoken, text)
+    assert said(spoken, text, record, keep, language="gl") == plain
+    assert texts == [text]
+
+
+@pytest.mark.parametrize("language", [0, "und"])
+def test_a_text_hook_is_refused_where_plain_text_reads_as_ipa(language):
+    spoken = multilingual_voice()
+    with pytest.raises(HookError, match="suffix.*reads plain text as IPA"):
+        said(spoken, "a", suffix, language=language)
+    # a symbols hook runs there, and phonemic input that the caller names is not plain text
+    assert said(spoken, "a", upper_a, language=language) == ["z"]
+    assert said(spoken, "a", suffix, language=language, input_alphabet=Alphabet.IPA) == ["a"]
+
+
+def test_a_text_hook_is_refused_for_a_voice_whose_own_language_is_id_0():
+    spoken = multilingual_voice()
+    spoken.config.lang_id_map = {"pt-PT": 0, "gl": 3}
+    with pytest.raises(HookError, match="reads plain text as IPA"):
+        said(spoken, "a", suffix)

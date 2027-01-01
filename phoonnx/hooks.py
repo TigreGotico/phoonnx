@@ -20,7 +20,7 @@ class HookContext:
     """What a hook knows about the call, beside the value that it changes."""
 
     lang: str
-    voice_id: str
+    voice_name: str
     engine: str
     alphabet: str
     sample_rate: int
@@ -60,6 +60,8 @@ def resolve_hooks(items: Sequence[Any]) -> Tuple[List[Hook], List[Hook]]:
             if "name" not in item or set(item) - {"name", "options"}:
                 raise HookError(f"a hook mapping has the keys 'name' and 'options', not {sorted(item)}")
             name, options = item["name"], item.get("options", {})
+            if not isinstance(name, str) or not isinstance(options, Mapping):
+                raise HookError(f"a hook mapping has a str 'name' and a mapping 'options', not {dict(item)!r}")
             function = load_hook(name)
         elif callable(item):
             name, function = repr(item), item
@@ -100,7 +102,11 @@ def run_symbol_hooks(hooks: Sequence[Hook], context: HookContext, tokenizer: Any
         given = set(symbols)
         if tokenizer.add_blank_word:
             given.add(" ")
-        result = list(hook.function(list(symbols), context, **hook.options))
+        result = hook.function(list(symbols), context, **hook.options)
+        if result is None or isinstance(result, str):
+            raise HookError(f"hook {hook.name}: a symbols hook returns a list of symbols, "
+                            f"not {type(result).__name__}")
+        result = list(result)
         for symbol in result:
             if symbol not in given and symbol not in known:
                 raise HookError(f"hook {hook.name}: symbol {symbol!r} is not in the symbol map of the voice")

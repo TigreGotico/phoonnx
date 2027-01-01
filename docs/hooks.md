@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: the text and symbols hooks of a synthesis call, how to name one, how a package registers one and the errors
-source: phoonnx/hooks.py, phoonnx/reading.py:read_utterances, phoonnx/encoders.py:SymbolEncoder, phoonnx/errors.py:HookError
+source: phoonnx/hooks.py, phoonnx/reading.py:read_utterances, phoonnx/reading.py:with_voice_defaults, phoonnx/encoders.py:SymbolEncoder, phoonnx/errors.py:HookError
 generated: no
 verify: .venv/bin/python -W ignore -m doctest -o NORMALIZE_WHITESPACE docs/hooks.md
 see: configuration.md, architecture.md, api.md
@@ -23,17 +23,22 @@ The `pieces` and `audio` points are not in this version.
 
 ### Text hooks
 
-A text hook gets the text as the caller wrote it, with any inline `[[...]]` blocks. It returns a `str`. It does not run on phonemic input (`input_alphabet` other than graphemes). [SSML](ssml.md) gives each piece of a document as one call, so a text hook runs once for each piece.
+A text hook gets the text as the caller wrote it, with any inline `[[...]]` blocks. It returns a `str`. It does not run on phonemic input (`input_alphabet` other than graphemes).
+
+[SSML](ssml.md) gives each piece of a document as one call, so a text hook runs once for each piece.
+
+A voice with `phonemizer_identity_by_lang` reads plain text as IPA for language id 0. A text hook on such a call raises `HookError`.
 
 ### Symbols hooks
 
 A symbols hook gets a list of the symbols of one utterance and returns a list. It also runs on phonemic input. The `symbols` of an [`Utterance`](api.md) are the result. An utterance with no symbols left gives no audio.
 
-- A symbol that a hook adds is a key of the `phoneme_id_map` of the voice. The voice does not replace it with the closest phone.
+- A symbol that a hook adds is a key of the `phoneme_id_map` of the voice. A symbol outside the map is refused, so the closest phone never stands in for it. A map symbol that has no training count still reads as its closest phone, as it does without a hook.
+- On a voice with `add_blank_word`, a hook can also add a space.
 - A symbol that the hook gets and keeps can be outside the map. The tokenizer reads it as it does without a hook.
-- Some phonemizers give a value for each symbol, such as a stress or a language id. On such a voice, a hook keeps the number of symbols.
+- Some phonemizers give a value for each symbol, such as a stress or a language id. On such a voice, a hook keeps the number of symbols and the place of each symbol: the values do not move with a symbol.
 
-A symbols hook needs an engine that takes symbols, which means an engine whose encoder is a `SymbolEncoder`. An engine that tokenizes text itself, or that reads the text with its own rules (`READS_TEXT`), raises `HookError`.
+A symbols hook runs only through a `SymbolEncoder`. An engine that has another encoder, such as a `TextEncoder`, raises `HookError`. An engine that reads plain text with its own rules (`READS_TEXT`) raises `HookError` for plain text. On phonemic input, such an engine with a `SymbolEncoder`, such as PAWP-TTS or x-vits, runs the symbols hook.
 
 ## The context
 
@@ -42,7 +47,7 @@ Each hook gets a `HookContext` from `phoonnx.hooks`:
 | Field | Value |
 |-------|-------|
 | `lang` | The language code of the call, or else that of the voice |
-| `voice_id` | The name of the model file without its extension, or `<voice>` |
+| `voice_name` | The name of the model file without its extension, or `<voice>`. It is not the id of the voice index |
 | `engine` | The engine name of the voice config |
 | `alphabet` | The alphabet of the voice, such as `ipa` |
 | `sample_rate` | The sample rate of the model, in Hz |
@@ -52,11 +57,18 @@ Each hook gets a `HookContext` from `phoonnx.hooks`:
 
 `SynthesisConfig.hooks` holds a list of items. An item is:
 
-- a name, such as `"my-hook"`;
-- a name with options, such as `{"name": "my-hook", "options": {"mark": "!"}}`. The options reach the hook as keyword arguments;
+- a name, such as `"my-hook"`.
+- a name with options, such as `{"name": "my-hook", "options": {"mark": "!"}}`. The options reach the hook as keyword arguments.
 - a callable.
 
-`to_dict` writes names and options. It raises `ValueError` for a callable. A voice config or a voice index entry never names a hook: only the caller does. A call with no hooks looks up no entry point.
+`hooks` is a list: a single name, mapping or callable raises `HookError`. `to_dict` writes names and options, and it writes no `hooks` key for an empty list. It raises `ValueError` for a callable. A voice config or a voice index entry never names a hook: only the caller does. A call with no hooks looks up no entry point.
+
+## Where no hook runs
+
+- `TTSVoice.phonemize`.
+- The transcription of a cloning reference.
+- `TTSVoice.render`, which reads ids.
+- The [OVOS plugin](ovos_plugin.md). It builds its own `SynthesisConfig` with no `hooks`.
 
 ## Example
 
@@ -100,17 +112,25 @@ def my_hook(text, context, mark="."):
 my_hook.point = "text"
 ```
 
+A hook gets its options as keyword arguments, so a wrong option name raises the `TypeError` of the hook.
+
 phoonnx loads a hook at the first call that names it, and keeps it for the life of the process.
 
 ## Errors
 
-`HookError`, from `phoonnx.errors`, is a `ValueError`. It comes when the first utterance of the call is read, or when the hook runs:
+`HookError`, from `phoonnx.errors`, is a `ValueError`. It comes when the `SynthesisConfig` is made, when the first utterance of the call is read, or when the hook runs:
 
-- a name that no installed package registers. The message lists the names that exist;
-- an item that is not a name, a mapping with `name` and `options`, or a callable;
-- a `point` attribute that is not `text` or `symbols`, or no `point` attribute;
-- a text hook that does not return a `str`;
-- a symbols hook that adds a symbol that the voice does not have. The message names the hook and the symbol;
+- `hooks` that is a single name, mapping or callable.
+
+- a name that no installed package registers. The message lists the names that exist.
+- an item that is not a name, a mapping with `name` and `options`, or a callable.
+- a mapping whose `name` is not a `str`, or whose `options` is not a mapping.
+- a `point` attribute that is not `text` or `symbols`, or no `point` attribute.
+- a text hook that does not return a `str`.
+- a symbols hook that returns `None` or a `str`.
+- a text hook on plain text that a voice reads as IPA (language id 0 with `phonemizer_identity_by_lang`).
+- a symbols hook that adds a symbol that the voice does not have. The message names the hook and the symbol.
+- a symbols hook that changes the number of symbols on a voice with a value for each symbol.
 - a symbols hook on an engine that takes no symbols.
 
 ---

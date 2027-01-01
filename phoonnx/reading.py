@@ -8,7 +8,7 @@ from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 from scriptconv.graph import DEFAULT_GRAPH
 from scriptconv.phonemizers.base import BasePhonemizer
 
-from phoonnx.config import Alphabet, SynthesisConfig, VoiceConfig, get_text_casing, voice_frontend, without_normalizer
+from phoonnx.config import Alphabet, SynthesisConfig, VoiceConfig, get_text_casing, spoken_lang_id, voice_frontend, without_normalizer
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, stages_of
 from phoonnx.engines.base import BaseOnnxAdapter
 from phoonnx.errors import FrontendMismatchError, HookError
@@ -75,7 +75,21 @@ def checked_frontend(voice: "TTSVoice", frontend: Union[FrontendConfig, TextFron
 
 
 def with_voice_defaults(config: VoiceConfig, syn_config: SynthesisConfig) -> SynthesisConfig:
-    """*syn_config* with the voice's own text settings where it sets none."""
+    """*syn_config* with the voice's own text settings where it sets none.
+
+    Raises:
+        HookError: a text hook on plain text that ``TTSVoice.prepare`` reads as IPA, which is
+            language id 0 of a voice with ``phonemizer_identity_by_lang``.
+    """
+    if (syn_config.hooks and config.phonemizer_identity_by_lang
+            and syn_config.input_alphabet in (None, Alphabet.GRAPHEMES)):
+        language = config.lang_code if syn_config.language is None else syn_config.language
+        if isinstance(language, str):
+            language = spoken_lang_id(config.lang_id_map, language)
+        text_hooks = resolve_hooks(syn_config.hooks)[0]
+        if language == 0 and text_hooks:
+            raise HookError(f"hook {text_hooks[0].name}: no text hook runs on language id 0 of this voice, "
+                            f"which reads plain text as IPA")
     stages = syn_config.stages
     diacritize = stages.diacritize
     if diacritize is None:
@@ -122,7 +136,7 @@ def read_utterances(voice: "TTSVoice", text: str, config: SynthesisConfig,
     symbol_encoder = None
     if config.hooks:
         text_hooks, symbol_hooks = resolve_hooks(config.hooks)
-        context = HookContext(lang=stages_of(config).lang or voice.config.lang_code, voice_id=voice._voice_name,
+        context = HookContext(lang=stages_of(config).lang or voice.config.lang_code, voice_name=voice._voice_name,
                               engine=voice.config.engine.value, alphabet=voice.config.alphabet.value,
                               sample_rate=voice.config.sample_rate)
         if symbol_hooks:
