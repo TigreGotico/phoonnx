@@ -924,7 +924,9 @@ class OptiSpeechTrainingEngine(BaseTrainingEngine):
             num_symbols=int(cfg.get("num_symbols", 178)),
             num_speakers=int(cfg.get("num_speakers", 1)),
             sample_rate=int(cfg.get("audio", {}).get("sample_rate", 22050)),
-            extra=dict(cfg.get("engine_params", {})),
+            # engine_params can repeat the three values above (train.py accepts an equal one)
+            extra={k: v for k, v in cfg.get("engine_params", {}).items()
+                   if k not in ("num_symbols", "num_speakers", "sample_rate")},
         )
         ocfg = OptiSpeechEngineConfig.from_training_config(tcfg)
         tp = _build_text_processor(ocfg)

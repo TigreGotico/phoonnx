@@ -1,7 +1,7 @@
 """Write VOICES.md from the bundled voice index.
 
 Run ``python scripts/voices_md.py`` after a change to ``phoonnx/voice_index``.
-``tests/test_voices_md.py`` fails while VOICES.md differs from what this
+``tests/scripts/test_voices_md.py`` fails while VOICES.md differs from what this
 script writes.
 """
 import json

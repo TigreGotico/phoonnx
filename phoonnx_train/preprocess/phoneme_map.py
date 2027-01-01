@@ -52,8 +52,13 @@ def _check_precomputed_symbols(precomputed_symbols: Set[str], final_phoneme_id_m
             )
 
 
-def build_phoneme_map(settings: Settings, phonemizer: Any, processed: Processed) -> Tuple[Dict[str, int], int]:
-    """The phoneme map of the voice, and the symbol count of the previous config."""
+def build_phoneme_map(settings: Settings, phonemizer: Any, processed: Processed, prior_config: Dict[str, Any],
+                      resume_rows: List[Dict[str, Any]]) -> Tuple[Dict[str, int], int]:
+    """The phoneme map of the voice and its symbol count.
+
+    *prior_config* is the config.json of the run that wrote *resume_rows*, or empty.
+    """
+    resumed_map: Dict[str, int] = prior_config.get("phoneme_id_map", {})
     processed_utterances = processed.utterances
     all_phonemes, precomputed_symbols = processed.phonemes, processed.precomputed_symbols
     _LOGGER.info("Building a phoneme map from collected dataset phonemes...")
@@ -75,14 +80,14 @@ def build_phoneme_map(settings: Settings, phonemizer: Any, processed: Processed)
         final_phoneme_id_map = prev_phoneme_id_map
         _LOGGER.info("previous phoneme map contains %d phonemes.", len(final_phoneme_id_map))
     else:
-        prev_num_symbols = MAX_PHONEMES
-        final_phoneme_id_map: Dict[str, int] = DEFAULT_SPECIAL_PHONEME_ID_MAP.copy()
+        final_phoneme_id_map: Dict[str, int] = dict(resumed_map or DEFAULT_SPECIAL_PHONEME_ID_MAP)
         if settings.phonevits:
             # the VITS phoneme map is not used by PhoneVITS; it must cover the column
             all_phonemes = all_phonemes | precomputed_symbols
         all_phonemes = phoneme_map_seed(all_phonemes,
                                         ipa=phonemizer.alphabet == Alphabet.IPA,
-                                        include_defaults=not settings.corpus_only_map)
+                                        # a resumed map already holds the seed of its first run
+                                        include_defaults=not (settings.corpus_only_map or resumed_map))
 
     # Filter out tokens that are already in the map
     existing_keys: Set[str] = set(final_phoneme_id_map.keys())
@@ -100,7 +105,7 @@ def build_phoneme_map(settings: Settings, phonemizer: Any, processed: Processed)
             _LOGGER.error("training data contains different phonemes than previous phoneme map! "
                           "Discarding new phonemes to still allow model finetuning")
 
-    current_id: int = len(final_phoneme_id_map)
+    current_id: int = max(final_phoneme_id_map.values()) + 1
     for pho in new_phonemes:
         if finetune_error:
             _LOGGER.info(f"Discarded phoneme: {pho}")
@@ -108,6 +113,9 @@ def build_phoneme_map(settings: Settings, phonemizer: Any, processed: Processed)
             final_phoneme_id_map[pho] = current_id
             current_id += 1
             _LOGGER.debug(f"New phoneme: {pho}")
+
+    kept_ids = {i for row in resume_rows for i in row.get("phoneme_ids") or []}
+    corpus_phonemes |= {symbol for symbol, i in final_phoneme_id_map.items() if i in kept_ids}
 
     unused = [] if settings.phonevits else untrained_map_symbols(final_phoneme_id_map, corpus_phonemes)
     if unused:
@@ -120,12 +128,14 @@ def build_phoneme_map(settings: Settings, phonemizer: Any, processed: Processed)
         _LOGGER.info("Final phoneme map contains %d phonemes.", len(final_phoneme_id_map))
 
     _check_precomputed_symbols(precomputed_symbols, final_phoneme_id_map, settings.phonemes_column)
-    return final_phoneme_id_map, prev_num_symbols
+    num_symbols = prev_num_symbols if settings.prev_config else max(final_phoneme_id_map.values()) + 1
+    # never below the count of the kept rows
+    return final_phoneme_id_map, max(num_symbols, prior_config.get("num_symbols", 0))
 
 
 def dataset_config(settings: Settings, config: PreprocessorConfig, num_langs: int, keep_punctuation: bool,
                    phonemizer: Any, speakers: Speakers, final_phoneme_id_map: Dict[str, int],
-                   prev_num_symbols: int) -> Dict[str, Any]:
+                   num_symbols: int) -> Dict[str, Any]:
     """The config.json of the dataset, without the fields of the written rows."""
     speaker_counts, is_multispeaker, speaker_ids = speakers
     _LOGGER.info("Writing dataset config...")
@@ -153,7 +163,7 @@ def dataset_config(settings: Settings, config: PreprocessorConfig, num_langs: in
         "keep_punctuation": keep_punctuation,
         "text_casing": config.text_casing,
         "phoneme_id_map": final_phoneme_id_map,
-        "num_symbols": prev_num_symbols if settings.prev_config else len(final_phoneme_id_map),
+        "num_symbols": num_symbols,
         "num_speakers": len(speaker_counts) if is_multispeaker else 1,
         "speaker_id_map": speaker_ids,
         "phoonnx_version": VERSION_STR,

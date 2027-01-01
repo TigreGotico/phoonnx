@@ -20,6 +20,27 @@ from phoonnx_train.vits.input_features import INPUT_LAYERS, load_input_features
 torch.set_float32_matmul_precision('high')
 
 
+def _engine_params(dataset_config: dict) -> dict:
+    """The engine_params of config.json, without the keys that repeat a value of the dataset.
+
+    The dataset rows are made for the values of the dataset, so engine_params cannot change them.
+    """
+    params = dict(dataset_config.get("engine_params", {}))
+    audio = dataset_config.get("audio", {})
+    for key, name, block in (("sample_rate", "audio.sample_rate", audio),
+                             ("num_symbols", "num_symbols", dataset_config),
+                             ("num_speakers", "num_speakers", dataset_config),
+                             ("num_langs", "num_langs", dataset_config)):
+        if key in params and key in block:
+            value = params.pop(key)
+            if block[key] is None:
+                raise click.UsageError(f"{name} is null in the dataset config.json: give it a value")
+            if value != block[key]:
+                raise click.UsageError(f"engine_params.{key} is {value!r} but {name} is {block[key]!r} "
+                                       f"in the dataset config.json: remove engine_params.{key}")
+    return params
+
+
 def _build_extra(quality_kwargs: dict, engine_params: dict, **cli_values) -> dict:
     """Merge the engine extra bag. Precedence: explicit CLI flag >
     config.json engine_params > CLI default > quality preset."""
@@ -50,7 +71,7 @@ def _weights_only_reason(path: str, engine, model) -> Optional[str]:
     if "pytorch-lightning_version" not in checkpoint:
         return "is not a Lightning checkpoint"
     if not engine.resumes_training_state(model, checkpoint):
-        return "does not hold every parameter of this model"
+        return "was trained with other parameters than this model has"
     return None
 
 
@@ -228,7 +249,7 @@ def build_model(settings: TrainSettings):
         quality_kwargs,
         # engine-specific knobs (asr_path, plbert_dir, stage, backbone,
         # download_aux, ...) ride in an "engine_params" dict in config.json
-        dataset_config.get("engine_params", {}),
+        _engine_params(dataset_config),
         batch_size=settings.batch_size,
         validation_split=settings.validation_split,
         num_workers=settings.num_workers,
