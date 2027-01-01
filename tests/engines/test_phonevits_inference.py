@@ -6,8 +6,6 @@ expected ids are written by hand from the tables of docs/training/phonevits.md.
 ``test_phonevits_model.py`` runs a real export through the same adapter.
 """
 import json
-import logging
-import sys
 from pathlib import Path
 from unittest.mock import patch
 
@@ -108,6 +106,33 @@ def test_only_the_engine_name_selects_the_adapter(voice):
     assert type(detect_engine(config={**CONFIG, "engine": "vits"})) is VitsAdapter
 
 
+@pytest.mark.parametrize("config", [{"engine": "piper"}, {"engine": "coqui"}, {"phoneme_type": "espeak"},
+                                    {"audio": {}}, {"engine": "nosuch"}])
+def test_a_config_of_another_engine_is_never_detected_as_phonevits(config):
+    # PhoneVitsAdapter subclasses VitsAdapter, so only the exact type tells them apart
+    assert type(detect_engine(config=config)) is VitsAdapter
+
+
+#: Six symbols, as a native VITS config names them
+VITS_IDS = {"_": 0, "^": 1, "$": 2, " ": 3, "a": 4, "b": 5}
+
+
+@pytest.mark.parametrize("key", ["special_ids", "grapheme_id_map", "feature_names", "phonematcher_version",
+                                 "ctc_segments", "input_modes"])
+def test_a_phonevits_key_in_the_config_of_another_engine_is_ignored(key):
+    native = {"phoonnx_version": "1.0.0", "engine": "vits", "phoneme_type": "graphemes", "alphabet": "ipa",
+              "lang_code": "pt-PT", "audio": {"sample_rate": 16000}, "num_symbols": 6, "phoneme_id_map": VITS_IDS,
+              key: CONFIG[key]}
+    schema = json.loads((Path(phoonnx.__file__).parent / "config.schema.json").read_text(encoding="utf-8"))
+    first = VoiceConfig.from_dict(native)
+    assert first.phonevits == {}
+    written = first.to_dict()
+    jsonschema.validate(written, schema)
+    again = VoiceConfig.from_dict(json.loads(json.dumps(written)))
+    assert len(again.tokenizer.vocabulary.char2idx) == 6
+    assert again.tokenizer.vocabulary.char2idx == VITS_IDS
+
+
 @pytest.mark.parametrize("key", ["special_ids", "grapheme_id_map", "feature_names", "ctc_segments"])
 def test_a_config_without_a_phonevits_field_is_refused(tmp_path, key):
     with pytest.raises(VoiceLoadError, match=f"has no {key}: export the voice again"):
@@ -134,6 +159,7 @@ def test_the_config_reads_back_from_to_dict_and_fits_the_schema(voice):
     native = voice.config.to_dict()
     jsonschema.validate(native, schema)
     assert "phoneme_id_map" not in native
+    assert len(voice.config.phonevits) == 6
     again = VoiceConfig.from_dict(json.loads(json.dumps(native)))
     assert again.phonevits == voice.config.phonevits == {k: CONFIG[k] for k in voice.config.phonevits}
     assert again.tokenizer.vocabulary.char2idx == voice.tokenizer.vocabulary.char2idx
@@ -196,6 +222,15 @@ def test_ipa_input_joins_a_mark_to_its_base(voice):
     ("ka.-to", [1, 4, 4, 4, 4, 2]),
     ("ka.ꜜto", [1, 4, 4, 4, 4, 2]),
     ("ka\u0303.to", [1, 4, 4, 4, 4, 2]),
+    # a step mark with no phone after it, a digit or "_" ends the word
+    ("ka.to.ꜜ bo", [1, 4, 4, 4, 4, 8, 3, 4, 4, 2]),
+    ("ka.to.ꜜ", [1, 4, 4, 4, 4, 8, 2]),
+    ("ka.to.ꜛ‖ba", [1, 4, 4, 4, 4, 8, 4, 4, 2]),
+    ("ka.1to", [1, 4, 4, 8, 4, 4, 2]),
+    ("ka._to", [1, 4, 4, 8, 4, 4, 2]),
+    # a mark after the "." ends the word too
+    ("ka..to", [1, 4, 4, 8, 8, 4, 4, 2]),
+    ("ka.,to", [1, 4, 4, 8, 7, 4, 4, 2]),
 ])
 def test_a_dot_inside_a_word_of_ipa_input_is_a_syllable_boundary(voice, text, ids):
     assert _units(voice, text, input_alphabet=Alphabet.IPA)[0][0] == ids
@@ -223,6 +258,25 @@ def test_the_units_equal_those_of_the_preprocess(voice):
     assert ipa_ids == fields["phone_ids"]
     assert [segment_ids.get(s, -1) for s in segments] == fields["segment_index"]
     assert _units(voice, "a bat to cab")[0][0] == fields["text_ids"]
+
+
+def test_a_tab_or_a_line_break_is_the_word_blank(voice):
+    assert _units(voice, "a\tcat\nab")[0][0] == [1, 13, 3, 15, 13, 16, 3, 13, 14, 2]
+
+
+def test_an_ipa_mode_utterance_holds_its_text_and_symbols(voice):
+    utterance, = voice.prepare("a bat.", SynthesisConfig(extra={"input_mode": "ipa"}))
+    assert utterance.text == "a bat."
+    assert utterance.symbols == ("a", " ", "b", "a", "t", ".")
+
+
+def test_a_phonemic_utterance_holds_its_symbols(voice):
+    utterance, = voice.prepare("kato", SynthesisConfig(input_alphabet=Alphabet.IPA))
+    assert utterance.symbols == ("k", "a", "t", "o")
+
+
+def test_phonemic_input_with_no_phone_gives_no_utterance(voice):
+    assert _units(voice, "‖", input_alphabet=Alphabet.IPA) == []
 
 
 def test_the_voice_default_mode_comes_from_engine_params(tmp_path):
@@ -282,16 +336,3 @@ def test_synthesis_runs_the_graph(voice):
     chunk, = voice.synthesize("a [[kat]]")
     assert chunk.phoneme_ids == [1, 13, 3, 4, 4, 4, 2]
     assert np.isfinite(chunk.audio_float_array).all() and chunk.audio_float_array.size == 7
-
-
-# --- without phonematcher ---------------------------------------------------------
-
-def test_without_phonematcher_text_works_and_phones_name_the_extra(tmp_path, caplog):
-    with patch.dict(sys.modules, {"phonematcher": None}):
-        with caplog.at_level(logging.WARNING, logger="phoonnx.engines.phonevits"):
-            voice = _load(tmp_path)
-        assert "This voice reads text only" in caplog.text
-        assert len(list(voice.synthesize("a cat"))) == 1
-        for text, extra in (("a [[kat]]", {}), ("a cat", {"input_mode": "ipa"})):
-            with pytest.raises(ImportError, match=r"pip install phoonnx\[phonevits\]"):
-                _units(voice, text, **extra)

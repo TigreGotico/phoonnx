@@ -24,12 +24,8 @@ Unit = Tuple[int, Optional[str]]
 
 
 def _phonematcher():
-    """The phonematcher module: an extra, because a PhoneVITS voice reads plain text without it."""
-    try:
-        import phonematcher
-    except ImportError as e:
-        raise ImportError("a PhoneVITS voice reads phones with phonematcher; "
-                          "install it with `pip install phoonnx[phonevits]`") from e
+    """The phonematcher module, imported at the first use: ``import phoonnx`` does not load it."""
+    import phonematcher
     return phonematcher
 
 

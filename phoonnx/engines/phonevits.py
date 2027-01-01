@@ -36,7 +36,7 @@ SEGMENTS = "phone_segments"
 #: The config fields that synthesis reads.
 REQUIRED = ("special_ids", "grapheme_id_map", "feature_names", "ctc_segments")
 #: A "." inside an IPA word. The next syllable can start with a parenthesis, a hyphen or a step mark.
-SYLLABLE_DOT = re.compile(r"(?<=[^\s,.!?:;])\.(?=[()\-ꜛꜜ]*\w)")
+SYLLABLE_DOT = re.compile(r"(?<=[^\s,.!?:;])\.(?=[()\-ꜛꜜ]*[^\W\d_ꜛꜜ])")
 
 
 @dataclass(frozen=True)
@@ -121,11 +121,7 @@ class PhoneVitsAdapter(VitsAdapter):
         self.feature_names = fields["feature_names"]
         self.segment_ids = {segment: index for index, segment in enumerate(fields["ctc_segments"])}
         self.language_id = spoken_lang_id(voice_config.lang_id_map, voice_config.lang_code)
-        try:
-            known = feature_names()
-        except ImportError as e:
-            LOG.warning("This voice reads text only: %s", e)
-            return
+        known = feature_names()
         if missing := [name for name in self.feature_names if name not in known]:
             raise VoiceLoadError(f"the installed phonematcher has no feature {missing}: the voice needs "
                                  f"phonematcher {fields.get('phonematcher_version')}")
