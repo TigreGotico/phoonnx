@@ -51,3 +51,8 @@ def test_no_script_holds_an_expression():
 def test_the_checkout_leaves_no_token_for_the_later_steps():
     [checkout] = [step for step in STEPS if step.get("uses", "").startswith("actions/checkout@")]
     assert checkout["with"]["persist-credentials"] is False
+
+
+def test_the_token_can_only_read_the_repository():
+    assert WORKFLOW["permissions"] == {"contents": "read"}
+    assert "permissions" not in WORKFLOW["jobs"]["sweep"]
