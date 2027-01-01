@@ -38,7 +38,7 @@ def speechlike(seconds: float) -> np.ndarray:
 
 
 def synthesise(monkeypatch, audio_for, sentences=SENTENCES, entry=ENTRY, seed=0, calls=None,
-               reference_dir=None, max_seconds_per_char=1.0) -> dict:
+               reference_dir=None, max_seconds_per_char=1.0, frontend=None) -> dict:
     """Run synthesise_voice on a fake voice whose n-th sentence is `audio_for(n)`."""
     import phoonnx.model_manager
 
@@ -49,6 +49,7 @@ def synthesise(monkeypatch, audio_for, sentences=SENTENCES, entry=ENTRY, seed=0,
 
         def __init__(self):
             self.calls = 0
+            self.frontend = frontend
 
         def synthesize(self, text, syn):
             if calls is not None:
@@ -67,9 +68,164 @@ def synthesise(monkeypatch, audio_for, sentences=SENTENCES, entry=ENTRY, seed=0,
     monkeypatch.setattr(phoonnx.model_manager, "TTSModelInfo", FakeInfo)
     record = {"voice": "fake"}
     vs.synthesise_voice(record, entry, sentences,
-                        SimpleNamespace(reference_dir=reference_dir, audio_dir=None, seed=seed,
+                        SimpleNamespace(reference_dir=reference_dir, audio_dir=None, seed=seed, path="index",
                                         max_seconds_per_char=max_seconds_per_char))
     return record
+
+
+class TestLoadPaths:
+    """open_voice: the manual and plugin load paths, with fakes for phoonnx."""
+
+    class Info:
+        aux_model_urls = {"unicode_indexer_path": "https://example.org/unicode_indexer.json"}
+        config_url = vocab_url = tokenizer_config_url = None
+
+        def __init__(self, **entry):
+            pass
+
+        def download_model(self):
+            return "model.onnx"
+
+        def hub_path(self, url):
+            return None
+
+        def engine_params(self):
+            return {"unicode_indexer_path": "/cache/unicode_indexer.json"}
+
+    def manual(self, monkeypatch, lang_codes):
+        """open_voice on the manual path, where the n-th load gives a config with lang_codes[n]."""
+        import phoonnx.model_manager
+        from phoonnx.voice import TTSVoice
+        calls = []
+
+        def load(**kwargs):
+            calls.append(kwargs)
+            return SimpleNamespace(config=SimpleNamespace(lang_code=kwargs["lang_code"] or lang_codes[0]))
+
+        monkeypatch.setattr(phoonnx.model_manager, "TTSModelInfo", self.Info)
+        monkeypatch.setattr(TTSVoice, "load", load)
+        record = {"voice": "supertonic/F1/da"}
+        voice, _ = vs.open_voice(record, {"lang": "da"}, "manual")
+        return record, voice, calls
+
+    def test_manual_path_gives_the_aux_graphs_of_the_index_entry(self, monkeypatch):
+        _, _, calls = self.manual(monkeypatch, ["da"])
+        assert [c["engine_params"] for c in calls] == [{"unicode_indexer_path": "/cache/unicode_indexer.json"}]
+        assert calls[0]["lang_code"] is None
+
+    def test_manual_path_gives_the_index_language_to_an_und_config(self, monkeypatch):
+        record, voice, calls = self.manual(monkeypatch, ["und"])
+        assert [c["lang_code"] for c in calls] == [None, "da"]
+        assert voice.config.lang_code == "da"
+        assert record["lang_code_given"] == "da"
+
+    def test_manual_path_keeps_the_language_of_the_config(self, monkeypatch):
+        record, voice, calls = self.manual(monkeypatch, ["da-DK"])
+        assert len(calls) == 1
+        assert voice.config.lang_code == "da-DK"
+        assert "lang_code_given" not in record
+
+    def plugin(self, monkeypatch, record, default="v/default"):
+        import phoonnx.opm
+        from phoonnx.config import SynthesisConfig
+        calls = []
+        model = SimpleNamespace(config=None, synthesize=lambda text, syn_config: calls.append(("extra", syn_config.extra)))
+
+        class Plugin:
+            def __init__(self, config):
+                calls.append(("init", config))
+
+            def get_default_voice(self, lang):
+                return SimpleNamespace(voice_id=default)
+
+            def get_model(self, voice_id):
+                calls.append(("model", voice_id))
+                return model
+
+            def get_tts(self, text, wav, lang=None, voice=None, **kwargs):
+                calls.append(("tts", lang, voice, kwargs["speaker_reference"]))
+                model.synthesize(text, SynthesisConfig(extra={"x": 1}))
+                sf.write(wav, speechlike(1), RATE)
+
+        monkeypatch.setattr(phoonnx.opm, "PhoonnxTTSPlugin", Plugin)
+        _, speak = vs.open_voice(record, {"lang": "da"}, "plugin", seed=7)
+        audio, rate = speak("hej", SynthesisConfig())
+        return calls, audio, rate
+
+    def test_the_seed_keeps_the_config_of_the_caller(self, monkeypatch):
+        import phoonnx.opm
+        from phoonnx.config import SynthesisConfig
+        seen = []
+        model = SimpleNamespace(synthesize=lambda text, syn_config: seen.append(syn_config))
+
+        class Plugin:
+            def __init__(self, config):
+                pass
+
+            def get_model(self, voice_id):
+                return model
+
+        monkeypatch.setattr(phoonnx.opm, "PhoonnxTTSPlugin", Plugin)
+        voice, _ = vs.open_voice({"voice": "v"}, {"lang": "da"}, "plugin", seed=3)
+        voice.synthesize("x", SynthesisConfig(speaker=4, extra={"lang": "da"}))
+        voice.synthesize("x", SynthesisConfig(extra={"seed": 5}))
+        assert (seen[0].speaker, seen[0].extra) == (4, {"seed": 3, "lang": "da"})
+        assert seen[1].extra == {"seed": 5}
+
+    def test_plugin_path_names_the_voice(self, monkeypatch):
+        record = {"voice": "v/one"}
+        calls, audio, rate = self.plugin(monkeypatch, record)
+        assert calls == [("init", {"lang": "da"}), ("model", "v/one"), ("tts", "da", "v/one", None),
+                         ("extra", {"seed": 7, "x": 1})]
+        assert record["plugin_voice"] == "v/one"
+        assert rate == RATE and len(audio) == RATE
+
+    def test_plugin_path_of_a_requested_language_lets_the_plugin_choose(self, monkeypatch):
+        record = {"voice": "v/default", "requested_lang": "da-DK"}
+        calls, _, _ = self.plugin(monkeypatch, record)
+        assert calls[:3] == [("init", {"lang": "da-DK"}), ("model", "v/default"), ("tts", "da-DK", None, None)]
+        assert record["plugin_voice"] == "v/default"
+
+    def test_plugin_that_chooses_another_voice_fails_the_load(self, monkeypatch):
+        record = {"voice": "v/one", "requested_lang": "da-DK"}
+        with pytest.raises(ValueError, match="the plugin chose v/default for da-DK"):
+            self.plugin(monkeypatch, record)
+        assert record["plugin_voice"] == "v/default"
+
+    def test_the_record_names_its_path_and_each_sentence_hash(self, monkeypatch):
+        record = synthesise(monkeypatch, lambda n: speechlike(3))
+        assert record["path"] == "index"
+        digest = hashlib.sha256(speechlike(3).tobytes()).hexdigest()
+        assert [s["sha256"] for s in record["sentences"]] == [digest, digest]
+
+
+def test_a_requested_language_gives_its_sentences_to_the_voice(monkeypatch, tmp_path, capsys):
+    """The worker reads `voice<TAB>lang` lines; the voice speaks the sentences of that language."""
+    import io
+    sentences = tmp_path / "s.tsv"
+    sentences.write_text("lang\tid\ttext\tsource\nda-DK\tw01\tToget kører klokken otte.\tfleurs\n"
+                         "da\tw01\tEn anden sætning.\tfleurs\n", encoding="utf-8")
+    spoken = []
+    monkeypatch.setattr(vs, "read_index", lambda: {"v/da": ("x.json", {"lang": "da"})})
+    monkeypatch.setattr(vs, "cap_threads", lambda threads: None)
+    monkeypatch.setattr(vs, "synthesise_voice", lambda record, entry, rows, args: spoken.append(
+        (record.get("requested_lang"), [r["text"] for r in rows])))
+    monkeypatch.setattr(sys, "stdin", io.StringIO("v/da\tda-DK\nv/da\t\n"))
+    args = SimpleNamespace(seed=0, threads=1, sentences=str(sentences), sentence_ids=["w01"], asr_floor=None,
+                           timeout=60)
+    assert vs.worker(args) == 0
+    assert spoken == [("da-DK", ["Toget kører klokken otte."]), (None, ["En anden sætning."])]
+
+
+def test_default_voices_give_one_voice_per_language():
+    chosen = vs.default_voices(["da-DK", "pt-PT"])
+    assert chosen["supertonic/F1/da"] == "da-DK"
+    assert sorted(chosen.values()) == ["da-DK", "pt-PT"]
+
+
+def test_two_languages_with_one_default_voice_raise():
+    with pytest.raises(ValueError, match="da-DK and da get the same default voice supertonic/F1/da"):
+        vs.default_voices(["da-DK", "da"])
 
 
 class TestAudioStatus:
@@ -165,7 +321,7 @@ class TestWerLimit:
                       "sentences": [{"id": "plain", "text": "the weather is nice today", "native": True,
                                      "wav": str(wav)}]}}
         out = tmp_path / "run.jsonl"
-        args = SimpleNamespace(asr_floor=str(floor), threads=1, jobs=1, out=str(out), keep_audio=True,
+        args = SimpleNamespace(asr_floor=[str(floor)], threads=1, jobs=1, out=str(out), keep_audio=True,
                                max_wer=0.5, max_cer=0.35)
         code = vs.score_run(args, {"v": ("x.json", {"lang": "en-US"})}, {"v": None}, done)
         return code, json.loads(out.read_text().splitlines()[0])
@@ -198,7 +354,7 @@ class TestPooledWer:
         monkeypatch.setattr(vs.Recognisers, "transcribe", lambda self, name, lang, audio, rate: next(texts))
         done = {"v": {"voice": "v", "lang": "en-US", "status": "ok", "sentences": sentences}}
         out = tmp_path / "run.jsonl"
-        args = SimpleNamespace(asr_floor=str(floor), threads=1, jobs=1, out=str(out), keep_audio=True,
+        args = SimpleNamespace(asr_floor=[str(floor)], threads=1, jobs=1, out=str(out), keep_audio=True,
                                max_wer=0.5, max_cer=0.35)
         vs.score_run(args, {"v": ("x.json", {"lang": "en-US"})}, {"v": None}, done)
         record = json.loads(out.read_text().splitlines()[0])
@@ -271,7 +427,7 @@ class TestFloorPooling:
         done = {"v": {"voice": "v", "lang": "en-US", "status": "ok",
                       "sentences": [{"id": "digits", "text": "123", "native": False, "wav": "x.wav"}]}}
         out = tmp_path / "run.jsonl"
-        args = SimpleNamespace(asr_floor=str(floor), threads=1, jobs=1, out=str(out), keep_audio=True,
+        args = SimpleNamespace(asr_floor=[str(floor)], threads=1, jobs=1, out=str(out), keep_audio=True,
                                max_wer=0.5, max_cer=0.35)
         vs.score_run(args, {"v": ("x.json", {"lang": "en-US"})}, {"v": None}, done)
         record = json.loads(out.read_text().splitlines()[0])
@@ -539,12 +695,12 @@ class TestRecordAsrProvenance:
                       "sentences": [{"id": "plain", "text": "the weather is nice today", "native": True,
                                      "wav": str(wav)}]}}
         out = tmp_path / "run.jsonl"
-        args = SimpleNamespace(asr_floor=str(floor), threads=1, jobs=1, out=str(out), keep_audio=True,
+        args = SimpleNamespace(asr_floor=[str(floor)], threads=1, jobs=1, out=str(out), keep_audio=True,
                                max_wer=0.5, max_cer=0.35)
         vs.score_run(args, {"v": ("x.json", {"lang": "en-US"})}, {"v": None}, done)
         record = json.loads(out.read_text().splitlines()[0])
-        assert record["asr"] == {"lang": "en", "model": "fake", "verified": True, "repo": "an-org/asr",
-                                 "commit": "b" * 40, "precision": "int8"}
+        assert record["asr"] == {"lang": "en", "model": "fake", "verified": True, "floor": None, "set": None,
+                                 "repo": "an-org/asr", "commit": "b" * 40, "precision": "int8"}
 
 
 DATA = Path(__file__).resolve().parent.parent.parent / "docs" / "data"
@@ -595,13 +751,41 @@ class TestFloorFile:
         done = {"v": {"voice": "v", "lang": "pt-PT", "status": "ok",
                       "sentences": [{"id": "plain", "text": "o comboio parte", "native": True, "wav": str(wav)}]}}
         out = tmp_path / "run.jsonl"
-        args = SimpleNamespace(asr_floor=str(DATA / "asr_floor_pt-PT.json"), threads=1, jobs=1, out=str(out),
+        args = SimpleNamespace(asr_floor=[str(DATA / "asr_floor_pt-PT.json")], threads=1, jobs=1, out=str(out),
                                keep_audio=True, max_wer=0.5, max_cer=0.35)
         vs.score_run(args, {"v": ("x.json", {"lang": "pt-PT"})}, {"v": None}, done)
         record = json.loads(out.read_text().splitlines()[0])
         assert heard == ["OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-pt-onnx"]
         assert record["wer"] == 0.0
         assert record["asr"]["verified"] is True
+        assert record["asr"]["floor"] == 0.1148105625717566
+        assert record["asr"]["set"] == (
+            "fsicoli/common_voice_22_0@ae911de250fe9375d08e2daa2105b671d659d446, "
+            "pt locale, speakers with Brazilian spelling in their prompts removed")
+
+
+def floor_file(folder: Path, name: str, table: dict) -> str:
+    path = folder / name
+    path.write_text(json.dumps(table), encoding="utf-8")
+    return str(path)
+
+
+def test_two_floor_files_make_one_table(tmp_path):
+    first = floor_file(tmp_path, "floor.json", {"es": {"model": "a", "verified": True}})
+    table = vs.read_floors([first, str(DATA / "asr_floor_pt-PT.json")])
+    assert sorted(table) == ["es", "pt"]
+    assert table["es"]["model"] == "a"
+    assert table["pt"]["model"] == "OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-pt-onnx"
+
+
+def test_two_floor_files_that_give_one_language_raise(tmp_path):
+    first = floor_file(tmp_path, "floor.json", {"pt": {"model": "a", "verified": True}})
+    with pytest.raises(ValueError, match="already gives the language pt"):
+        vs.read_floors([first, str(DATA / "asr_floor_pt-PT.json")])
+
+
+def test_no_floor_file_gives_an_empty_table():
+    assert vs.read_floors(None) == {}
 
 
 # ---------------------------------------------------------------- run
@@ -780,7 +964,49 @@ def run_files(tmp_path):
     return {"sentences": str(sentences), "out": str(tmp_path / "run.jsonl"), "voices": tmp_path / "voices.txt"}
 
 
+ECHO_WORKER = """#!{python}
+import json, sys
+for line in sys.stdin:
+    voice, _, lang = line.rstrip("\\n").partition("\\t")
+    print(json.dumps({{"event": "start", "voice": voice}}), flush=True)
+    print(json.dumps({{"event": "result", "record": {{"voice": voice, "lang": "da", "status": "ok", "sentences": [],
+                                                     "requested": lang, "argv": sys.argv[1:]}}}}), flush=True)
+"""
+
+
 class TestRun:
+    def test_default_voices_reach_the_worker_with_their_language(self, tmp_path, run_files):
+        worker = tmp_path / "echo_worker.py"
+        worker.write_text(ECHO_WORKER.format(python=sys.executable))
+        worker.chmod(worker.stat().st_mode | stat.S_IEXEC)
+        floor = floor_file(tmp_path, "floor.json", {"es": {"model": "a", "verified": False}})
+        result = sweep(tmp_path, "--sentences", run_files["sentences"], "--default-voices", "da-DK",
+                       "--path", "manual", "--asr-floor", floor, "--asr-floor", str(DATA / "asr_floor_pt-PT.json"),
+                       "--out", run_files["out"], "--nice", "0", executable=worker)
+        assert result.returncode == 0, result.stdout + result.stderr
+        [record] = map(json.loads, Path(run_files["out"]).read_text().splitlines())
+        assert (record["voice"], record["requested"]) == ("supertonic/F1/da", "da-DK")
+        argv = record["argv"]
+        assert argv[argv.index("--path") + 1] == "manual"
+        assert [argv[i + 1] for i, a in enumerate(argv) if a == "--asr-floor"] == [
+            floor, str(DATA / "asr_floor_pt-PT.json")]
+
+    def test_a_crashed_voice_keeps_the_fields_the_voices_page_reads(self, tmp_path, run_files):
+        result = sweep(tmp_path, "--sentences", run_files["sentences"], "--default-voices", "da-DK",
+                       "--path", "plugin", "--seed", "3", "--out", run_files["out"], "--nice", "0",
+                       "--timeout", "30", executable="/bin/false", timeout=60)
+        assert result.returncode == 1, result.stderr
+        [record] = map(json.loads, Path(run_files["out"]).read_text().splitlines())
+        assert (record["status"], record["requested_lang"], record["path"], record["seed"]) == (
+            "crash", "da-DK", "plugin", 3)
+
+    def test_two_default_languages_with_one_voice_are_an_error(self, tmp_path, run_files):
+        result = sweep(tmp_path, "--sentences", run_files["sentences"], "--default-voices", "da-DK", "da",
+                       "--out", run_files["out"], "--nice", "0", timeout=60)
+        assert result.returncode == 2
+        assert "the same default voice supertonic/F1/da" in result.stderr
+        assert not Path(run_files["out"] + ".worker.log").exists()
+
     def test_unknown_voice_id_is_an_error(self, tmp_path, run_files):
         known = voices_with_own_repo(1)[0]
         run_files["voices"].write_text(f"{known}\nOpenVoiceOS/pipertts_en-US_mira\n")
@@ -844,3 +1070,109 @@ class TestRun:
         assert kept.is_dir()
         assert other_tool.is_dir()
         assert not (hub / f"models--{repo_of[downloaded].replace('/', '--')}").exists()
+
+
+def test_spanish_has_a_fleurs_locale(monkeypatch):
+    import huggingface_hub
+    files = ["parquet-data/es_419/test-00000-of-00001.parquet", "parquet-data/pt_br/test-00000-of-00001.parquet"]
+    monkeypatch.setattr(huggingface_hub.HfApi, "list_repo_files", lambda *a, **k: files)
+    assert vs.fleurs_codes() == {"es": "es_419", "pt": "pt_br"}
+
+
+def test_the_record_names_the_phonemizer_that_the_voice_resolved(monkeypatch):
+    from scriptconv.phonemizers.base import PhonemizerIdentity
+    identity = PhonemizerIdentity("espeak", "espyak", "9.9", "en-us", "espyak==9.9", 1)
+    record = synthesise(monkeypatch, lambda n: speechlike(3.0),
+                        frontend=SimpleNamespace(identity=lambda: identity))
+    assert record["resolved"]["phonemizer"] == {"backend": "espeak", "distribution": "espyak", "version": "9.9",
+                                                "lang": "en-us", "revision": "espyak==9.9", "frontend": 1}
+
+
+def test_the_record_and_the_load_use_the_path_of_the_run(monkeypatch):
+    paths = []
+
+    def open_voice(record, entry, path, seed=0):
+        paths.append(path)
+        raise RuntimeError("stop")
+
+    monkeypatch.setattr(vs, "open_voice", open_voice)
+    record = {"voice": "fake"}
+    vs.synthesise_voice(record, ENTRY, SENTENCES, SimpleNamespace(path="manual", seed=0))
+    assert (record["path"], paths) == ("manual", ["manual"])
+
+
+def scored_run(tmp_path, monkeypatch, out_text="", resumed=frozenset(), max_wer=0.5, keep_audio=False,
+               transcript="one three"):
+    """score_run on one voice of two words, and (exit code, the records of --out)."""
+    wav = tmp_path / "plain.wav"
+    sf.write(wav, speechlike(3), RATE)
+    floor = tmp_path / "floor.json"
+    floor.write_text(json.dumps({"en": {"verified": True, "model": "fake", "sentences": []}}))
+    monkeypatch.setattr(vs, "spoken", lambda text, lang: text)
+    monkeypatch.setattr(vs.Recognisers, "transcribe", lambda self, name, lang, audio, rate: transcript)
+    done = {"v": {"voice": "v", "lang": "en-US", "status": "ok",
+                  "sentences": [{"id": "plain", "text": "one two", "native": True, "wav": str(wav)}]}}
+    out = tmp_path / "run.jsonl"
+    out.write_text(out_text)
+    args = SimpleNamespace(asr_floor=[str(floor)], threads=1, jobs=1, out=str(out), keep_audio=keep_audio,
+                           max_wer=max_wer, max_cer=0.35)
+    code = vs.score_run(args, {"v": ("x.json", {"lang": "en-US"})}, {"v": None}, done, resumed)
+    return code, [json.loads(line) for line in out.read_text().splitlines()], wav
+
+
+def test_a_removed_audio_file_leaves_no_wav_key(tmp_path, monkeypatch):
+    _, records, wav = scored_run(tmp_path, monkeypatch)
+    assert not wav.exists()
+    assert "wav" not in records[0]["sentences"][0]
+
+
+def test_a_voice_synthesised_and_not_written_fails_the_run(tmp_path, monkeypatch, capsys):
+    held = json.dumps({"voice": "v", "status": "ok"}) + "\n"
+    code, records, _ = scored_run(tmp_path, monkeypatch, out_text=held)
+    assert code == 1
+    assert records == [{"voice": "v", "status": "ok"}]
+    assert "voices in --out before this step: 1, of them synthesised in this run and not written: 1" in (
+        capsys.readouterr().out)
+
+
+def test_a_resumed_voice_that_out_holds_does_not_fail_the_run(tmp_path, monkeypatch):
+    held = json.dumps({"voice": "v", "status": "ok"}) + "\n"
+    code, _, _ = scored_run(tmp_path, monkeypatch, out_text=held, resumed={"v"})
+    assert code == 0
+
+
+def test_a_wer_at_the_limit_stays_ok(tmp_path, monkeypatch):
+    _, records, _ = scored_run(tmp_path, monkeypatch, max_wer=0.5)
+    assert (records[0]["wer"], records[0]["status"]) == (0.5, "ok")
+
+
+def test_merge_joins_runs_drops_the_wav_key_and_names_the_floor_set(tmp_path):
+    floor = tmp_path / "floor.json"
+    floor.write_text(json.dumps({"en": {"model": "m", "wer": 0.1, "metric": "wer", "fleurs": "en_us"}}))
+    first, second = tmp_path / "a.jsonl", tmp_path / "b.jsonl"
+    first.write_text(json.dumps({"voice": "a", "asr": {"lang": "en", "model": "m", "floor": 0.1, "set": None},
+                                 "sentences": [{"id": "x", "wav": "/tmp/x.wav"}]}) + "\n")
+    second.write_text(json.dumps({"voice": "b", "asr": {"lang": "mtr", "model": None, "floor": None, "set": None},
+                                  "sentences": []}) + "\n")
+    out = tmp_path / "out.jsonl"
+    assert vs.merge(SimpleNamespace(out=str(out), asr_floor=[str(floor)], runs=[str(first), str(second)])) == 0
+    records = [json.loads(line) for line in out.read_text().splitlines()]
+    assert [r["voice"] for r in records] == ["a", "b"]
+    assert records[0]["sentences"] == [{"id": "x"}]
+    assert records[0]["asr"]["set"] == "google/fleurs en_us"
+
+
+@pytest.mark.parametrize("second, floor_wer", [("a", 0.1), ("b", 0.2)])
+def test_merge_refuses_a_voice_twice_or_another_floor(tmp_path, second, floor_wer):
+    floor = tmp_path / "floor.json"
+    floor.write_text(json.dumps({"en": {"model": "m", "wer": floor_wer}}))
+    runs = []
+    for number, voice in enumerate(("a", second)):
+        run = tmp_path / f"{number}.jsonl"
+        run.write_text(json.dumps({"voice": voice, "asr": {"lang": "en", "model": "m", "floor": 0.1},
+                                   "sentences": []}) + "\n")
+        runs.append(str(run))
+    out = tmp_path / "out.jsonl"
+    with pytest.raises(ValueError):
+        vs.merge(SimpleNamespace(out=str(out), asr_floor=[str(floor)], runs=runs))
+    assert not out.exists()
