@@ -23,6 +23,7 @@ from pytorch_lightning import Trainer
 
 from phoonnx_train import train
 from tests import train_roundtrip as rt
+from tests.conftest import release_memory
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "train_parity"
@@ -66,6 +67,7 @@ def toy(tmp_path_factory):
 
 def _run(monkeypatch, caplog, data: Path, root: Path, *args, start_seed=0):
     """One run of ``main`` and what it built: the trainer, the log of train.py and the checkpoint."""
+    release_memory()  # the trainer and the model of the run before this one
     trainers = []
 
     class RecordedTrainer(Trainer):
@@ -73,12 +75,14 @@ def _run(monkeypatch, caplog, data: Path, root: Path, *args, start_seed=0):
             super().__init__(**kwargs)
             trainers.append(self)
 
-    monkeypatch.setattr(train, "Trainer", RecordedTrainer)
-    torch.manual_seed(start_seed)
-    caplog.clear()
-    result = click.testing.CliRunner().invoke(train.main, [
-        "--dataset-dir", str(data), "--default-root-dir", str(root), "--accelerator", "cpu",
-        "--max-epochs", "1", *args], catch_exceptions=False)
+    # the patch ends with the run: a patch that lasts for the test keeps the trainer of each run
+    with monkeypatch.context() as patch:
+        patch.setattr(train, "Trainer", RecordedTrainer)
+        torch.manual_seed(start_seed)
+        caplog.clear()
+        result = click.testing.CliRunner().invoke(train.main, [
+            "--dataset-dir", str(data), "--default-root-dir", str(root), "--accelerator", "cpu",
+            "--max-epochs", "1", *args], catch_exceptions=False)
     assert result.exit_code == 0, result.output
     (trainer,) = trainers
     checkpoints = sorted(root.rglob("*.ckpt"))
