@@ -1,5 +1,9 @@
 # Changelog
 
+## [15.6.7a1](https://github.com/TigreGotico/phoonnx/tree/15.6.7a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.6a1...15.6.7a1)
+
 ## [15.6.6a1](https://github.com/TigreGotico/phoonnx/tree/15.6.6a1) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.5a1...15.6.6a1)
@@ -314,10 +318,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.1a3...15.3.1a4)
 
-**Merged pull requests:**
-
-- chore\(scripts\): one copy of the shared Coqui export code, and no file without an importer [\#1620](https://github.com/TigreGotico/phoonnx/pull/1620) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [15.3.1a3](https://github.com/TigreGotico/phoonnx/tree/15.3.1a3) (2026-12-30)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.1a2...15.3.1a3)
@@ -329,7 +329,6 @@
 **Merged pull requests:**
 
 - refactor\(train\): the F0 module is phoonnx\_train.f0 [\#1622](https://github.com/TigreGotico/phoonnx/pull/1622) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- chore\(train\): delete the training files that nothing imports [\#1621](https://github.com/TigreGotico/phoonnx/pull/1621) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.1a1](https://github.com/TigreGotico/phoonnx/tree/15.3.1a1) (2026-12-30)
 
