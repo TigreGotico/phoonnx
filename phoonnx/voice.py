@@ -183,7 +183,7 @@ class TTSVoice:
         :param warmup: Run :meth:`warmup` before returning.
         :param phonemizer_lang: The language the phonemizer reads when it differs from *lang_code*.
         :param threads: Threads per graph operator in every session of the voice. By default
-            ``PHOONNX_ORT_THREADS``, else ONNX Runtime's one per core.
+            ``PHOONNX_ORT_THREADS``, else :func:`~phoonnx.providers.default_threads`.
         :param frontend: A text frontend for :meth:`with_frontend`.
         """
         if config_path is None:

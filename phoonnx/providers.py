@@ -26,9 +26,10 @@ CUDA needs ``onnxruntime-gpu``.
 
 The number of threads a session runs one operator with comes from a
 ``threads`` argument, then the ``PHOONNX_ORT_THREADS`` environment variable.
-Unset, ONNX Runtime uses one thread per core, or phoonnx one per CPU that the
-process may use when that is fewer (a container limit, a CPU affinity). A voice
-passes its thread count to every auxiliary graph, as it does its providers.
+Unset, ONNX Runtime selects the count from the cores of the machine, or phoonnx
+uses one per CPU that the process may use when that is fewer (a container limit,
+a CPU affinity). A voice passes its thread count to every auxiliary graph, as it
+does its providers.
 """
 import hashlib
 import os
@@ -68,8 +69,8 @@ CACHE_DIR_ENV_VAR = "PHOONNX_ORT_CACHE_DIR"
 SHARE_SESSIONS_ENV_VAR = "PHOONNX_SHARE_ONNX_SESSIONS"
 
 #: Environment variable holding the number of threads a session runs one graph
-#: operator with (``intra_op_num_threads``). ``0``, ONNX Runtime uses one thread
-#: per core. Unset, the same, but never more than :func:`usable_cpus`.
+#: operator with (``intra_op_num_threads``). ``0`` gives the count of ONNX Runtime.
+#: Unset, :func:`default_threads` gives the count.
 THREADS_ENV_VAR = "PHOONNX_ORT_THREADS"
 
 #: Auto-detection preference order, best first. Only providers the installed
