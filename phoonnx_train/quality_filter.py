@@ -7,7 +7,7 @@ every metric named on the CLI is instead computed on demand, once per
 sample, from its raw audio/text, by a small registry of named "scorers".
 
 New metrics are added by registering a new scorer function here; the
-``--filter`` CLI flag in ``phoonnx_train/preprocess.py`` stays generic and
+``--filter`` CLI flag in ``phoonnx_train.preprocess`` stays generic and
 never needs a dedicated flag per metric.
 
 Scorers are evaluated cheapest-first (arithmetic, then heuristic, then
