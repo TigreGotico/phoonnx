@@ -152,6 +152,26 @@ class TestLoadPaths:
         audio, rate = speak("hej", SynthesisConfig())
         return calls, audio, rate
 
+    def test_the_seed_keeps_the_config_of_the_caller(self, monkeypatch):
+        import phoonnx.opm
+        from phoonnx.config import SynthesisConfig
+        seen = []
+        model = SimpleNamespace(synthesize=lambda text, syn_config: seen.append(syn_config))
+
+        class Plugin:
+            def __init__(self, config):
+                pass
+
+            def get_model(self, voice_id):
+                return model
+
+        monkeypatch.setattr(phoonnx.opm, "PhoonnxTTSPlugin", Plugin)
+        voice, _ = vs.open_voice({"voice": "v"}, {"lang": "da"}, "plugin", seed=3)
+        voice.synthesize("x", SynthesisConfig(speaker=4, extra={"lang": "da"}))
+        voice.synthesize("x", SynthesisConfig(extra={"seed": 5}))
+        assert (seen[0].speaker, seen[0].extra) == (4, {"seed": 3, "lang": "da"})
+        assert seen[1].extra == {"seed": 5}
+
     def test_plugin_path_names_the_voice(self, monkeypatch):
         record = {"voice": "v/one"}
         calls, audio, rate = self.plugin(monkeypatch, record)
@@ -739,7 +759,9 @@ class TestFloorFile:
         assert record["wer"] == 0.0
         assert record["asr"]["verified"] is True
         assert record["asr"]["floor"] == 0.1148105625717566
-        assert record["asr"]["set"] == "fsicoli/common_voice_22_0@ae911de250fe9375d08e2daa2105b671d659d446"
+        assert record["asr"]["set"] == (
+            "fsicoli/common_voice_22_0@ae911de250fe9375d08e2daa2105b671d659d446, "
+            "pt locale, speakers with Brazilian spelling in their prompts removed")
 
 
 def floor_file(folder: Path, name: str, table: dict) -> str:
@@ -1064,3 +1086,93 @@ def test_the_record_names_the_phonemizer_that_the_voice_resolved(monkeypatch):
                         frontend=SimpleNamespace(identity=lambda: identity))
     assert record["resolved"]["phonemizer"] == {"backend": "espeak", "distribution": "espyak", "version": "9.9",
                                                 "lang": "en-us", "revision": "espyak==9.9", "frontend": 1}
+
+
+def test_the_record_and_the_load_use_the_path_of_the_run(monkeypatch):
+    paths = []
+
+    def open_voice(record, entry, path, seed=0):
+        paths.append(path)
+        raise RuntimeError("stop")
+
+    monkeypatch.setattr(vs, "open_voice", open_voice)
+    record = {"voice": "fake"}
+    vs.synthesise_voice(record, ENTRY, SENTENCES, SimpleNamespace(path="manual", seed=0))
+    assert (record["path"], paths) == ("manual", ["manual"])
+
+
+def scored_run(tmp_path, monkeypatch, out_text="", resumed=frozenset(), max_wer=0.5, keep_audio=False,
+               transcript="one three"):
+    """score_run on one voice of two words, and (exit code, the records of --out)."""
+    wav = tmp_path / "plain.wav"
+    sf.write(wav, speechlike(3), RATE)
+    floor = tmp_path / "floor.json"
+    floor.write_text(json.dumps({"en": {"verified": True, "model": "fake", "sentences": []}}))
+    monkeypatch.setattr(vs, "spoken", lambda text, lang: text)
+    monkeypatch.setattr(vs.Recognisers, "transcribe", lambda self, name, lang, audio, rate: transcript)
+    done = {"v": {"voice": "v", "lang": "en-US", "status": "ok",
+                  "sentences": [{"id": "plain", "text": "one two", "native": True, "wav": str(wav)}]}}
+    out = tmp_path / "run.jsonl"
+    out.write_text(out_text)
+    args = SimpleNamespace(asr_floor=[str(floor)], threads=1, jobs=1, out=str(out), keep_audio=keep_audio,
+                           max_wer=max_wer, max_cer=0.35)
+    code = vs.score_run(args, {"v": ("x.json", {"lang": "en-US"})}, {"v": None}, done, resumed)
+    return code, [json.loads(line) for line in out.read_text().splitlines()], wav
+
+
+def test_a_removed_audio_file_leaves_no_wav_key(tmp_path, monkeypatch):
+    _, records, wav = scored_run(tmp_path, monkeypatch)
+    assert not wav.exists()
+    assert "wav" not in records[0]["sentences"][0]
+
+
+def test_a_voice_synthesised_and_not_written_fails_the_run(tmp_path, monkeypatch, capsys):
+    held = json.dumps({"voice": "v", "status": "ok"}) + "\n"
+    code, records, _ = scored_run(tmp_path, monkeypatch, out_text=held)
+    assert code == 1
+    assert records == [{"voice": "v", "status": "ok"}]
+    assert "voices in --out before this step: 1, of them synthesised in this run and not written: 1" in (
+        capsys.readouterr().out)
+
+
+def test_a_resumed_voice_that_out_holds_does_not_fail_the_run(tmp_path, monkeypatch):
+    held = json.dumps({"voice": "v", "status": "ok"}) + "\n"
+    code, _, _ = scored_run(tmp_path, monkeypatch, out_text=held, resumed={"v"})
+    assert code == 0
+
+
+def test_a_wer_at_the_limit_stays_ok(tmp_path, monkeypatch):
+    _, records, _ = scored_run(tmp_path, monkeypatch, max_wer=0.5)
+    assert (records[0]["wer"], records[0]["status"]) == (0.5, "ok")
+
+
+def test_merge_joins_runs_drops_the_wav_key_and_names_the_floor_set(tmp_path):
+    floor = tmp_path / "floor.json"
+    floor.write_text(json.dumps({"en": {"model": "m", "wer": 0.1, "metric": "wer", "fleurs": "en_us"}}))
+    first, second = tmp_path / "a.jsonl", tmp_path / "b.jsonl"
+    first.write_text(json.dumps({"voice": "a", "asr": {"lang": "en", "model": "m", "floor": 0.1, "set": None},
+                                 "sentences": [{"id": "x", "wav": "/tmp/x.wav"}]}) + "\n")
+    second.write_text(json.dumps({"voice": "b", "asr": {"lang": "mtr", "model": None, "floor": None, "set": None},
+                                  "sentences": []}) + "\n")
+    out = tmp_path / "out.jsonl"
+    assert vs.merge(SimpleNamespace(out=str(out), asr_floor=[str(floor)], runs=[str(first), str(second)])) == 0
+    records = [json.loads(line) for line in out.read_text().splitlines()]
+    assert [r["voice"] for r in records] == ["a", "b"]
+    assert records[0]["sentences"] == [{"id": "x"}]
+    assert records[0]["asr"]["set"] == "google/fleurs en_us"
+
+
+@pytest.mark.parametrize("second, floor_wer", [("a", 0.1), ("b", 0.2)])
+def test_merge_refuses_a_voice_twice_or_another_floor(tmp_path, second, floor_wer):
+    floor = tmp_path / "floor.json"
+    floor.write_text(json.dumps({"en": {"model": "m", "wer": floor_wer}}))
+    runs = []
+    for number, voice in enumerate(("a", second)):
+        run = tmp_path / f"{number}.jsonl"
+        run.write_text(json.dumps({"voice": voice, "asr": {"lang": "en", "model": "m", "floor": 0.1},
+                                   "sentences": []}) + "\n")
+        runs.append(str(run))
+    out = tmp_path / "out.jsonl"
+    with pytest.raises(ValueError):
+        vs.merge(SimpleNamespace(out=str(out), asr_floor=[str(floor)], runs=runs))
+    assert not out.exists()

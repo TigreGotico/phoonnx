@@ -47,6 +47,7 @@ needs_reference) is listed but is not a regression.
                        [--path index|manual|plugin] [--default-voices LANG ...]
                        [--jobs 3 --cpus 0-11] [--timeout 600] [--evict] [--engine NAME ...]
                        [--max-wer 0.5 --max-cer 0.35]
+    voice_sweep.py merge A.jsonl B.jsonl --out all.jsonl [--asr-floor floor.json ...]
     voice_sweep.py diff A.jsonl B.jsonl [--wer-margin 0.15]
 
 The sentence file is the voice snapshot's TSV (lang, id, category, text, source). Each
@@ -425,9 +426,15 @@ def read_floor(path: str) -> dict:
     if not match:
         raise ValueError(f"{path}: a single-language floor file must be named asr_floor_<lang>.json")
     return {asr_lang(match[1]): {
-        "set": f"{data['dataset']}@{data['revision']}", "clips": data["clips"], "model": data["model"],
+        "set": ", ".join(filter(None, [f"{data['dataset']}@{data['revision']}", data.get("selection")])),
+        "clips": data["clips"], "model": data["model"],
         "metric": "wer", "limit": FLOOR_MAX_WER, "wer": data["corpus_wer"], "cer": None,
         "verified": data["corpus_wer"] <= FLOOR_MAX_WER, "sentences": []}}
+
+
+def floor_set(entry: dict) -> str | None:
+    """The name of the speech that the floor of `entry` was measured on."""
+    return entry.get("set") or (entry.get("fleurs") and f"google/fleurs {entry['fleurs']}")
 
 
 def read_floors(paths: list | None) -> dict:
@@ -906,6 +913,7 @@ def run(args) -> int:
         for line in synth_path.read_text(encoding="utf-8").splitlines():
             record = json.loads(line)
             done[record["voice"]] = record
+    resumed = set(done)
     groups = defaultdict(list)
     for voice_id, (_, entry) in sorted(chosen.items()):
         if voice_id not in done:
@@ -1023,10 +1031,10 @@ def run(args) -> int:
             elif args.evict:
                 evict_finished(job["group"])
     sink.close()
-    return score_run(args, index, chosen, done)
+    return score_run(args, index, chosen, done, resumed)
 
 
-def score_run(args, index, chosen, done) -> int:
+def score_run(args, index, chosen, done, resumed=frozenset()) -> int:
     """Add ASR results to every synthesised sentence of a verified language, then write --out."""
     floor_file = read_floors(args.asr_floor)
     asr = Recognisers(args.threads * max(args.jobs, 1))
@@ -1036,6 +1044,9 @@ def score_run(args, index, chosen, done) -> int:
     import soundfile as sf
     pending = sorted((v for v in chosen if v not in out_done),
                      key=lambda v: asr_lang(index[v][1]["lang"]))
+    held = len(chosen) - len(pending)
+    dropped = sum(v in out_done and v not in resumed for v in chosen)
+    print(f"voices in --out before this step: {held}, of them synthesised in this run and not written: {dropped}")
     with open(args.out, "a", encoding="utf-8") as sink:
         for voice_id in pending:
             record = done[voice_id]
@@ -1045,7 +1056,7 @@ def score_run(args, index, chosen, done) -> int:
             record["asr"] = {"lang": lang, "model": verified.get("model"),
                              "verified": bool(verified.get("verified")),
                              "floor": verified.get(verified.get("metric", "wer")),
-                             "set": verified.get("set") or (verified.get("fleurs") and f"google/fleurs {verified['fleurs']}")}
+                             "set": floor_set(verified)}
             if verified.get("verified"):
                 scored = []
                 for sentence in record.get("sentences", []):
@@ -1065,8 +1076,9 @@ def score_run(args, index, chosen, done) -> int:
                                       error=f"{metric.upper()} {record[metric]} is above {limit}")
             if not args.keep_audio:
                 for sentence in record.get("sentences", []):
-                    if "wav" in sentence and os.path.exists(sentence["wav"]):
-                        os.remove(sentence["wav"])
+                    wav = sentence.pop("wav", None)
+                    if wav and os.path.exists(wav):
+                        os.remove(wav)
             sink.write(json.dumps(record, ensure_ascii=False) + "\n")
             sink.flush()
     results = [json.loads(l) for l in Path(args.out).read_text(encoding="utf-8").splitlines()]
@@ -1074,7 +1086,37 @@ def score_run(args, index, chosen, done) -> int:
     statuses = Counter(r["status"] for r in results if r["voice"] in chosen)
     failing = sum(n for status, n in statuses.items() if status != "ok" and status not in UNTESTED)
     print(f"voices in: {len(chosen)}  results out: {len(ids & set(chosen))}  failing: {failing}  {dict(statuses)}")
-    return 0 if ids >= set(chosen) and len(results) == len(ids) and not failing else 1
+    return 0 if ids >= set(chosen) and len(results) == len(ids) and not failing and not dropped else 1
+
+
+# ---------------------------------------------------------------- merge
+
+def merge(args) -> int:
+    """Join the result files of several runs into one file with no `wav` keys.
+
+    With --asr-floor, `asr.set` takes the name that the floor file gives, and a record
+    that was scored against another model or floor stops the merge.
+    """
+    table = read_floors(args.asr_floor)
+    records = [json.loads(line) for path in args.runs
+               for line in Path(path).read_text(encoding="utf-8").splitlines()]
+    voices = Counter(r["voice"] for r in records)
+    twice = sorted(v for v, n in voices.items() if n > 1)
+    if twice:
+        raise ValueError(f"voices in more than one run: {' '.join(twice)}")
+    for record in records:
+        for sentence in record.get("sentences", []):
+            sentence.pop("wav", None)
+        entry = table.get(record.get("asr", {}).get("lang"))
+        if entry:
+            given = (entry.get("model"), entry.get(entry.get("metric", "wer")))
+            if given != (record["asr"]["model"], record["asr"]["floor"]):
+                raise ValueError(f"{record['voice']}: the floor file gives {given}, the run used another")
+            record["asr"]["set"] = floor_set(entry)
+    Path(args.out).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records),
+                              encoding="utf-8")
+    print(f"records in: {len(records)}  records out: {len(records)}  files in: {len(args.runs)}")
+    return 0
 
 
 # ---------------------------------------------------------------- diff
@@ -1199,6 +1241,12 @@ def main() -> int:
     floor_args.add_argument("--max-cer", type=float, default=FLOOR_MAX_CER)
     floor_args.add_argument("--threads", type=int, default=4)
     floor_args.set_defaults(run=floor)
+
+    merge_args = commands.add_parser("merge", help="join the result files of several runs")
+    merge_args.add_argument("runs", nargs="+")
+    merge_args.add_argument("--out", required=True)
+    merge_args.add_argument("--asr-floor", action="append", help="the floor files of the runs")
+    merge_args.set_defaults(run=merge)
 
     diff_args = commands.add_parser("diff", help="list the regressions between two runs")
     diff_args.add_argument("a")

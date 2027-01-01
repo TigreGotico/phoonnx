@@ -72,11 +72,11 @@ python scripts/voice_sweep.py run --voices voices.txt --sentences docs/data/voic
     --asr-floor floor.json --reference-dir refs/ --out run.jsonl --keep-audio
 ```
 
-`--keep-audio` keeps the audio files in `run.jsonl.audio/`. After you change a voice, use a new `--out` file, because a run skips each voice that its file already holds.
+`--keep-audio` keeps the audio files in `run.jsonl.audio/`, and each sentence record names its file as `wav`. Without it the run removes the files and the key. A run that synthesised a voice which `--out` already holds does not write it: it prints the count and exits with status 1. After you change a voice, use a new `--out` file, because a run skips each voice that its file already holds.
 
 A separate `HF_HUB_CACHE` keeps the downloads of the sweep away from the cache that your installed voices use.
 
-- `--sentences` is a TSV with the columns `lang`, `id`, `category`, `text` and `source`. Each voice gets the rows of its language whose `id` is in `--sentence-ids` (default `plain digits`). A row whose source starts with `script:` is a sentence for the script, not the language, so it gets no WER.
+- `--sentences` is a TSV with the columns `lang`, `id`, `text` and `source`. The tool does not read other columns, such as `category`. Each voice gets the rows of its language whose `id` is in `--sentence-ids` (default `plain digits`). A row whose source starts with `script:` is a sentence for the script, not the language, so it gets no WER.
 - `--reference-dir` holds `<lang>.wav` and `<lang>.txt`, or `default.wav`, for voices with `requires_reference`.
 - Voices that share model files run together in one worker process, so the files download once. A group of more than `--group-size` voices (default 40) is split between the slots. With `--evict` a repo that the run downloaded leaves the Hugging Face cache when no pending voice downloads from it. A repo that was in the cache when the run started stays. `--max-cache-gb` starts no further group while the cache holds more than that. `--min-free-gb` waits while the cache disk has less free space than that.
 - `--timeout` is the limit per voice in seconds. A voice that runs out of time is recorded as `timeout`, with the sentences it spoke before. A worker that crashes or stops answering is replaced, and the voice it was on is recorded as `crash` or `timeout`. When a worker ends before it starts a voice, the run records the failure on its next voice. So each replacement worker uses up one voice, and the run always ends.
@@ -152,6 +152,14 @@ gh run download RUN_ID -n voice-sweep
 - A pull request that changes the workflow, its data or `scripts/voice_sweep.py` runs only `pawp-tts-300k/en`. Its green check says nothing about the other voices.
 
 Open one issue for each cause of a failure. Give the voice id, the `status`, the `error` and a link to the run.
+
+## Join runs
+
+```bash
+python scripts/voice_sweep.py merge most.jsonl mwr.jsonl --out all.jsonl --asr-floor floor.json
+```
+
+`merge` writes the records of the runs to one file and removes the `wav` key, which names a local audio file. A voice that two files hold stops the command. With `--asr-floor`, `asr.set` takes the name that the floor file gives. A record that the run scored against another model or floor stops the command.
 
 ## Compare two runs
 

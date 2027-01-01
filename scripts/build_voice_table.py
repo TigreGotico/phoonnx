@@ -14,6 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs/data"
 PAGE = ROOT / "docs/voice_qa.md"
+#: How many sentences `espyak` and the `espeak-ng` binary give the same symbols for.
+PARITY = DATA / "voice_qa_espeak_parity.json"
 PATHS = ("manual", "index", "plugin")
 #: The leader languages, in the order of the page.
 LANGS = ["pt-PT", "pt-BR", "es-CO", "fr-FR", "it-IT", "de-DE", "nl-NL", "da-DK",
@@ -32,7 +34,8 @@ SPOKE = ("ok", "unintelligible")
 UNTESTED = ("no_sentences", "needs_reference")
 ISSUES = {"da-DK": "https://github.com/TigreGotico/phoonnx/issues/1329",
           "mwr": "https://github.com/TigreGotico/phoonnx/issues/1410"}
-NOTES = {"kab": "no sentence set: kab is not in FLEURS",
+NOTES = {"pt-BR": "the floor is from the pt-PT set: both tags have the ASR language pt",
+         "kab": "no sentence set: kab is not in FLEURS",
          "mwr": "no sentence set and no ASR model; the voice language is mtr (Mewari)"}
 
 
@@ -94,12 +97,29 @@ def alt_text(rows: list) -> str:
             f"against a limit of {worst['limit']}.")
 
 
-def espeak_note(records: list) -> list:
-    """The sentence that names what gave the eSpeak phonemes, from the resolved phonemizers."""
-    found = [r.get("resolved", {}).get("phonemizer", {}) for r in records]
-    engines = sorted({f"{p['distribution']} {p['version']}" for p in found if p.get("backend") == "espeak"})
-    return [f"The eSpeak phonemes came from {' and '.join(engines)}. "
-            "`espyak` is the Python port of eSpeak, and `espeak-ng` is the binary.", ""] if engines else []
+def espeak_note(results: dict) -> list:
+    """What gave the eSpeak phonemes, from the resolved phonemizers, and for which engine the rows hold."""
+    engines, langs = set(), set()
+    for by_lang in results.values():
+        for lang, record in by_lang.items():
+            found = record.get("resolved", {}).get("phonemizer", {})
+            if found.get("backend") == "espeak":
+                engines.add(f"{found['distribution']} {found['version']}")
+                langs.add(lang)
+    if not engines:
+        return []
+    text = (f"The eSpeak phonemes came from {' and '.join(sorted(engines))}. "
+            "`espyak` is the Python port of eSpeak, and `espeak-ng` is the binary.")
+    parity = json.loads(PARITY.read_text(encoding="utf-8"))
+    if parity["port"] not in engines:
+        return [text, ""]
+    counts = [parity["languages"][lang] for lang in LANGS if lang in langs and lang in parity["languages"]]
+    equal, total = sum(c["equal"] for c in counts), sum(c["sentences"] for c in counts)
+    return [text, "",
+            "A machine with the `espeak-ng` binary uses the binary, not `espyak`. For most of these sentences the "
+            f"binary ({parity['binary']}) gives other phonemes: {equal} of {total} sentences give equal symbol "
+            f"sequences ([espyak#31]({parity['issue']})). The count is from {parity['method']}. Thus the rows of "
+            f"{', '.join(lang for lang in LANGS if lang in langs)} hold for `espyak` only.", ""]
 
 
 def row(lang: str, results: dict) -> str:
@@ -137,8 +157,9 @@ def render(results: dict) -> str:
         f"{', '.join(map(str, seeds))}, once for each load path, and wrote one result file per path, "
         "`docs/data/voice_qa_<path>.jsonl`. "
         "The plugin picks each voice from the language tag alone (`--default-voices`). "
-        "Each voice speaks the 20-sentence set of its language, plus the FLEURS sentences that the floor file "
-        "holds for that language. A language with no sentences shows `no_sentences`. "
+        "Each voice speaks the 20-sentence set of its language. A voice of a language with a verified ASR model "
+        "also speaks the FLEURS sentences that the floor file holds for that language. "
+        "A language with no sentences shows `no_sentences`. "
         "A path cell gives the class and the WER of all the sentences together. "
         "The result files hold the transcript, the WER and the audio hash of each sentence.",
         "",
@@ -150,7 +171,7 @@ def render(results: dict) -> str:
         "ASR-UNVERIFIED and gives no WER. A FAIL with no WER names the sweep status, such as `load_failed` "
         "(see [voice_sweep.md](voice_sweep.md)).",
         "",
-        *espeak_note(records),
+        *espeak_note(results),
         "<picture>",
         '  <source media="(prefers-color-scheme: dark)" srcset="img/voice-qa-wer-dark.svg">',
         f'  <img alt="{alt_text(figure_data(results["plugin"]))}" src="img/voice-qa-wer.svg">',
@@ -163,16 +184,25 @@ def render(results: dict) -> str:
         "| :--- | :--- | :--- | :--- | :--- | ---: | :--- | :--- | :--- | :--- |",
         *(row(lang, results) for lang in langs),
         "",
-        "To measure again, run the three paths from the repository root:",
+        "To measure again, run these commands from the repository root. `mwr` runs on its own, because its "
+        "model is large. The runs write to a new folder under `docs/data`. The result files there change only "
+        "when the new files hold every voice. The raw output of the runs stays in the folder.",
         "",
         "```bash",
+        "out=$(mktemp -d docs/data/rerun.XXXXXX)",
+        "floors='--asr-floor docs/data/voice_qa_floor.json --asr-floor docs/data/asr_floor_pt-PT.json'",
         "for path in index manual plugin; do",
-        "  python scripts/voice_sweep.py run --path $path --default-voices " + " ".join(LANGS) + " \\",
-        "      --sentences docs/data/voice_qa_sentences.tsv --sentence-ids $(seq -f 'w%02.0f' 1 20) \\",
-        "      --asr-floor docs/data/voice_qa_floor.json --asr-floor docs/data/asr_floor_pt-PT.json \\",
-        "      --seed 0 --out docs/data/voice_qa_$path.jsonl",
+        *(line for name, langs in (("most", [lang for lang in LANGS if lang != "mwr"]), ("mwr", ["mwr"]))
+          for line in (
+              f"  python scripts/voice_sweep.py run --path $path --default-voices {' '.join(langs)} \\",
+              "      --sentences docs/data/voice_qa_sentences.tsv --sentence-ids $(seq -f 'w%02.0f' 1 20) \\",
+              f"      $floors --seed 0 --out $out/{name}_$path.jsonl")),
+        "  python scripts/voice_sweep.py merge $floors --out $out/voice_qa_$path.jsonl \\",
+        "      $out/most_$path.jsonl $out/mwr_$path.jsonl",
         "done",
-        "python scripts/build_voice_table.py",
+        f'if [ "$(cat $out/voice_qa_*.jsonl | wc -l)" -eq {len(PATHS) * len(LANGS)} ]; then',
+        "  mv $out/voice_qa_*.jsonl docs/data/ && python scripts/build_voice_table.py",
+        "fi",
         "```",
         "",
         "`docs/data/voice_qa_floor.json` holds the ASR floors of " + ", ".join(FLOOR_LANGS) + ". "
