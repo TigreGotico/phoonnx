@@ -33,12 +33,13 @@ phoonnx runs text-to-speech voices from many ecosystems through ONNX Runtime, an
 - [SSML](ssml.md): what each SSML element and attribute does, with the time rules, the bounds and the cost.
 - [Voice cloning](cloning.md): clone a speaker from a reference clip.
 - [Voice conversion](voice_conversion.md): convert the output of any voice to a target speaker.
-- [Streaming](streaming.md): low-latency streaming with split encoder and decoder VITS voices.
+- [Streaming](streaming.md): what `stream()` yields for each engine, and low-latency split VITS voices.
 - [Phoneme alignment](alignment.md): the timing of each phoneme, for lip-sync, karaoke and subtitles.
 
 ## Configure
 
 - [Configuration reference](configuration.md): every `VoiceConfig` and `SynthesisConfig` field, the native `config.json`, execution providers and precision.
+- [Hooks](hooks.md): change the text or the symbols of a call with a hook of your own or of a package.
 - [Phonemizers](phonemizers.md): every phonemizer backend and output alphabet, and how a voice selects one.
 - [Alphabet conversion model](alphabet_model.md): how text becomes the token sequence that a model expects.
 
@@ -47,6 +48,7 @@ phoonnx runs text-to-speech voices from many ecosystems through ONNX Runtime, an
 - [OVOS plugin](ovos_plugin.md): use phoonnx as the text-to-speech engine of OpenVoiceOS.
 - [Deployment](deployment.md): run the published image as an HTTP text-to-speech server, then run it for real traffic, with a cache volume, prefetch, health checks and a memory budget.
 - [Benchmarking](benchmarking.md): measure time to first audio and the real-time factor.
+- [Engine check](engine_check.md): one voice for each engine that Voice QA does not test, with its error rate, its speed and its open issue.
 - [Voice sweep](voice_sweep.md): load and speak every index voice, check the audio with ASR, and compare two runs.
 - [Voice QA](voice_qa.md): the ASR result of the default voice of each leader language, through three load paths.
 

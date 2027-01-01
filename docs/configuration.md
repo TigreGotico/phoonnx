@@ -161,6 +161,7 @@ syn_config = SynthesisConfig(
 | `audio` | `AudioPost` | the defaults below | What happens to the audio after the engine call. The audio table below lists its fields |
 | `phonetic_spellings` | `bool` | `True` | Apply word-level pronunciation overrides |
 | `input_alphabet` | `Alphabet` \| `None` | `None` | The alphabet of the input text. `None` means plain text. Set it to pass text that is already phonemic, such as IPA, so that scriptconv converts it and does not phonemize it |
+| `hooks` | `tuple` | `()` | The [hooks](hooks.md) of the call, run in order. An item is a name, `{"name": ..., "options": {...}}` or a callable. A list becomes a tuple. `to_dict` raises `ValueError` for a callable |
 
 A scale comes from the first of these that sets it: the call's `SynthesisConfig`, the voice's `engine_params`, the `inference` block of the voice's `config.json`, the engine's `default_params()`. The keys of `extra` are applied last and win over all four.
 
@@ -259,6 +260,7 @@ These keys of the native format control how the phonemes become ids.
 | `fold_compounds` | `true` | Read the longest map key that starts at each symbol, so that `t͡ʃ` gives one id. A Piper config with no `vowel_clusters` whose only multi-character keys are Piper's default diphthongs (`aɪ`, `aʊ`, `ɔɪ`, `eɪ`, `oʊ` at ids 161 to 165) loads with `false`, because Piper reads `aɪ` as `a` and `ɪ` for such a voice. |
 | `blank_after` | `null` | A list of symbols. When it is set, the `blank` symbol follows only these symbols, and `add_blank_char` and `blank_at_start` have no effect. `blank_at_end` then adds only the trailing `blank_word` of `add_blank_word`. Piper's pinyin voices (`zh_CN-chaowen-medium`, `zh_CN-xiao_ya-medium`) set it to the tone digits `1` to `5`, the pause marks and the space. |
 | `keep_punctuation` | `false` | Keep the clause punctuation `, . ? ! : ;` for the map to read. |
+| `phoneme_counts` | none | Symbol to its count in training, as Piper 1.9.0 writes it. See [training counts](alphabet_model.md#training-counts). |
 
 A Mimic 3 voice has its tokenizer rules in a `phonemes` section and in a
 `phoneme_map.txt` file. Its native config has the same rules in the keys above:
@@ -331,7 +333,9 @@ the `lang_code` of the voice) and uses the entry of that id. The
 `TTSVoice.phonemize` finds the entry of its `lang` in the same way. The text
 normalisation reads the code of the key, and the backend reads `lang`. phoonnx
 builds one phonemizer for each entry, on the first call that needs it. The other
-keys of an entry, such as `version` and `revision`, are provenance data that phoonnx does not read.
+keys of an entry, such as `version` and `revision`, are provenance data. phoonnx
+does not use them to read text; the load checks them, as
+[Packages of the revision](#packages-of-the-revision) tells.
 
 - A language with no entry keeps `phoneme_type`.
 - Language id 0 (`und`) takes IPA input and uses no phonemizer.
@@ -433,6 +437,30 @@ The comparison follows these rules:
 
 To clear a mismatch warning, install the phonemizer release of the trained block, or
 train the voice again with the running phonemizer.
+
+### Packages of the revision
+
+A `revision` of the form `name==version;name==version` names each package that
+made the training phonemes. When `TTSVoice` loads a voice, it looks for each of
+these packages in the installed distributions. The check reads
+`phonemizer_identity` and each entry of `phonemizer_identity_by_lang`. It runs
+on the load path, before the load returns.
+
+A missing package can change the phonemes with no error. For example, text2spoken
+without tugalex reads Portuguese text in another way. phoonnx logs one warning
+for all missing packages. The warning names each package and the languages
+whose revision names it:
+
+```text
+WARNING - Voice model was trained with packages that are not installed: tugalex (pt-PT, pt-BR). The voice loads, but its pronunciation can differ from training. Install them: pip install tugalex
+```
+
+- The voice loads and speaks as usual.
+- A package that is installed at another version gives no warning here. The
+  provenance comparison above reports it.
+- A revision that is a hash, such as `sc2:...`, names no package and is not
+  checked.
+- An engine that reads text and not phonemes is not checked.
 
 ## Engine Enum
 
@@ -636,4 +664,4 @@ An entry that has only int8 files carries `"precision": "int8"` and no variant.
 
 ---
 
-[← Phoneme alignment](alignment.md) · [Home](index.md) · [Phonemizers →](phonemizers.md)
+[← Phoneme alignment](alignment.md) · [Home](index.md) · [Hooks →](hooks.md)

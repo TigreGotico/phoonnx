@@ -54,8 +54,9 @@ class Encoder(Protocol):
     def encode(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
         """The utterances of *text*, one per engine call. An utterance with no ids is not yielded."""
 
-    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Utterance:
-        """The utterance of symbols that are already phonemic, with no frontend pass."""
+    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Iterator[Utterance]:
+        """The utterances of symbols that are already phonemic, one per engine call, with no
+        frontend pass. An utterance can have no ids."""
 
 
 def stages_of(config: SynthesisConfig) -> Stages:
@@ -72,6 +73,8 @@ class SymbolEncoder:
 
     frontend: TextFrontend
     tokenizer: Any
+    rewrite: Optional[Callable[[Sequence[str], Optional[str], bool], List[str]]] = None
+    """The symbols hooks of a call: ``(symbols, text, one_per_symbol)`` to the symbols to tokenize."""
 
     def encode(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
         stages = stages_of(config)
@@ -79,18 +82,27 @@ class SymbolEncoder:
         for segment in self.frontend.segments(text, stages, join_sentences=join):
             if not segment.phonemes:
                 continue
+            symbols = list(segment.phonemes)
             streams = {name: list(values) for name, values in segment.streams.items()
                        if name in SIDE_STREAMS}
+            if self.rewrite is not None:
+                symbols = self.rewrite(symbols, segment.text, bool(streams))
+                if not symbols:
+                    continue
             if streams:
-                ids, streams = self.tokenizer.tokenize_with_streams(list(segment.phonemes), streams)
+                ids, streams = self.tokenizer.tokenize_with_streams(symbols, streams)
             else:
-                ids = self.tokenizer.tokenize(list(segment.phonemes))
+                ids = self.tokenizer.tokenize(symbols)
             if ids:
-                yield Utterance(text=segment.text, symbols=tuple(segment.phonemes), ids=tuple(ids),
+                yield Utterance(text=segment.text, symbols=tuple(symbols), ids=tuple(ids),
                                 streams=streams)
 
-    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Utterance:
-        return Utterance(text=None, symbols=tuple(symbols), ids=tuple(self.tokenizer.tokenize(list(symbols))))
+    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Iterator[Utterance]:
+        if self.rewrite is not None:
+            symbols = self.rewrite(symbols, None, False)
+            if not symbols:
+                return
+        yield Utterance(text=None, symbols=tuple(symbols), ids=tuple(self.tokenizer.tokenize(list(symbols))))
 
 
 @dataclass(frozen=True)
@@ -122,8 +134,15 @@ class TextEncoder:
                 if ids:
                     yield Utterance(text=segment.text, symbols=None, ids=tuple(ids))
 
-    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Utterance:
-        """A text engine reads symbols as the text they spell."""
+    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Iterator[Utterance]:
+        """A text engine reads symbols as the text they spell, one utterance per id list.
+
+        ``tokenize`` does not tell where it cut the text. An utterance holds the text and the
+        symbols only when it is the one utterance of them.
+        """
         text = "".join(symbols)
-        ids = [i for chunk in self.tokenize(text, config) for i in chunk]
-        return Utterance(text=text, symbols=tuple(symbols), ids=tuple(ids))
+        id_lists = self.tokenize(text, config)
+        whole = len(id_lists) == 1
+        for ids in id_lists:
+            yield Utterance(text=text if whole else None, symbols=tuple(symbols) if whole else None,
+                            ids=tuple(ids))

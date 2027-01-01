@@ -20,6 +20,8 @@ class VoiceText:
     def __init__(self, config_path: Path):
         config = json.loads(Path(config_path).read_text(encoding="utf-8"))
         self.frontend, self.tokenizer, lang, _, _ = build_encoder(config)
+        # ids must equal the rows of the dataset, and preprocessing replaces no symbol
+        self.tokenizer.closest = None
         # preprocessing applies the casing of the config, after normalisation
         casing = config.get("text_casing", "ignore")
         self.stages = Stages(lang=lang, casing=None if casing == "ignore" else get_text_casing(casing))

@@ -95,7 +95,7 @@ The Audio8 and Zortzi mirrors hold fp16 graphs. The Realistic-Air mirror holds f
 
 The KV cache is a fixed window of 2048 positions, not a growing tensor. Each graph writes its keys and values for the step at `input_pos` and attends over the whole window. The logits of the slow AR are sliced to 4097 entries: the 4096 semantic logits, then end-of-speech. So an index below 4096 is already the value of codebook 0.
 
-The adapter splits text longer than 200 characters at sentence boundaries and synthesizes one chunk per autoregressive pass, because the frame budget of the model runs out before a long chunk ends.
+One autoregressive pass reads at most 200 characters, because the frame budget of the model runs out before a long text ends. The call parameter `max_chunk_chars` changes the limit. See [How text is cut](../../engines.md#how-text-is-cut).
 
 ## Limitations
 

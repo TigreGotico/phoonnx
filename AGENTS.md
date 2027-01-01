@@ -7,27 +7,38 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | Path | What it holds |
 |---|---|
 | `phoonnx/voice.py` | `TTSVoice`: load a voice, run the text frontend, synthesize, stream, align |
-| `phoonnx/ssml/` | The SSML reader (`parse_ssml`) and its pieces, and in `render.py` the chunks and mark events of a document |
-| `phoonnx/postprocess.py` | Voice conversion and super-resolution of the finished audio |
+| `phoonnx/reading.py` | The text side of a voice: frontend and encoder, the utterances of a text, the cloning reference |
+| `phoonnx/encoders.py` | `Encoder` and `Utterance`: the step from the frontend output to the ids that a model reads |
+| `phoonnx/reference_audio.py` | The load of a cloning reference clip from samples, a path or a URL, with limits on a URL |
+| `phoonnx/ssml/`, `phoonnx/xsampa.py` | The SSML reader (`parse_ssml`) and its pieces, in `render.py` the chunks and mark events of a document, and X-SAMPA to IPA for `<phoneme>` |
+| `phoonnx/request.py` | The engine request of one id sequence: parameters, speaker, language, pitch keys |
+| `phoonnx/postprocess.py` | The pace and level of the engine's audio, then voice conversion and super-resolution |
 | `phoonnx/language_readers.py`, `phoonnx/provenance.py` | The phonemizer of each language of a multilingual voice, and the check of the phonemizer of training |
-| `phoonnx/phonemic.py` | Input that is already phonemes, the respelling of r-coloured vowels, inline `[[...]]` blocks |
-| `phoonnx/audio.py`, `phoonnx/alignment.py` | `AudioChunk`, levelling and WAV output; per-phoneme sample counts |
-| `phoonnx/loading.py`, `phoonnx/spellings.py` | The files, graph, adapter and session of a load; the phonetic spellings of a language |
+| `phoonnx/hooks.py` | The hooks of a call: their names, their context and the `text` and `symbols` points |
+| `phoonnx/phonemic.py` | Input that is already phonemes, inline `[[...]]` blocks |
+| `phoonnx/closest_symbol.py` | The closest phone for a symbol that an IPA voice lacks |
+| `phoonnx/audio.py`, `phoonnx/audio_fx.py` | `AudioChunk`, levelling and WAV output; the numpy audio effects of SSML, the time stretch and the loudness target |
+| `phoonnx/alignment.py`, `phoonnx/onnx_surgery.py` | Per-phoneme sample counts, and the graph edit that adds the duration output |
+| `phoonnx/loading.py`, `phoonnx/spellings.py`, `phoonnx/locale/` | The files, graph, adapter and session of a load; the phonetic spellings of a language and their data files |
 | `phoonnx/config.py` | `VoiceConfig`, `SynthesisConfig` and the text frontend on `scriptconv.frontend` |
 | `phoonnx/model_manager.py` | `TTSModelManager`, `TTSModelInfo`: the catalog and the files of each voice |
-| `phoonnx/downloads.py` | The HuggingFace cache, direct downloads and the offline fallback |
+| `phoonnx/downloads.py`, `phoonnx/_onnx_external.py` | The HuggingFace cache, direct downloads and the offline fallback; the external-data file names of an ONNX graph |
 | `phoonnx/precision.py` | The `precision` setting: int8 or full files |
 | `phoonnx/voice_index/*.json` | The bundled voice index, one file per source, checked by `phoonnx/index_schema.py` |
 | `phoonnx/config.schema.json` | The schema of the native `config.json` |
 | `phoonnx/formats/` | Readers for the Piper, Mimic 3, Coqui and other config formats, one module per format; `registry.py` holds their order, `export.py` writes Piper and sherpa-onnx. `phoonnx/compat.py` gives the same public names |
-| `phoonnx/engines/` | One inference adapter per engine, the shared parts of the token loop in `token_loop.py`, the text chunkers in `text_chunks.py`, and the vocoders in `vocoders/` |
+| `phoonnx/engines/`, `phoonnx/_safetensors.py` | One inference adapter per engine, the shared parts of the token loop in `token_loop.py`, the text chunker in `text_chunks.py`, the speaker encoders in `speaker_encoders/`, the vocoders in `vocoders/`, and a safetensors reader |
 | `phoonnx/tokenizer.py`, `phoonnx/providers.py`, `phoonnx/voice_cache.py` | Tokenizers, ONNX Runtime sessions and providers, the voice cache of the plugin |
+| `phoonnx/_bpe.py`, `phoonnx/_sentencepiece.py`, `phoonnx/lang_preprocess.py` | Pure Python readers of `tokenizer.json` and SentencePiece models; the script transforms of the Chatterbox tokenizer |
 | `phoonnx/cli.py`, `phoonnx/opm.py` | The `phoonnx-voices` command and the `ovos-tts-plugin-phoonnx` plugin |
-| `phoonnx_train/` | `preprocess/`, `train.py` (options in `train_settings.py`), `export_onnx.py`, `eval_loop.py`, `alignment_search.py` (alignment paths and masks) and one module per training engine |
-| `scripts/` | `engine_matrix.py`, `voices_md.py`, `voice_sweep.py`, `bench_latency.py`, `model_card.py`, `voice_qa.py`, `build_voice_table.py`, `index_licenses.py`, the card example package `card_examples/` and the model conversion scripts |
+| `phoonnx/errors.py`, `phoonnx/util.py`, `phoonnx/log.py` | The typed failures; the language-tag helpers; the logger |
+| `phoonnx_train/` | `preprocess/`, `train.py` (options in `train_settings.py`), `export_onnx.py`, `eval_loop.py` with `evaluation/`, `alignment_search.py` (alignment paths and masks), the training engine registry and its modules in `engines/`, the model packages of the engines (such as `vits/`), the separate MOSS-TTS-Nano trainer in `mosstts/`, the `vocos/` vocoder trainer and the audio trim in `norm_audio/` |
+| `scripts/` | `engine_matrix.py`, `voices_md.py`, `voice_sweep.py`, `bench_latency.py`, `model_card.py`, `build_voice_table.py`, `index_licenses.py`, `download_sizes.py`, `split_mirrors.py`, `vc_gate.py`, `id_parity_fixture.py`, `make_sentencepiece_fixtures.py`, `backfill_phoneme_counts.py`, the card example package `card_examples/` and the model conversion scripts |
 | `docs/` | User and contributor docs. [docs/index.md](docs/index.md) lists every page. |
 
 The phonemizers are in other packages: `scriptconv` (Apache-2.0), `scriptconv-copyleft` (GPL) and `scriptconv-nonfree` (non-commercial). Change a phonemizer in its own repository. See [Phonemizers](docs/phonemizers.md).
+
+A new text step goes to `scriptconv` too. A text step takes text and gives text, and needs no voice and no audio. Examples are a sentence split, a rule for a line break and a repair of quotes. Add such a step there and call it from phoonnx. Do not add it to phoonnx.
 
 ## Setup and tests
 
@@ -36,36 +47,38 @@ The phonemizers are in other packages: `scriptconv` (Apache-2.0), `scriptconv-co
 ```bash
 uv venv .venv
 uv pip install --python .venv/bin/python --prerelease=allow -e '.[test,train,train-data]'
-.venv/bin/python -m pytest -q tests/test_cli.py
+.venv/bin/python -m pytest -q tests/runtime/test_cli.py
 ```
 
-Run the test files one at a time. CI installs `.[test,train,train-styletts2,train-eval,train-data,train-optispeech,train-pyworld,train-features]` on Python 3.11 to 3.14, with the `espeak-ng` system package (`.github/workflows/build-tests.yml`).
+`tests/` mirrors the code, in the folders `runtime`, `engines`, `index`, `ssml`, `train`, `scripts`, `docs`, `packaging` and `harness` (the tests of the test run itself). Put a new test file in the folder of the code it tests. `tests/conftest.py`, the fixtures and the helpers that several folders import stay in `tests/`.
+
+Run the test files one at a time. CI installs `.[test,train,train-styletts2,train-eval,train-data,train-optispeech,train-pyworld,train-features]` on Python 3.11 to 3.14, with the `espeak-ng` system package (`.github/workflows/build-tests.yml`). The `docs_verify` job of that workflow runs `tests/docs/test_docs_verify.py`, the `verify` line of each docs page, on Python 3.14. The `build` jobs and the coverage job do not run that file.
 
 ## Rules the repository enforces
 
-- Every Hugging Face URL in the voice index names a commit sha, not a branch or a tag. Test: `tests/test_voice_index_pinned.py`. See [Voice manager](docs/voice_manager.md).
+- Every Hugging Face URL in the voice index names a commit sha, not a branch or a tag. Test: `tests/index/test_voice_index_pinned.py`. See [Voice manager](docs/voice_manager.md).
 
-- Every index entry matches `phoonnx/index_schema.py`. Test: `tests/test_index_schema.py`.
+- Every index entry matches `phoonnx/index_schema.py`. Test: `tests/index/test_index_schema.py`.
 
-- `VoiceConfig.to_dict()` gives a native `config.json` that validates against `phoonnx/config.schema.json`. Test: `tests/test_voice_config_to_dict.py`. See [Configuration reference](docs/configuration.md).
+- `VoiceConfig.to_dict()` gives a native `config.json` that validates against `phoonnx/config.schema.json`. Test: `tests/runtime/test_voice_config_to_dict.py`. See [Configuration reference](docs/configuration.md).
 
-- [Phonemizers](docs/phonemizers.md) has a row for each phoneme type that the schema lists. Test: `tests/test_voice_config_to_dict.py`.
+- [Phonemizers](docs/phonemizers.md) has a row for each phoneme type that the schema lists. Test: `tests/runtime/test_voice_config_to_dict.py`.
 
-- Each registered inference adapter has an index voice, or a row in the "Engines with no index voice" table of [Engine architecture](docs/engines.md). Test: `tests/test_engine_coverage.py`.
+- Each registered inference adapter has an index voice, or a row in the "Engines with no index voice" table of [Engine architecture](docs/engines.md). Test: `tests/engines/test_engine_coverage.py`.
 
-- The architecture table in [Engine architecture](docs/engines.md) is the output of `scripts/engine_matrix.py`. Edit the script, not the table. Test: `tests/test_engine_matrix.py`.
+- The architecture table in [Engine architecture](docs/engines.md) is the output of `scripts/engine_matrix.py`. Edit the script, not the table. Test: `tests/scripts/test_engine_matrix.py`.
 
-- `VOICES.md` is the output of `scripts/voices_md.py`. Test: `tests/test_voices_md.py`.
+- `VOICES.md` is the output of `scripts/voices_md.py`. Test: `tests/scripts/test_voices_md.py`.
 
-- The support table of [SSML](docs/ssml.md) has one row per case that `tests/test_ssml_audit.py` checks.
+- The support table of [SSML](docs/ssml.md) has one row per case that `tests/ssml/test_ssml_audit.py` checks.
 
-- phoonnx never depends on an espeak-ng wrapper library, such as `piper-phonemize` or `phonemizer`. Test: `tests/test_no_wrapper_deps.py`. See [Installation](docs/installation.md).
+- phoonnx never depends on an espeak-ng wrapper library, such as `piper-phonemize` or `phonemizer`. Test: `tests/packaging/test_no_wrapper_deps.py`. See [Installation](docs/installation.md).
 
-- The base install imports `phoonnx.cli` and `phoonnx.model_manager`. Test: `tests/test_base_deps.py`.
+- The base install imports `phoonnx.cli` and `phoonnx.model_manager`. Test: `tests/packaging/test_base_deps.py`.
 
 - Python 3.11 is the floor (`requires-python` in `pyproject.toml`).
 
-- A module of `phoonnx/` has at most 800 lines. A function of `phoonnx/` or `phoonnx_train/` has at most 80 lines, without its docstring. A longer one has an entry, with a reason, in `LONG_MODULES` or `LONG_FUNCTIONS`. The lists hold only what is over its limit. Test: `tests/test_size_guard.py`.
+- A module of `phoonnx/` has at most 800 lines. A function of `phoonnx/` or `phoonnx_train/` has at most 80 lines, without its docstring. A longer one has an entry, with a reason, in `LONG_MODULES` or `LONG_FUNCTIONS`. The lists hold only what is over its limit. Test: `tests/packaging/test_size_guard.py`.
 
 - The release workflow writes `phoonnx/version.py` (`version_file` in `.github/workflows/release_workflow.yml`). Do not edit it.
 
