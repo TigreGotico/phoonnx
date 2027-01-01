@@ -2903,7 +2903,7 @@
   ],
   "amazon domain emotion": [
    {
-    "text": "a b",
+    "text": "a",
     "lang": "en-US",
     "rate": 1.0,
     "volume": 1.0,
@@ -2915,10 +2915,28 @@
     "breaths": null,
     "marks": [],
     "sound": null,
-    "mark_pauses": [],
     "duration_ms": null,
     "max_duration_ms": null,
-    "voice_lang": null
+    "voice_lang": null,
+    "mark_pauses": []
+   },
+   {
+    "text": "b",
+    "lang": "en-US",
+    "rate": 1.0759298304257578,
+    "volume": 1.153689732987167,
+    "pause_ms": 0,
+    "pitch": 2.25,
+    "effects": [],
+    "pitch_range": 1.0,
+    "tract": 0.0,
+    "breaths": null,
+    "marks": [],
+    "sound": null,
+    "duration_ms": null,
+    "max_duration_ms": null,
+    "voice_lang": null,
+    "mark_pauses": []
    }
   ],
   "alexa name": [
