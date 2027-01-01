@@ -167,7 +167,7 @@ The plugin reads these synthesis options from its config. Each option has an und
 
 | Option | Accepted keys | Meaning |
 |--------|---------------|---------|
-| Phonetic spellings | `enable_phonetic_spellings`, `enable_phonetic_spelling` | Turn the phonetic spelling replacements on or off |
+| Phonetic spellings | `enable_phonetic_spellings`, `enable_phonetic_spelling` | Turn the [phonetic spellings](usage.md#phonetic-spellings) of `PHOONNX_PHONETIC_SPELLINGS_DIR` on or off |
 | Diacritics | `add_diacritics` | Add diacritics, for Arabic and Hebrew voices |
 | Generator noise | `noise_scale`, `noise-scale` | VITS noise scale |
 | Phoneme length | `length_scale`, `length-scale` | VITS length scale |

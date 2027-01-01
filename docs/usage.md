@@ -433,15 +433,15 @@ a voice reads its written word.
 
 ## Phonetic Spellings
 
-Phonetic spellings replace words in the text before phonemization. The
-`phonetic_spellings` setting turns them on, and it is on by default. The packaged
-spellings are in `phoonnx/locale/<lang>/phonetic_spellings.txt`, one `word: spelling` per
-line. A `#` starts a comment. Matches are whole words, and case does not matter.
-Input in a phonemic alphabet (`input_alphabet`) has no phonemization, so the spellings
-do not change it.
+A voice can read a name, a brand or a place wrong. A spellings table gives such a word another
+spelling before phonemization. The table is [the spellings step of scriptconv](https://github.com/TigreGotico/scriptconv/blob/dev/docs/spellings.md),
+and `PhoneticSpellings` is that step for a voice. phoonnx packages no table: you give the words.
 
-To add your own, put `<lang>.txt` files in a directory and set
-`PHOONNX_PHONETIC_SPELLINGS_DIR` to it. You can also give the directory to
+The `phonetic_spellings` setting turns the step on, and it is on by default. Input in a phonemic
+alphabet (`input_alphabet`) has no phonemization, so the spellings do not change it.
+
+Put `<lang>.txt` files in a directory and set `PHOONNX_PHONETIC_SPELLINGS_DIR` to it. Each line
+holds one row, `word: spelling`, and a `#` starts a comment. You can also give the directory to
 `PhoneticSpellings.from_lang` as `user_dir`:
 
 ```python
@@ -456,8 +456,13 @@ To add your own, put `<lang>.txt` files in a directory and set
 ```
 
 Name a file by the primary language (`fr.txt`) or by the full tag (`fr-CA.txt`), or both.
-The user files apply over the packaged file, and the full tag applies over the primary
-language. `voice.phonetic_spellings` holds the `PhoneticSpellings` of a voice, or `None`.
+The full tag wins over the primary language. A match is a whole word, case does not matter,
+and the longest word wins. The step makes one pass, so it does not change a spelling again. It
+writes the spelling as literal text.
+
+With no file for the language, the table is empty.
+`voice.phonetic_spellings` holds the `PhoneticSpellings` of a voice, or `None` when the
+directory has no row for its language.
 
 ## SSML
 

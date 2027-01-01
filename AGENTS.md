@@ -19,7 +19,7 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | `phoonnx/closest_symbol.py` | The closest phone for a symbol that an IPA voice lacks |
 | `phoonnx/audio.py`, `phoonnx/audio_fx.py` | `AudioChunk`, levelling and WAV output; the numpy audio effects of SSML, the time stretch and the loudness target |
 | `phoonnx/alignment.py`, `phoonnx/onnx_surgery.py` | Per-phoneme sample counts, and the graph edit that adds the duration output |
-| `phoonnx/loading.py`, `phoonnx/spellings.py`, `phoonnx/locale/` | The files, graph, adapter and session of a load; the phonetic spellings of a language and their data files |
+| `phoonnx/loading.py`, `phoonnx/spellings.py` | The files, graph, adapter and session of a load; the phonetic spellings table of a language |
 | `phoonnx/config.py` | `VoiceConfig`, `SynthesisConfig` and the text frontend on `scriptconv.frontend` |
 | `phoonnx/model_manager.py` | `TTSModelManager`, `TTSModelInfo`: the catalog and the files of each voice |
 | `phoonnx/downloads.py`, `phoonnx/_onnx_external.py` | The HuggingFace cache, direct downloads and the offline fallback; the external-data file names of an ONNX graph |

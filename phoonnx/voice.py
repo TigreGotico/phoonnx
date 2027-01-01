@@ -81,10 +81,9 @@ class TTSVoice:
         return LanguageReaders()
 
     def __post_init__(self):
-        try:
-            self.phonetic_spellings = PhoneticSpellings.from_lang(self.config.lang_code)
-        except FileNotFoundError:
-            pass
+        spellings = PhoneticSpellings.from_lang(self.config.lang_code)
+        if spellings.replacements:
+            self.phonetic_spellings = spellings
 
         # The model file name, e.g. "tdt-TL_joao": the full path is a cache path.
         voice_name = Path(self.model_path).stem if self.model_path else "<voice>"
