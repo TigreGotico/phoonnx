@@ -1,5 +1,18 @@
 # Changelog
 
+## [15.6.9a1](https://github.com/TigreGotico/phoonnx/tree/15.6.9a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.8a1...15.6.9a1)
+
+## [15.6.8a1](https://github.com/TigreGotico/phoonnx/tree/15.6.8a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.7a2...15.6.8a1)
+
+**Merged pull requests:**
+
+- fix\(preprocess\): a resume keeps the phoneme ids of the kept rows [\#1694](https://github.com/TigreGotico/phoonnx/pull/1694) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(train\): a dataset value and engine\_params cannot disagree on one key [\#1692](https://github.com/TigreGotico/phoonnx/pull/1692) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.6.7a2](https://github.com/TigreGotico/phoonnx/tree/15.6.7a2) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.7a1...15.6.7a2)
@@ -264,7 +277,6 @@
 
 - docs: correct eleven statements that do not agree with the code [\#1645](https://github.com/TigreGotico/phoonnx/pull/1645) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(xvits\): verify the voice arrays, stop early on bad recipe input, and document the stage scripts [\#1643](https://github.com/TigreGotico/phoonnx/pull/1643) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor\(ssml\): SSML is a package with typed pieces and one table of tags [\#1626](https://github.com/TigreGotico/phoonnx/pull/1626) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.3a2](https://github.com/TigreGotico/phoonnx/tree/15.3.3a2) (2026-12-30)
 
@@ -314,7 +326,6 @@
 - docs\(train\): the contract of a training engine, with a test [\#1631](https://github.com/TigreGotico/phoonnx/pull/1631) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - refactor\(styletts2\): the two decoders share their blocks [\#1629](https://github.com/TigreGotico/phoonnx/pull/1629) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - refactor\(model-manager\): downloads and precision have their own modules [\#1628](https://github.com/TigreGotico/phoonnx/pull/1628) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor\(scripts\): card\_examples is a package with one module per engine family [\#1627](https://github.com/TigreGotico/phoonnx/pull/1627) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.1a5](https://github.com/TigreGotico/phoonnx/tree/15.3.1a5) (2026-12-30)
 
