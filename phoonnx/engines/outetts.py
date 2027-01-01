@@ -113,13 +113,6 @@ CODEBOOK_TOKENS = 1025
 #: destroys long generations for this model. The window spans the prompt too.
 REPETITION_WINDOW = 64
 
-#: Word-count bounds of upstream's ``chunk_text``.
-CHUNK_MIN_WORDS = 10
-CHUNK_MAX_WORDS = 30
-
-_SENTENCE_END = re.compile(r"([.!?。！？︕︖]+\s*)")
-
-
 # ----------------------------------------------------------------------------------
 # text
 # ----------------------------------------------------------------------------------
@@ -127,6 +120,20 @@ def _is_cjk(text: str) -> bool:
     """True when *text* contains Hiragana, Katakana or Han — upstream's language probe."""
     return any("぀" <= c <= "ゟ" or "゠" <= c <= "ヿ"
                or "一" <= c <= "鿿" for c in text)
+
+
+def count_words(text: str) -> int:
+    """The words of *text*; of a text with Hiragana, Katakana or Han, its characters.
+    Both are counted in the NFKC form, which the prompt holds. ``text_normalizations``
+    can add a space after a mark later, so a prompt can hold more words than this count.
+
+    Upstream segments CJK text with MeCab, a heavyweight Japanese-only analyser. A
+    character is a tighter bound than a MeCab word, so a piece stays under the budget.
+    """
+    text = unicodedata.normalize("NFKC", text)
+    if _is_cjk(text):
+        return sum(not c.isspace() for c in text)
+    return len(text.split())
 
 
 def text_normalizations(text: str) -> str:
@@ -157,96 +164,6 @@ def text_normalizations(text: str) -> str:
     text = re.sub(r"([?!])\1+", r"\1", text)
     text = re.sub(r"\s+", " ", text)
     return text.replace('"', "").strip()
-
-
-def _tokenize_words(text: str) -> List[str]:
-    """Split *text* into the units ``chunk_text`` counts.
-
-    Upstream sends CJK text through MeCab (``-Owakati``) and everything else through
-    ``str.split``. MeCab is a Japanese-only morphological analyser and a heavyweight
-    optional dependency, so CJK is split per character here instead. That changes only
-    *where* a long passage is cut into chunks, never the tokens inside a chunk, and a
-    character is a tighter bound than a MeCab word — so a chunk stays under the model's
-    budget either way.
-    """
-    if not text.strip():
-        return []
-    if _is_cjk(text):
-        return [c for c in text if not c.isspace()]
-    return text.split()
-
-
-def split_into_sentences(text: str) -> List[str]:
-    """Split on sentence-final punctuation, keeping the marks attached."""
-    parts = _SENTENCE_END.split(text)
-    sentences = []
-    for i in range(0, len(parts), 2):
-        current = parts[i]
-        if i + 1 < len(parts):
-            current += parts[i + 1]
-        if current.strip():
-            sentences.append(current.strip())
-    return sentences
-
-
-def chunk_text(text: str, min_words: int = CHUNK_MIN_WORDS,
-               max_words: int = CHUNK_MAX_WORDS) -> List[str]:
-    """Pack sentences into chunks of ``min_words``..``max_words`` — upstream's default
-    ``GenerationType.CHUNKED`` behaviour.
-
-    The LM degrades on long prompts, so upstream synthesizes chunk by chunk and
-    concatenates the code streams. An over-long sentence is cut at ``max_words``.
-    """
-    text = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", text)).strip()
-    if not text:
-        return []
-
-    def join(tokens: List[str]) -> str:
-        return "".join(tokens) if _is_cjk("".join(tokens)) else " ".join(tokens)
-
-    chunks: List[str] = []
-    current = ""
-    count = 0
-    for sentence in split_into_sentences(text) or [text]:
-        sentence = sentence.strip()
-        if not sentence:
-            continue
-        tokens = _tokenize_words(sentence)
-        n = len(tokens)
-
-        if n > max_words:
-            if current:
-                chunks.append(current)
-                current, count = "", 0
-            part: List[str] = []
-            for token in tokens:
-                part.append(token)
-                if len(part) >= max_words:
-                    chunks.append(join(part))
-                    part = []
-            if part:
-                chunks.append(join(part))
-            continue
-
-        if count + n <= max_words:
-            current = f"{current} {sentence}" if current else sentence
-            count += n
-        elif count >= min_words:
-            chunks.append(current)
-            current, count = sentence, n
-        else:
-            space_left = max_words - count
-            head, tail = tokens[:space_left], tokens[space_left:]
-            if current:
-                joined = join(head)
-                chunks.append(current + ("" if _is_cjk(joined) else " ") + joined)
-            else:
-                chunks.append(join(head))
-            current = join(tail)
-            count = len(tail)
-    if current:
-        chunks.append(current)
-    return chunks
 
 
 # ----------------------------------------------------------------------------------
@@ -301,6 +218,9 @@ def _sample(scores: np.ndarray, temperature: float, top_k: int, top_p: float,
 class OuteTTSAdapter(BaseOnnxAdapter):
     """Adapter for OuteTTS 1.0 (codec-LM + DAC.speech decoder)."""
     PACE_CONTROL = False  # a codec language model: the model decides when the speech ends
+    max_utterance_len = 30  # words; the model degrades on a long prompt
+    utterance_length = staticmethod(count_words)
+    utterance_len_keys = ("max_chunk_words", "max_chunk_chars")
 
     MEMOIZED_WRITES = {
         # KV-cache geometry, read off the model's own input shapes.
@@ -317,6 +237,7 @@ class OuteTTSAdapter(BaseOnnxAdapter):
     DECODE_CHUNK = 2048
     #: crossfade applied to every decoder chunk, in seconds (upstream's ``apply_fade``)
     FADE_SECONDS = 0.015
+    paragraphs_end_pieces = False  # as NeuTTS: audio written token by token; a call of a few words is not measured
 
     def __init__(self):
         self.codec: Optional[onnxruntime.InferenceSession] = None
@@ -344,7 +265,7 @@ class OuteTTSAdapter(BaseOnnxAdapter):
             "min_p": 0.05,
             "repetition_penalty": 1.1,
             "max_new_tokens": float(self.MAX_NEW_TOKENS),
-            "max_chunk_words": float(CHUNK_MAX_WORDS),
+            "max_chunk_words": float(self.max_utterance_len),
         }
 
     def configure(self, voice_config: Any) -> None:
@@ -480,12 +401,10 @@ class OuteTTSAdapter(BaseOnnxAdapter):
         """
         if self.tokenizer is None:
             raise RuntimeError("OuteTTS voice missing tokenizer_path in engine_params")
-        budget = CHUNK_MAX_WORDS
-        if syn_config is not None:
-            budget = int(syn_config.extra.get("max_chunk_words", budget))
         speaker = self.resolve_speaker(voice, syn_config)
-        prompts = [self.build_prompt(chunk, speaker)
-                   for chunk in chunk_text(text, max_words=max(1, budget))]
+        # ``text_normalizations`` deletes a line break, so it is made a space first.
+        prompts = [self.build_prompt(" ".join(chunk.split()), speaker)
+                   for chunk in self.utterances(text, syn_config)]
         return [list(self.tokenizer.encode(p, add_special_tokens=False).ids)
                 for p in prompts]
 

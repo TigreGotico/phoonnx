@@ -48,14 +48,13 @@ HuggingFace's ``MinNewTokensLengthLogitsProcessor`` class; the two are behaviora
 identical here because every call starts from an empty cache (``step`` is always
 tokens-generated-so-far, never an offset into a pre-filled prompt).
 """
-import re
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import onnxruntime
 
 from phoonnx.engines.base import (
-    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, pack_sentences,
+    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter,
 )
 from phoonnx.providers import make_session
 from phoonnx.tokenizer import BPETokenizer
@@ -87,9 +86,6 @@ MIN_NEW_TOKENS = 2
 
 MAX_NEW_TOKENS = 4096
 """Upstream generation budget — about 5.5 minutes of audio at 12.5 frames per second."""
-
-MAX_CHUNK_CHARS = 300
-"""Longest text handed to one autoregressive pass; longer input is split on sentences."""
 
 DECODE_CHUNK, DECODE_LEFT_CONTEXT = 300, 25
 """Frames per codec-decoder call and the left context each call re-reads."""
@@ -165,20 +161,6 @@ def resolve_language_id(language: str, speaker: str) -> Optional[int]:
     return LANGUAGE_IDS[language]
 
 
-def chunk_text(text: str, max_len: int = MAX_CHUNK_CHARS) -> List[str]:
-    """Pack whole sentences into chunks of at most ``max_len`` characters.
-
-    One chunk is one autoregressive pass. Sentence boundaries come from
-    ``quebra_frases``, the splitter the rest of phoonnx uses.
-    """
-    chunks: List[str] = []
-    for paragraph in (p.strip() for p in re.split(r"\n\s*\n+", text.strip())):
-        if not paragraph:
-            continue
-        chunks.extend(pack_sentences(paragraph, max_len))
-    return chunks or ([text.strip()] if text.strip() else [])
-
-
 def apply_logits_processors(logits: np.ndarray, generated: List[int],
                             repetition_penalty: float, step: int) -> np.ndarray:
     """Apply the processors HuggingFace ``generate`` builds for this model, in order.
@@ -242,6 +224,7 @@ def roll_cache(outputs: Dict[str, np.ndarray], layers: int) -> Dict[str, np.ndar
 class Qwen3TTSAdapter(BaseOnnxAdapter):
     """Adapter for Qwen3-TTS (talker + code predictor + 12.5 Hz codec decoder)."""
     PACE_CONTROL = False  # a codec language model: the model decides when the speech ends
+    max_utterance_len = 300
 
     def __init__(self):
         self.text_embed: Optional[onnxruntime.InferenceSession] = None
@@ -312,7 +295,7 @@ class Qwen3TTSAdapter(BaseOnnxAdapter):
             raise RuntimeError("Qwen3-TTS voice missing bpe_tokenizer_path in engine_params")
         return [self.tokenizer.tokenize(
             f"<|im_start|>assistant\n{chunk}<|im_end|>\n<|im_start|>assistant\n")
-            for chunk in chunk_text(text) if chunk.strip()]
+            for chunk in self.utterances(text, syn_config)]
 
     # ------------------------------------------------------------------
     # Prompt

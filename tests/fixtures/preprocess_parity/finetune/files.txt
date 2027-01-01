@@ -1,0 +1,26 @@
+cache/22050/<sha of clip00>.pt
+cache/22050/<sha of clip00>.spec.pt
+cache/22050/<sha of clip01>.pt
+cache/22050/<sha of clip01>.spec.pt
+cache/22050/<sha of clip02>.pt
+cache/22050/<sha of clip02>.spec.pt
+cache/22050/<sha of clip03>.pt
+cache/22050/<sha of clip03>.spec.pt
+cache/22050/<sha of clip04>.pt
+cache/22050/<sha of clip04>.spec.pt
+cache/22050/<sha of clip05>.pt
+cache/22050/<sha of clip05>.spec.pt
+cache/22050/<sha of clip06>.pt
+cache/22050/<sha of clip06>.spec.pt
+cache/22050/<sha of clip07>.pt
+cache/22050/<sha of clip07>.spec.pt
+cache/22050/<sha of clip08>.pt
+cache/22050/<sha of clip08>.spec.pt
+cache/22050/<sha of clip09>.pt
+cache/22050/<sha of clip09>.spec.pt
+cache/22050/<sha of clip10>.pt
+cache/22050/<sha of clip10>.spec.pt
+cache/22050/<sha of clip11>.pt
+cache/22050/<sha of clip11>.spec.pt
+config.json
+dataset.jsonl
