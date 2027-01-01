@@ -12,7 +12,6 @@ A VITS voice has no pitch or phonation controls, so these work on the finished s
 * :func:`compress` evens out the loudness (``<amazon:effect name="drc">``).
 * :func:`breath` and :func:`beep` make the short sounds between sentences and over an expletive.
 * :func:`normalize_loudness` sets the loudness in LUFS (ITU-R BS.1770-4) and limits the peak.
-* :func:`resample_rate` converts between sample rates.
 """
 from __future__ import annotations
 
@@ -293,20 +292,6 @@ def declick(audio: np.ndarray, sample_rate: int, threshold: float = 0.02, ms: fl
     if abs(float(audio[-1])) > threshold:
         audio[-fade:] *= ramp[::-1]
     return audio
-
-
-def resample_rate(audio: np.ndarray, sr: int, target_sr: int) -> np.ndarray:
-    """Resample *audio* from *sr* to *target_sr* Hz (polyphase; linear without scipy)."""
-    if sr == target_sr:
-        return audio
-    try:
-        from scipy.signal import resample_poly
-        from math import gcd
-        g = gcd(sr, target_sr)
-        return resample_poly(audio, target_sr // g, sr // g).astype(np.float32)
-    except Exception:
-        n = int(round(len(audio) * target_sr / sr))
-        return np.interp(np.linspace(0, len(audio) - 1, n), np.arange(len(audio)), audio).astype(np.float32)
 
 
 def _biquad(kind: str, rate: int) -> Tuple[np.ndarray, np.ndarray]:

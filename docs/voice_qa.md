@@ -2,13 +2,13 @@
 
 <!-- agent-hint
 covers: the ASR round trip of the default voice of each leader language, through the manual, index and plugin load paths
-source: tools/voice_qa.py, docs/data/voice_qa.json, tools/build_voice_table.py
-generated: yes, by tools/build_voice_table.py from docs/data/voice_qa.json
-verify: .venv/bin/python -I tools/build_voice_table.py --check
+source: scripts/voice_qa.py, docs/data/voice_qa.json, scripts/build_voice_table.py
+generated: yes, by scripts/build_voice_table.py from docs/data/voice_qa.json
+verify: .venv/bin/python -I scripts/build_voice_table.py --check
 see: voice_sweep.md, voice_manager.md
 -->
 
-This table shows how well the default voice of each leader language speaks. `tools/voice_qa.py` measured it with phoonnx 14.0.1a1 and wrote `docs/data/voice_qa.json`. The plugin picks each voice from the language tag alone. Each voice speaks two fixed sentences with a digit and punctuation through three load paths, except mwr, which has no sentence. A path cell gives the class and the mean WER of the two sentences. The result file holds the WER of each sentence.
+This table shows how well the default voice of each leader language speaks. `scripts/voice_qa.py` measured it with phoonnx 14.0.1a1 and wrote `docs/data/voice_qa.json`. The plugin picks each voice from the language tag alone. Each voice speaks two fixed sentences with a digit and punctuation through three load paths, except mwr, which has no sentence. A path cell gives the class and the mean WER of the two sentences. The result file holds the WER of each sentence.
 
 The WER of each language comes from its own onnx-asr model, the one that the ovos-stt-plugin-onnx-asr registry names. The ASR floor is the WER of that model on real speech: two clips, or the set that the Note cell names. A WER of 0.35 or less passes, and 0.5 or less for kab, hi-IN and bn-IN. When the floor is above 0.25, the cell is ASR-UNVERIFIED and gives no WER.
 

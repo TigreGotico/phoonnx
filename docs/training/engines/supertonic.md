@@ -149,6 +149,10 @@ voice = TTSVoice.load(model_path="vector_estimator.onnx", config_path="phoonnx.j
                       lang_code="da", engine_params={"style_path": "F1.json"})
 ```
 
+### Long text
+
+One call reads at most 300 characters, or 120 for Korean and Japanese. The call parameter `max_chunk_chars` changes the limit. See [How text is cut](../../engines.md#how-text-is-cut).
+
 ### Seed
 
 The call parameter `seed` fixes the start noise of the Euler loop. The same seed and the same text give the same audio. Each chunk of a long text draws its own noise, because the engine joins the seed with the ids of the chunk. Without a seed the noise is random and no default seed exists.
