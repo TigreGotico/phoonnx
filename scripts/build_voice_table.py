@@ -94,6 +94,14 @@ def alt_text(rows: list) -> str:
             f"against a limit of {worst['limit']}.")
 
 
+def espeak_note(records: list) -> list:
+    """The sentence that names what gave the eSpeak phonemes, from the resolved phonemizers."""
+    found = [r.get("resolved", {}).get("phonemizer", {}) for r in records]
+    engines = sorted({f"{p['distribution']} {p['version']}" for p in found if p.get("backend") == "espeak"})
+    return [f"The eSpeak phonemes came from {' and '.join(engines)}. "
+            "`espyak` is the Python port of eSpeak, and `espeak-ng` is the binary.", ""] if engines else []
+
+
 def row(lang: str, results: dict) -> str:
     index = results["index"][lang]
     resolved = index.get("resolved") or {}
@@ -142,6 +150,7 @@ def render(results: dict) -> str:
         "ASR-UNVERIFIED and gives no WER. A FAIL with no WER names the sweep status, such as `load_failed` "
         "(see [voice_sweep.md](voice_sweep.md)).",
         "",
+        *espeak_note(records),
         "<picture>",
         '  <source media="(prefers-color-scheme: dark)" srcset="img/voice-qa-wer-dark.svg">',
         f'  <img alt="{alt_text(figure_data(results["plugin"]))}" src="img/voice-qa-wer.svg">',
@@ -154,17 +163,21 @@ def render(results: dict) -> str:
         "| :--- | :--- | :--- | :--- | :--- | ---: | :--- | :--- | :--- | :--- |",
         *(row(lang, results) for lang in langs),
         "",
-        "To measure again, run the three paths with the sentence file and the floor files of the run:",
+        "To measure again, run the three paths from the repository root:",
         "",
         "```bash",
-        "python scripts/voice_sweep.py floor --out floor.json " + " ".join(f"--lang {code}" for code in FLOOR_LANGS),
         "for path in index manual plugin; do",
         "  python scripts/voice_sweep.py run --path $path --default-voices " + " ".join(LANGS) + " \\",
-        "      --sentences sentences.tsv --sentence-ids $(seq -f 'w%02.0f' 1 20) --asr-floor floor.json \\",
-        "      --asr-floor docs/data/asr_floor_pt-PT.json --seed 0 --out docs/data/voice_qa_$path.jsonl",
+        "      --sentences docs/data/voice_qa_sentences.tsv --sentence-ids $(seq -f 'w%02.0f' 1 20) \\",
+        "      --asr-floor docs/data/voice_qa_floor.json --asr-floor docs/data/asr_floor_pt-PT.json \\",
+        "      --seed 0 --out docs/data/voice_qa_$path.jsonl",
         "done",
         "python scripts/build_voice_table.py",
         "```",
+        "",
+        "`docs/data/voice_qa_floor.json` holds the ASR floors of " + ", ".join(FLOOR_LANGS) + ". "
+        "To measure them again, run `python scripts/voice_sweep.py floor --out floor.json " 
+        + " ".join(f"--lang {code}" for code in FLOOR_LANGS) + "`.",
         "",
         "---",
         "",

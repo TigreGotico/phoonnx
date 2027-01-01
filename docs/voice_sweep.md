@@ -101,7 +101,7 @@ Each line of `run.jsonl` is one voice:
 | `requested_lang` | with `--default-voices`: the language that selected the voice |
 | `plugin_voice` | on the plugin path: the voice that the plugin chose or was told |
 | `lang_code_given` | on the manual path: the index language that replaced the `und` of the config |
-| `resolved` | adapter, language code, phoneme type, alphabet and sample rate that the loaded voice uses |
+| `resolved` | adapter, language code, phoneme type, alphabet and sample rate that the loaded voice uses, and its `phonemizer`: the backend, the engine distribution and version, the language and the revision |
 | `snapshot` | the Hugging Face revision of the model file |
 | `sentences` | per sentence: duration, peak, RMS, DC offset, clipped fraction, flatness, the list of faults, RTF, the SHA-256 of the float32 samples (`sha256`), and transcript, WER and CER where scored |
 | `seed` | the seed of the run |

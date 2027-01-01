@@ -38,7 +38,7 @@ def speechlike(seconds: float) -> np.ndarray:
 
 
 def synthesise(monkeypatch, audio_for, sentences=SENTENCES, entry=ENTRY, seed=0, calls=None,
-               reference_dir=None, max_seconds_per_char=1.0) -> dict:
+               reference_dir=None, max_seconds_per_char=1.0, frontend=None) -> dict:
     """Run synthesise_voice on a fake voice whose n-th sentence is `audio_for(n)`."""
     import phoonnx.model_manager
 
@@ -49,6 +49,7 @@ def synthesise(monkeypatch, audio_for, sentences=SENTENCES, entry=ENTRY, seed=0,
 
         def __init__(self):
             self.calls = 0
+            self.frontend = frontend
 
         def synthesize(self, text, syn):
             if calls is not None:
@@ -1054,3 +1055,12 @@ def test_spanish_has_a_fleurs_locale(monkeypatch):
     files = ["parquet-data/es_419/test-00000-of-00001.parquet", "parquet-data/pt_br/test-00000-of-00001.parquet"]
     monkeypatch.setattr(huggingface_hub.HfApi, "list_repo_files", lambda *a, **k: files)
     assert vs.fleurs_codes() == {"es": "es_419", "pt": "pt_br"}
+
+
+def test_the_record_names_the_phonemizer_that_the_voice_resolved(monkeypatch):
+    from scriptconv.phonemizers.base import PhonemizerIdentity
+    identity = PhonemizerIdentity("espeak", "espyak", "9.9", "en-us", "espyak==9.9", 1)
+    record = synthesise(monkeypatch, lambda n: speechlike(3.0),
+                        frontend=SimpleNamespace(identity=lambda: identity))
+    assert record["resolved"]["phonemizer"] == {"backend": "espeak", "distribution": "espyak", "version": "9.9",
+                                                "lang": "en-us", "revision": "espyak==9.9", "frontend": 1}

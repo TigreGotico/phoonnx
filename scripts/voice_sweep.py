@@ -722,6 +722,7 @@ def open_voice(record: dict, entry: dict, path: str, seed: int = 0):
 
 def synthesise_voice(record: dict, entry: dict, sentences: list, args) -> None:
     """Fill `record` as the voice loads and speaks, so a timeout keeps what was done."""
+    import dataclasses
     import hashlib
     import numpy as np
     import soundfile as sf
@@ -742,6 +743,10 @@ def synthesise_voice(record: dict, entry: dict, sentences: list, args) -> None:
                           "phoneme_type": config.phoneme_type.value,
                           "alphabet": config.alphabet.value,
                           "sample_rate": config.sample_rate}
+    try:
+        record["resolved"]["phonemizer"] = dataclasses.asdict(voice.frontend.identity())
+    except Exception as error:
+        record["resolved"]["phonemizer"] = {"error": describe(error)}
     model = HF_URL.match(entry["model_url"].split("?")[0])
     if model:
         from huggingface_hub import try_to_load_from_cache
