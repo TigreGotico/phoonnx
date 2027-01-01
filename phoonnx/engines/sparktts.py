@@ -44,15 +44,15 @@ code (Apache-2.0, ``SparkAudio/Spark-TTS``): the model is generated with Hugging
 repetition penalty.
 """
 import json
-import re
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import onnxruntime
 
+from phoonnx.audio import resample
 from phoonnx.engines._sampling import ranked
 from phoonnx.engines.base import (
-    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, pack_sentences,
+    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter,
 )
 from phoonnx.engines.token_loop import decode, read_kv_shape
 from phoonnx.providers import make_session
@@ -69,9 +69,6 @@ N_FFT, WIN_LENGTH, HOP_LENGTH = 1024, 640, 320
 
 MAX_NEW_TOKENS = 3000
 """Upstream's generation budget — about 60 s of audio at 50 tokens per second."""
-
-MAX_CHUNK_CHARS = 200
-"""Longest text handed to one autoregressive pass; longer input is split on sentences."""
 
 _SPECIAL_TOKENS = (
     "<|task_tts|>", "<|start_content|>", "<|end_content|>",
@@ -128,23 +125,6 @@ def magnitude_spectrogram(wav: np.ndarray) -> np.ndarray:
     return spec[None].astype(np.float32)
 
 
-def resample(audio: np.ndarray, sr: int, target_sr: int = SAMPLE_RATE) -> np.ndarray:
-    """Resample a mono clip to ``target_sr``, preferring a polyphase filter."""
-    audio = np.asarray(audio, np.float32).reshape(-1)
-    if sr == target_sr:
-        return audio
-    try:
-        from math import gcd
-
-        from scipy.signal import resample_poly
-        g = gcd(sr, target_sr)
-        return resample_poly(audio, target_sr // g, sr // g).astype(np.float32)
-    except ImportError:
-        n = int(round(len(audio) * target_sr / sr))
-        return np.interp(np.linspace(0, len(audio) - 1, n),
-                         np.arange(len(audio)), audio).astype(np.float32)
-
-
 def reference_clip(wav: np.ndarray) -> np.ndarray:
     """The fixed-length slice the speaker encoder reads, repeating a short clip."""
     wav = np.asarray(wav, np.float32).reshape(-1)
@@ -182,23 +162,10 @@ def sample_token(logits: np.ndarray, temperature: float, top_k: int,
     return int(rng.choice(keep, p=p))
 
 
-def chunk_text(text: str, max_len: int = MAX_CHUNK_CHARS) -> List[str]:
-    """Pack whole sentences into chunks of at most ``max_len`` characters.
-
-    One chunk is one autoregressive pass. Sentence boundaries come from
-    ``quebra_frases``, the splitter the rest of phoonnx uses.
-    """
-    chunks: List[str] = []
-    for paragraph in (p.strip() for p in re.split(r"\n\s*\n+", text.strip())):
-        if not paragraph:
-            continue
-        chunks.extend(pack_sentences(paragraph, max_len))
-    return chunks or ([text.strip()] if text.strip() else [])
-
-
 class SparkTTSAdapter(BaseOnnxAdapter):
     """Adapter for Spark-TTS (Qwen2 codec-LM + BiCodec, preset or cloned speakers)."""
     PACE_CONTROL = False  # a codec language model: the model decides when the speech ends
+    max_utterance_len = 200
 
     MEMOIZED_WRITES = {
         # KV-cache geometry, read off the model's own input shapes.
@@ -301,7 +268,7 @@ class SparkTTSAdapter(BaseOnnxAdapter):
         """
         if self.tokenizer is None:
             raise RuntimeError("Spark-TTS voice missing bpe_tokenizer_path in engine_params")
-        return [self.tokenizer.tokenize(chunk) for chunk in chunk_text(text) if chunk.strip()]
+        return [self.tokenizer.tokenize(chunk) for chunk in self.utterances(text, syn_config)]
 
     # ------------------------------------------------------------------
     # Speaker
@@ -328,7 +295,7 @@ class SparkTTSAdapter(BaseOnnxAdapter):
         """
         self.speaker_tokenizer = self._cloning_session(
             "speaker_tokenizer", "speaker_tokenizer_path")
-        wav = volume_normalize(resample(audio, sr))
+        wav = volume_normalize(resample(np.asarray(audio, np.float32).reshape(-1), sr, SAMPLE_RATE))
         spec = magnitude_spectrogram(reference_clip(wav))
         global_tokens = np.asarray(
             self.speaker_tokenizer.run(None, {"spec": spec})[0], np.int64).reshape(-1)

@@ -22,3 +22,6 @@ jobs:
       # the full suite with every train extra runs past the 45-minute default
       timeout_minutes: 75
       system_deps: 'espeak-ng'
+      # The docs_verify job of build-tests.yml runs this file. Its commands run in
+      # subprocesses, which this job does not measure.
+      pytest_args: '--ignore=tests/docs/test_docs_verify.py'
