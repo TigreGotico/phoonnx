@@ -17,7 +17,7 @@ import numpy as np
 import onnxruntime
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 
-from phoonnx.alignment import UNSET, as_written, ensure_alignment_session, fold_alignments
+from phoonnx.alignment import UNSET, ensure_alignment_session, fold_alignments
 # level_audio is a public name of this module
 from phoonnx.audio import (AudioChunk, PhonemeAlignment as PhonemeAlignment, level_audio as level_audio,
                            stretched_counts, write_wav)
@@ -419,7 +419,7 @@ class TTSVoice:
         ids = list(utterance.ids)
         phoneme_alignments = None
         if include_alignments and phoneme_id_samples is not None:
-            phoneme_alignments = as_written(fold_alignments(ids, phoneme_id_samples, tokenizer), utterance, self.config)
+            phoneme_alignments = fold_alignments(ids, phoneme_id_samples, tokenizer)
 
         # VC and SR each change the rate of the samples, so the chunk must
         # report the rate that came back with them, not the voice's native one

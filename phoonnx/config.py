@@ -244,13 +244,6 @@ class VoiceConfig:
     config without the key was trained without it.
     """
 
-    final_marks: Mapping[str, str] = field(default_factory=dict)
-    """What the model is given for the mark that ends an engine call, such as ``{"!": ".!"}``.
-
-    A model learns the melody of a mark from the sentences of its training that end with it, and a voice with few of
-    them can end each exclamation on a rise, as a question does. The entry names the symbols that bring the right
-    melody. A mark before the last symbol of the call is given as it is, and so is a mark with no entry."""
-
     text_casing: str = "ignore"
     """The casing training applied to the text before phonemization: ``lower``,
     ``upper``, ``casefold`` or ``ignore``. Synthesis applies the same casing,
@@ -413,7 +406,6 @@ class VoiceConfig:
             "lang_tokens": dict(self.lang_tokens),
             "phonemizer_model": self.phonemizer_model,
             "keep_punctuation": self.keep_punctuation,
-            **({"final_marks": dict(self.final_marks)} if self.final_marks else {}),
             "text_casing": self.text_casing,
             "inference": {
                 **{key: value for key, value in scales.items() if value is not None},

@@ -57,30 +57,6 @@ def test_symbol_encoder_tokenizes_each_chunk_and_keeps_side_streams():
     ]
 
 
-def test_only_the_mark_that_ends_an_engine_call_is_given_as_final_marks_says():
-    """The symbols stay those of the text: only the ids change."""
-    encoder = SymbolEncoder(_frontend([_segment("a! b!", "a!b!"), _segment("c?", "c?")]), _tokenizer(), {"!": ".!"})
-    assert [(u.symbols, "".join(map(chr, u.ids))) for u in encoder.encode("a! b! c?", SynthesisConfig())] == [
-        (("a", "!", "b", "!"), "a!b.!"), (("c", "?"), "c?")]
-    for symbols, ids in (("a!", "a.!"), ("", "")):
-        utterance, = encoder.encode_symbols(symbols, SynthesisConfig())
-        assert (utterance.symbols, utterance.ids) == (tuple(symbols), tuple(map(ord, ids)))
-
-
-def test_final_marks_leaves_side_streams_alone():
-    """A stream has one value per symbol, so a chunk with streams keeps its mark."""
-    encoder = SymbolEncoder(_frontend([_segment("a!", "a!", {"language_ids": (3, 4)})]), _tokenizer(), {"!": ".!"})
-    assert next(iter(encoder.encode("a!", SynthesisConfig()))).ids == (97, 0, ord("!"), 0)
-
-
-def test_a_voice_config_gives_final_marks_to_its_encoder_and_keeps_them_when_saved():
-    for adapter in (None, MagicMock()):  # an adapter of phoonnx, and an object that is none
-        assert _vits_voice(adapter=adapter, final_marks={"!": ".!"}).encoder.final_marks == {"!": ".!"}
-    voice = _vits_voice(final_marks={"!": ".!"})
-    assert VoiceConfig.from_dict(voice.config.to_dict()).final_marks == {"!": ".!"}
-    assert "final_marks" not in _vits_voice().config.to_dict() and _vits_voice().encoder.final_marks == {}
-
-
 def test_symbol_encoder_symbols_are_one_utterance():
     utterances = SymbolEncoder(_frontend([]), _tokenizer()).encode_symbols(["x", "y"], SynthesisConfig())
     assert list(utterances) == [Utterance(text=None, symbols=("x", "y"), ids=(120, 121))]

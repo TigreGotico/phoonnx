@@ -23,7 +23,7 @@ import onnxruntime
 from scriptconv.frontend import Stages, TextFrontend
 
 from phoonnx.config import Engine
-from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, TextEncoder, final_marks_of
+from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, TextEncoder
 from phoonnx.engines.text_chunks import chunk_text
 
 _GRAPH_INPUTS: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
@@ -354,7 +354,7 @@ class BaseOnnxAdapter(ABC):
         a ``TextEncoder`` of its own.
         """
         if type(self).encode_text is BaseOnnxAdapter.encode_text:
-            return SymbolEncoder(frontend, tokenizer, final_marks_of(voice_config))
+            return SymbolEncoder(frontend, tokenizer)
         voice = SimpleNamespace(config=voice_config, frontend=frontend, tokenizer=tokenizer)
         return TextEncoder(frontend, lambda text, config: self.encode_text(text, voice, config),
                            whole_text=True)

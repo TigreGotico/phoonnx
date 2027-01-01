@@ -96,6 +96,27 @@ This voice reads characters. No model runs: `prepare` gives the model input.
 
 ```
 
+### Another mark at the end
+
+A model learns the melody of a mark from the sentences of its training that end with it. A voice with few
+exclamations can end them on a rise, as a question does. This hook gives the model other symbols in place of the
+last mark, and its table is an option:
+
+```python
+>>> def final_marks(symbols, context, table):
+...     if symbols and symbols[-1] in table:
+...         symbols[-1:] = table[symbols[-1]]
+...     return symbols
+>>> final_marks.point = "symbols"
+>>> final_marks(list("wait! stop!"), None, table={"!": ".!"})[-6:]
+['s', 't', 'o', 'p', '.', '!']
+
+```
+
+- The last symbol of an utterance is not always the end of a sentence: an SSML tag inside a sentence also ends one.
+- The symbols of the utterance and the alignments show the marks that the model got, `.` and `!`.
+- A voice with a value for each symbol refuses this hook with `HookError`, because it adds a symbol.
+
 ## How a package registers a hook
 
 A package registers each hook in the entry-point group `phoonnx.hooks`. The entry-point name is the name of the hook.

@@ -9,7 +9,7 @@ from scriptconv.graph import DEFAULT_GRAPH
 from scriptconv.phonemizers.base import BasePhonemizer
 
 from phoonnx.config import Alphabet, SynthesisConfig, VoiceConfig, get_text_casing, spoken_lang_id, voice_frontend, without_normalizer
-from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, final_marks_of, stages_of
+from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, stages_of
 from phoonnx.engines.base import BaseOnnxAdapter
 from phoonnx.errors import FrontendMismatchError, HookError
 from phoonnx.hooks import HookContext, resolve_hooks, run_symbol_hooks, run_text_hooks
@@ -43,7 +43,7 @@ def build_encoder(config: VoiceConfig, frontend: TextFrontend, tokenizer: TTSTok
     """The adapter's encoder, or a :class:`SymbolEncoder` for an object that is not a ``BaseOnnxAdapter``."""
     if isinstance(adapter, BaseOnnxAdapter):
         return adapter.make_encoder(config, frontend, tokenizer)
-    return SymbolEncoder(frontend, tokenizer, final_marks_of(config))
+    return SymbolEncoder(frontend, tokenizer)
 
 
 def checked_frontend(voice: "TTSVoice", frontend: Union[FrontendConfig, TextFrontend],
