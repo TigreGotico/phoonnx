@@ -6,6 +6,7 @@ model's own rate is 22050 Hz, so a chunk made at the wrong rate shows.
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 
 from phoonnx import audio_fx
 from phoonnx.config import SynthesisConfig
@@ -98,3 +99,10 @@ def test_a_piece_with_no_audio_still_yields_its_pause_and_its_mark():
     chunks, marks, _ = render([Piece("mute", pause_ms=100, marks=(Mark("m", 100),))])
     assert shape(chunks) == [(2205, MODEL_RATE)]
     assert marks == [("m", 0.1)]
+
+
+@pytest.mark.parametrize("name", ["shout", "tremble"])
+def test_the_effect_of_a_piece_is_in_its_audio(monkeypatch, name):
+    monkeypatch.setattr(audio_fx, name, lambda samples, rate: np.full(samples.size, rate / 100_000, np.float32))
+    chunks, _, _ = render([Piece("one"), Piece("two", effects=(name,))])
+    assert [float(np.max(c.audio_float_array)) for c in chunks] == [pytest.approx(0.001), pytest.approx(0.16)]
