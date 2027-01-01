@@ -1,6 +1,6 @@
 """Input that is already phonemes, and the inline ``[[...]]`` blocks of plain text."""
 import re
-from typing import Optional
+from typing import Callable, Optional
 
 from scriptconv.graph import DEFAULT_GRAPH
 from scriptconv.phonemizers.base import BasePhonemizer, PhonemizedChunks
@@ -34,6 +34,12 @@ def _gap(match: "re.Match[str]") -> str:
         return ""
     widest = max(spaces, key=lambda space: space.count("\n"))
     return widest if "\n" in widest else " "
+
+
+def outside_blocks(text: str, change: Callable[[str], str]) -> str:
+    """*text* with *change* on the plain text around its ``[[...]]`` blocks. A block stays as written."""
+    return "".join(f"[[{part}]]" if index % 2 else change(part)
+                   for index, part in enumerate(INLINE_BLOCK.split(text)))
 
 
 def inline_blocks(text: str, alphabet: Optional[Alphabet], takes_symbols: bool, lang_code: str,
