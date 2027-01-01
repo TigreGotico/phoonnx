@@ -23,8 +23,6 @@ from tests.train.phonevits_support import (GRAPHEME_MAP, INVENTORY, NAMES, NUM_S
                                      TEACHER_MAP, TINY, batch_in_mode, build_model, engine_config, make_teacher,
                                      write_dataset)
 
-pytestmark = pytest.mark.usefixtures("release_memory_each_test")
-
 FROZEN = ("model_g.dec.", "model_g.flow.", "model_g.enc_q.", "model_d.")
 
 

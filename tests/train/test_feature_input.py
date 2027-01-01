@@ -24,11 +24,6 @@ TINY = dict(inter_channels=32, hidden_channels=32, filter_channels=64, n_heads=1
             upsample_rates=(8,), upsample_initial_channel=16, upsample_kernel_sizes=(16,))
 
 
-import pytest  # noqa: E402
-
-pytestmark = pytest.mark.usefixtures("release_memory_each_test")
-
-
 def _sha(phoneme_id_map) -> str:
     """The hash that plans/feature-input-tts.md states, written out."""
     text = json.dumps(phoneme_id_map, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
@@ -170,7 +165,6 @@ class TestFeatureInput(unittest.TestCase):
         self.assertTrue(torch.allclose(table[6], proj[6] + self.scale * (base + tilde), atol=1e-5))
         self.assertTrue(torch.allclose(table[10], proj[10] + self.scale * (base + tilde + long), atol=1e-5))
         self.assertTrue(torch.equal(layer.marks.weight[0], torch.zeros(HIDDEN)))
-
 
 
 class TestBake(unittest.TestCase):

@@ -19,8 +19,6 @@ from tests.train.phonevits_support import (GRAPHEME_MAP, INVENTORY, NAMES, NUM_S
                                      SEGMENT_FEATURES, TINY, batch_in_mode, build_model, collate, config_fields,
                                      encode, engine_config, utterance, write_dataset)
 
-pytestmark = pytest.mark.usefixtures("release_memory_each_test")
-
 
 # --- input layer ----------------------------------------------------------------
 

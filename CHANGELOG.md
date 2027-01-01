@@ -1,5 +1,21 @@
 # Changelog
 
+## [15.6.3a3](https://github.com/TigreGotico/phoonnx/tree/15.6.3a3) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.3a2...15.6.3a3)
+
+**Merged pull requests:**
+
+- refactor\(voice\): pace, level and the reading of text leave voice.py [\#1731](https://github.com/TigreGotico/phoonnx/pull/1731) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.6.3a2](https://github.com/TigreGotico/phoonnx/tree/15.6.3a2) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.3a1...15.6.3a2)
+
+**Merged pull requests:**
+
+- test: the fake misaki takes the options that scriptconv-copyleft 0.7.3 passes [\#1749](https://github.com/TigreGotico/phoonnx/pull/1749) ([goldyfruit](https://github.com/goldyfruit))
+
 ## [15.6.3a1](https://github.com/TigreGotico/phoonnx/tree/15.6.3a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.2a1...15.6.3a1)
@@ -305,17 +321,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.1.2a1...15.2.0a1)
 
-**Merged pull requests:**
-
-- feat\(xvits\): the x-vits 0.4 runtime and the three published voices in the index [\#1606](https://github.com/TigreGotico/phoonnx/pull/1606) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [15.1.2a1](https://github.com/TigreGotico/phoonnx/tree/15.1.2a1) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.1.1a2...15.1.2a1)
-
-**Merged pull requests:**
-
-- fix: need the o2i packages that read unlisted compounds [\#1603](https://github.com/TigreGotico/phoonnx/pull/1603) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.1.1a2](https://github.com/TigreGotico/phoonnx/tree/15.1.1a2) (2026-12-27)
 
