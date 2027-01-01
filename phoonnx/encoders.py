@@ -54,8 +54,9 @@ class Encoder(Protocol):
     def encode(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
         """The utterances of *text*, one per engine call. An utterance with no ids is not yielded."""
 
-    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Utterance:
-        """The utterance of symbols that are already phonemic, with no frontend pass."""
+    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Iterator[Utterance]:
+        """The utterances of symbols that are already phonemic, one per engine call, with no
+        frontend pass. An utterance can have no ids."""
 
 
 def stages_of(config: SynthesisConfig) -> Stages:
@@ -66,29 +67,12 @@ def stages_of(config: SynthesisConfig) -> Stages:
     return config.stages
 
 
-def final_marks_of(voice_config: Any) -> Mapping[str, str]:
-    """:attr:`phoonnx.config.VoiceConfig.final_marks` of *voice_config*, or none for an object without it."""
-    return getattr(voice_config, "final_marks", None) or {}
-
-
 @dataclass(frozen=True)
 class SymbolEncoder:
     """Frontend symbol chunks, tokenized by the voice's vocabulary tokenizer."""
 
     frontend: TextFrontend
     tokenizer: Any
-    final_marks: Mapping[str, str] = field(default_factory=dict)
-    """:attr:`phoonnx.config.VoiceConfig.final_marks` of the voice."""
-
-    def _given(self, symbols: Sequence[str]) -> List[str]:
-        """*symbols* with the mark that ends them as the voice reads it best.
-
-        The symbols are one chunk, which the default ``Stages.chunk`` makes one sentence. In a longer chunk only
-        its last mark changes: the frontend does not say where the sentences inside it end."""
-        given = list(symbols)
-        if given and given[-1] in self.final_marks:
-            given[-1:] = self.final_marks[given[-1]]
-        return given
 
     def encode(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
         stages = stages_of(config)
@@ -101,13 +85,13 @@ class SymbolEncoder:
             if streams:
                 ids, streams = self.tokenizer.tokenize_with_streams(list(segment.phonemes), streams)
             else:
-                ids = self.tokenizer.tokenize(self._given(segment.phonemes))
+                ids = self.tokenizer.tokenize(list(segment.phonemes))
             if ids:
                 yield Utterance(text=segment.text, symbols=tuple(segment.phonemes), ids=tuple(ids),
                                 streams=streams)
 
-    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Utterance:
-        return Utterance(text=None, symbols=tuple(symbols), ids=tuple(self.tokenizer.tokenize(self._given(symbols))))
+    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Iterator[Utterance]:
+        yield Utterance(text=None, symbols=tuple(symbols), ids=tuple(self.tokenizer.tokenize(list(symbols))))
 
 
 @dataclass(frozen=True)
@@ -117,33 +101,37 @@ class TextEncoder:
     ``tokenize(text, config)`` returns one id list per engine call that the text needs.
 
     With ``whole_text`` the encoder gives ``tokenize`` the whole staged text in one call, as the
-    ``encode_text`` of an adapter expects, and that adapter cuts the text itself. An adapter that can
-    say where it cuts gives ``split``, and each utterance then has the text of its own part.
+    ``encode_text`` of an adapter expects, and that adapter cuts the text itself.
     """
 
     frontend: TextFrontend
     tokenize: Callable[[str, SynthesisConfig], List[List[int]]]
     whole_text: bool = False
-    split: Optional[Callable[[str, SynthesisConfig], List[str]]] = None
 
     def encode(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
         stages = stages_of(config)
         if self.whole_text:
             prepared = self.frontend.prepare(text, stages)
-            for part in self.split(prepared, config) if self.split else [prepared]:
-                id_lists = self.tokenize(part, config)
-                chunk_text = part if len(id_lists) == 1 else None
-                for ids in id_lists:
-                    if ids:
-                        yield Utterance(text=chunk_text, symbols=None, ids=tuple(ids))
+            id_lists = self.tokenize(prepared, config)
+            chunk_text = prepared if len(id_lists) == 1 else None
+            for ids in id_lists:
+                if ids:
+                    yield Utterance(text=chunk_text, symbols=None, ids=tuple(ids))
             return
         for segment in self.frontend.segments(text, stages):
             for ids in self.tokenize(segment.text, config):
                 if ids:
                     yield Utterance(text=segment.text, symbols=None, ids=tuple(ids))
 
-    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Utterance:
-        """A text engine reads symbols as the text they spell."""
+    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Iterator[Utterance]:
+        """A text engine reads symbols as the text they spell, one utterance per id list.
+
+        ``tokenize`` does not tell where it cut the text. An utterance holds the text and the
+        symbols only when it is the one utterance of them.
+        """
         text = "".join(symbols)
-        ids = [i for chunk in self.tokenize(text, config) for i in chunk]
-        return Utterance(text=text, symbols=tuple(symbols), ids=tuple(ids))
+        id_lists = self.tokenize(text, config)
+        whole = len(id_lists) == 1
+        for ids in id_lists:
+            yield Utterance(text=text if whole else None, symbols=tuple(symbols) if whole else None,
+                            ids=tuple(ids))

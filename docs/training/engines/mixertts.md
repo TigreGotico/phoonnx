@@ -38,6 +38,8 @@ for chunk in voice.synthesize("Hello from Mixer-TTS.",
 
 The English voices use a fixed symbol table (pad, punctuation, letters and IPA) and espeak IPA input. `phoonnx.engines.mixertts_config.voice_config_from_mixer` builds a native `VoiceConfig` from that ordered list. The indexed voices ship it as a native `config.json` (`engine: mixertts`).
 
+The argument `keep_punctuation` of the builder sets whether the voice reads punctuation. Its default is `True`, as the English models need, and `False` for `phoneme_type: mantoq`, as the published Arabic configs have it.
+
 ### Arabic voices
 
 The [tts_arabic](https://github.com/nipponjo/tts_arabic) Mixer-TTS models (`nipponjo/tts-arabic-mixer80` and `nipponjo/tts-arabic-mixer128`) are multi-speaker Arabic voices with a Buckwalter phoneme table. They tokenize with the `mantoq` phonemizer (`phoneme_type: mantoq`, `alphabet: buckwalter`, `_+_` word separator). The input can be vocalized Arabic or Buckwalter transliteration. Select a speaker with `SynthesisConfig(speaker=...)`.

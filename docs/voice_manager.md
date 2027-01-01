@@ -170,7 +170,7 @@ The engine of a voice sets the size of its download. The table gives the downloa
 | `tinyvoca` | `tiny-vanya/M1/ru` | 154 MB |
 | `xvits` | `fdemelo/x-vits` | 113 MB |
 
-`scripts/download_sizes.py` writes these sizes to `docs/data/download_sizes.json` from the pinned files of each voice, and `tests/test_docs_verify.py` compares the table with that file.
+`scripts/download_sizes.py` writes these sizes to `docs/data/download_sizes.json` from the pinned files of each voice, and `tests/docs/test_docs_verify.py` compares the table with that file.
 
 The download size is also a guide to the memory that the loaded voice takes, because the weights fill most of both. Some large voices have smaller int8 files. See [Precision variants](precision.md).
 
