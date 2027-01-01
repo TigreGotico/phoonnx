@@ -196,6 +196,8 @@ MATRIX: list[Row] = [
     # -- Amazon Polly and Alexa --------------------------------------------------------------
     Row("amazon:effect name=whispered", EXTENSION, '<speak><amazon:effect name="whispered">{t}</amazon:effect></speak>',
         field("effects", ("whisper",))),
+    Row("amazon:effect name=shouted", EXTENSION, '<speak><amazon:effect name="shouted">{t}</amazon:effect></speak>',
+        field("effects", ("shout",))),
     Row("amazon:effect name=drc", EXTENSION, '<speak><amazon:effect name="drc">{t}</amazon:effect></speak>',
         field("effects", ("drc",))),
     Row("amazon:effect phonation=soft", EXTENSION, '<speak><amazon:effect phonation="soft">{t}</amazon:effect></speak>',

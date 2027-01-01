@@ -38,7 +38,8 @@ class Piece:
     as a factor of the voice's own (``<prosody range>``; only an engine with a range control of its
     own follows it); `tract` is the part of `pitch` that ``vocal-tract-length`` asks for, a shift of
     the voice and its formants together, always made on the finished audio; `effects` are names
-    from :mod:`phoonnx.audio_fx` (``"whisper"``, ``"soft"``, ``"drc"``); `marks` are the events at
+    from :mod:`phoonnx.audio_fx` (``"whisper"``, ``"soft"``, ``"shout"``, ``"tremble"``, ``"drc"``);
+    `marks` are the events at
     the start of the piece, each with how much of `pause_ms` comes before it (a mark written ahead
     of a ``<break>`` is heard before the silence, one written after it is heard after); `sound` is
     set for a piece that is only a sound (``text`` is then empty); `duration_ms` is the time
