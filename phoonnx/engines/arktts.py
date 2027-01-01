@@ -64,7 +64,7 @@ import numpy as np
 import onnxruntime
 
 from phoonnx.engines.base import (
-    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs, pack_sentences,
+    AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs,
 )
 from phoonnx.providers import make_session
 from phoonnx.tokenizer import BPETokenizer
@@ -102,26 +102,8 @@ RAS_TEMPERATURE = 1.0
 SEMANTIC_BEGIN_ID = 151678
 """First semantic token in the text vocabulary; sliced index ``i`` is this plus ``i``."""
 
-MAX_CHUNK_CHARS = 200
-"""Longest text handed to one autoregressive pass; longer input is split on sentences."""
-
 SYSTEM_PROMPT = "convert the provided text to speech reference to the following:\n\nText:\n"
 """Opens the reference block. Upstream ``ArkttsProcessor._prompt_segments`` builds this."""
-
-
-def chunk_text(text: str, max_len: int = MAX_CHUNK_CHARS) -> List[str]:
-    """Pack whole sentences into chunks of at most ``max_len`` characters.
-
-    One chunk is one autoregressive pass. The budget is smaller than Qwen3-TTS's because
-    ArkTTS emits 21.5 frames per second against a 512-frame default, so a long chunk runs
-    out of frames before it runs out of text.
-    """
-    chunks: List[str] = []
-    for paragraph in (p.strip() for p in re.split(r"\n\s*\n+", text.strip())):
-        if not paragraph:
-            continue
-        chunks.extend(pack_sentences(paragraph, max_len))
-    return chunks or ([text.strip()] if text.strip() else [])
 
 
 def filter_top_k_top_p(logits: np.ndarray, top_k: int, top_p: float) -> np.ndarray:
@@ -190,6 +172,9 @@ def sample_semantic(logits: np.ndarray, window: List[int], rng: np.random.Genera
 class ArkTTSAdapter(BaseOnnxAdapter):
     """Adapter for ArkTTS (slow AR + fast AR + 44.1 kHz codec decoder)."""
     PACE_CONTROL = False  # a codec language model: the model decides when the speech ends
+    # 21.5 frames per second against a 512-frame default: a long piece runs out of frames
+    # before it runs out of text.
+    max_utterance_len = 200
 
     MEMOIZED_WRITES = {
         # The reference system block never changes for a loaded voice.
@@ -290,7 +275,7 @@ class ArkTTSAdapter(BaseOnnxAdapter):
              for part in ("<|im_end|>\n", "<|im_start|>user\n", " ".join(chunk.split()),
                           "<|im_end|>\n", "<|im_start|>assistant\n<|voice|>")
              for token in self.tokenizer.tokenize(part)]
-            for chunk in chunk_text(text) if chunk.strip()
+            for chunk in self.utterances(text, syn_config)
         ]
 
     # ------------------------------------------------------------------

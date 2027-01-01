@@ -97,7 +97,7 @@ This writes the graphs that the runtime engine loads:
 
 `--external-data` puts the shared weights in `moss_tts_global_shared.data` and `moss_tts_local_shared.data`, as the released export does. For a small model, leave out the flag to keep the weights in the graphs.
 
-`tests/test_mosstts_export.py` compares the exported graphs with the PyTorch module, and runs the full `prefill`, local frame and `decode_step` loop.
+`tests/engines/test_mosstts_export.py` compares the exported graphs with the PyTorch module, and runs the full `prefill`, local frame and `decode_step` loop.
 
 ## Which scheme this implements
 

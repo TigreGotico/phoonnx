@@ -1,5 +1,6 @@
 """The check of the phonemizer a voice was trained with against the running one."""
 import dataclasses
+import threading
 from typing import TYPE_CHECKING, Any, Optional, Tuple
 
 from scriptconv.frontend import TextFrontend
@@ -24,6 +25,25 @@ def provenance_block(voice: "TTSVoice", name: Optional[str] = None) -> Tuple[Any
 def has_provenance_block(voice: "TTSVoice", name: Optional[str] = None) -> bool:
     recorded = provenance_block(voice, name)[0]
     return not (recorded is None or recorded == {} or voice.config.alphabet == Alphabet.GRAPHEMES)
+
+
+def start_provenance_check(voice: "TTSVoice", voice_name: str) -> Optional[threading.Thread]:
+    """Start :func:`check_provenance` in a daemon thread, or return None when there is nothing to check.
+
+    The frontend is built here, so that the thread and a first synthesis never build it
+    twice. Only its ``identity()``, which can take seconds, runs in the thread. A frontend
+    that fails to build is built again in the thread, which reports it.
+    """
+    if not has_provenance_block(voice):
+        return None
+    try:
+        frontend = voice.frontend
+    except Exception:
+        frontend = None
+    thread = threading.Thread(target=check_provenance, args=(voice, voice_name, frontend),
+                              name=f"phoonnx-provenance-{voice_name}", daemon=True)
+    thread.start()
+    return thread
 
 
 def check_provenance(voice: "TTSVoice", voice_name: str, frontend: Optional[TextFrontend] = None,

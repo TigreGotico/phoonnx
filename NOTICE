@@ -38,7 +38,7 @@ parts of phoonnx_train/dataset_loaders.py
 parts of phoonnx_train/engines/vits.py
 parts of phoonnx_train/engines/yourtts.py
 parts of phoonnx_train/fastpitch/lightning.py
-parts of phoonnx_train/preprocess.py
+parts of phoonnx_train/preprocess/
 ------------------------------------------------------------------------------
 
 MIT License
