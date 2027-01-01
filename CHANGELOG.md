@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.7.0a2](https://github.com/TigreGotico/phoonnx/tree/15.7.0a2) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.7.0a1...15.7.0a2)
+
+**Merged pull requests:**
+
+- docs: a text step goes to scriptconv [\#1787](https://github.com/TigreGotico/phoonnx/pull/1787) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.7.0a1](https://github.com/TigreGotico/phoonnx/tree/15.7.0a1) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.19a1...15.7.0a1)

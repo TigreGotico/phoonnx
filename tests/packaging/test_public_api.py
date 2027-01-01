@@ -20,6 +20,8 @@ MODULE_NAMES = {
     "phoonnx.voice": ["TTSVoice", "AudioChunk", "Utterance", "PhonemeAlignment", "PhoneticSpellings",
                       "level_audio", "streaming_graphs", "check_num_symbols", "voice_frontend"],
     "phoonnx.loading": ["streaming_graphs", "splits_to_stream", "config_files", "check_num_symbols"],
+    "phoonnx.hooks": ["HookContext", "GROUP"],
+    "phoonnx.errors": ["HookError"],
     "phoonnx.spellings": ["PhoneticSpellings", "USER_SPELLINGS_DIR_ENV"],
     "phoonnx.config": ["VoiceConfig", "SynthesisConfig", "AudioPost", "SpeakerReference", "Engine",
                        "PhonemeType", "Alphabet"],
