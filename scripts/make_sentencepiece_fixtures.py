@@ -1,4 +1,4 @@
-"""Write the reference data for tests/test_sentencepiece_reader.py.
+"""Write the reference data for tests/runtime/test_sentencepiece_reader.py.
 
 phoonnx reads SentencePiece models without the ``sentencepiece`` package.
 This script is the only place that package is used: it trains small models

@@ -33,7 +33,7 @@ phoonnx runs text-to-speech voices from many ecosystems through ONNX Runtime, an
 - [SSML](ssml.md): what each SSML element and attribute does, with the time rules, the bounds and the cost.
 - [Voice cloning](cloning.md): clone a speaker from a reference clip.
 - [Voice conversion](voice_conversion.md): convert the output of any voice to a target speaker.
-- [Streaming](streaming.md): low-latency streaming with split encoder and decoder VITS voices.
+- [Streaming](streaming.md): what `stream()` yields for each engine, and low-latency split VITS voices.
 - [Phoneme alignment](alignment.md): the timing of each phoneme, for lip-sync, karaoke and subtitles.
 
 ## Configure

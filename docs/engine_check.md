@@ -2,9 +2,9 @@
 
 <!-- agent-hint
 covers: one voice per engine that voice_qa.md does not test, with its status, WER and open issue
-source: docs/data/voice_sweep/engine_check.jsonl, tools/build_engine_table.py, scripts/voice_sweep.py
-generated: yes, by tools/build_engine_table.py from docs/data/voice_sweep/engine_check.jsonl
-verify: .venv/bin/python -I tools/build_engine_table.py --check
+source: docs/data/voice_sweep/engine_check.jsonl, scripts/build_engine_table.py, scripts/voice_sweep.py
+generated: yes, by scripts/build_engine_table.py from docs/data/voice_sweep/engine_check.jsonl
+verify: .venv/bin/python -I scripts/build_engine_table.py --check
 see: voice_qa.md, voice_sweep.md, voice_manager.md
 -->
 
@@ -59,7 +59,7 @@ Each voice speaks one to four sentences. That is enough to find a voice that say
 - `docs/data/voice_sweep/engine_check.jsonl` holds the text, the transcript and the package versions of each voice. The sentences with an id `fleurs_*` are from [FLEURS](https://huggingface.co/datasets/google/fleurs) (CC BY 4.0).
 - `docs/data/voice_sweep/engine_check_floor.json` holds the ASR models and their floors.
 
-To update a voice, replace its line in `engine_check.jsonl` with the line that the sweep writes for it, without the `wav` fields. Correct its text in `NOTES` of `tools/build_engine_table.py`, then run that script.
+To update a voice, replace its line in `engine_check.jsonl` with the line that the sweep writes for it, without the `wav` fields. Correct its text in `NOTES` of `scripts/build_engine_table.py`, then run that script.
 
 ---
 
