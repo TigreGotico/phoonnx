@@ -38,7 +38,7 @@ from phoonnx.loading import (adapter_name, check_num_symbols, open_session, read
                              streaming_graphs as streaming_graphs)
 from phoonnx.postprocess import (PostProcessing, PostRun, level_engine_audio, pace_stretch,
                                  with_params)
-from phoonnx.provenance import start_provenance_check
+from phoonnx.provenance import check_revision_packages, start_provenance_check
 from phoonnx.reading import (build_encoder, checked_frontend, current_frontend, read_utterances, resolve_reference,
                              with_voice_defaults)
 from phoonnx.spellings import PhoneticSpellings
@@ -118,6 +118,7 @@ class TTSVoice:
 
         # Engine runtime state, e.g. the vocoder of Matcha.
         self.adapter.configure(self.config)
+        check_revision_packages(self, voice_name)
         self._provenance_thread = start_provenance_check(self, voice_name)
 
     def warmup(self) -> None:
