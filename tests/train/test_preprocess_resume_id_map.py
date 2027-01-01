@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from tests.test_preprocess_parity import BASE_ARGS, ROOT, SENTENCES, _environment, _preprocess, _write_dataset
+from tests.train.test_preprocess_parity import BASE_ARGS, ROOT, SENTENCES, _environment, _preprocess, _write_dataset
 
 # the unicode alphabet seeds no table: the map holds only the symbols of the corpus
 ARGS = ("--alphabet", "unicode")
