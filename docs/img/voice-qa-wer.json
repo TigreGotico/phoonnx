@@ -1,57 +1,42 @@
 [
  {
   "lang": "pt-PT",
-  "wer": 0.167,
+  "wer": 0.1909,
   "limit": 0.35
  },
  {
   "lang": "pt-BR",
-  "wer": 0.062,
+  "wer": 0.1147,
   "limit": 0.35
  },
  {
   "lang": "es-CO",
-  "wer": 0.062,
+  "wer": 0.0557,
   "limit": 0.35
  },
  {
   "lang": "fr-FR",
-  "wer": 0.045,
+  "wer": 0.067,
   "limit": 0.35
  },
  {
   "lang": "it-IT",
-  "wer": 0.0,
+  "wer": 0.0275,
   "limit": 0.35
  },
  {
   "lang": "de-DE",
-  "wer": 0.0,
+  "wer": 0.0944,
   "limit": 0.35
  },
  {
   "lang": "nl-NL",
-  "wer": 0.05,
+  "wer": 0.2679,
   "limit": 0.35
  },
  {
   "lang": "da-DK",
-  "wer": 0.188,
+  "wer": 0.1159,
   "limit": 0.35
- },
- {
-  "lang": "kab",
-  "wer": 0.393,
-  "limit": 0.5
- },
- {
-  "lang": "hi-IN",
-  "wer": 0.071,
-  "limit": 0.5
- },
- {
-  "lang": "bn-IN",
-  "wer": 0.214,
-  "limit": 0.5
  }
 ]
