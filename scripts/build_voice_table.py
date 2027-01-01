@@ -2,7 +2,7 @@
 """Write docs/voice_qa.md from docs/data/voice_qa.json.
 
 Run ``python scripts/build_voice_table.py`` after ``scripts/voice_qa.py``.
-``tests/test_voice_table.py`` fails while docs/voice_qa.md differs from ``render()``.
+``tests/scripts/test_voice_table.py`` fails while docs/voice_qa.md differs from ``render()``.
 """
 import json
 import sys

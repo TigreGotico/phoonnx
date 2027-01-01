@@ -2,7 +2,7 @@
 
 Run ``python scripts/engine_matrix.py`` after a change to an engine registry,
 to ``phoonnx/voice_index`` or to ``tests/fixtures/id_parity.json``.
-``tests/test_engine_matrix.py`` fails while docs/engines.md differs from what
+``tests/scripts/test_engine_matrix.py`` fails while docs/engines.md differs from what
 this script writes.
 """
 import json

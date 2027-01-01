@@ -28,7 +28,7 @@ def vocabulary_from_piper_config(cfg: Dict[str, Any], decompose: bool = False) -
     Returns:
         A Vocabulary instance.
     """
-    id_map = cfg.get("phoneme_id_map", {})
+    id_map = cfg.get("phoneme_id_map") or {}
     char2idx: Dict[str, Union[int, List[int]]] = {
         char: idx[0] if len(idx) == 1 else list(idx) for char, idx in id_map.items()}
     if decompose:
@@ -161,7 +161,7 @@ class PiperLoader(ConfigLoader):
     def trained_on_split_diphthongs(cls, config: Dict[str, Any]) -> bool:
         """Whether *config* is Piper's default map with no ``vowel_clusters``, so Piper reads
         ``aɪ`` as ``a`` and ``ɪ``."""
-        compounds = {key: ids for key, ids in config.get("phoneme_id_map", {}).items() if len(key) > 1}
+        compounds = {key: ids for key, ids in (config.get("phoneme_id_map") or {}).items() if len(key) > 1}
         return (not config.get("vowel_clusters") and not cls.made_by_phoonnx(config)
                 and bool(compounds) and compounds.items() <= PIPER_DIPHTHONGS.items())
 
@@ -172,8 +172,8 @@ class PiperLoader(ConfigLoader):
         phoneme_type = request.phoneme_type or config.get("phoneme_type", PhonemeType.ESPEAK)
         # The eSpeak voice is the phonemizer language and often drops the region
         # (``en`` for an en_US voice), so the text language comes from language.code.
-        espeak_voice = config.get("espeak", {}).get("voice")
-        lang_code = request.lang_code or config.get("language", {}).get("code") or espeak_voice
+        espeak_voice = (config.get("espeak") or {}).get("voice")
+        lang_code = request.lang_code or (config.get("language") or {}).get("code") or espeak_voice
         phonemizer_lang = espeak_voice if phoneme_type == PhonemeType.ESPEAK else None
         alphabet = request.alphabet
         pinned = set()
