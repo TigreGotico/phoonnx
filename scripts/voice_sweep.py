@@ -335,7 +335,7 @@ def fleurs_codes() -> dict:
     from huggingface_hub import HfApi
     codes = {}
     for name in HfApi().list_repo_files("google/fleurs", repo_type="dataset"):
-        match = re.match(r"parquet-data/([a-z_]+)/test-", name)
+        match = re.match(r"parquet-data/([a-z0-9_]+)/test-", name)
         if match and match.group(1) != "all":
             code = match.group(1)
             lang = asr_lang(code.split("_")[0])

@@ -1047,3 +1047,10 @@ class TestRun:
         assert kept.is_dir()
         assert other_tool.is_dir()
         assert not (hub / f"models--{repo_of[downloaded].replace('/', '--')}").exists()
+
+
+def test_spanish_has_a_fleurs_locale(monkeypatch):
+    import huggingface_hub
+    files = ["parquet-data/es_419/test-00000-of-00001.parquet", "parquet-data/pt_br/test-00000-of-00001.parquet"]
+    monkeypatch.setattr(huggingface_hub.HfApi, "list_repo_files", lambda *a, **k: files)
+    assert vs.fleurs_codes() == {"es": "es_419", "pt": "pt_br"}

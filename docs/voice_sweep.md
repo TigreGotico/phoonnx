@@ -126,7 +126,7 @@ gh workflow run voice-sweep.yml -f voices="pawp-tts-300k/en vosk/tamara"
 
 The command needs write access and reads the default branch. To test a voice that only a branch holds, add `-r` and the branch name. An id with a space in it does not work, in the input or in the file ([issue 1562](https://github.com/TigreGotico/phoonnx/issues/1562)).
 
-The workflow scores the ASR models only for the languages of the list. A voice of a language with a verified model also speaks two FLEURS sentences, thus the sentence file needs no row for that language. Spanish is an exception ([issue 1560](https://github.com/TigreGotico/phoonnx/issues/1560)). For another language, add rows to the sentence file. The `lang` of a row must be equal to the `lang` of the voice in the index, and the `id` must be `plain` or `digits`.
+The workflow scores the ASR models only for the languages of the list. A voice of a language with a verified model also speaks two FLEURS sentences, thus the sentence file needs no row for that language. For another language, add rows to the sentence file. The `lang` of a row must be equal to the `lang` of the voice in the index, and the `id` must be `plain` or `digits`.
 
 `one_per_engine.txt` holds one voice for each engine that has no record in the [Voice QA](voice_qa.md) results. The voice is the smallest download of the engine in a FLEURS language. An English voice replaces it when its download is at most 10% larger. The only engine without a voice in a FLEURS language is `neutts`.
 
