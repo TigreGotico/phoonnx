@@ -55,8 +55,7 @@ class TestExplicitProviders(unittest.TestCase):
             resolved = resolve_providers(["CUDAExecutionProvider"])
         self.assertEqual(
             resolved[0],
-            ("CUDAExecutionProvider", {"cudnn_conv_algo_search": "HEURISTIC",
-                                       "arena_extend_strategy": "kSameAsRequested"}))
+            ("CUDAExecutionProvider", {"cudnn_conv_algo_search": "HEURISTIC"}))
 
 
 class TestAutoDetection(unittest.TestCase):
@@ -112,8 +111,7 @@ class TestCudaProvider(unittest.TestCase):
             resolved = resolve_providers(["CUDAExecutionProvider"])
         self.assertEqual(_names(resolved), ["CUDAExecutionProvider", CPU_PROVIDER])
         self.assertEqual(
-            resolved[0][1], {"cudnn_conv_algo_search": "HEURISTIC",
-                             "arena_extend_strategy": "kSameAsRequested"})
+            resolved[0][1], {"cudnn_conv_algo_search": "HEURISTIC"})
 
     def test_cuda_falls_back_to_cpu_without_cuda(self):
         with _available(ROCM_BOX):

@@ -78,6 +78,11 @@ SHARE_SESSIONS_ENV_VAR = "PHOONNX_SHARE_ONNX_SESSIONS"
 #: one thread per core.
 THREADS_ENV_VAR = "PHOONNX_ORT_THREADS"
 
+#: Environment variable that turns the release of spare GPU memory off. Set it
+#: to ``0``/``false``/``no`` before a voice loads, and ONNX Runtime keeps the GPU
+#: memory of a run for the next one. See :class:`_CudaSession`.
+CUDA_RELEASE_ENV_VAR = "PHOONNX_CUDA_RELEASE_MEMORY"
+
 #: Auto-detection preference order, best first. Only providers the installed
 #: runtime reports as available are kept.
 PREFERRED_PROVIDERS: List[str] = [
@@ -103,10 +108,9 @@ GPU_PROVIDERS = frozenset({
 #: Default session options per provider, applied when a provider is requested
 #: by name only.
 PROVIDER_OPTIONS: Dict[str, Dict[str, Any]] = {
-    # The arena grows by what a call asks for, not by the next power of two: a later
-    # release (see _CudaSession) then gives back everything the call added.
-    "CUDAExecutionProvider": {"cudnn_conv_algo_search": "HEURISTIC",
-                              "arena_extend_strategy": "kSameAsRequested"},
+    # No arena_extend_strategy: between two releases (see _CudaSession) the tensors of a token
+    # loop grow, and with kSameAsRequested a freed block cannot hold the next, larger one.
+    "CUDAExecutionProvider": {"cudnn_conv_algo_search": "HEURISTIC"},
 }
 
 
@@ -314,12 +318,14 @@ _SHARED_LOCK = threading.Lock()
 _BUILD_LOCKS: Dict[tuple, threading.Lock] = {}
 
 
+def _switched_on(variable: str) -> bool:
+    """Whether the environment variable *variable* leaves its feature on (the default)."""
+    return os.environ.get(variable, "").strip().lower() not in ("0", "false", "no", "off")
+
+
 def _sharing_enabled() -> bool:
     """Whether identical sessions may be shared (the default)."""
-    value = os.environ.get(SHARE_SESSIONS_ENV_VAR)
-    if value is None:
-        return True
-    return value.strip().lower() not in ("0", "false", "no", "off")
+    return _switched_on(SHARE_SESSIONS_ENV_VAR)
 
 
 def _external_data_paths(*model_paths: str) -> List[str]:
@@ -524,8 +530,9 @@ class _CudaSession(onnxruntime.InferenceSession):
 
 
 def _session_class(resolved: Sequence[ProviderSpec]) -> type:
-    """The session class for a resolved provider list."""
-    return _CudaSession if any(_name(p) == CUDA_PROVIDER for p in resolved) else onnxruntime.InferenceSession
+    """The session class for a resolved provider list, with :data:`CUDA_RELEASE_ENV_VAR` applied."""
+    on_cuda = any(_name(p) == CUDA_PROVIDER for p in resolved)
+    return _CudaSession if on_cuda and _switched_on(CUDA_RELEASE_ENV_VAR) else onnxruntime.InferenceSession
 
 
 def _build_session(

@@ -14,7 +14,9 @@ from onnx import TensorProto, helper
 from phoonnx import providers
 from phoonnx.providers import make_session
 
-SHRINK = providers.ARENA_SHRINKAGE
+#: The names are literal here: a wrong one in the module must fail a test.
+SHRINK = "memory.enable_memory_arena_shrinkage"
+SWITCH = "PHOONNX_CUDA_RELEASE_MEMORY"
 FEED = {"x": np.zeros((1, 4), np.float32)}
 
 
@@ -57,10 +59,14 @@ def test_runs_that_follow_each_other_share_one_release(model, monkeypatch):
     monkeypatch.setattr(providers.time, "monotonic", lambda: now[0])
     with patch.object(onnxruntime.InferenceSession, "run",
                       side_effect=lambda names, feed, options: received.append(options)):
-        for step in (0.0, 0.001, 0.001, providers.RELEASE_INTERVAL, 0.001):
+        for step in (0.0, 0.001, 0.09, 0.02, 0.001):
             now[0] += step
             session.run(None, FEED)
     assert [options is not None for options in received] == [True, False, False, True, False]
+
+
+def test_the_interval_between_two_releases():
+    assert providers.RELEASE_INTERVAL == 0.1
 
 
 def test_run_options_of_the_caller_are_kept(model):
@@ -135,3 +141,36 @@ def test_make_session_uses_it_with_and_without_the_graph_cache(model, tmp_path, 
     for cache in (None, tmp_path / "cache", tmp_path / "cache"):
         session = make_session(model, ["CPUExecutionProvider"], cache_dir=cache)
         assert type(session) is providers._CudaSession
+
+
+@pytest.mark.parametrize("value, expected", [
+    (None, "gpu:0"), ("1", "gpu:0"), ("", "gpu:0"), ("0", None), ("false", None), (" OFF ", None), ("no", None),
+])
+def test_the_switch_turns_the_release_off(model, monkeypatch, value, expected):
+    """The run options that reach ONNX Runtime from a session of make_session on CUDA."""
+    monkeypatch.setenv("PHOONNX_SHARE_ONNX_SESSIONS", "0")
+    monkeypatch.delenv("PHOONNX_ORT_CACHE_DIR", raising=False)
+    monkeypatch.delenv(SWITCH, raising=False)
+    if value is not None:
+        monkeypatch.setenv(SWITCH, value)
+    monkeypatch.setattr(providers, "resolve_providers", lambda requested: ["CUDAExecutionProvider", "CPUExecutionProvider"])
+    load = onnxruntime.InferenceSession.__init__
+    monkeypatch.setattr(onnxruntime.InferenceSession, "__init__",
+                        lambda self, path, sess_options=None, providers=None: load(self, path, sess_options,
+                                                                                    ["CPUExecutionProvider"]))
+    monkeypatch.setattr(onnxruntime.InferenceSession, "get_provider_options",
+                        lambda self: {"CUDAExecutionProvider": {"device_id": "0"}, "CPUExecutionProvider": {}})
+    received = []
+    monkeypatch.setattr(onnxruntime.InferenceSession, "run",
+                        lambda self, names, feed, options=None: received.append(options) or ["y"])
+    make_session(model, ["CUDAExecutionProvider"]).run(None, FEED)
+    (options,) = received
+    assert (options and options.get_run_config_entry(SHRINK)) == expected
+
+
+def test_the_growth_of_the_arena_is_left_to_onnx_runtime():
+    """With kSameAsRequested the memory of a token loop grows between two releases."""
+    with patch.object(onnxruntime, "get_available_providers",
+                      return_value=["CUDAExecutionProvider", "CPUExecutionProvider"]):
+        (_, options), _ = providers.resolve_providers(["CUDAExecutionProvider"])
+    assert "arena_extend_strategy" not in options
