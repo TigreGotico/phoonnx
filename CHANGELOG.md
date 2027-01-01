@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.6.5a1](https://github.com/TigreGotico/phoonnx/tree/15.6.5a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.4a2...15.6.5a1)
+
+**Merged pull requests:**
+
+- fix: non-finite engine audio raises with stretch\_pace on [\#1761](https://github.com/TigreGotico/phoonnx/pull/1761) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.6.4a2](https://github.com/TigreGotico/phoonnx/tree/15.6.4a2) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.4a1...15.6.4a2)
@@ -289,7 +297,6 @@
 - refactor\(scripts\): card\_examples is a package with one module per engine family [\#1627](https://github.com/TigreGotico/phoonnx/pull/1627) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - refactor\(tools\): the licence report has one record per model repository [\#1625](https://github.com/TigreGotico/phoonnx/pull/1625) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - refactor: the OmniVoice engine is one package and phoonnx/thirdparty is gone [\#1619](https://github.com/TigreGotico/phoonnx/pull/1619) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(tests\): delete the temp folder of each test that passes [\#1615](https://github.com/TigreGotico/phoonnx/pull/1615) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.1a5](https://github.com/TigreGotico/phoonnx/tree/15.3.1a5) (2026-12-30)
 
@@ -302,7 +309,6 @@
 **Merged pull requests:**
 
 - chore\(scripts\): one copy of the shared Coqui export code, and no file without an importer [\#1620](https://github.com/TigreGotico/phoonnx/pull/1620) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test: pin the names and signatures of the public API [\#1618](https://github.com/TigreGotico/phoonnx/pull/1618) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.1a3](https://github.com/TigreGotico/phoonnx/tree/15.3.1a3) (2026-12-30)
 
