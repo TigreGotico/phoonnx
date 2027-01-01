@@ -341,6 +341,8 @@ python -m phoonnx_train.export_onnx --engine styletts2 ...
 
 `phoonnx_train/eval_loop.py` watches the training folder for Lightning checkpoints (`epoch=*.ckpt`) that it has not scored. It scores each one on a fixed set of held-out sentences, and synthesizes on the CPU so that training keeps the GPU. It needs `phoonnx[train-eval]`.
 
+`--sentences` is a text file with one sentence on each line. `--config` takes the `config.json` of the dataset, or that of the voice for a Piper checkpoint. The loop reads the language, the phonemizer, the casing and the punctuation settings of the config as synthesis does. When the config has a `lang_code`, the loop gives that tag to the phonemizer as it is written, as preprocess does. The `optispeech` engine uses its own text processor. The loop finds only the files with a name such as `epoch=12.ckpt`: `epoch=`, a number, and `.ckpt` at the end. To score a file such as `best.ckpt`, rename it to this form, with a number that no other checkpoint and no row of `metrics.csv` has.
+
 ```bash
 python -m phoonnx_train.eval_loop \
   --train-dir train_out --config train_out/config.json \
