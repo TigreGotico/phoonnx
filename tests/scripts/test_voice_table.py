@@ -29,7 +29,7 @@ def test_the_pt_pt_floor_names_its_set():
 
 def test_the_commands_of_the_page_give_every_sentence_id_and_one_floor_per_language():
     voice = {"voice": "v", "engine": "piper", "requested_lang": "de-DE", "status": "ok", "wer": 0.1,
-             "seed": 0, "versions": {"phoonnx": "1.0.0"}}
+             "seed": 0, "versions": {"phoonnx": "1.0.0"}, "asr": {"verified": True, "floor": 0.1}}
     page = table.render({path: {"de-DE": voice} for path in table.PATHS})
     block = page.split("```bash\n")[1].split("```")[0]
     shown = subprocess.run(["bash", "-c", block.replace("python ", "echo ")], capture_output=True, text=True,
@@ -64,3 +64,8 @@ def record(lang="de-DE", status="ok", wer=None, floor=0.1, verified=True):
 ])
 def test_a_cell_gives_the_class_and_links_the_issue_of_its_language(found, text):
     assert table.cell(found) == text
+
+
+def test_the_figure_leaves_out_a_voice_with_an_unverified_floor():
+    plugin = {"de-DE": record(wer=0.1), "hi-IN": record(lang="hi-IN", wer=0.3, floor=0.29)}
+    assert [r["lang"] for r in table.figure_data(plugin)] == ["de-DE"]

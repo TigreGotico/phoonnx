@@ -79,9 +79,10 @@ def cell(record: dict) -> str:
 
 
 def figure_data(plugin: dict) -> list:
-    """One row per language whose plugin path has a WER: the WER and the pass limit."""
+    """One row per language whose plugin path passes or fails: the WER and the pass limit."""
     return [{"lang": lang, "wer": plugin[lang]["wer"], "limit": threshold(lang)}
-            for lang in LANGS if lang in plugin and "wer" in plugin[lang]]
+            for lang in LANGS if lang in plugin and "wer" in plugin[lang]
+            and page_class(plugin[lang]) in ("PASS", "FAIL")]
 
 
 def alt_text(rows: list) -> str:
