@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.6.19a1](https://github.com/TigreGotico/phoonnx/tree/15.6.19a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.18a3...15.6.19a1)
+
+## [15.6.18a3](https://github.com/TigreGotico/phoonnx/tree/15.6.18a3) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.18a2...15.6.18a3)
+
 ## [15.6.18a2](https://github.com/TigreGotico/phoonnx/tree/15.6.18a2) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.18a1...15.6.18a2)
@@ -317,11 +325,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.3a2...15.3.3a3)
 
-**Merged pull requests:**
-
-- docs: correct eleven statements that do not agree with the code [\#1645](https://github.com/TigreGotico/phoonnx/pull/1645) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(xvits\): verify the voice arrays, stop early on bad recipe input, and document the stage scripts [\#1643](https://github.com/TigreGotico/phoonnx/pull/1643) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [15.3.3a2](https://github.com/TigreGotico/phoonnx/tree/15.3.3a2) (2026-12-30)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.3a1...15.3.3a2)
@@ -357,8 +360,6 @@
 **Merged pull requests:**
 
 - fix\(scripts\): the conversion scripts read no code and no graph from a fixed /tmp name [\#1648](https://github.com/TigreGotico/phoonnx/pull/1648) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- docs: merge three pairs of pages that overlap and rename the voice QA page [\#1644](https://github.com/TigreGotico/phoonnx/pull/1644) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor\(engines\): the codec-LM engines share the token loop parts that are equal [\#1639](https://github.com/TigreGotico/phoonnx/pull/1639) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.1a5](https://github.com/TigreGotico/phoonnx/tree/15.3.1a5) (2026-12-30)
 
