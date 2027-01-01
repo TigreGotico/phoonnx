@@ -133,9 +133,9 @@ def read_utterances(voice: "TTSVoice", text: str, config: SynthesisConfig,
     for symbols, _, _ in iter_phonemes(voice, spoken, src_alphabet, voice.config.alphabet,
                                        stages_of(config)):
         if symbols:
-            utterance = voice.encoder.encode_symbols(symbols, config)
-            if utterance.ids:
-                yield utterance
+            for utterance in voice.encoder.encode_symbols(symbols, config):
+                if utterance.ids:
+                    yield utterance
 
 
 def prompt_token_ids(voice: "TTSVoice", text: str, lang: Optional[str] = None) -> list[int]:

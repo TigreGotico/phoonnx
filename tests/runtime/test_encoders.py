@@ -58,8 +58,8 @@ def test_symbol_encoder_tokenizes_each_chunk_and_keeps_side_streams():
 
 
 def test_symbol_encoder_symbols_are_one_utterance():
-    utterance = SymbolEncoder(_frontend([]), _tokenizer()).encode_symbols(["x", "y"], SynthesisConfig())
-    assert utterance == Utterance(text=None, symbols=("x", "y"), ids=(120, 121))
+    utterances = SymbolEncoder(_frontend([]), _tokenizer()).encode_symbols(["x", "y"], SynthesisConfig())
+    assert list(utterances) == [Utterance(text=None, symbols=("x", "y"), ids=(120, 121))]
 
 
 def test_text_encoder_gives_each_chunk_to_the_tokenizer():
@@ -80,7 +80,17 @@ def test_text_encoder_whole_text_hands_the_prepared_text_over_once():
 
 def test_text_encoder_reads_symbols_as_the_text_they_spell():
     encoder = TextEncoder(_frontend([]), lambda text, config: [[ord(c) for c in text]])
-    assert encoder.encode_symbols(["h", "i"], SynthesisConfig()).ids == (104, 105)
+    assert list(encoder.encode_symbols(["h", "i"], SynthesisConfig())) == [
+        Utterance(text="hi", symbols=("h", "i"), ids=(104, 105))]
+
+
+def test_text_encoder_gives_one_utterance_for_each_id_list_of_the_symbols():
+    """The tokenizer here cuts at each space. A piece has no text and no symbols: the encoder
+    does not know where the cut is."""
+    encoder = TextEncoder(_frontend([]), lambda text, config: [[ord(c) for c in word] for word in text.split()])
+    assert list(encoder.encode_symbols(list("hi yo"), SynthesisConfig())) == [
+        Utterance(text=None, symbols=None, ids=(104, 105)),
+        Utterance(text=None, symbols=None, ids=(121, 111))]
 
 
 def test_the_base_adapter_makes_a_symbol_encoder():
@@ -97,6 +107,15 @@ def test_an_adapter_with_encode_text_makes_a_whole_text_encoder_that_calls_it():
     voice = _vits_voice(adapter=Adapter())
     assert isinstance(voice.encoder, TextEncoder) and voice.encoder.whole_text
     assert [list(u.ids) for u in voice.prepare("hi")] == [[2, 5]]
+
+
+def test_phonemic_input_gives_no_utterance_for_an_empty_id_list():
+    class Adapter(get_adapter("vits").__class__):
+        def encode_text(self, text, voice, syn_config):
+            return [[len(text)], [], [7]]
+
+    utterances = list(_vits_voice(adapter=Adapter()).prepare("hi", SynthesisConfig(input_alphabet=Alphabet.UNICODE)))
+    assert [(u.text, u.symbols, u.ids) for u in utterances] == [(None, None, (2,)), (None, None, (7,))]
 
 
 def test_an_object_that_is_no_base_adapter_gets_a_symbol_encoder():
