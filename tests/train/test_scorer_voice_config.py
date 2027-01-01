@@ -11,7 +11,7 @@ from phoonnx.config import SynthesisConfig, VoiceConfig
 from phoonnx.tokenizer import DEFAULT_IPA_PHONEME_ID_MAP
 from phoonnx.voice import TTSVoice
 from phoonnx_train.evaluation.scorer import build_encoder, text_to_ids
-from tests import train_roundtrip as rt
+from tests.train import train_roundtrip as rt
 
 TEXT = "Yes, I find 25 old US houses by the river."
 
