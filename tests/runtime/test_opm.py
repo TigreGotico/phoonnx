@@ -488,6 +488,11 @@ class TestSuperResolutionConfigThreading(unittest.TestCase):
         self.assertIs(self._synthesize().audio.stretch_pace, False)
         self.assertIs(self._synthesize({"stretch_pace": True}).audio.stretch_pace, True)
 
+    def test_pauses_reach_synthesis_config_as_the_config_gives_them(self):
+        self.assertIsNone(self._synthesize().audio.pauses)
+        for value in ("auto", {"style": "story", "comma": 300}):
+            self.assertEqual(self._synthesize({"pauses": value}).audio.pauses, value)
+
     def test_mycroft_conf_block_reaches_synthesis_config(self):
         """Exactly the keys a user would write under
         ``tts/ovos-tts-plugin-phoonnx`` in mycroft.conf."""
