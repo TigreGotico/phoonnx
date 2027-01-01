@@ -145,6 +145,7 @@ class _Config:
     engine_params = {}
     num_speakers = 1
     default_speaker_id = None
+    sounds = None
 
 
 class _Voice(TTSVoice):

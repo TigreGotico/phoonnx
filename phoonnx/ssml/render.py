@@ -11,6 +11,7 @@ from phoonnx import audio_fx
 from phoonnx.audio import AudioChunk, PhonemeAlignment, stretched_counts
 from phoonnx.config import SynthesisConfig, spoken_lang_id
 from phoonnx.request import native_pitch
+from phoonnx.sounds import Sounds
 from phoonnx.ssml.pieces import Mark, Piece
 
 if TYPE_CHECKING:
@@ -49,6 +50,9 @@ class Renderer:
         if isinstance(asked, int):  # an id of lang_id_map: the markup reads codes
             asked = next(code for code, ident in voice.config.lang_id_map.items() if ident == asked)
         self.voice_lang = lang or asked or voice.config.lang_code
+        # A cloned or converted voice has none: they are in the timbre of this voice.
+        other = base.reference is not None or base.audio.voice_conversion is not None
+        self.sounds = Sounds(None if other else voice.config.sounds)
         # Set by the first speech chunk: voice conversion and super-resolution can move it off
         # the model's own rate, and every chunk of one stream must share it.
         self.rate: Optional[int] = None
@@ -167,6 +171,9 @@ class Renderer:
                           audio_float_array=np.zeros(samples, dtype=np.float32))
 
     def _tone(self, kind: str, ms: int, volume: float, at_rate: int) -> AudioChunk:
+        if kind.startswith("sound:"):  # as long as this take is: *ms* is the longest one
+            samples = self.sounds.take(kind[len("sound:"):], at_rate, volume * self.base.audio.volume)
+            return AudioChunk(sample_rate=at_rate, sample_width=2, sample_channels=1, audio_float_array=samples)
         samples = audio_fx.beep(at_rate, ms) if kind == "beep" else audio_fx.breath(
             at_rate, ms, volume, **self._next_seed())
         exact = at_rate * ms // 1000  # not int(at_rate * ms / 1000): a float can land under it

@@ -17,6 +17,9 @@ from phoonnx.xsampa import xsampa_to_ipa
 
 LOG = logging.getLogger("phoonnx.ssml")
 
+_SOUND = re.compile(r"\s*sound:([a-z][a-z0-9_]*)\s*", re.IGNORECASE)
+"""``<audio src>`` that names a sound of the voice."""
+
 # What a paragraph or sentence edge adds.
 _PARAGRAPH_MS = 750
 _SENTENCE_MS = 150
@@ -45,8 +48,9 @@ class _Reader:
     """Walks the tree once, gathering text into pieces."""
 
     def __init__(self, lang: str | None, frontend: TextFrontend | None = None,
-                 symbols: bool = True) -> None:
+                 symbols: bool = True, length_of: Callable[[str], int | None] | None = None) -> None:
         self.frontend = frontend
+        self.length_of = length_of or (lambda name: None)
         self.symbols = symbols
         self.pieces: list[Piece] = []
         self.text: list[str] = []
@@ -102,9 +106,8 @@ class _Reader:
         self.style = before
 
     def read(self, element) -> None:
-        """The words of `element` and its children: what speak, w, token, lookup, seq, par, audio
-        (an <audio src> is not fetched: its fallback text is read), amazon:domain, amazon:emotion,
-        alexa:name and anything unknown give."""
+        """The words of `element` and its children: what speak, w, token, lookup, seq, par, amazon:domain,
+        amazon:emotion, alexa:name and anything unknown give."""
         if element.text:
             self.text.append(element.text)
         for child in element:
@@ -269,6 +272,16 @@ class _Reader:
         ms = values.BREATH_MS.get((element.get("duration") or "medium").lower(), 350)
         self.sound("breath", ms, values.volume(element.get("volume"), 1.0))
 
+    def _audio(self, element) -> None:
+        """A sound of the voice, or the text inside. Any other source is not fetched."""
+        source = _SOUND.fullmatch(element.get("src") or "")
+        name = source and source[1].lower()
+        ms = self.length_of(name) if name else None
+        if ms is None:
+            self.read(element)
+        else:
+            self.sound(f"sound:{name}", ms, values.volume(element.get("soundLevel"), 1.0) * self.style.volume)
+
 
 _TAGS: dict[str, Callable[[_Reader, ET.Element], None]] = {
     "speak": _Reader.read,
@@ -286,7 +299,7 @@ _TAGS: dict[str, Callable[[_Reader, ET.Element], None]] = {
     "token": _Reader.read,
     "lookup": _Reader.read,
     "mark": _Reader._mark,
-    "audio": _Reader.read,
+    "audio": _Reader._audio,
     "seq": _Reader.read,
     "par": _Reader.read,
     "media": _Reader._edge,
@@ -349,12 +362,15 @@ def _plain(ssml: str, lang: str | None) -> list[Piece]:
 
 
 def parse_ssml(ssml: str, lang: str | None = None,
-               frontend: TextFrontend | None = None, symbols: bool = True) -> list[Piece]:
+               frontend: TextFrontend | None = None, symbols: bool = True,
+               length_of: Callable[[str], int | None] | None = None) -> list[Piece]:
     """Read `ssml` into pieces to synthesise one after another.
 
     `frontend` reads each ``<say-as>`` with :meth:`scriptconv.frontend.TextFrontend.say_as`, in
     the language in force at the element. Without a frontend, a ``<say-as>`` reads as written.
     A voice with no symbol input sets `symbols` to False, and a ``<phoneme>`` then reads its written word.
+    `length_of` gives the length in milliseconds of a sound of the voice, for ``<audio src="sound:laugh">``. The text
+    inside is read for a sound that it answers ``None`` for, and for every sound when it is not given.
 
     Silence after the last piece is dropped, and so is the pause an opening
     <p> or <s> implies. A <break> before the first words is kept: a story
@@ -371,7 +387,7 @@ def parse_ssml(ssml: str, lang: str | None = None,
     except (expat.ExpatError, ET.ParseError, ValueError) as error:
         LOG.info("ssml: not well-formed (%s); reading the text without it", error)
         return _plain(ssml, lang)
-    reader = _Reader(lang, frontend, symbols)
+    reader = _Reader(lang, frontend, symbols, length_of)
     try:
         reader.visit(root)
         reader.flush()

@@ -242,7 +242,7 @@ class RampVoice(TTSVoice):
 
     def __init__(self):  # no model: skip TTSVoice.__init__
         self.config = types.SimpleNamespace(sample_rate=22050, length_scale=1.0, lang_code="en-US",
-                                            lang_id_map={}, engine_params={}, num_speakers=1,
+                                            lang_id_map={}, engine_params={}, num_speakers=1, sounds=None,
                                             default_speaker_id=None)
 
     def synthesize(self, text, syn_config=None, include_alignments=False, **_):

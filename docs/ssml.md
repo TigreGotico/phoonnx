@@ -105,6 +105,7 @@ or a status on this page differs from its table.
 | voice languages | supported | words kept, voice language de-DE (the accent dropped), the language of the words stays as it was |
 | voice name, gender, age, variant, required, ordering | degraded | words kept |
 | audio src with fallback text | degraded | says "words after" |
+| audio src=sound:laugh, a sound that the voice has | extension | says "(a sound) then after", sound:laugh 800 ms |
 | audio src without fallback | degraded | words kept |
 | mark | supported | says "words then x", mark m |
 | desc | degraded | words kept |
@@ -238,12 +239,20 @@ The normal pace itself had 8.2% word errors.
 * `seed=` on `synthesize_ssml` makes whispers and breaths repeat: the same markup and seed
   give the same samples.
 
+## Sounds of the voice
+
+`<audio src="sound:laugh">ha ha</audio>` plays a sound of the voice. The text inside is read when the voice does not
+have it. The files are in the folder that the key [`inference.sounds`](configuration.md#sounds-of-a-voice) of the voice
+config names. The takes of a sound follow each other, so two laughs of one document differ, and each document starts at
+the first one. `soundLevel` and the `<prosody volume>` around the element change its level. A cloned or converted voice
+plays none, because the sounds have the timbre of the voice they were made for.
+
 ## Bounds
 
 | What | Limit |
 | --- | --- |
 | a `<break>` | 10 s |
-| silence and sounds (breaks, breaths, bleeps) in one document | 120 s together. What does not fit is dropped, but a `<mark>` event is never dropped |
+| silence and sounds (breaks, breaths, bleeps, sounds of the voice) in one document | 120 s together. What does not fit is dropped, but a `<mark>` event is never dropped |
 | `<prosody duration>` | 600 s. The stretch itself stays within 0.5x and 2x |
 | rate | 0.5x to 2x |
 | pitch | -12 to +12 semitones |
@@ -283,7 +292,8 @@ the audio it changes.
   pitch contour to steer, and an absolute frequency needs the pitch of the speaker, which
   phoonnx does not measure. The semitone and percent forms of `pitch` and the keyword and
   percent forms of `range` work, as [Pitch made by the engine](#pitch-made-by-the-engine) says.
-* `<audio src>`: nothing is fetched or played. The fallback text inside it is read.
+* `<audio src>`, except [a sound of the voice](#sounds-of-the-voice): nothing is fetched or played. The fallback text
+  inside it is read.
 * `<lexicon>` and `<lookup>`: pronunciation lexicons are not loaded. Use `<phoneme>` or
   `<sub>`.
 * `<voice name>`, `gender`, `age` and `variant`: a voice object is one voice. `languages`

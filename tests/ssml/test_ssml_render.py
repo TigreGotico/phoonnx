@@ -18,7 +18,7 @@ MODEL_RATE, SPEECH_RATE, SENTENCE = 22050, 16000, 100
 
 class FakeVoice:
     config = SimpleNamespace(sample_rate=MODEL_RATE, length_scale=1.0, engine_params={},
-                             lang_code="en-US", lang_id_map={})
+                             lang_code="en-US", lang_id_map={}, sounds=None)
 
     def __init__(self):
         self.events = []  # what was synthesized and yielded, in order

@@ -248,7 +248,7 @@ class FakeVoice(TTSVoice):
     session = object()
 
     def __init__(self, rate: int = SR, seconds: float = 1.0, sentences: int = 1, edge: bool = False):
-        self.config = SimpleNamespace(sample_rate=rate, length_scale=1.0, lang_code="en", lang_id_map={},
+        self.config = SimpleNamespace(sounds=None, sample_rate=rate, length_scale=1.0, lang_code="en", lang_id_map={},
                                       engine_params={}, num_speakers=1, default_speaker_id=None)
         self.rate, self.seconds, self.sentences, self.edge = rate, seconds, sentences, edge
         self.calls: list[str] = []

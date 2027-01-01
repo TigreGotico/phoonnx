@@ -17,6 +17,7 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | `phoonnx/phonemic.py` | Input that is already phonemes, inline `[[...]]` blocks |
 | `phoonnx/closest_symbol.py` | The closest phone for a symbol that an IPA voice lacks |
 | `phoonnx/audio.py`, `phoonnx/audio_fx.py` | `AudioChunk`, levelling and WAV output; the numpy audio effects of SSML, the time stretch and the loudness target |
+| `phoonnx/sounds.py` | The laughs, sobs and other sounds of a voice, from the folder that `inference.sounds` names |
 | `phoonnx/alignment.py`, `phoonnx/onnx_surgery.py` | Per-phoneme sample counts, and the graph edit that adds the duration output |
 | `phoonnx/loading.py`, `phoonnx/spellings.py`, `phoonnx/locale/` | The files, graph, adapter and session of a load; the phonetic spellings of a language and their data files |
 | `phoonnx/config.py` | `VoiceConfig`, `SynthesisConfig` and the text frontend on `scriptconv.frontend` |

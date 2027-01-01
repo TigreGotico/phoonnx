@@ -11,6 +11,7 @@ from phoonnx.engines import detect_engine, get_adapter, list_engines
 from phoonnx.engines.base import BaseOnnxAdapter, config_files as config_files
 from phoonnx.errors import VoiceLoadError
 from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads
+from phoonnx.sounds import sounds_folder
 from phoonnx.tokenizer import TTSTokenizer
 
 # config formats whose voices are single VITS graphs, read by the vits adapter
@@ -23,6 +24,12 @@ def read_voice_files(config_path, vocab_path, tokenizer_config_path) -> Tuple[di
         raise VoiceLoadError(f"No voice config at {config_path}; pass config_path to TTSVoice.load")
     with open(config_path, "r", encoding="utf-8") as config_file:
         config_dict = json.load(config_file)
+    inference = config_dict.get("inference")
+    if isinstance(inference, dict) and inference.get("sounds") is not None:
+        try:
+            inference["sounds"] = sounds_folder(inference["sounds"], os.path.dirname(os.path.abspath(config_path)))
+        except ValueError as error:
+            raise VoiceLoadError(f"{config_path}: {error}") from error
 
     vocab_dict = {}
     tokenizer_dict = {}

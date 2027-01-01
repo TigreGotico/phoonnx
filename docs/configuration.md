@@ -36,6 +36,7 @@ The default is the value that `VoiceConfig.from_dict` gives when a native config
 | `noise_scale` | `float` \| `None` | `None` | Generator noise scale from `inference.noise_scale`. `None` gives the engine's default |
 | `length_scale` | `float` \| `None` | `None` | Phoneme length scale from `inference.length_scale`. `None` gives the engine's default |
 | `noise_w_scale` | `float` \| `None` | `None` | Phoneme width noise scale from `inference.noise_w`. `None` gives the engine's default |
+| `sounds` | `str` \| `None` | `None` | The folder of the laughs, sobs and other sounds of the voice, from `inference.sounds`. See [Sounds of a voice](#sounds-of-a-voice) |
 | `hop_length` | `int` | `256` | Model frames → audio samples factor for [phoneme alignment](alignment.md) |
 | `add_diacritics` | `bool` | Depends on the config format, see the description | Add diacritics before phonemization. A native config reads it from `inference.add_diacritics`. Without the key, an Arabic `lang_code` gives `True`. A Piper config ignores the key, and an Arabic `lang_code` gives `True`. A Chatterbox config gives `True` for Arabic and Hebrew. A config with no format marker reads the key and defaults to `False`. Every other format gives `False` |
 | `diacritizer_model` | `str` \| `None` | `None` | Diacritizer model name, read from the config's `inference` block. `None` lets scriptconv pick the default of each backend, `rawi-ensemble` for Arabic |
@@ -243,6 +244,23 @@ This is a config in the native phoonnx format:
 The wheel ships a JSON Schema of the native format as `phoonnx/config.schema.json`. `VoiceConfig.to_dict()` writes a config that the schema accepts. See [Writing the native config](api.md#writing-the-native-config).
 
 phoonnx also reads the config formats of [Engine Auto-Detection](#engine-auto-detection).
+
+### Sounds of a voice
+
+A model knows only words. `inference.sounds` names a folder of recordings in the timbre of the voice, and [`<audio src="sound:laugh">`](ssml.md#sounds-of-the-voice) plays one. No voice of the index has the key, and the download of a voice does not fetch the folder.
+
+```text
+my-voice.onnx
+my-voice.onnx.json      "inference": {"sounds": "sounds"}
+sounds/laugh-1.wav
+sounds/laugh-2.wav
+sounds/sob.wav
+```
+
+- The name of a sound has the characters `a-z`, `0-9` and `_`, and starts with a letter. `laugh.wav` and `laugh-1.wav` are takes of `laugh`.
+- A file is a 16-bit WAV file, mono or stereo, at any rate, and at most 10 seconds long.
+- The folder is inside the folder of the config file. `TTSVoice.load` raises `VoiceLoadError` for an absolute path, for a path that leaves that folder, also through a link, and for a value that is not text.
+- phoonnx reads a file when a text asks for it. When the folder or the file is missing, or the file cannot play, the text inside the `<audio>` is read. A file that cannot play, or that is a link to a file outside the folder, gives a warning in the log.
 
 ### Tokenizer keys
 

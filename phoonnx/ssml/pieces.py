@@ -8,7 +8,7 @@ from dataclasses import dataclass
 class Sound:
     """A piece that is only a sound."""
 
-    kind: str  # "beep" or "breath"
+    kind: str  # "beep", "breath", or "sound:" and the name of a sound of the voice
     ms: int
     volume: float = 1.0
 

@@ -143,7 +143,7 @@ class RecordingVoice(TTSVoice):
     session = object()
 
     def __init__(self, lang_id_map=None):  # no model: skip TTSVoice.__init__
-        self.config = SimpleNamespace(sample_rate=22050, length_scale=1.0, lang_code="en-US",
+        self.config = SimpleNamespace(sounds=None, sample_rate=22050, length_scale=1.0, lang_code="en-US",
                                       lang_id_map=lang_id_map or {}, engine_params={},
                                       num_speakers=1, default_speaker_id=None)
         self.calls = []
@@ -235,6 +235,7 @@ def test_silence_before_speech_uses_the_speech_rate():
         engine_params = {}
         num_speakers = 1
         default_speaker_id = None
+        sounds = None
 
     voice.config = _Config()
 
