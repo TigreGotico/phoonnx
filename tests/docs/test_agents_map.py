@@ -1,4 +1,7 @@
-"""The paths of AGENTS.md and docs/architecture.md exist, and the map of AGENTS.md names each module."""
+"""The paths of AGENTS.md and docs/architecture.md exist, and the map of AGENTS.md names each module.
+
+The paths are the backticked ones and those of the ``source:`` list of the agent hint.
+"""
 import re
 from pathlib import Path
 
@@ -25,6 +28,14 @@ def _exists(path):
 def test_each_path_of_the_page_exists(page):
     paths = _paths((ROOT / page).read_text(encoding="utf-8"))
     assert paths
+    assert [path for path in paths if not _exists(path)] == []
+
+
+def test_each_source_of_the_agent_hint_exists():
+    text = (ROOT / "docs/architecture.md").read_text(encoding="utf-8")
+    line = re.search(r"^source: (.+)$", text, flags=re.MULTILINE)[1]
+    # "path:Symbol (member, member), path": the members hold commas of their own
+    paths = [entry.split(":")[0].strip() for entry in re.sub(r"\([^)]*\)", "", line).split(",")]
     assert [path for path in paths if not _exists(path)] == []
 
 

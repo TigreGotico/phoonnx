@@ -31,7 +31,7 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | `phoonnx/_bpe.py`, `phoonnx/_sentencepiece.py`, `phoonnx/lang_preprocess.py` | Pure Python readers of `tokenizer.json` and SentencePiece models; the script transforms of the Chatterbox tokenizer |
 | `phoonnx/cli.py`, `phoonnx/opm.py` | The `phoonnx-voices` command and the `ovos-tts-plugin-phoonnx` plugin |
 | `phoonnx/errors.py`, `phoonnx/util.py`, `phoonnx/log.py` | The typed failures; the language-tag helpers; the logger |
-| `phoonnx_train/` | `preprocess/`, `train.py` (options in `train_settings.py`), `export_onnx.py`, `eval_loop.py` with `evaluation/`, `alignment_search.py` (alignment paths and masks), one module per training engine in `engines/`, the model packages of the engines (such as `vits/`), the `vocos/` vocoder trainer and the audio trim in `norm_audio/` |
+| `phoonnx_train/` | `preprocess/`, `train.py` (options in `train_settings.py`), `export_onnx.py`, `eval_loop.py` with `evaluation/`, `alignment_search.py` (alignment paths and masks), the training engine registry and its modules in `engines/`, the model packages of the engines (such as `vits/`), the separate MOSS-TTS-Nano trainer in `mosstts/`, the `vocos/` vocoder trainer and the audio trim in `norm_audio/` |
 | `scripts/` | `engine_matrix.py`, `voices_md.py`, `voice_sweep.py`, `bench_latency.py`, `model_card.py`, `voice_qa.py`, `build_voice_table.py`, `index_licenses.py`, `download_sizes.py`, `split_mirrors.py`, `vc_gate.py`, `id_parity_fixture.py`, `make_sentencepiece_fixtures.py`, the card example package `card_examples/` and the model conversion scripts |
 | `docs/` | User and contributor docs. [docs/index.md](docs/index.md) lists every page. |
 
