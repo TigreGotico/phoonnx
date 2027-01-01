@@ -1,16 +1,18 @@
 """The text side of a voice: its frontend and encoder, the utterances of a text and the cloning reference."""
 import copy
 from dataclasses import replace
+from functools import partial
 from typing import TYPE_CHECKING, Any, Dict, Iterable, Iterator, List, Optional, Tuple, Union
 
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 from scriptconv.graph import DEFAULT_GRAPH
 from scriptconv.phonemizers.base import BasePhonemizer
 
-from phoonnx.config import Alphabet, SynthesisConfig, VoiceConfig, get_text_casing, voice_frontend, without_normalizer
+from phoonnx.config import Alphabet, SynthesisConfig, VoiceConfig, get_text_casing, spoken_lang_id, voice_frontend, without_normalizer
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, final_marks_of, stages_of
 from phoonnx.engines.base import BaseOnnxAdapter
-from phoonnx.errors import FrontendMismatchError
+from phoonnx.errors import FrontendMismatchError, HookError
+from phoonnx.hooks import HookContext, resolve_hooks, run_symbol_hooks, run_text_hooks
 from phoonnx.phonemic import inline_blocks, phonemic_chunks
 from phoonnx.reference_audio import load_reference_audio
 from phoonnx.tokenizer import TTSTokenizer
@@ -73,7 +75,21 @@ def checked_frontend(voice: "TTSVoice", frontend: Union[FrontendConfig, TextFron
 
 
 def with_voice_defaults(config: VoiceConfig, syn_config: SynthesisConfig) -> SynthesisConfig:
-    """*syn_config* with the voice's own text settings where it sets none."""
+    """*syn_config* with the voice's own text settings where it sets none.
+
+    Raises:
+        HookError: a text hook on plain text that ``TTSVoice.prepare`` reads as IPA, which is
+            language id 0 of a voice with ``phonemizer_identity_by_lang``.
+    """
+    if (syn_config.hooks and config.phonemizer_identity_by_lang
+            and syn_config.input_alphabet in (None, Alphabet.GRAPHEMES)):
+        language = config.lang_code if syn_config.language is None else syn_config.language
+        if isinstance(language, str):
+            language = spoken_lang_id(config.lang_id_map, language)
+        text_hooks = resolve_hooks(syn_config.hooks)[0]
+        if language == 0 and text_hooks:
+            raise HookError(f"hook {text_hooks[0].name}: no text hook runs on language id 0 of this voice, "
+                            f"which reads plain text as IPA")
     stages = syn_config.stages
     diacritize = stages.diacritize
     if diacritize is None:
@@ -113,18 +129,34 @@ def read_utterances(voice: "TTSVoice", text: str, config: SynthesisConfig,
                     encoder: Encoder) -> Iterator[Utterance]:
     """The utterances of :meth:`TTSVoice.prepare`, with no language id."""
     LOG.debug("text=%s", text)
+    src_alphabet = config.input_alphabet if config.input_alphabet is not None else Alphabet.GRAPHEMES
+    graphemes = src_alphabet == Alphabet.GRAPHEMES
     spoken = text
+    # the encoder of phonemic input is the voice's own, whatever language reads the text
+    symbol_encoder = None
+    if config.hooks:
+        text_hooks, symbol_hooks = resolve_hooks(config.hooks)
+        context = HookContext(lang=stages_of(config).lang or voice.config.lang_code, voice_name=voice._voice_name,
+                              engine=voice.config.engine.value, alphabet=voice.config.alphabet.value,
+                              sample_rate=voice.config.sample_rate)
+        if symbol_hooks:
+            symbol_encoder = encoder if graphemes else voice.encoder
+            if not isinstance(symbol_encoder, SymbolEncoder) or (graphemes and voice.adapter.READS_TEXT is True):
+                raise HookError(f"hook {symbol_hooks[0].name}: the engine {context.engine} takes no symbols")
+            symbol_encoder = replace(symbol_encoder, rewrite=partial(
+                run_symbol_hooks, symbol_hooks, context, symbol_encoder.tokenizer))
+        if graphemes:
+            spoken = run_text_hooks(text_hooks, context, spoken)
     if voice.phonetic_spellings and config.phonetic_spellings:
         spoken = voice.phonetic_spellings.apply(spoken)
 
-    src_alphabet = config.input_alphabet if config.input_alphabet is not None else Alphabet.GRAPHEMES
-    if src_alphabet == Alphabet.GRAPHEMES:
+    if graphemes:
         spoken = inline_blocks(spoken, voice.config.alphabet, voice.adapter.takes_symbols,
                                voice.config.lang_code, voice._voice_name)
         if voice.adapter.READS_TEXT is True:
             yield from voice.adapter.read_text(spoken, voice, config, stages_of(config))
         else:
-            yield from encoder.encode(spoken, config)
+            yield from (symbol_encoder or encoder).encode(spoken, config)
         return
 
     if not voice.adapter.takes_symbols:
@@ -133,7 +165,7 @@ def read_utterances(voice: "TTSVoice", text: str, config: SynthesisConfig,
     for symbols, _, _ in iter_phonemes(voice, spoken, src_alphabet, voice.config.alphabet,
                                        stages_of(config)):
         if symbols:
-            for utterance in voice.encoder.encode_symbols(symbols, config):
+            for utterance in (symbol_encoder or voice.encoder).encode_symbols(symbols, config):
                 if utterance.ids:
                     yield utterance
 
