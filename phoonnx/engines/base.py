@@ -138,7 +138,7 @@ class BaseOnnxAdapter(ABC):
     allowed to memoize, named one by one in ``MEMOIZED_WRITES``. A memoized
     value must be safe to serve to the next request — a lazily opened
     auxiliary session, a KV-cache shape read off the model, a cache keyed on
-    the input it was derived from. ``tests/test_adapter_statelessness.py``
+    the input it was derived from. ``tests/engines/test_adapter_statelessness.py``
     holds every adapter to this.
     """
 

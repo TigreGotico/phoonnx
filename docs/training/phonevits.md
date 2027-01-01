@@ -32,12 +32,14 @@ An IPA string becomes a list of units. `phonematcher.segments(ipa, keep_stress=T
 | word blank | 3 |
 | phone | 4. The position also has an index into `ctc_segments` |
 | `ˈ`, `ˌ` | 5, 6 |
-| `,`  `.`  `!`  `?`  `:`  `;` | 7 to 12 |
+| `,`  `.`  `!`  `?`  `:`  `;`, in text and in IPA input | 7 to 12 |
 | grapheme | 13 and above |
+
+A punctuation mark has one id, and so one learned vector, in text and in IPA input. Any other mark in text, such as a dash, is a grapheme.
 
 A phone position carries the feature vector of its segment. The names of the features come from `phonematcher.FEATURES`. A true feature is 1, a false feature is -1, an unspecified feature is 0, and a number such as a tone stays as it is. The stress marks, the punctuation and the word blank are special units. They never go to `phonematcher.vectorize_phones`.
 
-A phone list may have one symbol in each item. An item that is a combining mark, a modifier letter or the second half of a tie bar joins the item before it, when phonematcher reads both as one segment. It never joins across the word blank, a stress mark or punctuation. A segment that phonematcher cannot read loses its final marks one by one until it can be read, and the log gives a warning. A segment with no readable base is dropped, with a warning. Preprocess counts these drops and fails with the symbols and their counts, unless `--allow-unreadable` is set. Preprocess writes the inventory to `ctc_segments` in `config.json`, with the vector of each segment in `segment_features`, and logs the pairs of segments that have equal vectors. The residual rows keep such a pair apart, but only for segments of the inventory.
+A phone list may have one symbol in each item. An item that is a combining mark, a modifier letter or the second half of a tie bar joins the item before it, when phonematcher reads both as one segment. It never joins across the word blank, a stress mark or punctuation. A segment that phonematcher cannot read loses its final marks one by one until it can be read, and the log gives a warning. A segment with no readable base stops the preprocess with the symbols and their counts. With `--allow-unreadable`, the preprocess drops these segments with a warning. Preprocess writes the inventory to `ctc_segments` in `config.json`, with the vector of each segment in `segment_features`, and logs the pairs of segments that have equal vectors. The residual rows keep such a pair apart, but only for segments of the inventory.
 
 The training command refuses a `config.json` whose special ids are not the table above, whose grapheme ids are below 13, repeat, or leave a gap, or whose `num_symbols` is not 13 plus the number of graphemes.
 
@@ -47,9 +49,9 @@ For each utterance in a batch, the data loader selects one input mode:
 
 | Mode | Input sequence |
 |---|---|
-| text | The grapheme ids |
+| text | The grapheme ids, with the special ids of the word blanks and the punctuation |
 | IPA | The phone units |
-| mixed | The grapheme ids, with a random fraction of the words replaced by their phone units |
+| mixed | The text sequence, with a random fraction of the words replaced by their phone units |
 
 `--modality-probs` sets the probability of each mode. In mixed mode, `--mix-word-ratio` sets the range of the fraction of words. The fraction is uniform in that range, and at least one word is replaced. A replaced word always changes as a whole word, and the words keep their order.
 

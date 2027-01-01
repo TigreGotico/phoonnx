@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: every phoonnx_train.preprocess flag, the files it writes and the fine-tuning phoneme map
-source: phoonnx_train/preprocess/command.py:cli, phoonnx_train/dataset_loaders.py, phoonnx_train/quality_filter.py, phoonnx/config.py:voice_frontend
+source: phoonnx_train/preprocess/command.py:cli, phoonnx_train/preprocess/phoneme_counts.py:phoneme_counts, phoonnx_train/dataset_loaders.py, phoonnx_train/quality_filter.py, phoonnx/config.py:voice_frontend
 generated: no
 verify: ! comm -3 <(grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' docs/training/preprocess.md | sort -u) <(.venv/bin/python -m phoonnx_train.preprocess --help | grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' | sort -u) | grep . && .venv/bin/python -c "import re, sys; import phoonnx_train.dataset_loaders as L; from phoonnx_train.preprocess import cli; cols = {'--text-column': L.DEFAULT_TEXT_COLUMNS, '--audio-column': L.DEFAULT_AUDIO_COLUMNS, '--speaker-column': L.DEFAULT_SPEAKER_COLUMNS, '--phonemes-column': (), '--lang-column': ()}; show = lambda p, o: (', '.join(cols[o]) or 'unset') if o in cols else ('on' if p.default is True else 'off') if p.is_flag else '\"\"' if p.default == '' else str(p.default) if isinstance(p.default, (str, int, float)) else 'none'; want = {o: show(p, o) for p in cli.params for o in p.opts}; rows = [[c.strip() for c in r.split('|')[1:-1]] for r in open('docs/training/preprocess.md').read().splitlines() if r.startswith('| \x60-')]; got = [(re.search(r'--[a-z][a-z0-9-]*', r[0]).group(), r[1].replace('\x60', '')) for r in rows if len(r) == 3 and '<' not in r[1] and (r[1].startswith('\x60') or r[1] in ('on', 'off', 'none', 'unset'))]; bad = [(f, v, want.get(f)) for f, v in got if want.get(f) != v and not (v == 'unset' and want.get(f) == 'none')]; print(len(got), 'defaults checked', bad); sys.exit(bool(bad))"
 see: datasets.md, training.md, ../phonemizers.md
@@ -16,13 +16,57 @@ For the guided path, start with the [training quickstart](quickstart.md). For th
 python -m phoonnx_train.preprocess --input-dir SRC --output-dir DST --language LANG [options]
 ```
 
-Preprocess starts its worker processes with `spawn`. A script that calls `phoonnx_train.preprocess` from Python must make the call under `if __name__ == "__main__":`.
-
 ## What it writes
 
 - `<output-dir>/config.json`: the model and dataset configuration. See the [config.json reference](training.md#configjson-reference).
 - `<output-dir>/dataset.jsonl`: one utterance per line, with its text, phonemes, phoneme ids, audio paths and engine extras.
 - `<output-dir>/cache/<sample-rate>/`: the normalized audio and the cached spectrograms.
+
+### Phoneme counts
+
+`config.json` has the key `phoneme_counts`, an object from each symbol to the number of times it occurs in `dataset.jsonl`. It is the format of Piper, and synthesis reads it to choose the [closest symbol](../alphabet_model.md#training-counts) (`phoneme_counts` — `phoonnx_train/preprocess/phoneme_counts.py`).
+
+```json
+"phoneme_counts": {" ": 12, ".": 4, "a": 7, "t": 9}
+```
+
+- The count is of the ids in `phoneme_ids`, so it holds what the model reads. A symbol that the tokenizer drops is not in it.
+- The pad, blank, BOS and EOS tokens are not in it. The blank between two symbols is not in it either. The space between words is in it.
+- A symbol that does not occur is not in it. The keys are in code point order.
+- Symbols that share one id each have the count of that id.
+- Two cases differ from the Piper tool. An id that has no symbol stops with an error. A symbol with several ids is left out.
+- After `--resume`, the counts are of all the rows of `dataset.jsonl`: the kept rows and the new rows. A resume with no new row writes no file.
+- With `--prev-config`, the counts are those of the earlier `config.json` plus those of this dataset, and `prev_phoneme_counts` records the earlier ones, so that a resume adds them one time. When the earlier `config.json` has no counts, `prev_phoneme_counts` is `null`, `phoneme_counts` is absent and preprocess logs a warning, because synthesis replaces a symbol that has no count and what the earlier voice learned is not known.
+- A resume of a dataset whose `config.json` has neither `phoneme_counts` nor `prev_phoneme_counts` writes no `phoneme_counts` and logs a warning, unless it has `--prev-config`, because such a dataset can be a fine-tune.
+- With `--phonevits`, `config.json` has neither key.
+- The [x-vits training stages](engines/xvits.md#the-stage-scripts) read text as preprocess writes it and replace no symbol (`VoiceText` — `phoonnx_train/xvits/text.py`). Synthesis with the voice reads the key and replaces symbols.
+
+To add the key to a voice `config.json` that does not have it, run `python scripts/backfill_phoneme_counts.py config.json dataset.jsonl` from the repository root. It counts with the same function, and its help shows the mode that only checks the key. A fine-tuned dataset needs `--prev-config`, the `config.json` of the earlier voice, unless its own `config.json` has `prev_phoneme_counts`.
+
+## Call preprocess from Python
+
+Skip this section if you use only the command above.
+
+```python
+import logging
+
+import torch
+from phoonnx_train.preprocess import cli
+
+logging.basicConfig(filename="preprocess.log", level=logging.INFO)
+torch.set_num_threads(1)
+
+if __name__ == "__main__":
+    cli(["--input-dir", "SRC", "--output-dir", "DST", "--language", "LANG"], standalone_mode=False)
+```
+
+Preprocess starts its worker processes with the `spawn` method on every platform. Each worker is a new Python process that imports your script again. This gives three rules:
+
+- Make the call under `if __name__ == "__main__":`. In a script without this guard, the run stops with an error. This is also true on Linux with Python 3.11 to 3.13, where the default method of Python is `fork`.
+- Save the script as a file. A script on standard input (`python - < script.py`) stops with an error, even with the guard, because a worker cannot import it.
+- Put log handlers and torch settings at the top level of the script. Under the guard, they do not reach the workers, and no error tells you. Each worker opens the log file again, so do not use the file mode `"w"`, which erases it.
+
+Without `standalone_mode=False`, `cli` ends the script after the run.
 
 ## Text normalization
 
@@ -56,6 +100,8 @@ Hugging Face and Parquet audio columns often hold embedded bytes and not a path.
 | Option | Description |
 |---|---|
 | `--resume` | Skip the rows that an existing output `dataset.jsonl` holds, by row id or audio path, and add only the other rows. Writes are atomic. You cannot use it together with `--corpus-only-map` or `--segment-map` |
+
+A resume keeps the `phoneme_id_map` of the existing `config.json` and adds only new symbols after its highest id. It stops with a usage error when `config.json` is missing, has no map or gives a symbol a value that is not one id, and when the map lacks an id of a kept row. It also stops when `--language`, `--phoneme-type` or `--alphabet` differs from `lang_code`, `phoneme_type` or `alphabet` of `config.json`, and when `--prev-config` does not give the ids of the map.
 
 ## Phonemization
 
@@ -178,7 +224,7 @@ A phone is one IPA segment. The command cuts the phones of each row into units:
 - An element that is exactly `" "` is the word blank. An element that is exactly one of `, . ! ? : ;` is a punctuation unit. In IPA, `.` is a syllable boundary, so punctuation never comes from the segmenter.
 - Any other element is NFC-normalised and cut with `phonematcher.segments(..., keep_stress=True)`. The stress marks `ˈ` and `ˌ` are units of their own. A segment keeps its base and its marks: `ã`, `t͡ʃ`, `ɐ̃` and `xʲː` are one segment each.
 - A phonemizer that gives one code point for each element has its elements joined between the separators before the cut, so a combining mark joins its base.
-- phonematcher must read the segment. When it cannot, the command removes marks from the end until it can, and logs a warning. A segment with no readable base is dropped, with a warning.
+- phonematcher must read the segment. When it cannot, the command removes marks from the end until it can, and logs a warning. A segment with no readable base stops the command, unless `--allow-unreadable` is set.
 
 The special ids are fixed: pad 0, BOS 1, EOS 2, word blank 3, phone 4, `ˈ` 5, `ˌ` 6, and the punctuation `,` 7, `.` 8, `!` 9, `?` 10, `:` 11, `;` 12. The grapheme ids start at 13.
 
@@ -186,11 +232,13 @@ Each row of `dataset.jsonl` gets these fields:
 
 | Field | Content |
 |---|---|
-| `text_ids` | The text after the frontend stages (normalization, casing, diacritics), without the phonemizer. It has one grapheme id for each character, between the BOS and EOS ids. Whitespace takes the word blank id. There is no blank between characters |
+| `text_ids` | The text after the frontend stages (normalization, casing, diacritics), without the phonemizer. It has one id for each character, between the BOS and EOS ids. Whitespace takes the word blank id, and each of `, . ! ? : ;` takes its punctuation id, as in `phone_ids`. Any other character, such as a dash or a quotation mark, takes its grapheme id. There is no blank between characters |
 | `phone_ids` | BOS, one id for each unit, EOS. A phone has the id 4. There is no pad between units. `phoneme_ids` holds the same list |
 | `segment_index` | For each position of `phone_ids`, the index of its segment in `ctc_segments`. It is -1 at every position that is not a phone |
 | `word_spans` | For each word, its `[start, end)` range in `text_ids` and in `phone_ids`, as `{"text": [s, e], "phone": [s, e]}`. A phone word is a run of units between word blanks, so its punctuation is in the range |
 | `teacher_ids` | The phones of the row in the tokenization of a VITS teacher. See [Teacher ids](#teacher-ids). The field is absent when there is no teacher |
+
+For a corpus with the one text `ola, mundo.`, the `grapheme_id_map` is `a` 13, `d` 14, `l` 15, `m` 16, `n` 17, `o` 18, `u` 19, and the `text_ids` are `[1, 18, 15, 13, 7, 3, 16, 19, 17, 14, 18, 8, 2]`.
 
 The text is in Unicode NFC form before the command collects the graphemes, so a letter with a combining mark has one grapheme id. The text uses the same sentence chunks as the phonemes.
 
@@ -202,7 +250,7 @@ Text words split on whitespace. A `--phonemes-column` value that is a list has o
 |---|---|
 | `engine` | `"phonevits"`. `phoneme_type` keeps the phonemizer that labelled the phones |
 | `special_ids` | The special ids, by symbol |
-| `grapheme_id_map` | One id for each character of the prepared text, from 13, in code point order |
+| `grapheme_id_map` | One id for each character of the prepared text, from 13, in code point order. Whitespace and the punctuation `, . ! ? : ;` are not in the map, because they have special ids |
 | `feature_names` | The names of the phonematcher features, in order |
 | `phonematcher_version` | The phonematcher version that computed the vectors |
 | `ctc_segments` | The segments of all rows, sorted. The IPA head predicts them, and the residual table of the model has one row for each |
