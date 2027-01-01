@@ -1,0 +1,383 @@
+"""The ``text`` and ``symbols`` hooks of a call. The voices come from the real constructor. No model runs."""
+from dataclasses import replace
+from functools import partial
+from importlib.metadata import EntryPoint
+
+import numpy as np
+import pytest
+
+from phoonnx.config import Alphabet, SynthesisConfig, VoiceConfig
+from phoonnx.engines.base import AdapterSynthesisResult
+from phoonnx.engines.vits import VitsAdapter
+from phoonnx.errors import HookError
+from phoonnx.hooks import HookContext, load_hook, resolve_hooks, run_symbol_hooks
+from phoonnx.spellings import PhoneticSpellings
+from phoonnx.voice import TTSVoice
+from tests.runtime.test_phonemizer_by_lang import _voice as multilingual_voice
+
+LETTERS = " abcdefghijklmnopqrstuvwxyz.!"
+CONFIG = {"phoonnx_version": "1.0", "engine": "phoonnx", "phoneme_type": "unicode", "alphabet": "unicode",
+          "lang_code": "en-US", "audio": {"sample_rate": 16000}, "num_symbols": 64,
+          "phoneme_id_map": {"_": [0], "^": [1], "$": [2], **{c: [i + 3] for i, c in enumerate(LETTERS)}}}
+
+
+class Engine(VitsAdapter):
+    def __init__(self):
+        super().__init__()
+        self.requests = []
+
+    def synthesize(self, request, session):
+        self.requests.append(request)
+        return AdapterSynthesisResult(audio=np.zeros(160, dtype=np.float32))
+
+
+class TextEngine(Engine):
+    def encode_text(self, text, voice, config):
+        return [[3]]
+
+
+class Reader(Engine):
+    READS_TEXT = True
+
+    def read_text(self, text, voice, config, stages):
+        yield from ()
+
+
+def voice(adapter=None, **config):
+    return TTSVoice(config=VoiceConfig.from_dict({**CONFIG, **config}), session=object(),
+                    adapter=adapter or Engine(), model_path="/models/demo.onnx")
+
+
+def said(spoken, text, *hooks, **config):
+    """The symbols of each utterance of *text*, as strings."""
+    return ["".join(u.symbols) for u in spoken.prepare(text, SynthesisConfig(hooks=hooks, **config))]
+
+
+def hook(point, function):
+    function.point = point
+    return function
+
+
+def suffix(text, context, mark="q"):
+    return text + mark
+
+
+suffix.point = "text"
+
+
+def upper_a(symbols, context, to="z"):
+    return [to if s == "a" else s for s in symbols]
+
+
+upper_a.point = "symbols"
+
+
+@pytest.fixture
+def installed(monkeypatch):
+    """``suffix`` and ``swap`` as installed packages register them; gives the groups that were read."""
+    entries = [EntryPoint("suffix", f"{__name__}:suffix", "phoonnx.hooks"),
+               EntryPoint("swap", f"{__name__}:upper_a", "phoonnx.hooks")]
+    groups = []
+
+    def entry_points(group):
+        groups.append(group)
+        return [e for e in entries if e.group == group]
+
+    monkeypatch.setattr("phoonnx.hooks.entry_points", entry_points)
+    load_hook.cache_clear()
+    yield groups
+    load_hook.cache_clear()
+
+
+def test_a_callable_text_hook_and_symbols_hook_change_the_input():
+    spoken = voice()
+    assert said(spoken, "banana.", suffix, upper_a) == ["bznznzq"]
+    (utterance,) = spoken.prepare("a", SynthesisConfig(hooks=[upper_a]))
+    assert list(utterance.ids) == spoken.tokenizer.tokenize(["z"])
+
+
+def test_a_name_resolves_through_the_entry_point_group(installed):
+    assert said(voice(), "banana", "suffix", "swap") == ["bznznzq"]
+    assert set(installed) == {"phoonnx.hooks"}
+
+
+def test_the_options_reach_the_hook(installed):
+    assert said(voice(), "banana", {"name": "suffix", "options": {"mark": "y"}},
+                {"name": "swap", "options": {"to": "o"}}) == ["bononoy"]
+
+
+def test_the_entry_points_are_read_once_for_each_name(installed):
+    spoken = voice()
+    for _ in range(3):
+        said(spoken, "a. b.", "swap")
+    assert installed == ["phoonnx.hooks"]
+
+
+def test_no_hook_reads_no_entry_point_and_gives_the_same_ids(installed):
+    spoken = voice()
+    ids = [u.ids for u in spoken.prepare("banana. cab.")]
+    assert ids == [u.ids for u in spoken.prepare("banana. cab.", SynthesisConfig(hooks=()))]
+    assert ids == [tuple(spoken.tokenizer.tokenize(list(s))) for s in ("banana", "cab")]
+    assert installed == []
+
+
+@pytest.mark.parametrize("marks, expected", [("12", "a12"), ("21", "a21")])
+def test_the_text_hooks_run_in_the_order_of_the_list(marks, expected):
+    seen = []
+    hooks = [hook("text", lambda text, context, mark=mark: text + mark) for mark in marks]
+    hooks.append(hook("text", lambda text, context: seen.append(text) or "b"))
+    assert said(voice(), "a", *hooks) == ["b"]
+    assert seen == [expected]
+
+
+def test_the_symbols_hooks_run_in_the_order_of_the_list():
+    to_b = hook("symbols", lambda symbols, context: ["b" if s == "a" else s for s in symbols])
+    to_c = hook("symbols", lambda symbols, context: ["c" if s == "b" else s for s in symbols])
+    assert said(voice(), "ab", to_b, to_c) == ["cc"]
+    assert said(voice(), "ab", to_c, to_b) == ["bc"]
+
+
+def test_a_text_hook_runs_before_the_phonetic_spellings():
+    spoken = voice()
+    spoken.phonetic_spellings = PhoneticSpellings({"cab": "taxi"})
+    seen = []
+    first = hook("text", lambda text, context: seen.append(text) or text.replace("car", "cab"))
+    assert said(spoken, "car", first) == ["taxi"]
+    assert said(spoken, "cab", first) == ["taxi"]
+    assert seen == ["car", "cab"]
+
+
+def test_the_context_names_the_call():
+    seen = []
+    text = hook("text", lambda value, context: seen.append(context) or value)
+    symbols = hook("symbols", lambda value, context: seen.append(context) or value)
+    list(voice().prepare("ab. cd.", SynthesisConfig(hooks=[text, symbols], language="pt-PT")))
+    assert [(c.lang, c.voice_name, c.engine, c.alphabet, c.sample_rate, c.text) for c in seen] == [
+        ("pt-PT", "demo", "phoonnx", "unicode", 16000, None),
+        ("pt-PT", "demo", "phoonnx", "unicode", 16000, "ab."),
+        ("pt-PT", "demo", "phoonnx", "unicode", 16000, "cd.")]
+    seen.clear()
+    list(voice().prepare("ab", SynthesisConfig(hooks=[text])))
+    assert seen[0].lang == "en-US"
+
+
+@pytest.mark.parametrize("method", ["synthesize", "stream", "synthesize_ssml"])
+def test_each_way_to_speak_runs_both_points(method):
+    spoken = voice()
+    list(getattr(spoken, method)("banana", SynthesisConfig(hooks=[suffix, upper_a])))
+    (request,) = spoken.adapter.requests
+    assert request.phoneme_ids[0].tolist() == spoken.tokenizer.tokenize(list("bznznzq"))
+
+
+def test_stream_runs_the_symbols_hook_as_the_utterance_is_read():
+    seen = []
+    record = hook("symbols", lambda symbols, context: seen.append(context.text) or symbols)
+    parts = voice().stream("ab. cd.", SynthesisConfig(hooks=[record]))
+    next(parts)
+    assert seen == ["ab."]
+
+
+def test_phonemic_input_runs_the_symbols_hook_and_no_text_hook():
+    assert said(voice(), "aba", suffix, upper_a, input_alphabet=Alphabet.UNICODE) == ["zbz"]
+
+
+def test_an_unknown_name_lists_the_installed_names(installed):
+    with pytest.raises(HookError, match=r"unknown hook 'nope'.*\['suffix', 'swap'\]"):
+        said(voice(), "a", "nope")
+
+
+@pytest.mark.parametrize("item, message", [
+    (len, "point attribute is None"),
+    (hook("audio", lambda value, context: value), "point attribute is 'audio'"),
+    ({"name": "suffix", "option": {}}, "keys 'name' and 'options'"),
+    ({"options": {}}, "keys 'name' and 'options'"),
+    ({"name": ["suffix"]}, "a str 'name'"),
+    ({"name": "suffix", "options": 3}, "a mapping 'options'"),
+    ({"name": "suffix", "options": None}, "a mapping 'options'"),
+    (3, "not 3"),
+])
+def test_an_item_that_is_no_hook_is_refused(installed, item, message):
+    with pytest.raises(HookError, match=message):
+        said(voice(), "a", item)
+
+
+def test_a_text_hook_returns_str():
+    with pytest.raises(HookError, match="returns str, not NoneType"):
+        said(voice(), "a", hook("text", lambda text, context: None))
+
+
+def test_a_symbol_outside_the_map_names_the_hook_and_the_symbol(installed):
+    with pytest.raises(HookError, match="hook swap: symbol 'Q' is not in the symbol map"):
+        said(voice(), "banana", {"name": "swap", "options": {"to": "Q"}})
+
+
+def test_the_map_check_comes_before_the_closest_phone():
+    phones = {"phoneme_type": "espeak", "alphabet": "ipa",
+              "phoneme_id_map": {"_": [0], "^": [1], "$": [2], "a": [3], "p": [4]}}
+    spoken = voice(**phones)
+    # without a hook the voice reads b as its closest phone
+    (utterance,) = spoken.prepare("b", SynthesisConfig(input_alphabet=Alphabet.IPA))
+    assert 4 in utterance.ids
+    add_b = hook("symbols", lambda symbols, context: symbols + ["b"])
+    with pytest.raises(HookError, match="symbol 'b'"):
+        said(spoken, "a", add_b, input_alphabet=Alphabet.IPA)
+
+
+def test_a_symbol_that_the_hook_got_can_be_outside_the_map():
+    keep = hook("symbols", lambda symbols, context: symbols)
+    assert said(voice(), "a9", keep) == ["a9"]
+
+
+def test_a_voice_with_side_streams_keeps_the_number_of_symbols():
+    class Segment:
+        phonemes, text, streams, ends_paragraph = ("a", "b"), "ab", {"stress": [1, 0]}, False
+
+    class Frontend:
+        def segments(self, text, stages, join_sentences):
+            return [Segment()]
+
+    own = voice().encoder
+    context = HookContext("en", "demo", "phoonnx", "unicode", 16000)
+
+    def encoded(*hooks):
+        _, resolved = resolve_hooks(hooks)
+        encoder = replace(own, frontend=Frontend(),
+                          rewrite=partial(run_symbol_hooks, resolved, context, own.tokenizer))
+        return list(encoder.encode("ab", SynthesisConfig()))
+
+    (utterance,) = encoded(upper_a)
+    assert utterance.symbols == ("z", "b")
+    assert utterance.ids == tuple(own.tokenizer.tokenize(["z", "b"]))
+    assert len(utterance.streams["stress"]) == len(utterance.ids)
+    with pytest.raises(HookError, match="must keep 2 symbols, not give 1"):
+        encoded(hook("symbols", lambda symbols, context: symbols[1:]))
+    with pytest.raises(HookError, match="must keep 2 symbols, not give 3"):
+        encoded(hook("symbols", lambda symbols, context: symbols + ["a"]))
+
+
+def test_an_utterance_with_no_symbols_left_is_not_read():
+    drop_b = hook("symbols", lambda symbols, context: [] if "b" in symbols else symbols)
+    assert said(voice(), "ab. cd.", drop_b) == ["cd"]
+    assert said(voice(), "ab", drop_b, input_alphabet=Alphabet.UNICODE) == []
+
+
+@pytest.mark.parametrize("adapter", [TextEngine, Reader])
+def test_an_engine_that_takes_no_symbols_refuses_a_symbols_hook(adapter):
+    with pytest.raises(HookError, match="hook .*upper_a.*takes no symbols"):
+        said(voice(adapter()), "a", upper_a)
+
+
+def test_an_engine_that_takes_no_symbols_runs_a_text_hook():
+    seen = []
+    record = hook("text", lambda text, context: seen.append(text) or text)
+    for adapter in (TextEngine(), Reader()):
+        list(voice(adapter).prepare("a", SynthesisConfig(hooks=[record])))
+    assert seen == ["a", "a"]
+
+
+def test_to_dict_and_from_dict_keep_names_and_options():
+    config = SynthesisConfig(hooks=["suffix", {"name": "swap", "options": {"to": "o"}}])
+    data = config.to_dict()
+    assert data["hooks"] == ["suffix", {"name": "swap", "options": {"to": "o"}}]
+    assert SynthesisConfig.from_dict(data) == config
+    assert SynthesisConfig.from_dict(data).hooks == ("suffix", {"name": "swap", "options": {"to": "o"}})
+    assert "hooks" not in SynthesisConfig().to_dict()
+
+
+def test_to_dict_refuses_a_callable():
+    with pytest.raises(ValueError, match="callable and has no plain-data form"):
+        SynthesisConfig(hooks=[suffix]).to_dict()
+
+
+def test_the_schema_reads_the_hooks_that_to_dict_writes():
+    import json
+    from pathlib import Path
+
+    import jsonschema
+
+    import phoonnx.config
+
+    schema = json.loads((Path(phoonnx.config.__file__).parent / "synthesis_config.schema.json").read_text())
+    jsonschema.validate(SynthesisConfig(hooks=["a", {"name": "b", "options": {"x": 1}}]).to_dict(), schema)
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate({"hooks": [{"options": {}}]}, schema)
+
+
+def test_a_second_hook_cannot_add_a_symbol_outside_the_map():
+    keep = hook("symbols", lambda symbols, context: symbols)
+    add = hook("symbols", lambda symbols, context: symbols + ["Q"])
+    with pytest.raises(HookError, match="symbol 'Q'"):
+        said(voice(), "a", keep, add)
+
+
+def test_a_hook_adds_a_space_only_on_a_voice_with_a_word_blank():
+    letters = {"_": [0], "^": [1], "$": [2], "a": [3], "#": [4]}
+    add_space = hook("symbols", lambda symbols, context: symbols + [" ", "a"])
+    spoken = voice(phoneme_id_map=letters, add_blank_word=True, blank_word="#")
+    (utterance,) = spoken.prepare("a", SynthesisConfig(hooks=[add_space]))
+    assert utterance.symbols == ("a", " ", "a")
+    assert 4 in utterance.ids
+    with pytest.raises(HookError, match="symbol ' '"):
+        said(voice(phoneme_id_map=letters), "a", add_space)
+
+
+@pytest.mark.parametrize("returned, kind", [(None, "NoneType"), ("ab", "str")])
+def test_a_symbols_hook_returns_a_list(returned, kind):
+    # None is what a hook gives that edits its list in place and returns nothing
+    with pytest.raises(HookError, match=f"returns a list of symbols, not {kind}"):
+        said(voice(), "a", hook("symbols", lambda symbols, context: returned))
+
+
+@pytest.mark.parametrize("hooks", ["suffix", {"name": "suffix"}, suffix])
+def test_hooks_is_a_list(hooks):
+    with pytest.raises(HookError, match=r"hooks is a list: give \[hook\]"):
+        SynthesisConfig(hooks=hooks)
+
+
+def test_phonemic_input_gives_the_symbols_hook_no_text():
+    seen = []
+    record = hook("symbols", lambda symbols, context: seen.append(context.text) or symbols)
+    said(voice(), "ab", record, input_alphabet=Alphabet.UNICODE)
+    assert seen == [None]
+
+
+def test_an_engine_that_reads_text_runs_a_symbols_hook_on_phonemic_input():
+    assert said(voice(Reader()), "aba", upper_a, input_alphabet=Alphabet.UNICODE) == ["zbz"]
+
+
+def test_the_voice_name_is_the_stem_of_the_model_file():
+    seen = []
+    record = hook("text", lambda text, context: seen.append(context.voice_name) or text)
+    said(voice(), "a", record)
+    unnamed = TTSVoice(config=VoiceConfig.from_dict(dict(CONFIG)), session=object(), adapter=Engine())
+    said(unnamed, "a", record)
+    assert seen == ["demo", "<voice>"]
+
+
+def test_each_language_of_a_multilingual_voice_runs_the_hooks():
+    spoken = multilingual_voice()
+    texts = []
+    record = hook("text", lambda text, context: texts.append(text) or text)
+    keep = hook("symbols", lambda symbols, context: symbols)
+    text = "O can corre pola rúa"
+    plain = said(spoken, text, language="gl")
+    assert plain != said(spoken, text)
+    assert said(spoken, text, record, keep, language="gl") == plain
+    assert texts == [text]
+
+
+@pytest.mark.parametrize("language", [0, "und"])
+def test_a_text_hook_is_refused_where_plain_text_reads_as_ipa(language):
+    spoken = multilingual_voice()
+    with pytest.raises(HookError, match="suffix.*reads plain text as IPA"):
+        said(spoken, "a", suffix, language=language)
+    # a symbols hook runs there, and phonemic input that the caller names is not plain text
+    assert said(spoken, "a", upper_a, language=language) == ["z"]
+    assert said(spoken, "a", suffix, language=language, input_alphabet=Alphabet.IPA) == ["a"]
+
+
+def test_a_text_hook_is_refused_for_a_voice_whose_own_language_is_id_0():
+    spoken = multilingual_voice()
+    spoken.config.lang_id_map = {"pt-PT": 0, "gl": 3}
+    with pytest.raises(HookError, match="reads plain text as IPA"):
+        said(spoken, "a", suffix)

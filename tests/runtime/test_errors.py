@@ -27,7 +27,7 @@ class TestErrorTaxonomy(unittest.TestCase):
              "ExportNotSupported", "PrecisionUnavailable",
              "UnsupportedVoiceLanguage", "VoiceExceedsMemoryBudget",
              "UnsupportedTokenizer", "UnsupportedSentencePieceModel", "NonFiniteAudioError",
-             "UnknownVoice"},
+             "UnknownVoice", "HookError"},
         )
 
     def test_resource_refusal_is_distinguishable_from_a_config_defect(self):

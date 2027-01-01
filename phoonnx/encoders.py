@@ -77,6 +77,8 @@ class SymbolEncoder:
 
     frontend: TextFrontend
     tokenizer: Any
+    rewrite: Optional[Callable[[Sequence[str], Optional[str], bool], List[str]]] = None
+    """The symbols hooks of a call: ``(symbols, text, one_per_symbol)`` to the symbols to tokenize."""
 
     def encode(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
         stages = stages_of(config)
@@ -84,17 +86,26 @@ class SymbolEncoder:
         for segment in self.frontend.segments(text, stages, join_sentences=join):
             if not segment.phonemes:
                 continue
+            symbols = list(segment.phonemes)
             streams = {name: list(values) for name, values in segment.streams.items()
                        if name in SIDE_STREAMS}
+            if self.rewrite is not None:
+                symbols = self.rewrite(symbols, segment.text, bool(streams))
+                if not symbols:
+                    continue
             if streams:
-                ids, streams = self.tokenizer.tokenize_with_streams(list(segment.phonemes), streams)
+                ids, streams = self.tokenizer.tokenize_with_streams(symbols, streams)
             else:
-                ids = self.tokenizer.tokenize(list(segment.phonemes))
+                ids = self.tokenizer.tokenize(symbols)
             if ids:
-                yield Utterance(text=segment.text, symbols=tuple(segment.phonemes), ids=tuple(ids),
+                yield Utterance(text=segment.text, symbols=tuple(symbols), ids=tuple(ids),
                                 streams=streams, ends_paragraph=segment.ends_paragraph)
 
     def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Iterator[Utterance]:
+        if self.rewrite is not None:
+            symbols = self.rewrite(symbols, None, False)
+            if not symbols:
+                return
         yield Utterance(text=None, symbols=tuple(symbols), ids=tuple(self.tokenizer.tokenize(list(symbols))))
 
 

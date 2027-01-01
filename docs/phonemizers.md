@@ -247,4 +247,4 @@ Multilingual and neural backends include eSpeak, [gruut](https://github.com/rhas
 
 ---
 
-[← Configuration reference](configuration.md) · [Home](index.md) · [Alphabet conversion model →](alphabet_model.md)
+[← Hooks](hooks.md) · [Home](index.md) · [Alphabet conversion model →](alphabet_model.md)
