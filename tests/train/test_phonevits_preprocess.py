@@ -27,13 +27,16 @@ ROWS = [
 # config.json fields that name the installed versions or the temp dir, not the corpus
 VOLATILE_CONFIG_KEYS = {"dataset", "phoonnx_version", "phonemizer_registry_version", "phonemizer_identity"}
 
-# The output of origin/dev (before --phonevits) for ROWS, with the temp dir as TMP.
+# The output without --phonevits for ROWS, with the temp dir as TMP.
 DEV_JSONL = (
     '{"text": "ol\u00e1 mundo", "audio_path": "a.wav", "speaker": null, "speaker_id": null, "phonemes": ["o", "l", "\u00e1", " ", "m", "u", "n", "d", "o"], "phoneme_ids": [1, 0, 13, 0, 10, 0, 18, 0, 3, 0, 11, 0, 17, 0, 12, 0, 6, 0, 13, 0, 2], "audio_norm_path": null, "audio_spec_path": null, "d_vector_path": null, "language_id": null, "f0_path": null, "row_id": "a.wav", "extras": {}}\n'
     '{"text": "O gato dorme.", "audio_path": "b.wav", "speaker": null, "speaker_id": null, "phonemes": ["o", " ", "g", "a", "t", "o", " ", "d", "o", "r", "m", "e", "."], "phoneme_ids": [1, 0, 13, 0, 3, 0, 8, 0, 5, 0, 16, 0, 13, 0, 3, 0, 6, 0, 13, 0, 14, 0, 11, 0, 7, 0, 4, 0, 2], "audio_norm_path": null, "audio_spec_path": null, "d_vector_path": null, "language_id": null, "f0_path": null, "row_id": "b.wav", "extras": {}}\n'
     '{"text": "sim - n\u00e3o", "audio_path": "c.wav", "speaker": null, "speaker_id": null, "phonemes": ["s", "i", "m", " ", "n", "\u00e3", "o"], "phoneme_ids": [1, 0, 15, 0, 9, 0, 11, 0, 3, 0, 12, 0, 19, 0, 13, 0, 2], "audio_norm_path": null, "audio_spec_path": null, "d_vector_path": null, "language_id": null, "f0_path": null, "row_id": "c.wav", "extras": {}}\n'
 )
 DEV_CONFIG = {
+    # the symbols of the "phonemes" of DEV_JSONL, counted by hand
+    "phoneme_counts": {" ": 4, ".": 1, "a": 1, "d": 2, "e": 1, "g": 1, "i": 1, "l": 1, "m": 3, "n": 2, "o": 6,
+                       "r": 1, "s": 1, "t": 1, "u": 1, "\u00e1": 1, "\u00e3": 1},
     "audio": {
         "sample_rate": 22050,
         "quality": "out"
