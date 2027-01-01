@@ -54,8 +54,9 @@ class Encoder(Protocol):
     def encode(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
         """The utterances of *text*, one per engine call. An utterance with no ids is not yielded."""
 
-    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Utterance:
-        """The utterance of symbols that are already phonemic, with no frontend pass."""
+    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Iterator[Utterance]:
+        """The utterances of symbols that are already phonemic, one per engine call, with no
+        frontend pass. An utterance can have no ids."""
 
 
 def stages_of(config: SynthesisConfig) -> Stages:
@@ -89,8 +90,8 @@ class SymbolEncoder:
                 yield Utterance(text=segment.text, symbols=tuple(segment.phonemes), ids=tuple(ids),
                                 streams=streams)
 
-    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Utterance:
-        return Utterance(text=None, symbols=tuple(symbols), ids=tuple(self.tokenizer.tokenize(list(symbols))))
+    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Iterator[Utterance]:
+        yield Utterance(text=None, symbols=tuple(symbols), ids=tuple(self.tokenizer.tokenize(list(symbols))))
 
 
 @dataclass(frozen=True)
@@ -122,8 +123,15 @@ class TextEncoder:
                 if ids:
                     yield Utterance(text=segment.text, symbols=None, ids=tuple(ids))
 
-    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Utterance:
-        """A text engine reads symbols as the text they spell."""
+    def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Iterator[Utterance]:
+        """A text engine reads symbols as the text they spell, one utterance per id list.
+
+        ``tokenize`` does not tell where it cut the text. An utterance holds the text and the
+        symbols only when it is the one utterance of them.
+        """
         text = "".join(symbols)
-        ids = [i for chunk in self.tokenize(text, config) for i in chunk]
-        return Utterance(text=text, symbols=tuple(symbols), ids=tuple(ids))
+        id_lists = self.tokenize(text, config)
+        whole = len(id_lists) == 1
+        for ids in id_lists:
+            yield Utterance(text=text if whole else None, symbols=tuple(symbols) if whole else None,
+                            ids=tuple(ids))

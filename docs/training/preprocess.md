@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: every phoonnx_train.preprocess flag, the files it writes and the fine-tuning phoneme map
-source: phoonnx_train/preprocess.py:cli, phoonnx_train/dataset_loaders.py, phoonnx_train/quality_filter.py, phoonnx/config.py:voice_frontend
+source: phoonnx_train/preprocess/command.py:cli, phoonnx_train/dataset_loaders.py, phoonnx_train/quality_filter.py, phoonnx/config.py:voice_frontend
 generated: no
 verify: ! comm -3 <(grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' docs/training/preprocess.md | sort -u) <(.venv/bin/python -m phoonnx_train.preprocess --help | grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' | sort -u) | grep . && .venv/bin/python -c "import re, sys; import phoonnx_train.dataset_loaders as L; from phoonnx_train.preprocess import cli; cols = {'--text-column': L.DEFAULT_TEXT_COLUMNS, '--audio-column': L.DEFAULT_AUDIO_COLUMNS, '--speaker-column': L.DEFAULT_SPEAKER_COLUMNS, '--phonemes-column': (), '--lang-column': ()}; show = lambda p, o: (', '.join(cols[o]) or 'unset') if o in cols else ('on' if p.default is True else 'off') if p.is_flag else '\"\"' if p.default == '' else str(p.default) if isinstance(p.default, (str, int, float)) else 'none'; want = {o: show(p, o) for p in cli.params for o in p.opts}; rows = [[c.strip() for c in r.split('|')[1:-1]] for r in open('docs/training/preprocess.md').read().splitlines() if r.startswith('| \x60-')]; got = [(re.search(r'--[a-z][a-z0-9-]*', r[0]).group(), r[1].replace('\x60', '')) for r in rows if len(r) == 3 and '<' not in r[1] and (r[1].startswith('\x60') or r[1] in ('on', 'off', 'none', 'unset'))]; bad = [(f, v, want.get(f)) for f, v in got if want.get(f) != v and not (v == 'unset' and want.get(f) == 'none')]; print(len(got), 'defaults checked', bad); sys.exit(bool(bad))"
 see: datasets.md, training.md, ../phonemizers.md
@@ -56,6 +56,8 @@ Hugging Face and Parquet audio columns often hold embedded bytes and not a path.
 | Option | Description |
 |---|---|
 | `--resume` | Skip the rows that an existing output `dataset.jsonl` holds, by row id or audio path, and add only the other rows. Writes are atomic. You cannot use it together with `--corpus-only-map` or `--segment-map` |
+
+A resume keeps the `phoneme_id_map` of the existing `config.json` and adds only new symbols after its highest id. It stops with a usage error when `config.json` is missing, has no map or gives a symbol a value that is not one id, and when the map lacks an id of a kept row. It also stops when `--language`, `--phoneme-type` or `--alphabet` differs from `lang_code`, `phoneme_type` or `alphabet` of `config.json`, and when `--prev-config` does not give the ids of the map.
 
 ## Phonemization
 

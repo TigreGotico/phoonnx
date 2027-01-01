@@ -125,7 +125,7 @@ therefore sets `phoneme_type: cotovia`, `alphabet: cotovia` and
 `phonemizer_model: stress`. The vocabulary is the 69-symbol Galician phoneset of the
 upstream `phoneme_token_maps.json`, not the 178-symbol espeak set of the other
 StyleTTS2 voices. `scripts/conversion/styletts2/gl_vocab.py` builds that vocabulary,
-and `tests/test_styletts2.py` checks it.
+and `tests/engines/test_styletts2.py` checks it.
 
 The tokenizer folds the multi-character Cotovia forms onto the single ids that the
 model learned: `rr` becomes `R`, `tS` becomes `W`, and a stressed vowel `V^` becomes the

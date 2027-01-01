@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: which training data preprocess reads, how it finds audio and speakers, and how to filter bad clips
-source: phoonnx_train/dataset_loaders.py, phoonnx_train/preprocess.py:cli, phoonnx_train/quality_filter.py
+source: phoonnx_train/dataset_loaders.py, phoonnx_train/preprocess/command.py:cli, phoonnx_train/quality_filter.py
 generated: no
 verify: .venv/bin/python -c "import re, sys; import phoonnx_train.dataset_loaders as L; from phoonnx_train import quality_filter as Q; p = open('docs/training/datasets.md').read(); cols = {'--text-column': L.DEFAULT_TEXT_COLUMNS, '--audio-column': L.DEFAULT_AUDIO_COLUMNS, '--speaker-column': L.DEFAULT_SPEAKER_COLUMNS}; bad = [f for f, c in cols.items() if not re.search(re.escape(f) + r'\x60 \|[^|]*\| ' + re.escape(', '.join(chr(96) + x + chr(96) for x in c)) + r' \|', p)]; table = p.split(chr(10) + '## Quality filtering')[1].split(chr(10) + '### ')[0]; names = set(re.findall(r'\x60([a-z_]+)\x60', ' '.join(r.split('|')[1] for r in table.splitlines() if r.startswith('| \x60')))); bad += sorted(names ^ set(Q._SCORER_REGISTRY)); print(bad); sys.exit(bool(bad))"
 see: preprocess.md, quickstart.md
@@ -153,7 +153,7 @@ The metrics take time to calculate, `wer` most of all. You can keep the values a
 
 ## Resuming an interrupted run
 
-`--resume` skips the rows that an existing `dataset.jsonl` already holds, by row id or audio path, and adds only the other rows. Preprocess writes to a temporary file and renames it, so an interrupted run does not leave a half-written manifest.
+`--resume` skips the rows that an existing `dataset.jsonl` already holds, by row id or audio path, and adds only the other rows. Preprocess writes to a temporary file and renames it, so an interrupted run does not leave a half-written manifest. The kept rows keep their phoneme ids: see [Preprocess: Resuming](preprocess.md#resuming).
 
 You cannot use `--resume` together with `--corpus-only-map`, because the rows already written cannot rebuild the corpus-only phoneme map. Preprocess stops with an error when you give both.
 

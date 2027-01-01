@@ -70,7 +70,6 @@ from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 
 import numpy as np
 import onnxruntime
-from quebra_frases import span_indexed_sentence_tokenize
 
 from phoonnx.engines._sampling import apply_repetition_penalty
 from phoonnx.engines._sampling import softmax
@@ -227,7 +226,8 @@ class NeuTTSAdapter(BaseOnnxAdapter):
     #: hard ceiling on the AR loop; NeuCodec runs at 50 tokens/s, so 600 is ~12 s
     MAX_NEW_TOKENS = 600
     #: characters of target text per model call (upstream's chunk budget)
-    MAX_CHUNK_CHARS = 200
+    max_utterance_len = 200
+    paragraphs_end_pieces = False  # the model is not stable on a call of a few words
 
     def __init__(self):
         self.codec: Optional[onnxruntime.InferenceSession] = None
@@ -257,7 +257,7 @@ class NeuTTSAdapter(BaseOnnxAdapter):
             "top_k": 50.0,
             "repetition_penalty": 1.3,
             "max_new_tokens": float(self.MAX_NEW_TOKENS),
-            "max_chunk_chars": float(self.MAX_CHUNK_CHARS),
+            "max_chunk_chars": float(self.max_utterance_len),
         }
 
     def configure(self, voice_config: Any) -> None:
@@ -348,51 +348,6 @@ class NeuTTSAdapter(BaseOnnxAdapter):
             self._ref_phones[name] = self._espeak(preset.get("text", "")).strip()
         return self._ref_phones[name]
 
-    def chunk_text(self, text: str, max_chars: int) -> List[str]:
-        """Pack whole sentences up to ``max_chars`` per model call.
-
-        The LM degrades on long prompts, so upstream splits before synthesizing.
-        Sentences come from the same ``quebra_frases`` splitter the rest of phoonnx uses;
-        an over-long single sentence is split on word boundaries rather than dropped.
-        """
-        text = (text or "").strip()
-        if not text:
-            return []
-        if len(text) <= max_chars:
-            return [text]
-        chunks: List[str] = []
-        current = ""
-        previous_end = None
-        for start, end, _ in span_indexed_sentence_tokenize(text) or [(0, len(text), text)]:
-            sentence = text[start:end].strip()
-            if not sentence:
-                continue
-            # no space between sentences where the text has none (Chinese, Japanese)
-            joint = "" if start == previous_end else " "
-            previous_end = end
-            pieces = [sentence]
-            if len(sentence) > max_chars:
-                pieces, word_chunk = [], ""
-                for word in sentence.split():
-                    if word_chunk and len(word_chunk) + 1 + len(word) > max_chars:
-                        pieces.append(word_chunk)
-                        word_chunk = word
-                    else:
-                        word_chunk = f"{word_chunk} {word}".strip()
-                if word_chunk:
-                    pieces.append(word_chunk)
-            for index, piece in enumerate(pieces):
-                separator = joint if index == 0 else " "
-                if current and len(current) + len(separator) + len(piece) > max_chars:
-                    chunks.append(current)
-                    current = ""
-                if current:
-                    current += separator
-                current += piece
-        if current:
-            chunks.append(current)
-        return chunks
-
     def build_prompt(self, target_phones: str, reference_phones: str = "",
                      reference_codes: Optional[List[int]] = None) -> str:
         """The exact prompt string the checkpoint was fine-tuned on."""
@@ -414,9 +369,6 @@ class NeuTTSAdapter(BaseOnnxAdapter):
         """
         if self.tokenizer is None:
             raise RuntimeError("NeuTTS voice missing tokenizer_path in engine_params")
-        budget = int(self.MAX_CHUNK_CHARS)
-        if syn_config is not None:
-            budget = int(syn_config.extra.get("max_chunk_chars", budget))
         preset = self.resolve_preset(voice, syn_config)
         ref_phones, ref_codes = "", None
         if preset is not None:
@@ -424,7 +376,7 @@ class NeuTTSAdapter(BaseOnnxAdapter):
             ref_phones = self.reference_phones(name, preset)
             ref_codes = preset.get("codes")
         prompts = [self.build_prompt(self._espeak(chunk).strip(), ref_phones, ref_codes)
-                   for chunk in self.chunk_text(text, max(1, budget))]
+                   for chunk in self.utterances(text, syn_config)]
         return [list(self.tokenizer.encode(p).ids) for p in prompts]
 
     # ------------------------------------------------------------------
