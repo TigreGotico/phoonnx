@@ -39,6 +39,7 @@ python -m phoonnx_train.preprocess --input-dir SRC --output-dir DST --language L
 - With `--prev-config`, the counts are those of the earlier `config.json` plus those of this dataset, and `prev_phoneme_counts` records the earlier ones, so that a resume adds them one time. When the earlier `config.json` has no counts, `prev_phoneme_counts` is `null`, `phoneme_counts` is absent and preprocess logs a warning, because synthesis replaces a symbol that has no count and what the earlier voice learned is not known.
 - A resume of a dataset whose `config.json` has neither `phoneme_counts` nor `prev_phoneme_counts` writes no `phoneme_counts` and logs a warning, unless it has `--prev-config`, because such a dataset can be a fine-tune.
 - With `--phonevits`, `config.json` has neither key.
+- The [x-vits training stages](engines/xvits.md#the-stage-scripts) read text as preprocess writes it and replace no symbol (`VoiceText` — `phoonnx_train/xvits/text.py`). Synthesis with the voice reads the key and replaces symbols.
 
 To add the key to a voice `config.json` that does not have it, run `python scripts/backfill_phoneme_counts.py config.json dataset.jsonl` from the repository root. It counts with the same function, and its help shows the mode that only checks the key. A fine-tuned dataset needs `--prev-config`, the `config.json` of the earlier voice, unless its own `config.json` has `prev_phoneme_counts`.
 
