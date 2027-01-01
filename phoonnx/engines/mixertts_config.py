@@ -9,7 +9,7 @@ mirrored config, so no Mixer-TTS code is needed at runtime.
 The vocoder (the model's paired Vocos / HiFi-GAN) is supplied separately via
 ``engine_params['vocoder_path']`` / the voice-index ``vocoder_url``.
 """
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from phoonnx.config import Alphabet, Engine, PhonemeType, VoiceConfig
 from phoonnx.tokenizer import BlankBetween, TTSTokenizer, Vocabulary
@@ -28,6 +28,7 @@ def voice_config_from_mixer(
     num_speakers: int = 1,
     word_sep_token: str = " ",
     engine: Engine = Engine.MIXERTTS,
+    keep_punctuation: Optional[bool] = None,
 ) -> VoiceConfig:
     """
     Build a :class:`VoiceConfig` from a Mixer-TTS / FastPitch ordered symbol list.
@@ -36,7 +37,13 @@ def voice_config_from_mixer(
     pass ``phoneme_type=mantoq``, ``alphabet=buckwalter``, the ``_+_`` separator
     and their 44-symbol table; ``engine`` selects Mixer-TTS vs FastPitch (same
     FastSpeech-style contract).
+
+    ``keep_punctuation`` defaults to False for ``mantoq``, as in the published
+    Arabic configs (the best value for those models is not measured), and to True
+    otherwise.
     """
+    if keep_punctuation is None:
+        keep_punctuation = phoneme_type != PhonemeType.MANTOQ
     char2idx = {s: i for i, s in enumerate(symbols)}
     pad = symbols[0] if symbols else _MIXER_PAD
     tok = TTSTokenizer(
@@ -51,4 +58,4 @@ def voice_config_from_mixer(
         blank_between=BlankBetween.TOKENS_AND_WORDS,
         blank_at_start=False, blank_at_end=False,
         pad_token=pad, blank_token=pad, bos_token=None, eos_token=None,
-        word_sep_token=word_sep_token)
+        word_sep_token=word_sep_token, keep_punctuation=keep_punctuation)

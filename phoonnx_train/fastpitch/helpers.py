@@ -1,3 +1,4 @@
+# average_over_durations is changed code of NVIDIA NeMo (Apache-2.0 and BSD-3-Clause): see NOTICE.
 """
 Alignment helpers for the vendored ForwardTTS.
 

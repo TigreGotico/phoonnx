@@ -14,6 +14,7 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | `phoonnx/request.py` | The engine request of one id sequence: parameters, speaker, language, pitch keys |
 | `phoonnx/postprocess.py` | The pace and level of the engine's audio, then voice conversion and super-resolution |
 | `phoonnx/language_readers.py`, `phoonnx/provenance.py` | The phonemizer of each language of a multilingual voice, and the check of the phonemizer of training |
+| `phoonnx/hooks.py` | The hooks of a call: their names, their context and the `text` and `symbols` points |
 | `phoonnx/phonemic.py` | Input that is already phonemes, inline `[[...]]` blocks |
 | `phoonnx/closest_symbol.py` | The closest phone for a symbol that an IPA voice lacks |
 | `phoonnx/audio.py`, `phoonnx/audio_fx.py` | `AudioChunk`, levelling and WAV output; the numpy audio effects of SSML, the time stretch and the loudness target |
@@ -32,10 +33,12 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | `phoonnx/cli.py`, `phoonnx/opm.py` | The `phoonnx-voices` command and the `ovos-tts-plugin-phoonnx` plugin |
 | `phoonnx/errors.py`, `phoonnx/util.py`, `phoonnx/log.py` | The typed failures; the language-tag helpers; the logger |
 | `phoonnx_train/` | `preprocess/`, `train.py` (options in `train_settings.py`), `export_onnx.py`, `eval_loop.py` with `evaluation/`, `alignment_search.py` (alignment paths and masks), the training engine registry and its modules in `engines/`, the model packages of the engines (such as `vits/`), the separate MOSS-TTS-Nano trainer in `mosstts/`, the `vocos/` vocoder trainer and the audio trim in `norm_audio/` |
-| `scripts/` | `engine_matrix.py`, `voices_md.py`, `voice_sweep.py`, `bench_latency.py`, `model_card.py`, `voice_qa.py`, `build_voice_table.py`, `index_licenses.py`, `download_sizes.py`, `split_mirrors.py`, `vc_gate.py`, `id_parity_fixture.py`, `make_sentencepiece_fixtures.py`, the card example package `card_examples/` and the model conversion scripts |
+| `scripts/` | `engine_matrix.py`, `voices_md.py`, `voice_sweep.py`, `bench_latency.py`, `model_card.py`, `build_voice_table.py`, `index_licenses.py`, `download_sizes.py`, `split_mirrors.py`, `vc_gate.py`, `id_parity_fixture.py`, `make_sentencepiece_fixtures.py`, `backfill_phoneme_counts.py`, the card example package `card_examples/` and the model conversion scripts |
 | `docs/` | User and contributor docs. [docs/index.md](docs/index.md) lists every page. |
 
 The phonemizers are in other packages: `scriptconv` (Apache-2.0), `scriptconv-copyleft` (GPL) and `scriptconv-nonfree` (non-commercial). Change a phonemizer in its own repository. See [Phonemizers](docs/phonemizers.md).
+
+A new text step goes to `scriptconv` too. A text step takes text and gives text, and needs no voice and no audio. Examples are a sentence split, a rule for a line break and a repair of quotes. Add such a step there and call it from phoonnx. Do not add it to phoonnx.
 
 ## Setup and tests
 

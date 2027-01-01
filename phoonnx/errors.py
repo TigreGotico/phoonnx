@@ -33,6 +33,8 @@ A *bad synthesis* is a model that ran but returned NaN or infinite samples:
 :class:`NonFiniteAudioError`. Written as int16 they become silence, so phoonnx
 raises instead of returning audio that only looks like a result.
 
+A *bad hook* is a hook of the user that a call cannot run: :class:`HookError`.
+
 A voice that cannot load is a :class:`VoiceLoadError`; a frontend that does
 not fit the voice and a config in a format phoonnx does not read are its two
 named cases. A voice that an export target cannot hold is
@@ -52,6 +54,7 @@ if TYPE_CHECKING:
 __all__ = [
     "ExportNotSupported",
     "FrontendMismatchError",
+    "HookError",
     "NonFiniteAudioError",
     "PhoonnxError",
     "PrecisionUnavailable",
@@ -110,6 +113,11 @@ class UnknownVoice(PhoonnxError, KeyError):
 class ExportNotSupported(PhoonnxError):
     """The export target cannot hold this voice, for example a phonemizer or
     an engine the target lacks."""
+
+
+class HookError(PhoonnxError, ValueError):
+    """A hook is unknown or wrongly declared, returns a value that its point does not
+    allow, or is a symbols hook on an engine that takes no symbols."""
 
 
 class NonFiniteAudioError(PhoonnxError, RuntimeError):

@@ -417,11 +417,14 @@ class VitsTrainingEngine(BaseTrainingEngine):
         return model
 
     def resumes_training_state(self, model: "pl.LightningModule", checkpoint: Dict[str, Any]) -> bool:
-        """False for a checkpoint without the language embedding or a prosody layer
-        of *model*: these are parameters that the optimizer state of the checkpoint
-        does not have."""
+        """False when the optimizer state of the checkpoint counts other parameters than *model*
+        has: *model* has a language embedding or a prosody layer that the checkpoint does not
+        have, or the checkpoint is of a Piper model with a second discriminator."""
+        from phoonnx_train.vits.lightning import PIPER_EXTRA_DISCRIMINATOR
+
         state_dict = checkpoint["state_dict"]
-        return not (_adds_language_embedding(model, state_dict) or _adds_prosody(model, state_dict))
+        return not (_adds_language_embedding(model, state_dict) or _adds_prosody(model, state_dict)
+                    or any(key.startswith(PIPER_EXTRA_DISCRIMINATOR) for key in state_dict))
 
     @staticmethod
     def checkpoint_model(checkpoint_path: Path) -> "pl.LightningModule":

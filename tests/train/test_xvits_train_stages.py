@@ -149,6 +149,33 @@ class TextTest(unittest.TestCase):
                     self.assertEqual(voice.ids(row["text"]), row["phoneme_ids"])
                     self.assertEqual(voice.read(row["text"])[0], row["phoneme_ids"])
 
+    def test_held_out_ids_are_those_of_preprocessing_after_a_fine_tune(self):
+        """As the recipe: two runs with the base voice; a held-out phone is in neither set."""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            base, _ = _preprocess(root / "base", SENTENCES)
+            train, _ = _preprocess(root / "train", SENTENCES, "--prev-config", str(base / "config.json"))
+            dev, rows = _preprocess(root / "dev", ["go in the car"], "--prev-config", str(base / "config.json"))
+            config = train / "config.json"
+            written = config.read_bytes()
+            self.assertNotIn("ɡ", json.loads(written)["phoneme_counts"])
+            voice = VoiceText(config)
+            ids, words = voice.read(rows[0]["text"])
+            self.assertEqual(config.read_bytes(), written)
+        self.assertEqual([voice.id_to_symbol[i] for i, w in zip(ids, words) if w == 0 and i != voice.pad_id][0], "ɡ")
+        self.assertEqual(ids, rows[0]["phoneme_ids"])
+
+    def test_a_phone_outside_the_map_is_left_out_as_preprocessing_leaves_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            base, _ = _preprocess(root / "base", SENTENCES)
+            config = json.loads((base / "config.json").read_text(encoding="utf-8"))
+            del config["phoneme_id_map"]["ɡ"]
+            (base / "config.json").write_text(json.dumps(config), encoding="utf-8")
+            data, rows = _preprocess(root / "dev", ["go in the car"], "--prev-config", str(base / "config.json"))
+            voice = VoiceText(data / "config.json")
+        self.assertEqual(voice.read(rows[0]["text"])[0], rows[0]["phoneme_ids"])
+
     def test_each_token_has_the_word_it_came_from(self):
         with tempfile.TemporaryDirectory() as d:
             data, _ = _preprocess(Path(d), SENTENCES)

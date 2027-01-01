@@ -1,3 +1,4 @@
+# The alignment network is changed code of NVIDIA NeMo (Apache-2.0): see NOTICE.
 """
 Alignment network for unsupervised duration learning.
 
