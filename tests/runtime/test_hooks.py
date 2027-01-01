@@ -11,6 +11,7 @@ from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.errors import HookError
 from phoonnx.hooks import HookContext, load_hook, resolve_hooks, run_symbol_hooks
+from phoonnx.reading import with_voice_defaults
 from phoonnx.spellings import PhoneticSpellings
 from phoonnx.voice import TTSVoice
 from tests.runtime.test_phonemizer_by_lang import _voice as multilingual_voice
@@ -135,6 +136,13 @@ def test_the_symbols_hooks_run_in_the_order_of_the_list():
     to_c = hook("symbols", lambda symbols, context: ["c" if s == "b" else s for s in symbols])
     assert said(voice(), "ab", to_b, to_c) == ["cc"]
     assert said(voice(), "ab", to_c, to_b) == ["bc"]
+
+
+@pytest.mark.parametrize("alphabet, expected", [(None, "a taxi"), (Alphabet.UNICODE, "a cab")])
+def test_the_phonetic_spellings_rewrite_plain_text_only(alphabet, expected):
+    spoken = voice()
+    spoken.phonetic_spellings = PhoneticSpellings({"cab": "taxi"})
+    assert ["".join(u.symbols) for u in spoken.prepare("a cab", SynthesisConfig(input_alphabet=alphabet))] == [expected]
 
 
 def test_a_text_hook_runs_before_the_phonetic_spellings():
@@ -328,7 +336,7 @@ def test_a_symbols_hook_returns_a_list(returned, kind):
         said(voice(), "a", hook("symbols", lambda symbols, context: returned))
 
 
-@pytest.mark.parametrize("hooks", ["suffix", {"name": "suffix"}, suffix])
+@pytest.mark.parametrize("hooks", ["suffix", {"name": "suffix"}, suffix, None])
 def test_hooks_is_a_list(hooks):
     with pytest.raises(HookError, match=r"hooks is a list: give \[hook\]"):
         SynthesisConfig(hooks=hooks)
@@ -374,6 +382,18 @@ def test_a_text_hook_is_refused_where_plain_text_reads_as_ipa(language):
     # a symbols hook runs there, and phonemic input that the caller names is not plain text
     assert said(spoken, "a", upper_a, language=language) == ["z"]
     assert said(spoken, "a", suffix, language=language, input_alphabet=Alphabet.IPA) == ["a"]
+
+
+@pytest.mark.parametrize("change, language", [
+    ({"lang_code": "fr-FR"}, None),  # the language of the voice is not in its map
+    ({"phonemizer_identity_by_lang": {}}, 0),  # one phonemizer reads each language
+    ({}, 3),
+    ({}, "gl"),
+])
+def test_a_text_hook_is_not_refused_where_a_phonemizer_reads_the_text(change, language):
+    config = replace(multilingual_voice().config, **change)
+    asked = SynthesisConfig(hooks=[suffix], language=language)
+    assert with_voice_defaults(config, asked).hooks == (suffix,)
 
 
 def test_a_text_hook_is_refused_for_a_voice_whose_own_language_is_id_0():

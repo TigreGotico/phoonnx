@@ -546,9 +546,10 @@ class SynthesisConfig:
     or a callable. See ``docs/hooks.md``."""
 
     def __post_init__(self):
-        if isinstance(self.hooks, (str, Mapping)) or callable(self.hooks):
-            raise HookError(f"hooks is a list: give [hook], not {self.hooks!r}")
-        object.__setattr__(self, "hooks", tuple(self.hooks))
+        if self.hooks != ():
+            if self.hooks is None or isinstance(self.hooks, (str, Mapping)) or callable(self.hooks):
+                raise HookError(f"hooks is a list: give [hook], not {self.hooks!r}")
+            object.__setattr__(self, "hooks", tuple(self.hooks))
         object.__setattr__(self, "stages", _as_group(Stages, self.stages))
         object.__setattr__(self, "reference", _as_group(SpeakerReference, self.reference))
         if isinstance(self.audio, Mapping):
