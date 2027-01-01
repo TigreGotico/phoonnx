@@ -477,7 +477,7 @@ families. See [Engine architecture](engines.md), [Voice cloning](cloning.md) and
 | `phoneme_type` | `PhonemeType` \| `None` | Phonemizer type. A voice with a `config_url` reads it from its config, and the index value is for search only. A voice with no config reads it here. |
 | `alphabet` | `Alphabet` \| `None` | Phoneme alphabet. The same rule as `phoneme_type` applies. |
 | `engine` | `Engine` \| `None` | TTS engine the voice was trained with |
-| `keep_punctuation` | `bool` \| `None` | `true` for a model trained with clause punctuation whose config does not say so, as the Kokoro voices. Without it, such a voice reads a question as a statement and no comma as a pause. A config that states `keep_punctuation` wins. |
+| `keep_punctuation` | `bool` \| `None` | `true` for a model trained with clause punctuation whose config does not say so, as the Kokoro voices. Without it, such a voice reads a question as a statement and no comma as a pause. A config that states `keep_punctuation` wins. Do not set it when the text cleaner of the training changed a mark, as the Coqui cleaners that write `:` and `;` as `,`: the model did not learn the id of that mark. |
 | `vocoder_url` | `str` \| `None` | Separate vocoder ONNX (two-stage engines) |
 | `vocoder_config_url` | `str` \| `None` | Vocoder `vocoder.json` parameters |
 | `vocoder_type` | `str` \| `None` | Vocoder implementation (`vocos`, `wavenext`, `hifigan`, `melgan`, `raw`, `griffinlim`) |

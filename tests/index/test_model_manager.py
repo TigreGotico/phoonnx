@@ -1196,12 +1196,42 @@ class TestIndexPunctuation(HubTestCase):
         self.assertFalse(self.keeps(stated=False, keep_punctuation=True))
         self.assertTrue(self.keeps(stated=True, keep_punctuation=False))
 
-    def test_every_english_and_french_kokoro_voice_keeps_punctuation(self):
-        index_dir = Path(__file__).resolve().parents[1] / "phoonnx" / "voice_index"
-        entries = json.loads((index_dir / "styletts2.json").read_text(encoding="utf-8"))
-        kokoro = {k: v for k, v in entries.items() if k.startswith("kokoro") and v["lang"][:2] in ("en", "fr")}
-        self.assertGreater(len(kokoro), 40)
-        self.assertEqual([k for k, v in kokoro.items() if v.get("keep_punctuation") is not True], [])
+    # The voices whose model learned the marks, by index file. A new mark needs the same proof:
+    # the text step of the training keeps ", . ? ! : ;" as they are.
+    MARKED = {
+        "ghananlp.json": {"ghananlpcommunity/poto-tts-kokoro-gh"},
+        "optispeech.json": {f"hf_community/mush42/optispeech-{name}" for name in (
+            "lightspeech-en-us-emily", "lightspeech-en-us-mike", "convnext-en-us-emily")},
+        "styletts2.json": {
+            "ddatt/en-styletts2", "kokoro/af", "kokoro/ff_siwis",
+            *(f"kokoro/af_{name}" for name in (
+                "alloy", "aoede", "bella", "heart", "jessica", "kore", "nicole", "nova", "river", "sarah", "sky")),
+            *(f"kokoro/am_{name}" for name in (
+                "adam", "echo", "eric", "fenrir", "liam", "michael", "onyx", "puck", "santa")),
+            *(f"kokoro/bf_{name}" for name in ("alice", "emma", "isabella", "lily")),
+            *(f"kokoro/bm_{name}" for name in ("daniel", "fable", "george", "lewis")),
+            *(f"kokoro-v11/{name}" for name in ("af_maple", "af_sol", "bf_vale")),
+            *(f"kokoro-v019/{name}" for name in (
+                "af", "af_bella", "af_nicole", "af_sarah", "af_sky", "am_adam", "am_michael",
+                "bf_emma", "bf_isabella", "bm_george", "bm_lewis")),
+            *(f"kittentts/{model}-expr-voice-{number}-{sex}" for model in ("nano-0.1", "nano-0.2", "mini-0.1")
+              for number in (2, 3, 4, 5) for sex in "mf")},
+        "transformers_community.json": {"hf_community/kakao-enterprise/vits-ljs-eng"},
+    }
+
+    def test_the_index_marks_these_voices_and_no_other(self):
+        """The Coqui voices have no mark: their text cleaner writes ":" and ";" as ",", so the
+        models did not learn these two ids."""
+        index_dir = Path(__file__).resolve().parents[2] / "phoonnx" / "voice_index"
+        marked = {}
+        for path in index_dir.glob("*.json"):
+            entries = json.loads(path.read_text(encoding="utf-8"))
+            voices = {name for name, entry in entries.items() if entry.get("keep_punctuation") is not None}
+            if voices:
+                marked[path.name] = voices
+                self.assertEqual({entries[name]["keep_punctuation"] for name in voices}, {True})
+        self.assertEqual(marked, self.MARKED)
+        self.assertEqual(sum(map(len, marked.values())), 74)
 
 
 class ManagerTestCase(unittest.TestCase):
