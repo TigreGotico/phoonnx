@@ -26,6 +26,12 @@ class HookContext:
     sample_rate: int
     text: Optional[str] = None
     """For a ``symbols`` hook, the text of the utterance. None for phonemic input."""
+    phonemizer: Optional[str] = None
+    """The phoneme type that reads the text of the call. None for phonemic input."""
+    phonemizer_lang: Optional[str] = None
+    """The language code that this phonemizer gets. None for phonemic input."""
+    fixed_count: bool = False
+    """For a ``symbols`` hook: the utterance has a value for each symbol, so the hook keeps their number."""
 
 
 @dataclass(frozen=True)
@@ -95,7 +101,7 @@ def run_symbol_hooks(hooks: Sequence[Hook], context: HookContext, tokenizer: Any
 
     With *one_per_symbol* the utterance has a value for each symbol, so a hook keeps their number.
     """
-    context = replace(context, text=text)
+    context = replace(context, text=text, fixed_count=one_per_symbol)
     known = tokenizer.vocabulary.char2idx
     symbols = list(symbols)
     for hook in hooks:

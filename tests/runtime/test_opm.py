@@ -320,6 +320,21 @@ class TestGetTts(unittest.TestCase):
         self.assertAlmostEqual(cfg.noise_w_scale, 0.3)
         self.assertFalse(cfg.phonetic_spellings)
 
+    def test_the_hooks_key_reaches_the_synthesis_config(self):
+        v = _FakeVoiceInfo("OpenVoiceOS/v")
+        hooks = ["my-hook", {"name": "other", "options": {"mark": "!"}}]
+        plugin, _ = _make_plugin(config={"hooks": hooks}, voices=[v])
+        with patch.object(opm, "wave"):
+            plugin.get_tts("hi", "/tmp/out.wav")
+        self.assertEqual(self._synth_config_from_call(v.tts_voice).hooks, tuple(hooks))
+
+    def test_no_hooks_key_gives_no_hook(self):
+        v = _FakeVoiceInfo("OpenVoiceOS/v")
+        plugin, _ = _make_plugin(voices=[v])
+        with patch.object(opm, "wave"):
+            plugin.get_tts("hi", "/tmp/out.wav")
+        self.assertEqual(self._synth_config_from_call(v.tts_voice).hooks, ())
+
     def test_legacy_hyphen_config_keys_still_work(self):
         """Backwards compat: old hyphenated keys remain accepted as fallbacks."""
         v = _FakeVoiceInfo("OpenVoiceOS/v")

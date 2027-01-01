@@ -25,6 +25,8 @@ The `pieces` and `audio` points are not in this version.
 
 A text hook gets the text as the caller wrote it, with any inline `[[...]]` blocks. It returns a `str`. It does not run on phonemic input (`input_alphabet` other than graphemes).
 
+The hook runs before the text front end, so the normalizer has not read the text: a number is still in digits. The `text` of an [`Utterance`](api.md) comes from the text that the hook returns, and not from the text of the caller.
+
 [SSML](ssml.md) gives each piece of a document as one call, so a text hook runs once for each piece.
 
 A voice with `phonemizer_identity_by_lang` reads plain text as IPA for language id 0. A text hook on such a call raises `HookError`.
@@ -36,7 +38,7 @@ A symbols hook gets a list of the symbols of one utterance and returns a list. I
 - A symbol that a hook adds is a key of the `phoneme_id_map` of the voice. A symbol outside the map is refused, so the closest phone never stands in for it. A map symbol that has no training count still reads as its closest phone, as it does without a hook.
 - On a voice with `add_blank_word`, a hook can also add a space.
 - A symbol that the hook gets and keeps can be outside the map. The tokenizer reads it as it does without a hook.
-- Some phonemizers give a value for each symbol, such as a stress or a language id. On such a voice, a hook keeps the number of symbols and the place of each symbol: the values do not move with a symbol.
+- Some phonemizers give a value for each symbol, such as a stress or a language id. On such a voice, a hook keeps the number of symbols and the place of each symbol: the values do not move with a symbol. `context.fixed_count` is `True` for such an utterance.
 
 A symbols hook runs only through a `SymbolEncoder`. An engine that has another encoder, such as a `TextEncoder`, raises `HookError`. An engine that reads plain text with its own rules (`READS_TEXT`) raises `HookError` for plain text. On phonemic input, such an engine with a `SymbolEncoder`, such as PAWP-TTS or x-vits, runs the symbols hook.
 
@@ -51,6 +53,9 @@ Each hook gets a `HookContext` from `phoonnx.hooks`:
 | `engine` | The engine name of the voice config |
 | `alphabet` | The alphabet of the voice, such as `ipa` |
 | `sample_rate` | The sample rate of the model, in Hz |
+| `phonemizer` | The phoneme type that reads the text of the call, such as `espeak`. For a voice with `phonemizer_identity_by_lang`, it is the `backend` of the entry of the language. `None` for phonemic input |
+| `phonemizer_lang` | The language code that this phonemizer gets. It is the `phonemizer_lang` of the voice config when the call is in the language of the voice, and the `lang` of the entry for a voice with `phonemizer_identity_by_lang`. Else it is `lang`. `None` for phonemic input |
+| `fixed_count` | For a symbols hook, `True` when the utterance has a value for each symbol. The hook then keeps the number of symbols |
 | `text` | For a symbols hook, the text of the utterance. It is `""` when the text of the utterance before covers it, and `None` for phonemic input. `None` for a text hook |
 
 ## How to name a hook
@@ -61,6 +66,8 @@ Each hook gets a `HookContext` from `phoonnx.hooks`:
 - a name with options, such as `{"name": "my-hook", "options": {"mark": "!"}}`. The options reach the hook as keyword arguments.
 - a callable.
 
+The [OVOS plugin](ovos_plugin.md) reads the same list from its config key `hooks`. A JSON config holds names and names with options.
+
 `hooks` is a list: a single name, mapping or callable raises `HookError`. `to_dict` writes names and options, and it writes no `hooks` key for an empty list. It raises `ValueError` for a callable. A voice config or a voice index entry never names a hook: only the caller does. A call with no hooks looks up no entry point.
 
 ## Where no hook runs
@@ -68,7 +75,6 @@ Each hook gets a `HookContext` from `phoonnx.hooks`:
 - `TTSVoice.phonemize`.
 - The transcription of a cloning reference.
 - `TTSVoice.render`, which reads ids.
-- The [OVOS plugin](ovos_plugin.md). It builds its own `SynthesisConfig` with no `hooks`.
 
 ## Example
 

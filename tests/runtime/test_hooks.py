@@ -137,6 +137,11 @@ def test_the_symbols_hooks_run_in_the_order_of_the_list():
     assert said(voice(), "ab", to_c, to_b) == ["bc"]
 
 
+def test_the_text_of_the_utterance_is_the_text_that_the_hook_returns():
+    (utterance,) = voice().prepare("ab", SynthesisConfig(hooks=[suffix]))
+    assert utterance.text == "abq"
+
+
 def test_a_text_hook_runs_before_the_phonetic_spellings():
     spoken = voice()
     spoken.phonetic_spellings = PhoneticSpellings({"cab": "taxi"})
@@ -159,6 +164,43 @@ def test_the_context_names_the_call():
     seen.clear()
     list(voice().prepare("ab", SynthesisConfig(hooks=[text])))
     assert seen[0].lang == "en-US"
+
+
+@pytest.mark.parametrize("config,language", [
+    ({}, None), ({}, "pt-PT"), ({"phonemizer_lang": "lfn"}, None), ({"phonemizer_lang": "lfn"}, "EN_us"),
+    ({"phonemizer_lang": "lfn"}, "pt-PT")])
+def test_the_context_names_the_phonemizer_and_the_language_that_it_gets(monkeypatch, config, language):
+    spoken = voice(**config)
+    backend = type(spoken.frontend.backend)
+    read = backend.phonemize_segments
+    got = []
+    monkeypatch.setattr(backend, "phonemize_segments",
+                        lambda self, text, lang: got.append(lang) or read(self, text, lang))
+    seen = []
+    text = hook("text", lambda value, context: seen.append(context) or value)
+    symbols = hook("symbols", lambda value, context: seen.append(context) or value)
+    list(spoken.prepare("ab.", SynthesisConfig(hooks=[text, symbols], language=language)))
+    assert len(got) == 1
+    assert [(c.phonemizer, c.phonemizer_lang) for c in seen] == [("unicode", got[0])] * 2
+
+
+@pytest.mark.parametrize("language,phonemizer,lang", [
+    ("gl", "orthography2ipa", "gl-ES"), ("es-CO", "orthography2ipa", "es-419"), (None, "tugaphone", "pt-PT")])
+def test_the_context_names_the_phonemizer_of_the_language_of_a_multilingual_voice(language, phonemizer, lang):
+    spoken = multilingual_voice()
+    seen = []
+    record = hook("symbols", lambda value, context: seen.append(context) or value)
+    list(spoken.prepare("a casa", SynthesisConfig(hooks=[record], language=language)))
+    frontend = spoken._languages.encoders[language or "pt-PT"].frontend
+    assert (seen[0].phonemizer, seen[0].phonemizer_lang) == (phonemizer, lang)
+    assert frontend.config.phonemizer_lang == lang
+
+
+def test_phonemic_input_names_no_phonemizer():
+    seen = []
+    record = hook("symbols", lambda value, context: seen.append(context) or value)
+    list(voice(phonemizer_lang="lfn").prepare("ab", SynthesisConfig(hooks=[record], input_alphabet=Alphabet.UNICODE)))
+    assert [(c.phonemizer, c.phonemizer_lang, c.fixed_count) for c in seen] == [(None, None, False)]
 
 
 @pytest.mark.parametrize("method", ["synthesize", "stream", "synthesize_ssml"])
@@ -249,6 +291,9 @@ def test_a_voice_with_side_streams_keeps_the_number_of_symbols():
     assert utterance.symbols == ("z", "b")
     assert utterance.ids == tuple(own.tokenizer.tokenize(["z", "b"]))
     assert len(utterance.streams["stress"]) == len(utterance.ids)
+    final_mark = hook("symbols", lambda symbols, context: symbols if context.fixed_count else symbols + ["."])
+    assert encoded(final_mark)[0].symbols == ("a", "b")
+    assert said(voice(), "ab", final_mark) == ["ab."]
     with pytest.raises(HookError, match="must keep 2 symbols, not give 1"):
         encoded(hook("symbols", lambda symbols, context: symbols[1:]))
     with pytest.raises(HookError, match="must keep 2 symbols, not give 3"):

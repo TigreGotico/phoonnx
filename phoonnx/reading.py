@@ -4,6 +4,7 @@ from dataclasses import replace
 from functools import partial
 from typing import TYPE_CHECKING, Any, Dict, Iterable, Iterator, List, Optional, Tuple, Union
 
+from linguatag import standardize_lang
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 from scriptconv.graph import DEFAULT_GRAPH
 from scriptconv.phonemizers.base import BasePhonemizer
@@ -125,6 +126,17 @@ def iter_phonemes(
                                        if name in SIDE_STREAMS}, segment.text
 
 
+def phonemizer_of(voice: "TTSVoice", lang: str) -> Tuple[str, str]:
+    """``(phoneme type, language code)`` of the phonemizer call that reads text in *lang*."""
+    name = voice._languages.entry(voice, lang)
+    if name is not None:
+        entry = voice.config.phonemizer_identity_by_lang[name]
+        return entry["backend"], entry["lang"]
+    own = voice.config
+    same = standardize_lang(lang) == standardize_lang(own.lang_code)
+    return own.phoneme_type.value, own.phonemizer_lang if own.phonemizer_lang and same else lang
+
+
 def read_utterances(voice: "TTSVoice", text: str, config: SynthesisConfig,
                     encoder: Encoder) -> Iterator[Utterance]:
     """The utterances of :meth:`TTSVoice.prepare`, with no language id."""
@@ -136,9 +148,12 @@ def read_utterances(voice: "TTSVoice", text: str, config: SynthesisConfig,
     symbol_encoder = None
     if config.hooks:
         text_hooks, symbol_hooks = resolve_hooks(config.hooks)
-        context = HookContext(lang=stages_of(config).lang or voice.config.lang_code, voice_name=voice._voice_name,
+        lang = stages_of(config).lang or voice.config.lang_code
+        phonemizer, phonemizer_lang = phonemizer_of(voice, lang) if graphemes else (None, None)
+        context = HookContext(lang=lang, voice_name=voice._voice_name,
                               engine=voice.config.engine.value, alphabet=voice.config.alphabet.value,
-                              sample_rate=voice.config.sample_rate)
+                              sample_rate=voice.config.sample_rate, phonemizer=phonemizer,
+                              phonemizer_lang=phonemizer_lang)
         if symbol_hooks:
             symbol_encoder = encoder if graphemes else voice.encoder
             if not isinstance(symbol_encoder, SymbolEncoder) or (graphemes and voice.adapter.READS_TEXT is True):
