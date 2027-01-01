@@ -14,10 +14,9 @@ import os
 import numpy as np
 import pytest
 
-from phoonnx.engines import get_adapter, detect_engine
+from phoonnx.engines import get_adapter, detect_engine, vits_streaming
 from phoonnx.engines.base import AdapterSynthesisRequest
 from phoonnx.engines.vits_streaming import VitsStreamingAdapter, _DEFAULT_STREAMING
-from phoonnx.providers import usable_cpus
 
 
 class _IO:
@@ -271,14 +270,23 @@ def test_decoder_runs_on_the_voice_providers(monkeypatch):
     assert seen == {"path": "d.onnx", "providers": ["CPUExecutionProvider"], "threads": 3}
 
 
-@pytest.mark.parametrize("params, env, expected", [
-    ({"threads": 2}, None, 2),  # the thread count of the voice
-    ({}, "5", 5),  # PHOONNX_ORT_THREADS
-    ({"threads": 2, "intra_op_num_threads": 3}, "5", 3),  # the decoder key wins
-    ({"threads": 2, "intra_op_num_threads": 0}, None, 0),  # also when it asks for ONNX Runtime's default
-    ({}, None, min(max(1, (os.cpu_count() or 4) // 2), usable_cpus())),  # the decoder default
-])
-def test_decoder_threads_follow_the_voice_unless_it_names_its_own(monkeypatch, params, env, expected):
+@pytest.fixture
+def cpu_limit(monkeypatch, request):
+    """A machine of 16 CPUs, of which the process may use the count of the parameter."""
+    monkeypatch.setattr(os, "cpu_count", lambda: 16)
+    monkeypatch.setattr(vits_streaming, "usable_cpus", lambda: request.param)
+
+
+@pytest.mark.parametrize("params, env, cpu_limit, expected", [
+    ({"threads": 2}, None, 16, 2),  # the thread count of the voice
+    ({"threads": 6}, None, 3, 6),  # also above the CPU limit
+    ({}, "5", 3, 5),  # PHOONNX_ORT_THREADS
+    ({"threads": 2, "intra_op_num_threads": 3}, "5", 16, 3),  # the decoder key wins
+    ({"threads": 2, "intra_op_num_threads": 0}, None, 3, 0),  # also when it asks for ONNX Runtime's default
+    ({}, None, 16, 8),  # the decoder default: half of the CPUs of the machine
+    ({}, None, 3, 3),  # and never more than the CPU limit
+], indirect=["cpu_limit"])
+def test_decoder_threads_follow_the_voice_unless_it_names_its_own(monkeypatch, params, env, cpu_limit, expected):
     seen = {}
 
     class Session:

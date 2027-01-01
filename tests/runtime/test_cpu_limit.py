@@ -86,6 +86,23 @@ def test_cgroup_v1(machine, quota, expected, folder, member, root, inside):
     assert usable_cpus() == expected
 
 
+@pytest.mark.parametrize("name, member, kind", [
+    ("cpu.max", "0::/docker/abc/tts", "cgroup2 cgroup rw"),
+    ("cpu.cfs_quota_us", "4:cpu,cpuacct:/docker/abc/tts", "cgroup cgroup rw,cpu,cpuacct"),
+])
+def test_a_group_below_the_root_of_the_mount(machine, name, member, kind):
+    """The mount shows /docker/abc as its top folder, so the group is in the folder tts of the mount."""
+    machine(files={f"tts/{name}": "200000 100000\n"}, member=member, root="/docker/abc", kind=kind)
+    assert usable_cpus() == 2
+
+
+@pytest.mark.parametrize("controller", ["memory", "cpuset"])
+def test_cgroup_v1_reads_the_mount_of_the_cpu_controller_only(machine, controller):
+    machine(files={"cpu.cfs_quota_us": "200000", "cpu.cfs_period_us": "100000"},
+            member="4:cpu,cpuacct:/", kind=f"cgroup cgroup rw,{controller}")
+    assert usable_cpus() == 16
+
+
 def test_no_cgroup_files(machine, monkeypatch, tmp_path):
     machine()
     for name in ("_PROC_CGROUP", "_PROC_MOUNTS"):

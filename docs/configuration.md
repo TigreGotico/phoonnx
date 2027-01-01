@@ -565,10 +565,17 @@ print(onnxruntime.get_available_providers())
 
 ### Thread count
 
-ONNX Runtime runs each graph operator on one thread per core. When the process may
-use fewer CPUs than the machine has cores (a container limit, a CPU affinity),
-phoonnx uses one thread for each CPU that the process may use. Several voices in
-one process, or a voice beside other jobs, compete for these CPUs. To limit
+ONNX Runtime selects its thread count from the machine: at least one thread per core.
+When the process may use fewer CPUs than the machine has cores (a container limit, a CPU
+affinity), phoonnx uses one thread for each CPU that the process may use. A limit at or
+above the core count keeps the count of ONNX Runtime.
+
+ONNX Runtime ignores a CPU affinity: its own threads also run on CPUs outside the mask.
+phoonnx keeps to the mask, so a process with a CPU affinity runs on fewer threads than
+ONNX Runtime selects, and can be slower. `threads=0` or `PHOONNX_ORT_THREADS=0` gives the
+count of ONNX Runtime.
+
+Several voices in one process, or a voice beside other jobs, compete for the CPUs. To limit
 a voice, pass `threads`. The voice model and every auxiliary graph of the voice
 run each operator on that many threads (`intra_op_num_threads`):
 
@@ -583,8 +590,8 @@ export PHOONNX_ORT_THREADS=2
 ```
 
 The `threads` argument comes first, then `PHOONNX_ORT_THREADS`. With neither,
-the count above applies. `threads=0` asks for one thread per core of the machine, also
-when `PHOONNX_ORT_THREADS` is set or the process has a CPU limit. `TTSModelInfo.load` takes the same
+the count above applies. `threads=0` asks for the count of ONNX Runtime, also when
+`PHOONNX_ORT_THREADS` is set or the process has a CPU limit. `TTSModelInfo.load` takes the same
 argument, and the OVOS plugin reads the `onnx_threads` key. A voice with a
 different thread count gets its own session, so voices share a session only when
 they ask for the same count. The decoder of a [streaming VITS voice](streaming.md)

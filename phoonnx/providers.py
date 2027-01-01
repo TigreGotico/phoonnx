@@ -281,7 +281,11 @@ def usable_cpus() -> int:
 
 
 def _physical_cores() -> int:
-    """The cores of the machine, which is the thread count ONNX Runtime takes by itself."""
+    """The cores of the machine, without their second hardware threads.
+
+    ONNX Runtime can start more threads than this by itself, one for each CPU that the
+    machine shows: 1.32.0 started 24 threads on 12 cores, and ignored an affinity mask.
+    """
     cores, package = set(), ""
     try:
         with open(_CPUINFO, encoding="utf-8", errors="replace") as handle:
