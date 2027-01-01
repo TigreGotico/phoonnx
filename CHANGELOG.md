@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.7.0a1](https://github.com/TigreGotico/phoonnx/tree/15.7.0a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.19a1...15.7.0a1)
+
+**Merged pull requests:**
+
+- feat\(train\): preprocess writes phoneme\_counts into the config [\#1769](https://github.com/TigreGotico/phoonnx/pull/1769) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.6.19a1](https://github.com/TigreGotico/phoonnx/tree/15.6.19a1) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.18a3...15.6.19a1)
@@ -279,7 +287,6 @@
 - refactor\(engines\): the adapter gives the config engine and the tokenizer file of a voice [\#1660](https://github.com/TigreGotico/phoonnx/pull/1660) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - refactor\(ssml\): the renderer of SSML pieces is phoonnx/ssml/render.py [\#1657](https://github.com/TigreGotico/phoonnx/pull/1657) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - refactor\(audio\): one resample function for the runtime [\#1655](https://github.com/TigreGotico/phoonnx/pull/1655) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor\(train\): preprocess is a package with one function for each stage [\#1646](https://github.com/TigreGotico/phoonnx/pull/1646) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.5a2](https://github.com/TigreGotico/phoonnx/tree/15.3.5a2) (2026-12-30)
 
@@ -356,10 +363,6 @@
 ## [15.3.1a6](https://github.com/TigreGotico/phoonnx/tree/15.3.1a6) (2026-12-30)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.1a5...15.3.1a6)
-
-**Merged pull requests:**
-
-- fix\(scripts\): the conversion scripts read no code and no graph from a fixed /tmp name [\#1648](https://github.com/TigreGotico/phoonnx/pull/1648) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.1a5](https://github.com/TigreGotico/phoonnx/tree/15.3.1a5) (2026-12-30)
 
