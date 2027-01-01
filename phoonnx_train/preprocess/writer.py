@@ -2,7 +2,8 @@
 import dataclasses
 import json
 import logging
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 
@@ -53,6 +54,7 @@ class Counts:
     phonemized: int = 0
     from_column: int = 0
     mixable: int = 0
+    phoneme_ids: Counter = field(default_factory=Counter)
 
 
 def _load_engine(settings: Settings) -> Tuple[Any, Dict[str, Any]]:
@@ -161,6 +163,7 @@ def write_dataset(settings: Settings, config: PreprocessorConfig, config_data: D
             json.dump(row, dataset_file, ensure_ascii=False, cls=PathEncoder)
             print("", file=dataset_file)
             counts.written += 1
+            counts.phoneme_ids.update(row.get("phoneme_ids") or [])
 
         training_engine, engine_kwargs = _load_engine(settings)
 
@@ -190,6 +193,7 @@ def write_dataset(settings: Settings, config: PreprocessorConfig, config_data: D
             )
             print("", file=dataset_file)
             counts.written += 1
+            counts.phoneme_ids.update(row["phoneme_ids"])
             if utt.phonemes_precomputed:
                 counts.from_column += 1
             else:

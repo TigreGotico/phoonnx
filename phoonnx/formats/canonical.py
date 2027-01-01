@@ -18,7 +18,7 @@ class CanonicalLoader(ConfigLoader):
     @classmethod
     def detect(cls, request: LoadRequest) -> bool:
         config = request.config
-        return bool("phoneme_id_map" in config or config.get("engine")
+        return bool(config.get("phoneme_id_map") is not None or config.get("engine")
                     or request.engine or request.phoneme_type)
 
     @classmethod

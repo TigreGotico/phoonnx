@@ -1,4 +1,4 @@
-"""What runs on a sentence after the engine made it: voice conversion, then super-resolution."""
+"""The steps on the audio of a sentence: its pace and level, then voice conversion and super-resolution."""
 import hashlib
 import os.path
 import shutil
@@ -7,16 +7,101 @@ import threading
 import wave
 import weakref
 from contextlib import suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, Mapping, Optional, Tuple
 
 import numpy as np
 
-from phoonnx.audio import resample
-from phoonnx.config import SynthesisConfig
+from phoonnx import audio_fx
+from phoonnx.audio import level_audio, resample
+from phoonnx.config import SynthesisConfig, VoiceConfig
+from phoonnx.encoders import Utterance
+from phoonnx.engines.base import BaseOnnxAdapter
+from phoonnx.errors import NonFiniteAudioError
 from phoonnx.reference_audio import load_reference_audio
 from phoonnx.util import LOG
+
+if TYPE_CHECKING:
+    from phoonnx.voice import TTSVoice
+
+
+def voice_length_scale(config: VoiceConfig, defaults: Mapping[str, Any]) -> Any:
+    """The voice's own length scale, the one a call's is measured against: the voice's
+    ``engine_params``, then its ``inference`` block, then the engine's default, then 1."""
+    # Unlike voice_params(), a None in engine_params falls through to the next layer, and the last value is 1.
+    for value in (config.engine_params.get("length_scale"), config.length_scale,
+                  defaults.get("length_scale")):
+        if value is not None:
+            return value
+    return 1.0
+
+
+def pace_stretch(voice: "TTSVoice", syn_config: SynthesisConfig) -> float:
+    """How much ``audio.stretch_pace`` stretches this call's audio (1.0: not at all).
+
+    Only an engine without pace control, or one that sets ``PACE_BY_STRETCH``, is
+    stretched, and the latter not when the call names the engine's own speed key. The
+    factor is the call's length scale (``extra`` first, then ``length_scale``) over the
+    voice's own (:func:`voice_length_scale`), within 0.5 to 2.
+
+    It takes the voice because the adapter and its defaults are read only for a stretch.
+    """
+    if not syn_config.audio.stretch_pace:
+        return 1.0
+    if voice.adapter.PACE_CONTROL and (
+            not voice.adapter.PACE_BY_STRETCH
+            or any(key in syn_config.extra for key in voice.adapter.length_scale_params(1.0))):
+        return 1.0
+    call = syn_config.extra.get("length_scale", syn_config.length_scale)
+    if call is None:
+        return 1.0
+    try:
+        factor = float(call) / float(voice_length_scale(voice.config, voice._engine_defaults))
+    except (TypeError, ValueError, ZeroDivisionError):
+        return 1.0
+    if not np.isfinite(factor) or factor <= 0 or abs(factor - 1.0) < 1e-3:
+        return 1.0
+    return min(2.0, max(0.5, factor))
+
+
+def with_params(syn_config: SynthesisConfig, utterance: Utterance) -> SynthesisConfig:
+    """*syn_config* with the language id of *utterance* where the call names none, and its params joined to ``extra``."""
+    if syn_config.language is None and utterance.language_id is not None:
+        syn_config = replace(syn_config, language=utterance.language_id)
+    if not utterance.params:
+        return syn_config
+    return replace(syn_config, extra={**syn_config.extra, **utterance.params})
+
+
+def level_engine_audio(audio: np.ndarray, config: VoiceConfig, adapter: BaseOnnxAdapter,
+                       syn_config: SynthesisConfig, model_path: Optional[str],
+                       stretch: float = 1.0) -> np.ndarray:
+    """The engine's *audio* levelled, scaled by ``syn_config.audio.volume`` and clipped to [-1, 1].
+
+    One channel of samples is first time-stretched by *stretch* (:func:`pace_stretch`).
+    The adapter's ``output_gain`` for the parameters of the call also scales it.
+
+    Raises :class:`NonFiniteAudioError` when the engine returned NaN or inf, which
+    the int16 cast would write as silence.
+    """
+    if not np.isfinite(audio).all():
+        raise NonFiniteAudioError(model_path or "<voice>")
+    if stretch != 1.0:  # after the check: a stretch turns NaN into silence
+        mono = np.squeeze(np.asarray(audio, dtype=np.float32))
+        if mono.ndim <= 1:
+            audio = audio_fx.time_stretch(mono.reshape(-1), stretch, config.sample_rate)
+    audio = level_audio(audio, syn_config, config.sample_rate)
+    volume = syn_config.audio.volume
+    if isinstance(adapter, BaseOnnxAdapter):
+        # Not call_params(): no adapter defaults, inference block or call scales reach output_gain.
+        volume *= adapter.output_gain({**config.engine_params, **syn_config.extra})
+    if volume == 1.0:
+        return np.clip(audio, -1.0, 1.0).astype(np.float32, copy=False)
+    # A new array, so the clip writes into it. asarray: a 0-d audio times a float is a scalar.
+    scaled = np.asarray(audio * volume)
+    np.clip(scaled, -1.0, 1.0, out=scaled)
+    return scaled.astype(np.float32, copy=False)
 
 
 def write_wav_file(path: str, audio: np.ndarray, sample_rate: int) -> str:
