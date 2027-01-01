@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: every phoonnx_train.train flag, the training engines, their quality presets, a VITS voice with a language input, the evaluation and vocoder tools, and the features.json generator
-source: phoonnx_train/train.py:main, phoonnx_train/train.py:_build_extra, phoonnx_train/engines/__init__.py:_register_builtins, phoonnx_train/engines/*.py:_QUALITY_PRESETS, phoonnx_train/eval_loop.py:main, phoonnx_train/train_vocos.py:main, phoonnx_train/export_vocos.py:main, phoonnx_train/features_json.py:cli, phoonnx_train/vits/input_features.py
+source: phoonnx_train/train.py:main, phoonnx_train/train.py:_build_extra, phoonnx_train/train.py:_engine_params, phoonnx_train/engines/__init__.py:_register_builtins, phoonnx_train/engines/*.py:_QUALITY_PRESETS, phoonnx_train/eval_loop.py:main, phoonnx_train/train_vocos.py:main, phoonnx_train/export_vocos.py:main, phoonnx_train/features_json.py:cli, phoonnx_train/vits/input_features.py
 generated: no
 verify: ! comm -3 <(sed -n '/^## train.py options/,/^## Engines/p' docs/training/training.md | grep -P '^\| \x60--' | grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' | sort -u) <(.venv/bin/python -m phoonnx_train.train --help | grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' | grep -vx -- --help | sort -u) | grep . && .venv/bin/python -W ignore -c "import re, subprocess, sys; from phoonnx_train.engines import list_engines, get_engine; p = open('docs/training/training.md').read(); table = p.split(chr(10) + '| Presets | Engines |')[1].split(chr(10) + chr(10))[0]; rows = {e: tuple(re.findall(r'\x60([a-z-]+)\x60', r.split('|')[1])) for r in table.splitlines()[1:] for e in re.findall(r'\x60([a-z0-9-]+)\x60', r.split('|')[2])}; bad = [e for e in list_engines() if rows.get(e) != tuple(get_engine(e).quality_presets())] + sorted(set(rows) - set(list_engines())); fence = chr(96) * 3; m = re.search(r\"^echo '(.*)' > small_map.json$\", p, re.M).group(1); want = p.split(fence + 'text' + chr(10))[1].split(fence)[0]; got = subprocess.run([sys.executable, '-W', 'ignore', '-m', 'phoonnx_train.features_json', '/dev/stdin', '--source', 'phonematcher', '--out', __import__('tempfile').mkdtemp() + '/small_features.json'], input=m, capture_output=True, text=True).stdout; got = re.sub(r'wrote \S+ \(phonematcher [^,]+, [0-9]+ features,', 'wrote small_features.json (phonematcher <version>, <n> features,', got); bad += [] if got == want else ['features_json report differs: ' + repr(got)]; print(bad); sys.exit(bool(bad))" && .venv/bin/python -W ignore -c "import re, sys, click; from phoonnx_train.train import _build_extra; p = open('docs/training/training.md').read().split('## engine_params and precedence')[-1].split(chr(10) + '## ')[0]; keys = {'command line': 'flag', 'engine_params': 'engine_params', 'quality preset': 'preset', 'default value': 'default'}; page = [next(v for k, v in keys.items() if k in item) for item in re.findall(r'^[0-9]+[.] (.*)$', p, re.M)]; on = {'flag', 'engine_params', 'preset', 'default'}; got = []; out = {}; cmd = click.Command('c', params=[click.Option(['--k'], default='default')], callback=lambda k: out.update(r=_build_extra({'k': 'preset'} if 'preset' in on else {}, {'k': 'engine_params'} if 'engine_params' in on else {}, k=k)['k'])); [(cmd.main(['--k', 'flag'] if 'flag' in on else [], standalone_mode=False), got.append(out['r']), on.discard(out['r'])) for _ in range(4)]; print(page, got); sys.exit(page != got)"
 see: preprocess.md, export.md, engines/matcha.md, ../vocoders.md
@@ -30,7 +30,7 @@ tensorboard --logdir <default-root-dir>/lightning_logs
 >
 > This warning applies to every training, evaluation and export command on this page. It covers every option, argument and `engine_params` key that takes a checkpoint or a pretrained model. Some examples are `--resume-from-checkpoint`, `--consistency-teacher`, `--warm-start`, `--warm-start-from`, `f0_path`, `plbert_dir` and the checkpoint that you give to `export_onnx`. It also covers a preprocessed dataset from another person, because its `.pt` files can contain code too.
 >
-> These commands need PyTorch Lightning 2.6.6 or later and PyTorch 2.10 or later. To upgrade an older release, follow [Training extras](../installation.md#training-extras). No version makes an untrusted file safe. When a checkpoint loads as "weights only", the run does not restore the optimizer. This does not mean that the file is safe.
+> These commands need PyTorch Lightning 2.6.6 or later and PyTorch 2.10 or later, but not 2.14.0 or 2.14.1. To replace an older or a refused release, follow [Training extras](../installation.md#training-extras). No version makes an untrusted file safe. When a checkpoint loads as "weights only", the run does not restore the optimizer. This does not mean that the file is safe.
 >
 > Use only a file that you made, or one from a person or publisher that you know and trust. A file on the Hugging Face Hub is not safe by default. Load any other file only in an isolated container or virtual machine that holds no passwords, keys or private data. A Python virtual environment gives no protection.
 
@@ -44,6 +44,56 @@ python -m phoonnx_train.train --dataset-dir train_out --default-root-dir train_o
 To fine-tune a voice on another speaker or dataset, first preprocess that data with `--prev-config` set to the `config.json` of the base voice. This keeps the phoneme id map (see the [fine-tuning options](preprocess.md#fine-tuning-phoneme-map)). Then train with `--resume-from-checkpoint` set to the base checkpoint.
 
 To turn a single-speaker model into a multi-speaker model, give its checkpoint to `--resume-from-single-speaker-checkpoint`.
+
+### Start from a Piper checkpoint
+
+The dataset [`rhasspy/piper-checkpoints`](https://huggingface.co/datasets/rhasspy/piper-checkpoints) has a folder for each voice, with a `.ckpt` file and a `config.json`. Some folders have two `.ckpt` files. Then take the newer one, because the `config.json` belongs to it. The file list on the dataset page shows the dates. A checkpoint can run code when it loads, so use only a checkpoint from a source that you trust.
+
+These steps are for a voice in a `medium` folder whose `config.json` has `"phoneme_type": "espeak"`. Most voices have it. For another value, such as `text`, `pinyin` or `japanese`, the preprocess command below stops with an error or writes wrong phoneme ids. The steps also do not fit the Chinese voice `zh/zh_CN/huayan/medium`, which has the value `espeak`: preprocess stops with `UnreadTextError`. The steps need the eSpeak phonemizer: `pip install --pre "phoonnx[train,espeak]"`.
+
+The example fine-tunes the Dutch voice `ronnie` on a [dataset](datasets.md) in the folder `my_dataset`.
+
+1. Download the checkpoint and its `config.json`. For another voice, copy the exact folder and file names from the dataset page:
+
+   ```bash
+   hf download rhasspy/piper-checkpoints --repo-type dataset --local-dir piper_base \
+     nl/nl_NL/ronnie/medium/config.json "nl/nl_NL/ronnie/medium/epoch=1999-step=92000.ckpt"
+   ```
+
+2. Preprocess your data. `--language` is the `espeak.voice` of the `config.json`, and `--sample-rate` is its `audio.sample_rate`. `--prev-config` keeps the phoneme ids of the voice. Leave out `--single-speaker` when your data has several speakers, and read [Number of speakers](#number-of-speakers) first:
+
+   ```bash
+   python -m phoonnx_train.preprocess --input-dir my_dataset --output-dir train_out \
+     --language nl --sample-rate 22050 --single-speaker \
+     --prev-config piper_base/nl/nl_NL/ronnie/medium/config.json
+   ```
+
+3. Train from the checkpoint. For some checkpoints you must also set `--max-epochs` (see [Weights only or full resume](#weights-only-or-full-resume)). When the speaker counts differ, you can need another option (see [Number of speakers](#number-of-speakers)):
+
+   ```bash
+   python -m phoonnx_train.train --dataset-dir train_out --default-root-dir train_out/runs \
+     --engine vits --quality medium \
+     --resume-from-checkpoint "piper_base/nl/nl_NL/ronnie/medium/epoch=1999-step=92000.ckpt"
+   ```
+
+The new checkpoints are in the folder that [Outputs](#outputs) describes. [Export](export.md) makes a voice from one.
+
+#### Weights only or full resume
+
+Some Piper checkpoints hold a second discriminator, which phoonnx does not have. The run takes only the weights of such a file, which are the trained values of the model. It resumes the full training state of the others. The `config.json` does not tell which case applies, and two checkpoints in one folder can differ. The log of the train command tells it at the start of the run:
+
+- **`loading its weights only`:** the optimizer, the epoch count and the step count start from zero, so `--max-epochs` is the number of epochs to train. This warning is normal, and `ronnie` gives it. Give the checkpoint as a local file. With a URL, the run tries the full resume and stops with an error.
+- **`Resuming full training state from checkpoint`:** the epoch count continues from the epoch in the file name. For N more epochs, set `--max-epochs` to that epoch plus 1 plus N. For `epoch=3190`, a value of 3192 trains one more epoch, and the default of 1000 stops the run with `MisconfigurationException`.
+
+#### Number of speakers
+
+`num_speakers` in the `config.json` gives the speaker count of the checkpoint. The value can be wrong: in `de/de_DE/mls/medium` it is 52, and the checkpoint has 236 speakers. A run with 52 speakers then stops with `size mismatch for model_g.emb_g.weight`. The message gives the shape in the checkpoint first, such as `[236, 512]`, and the first number is the real count.
+
+A dataset with the real count of the checkpoint fits. For another count:
+
+- **One speaker in the checkpoint, more in the dataset:** give the checkpoint to `--resume-from-single-speaker-checkpoint`, not to `--resume-from-checkpoint`. This option always takes only the weights, and the log says `Loaded single-speaker checkpoint`.
+- **More speakers in the checkpoint, one in the dataset:** give the checkpoint to `--resume-from-checkpoint`. This works only when the run takes only the weights. When the log shows a full resume, add `--weights-only`.
+- **Two different counts above one:** the run stops with the `size mismatch` error. No option changes the count. Repeat the steps with a single-speaker voice, and give its checkpoint to `--resume-from-single-speaker-checkpoint`.
 
 ## A voice with a language input
 
@@ -70,7 +120,10 @@ The training folder holds the `config.json` of the first folder and the rows of 
 mkdir prep/all
 cp prep/pt-PT/config.json prep/all/config.json
 cat prep/pt-PT/dataset.jsonl prep/pt-BR/dataset.jsonl > prep/all/dataset.jsonl
+python scripts/backfill_phoneme_counts.py prep/all/config.json prep/all/dataset.jsonl
 ```
+
+The last command makes `phoneme_counts` describe all the rows of the joined file: the copied config counts the rows of the first folder only, and synthesis replaces a symbol that has no count. Copy the config of the first folder, because the config of a later folder records the counts of the first rows in `prev_phoneme_counts`, and the command then counts these rows two times.
 
 The rows keep the cache paths that preprocess wrote, so leave the cache folders in place. The `lang_code` of the training folder is the language of the first folder.
 
@@ -126,9 +179,9 @@ chunks = list(voice.synthesize("Bom dia.", SynthesisConfig(language="pt-BR")))
 | `--precision TEXT` | `32` | `16`, `32`, `bf16`, `16-mixed` and the other Lightning precisions |
 | `--default-root-dir DIR` | none | The folder for logs and checkpoints |
 | `--seed INT` | `1234` | The random seed |
-| `--resume-from-checkpoint PATH` | none | Resume the run of a Lightning checkpoint, a URL or a remote path. The [warning about checkpoints](#resuming-and-fine-tuning) applies. A local file that Lightning did not write loads as weights only, and the log gives a warning. For `vits`, such a file holds `state_dict` and `hyper_parameters`, the keys of a Lightning checkpoint. A `vits` checkpoint with no language embedding also loads as weights only when the model has one (see [A voice with a language input](#a-voice-with-a-language-input)) |
+| `--resume-from-checkpoint PATH` | none | Resume the run of a Lightning checkpoint, a URL or a remote path. The [warning about checkpoints](#resuming-and-fine-tuning) applies. A local file that Lightning did not write loads as weights only, and the log gives a warning. For `vits`, such a file holds `state_dict` and `hyper_parameters`, the keys of a Lightning checkpoint. A `vits` checkpoint with no language embedding also loads as weights only when the model has one (see [A voice with a language input](#a-voice-with-a-language-input)). Some Piper checkpoints also load as weights only (see [Start from a Piper checkpoint](#start-from-a-piper-checkpoint)) |
 | `--weights-only` | off | Take only the weights of `--resume-from-checkpoint`. The optimizer state, the epoch and the step count start again, so `--max-epochs` counts from zero |
-| `--resume-from-single-speaker-checkpoint PATH` | none | Change a single-speaker checkpoint into a multi-speaker model and continue. The [warning about checkpoints](#resuming-and-fine-tuning) applies |
+| `--resume-from-single-speaker-checkpoint PATH` | none | Start a multi-speaker model from the weights of a single-speaker checkpoint. The [warning about checkpoints](#resuming-and-fine-tuning) applies |
 | `--discard-encoder` | off | Do not load the encoder weights of the base checkpoint. Not every engine supports it |
 | `--input-layer ids\|residual\|composition` | `ids` | The input of the VITS text encoder. `ids` learns one vector per id. `residual` and `composition` read `--input-features` (see [Training with a feature table](#training-with-a-feature-table)) |
 | `--input-features PATH` | none | A `features.json` made from the `phoneme_id_map` of this dataset. For `vits`, it needs `--input-layer residual` or `composition`. For `phonevits`, it is optional: without it, the phone features come from phonematcher. The other engines do not read it |
@@ -202,6 +255,8 @@ The settings of one engine, such as `asr_path`, `plbert_dir`, `stage`, `backbone
 2. `engine_params` in `config.json`,
 3. the quality preset,
 4. the default value of the flag.
+
+`engine_params` cannot change `sample_rate`, `num_symbols`, `num_speakers` or `num_langs` when `config.json` gives the value (`audio.sample_rate` for the rate). It can repeat one of these keys only with that value. With a different value, the run stops before it builds the model.
 
 ## ZipVoice engine (`--engine zipvoice`)
 
@@ -338,6 +393,8 @@ python -m phoonnx_train.export_onnx --engine styletts2 ...
 ## Evaluating checkpoints during training
 
 `phoonnx_train/eval_loop.py` watches the training folder for Lightning checkpoints (`epoch=*.ckpt`) that it has not scored. It scores each one on a fixed set of held-out sentences, and synthesizes on the CPU so that training keeps the GPU. It needs `phoonnx[train-eval]`.
+
+`--sentences` is a text file with one sentence on each line. `--config` takes the `config.json` of the dataset, or that of the voice for a Piper checkpoint. The loop reads the language, the phonemizer, the casing and the punctuation settings of the config as synthesis does. When the config has a `lang_code`, the loop gives that tag to the phonemizer as it is written, as preprocess does. The `optispeech` engine uses its own text processor. The loop finds only the files with a name such as `epoch=12.ckpt`: `epoch=`, a number, and `.ckpt` at the end. To score a file such as `best.ckpt`, rename it to this form, with a number that no other checkpoint and no row of `metrics.csv` has.
 
 ```bash
 python -m phoonnx_train.eval_loop \
@@ -517,6 +574,8 @@ Preprocess writes a `config.json` that training and inference read. These are it
 | `phonemizer_model` | The model or variant, for the phonemizers that take one |
 | `phoneme_id_map` | The map from phoneme symbol to integer id |
 | `num_symbols` | The size of the phoneme map |
+| `phoneme_counts` | The number of times each symbol occurs in `dataset.jsonl`. See [Phoneme counts](preprocess.md#phoneme-counts) |
+| `prev_phoneme_counts` | With `--prev-config`, the counts of the earlier voice, or `null` when it has none |
 | `num_speakers` | The number of speakers, 1 for a single speaker |
 | `speaker_id_map` | The map from speaker label to id, for many speakers |
 | `num_langs` | The number of language ids, from `--lang-id-map`. A config without the key is for one language |

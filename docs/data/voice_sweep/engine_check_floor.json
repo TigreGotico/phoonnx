@@ -1,0 +1,222 @@
+{
+ "ar": {
+  "fleurs": "ar_eg",
+  "tried": [
+   {
+    "model": "onnx-community/whisper-large-v3-turbo",
+    "repo": "onnx-community/whisper-large-v3-turbo",
+    "commit": "360ebcde2559d60bb474678be3c1de9ef347d01a",
+    "precision": "int8",
+    "clips": 15,
+    "wer": 0.10223642172523961,
+    "cer": 0.03578528827037773,
+    "seconds": 95.6
+   }
+  ],
+  "metric": "wer",
+  "limit": 0.3,
+  "model": "onnx-community/whisper-large-v3-turbo",
+  "repo": "onnx-community/whisper-large-v3-turbo",
+  "commit": "360ebcde2559d60bb474678be3c1de9ef347d01a",
+  "precision": "int8",
+  "wer": 0.10223642172523961,
+  "cer": 0.03578528827037773,
+  "versions": {
+   "phoonnx": "14.3.7a1",
+   "onnx-asr": "0.13.0",
+   "onnxruntime": "1.32.0",
+   "text2spoken": "0.0.2a339",
+   "scriptconv": "0.0.4a231"
+  },
+  "verified": true,
+  "sentences": [
+   "لكن بسبب موقعها \"القريب من المناطق الاستوائية\" ببضع درجات فقط شمال الخط الاستوائي، فأنتم بحاجة للتعامل مع كلاهما: الحرارة العالية المستمرة والشمس اللافحة (وذلك نادراً عندما تكون السماء صافية).",
+   "افترض الفيلسوف أرسطو أن كل شيء يتكون من مزيج من عنصر أو أكثر من أربعة عناصر هي الأرض والماء والهواء والنار."
+  ]
+ },
+ "ca": {
+  "fleurs": "ca_es",
+  "tried": [
+   {
+    "model": "OpenVoiceOS-Model-Exports/nvidia-ca-conformer-transducer-large-onnx",
+    "repo": "OpenVoiceOS-Model-Exports/nvidia-ca-conformer-transducer-large-onnx",
+    "commit": "4a6522eae6fb83ee34e4fef2780ae4bcdd5c6978",
+    "precision": "int8",
+    "clips": 15,
+    "wer": 0.059895833333333336,
+    "cer": 0.033314511575381144,
+    "seconds": 26.0
+   }
+  ],
+  "metric": "wer",
+  "limit": 0.3,
+  "model": "OpenVoiceOS-Model-Exports/nvidia-ca-conformer-transducer-large-onnx",
+  "repo": "OpenVoiceOS-Model-Exports/nvidia-ca-conformer-transducer-large-onnx",
+  "commit": "4a6522eae6fb83ee34e4fef2780ae4bcdd5c6978",
+  "precision": "int8",
+  "wer": 0.059895833333333336,
+  "cer": 0.033314511575381144,
+  "versions": {
+   "phoonnx": "14.3.7a1",
+   "onnx-asr": "0.13.0",
+   "onnxruntime": "1.32.0",
+   "text2spoken": "0.0.2a339",
+   "scriptconv": "0.0.4a231"
+  },
+  "verified": true,
+  "sentences": [
+   "Per començar, la majoria dels genets porten botes de muntar amb un tacó i una sola prima i força prima.",
+   "Durant els anys 1920s, l'actitud prevalent entre la majoria de ciutadans i nacions era la del pacifisme i l'aïllament."
+  ]
+ },
+ "en": {
+  "fleurs": "en_us",
+  "tried": [
+   {
+    "model": "nemo-parakeet-tdt-0.6b-v3",
+    "repo": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+    "commit": "14bad591109f9512ad41f964d38c55b3c5d4a67e",
+    "precision": "int8",
+    "clips": 15,
+    "wer": 0.04833836858006042,
+    "cer": 0.018867924528301886,
+    "seconds": 17.5
+   }
+  ],
+  "metric": "wer",
+  "limit": 0.3,
+  "model": "nemo-parakeet-tdt-0.6b-v3",
+  "repo": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+  "commit": "14bad591109f9512ad41f964d38c55b3c5d4a67e",
+  "precision": "int8",
+  "wer": 0.04833836858006042,
+  "cer": 0.018867924528301886,
+  "versions": {
+   "phoonnx": "14.3.7a1",
+   "onnx-asr": "0.13.0",
+   "onnxruntime": "1.32.0",
+   "text2spoken": "0.0.2a339",
+   "scriptconv": "0.0.4a231"
+  },
+  "verified": true,
+  "sentences": [
+   "These theories look at what it is about certain people that make them want the things that they do and what things in their environment will make them do or not do certain things.",
+   "For example, the most common still image photography format in the world is 35mm, which was the dominant film size at the close of the analog film era."
+  ]
+ },
+ "gl": {
+  "fleurs": "gl_es",
+  "tried": [
+   {
+    "model": "OpenVoiceOS-Model-Exports/proxectonos-gl-conformer-ctc-large-onnx",
+    "repo": "OpenVoiceOS-Model-Exports/proxectonos-gl-conformer-ctc-large-onnx",
+    "commit": "068c91434250b78bfee134fcffeec23bb890a730",
+    "precision": "full",
+    "clips": 15,
+    "wer": 0.34584450402144773,
+    "cer": 0.07211782630777044,
+    "seconds": 12.3
+   },
+   {
+    "model": "onnx-community/whisper-large-v3-turbo",
+    "repo": "onnx-community/whisper-large-v3-turbo",
+    "commit": "360ebcde2559d60bb474678be3c1de9ef347d01a",
+    "precision": "int8",
+    "clips": 15,
+    "wer": 0.1126005361930295,
+    "cer": 0.023869984763839513,
+    "seconds": 74.2
+   }
+  ],
+  "metric": "wer",
+  "limit": 0.3,
+  "model": "onnx-community/whisper-large-v3-turbo",
+  "repo": "onnx-community/whisper-large-v3-turbo",
+  "commit": "360ebcde2559d60bb474678be3c1de9ef347d01a",
+  "precision": "int8",
+  "wer": 0.1126005361930295,
+  "cer": 0.023869984763839513,
+  "versions": {
+   "phoonnx": "14.3.7a1",
+   "onnx-asr": "0.13.0",
+   "onnxruntime": "1.32.0",
+   "text2spoken": "0.0.2a339",
+   "scriptconv": "0.0.4a231"
+  },
+  "verified": true,
+  "sentences": [
+   "Para que a xente puidese seguir a cerimonia, instaláronse numerosas pantallas xigantes de televisión en diferentes lugares de Roma.",
+   "O chocolate á cunca cumpre as expectativas belgas. Os zumes de froita son caros pero excelentes."
+  ]
+ },
+ "pt": {
+  "fleurs": "pt_br",
+  "tried": [
+   {
+    "model": "OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-pt-onnx",
+    "repo": "OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-pt-onnx",
+    "commit": "b57c7af7ae21b064fa4a4b71de9d257725c2663f",
+    "precision": "int8",
+    "clips": 15,
+    "wer": 0.04116222760290557,
+    "cer": 0.017839922854387655,
+    "seconds": 23.2
+   }
+  ],
+  "metric": "wer",
+  "limit": 0.3,
+  "model": "OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-pt-onnx",
+  "repo": "OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-pt-onnx",
+  "commit": "b57c7af7ae21b064fa4a4b71de9d257725c2663f",
+  "precision": "int8",
+  "wer": 0.04116222760290557,
+  "cer": 0.017839922854387655,
+  "versions": {
+   "phoonnx": "14.3.7a1",
+   "onnx-asr": "0.13.0",
+   "onnxruntime": "1.32.0",
+   "text2spoken": "0.0.2a339",
+   "scriptconv": "0.0.4a231"
+  },
+  "verified": true,
+  "sentences": [
+   "As pessoas não imaginam que paciência e compreensão também são fundamentais para os viajantes que estão voltando para casa.",
+   "Seu trabalho é de uma qualidade e detalhe tão reconhecidos que ele é um dos raros famosos entre os filatelistas. Alguns se especializam em colecionar somente seu trabalho."
+  ]
+ },
+ "ru": {
+  "fleurs": "ru_ru",
+  "tried": [
+   {
+    "model": "gigaam-v2-rnnt",
+    "repo": "istupakov/gigaam-v2-onnx",
+    "commit": "830428f2b182f8f2a0287b44393f1045c794ccbe",
+    "precision": "int8",
+    "clips": 15,
+    "wer": 0.052980132450331126,
+    "cer": 0.014001077005923533,
+    "seconds": 25.6
+   }
+  ],
+  "metric": "wer",
+  "limit": 0.3,
+  "model": "gigaam-v2-rnnt",
+  "repo": "istupakov/gigaam-v2-onnx",
+  "commit": "830428f2b182f8f2a0287b44393f1045c794ccbe",
+  "precision": "int8",
+  "wer": 0.052980132450331126,
+  "cer": 0.014001077005923533,
+  "versions": {
+   "phoonnx": "14.3.7a1",
+   "onnx-asr": "0.13.0",
+   "onnxruntime": "1.32.0",
+   "text2spoken": "0.0.2a339",
+   "scriptconv": "0.0.4a231"
+  },
+  "verified": true,
+  "sentences": [
+   "Энергия кундалини (энергия просветления) в кундалини-йоге пробуждается через позы йоги, дыхательные упражнения, мантры и визуализации.",
+   "Султан Марокко перестроил город под названием Эд-Дар-эль-Бейда, а испанские торговцы, создавшие тут торговые базы, назвали его Касабланка."
+  ]
+ }
+}

@@ -34,8 +34,8 @@ jobs:
       system_deps: 'espeak-ng'
       # Two workers: with four, the training tests ran at once and the runner was shut down.
       # A test file stays on one worker, so its module state is not shared.
-      # The docs_verify job runs tests/test_docs_verify.py.
-      pytest_args: '-n 2 --dist loadfile --durations=20 --ignore=tests/test_docs_verify.py'
+      # The docs_verify job runs tests/docs/test_docs_verify.py.
+      pytest_args: '-n 2 --dist loadfile --durations=20 --ignore=tests/docs/test_docs_verify.py'
       # The suite takes 20 to 30 minutes on a hosted runner, and the default limit of 30 cancels the job.
       test_timeout_minutes: 45
 
@@ -70,4 +70,4 @@ jobs:
           uv pip install dist/*.whl
           uv pip install pytest
       - name: Check the docs pages
-        run: pytest tests/test_docs_verify.py -v --durations=20
+        run: pytest tests/docs/test_docs_verify.py -v --durations=20
