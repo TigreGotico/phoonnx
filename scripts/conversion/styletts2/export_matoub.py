@@ -70,7 +70,7 @@ the replacement gives +pi in torch and in the exported graph.
 
 Run this on a host with torch. ``build_config`` needs nothing but the model's
 own ``vocab.json`` and is covered by
-``tests/test_export_matoub_config.py``; the ONNX export needs torch and the
+``tests/scripts/test_export_matoub_config.py``; the ONNX export needs torch and the
 327 MB weights file.
 
 **The pinned revision.** The model is Apache-2.0 at ``MODEL_REVISION``. A later

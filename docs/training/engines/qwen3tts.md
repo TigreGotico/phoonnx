@@ -120,6 +120,8 @@ The adapter also reads `do_sample`, `seed` and `max_new_tokens` from `SynthesisC
 
 A rare sampled draw can also make the model continue past the text. To bound the output, set `max_new_tokens`. At 12.5 frames per second, 250 frames is 20 seconds of audio.
 
+One autoregressive pass reads at most 300 characters. The call parameter `max_chunk_chars` changes the limit. See [How text is cut](../../engines.md#how-text-is-cut).
+
 ## Licence
 
 The model is Apache-2.0, the licence of the upstream model. The weights, the architecture and the nine timbres are the work of the Alibaba Qwen team. Cite the Qwen3-TTS technical report ([arXiv 2601.15621](https://arxiv.org/abs/2601.15621)) when you use them.
