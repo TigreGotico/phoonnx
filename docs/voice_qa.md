@@ -8,9 +8,11 @@ verify: .venv/bin/python -I scripts/build_voice_table.py --check
 see: voice_sweep.md, voice_manager.md
 -->
 
-This table shows how well the default voice of each leader language speaks. `scripts/voice_sweep.py` measured it with phoonnx 15.6.19a1 and seed 0, once for each load path, and wrote one result file per path, `docs/data/voice_qa_<path>.jsonl`. The plugin picks each voice from the language tag alone (`--default-voices`). Each voice speaks the 20-sentence set of its language, plus the FLEURS sentences that the floor file holds for that language. A language with no sentences shows `no_sentences`. A path cell gives the class and the WER of all the sentences together. The result files hold the transcript, the WER and the audio hash of each sentence.
+This table shows how well the default voice of each leader language speaks. `scripts/voice_sweep.py` measured it with phoonnx 15.7.0a1 and seed 0, once for each load path, and wrote one result file per path, `docs/data/voice_qa_<path>.jsonl`. The plugin picks each voice from the language tag alone (`--default-voices`). Each voice speaks the 20-sentence set of its language, plus the FLEURS sentences that the floor file holds for that language. A language with no sentences shows `no_sentences`. A path cell gives the class and the WER of all the sentences together. The result files hold the transcript, the WER and the audio hash of each sentence.
 
 The ASR model of a language and its floor come from the `--asr-floor` files of the run. The floor is the WER of that model on human speech, on the set that the Note cell names. A WER of 0.35 or less passes, and 0.5 or less for kab, hi-IN and bn-IN. When the floor is above 0.25, or the language has no verified ASR model, the cell is ASR-UNVERIFIED and gives no WER. A FAIL with no WER names the sweep status, such as `load_failed` (see [voice_sweep.md](voice_sweep.md)).
+
+The eSpeak phonemes came from espyak 0.1.0a1. `espyak` is the Python port of eSpeak, and `espeak-ng` is the binary.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/voice-qa-wer-dark.svg">
@@ -34,17 +36,19 @@ The ASR model of a language and its floor come from the `--asr-floor` files of t
 | bn-IN | `facebook/mms-tts-ben-Bengali` | transformers | graphemes / unicode | `onnx-community/whisper-large-v3-turbo` | 0.97 | ASR-UNVERIFIED | ASR-UNVERIFIED | ASR-UNVERIFIED | google/fleurs bn_in |
 | mwr | `omnivoice/mtr` | omnivoice | unicode / graphemes | ASR-UNVERIFIED | ASR-UNVERIFIED | [no_sentences](https://github.com/TigreGotico/phoonnx/issues/1410) | [no_sentences](https://github.com/TigreGotico/phoonnx/issues/1410) | [no_sentences](https://github.com/TigreGotico/phoonnx/issues/1410) | no sentence set and no ASR model; the voice language is mtr (Mewari) |
 
-To measure again, run the three paths with the sentence file and the floor files of the run:
+To measure again, run the three paths from the repository root:
 
 ```bash
-python scripts/voice_sweep.py floor --out floor.json --lang es --lang fr --lang it --lang de --lang nl --lang da --lang hi --lang bn
 for path in index manual plugin; do
   python scripts/voice_sweep.py run --path $path --default-voices pt-PT pt-BR es-CO fr-FR it-IT de-DE nl-NL da-DK kab hi-IN bn-IN mwr \
-      --sentences sentences.tsv --sentence-ids $(seq -f 'w%02.0f' 1 20) --asr-floor floor.json \
-      --asr-floor docs/data/asr_floor_pt-PT.json --seed 0 --out docs/data/voice_qa_$path.jsonl
+      --sentences docs/data/voice_qa_sentences.tsv --sentence-ids $(seq -f 'w%02.0f' 1 20) \
+      --asr-floor docs/data/voice_qa_floor.json --asr-floor docs/data/asr_floor_pt-PT.json \
+      --seed 0 --out docs/data/voice_qa_$path.jsonl
 done
 python scripts/build_voice_table.py
 ```
+
+`docs/data/voice_qa_floor.json` holds the ASR floors of es, fr, it, de, nl, da, hi, bn. To measure them again, run `python scripts/voice_sweep.py floor --out floor.json --lang es --lang fr --lang it --lang de --lang nl --lang da --lang hi --lang bn`.
 
 ---
 
