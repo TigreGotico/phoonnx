@@ -4,6 +4,7 @@ Run each script from the repository root. These scripts are not part of the inst
 
 | Script | Kind | What it does |
 | :--- | :--- | :--- |
+| `build_engine_table.py` | generator | Writes `docs/engine_check.md` from `docs/data/voice_sweep/engine_check.jsonl`. |
 | `build_voice_table.py` | generator | Writes `docs/voice_qa.md` from `docs/data/voice_qa.json`. |
 | `download_sizes.py` | generator | Writes `docs/data/download_sizes.json`, the download size of each example voice of `docs/voice_manager.md`. |
 | `engine_matrix.py` | generator | Writes the architecture table of `docs/engines.md` from the engine registries. |
