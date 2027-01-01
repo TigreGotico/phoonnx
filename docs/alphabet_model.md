@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how VoiceConfig.alphabet, VoiceConfig.phoneme_type and SynthesisConfig.input_alphabet select the conversion of input text, the scriptconv conversion graph, and the symbol that stands in for one the voice does not have
-source: phoonnx/voice.py:TTSVoice._iter_phonemes, phoonnx/closest_symbol.py:ClosestSymbols, phoonnx/config.py:SynthesisConfig, scriptconv.graph:DEFAULT_GRAPH, pyproject.toml:cjk
+source: phoonnx/reading.py:iter_phonemes, phoonnx/closest_symbol.py:ClosestSymbols, phoonnx/config.py:SynthesisConfig, scriptconv.graph:DEFAULT_GRAPH, pyproject.toml:cjk
 generated: no
 verify: .venv/bin/python -m doctest -o ELLIPSIS -o NORMALIZE_WHITESPACE docs/alphabet_model.md && .venv/bin/python -c "import re,sys,tomllib; p=open('docs/alphabet_model.md').read(); cjk=tomllib.load(open('pyproject.toml','rb'))['project']['optional-dependencies']['cjk']; doc=re.search(chr(10)+'# installs: (.*)',p).group(1).split(', '); print(doc,cjk); sys.exit(0 if doc==cjk else 1)"
 see: phonemizers.md, architecture.md, configuration.md
