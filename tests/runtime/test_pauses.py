@@ -15,8 +15,8 @@ from phoonnx.config import Alphabet, AudioPost, SynthesisConfig, VoiceConfig
 from phoonnx.encoders import Utterance
 from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.engines.vits import VitsAdapter
-from phoonnx.pauses import (MARKS, STYLES, Pauses, edges, end_of, heard, joined, marks_in, pauses_for, start_of, widen,
-                            without_end)
+from phoonnx.pauses import (MARKS, STYLES, Join, Pauses, edges, end_of, heard, joined, marks_in, pauses_for, start_of,
+                            widen, with_pauses, without_end)
 from phoonnx.voice import TTSVoice
 from scriptconv.frontend import Stages
 
@@ -259,6 +259,12 @@ def test_a_sentence_before_a_tag_keeps_its_stop(voice):
     assert _ssml(voice, 'un. <prosody pitch="+0%">Deux</prosody>') == [pytest.approx(450, abs=10)]
 
 
+def test_a_document_keeps_its_stops_when_the_engine_does_not_name_its_words(voice):
+    prepare = voice.prepare
+    voice.prepare = lambda text, config=None: (replace(u, text="", symbols=None) for u in prepare(text, config))
+    assert _ssml(voice, 'un. <prosody pitch="+0%">Deux</prosody>') == [pytest.approx(450, abs=10)]
+
+
 def test_a_sentence_before_a_sound_keeps_its_stop(voice):
     audio = _audio(voice.synthesize_ssml("<speak>un. <amazon:breath/>Deux</speak>", _config(FLAT)))
     first = 2 * SOUND
@@ -319,12 +325,12 @@ def test_a_duration_is_that_of_the_words(voice):
     assert (len(audio) - first) / RATE == pytest.approx(0.3, abs=0.06)
 
 
-@pytest.mark.parametrize("duration", ("400ms", "900ms"))
-def test_the_stop_after_a_fitted_sentence_is_the_one_asked_for(voice, duration):
+@pytest.mark.parametrize("words, duration", [("Undeuxtrois", "400ms"), ("Undeuxtrois", "900ms"), ("Mot" * 15, "900ms")])
+def test_the_stop_after_a_fitted_sentence_is_the_one_asked_for(voice, words, duration):
     """The stretch changes the silence at the end of the sentence, and it still counts in the stop."""
     after = " <emphasis>Quatre</emphasis>"
-    plain = _ssml(voice, "Undeuxtrois." + after)
-    fitted = _ssml(voice, f'<prosody duration="{duration}">Undeuxtrois.</prosody>' + after)
+    plain = _ssml(voice, f"{words}." + after)
+    fitted = _ssml(voice, f'<prosody duration="{duration}">{words}.</prosody>' + after)
     assert max(fitted) == pytest.approx(plain[0], abs=25)
 
 
@@ -370,7 +376,7 @@ def test_the_kind_of_a_mark_comes_from_its_symbol():
 
 
 @pytest.mark.parametrize("symbols, kind", [
-    ("he left.", "stop"), ("(rˈiːəli?)", "question"), ("hi (ðˈɛə)", "bracket"), ("(ðˈɛə,)", "comma"), ("a, b", ""),
+    ("he left.", "stop"), ("(rˈiːəli?)", "question"), ("hi (ðˈɛə)", "bracket"), ("(ðˈɛə,)", "comma"), ("(ðˈɛə).", "stop"), ("a, b", ""),
     ("", ""), ("你好。", "stop")])
 def test_the_mark_that_ends_the_symbols(symbols, kind):
     assert end_of(symbols) == kind
@@ -412,6 +418,18 @@ def test_a_mark_with_no_silence_near_it_is_left_alone(level):
     assert out is audio and added == [0]
 
 
+def test_a_silence_as_long_as_the_pause_stays_as_it_is():
+    audio = _speech(1.0, -0.4, 1.0)
+    out, added = widen(audio, RATE, [("comma", RATE, RATE * 14 // 10)], Pauses(comma=300))
+    assert out is audio and added == [0]
+
+
+def test_the_silence_at_the_end_of_the_audio_is_not_the_one_of_a_mark():
+    audio = _speech(1.0, -0.1)
+    out, added = widen(audio, RATE, [("comma", RATE, RATE * 11 // 10)], Pauses())
+    assert out is audio and added == [0]
+
+
 def test_a_mark_takes_the_silence_near_it():
     # "abcde, fghij; klmno." at five letters a second, with the closed lips of a "p" in the second part
     audio = _speech(1.0, -0.12, 0.5, -0.05, 0.5, -0.2, 1.0, -0.3)
@@ -422,6 +440,7 @@ def test_a_mark_takes_the_silence_near_it():
 
 def test_a_closure_inside_a_word_is_not_the_silence_of_a_mark():
     assert heard(_speech(1.0, -0.09, 1.3), RATE, "abcde fg, hijkl.") == []
+    assert heard(_speech(1.0, -0.07, 1.0), RATE, "abcde, fghij.") == []  # under 0.08 s, also at the mark
 
 
 def test_a_mark_with_no_silence_near_it_is_left_out():
@@ -476,6 +495,28 @@ def test_audio_with_two_dimensions_stays_as_it_is():
 def test_the_silence_that_was_cut_is_not_counted(voice):
     voice.adapter.tail = np.zeros(RATE // 10, np.float32)
     assert _ssml(voice, "<emphasis>un</emphasis>, deux") == [pytest.approx(200, abs=15)]
+
+
+def test_words_that_go_on_after_a_tag_lose_the_silence_between_them(voice):
+    voice.adapter.tail = np.zeros(RATE // 5, np.float32)
+    assert _ssml(voice, "<emphasis>un</emphasis> deux") == [pytest.approx(30, abs=10)]
+
+
+def test_the_silence_at_the_start_of_the_words_counts_in_the_stop():
+    join = Join(Pauses(stop=500, breath=0))
+    join.follows(_chunk(_tone(RATE)), "stop")
+    asked = join.owed
+    assert len(join.silence(_chunk(_speech(-0.2, 1.0)))) / RATE == pytest.approx(asked - 0.2, abs=0.01)
+
+
+def test_the_marks_keep_their_place_when_the_audio_has_another_rate(voice):
+    """Super-resolution gives more samples than the durations of the model add up to."""
+    config = _config(FLAT)
+    utterance, = voice.prepare("unun, deux", config)
+    chunk = voice._render(utterance, config, True, voice._post.start(config))
+    twice = replace(chunk, sample_rate=2 * RATE, audio_float_array=np.repeat(chunk.audio_float_array, 2))
+    made = with_pauses(twice, utterance, Pauses(comma=400), voice.config.tokenizer, False)
+    assert _runs(made.audio_float_array[::2]) == [pytest.approx(300, abs=10)]
 
 
 def test_a_cut_longer_than_the_last_sound_keeps_the_sum():

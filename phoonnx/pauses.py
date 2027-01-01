@@ -270,11 +270,10 @@ def widen(audio: np.ndarray, rate: int, spans: Sequence[Tuple[str, int, int]],
     quiet = levels.max() * _QUIET
     pieces: List[np.ndarray] = []
     done, phrase = 0, edges(audio, rate)[0]
-    taken = searched = 0  # the frames up to here have the silence of the mark before, or were its to search
+    taken = 0  # the frames up to here have the silence of a mark before
     for number, (kind, start, end) in enumerate(spans):
         middle = (end + spans[number + 1][1]) // 2 // size if number + 1 < len(spans) else len(levels)
-        first, last = max(taken, searched, start // size - 4), min(len(levels), middle, end // size + 5)
-        searched = middle
+        first, last = max(taken, start // size - 4), min(len(levels), middle, end // size + 5)
         if last <= first:
             continue
         low = first + int(np.argmin(levels[first:last]))
@@ -285,7 +284,7 @@ def widen(audio: np.ndarray, rate: int, spans: Sequence[Tuple[str, int, int]],
             left -= 1
         while right + 1 < len(levels) and levels[right + 1] <= quiet:
             right += 1
-        if right + 1 >= len(levels) or left < taken:  # the end of the audio, or next to a silence taken
+        if right + 1 >= len(levels):  # the silence at the end of the audio
             continue
         target = _scaled(getattr(pauses, kind), max(0, left * size - phrase) / rate, kind) * rate / 1000
         phrase = (right + 1) * size
