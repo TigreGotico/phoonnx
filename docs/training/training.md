@@ -70,7 +70,10 @@ The training folder holds the `config.json` of the first folder and the rows of 
 mkdir prep/all
 cp prep/pt-PT/config.json prep/all/config.json
 cat prep/pt-PT/dataset.jsonl prep/pt-BR/dataset.jsonl > prep/all/dataset.jsonl
+python scripts/backfill_phoneme_counts.py prep/all/config.json prep/all/dataset.jsonl
 ```
+
+The last command makes `phoneme_counts` describe all the rows of the joined file: the copied config counts the rows of the first folder only, and synthesis replaces a symbol that has no count. Copy the config of the first folder, because the config of a later folder records the counts of the first rows in `prev_phoneme_counts`, and the command then counts these rows two times.
 
 The rows keep the cache paths that preprocess wrote, so leave the cache folders in place. The `lang_code` of the training folder is the language of the first folder.
 

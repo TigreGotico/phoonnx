@@ -79,7 +79,7 @@ def run(settings: Settings) -> None:
 
     record_phonemizer(config_data, phonemizer, config.language, counts, prior_config, resume_rows)
     if not settings.phonevits:
-        record_counts(config_data, counts.phoneme_ids)
+        record_counts(config_data, counts.phoneme_ids, prior_config)
 
     write_config(config_data, config.output_dir)
 

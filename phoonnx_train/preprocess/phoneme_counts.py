@@ -63,8 +63,17 @@ def fine_tune_record(prev_config: Optional[Path], prior_config: Mapping[str, Any
     return {"prev_phoneme_counts": earlier}
 
 
-def record_counts(config: Dict[str, Any], id_counts: Mapping[int, int]) -> None:
-    """Set ``phoneme_counts`` of *config*: its rows, plus the earlier voice of a fine-tune."""
+def record_counts(config: Dict[str, Any], id_counts: Mapping[int, int], prior_config: Mapping[str, Any]) -> None:
+    """Set ``phoneme_counts`` of *config*: its rows, plus the earlier voice of a fine-tune.
+
+    *prior_config* is the config.json of a resumed run, or empty.
+    """
+    if prior_config and "phoneme_counts" not in prior_config and "prev_phoneme_counts" not in config:
+        # an unknown count is not a zero: the dataset may be a fine-tune with no record
+        _LOGGER.warning("No phoneme_counts: the resumed config.json has none, so the dataset may be a fine-tune "
+                        "and what its voice learned is unknown. For a fine-tune, resume with --prev-config. For "
+                        "another dataset, add the key with scripts/backfill_phoneme_counts.py.")
+        return
     counts = phoneme_counts(id_counts, config)
     if "prev_phoneme_counts" in config:
         earlier = config["prev_phoneme_counts"]

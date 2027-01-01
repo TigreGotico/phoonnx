@@ -16,6 +16,7 @@ from click.testing import CliRunner
 from phoonnx.closest_symbol import ClosestSymbols
 from phoonnx.config import VoiceConfig
 from phoonnx_train import preprocess
+from phoonnx_train.preprocess.phoneme_counts import phoneme_counts
 from tests.train.test_preprocess_parity import BASE_ARGS, ROOT, _environment
 
 FIRST = ["abba.", "ab ab"]
@@ -108,32 +109,100 @@ def _base(folder: Path, **changes) -> str:
     return str(path)
 
 
+def _preprocess_here(folder: Path, sentences, monkeypatch, caplog, *args, out="out"):
+    """The config.json of a run in this process, and the warnings about the counts."""
+    _write_data(folder / f"data-{out}", sentences)
+    monkeypatch.setattr(preprocess.workers, "Process", multiprocessing.get_context("fork").Process)
+    caplog.clear()
+    with caplog.at_level(logging.WARNING, logger="preprocess"):
+        result = CliRunner().invoke(preprocess.cli, [
+            "--input-dir", str(folder / f"data-{out}"), "--output-dir", str(folder / out), "--skip-audio",
+            *BASE_ARGS, *args])
+    assert result.exit_code == 0, result.output
+    config = json.loads((folder / out / "config.json").read_text(encoding="utf-8"))
+    return config, [r.getMessage() for r in caplog.records if "phoneme_counts" in r.getMessage()]
+
+
 def test_a_fine_tune_adds_its_rows_to_the_counts_of_the_earlier_voice(tmp_path):
     config = _preprocess(tmp_path, ["cab!"], "--prev-config", _base(tmp_path), out="tuned")
 
     assert config["phoneme_counts"] == TUNED_COUNTS
+    assert list(config["phoneme_counts"]) == [" ", "!", ".", "a", "b", "c"]
     assert config["prev_phoneme_counts"] == ALL_COUNTS
 
 
-def test_a_fine_tune_of_a_voice_without_counts_writes_none_and_warns(tmp_path, monkeypatch, caplog):
-    base = _base(tmp_path, phoneme_counts=None)
-    _write_data(tmp_path / "data", ["cab!"])
-    monkeypatch.setattr(preprocess.workers, "Process", multiprocessing.get_context("fork").Process)
+@pytest.mark.parametrize("earlier", [None, {}], ids=["no_key", "empty_object"])
+def test_a_fine_tune_of_a_voice_without_counts_writes_none_and_warns(tmp_path, monkeypatch, caplog, earlier):
+    base = _base(tmp_path, phoneme_counts=earlier)
 
-    with caplog.at_level(logging.WARNING, logger="preprocess"):
-        result = CliRunner().invoke(preprocess.cli, [
-            "--input-dir", str(tmp_path / "data"), "--output-dir", str(tmp_path / "tuned"), "--skip-audio",
-            *BASE_ARGS, "--prev-config", base])
+    config, warnings = _preprocess_here(tmp_path, ["cab!"], monkeypatch, caplog, "--prev-config", base, out="tuned")
 
-    assert result.exit_code == 0, result.output
-    config = json.loads((tmp_path / "tuned" / "config.json").read_text(encoding="utf-8"))
     assert "phoneme_counts" not in config
     assert config["prev_phoneme_counts"] is None
-    warnings = [r.getMessage() for r in caplog.records if "phoneme_counts" in r.getMessage()]
     assert warnings == [
         "No phoneme_counts: the earlier voice has none, so what it learned is unknown. Add the key to its "
         "config.json with scripts/backfill_phoneme_counts.py and its dataset.jsonl, then to this one with "
         "--prev-config."]
+
+
+def test_a_resume_reads_the_counts_that_the_earlier_voice_got_later(tmp_path):
+    base = _base(tmp_path, phoneme_counts=None)
+    assert _preprocess(tmp_path, ["cab!"], "--prev-config", base, out="tuned")["prev_phoneme_counts"] is None
+    earlier = json.loads(Path(base).read_text(encoding="utf-8"))
+    Path(base).write_text(json.dumps({**earlier, "phoneme_counts": ALL_COUNTS}), encoding="utf-8")
+
+    resumed = _preprocess(tmp_path, ["cab!", "abba."], "--resume", "--prev-config", base, out="tuned")
+
+    assert resumed["prev_phoneme_counts"] == ALL_COUNTS
+    assert resumed["phoneme_counts"] == {" ": 1, "!": 2, ".": 2, "a": 8, "b": 8, "c": 2}
+
+
+def _without_counts(folder: Path) -> Path:
+    """The config.json of a run over FIRST, without the key, as an older preprocess wrote it."""
+    config = _preprocess(folder, FIRST)
+    del config["phoneme_counts"]
+    path = folder / "out" / "config.json"
+    path.write_text(json.dumps(config), encoding="utf-8")
+    return path
+
+
+def test_a_resume_of_a_config_without_counts_writes_none_and_warns(tmp_path, monkeypatch, caplog):
+    _without_counts(tmp_path)
+
+    config, warnings = _preprocess_here(tmp_path, ALL, monkeypatch, caplog, "--resume")
+
+    assert len((tmp_path / "out" / "dataset.jsonl").read_text(encoding="utf-8").splitlines()) == 3
+    assert "phoneme_counts" not in config and "prev_phoneme_counts" not in config
+    assert warnings == [
+        "No phoneme_counts: the resumed config.json has none, so the dataset may be a fine-tune and what its "
+        "voice learned is unknown. For a fine-tune, resume with --prev-config. For another dataset, add the "
+        "key with scripts/backfill_phoneme_counts.py."]
+
+
+def test_a_resume_of_a_config_without_counts_takes_those_of_prev_config(tmp_path):
+    config = json.loads(_without_counts(tmp_path).read_text(encoding="utf-8"))
+    base = tmp_path / "base.json"
+    base.write_text(json.dumps({**config, "phoneme_counts": {"a": 2}}), encoding="utf-8")
+
+    resumed = _preprocess(tmp_path, ALL, "--resume", "--prev-config", str(base))
+
+    assert resumed["prev_phoneme_counts"] == {"a": 2}
+    assert resumed["phoneme_counts"] == {" ": 1, "!": 1, ".": 1, "a": 7, "b": 5, "c": 1}
+
+
+def test_a_phonevits_config_has_neither_key(tmp_path):
+    base = _base(tmp_path)
+
+    for name, args in (("plain", []), ("tuned", ["--prev-config", base])):
+        config = _preprocess(tmp_path, ALL, "--phonevits", *args, out=name)
+
+        assert "phoneme_counts" not in config and "prev_phoneme_counts" not in config
+
+
+def test_a_blank_that_is_not_the_pad_is_not_counted():
+    config = {"phoneme_id_map": {"_": 0, "^": 1, "$": 2, "a": 3, "#": 4}, "blank": "#"}
+
+    assert phoneme_counts({0: 1, 1: 1, 2: 1, 3: 2, 4: 3}, config) == {"a": 2}
 
 
 @pytest.mark.parametrize("again", [True, False], ids=["with_prev_config", "without_prev_config"])

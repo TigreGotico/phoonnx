@@ -92,9 +92,10 @@ def test_prev_config_adds_the_counts_of_the_earlier_voice(tmp_path, record):
 
 @pytest.mark.parametrize("base_config, record, args, message", [
     ({}, {}, True, "has no phoneme_counts"),
+    ({"phoneme_counts": {}}, {}, True, "has no phoneme_counts"),
     ({}, {"prev_phoneme_counts": None}, False, "give its config.json as --prev-config"),
     ({"phoneme_counts": {"z": 1}}, {}, True, "does not hold: ['z']"),
-], ids=["earlier_without_counts", "no_prev_config_given", "symbol_outside_the_map"])
+], ids=["earlier_without_counts", "earlier_with_an_empty_object", "no_prev_config_given", "symbol_outside_the_map"])
 def test_a_fine_tune_without_usable_earlier_counts_writes_nothing(tmp_path, base_config, record, args, message):
     config, dataset = _write(tmp_path, MAP, [[1, 0, 3, 0, 2]], **record)
     base = tmp_path / "base.json"
@@ -106,3 +107,51 @@ def test_a_fine_tune_without_usable_earlier_counts_writes_nothing(tmp_path, base
     assert done.returncode == 1
     assert message in done.stderr
     assert config.read_bytes() == before
+
+
+@pytest.mark.parametrize("missing", ["config", "dataset", "prev_config"])
+def test_a_missing_file_gives_one_line(tmp_path, missing):
+    config, dataset = _write(tmp_path, MAP, [[1, 0, 3, 0, 2]])
+    paths = {"config": config, "dataset": dataset, "prev_config": config}
+    paths[missing] = tmp_path / "absent"
+
+    done = _backfill(paths["config"], paths["dataset"], "--prev-config", str(paths["prev_config"]))
+
+    assert done.returncode == 1
+    assert done.stderr.splitlines() == [f"[Errno 2] No such file or directory: '{tmp_path / 'absent'}'"]
+
+
+def test_a_cut_last_row_is_left_out_with_a_warning(tmp_path):
+    config, dataset = _write(tmp_path, MAP, [[1, 0, 3, 0, 2]])
+    with open(dataset, "a", encoding="utf-8") as handle:
+        handle.write('{"phoneme_ids": [1, 0, 4')
+
+    done = _backfill(config, dataset)
+
+    assert done.returncode == 0, done.stderr
+    assert "Ignoring truncated/malformed row" in done.stderr and "Traceback" not in done.stderr
+    assert json.loads(config.read_text(encoding="utf-8"))["phoneme_counts"] == {"a": 1}
+
+
+def test_the_joined_folder_of_the_language_recipe(tmp_path):
+    """"A voice with a language input" of docs/training/training.md, on two toy languages."""
+    languages = ("--lang-id-map", "pt=0,pt-PT=0,pt-BR=1")
+    first = _preprocess(tmp_path, ["aba.", "bola"], "--language", "pt-PT", *languages, out="pt-PT")
+    _preprocess(tmp_path, ["cabo!", "ali"], "--language", "pt-BR", *languages,
+                "--prev-config", str(tmp_path / "pt-PT" / "config.json"), out="pt-BR")
+    joined = tmp_path / "all"
+    joined.mkdir()
+    config, dataset = joined / "config.json", joined / "dataset.jsonl"
+    config.write_bytes((tmp_path / "pt-PT" / "config.json").read_bytes())
+    dataset.write_bytes(b"".join((tmp_path / name / "dataset.jsonl").read_bytes() for name in ("pt-PT", "pt-BR")))
+    assert "prev_phoneme_counts" not in first
+    recipe = (ROOT / "docs" / "training" / "training.md").read_text(encoding="utf-8")
+    assert "\npython scripts/backfill_phoneme_counts.py prep/all/config.json prep/all/dataset.jsonl\n" in recipe
+
+    assert _backfill(config, dataset, "--check").returncode == 1
+    assert _backfill(config, dataset).returncode == 0
+    assert _backfill(config, dataset, "--check").returncode == 0
+
+    # "aba." "bola" "cabo!" "ali"
+    assert json.loads(config.read_text(encoding="utf-8"))["phoneme_counts"] == {
+        "!": 1, ".": 1, "a": 5, "b": 3, "c": 1, "i": 1, "l": 2, "o": 2}
