@@ -150,6 +150,10 @@ The extras that use these wrappers install the package that holds them.
 | `vi` | Vietnamese | `epitran`, `gruut[vi]`, `scriptconv[vi]`, `misaki[vi]`, `scriptconv-copyleft`, `viphoneme`, `underthesea`, `spacy` |
 | `zh` | Chinese | `scriptconv[zh-phonemizers]`, `epitran`, `gruut[zh]`, `misaki[zh]`, `scriptconv-copyleft`, `g2pM`, `pypinyin`, `jieba`, `spacy` |
 
+The `en`, `fa`, `vi` and `all` extras also install PyTorch. On Linux they install a build with several GB of
+CUDA packages, also on a machine with no GPU. To get the small CPU build, or to upgrade an environment
+that has PyTorch, follow [Training extras](#training-extras).
+
 Many more languages have an extra that installs `epitran` only. Its name is the language
 code, for example `fi`, `hi`, `pl`, `tr` or `uk`. The full list is in `pyproject.toml`.
 
@@ -160,18 +164,27 @@ code, for example `fi`, `hi`, `pl`, `tr` or `uk`. The full list is in `pyproject
 
 ### Training extras
 
-The `train` extra needs PyTorch 2.10 or later. Older releases have
-[CVE-2026-24747](https://github.com/advisories/GHSA-63cw-57p8-fm3p): a crafted `.pt` or
-checkpoint file can corrupt memory and may run code, even when PyTorch loads it with
-`weights_only=True`.
+The `train`, `en`, `vi` and `all` extras need PyTorch 2.10 or later, but not 2.14.0 or 2.14.1. The
+refused releases have a security defect, also when PyTorch loads a file with `weights_only=True`:
 
-Also with PyTorch 2.10 or later, train, resume and fine-tune only with datasets and checkpoints
+- Before 2.10, a crafted `.pt` or checkpoint file can corrupt memory and may run code
+  ([CVE-2026-24747](https://github.com/advisories/GHSA-63cw-57p8-fm3p)).
+- In 2.14.0 and 2.14.1, a crafted file can read text files of your computer
+  ([GHSA-v32g-mr63-3j83](https://github.com/pytorch/pytorch/security/advisories/GHSA-v32g-mr63-3j83)).
+
+On a Mac with an Intel processor, the `train`, `en`, `vi` and `all` extras do not install, because PyTorch has
+no build of 2.10 or later for it. pip and uv do not give an error there. They select an old phoonnx release
+with a PyTorch that has the first defect.
+
+Also with a PyTorch that has neither defect, train, resume and fine-tune only with datasets and checkpoints
 from a source that you trust. phoonnx loads some checkpoints with `weights_only=False`, for
 example the checkpoint of a resumed run, and a crafted one can run code.
 
 To upgrade, make a new virtual environment and install phoonnx in it. Do not upgrade PyTorch in the
 old environment. The CUDA 12 and CUDA 13 packages of PyTorch write some NVIDIA libraries to the same
-files, so pip and uv can leave a library there that does not fit your GPU.
+files, so pip and uv can leave a library there that does not fit your GPU. If the old environment has a
+refused PyTorch from `download.pytorch.org`, do not upgrade phoonnx with one of these extras there
+either, because pip and uv then replace that PyTorch with the PyPI build.
 
 Use Python 3.12. The `train` extra also installs on Python 3.11, 3.13 and 3.14, but PyTorch and
 `torchaudio` do not have all builds for Python 3.15. If you add a language extra or `all`, use only
@@ -209,8 +222,8 @@ phoonnx-train\Scripts\Activate.ps1
 If PowerShell refuses to run the script, run `Set-ExecutionPolicy -Scope Process RemoteSigned` first.
 
 Then use the commands for your GPU. If you use more extras, add them to the brackets, for example
-`"phoonnx[train,pt]"`. The `en`, `vi` and `all` extras need a PyTorch older than 2.16.
-If you use one of them, write `"torch<2.16"` in place of `torch` in the command for a PyTorch index.
+`"phoonnx[train,pt]"`. If you do not train, write your extras in place of `train`, for example
+`"phoonnx[all]"`.
 
 **NVIDIA GPU on Linux**, Turing (GTX 16 and RTX 20 series) or later, or a **Mac with Apple Silicon**
 and macOS 15 or later. The PyPI build of PyTorch is for these machines:
@@ -223,37 +236,46 @@ uv pip install --prerelease=allow "phoonnx[train]" torchaudio
 
 On macOS 14, PyTorch 2.15 and later cannot use the GPU. Add `"torch<2.14"` to the end of the command.
 
-**AMD GPUs and all other NVIDIA GPUs** need a build from a PyTorch index, and you install PyTorch from
-that index before phoonnx. Find the index for your GPU:
+**AMD GPUs, all other NVIDIA GPUs and Linux machines with no GPU** need a build from a PyTorch index, and
+you install PyTorch from that index before phoonnx. Find the index for your machine:
 
 | GPU | Index |
 |---|---|
 | AMD, on Linux | `rocm7.1` |
 | NVIDIA Turing or later (GTX 16, RTX 20 and later series), on Windows | `cu132` |
 | NVIDIA Maxwell, Pascal or Volta (for example GTX 900 and GTX 10 series) | `cu126` |
+| No GPU, on Linux (training is then very slow) | `cpu` |
 
 The `rocm6.4` index stops at PyTorch 2.9.1. The PyTorch page
 [Previous versions](https://pytorch.org/get-started/previous-versions/) lists more indexes.
 
-In these commands, replace `INDEX` with the index from the table:
+In these commands, replace `INDEX` with the index from the table. The `en`, `vi` and `all` extras need a
+PyTorch older than 2.16. If you use one of them, write `"torch!=2.14.0,!=2.14.1,<2.16"` in place of
+`"torch!=2.14.0,!=2.14.1"`. Without `<2.16`, the last command can replace the build from the index with the
+PyPI build, which on Linux has the CUDA packages:
 
 ```bash
-pip install torch torchaudio --index-url https://download.pytorch.org/whl/INDEX
+pip install "torch!=2.14.0,!=2.14.1" torchaudio --index-url https://download.pytorch.org/whl/INDEX
 pip install --pre "phoonnx[train]"
 ```
 
 With uv, the two commands are:
 
 ```bash
-uv pip install torch torchaudio --index-url https://download.pytorch.org/whl/INDEX
+uv pip install "torch!=2.14.0,!=2.14.1" torchaudio --index-url https://download.pytorch.org/whl/INDEX
 uv pip install --prerelease=allow "phoonnx[train]"
 ```
 
-Do not add `-U` to the last command, because uv then replaces PyTorch with the PyPI build.
+Do not remove the limits on `torch`. The newest release in the `cu126` index is 2.14.1, which phoonnx
+refuses, and with the limits you get 2.13.0. Without them, the last command replaces 2.14.1 with the PyPI
+build, which does not work on the GPUs in the `cu126` row. Do not add `-U` to the last command, because
+uv then also replaces PyTorch with the PyPI build.
 
-To check the result, run this command in the new environment. It prints a version of 2.10 or later and
-a tensor on `cuda:0`, also for an AMD GPU. On a Mac, replace `.cuda()` with `.to('mps')`, and the
-tensor is on `mps:0`:
+To check the result, run this command in the new environment. It prints a tensor on
+`cuda:0`, also for an AMD GPU, and a version of 2.10 or later that is not 2.14.0 or 2.14.1. If you used
+an index, the version must end with its name, for example `+cpu`, `+cu126` or `+rocm7.1`. With another ending,
+the PyPI build replaced the one from the index. On a Mac, replace `.cuda()` with `.to('mps')`, and the
+tensor is on `mps:0`. With no GPU, remove `.cuda()`:
 
 ```bash
 python -c "import torch, torchaudio; print(torch.__version__, torch.ones(1).cuda() + 1)"

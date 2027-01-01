@@ -144,6 +144,7 @@ def test_config_bridge_arabic():
     assert vc.phoneme_type == PhonemeType.MANTOQ and vc.alphabet == Alphabet.BUCKWALTER
     assert vc.num_speakers == 4 and vc.word_sep_token == "_+_"
     assert list(vc.tokenizer.vocabulary.char2idx) == syms  # 44-symbol buckwalter table order
+    assert vc.keep_punctuation is False
 
 
 def test_raw_vocoder_feeds_extra_scalar_inputs():

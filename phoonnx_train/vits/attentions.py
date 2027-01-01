@@ -1,3 +1,4 @@
+# The relative attention is changed code of Tensor2Tensor (Apache-2.0), ported to PyTorch: see NOTICE.
 import math
 import typing
 

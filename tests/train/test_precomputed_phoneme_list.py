@@ -77,9 +77,9 @@ class TestLoader(unittest.TestCase):
 
 class TestWordSpans(unittest.TestCase):
     def test_the_spanish_example_has_ten_spans_aligned_to_its_ten_words(self):
-        from phoonnx_train.phonevits.units import BOS, EOS, FIRST_GRAPHEME_ID, WORD, phone_units
+        from phoonnx_train.phonevits.units import BOS, EOS, FIRST_GRAPHEME_ID, PUNCTUATION, WORD, phone_units
         tokens = with_blanks(WORDS)
-        graphemes = {c: FIRST_GRAPHEME_ID + i for i, c in enumerate(sorted({c for c in TEXT if c != " "}))}
+        graphemes = {c: FIRST_GRAPHEME_ID + i for i, c in enumerate(sorted({c for c in TEXT if c not in " ."}))}
         utt = Utterance(TEXT, Path("a.wav"), phonemes=tokens, phonemes_precomputed=False, prepared_text=TEXT)
         units = phone_units(tokens, joined=True)
         segments = sorted({segment for _, segment in units if segment})
@@ -91,11 +91,11 @@ class TestWordSpans(unittest.TestCase):
         self.assertEqual(len(spans), 10)
         text_ids, phone_ids = fields["text_ids"], fields["phone_ids"]
         self.assertEqual((phone_ids[0], phone_ids[-1]), (BOS, EOS))
-        id_to_grapheme = {i: c for c, i in graphemes.items()}
+        id_to_symbol = {i: c for c, i in {**graphemes, **PUNCTUATION}.items()}
         position = 1
         for span, word, phones in zip(spans, TEXT.split(), WORDS):
             start, end = span["text"]
-            self.assertEqual("".join(id_to_grapheme[i] for i in text_ids[start:end]), word)
+            self.assertEqual("".join(id_to_symbol[i] for i in text_ids[start:end]), word)
             # one unit for each element, except the offglide mark that joins the vowel before it
             expected = len(phones) - phones.count("\u032f")
             self.assertEqual(span["phone"], [position, position + expected])
