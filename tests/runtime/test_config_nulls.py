@@ -6,6 +6,7 @@ import pytest
 import phoonnx.loading
 import phoonnx.voice
 from phoonnx.config import VoiceConfig
+from phoonnx.formats import from_mimic3_config, to_piper_config
 from phoonnx.model_manager import TTSModelInfo
 
 NATIVE = {
@@ -131,3 +132,63 @@ def test_the_error_of_a_voice_file_names_the_config(no_graph, tmp_path):
     (tmp_path / "voice.onnx.json").write_text(json.dumps(_without("audio")))
     with pytest.raises(ValueError, match="voice.onnx.json: config has no audio.sample_rate"):
         phoonnx.voice.TTSVoice.load(tmp_path / "voice.onnx")
+
+
+PIPER = {
+    "piper_version": "1.0.0", "phoneme_type": "espeak", "espeak": {"voice": "en-us"},
+    "language": {"code": "en_US"}, "audio": {"sample_rate": 22050}, "num_symbols": 4, "num_speakers": 1,
+    "inference": {"noise_scale": 0.667, "length_scale": 1, "noise_w": 0.8},
+    "phoneme_id_map": {"_": [0], "^": [1], "$": [2], "a": [3]},
+}
+
+
+def test_a_piper_config_with_a_null_language_loads():
+    config = VoiceConfig.from_dict({**PIPER, "espeak": {"voice": "en-us"}, "language": None})
+    assert config.lang_code == "en-US"
+
+
+@pytest.mark.parametrize("key", ["language", "espeak", "phoneme_id_map"])
+def test_a_null_piper_block_reads_as_an_absent_one(key):
+    absent = VoiceConfig.from_dict({k: v for k, v in PIPER.items() if k != key})
+    null = VoiceConfig.from_dict({**PIPER, key: None})
+    assert null.to_dict() == absent.to_dict()
+
+
+def test_a_null_mimic3_phonemes_block_reads_as_an_absent_one(tmp_path):
+    tokens = "0 _\n1 a\n"
+    null = from_mimic3_config({"phonemes": None}, tokens)
+    absent = from_mimic3_config({}, tokens)
+    assert null.vocabulary == absent.vocabulary
+    assert (null.add_blank_char, null.add_blank_word, null.use_eos_bos) == \
+        (absent.add_blank_char, absent.add_blank_word, absent.use_eos_bos)
+
+
+def test_a_piper_export_of_a_null_id_map_is_that_of_an_absent_one():
+    absent = to_piper_config({"lang_code": "en"})
+    assert to_piper_config({"lang_code": "en", "phoneme_id_map": None}) == absent
+
+
+CANONICAL_ESPEAK = {k: v for k, v in PIPER.items() if k != "piper_version"}
+
+
+@pytest.mark.parametrize("config", [
+    NATIVE,
+    CANONICAL,
+    CANONICAL_ESPEAK,
+    {**CANONICAL_ESPEAK, "engine": "vosk"},
+], ids=["native", "canonical", "piper-without-version", "vosk-engine"])
+def test_a_null_id_map_reads_as_an_absent_one(config):
+    absent = VoiceConfig.from_dict({k: v for k, v in config.items() if k != "phoneme_id_map"})
+    null = VoiceConfig.from_dict({**config, "phoneme_id_map": None})
+    assert null.to_dict() == absent.to_dict()
+
+
+def test_a_null_id_map_alone_does_not_name_a_config_format():
+    """Without an engine, a phoneme type or a version key, a null map is no map."""
+    for config in ({"audio": {"sample_rate": 22050}, "phoneme_id_map": None}, {"audio": {"sample_rate": 22050}}):
+        with pytest.raises(ValueError, match="Unknown voice config format"):
+            VoiceConfig.from_dict(config)
+
+
+def test_an_empty_id_map_names_the_canonical_format():
+    assert VoiceConfig.from_dict({"audio": {"sample_rate": 22050}, "phoneme_id_map": {}}).sample_rate == 22050
