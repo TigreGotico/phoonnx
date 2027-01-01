@@ -42,7 +42,7 @@ RAPIDO_TOKENIZER_FLAGS: Dict[str, Any] = {
 
 
 def blank_id(phoonnx_config: Mapping[str, Any]) -> Optional[int]:
-    """Id of the blank token that ``preprocess.py`` interleaves, if any."""
+    """Id of the blank token that ``phoonnx_train.preprocess`` interleaves, if any."""
     return Vocabulary.from_phoonnx_config(dict(phoonnx_config)).blank_id
 
 

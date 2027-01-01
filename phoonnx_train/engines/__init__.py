@@ -2,7 +2,7 @@
 Training engine registry.
 
 New architectures register here so that the shared CLI tools
-(``train.py``, ``export_onnx.py``, ``preprocess.py``) can work with
+(``train.py``, ``export_onnx.py``, ``phoonnx_train.preprocess``) can work with
 any architecture.
 
 Usage::

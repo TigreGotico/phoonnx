@@ -30,13 +30,11 @@ path, not a rounding difference. Both modes are supported and both match the mat
 NeMo setting exactly; see ``exact_decode`` in the engine params.
 """
 import json
-import re
 import unicodedata
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 import onnxruntime
-from quebra_frases import sentence_tokenize
 
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter
 from phoonnx.providers import make_session
@@ -73,58 +71,10 @@ TEXT_PREPROCESSING: Dict[str, Callable[[str], str]] = {
 AUDIO_BOS, AUDIO_EOS = 0, 1
 N_SPECIAL_TOKENS = 8
 
-MAX_CHUNK_CHARS = 200
-
-#: The units of a text for a whitespace cut when ``|...|`` spans are phonemes: a run of
-#: spans and other characters with no white space between them, where a span can hold
-#: white space. NeMo's IPA sub-tokenizers read such a span unchanged.
-SPAN_WORD = re.compile(r"(?:\|[^|]*\||[^\s|]+|\|)+")
-
-
 def _softmax(x: np.ndarray, axis: int = -1) -> np.ndarray:
     x = x - np.max(x, axis=axis, keepdims=True)
     e = np.exp(x)
     return e / np.sum(e, axis=axis, keepdims=True)
-
-
-def chunk_text(text: str, max_len: int = MAX_CHUNK_CHARS, spans: bool = False) -> List[str]:
-    """Split text into pieces short enough for one autoregressive pass.
-
-    Magpie drifts on long inputs: the attention prior only tracks one text position at a
-    time, and ``max_decoder_steps`` caps a pass at a few seconds of audio. Sentences are
-    the natural unit, and oversized sentences are cut on whitespace.
-
-    With ``spans``, for an IPA sub-tokenizer, a ``|...|`` phoneme span is never cut: a
-    sentence that ends inside a span joins the next one, and the whitespace cut keeps a
-    span whole. A span longer than ``max_len`` is a chunk of its own. A ``|`` that no later
-    ``|`` closes is a plain character, as in NeMo.
-    """
-    split = [sentence.strip() for sentence in sentence_tokenize(text) if sentence.strip()]
-    # pipes_after[i]: a sentence from i on holds a "|" that can close an open span
-    pipes_after = [False] * (len(split) + 1)
-    for i in range(len(split) - 1, -1, -1):
-        pipes_after[i] = pipes_after[i + 1] or "|" in split[i]
-    sentences: List[str] = []
-    for i, sentence in enumerate(split):
-        if spans and sentences and sentences[-1].count("|") % 2 and pipes_after[i]:
-            sentences[-1] += " " + sentence
-        else:
-            sentences.append(sentence)
-    chunks: List[str] = []
-    for sentence in sentences:
-        if len(sentence) <= max_len:
-            chunks.append(sentence)
-            continue
-        current = ""
-        for word in (SPAN_WORD.findall(sentence) if spans else sentence.split()):
-            if current and len(current) + len(word) + 1 > max_len:
-                chunks.append(current)
-                current = word
-            else:
-                current = f"{current} {word}".strip()
-        if current:
-            chunks.append(current)
-    return chunks or ([text.strip()] if text.strip() else [])
 
 
 class MagpieTokenizer:
@@ -260,6 +210,11 @@ class MagpieAdapter(BaseOnnxAdapter):
     PACE_CONTROL = False  # a codec language model: the model decides when the speech ends
 
     SPEAKER_NAMES = True
+    # The attention prior tracks one text position at a time, and ``max_decoder_steps``
+    # caps a pass at a few seconds of audio, so the model drifts on a long input.
+    max_utterance_len = 200
+    # The model drops words and adds long pauses when one call holds several sentences.
+    packs_sentences = False
 
     MEMOIZED_WRITES = {
         # The decoder step graph, when the voice layer's own session is it.
@@ -419,7 +374,9 @@ class MagpieAdapter(BaseOnnxAdapter):
         lang = self._params.get("lang") or voice.config.lang_code or self._lang
         name = self.sub_tokenizer_name(lang)
         spans = self.tokenizer.kinds.get(name, {}).get("kind") == "IPATokenizer"
-        return [self.tokenizer.encode(chunk, lang, name) for chunk in chunk_text(text, spans=spans)]
+        # NeMo's character tokenizers drop a line break, which would join two words.
+        return [self.tokenizer.encode(" ".join(chunk.split()), lang, name)
+                for chunk in self.utterances(text, syn_config, spans=spans)]
 
     # ------------------------------------------------------------------
     # Sampling
