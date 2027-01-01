@@ -12,6 +12,7 @@ import numpy as np
 from phoonnx.config import SpeakerReference, SynthesisConfig, VoiceConfig
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult
 from phoonnx.engines.vits import VitsAdapter
+from phoonnx.reading import prompt_token_ids
 from phoonnx.voice import TTSVoice
 from tests.test_prepare_render import CONFIG
 
@@ -36,8 +37,8 @@ class TestReferenceTranscriptionOncePerCall(unittest.TestCase):
     def _count(self, call):
         voice = _voice()
         config = SynthesisConfig(reference=SpeakerReference(text="A reference clip"))
-        with patch.object(TTSVoice, "_prompt_token_ids", autospec=True,
-                          side_effect=TTSVoice._prompt_token_ids) as tokens:
+        with patch("phoonnx.reading.prompt_token_ids", autospec=True,
+                   side_effect=prompt_token_ids) as tokens:
             chunks = list(call(voice, config))
         self.assertEqual(len(chunks), 3)
         return tokens.call_count, voice.adapter.requests

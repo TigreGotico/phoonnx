@@ -6,6 +6,7 @@ import pytest
 from phoonnx.config import AudioPost, SynthesisConfig, VoiceConfig
 from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.engines.vits import VitsAdapter
+from phoonnx.postprocess import level_engine_audio
 from phoonnx.voice import TTSVoice, Utterance
 
 CONFIG = {"phoonnx_version": "1.0", "engine": "phoonnx", "phoneme_type": "unicode",
@@ -70,5 +71,6 @@ def test_the_level_step_leaves_the_engine_output_unchanged(audio):
 
 def test_a_one_sample_audio_takes_the_volume():
     voice = _voice()
-    assert voice._level(np.array(0.7, dtype=np.float32), SynthesisConfig(audio=AudioPost(normalize=False, volume=0.5))) \
+    config = SynthesisConfig(audio=AudioPost(normalize=False, volume=0.5))
+    assert level_engine_audio(np.array(0.7, dtype=np.float32), voice.config, voice.adapter, config, voice.model_path) \
         == pytest.approx(0.35)
