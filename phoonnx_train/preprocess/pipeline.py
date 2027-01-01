@@ -7,6 +7,7 @@ from phoonnx_train.preprocess.checks import check_options
 from phoonnx_train.preprocess.dataset import assign_speakers, check_leaks, load_sources
 from phoonnx_train.preprocess.filtering import filter_utterances
 from phoonnx_train.preprocess.identity import prepare_text, record_phonemizer
+from phoonnx_train.preprocess.phoneme_counts import fine_tune_record, record_counts
 from phoonnx_train.preprocess.phoneme_map import build_phoneme_map, dataset_config
 from phoonnx_train.preprocess.resume import (check_resumed_map, read_prior_config, resume_manifest,
                                               resumed_options)
@@ -67,6 +68,9 @@ def run(settings: Settings) -> None:
 
     config_data = dataset_config(settings, config, num_langs, keep_punctuation, phonemizer, speakers,
                                  final_phoneme_id_map, num_symbols)
+    # PhoneVITS has no phoneme_id_map, as all its phones share one id: it gets no counts
+    if not settings.phonevits:
+        config_data.update(fine_tune_record(settings.prev_config, prior_config, final_phoneme_id_map))
 
     dataset_tmp = config.output_dir / "dataset.jsonl.tmp"
     counts, phone_rows = write_dataset(settings, config, config_data, processed.utterances, speakers,
@@ -74,6 +78,8 @@ def run(settings: Settings) -> None:
     publish_dataset(settings, config, config_data, counts, phone_rows, dataset_tmp, test_hashes, leaks_dropped)
 
     record_phonemizer(config_data, phonemizer, config.language, counts, prior_config, resume_rows)
+    if not settings.phonevits:
+        record_counts(config_data, counts.phoneme_ids, prior_config)
 
     write_config(config_data, config.output_dir)
 

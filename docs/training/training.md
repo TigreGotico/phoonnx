@@ -120,7 +120,10 @@ The training folder holds the `config.json` of the first folder and the rows of 
 mkdir prep/all
 cp prep/pt-PT/config.json prep/all/config.json
 cat prep/pt-PT/dataset.jsonl prep/pt-BR/dataset.jsonl > prep/all/dataset.jsonl
+python scripts/backfill_phoneme_counts.py prep/all/config.json prep/all/dataset.jsonl
 ```
+
+The last command makes `phoneme_counts` describe all the rows of the joined file: the copied config counts the rows of the first folder only, and synthesis replaces a symbol that has no count. Copy the config of the first folder, because the config of a later folder records the counts of the first rows in `prev_phoneme_counts`, and the command then counts these rows two times.
 
 The rows keep the cache paths that preprocess wrote, so leave the cache folders in place. The `lang_code` of the training folder is the language of the first folder.
 
@@ -571,6 +574,8 @@ Preprocess writes a `config.json` that training and inference read. These are it
 | `phonemizer_model` | The model or variant, for the phonemizers that take one |
 | `phoneme_id_map` | The map from phoneme symbol to integer id |
 | `num_symbols` | The size of the phoneme map |
+| `phoneme_counts` | The number of times each symbol occurs in `dataset.jsonl`. See [Phoneme counts](preprocess.md#phoneme-counts) |
+| `prev_phoneme_counts` | With `--prev-config`, the counts of the earlier voice, or `null` when it has none |
 | `num_speakers` | The number of speakers, 1 for a single speaker |
 | `speaker_id_map` | The map from speaker label to id, for many speakers |
 | `num_langs` | The number of language ids, from `--lang-id-map`. A config without the key is for one language |

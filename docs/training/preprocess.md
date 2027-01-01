@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: every phoonnx_train.preprocess flag, the files it writes and the fine-tuning phoneme map
-source: phoonnx_train/preprocess/command.py:cli, phoonnx_train/dataset_loaders.py, phoonnx_train/quality_filter.py, phoonnx/config.py:voice_frontend
+source: phoonnx_train/preprocess/command.py:cli, phoonnx_train/preprocess/phoneme_counts.py:phoneme_counts, phoonnx_train/dataset_loaders.py, phoonnx_train/quality_filter.py, phoonnx/config.py:voice_frontend
 generated: no
 verify: ! comm -3 <(grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' docs/training/preprocess.md | sort -u) <(.venv/bin/python -m phoonnx_train.preprocess --help | grep -oP -- '(?<![\w-])--[a-z][a-z0-9-]*' | sort -u) | grep . && .venv/bin/python -c "import re, sys; import phoonnx_train.dataset_loaders as L; from phoonnx_train.preprocess import cli; cols = {'--text-column': L.DEFAULT_TEXT_COLUMNS, '--audio-column': L.DEFAULT_AUDIO_COLUMNS, '--speaker-column': L.DEFAULT_SPEAKER_COLUMNS, '--phonemes-column': (), '--lang-column': ()}; show = lambda p, o: (', '.join(cols[o]) or 'unset') if o in cols else ('on' if p.default is True else 'off') if p.is_flag else '\"\"' if p.default == '' else str(p.default) if isinstance(p.default, (str, int, float)) else 'none'; want = {o: show(p, o) for p in cli.params for o in p.opts}; rows = [[c.strip() for c in r.split('|')[1:-1]] for r in open('docs/training/preprocess.md').read().splitlines() if r.startswith('| \x60-')]; got = [(re.search(r'--[a-z][a-z0-9-]*', r[0]).group(), r[1].replace('\x60', '')) for r in rows if len(r) == 3 and '<' not in r[1] and (r[1].startswith('\x60') or r[1] in ('on', 'off', 'none', 'unset'))]; bad = [(f, v, want.get(f)) for f, v in got if want.get(f) != v and not (v == 'unset' and want.get(f) == 'none')]; print(len(got), 'defaults checked', bad); sys.exit(bool(bad))"
 see: datasets.md, training.md, ../phonemizers.md
@@ -21,6 +21,27 @@ python -m phoonnx_train.preprocess --input-dir SRC --output-dir DST --language L
 - `<output-dir>/config.json`: the model and dataset configuration. See the [config.json reference](training.md#configjson-reference).
 - `<output-dir>/dataset.jsonl`: one utterance per line, with its text, phonemes, phoneme ids, audio paths and engine extras.
 - `<output-dir>/cache/<sample-rate>/`: the normalized audio and the cached spectrograms.
+
+### Phoneme counts
+
+`config.json` has the key `phoneme_counts`, an object from each symbol to the number of times it occurs in `dataset.jsonl`. It is the format of Piper, and synthesis reads it to choose the [closest symbol](../alphabet_model.md#training-counts) (`phoneme_counts` — `phoonnx_train/preprocess/phoneme_counts.py`).
+
+```json
+"phoneme_counts": {" ": 12, ".": 4, "a": 7, "t": 9}
+```
+
+- The count is of the ids in `phoneme_ids`, so it holds what the model reads. A symbol that the tokenizer drops is not in it.
+- The pad, blank, BOS and EOS tokens are not in it. The blank between two symbols is not in it either. The space between words is in it.
+- A symbol that does not occur is not in it. The keys are in code point order.
+- Symbols that share one id each have the count of that id.
+- Two cases differ from the Piper tool. An id that has no symbol stops with an error. A symbol with several ids is left out.
+- After `--resume`, the counts are of all the rows of `dataset.jsonl`: the kept rows and the new rows. A resume with no new row writes no file.
+- With `--prev-config`, the counts are those of the earlier `config.json` plus those of this dataset, and `prev_phoneme_counts` records the earlier ones, so that a resume adds them one time. When the earlier `config.json` has no counts, `prev_phoneme_counts` is `null`, `phoneme_counts` is absent and preprocess logs a warning, because synthesis replaces a symbol that has no count and what the earlier voice learned is not known.
+- A resume of a dataset whose `config.json` has neither `phoneme_counts` nor `prev_phoneme_counts` writes no `phoneme_counts` and logs a warning, unless it has `--prev-config`, because such a dataset can be a fine-tune.
+- With `--phonevits`, `config.json` has neither key.
+- The [x-vits training stages](engines/xvits.md#the-stage-scripts) read text as preprocess writes it and replace no symbol (`VoiceText` — `phoonnx_train/xvits/text.py`). Synthesis with the voice reads the key and replaces symbols.
+
+To add the key to a voice `config.json` that does not have it, run `python scripts/backfill_phoneme_counts.py config.json dataset.jsonl` from the repository root. It counts with the same function, and its help shows the mode that only checks the key. A fine-tuned dataset needs `--prev-config`, the `config.json` of the earlier voice, unless its own `config.json` has `prev_phoneme_counts`.
 
 ## Call preprocess from Python
 
