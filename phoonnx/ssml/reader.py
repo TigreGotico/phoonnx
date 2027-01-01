@@ -23,8 +23,6 @@ _SENTENCE_MS = 150
 # A thousand breaks of ten seconds is asking for a hang too: the silence and the sounds of one document
 # (pauses, breaths, bleeps) share this budget; what does not fit is dropped, marks are kept.
 _MAX_NONSPEECH_MS = 120_000
-_SOUND = re.compile(r"\s*sound:([a-z][a-z0-9_]*)\s*", re.IGNORECASE)
-_BLANK_LINE = re.compile(r"\n[^\S\n]*\n\s*")
 
 
 def _language(element: ET.Element) -> str | None:
@@ -47,9 +45,8 @@ class _Reader:
     """Walks the tree once, gathering text into pieces."""
 
     def __init__(self, lang: str | None, frontend: TextFrontend | None = None,
-                 symbols: bool = True, length_of: Callable[[str], int | None] | None = None) -> None:
+                 symbols: bool = True) -> None:
         self.frontend = frontend
-        self.length_of = length_of or (lambda _name: None)
         self.symbols = symbols
         self.pieces: list[Piece] = []
         self.text: list[str] = []
@@ -60,15 +57,12 @@ class _Reader:
         self.lead_break = 0
         # <mark> events wait here, with the pending pause that came before each, for the next piece.
         self.marks: list[Mark] = []
-        self.broke = False
-        self.edge = ""
 
     def _carried(self) -> dict:
         """The pause and marks pending, as the fields of the piece that takes them."""
         fields = {"pause_ms": self.pause,
-                  "marks": tuple(Mark(mark.name, min(mark.at_ms, self.pause)) for mark in self.marks),
-                  "broke": self.broke, "edge": self.edge}
-        self.pause, self.marks, self.broke, self.edge = 0, [], False, ""
+                  "marks": tuple(Mark(mark.name, min(mark.at_ms, self.pause)) for mark in self.marks)}
+        self.pause, self.marks = 0, []
         return fields
 
     def sound(self, kind: str, ms: int, volume: float = 1.0) -> None:
@@ -77,23 +71,17 @@ class _Reader:
         self.pieces.append(Piece("", self.style.lang, sound=Sound(kind, ms, volume), **self._carried()))
 
     def flush(self) -> None:
-        """Make a piece of the text gathered so far.
-
-        A blank line at the start or at the end of the text, beside a tag, is the edge of a paragraph."""
-        paragraphs = _BLANK_LINE.split(" ".join(self.text))
-        text = "\n\n".join(" ".join(paragraph.split()) for paragraph in paragraphs if paragraph.strip())
+        text = " ".join(" ".join(self.text).split())
         # A tag between a word and its full stop leaves a space nobody wrote.
         text = re.sub(r"\s+([.,;:!?])", r"\1", text)
         self.text = []
-        blank_first, blank_last = (len(paragraphs) > 1 and not paragraphs[i].strip() for i in (0, -1))
-        if blank_first and (text or not self.edge):  # between two <s>, a blank line is only layout
-            self.edge = "p"
-        # A lone "." left behind by a language switch has nothing to say, and
-        # a synthesiser asked to say it anyway answers with a click.
-        if self.style.volume > 0 and any(ch.isalnum() for ch in text):
-            self.pieces.append(replace(self.style, text=text, **self._carried()))
-        if text and blank_last:
-            self.edge = "p"
+        if not text or self.style.volume <= 0:
+            return
+        if not any(ch.isalnum() for ch in text):
+            # A lone "." left behind by a language switch: nothing to say, and
+            # a synthesiser asked to say it anyway answers with a click.
+            return
+        self.pieces.append(replace(self.style, text=text, **self._carried()))
 
     def silence(self, ms: int, *, boundary: bool = False) -> None:
         """Pause before whatever comes next. A <break> adds to what is pending;
@@ -102,7 +90,6 @@ class _Reader:
         self.flush()
         ms = max(0, ms)
         self.pause = min(values.MAX_BREAK_MS, max(self.pause, ms) if boundary else self.pause + ms)
-        self.broke = self.broke or not boundary
         if not self.pieces and not boundary:
             self.lead_break = min(values.MAX_BREAK_MS, self.lead_break + ms)
 
@@ -115,8 +102,9 @@ class _Reader:
         self.style = before
 
     def read(self, element) -> None:
-        """The words of `element` and its children: what speak, w, token, lookup, seq, par, alexa:name
-        and anything unknown give."""
+        """The words of `element` and its children: what speak, w, token, lookup, seq, par, audio
+        (an <audio src> is not fetched: its fallback text is read), amazon:domain, amazon:emotion,
+        alexa:name and anything unknown give."""
         if element.text:
             self.text.append(element.text)
         for child in element:
@@ -180,11 +168,9 @@ class _Reader:
 
     def _edge(self, element) -> None:
         edge = _PARAGRAPH_MS if element.tag == "p" else _SENTENCE_MS
-        for inside in (True, False):
-            self.silence(edge, boundary=True)
-            self.edge = "p" if "p" in (element.tag, self.edge) else "s"
-            if inside:
-                self.read(element)
+        self.silence(edge, boundary=True)
+        self.read(element)
+        self.silence(edge, boundary=True)
 
     def _prosody(self, element) -> None:
         style = replace(
@@ -192,7 +178,6 @@ class _Reader:
             rate=values.clamp(values.rate(element.get("rate"), self.style.rate), 0.5, 2.0),
             volume=values.clamp(values.volume(element.get("volume"), self.style.volume), 0.0, 2.0),
             pitch=values.pitch(element.get("pitch"), self.style.pitch),
-            own_pitch=self.style.own_pitch or element.get("pitch") is not None,
             pitch_range=values.pitch_range(element.get("range"), self.style.pitch_range),
         )
         duration = values.duration_ms(element.get("duration"), values.MAX_DURATION_MS)
@@ -262,8 +247,6 @@ class _Reader:
             effects += ("whisper",)
         if name == "drc" and "drc" not in effects:
             effects += ("drc",)
-        if name in ("shouted", "shout") and "shout" not in effects:
-            effects += ("shout",)
         phonation = element.get("phonation") or (element.get("value") if name == "phonation" else "")
         if (phonation or "").lower() == "soft" and "soft" not in effects:
             effects += ("soft",)
@@ -281,39 +264,6 @@ class _Reader:
         every = values.BREATH_EVERY.get((element.get("frequency") or "medium").lower(), 3)
         off = (element.get("frequency") or "").lower() == "off"
         self.styled(element, replace(self.style, breaths=None if off else Breaths(volume, ms, every)))
-
-    def _emotion(self, element) -> None:
-        """The words in the manner of :mod:`phoonnx.expression` that fits the emotion."""
-        from phoonnx.expression import MANNERS
-
-        name = values.EMOTIONS.get((element.get("name") or "").strip().lower())
-        if name is None:
-            self.read(element)
-            return
-        manner = MANNERS[name]
-        much = values.INTENSITIES.get((element.get("intensity") or "medium").strip().lower(), 1.0)
-        style = self.style
-        self.styled(element, replace(
-            style, rate=values.clamp(style.rate * manner.rate ** much, 0.5, 2.0),
-            volume=values.clamp(style.volume * manner.volume ** much, 0.0, 2.0),
-            pitch=values.clamp(style.pitch + manner.pitch * much, -values.MAX_SEMITONES, values.MAX_SEMITONES),
-            effects=style.effects + tuple(effect for effect in manner.effects if effect not in style.effects)))
-
-    def _audio(self, element) -> None:
-        # A file on the network is not fetched. The text inside stands for any sound that cannot play.
-        sound = _SOUND.fullmatch(element.get("src") or "")
-        ms = self.length_of(sound[1].lower()) if sound else None
-        if ms:
-            self.sound(sound[1].lower(), ms, values.volume(element.get("soundLevel"), 1.0) * self.style.volume)
-        else:
-            self.read(element)
-
-    def _domain(self, element) -> None:
-        name = (element.get("name") or "").strip().lower()
-        if name in values.READINGS:
-            self.styled(element, replace(self.style, reading=values.READINGS[name]))
-        else:
-            self.read(element)
 
     def _breath(self, element) -> None:
         ms = values.BREATH_MS.get((element.get("duration") or "medium").lower(), 350)
@@ -336,7 +286,7 @@ _TAGS: dict[str, Callable[[_Reader, ET.Element], None]] = {
     "token": _Reader.read,
     "lookup": _Reader.read,
     "mark": _Reader._mark,
-    "audio": _Reader._audio,
+    "audio": _Reader.read,
     "seq": _Reader.read,
     "par": _Reader.read,
     "media": _Reader._edge,
@@ -347,8 +297,8 @@ _TAGS: dict[str, Callable[[_Reader, ET.Element], None]] = {
     "amazon:effect": _Reader._effect,
     "amazon:auto-breaths": _Reader._auto_breaths,
     "amazon:breath": _Reader._breath,
-    "amazon:domain": _Reader._domain,
-    "amazon:emotion": _Reader._emotion,
+    "amazon:domain": _Reader.read,
+    "amazon:emotion": _Reader.read,
     "alexa:name": _Reader.read,
 }
 
@@ -372,22 +322,11 @@ def looks_like_ssml(text: str | None) -> bool:
     return bool(text) and bool(_TAG.search(text))
 
 
-def within_budget(pieces: list[Piece]) -> list[Piece]:
-    """`pieces` with the silence and sounds that do not fit :data:`_MAX_NONSPEECH_MS` cut (marks stay).
-
-    A piece with nothing to say or to report goes, and the piece after it takes its pause."""
+def _within_budget(pieces: list[Piece]) -> list[Piece]:
+    """`pieces` with the silence and sounds that do not fit :data:`_MAX_NONSPEECH_MS` cut (marks stay)."""
     left = _MAX_NONSPEECH_MS
     kept: list[Piece] = []
-    empty: Piece | None = None
     for piece in pieces:
-        if empty is not None:
-            piece = replace(piece, pause_ms=piece.pause_ms + empty.pause_ms, broke=piece.broke or empty.broke,
-                            edge=piece.edge or empty.edge,
-                            marks=tuple(Mark(mark.name, mark.at_ms + empty.pause_ms) for mark in piece.marks))
-            empty = None
-        if not (piece.text or piece.sound is not None or piece.marks):
-            empty = piece
-            continue
         pause = min(piece.pause_ms, left)
         left -= pause
         sound = piece.sound
@@ -410,14 +349,11 @@ def _plain(ssml: str, lang: str | None) -> list[Piece]:
 
 
 def parse_ssml(ssml: str, lang: str | None = None,
-               frontend: TextFrontend | None = None, symbols: bool = True,
-               length_of: Callable[[str], int | None] | None = None) -> list[Piece]:
+               frontend: TextFrontend | None = None, symbols: bool = True) -> list[Piece]:
     """Read `ssml` into pieces to synthesise one after another.
 
     `frontend` reads each ``<say-as>`` with :meth:`scriptconv.frontend.TextFrontend.say_as`, in
     the language in force at the element. Without a frontend, a ``<say-as>`` reads as written.
-    `length_of` gives the length in milliseconds of a sound of the voice, for ``<audio src="sound:laugh">``;
-    the text inside is read for a sound that it answers ``None`` for.
     A voice with no symbol input sets `symbols` to False, and a ``<phoneme>`` then reads its written word.
 
     Silence after the last piece is dropped, and so is the pause an opening
@@ -435,7 +371,7 @@ def parse_ssml(ssml: str, lang: str | None = None,
     except (expat.ExpatError, ET.ParseError, ValueError) as error:
         LOG.info("ssml: not well-formed (%s); reading the text without it", error)
         return _plain(ssml, lang)
-    reader = _Reader(lang, frontend, symbols, length_of)
+    reader = _Reader(lang, frontend, symbols)
     try:
         reader.visit(root)
         reader.flush()
@@ -450,4 +386,4 @@ def parse_ssml(ssml: str, lang: str | None = None,
         lead = reader.lead_break
         reader.pieces[0] = replace(first, pause_ms=lead,
                                    marks=tuple(Mark(mark.name, min(mark.at_ms, lead)) for mark in first.marks))
-    return within_budget(reader.pieces)
+    return _within_budget(reader.pieces)

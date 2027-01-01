@@ -306,7 +306,7 @@ This part is a design, not a description of the code. Its objects do not exist, 
 
 - `stages`: the scriptconv `Stages` class, with `diacritize`, `diacritizer_model`, `normalize`, `chunk` and `lang`.
 - Flat engine fields: `speaker` (a name or an id), `language`, `length_scale`, `noise_scale`, `noise_w_scale`, `temperature`, `top_p`, `exaggeration`, `reference` and `extra`.
-- `audio`: `normalize`, `target_loudness`, `volume`, `super_resolution`, `super_resolution_model`, `voice_conversion`, `voice_conversion_engine`, `stretch_pace`, `pauses` and `expression`.
+- `audio`: `normalize`, `target_loudness`, `volume`, `super_resolution`, `super_resolution_model`, `voice_conversion`, `voice_conversion_engine` and `stretch_pace`.
 - Text options: `phonetic_spellings` and `input_alphabet` (the alphabet of the caller's text).
 
 ### Voice steps

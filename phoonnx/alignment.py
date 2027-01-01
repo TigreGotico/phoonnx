@@ -17,20 +17,15 @@ import os
 import tempfile
 import threading
 from pathlib import Path
-from typing import TYPE_CHECKING, Dict, List, Optional
+from typing import Dict, List, Optional
 
 import numpy as np
 import onnxruntime
 
 from phoonnx.audio import PhonemeAlignment
-from phoonnx.encoders import final_marks_of
 from phoonnx.providers import make_session
 from phoonnx.tokenizer import TTSTokenizer
 from phoonnx.util import LOG
-
-if TYPE_CHECKING:
-    from phoonnx.config import VoiceConfig
-    from phoonnx.encoders import Utterance
 
 # Sentinel distinguishing "surgery not attempted yet" from a cached negative
 # result (``None`` — tried once, model exposes no locatable duration tensor).
@@ -245,23 +240,3 @@ def fold_alignments(phoneme_ids: List[int], phoneme_id_samples: np.ndarray,
         prev = alignments[-1]
         alignments[-1] = PhonemeAlignment(prev.phoneme, prev.num_samples + pending)
     return alignments or None
-
-
-def as_written(alignments: Optional[List[PhonemeAlignment]],
-               utterance: "Utterance", config: "VoiceConfig") -> Optional[List[PhonemeAlignment]]:
-    """*alignments* with the marks that ``final_marks`` gave the voice as the one mark of the text."""
-    mark = utterance.symbols[-1] if utterance.symbols else ""
-    given = final_marks_of(config).get(mark)
-    if not given or not alignments or utterance.streams:  # a chunk with streams keeps its mark
-        return alignments
-    # The symbol behind each id, counted from 1: a mark can have several ids, and an id that the tokenizer adds has 0.
-    tokenizer = config.tokenizer
-    symbols = [*utterance.symbols[:-1], *given]
-    ids, streams = tokenizer.tokenize_with_streams(symbols, {"symbol": range(1, len(symbols) + 1)})
-    silent = (tokenizer.blank_id, tokenizer.vocabulary.bos_id, tokenizer.vocabulary.eos_id)
-    behind = [symbol for i, symbol in zip(ids, streams["symbol"]) if i not in silent]
-    marks = [k for k, symbol in enumerate(behind) if symbol >= len(utterance.symbols)]
-    if len(behind) != len(alignments) or not marks:
-        return alignments
-    samples = sum(alignment.num_samples for alignment in alignments[marks[0]:marks[-1] + 1])
-    return [*alignments[:marks[0]], PhonemeAlignment(mark, samples), *alignments[marks[-1] + 1:]]

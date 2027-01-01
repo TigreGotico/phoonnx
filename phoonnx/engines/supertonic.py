@@ -52,7 +52,6 @@ import json
 import os
 import re
 import zlib
-from dataclasses import replace
 from typing import Any, Dict, List, Optional
 
 import numpy as np
@@ -338,24 +337,12 @@ class SuperTonicAdapter(BaseOnnxAdapter):
         the model speaks it, else the voice's own."""
         if self.tokenizer is None:
             raise RuntimeError("SuperTonic voice missing unicode_indexer_path in engine_params")
-        lang = self._language(voice.config, syn_config)
+        lang = (language_of(syn_config.language)
+                or (voice.config.lang_code or "en").split("-")[0].lower())
         if lang not in AVAILABLE_LANGS:
             raise ValueError(f"Invalid language for supertonic: {lang}")
-        return [self.tokenizer.tokenize(preprocess_text(chunk, lang)) for chunk in self._chunks(text, syn_config, lang)]
-
-    @staticmethod
-    def _language(voice_config: Any, syn_config: Any) -> str:
-        """The language the model is told: the call's where the model speaks it, else the voice's."""
-        return language_of(syn_config.language) or (voice_config.lang_code or "en").split("-")[0].lower()
-
-    def _chunks(self, text: str, syn_config: Any, lang: str) -> List[str]:
-        """The parts of *text* that the model reads one at a time."""
-        return self.utterances(text, syn_config, max_len=120 if lang in ("ko", "ja") else None)
-
-    def make_encoder(self, voice_config: Any, frontend: Any, tokenizer: Any) -> Any:
-        """The encoder of :meth:`encode_text`, where each part of a long text keeps its own words."""
-        return replace(super().make_encoder(voice_config, frontend, tokenizer), split=lambda text, config: self._chunks(
-            text, config, self._language(voice_config, config)))
+        chunks = self.utterances(text, syn_config, max_len=120 if lang in ("ko", "ja") else None)
+        return [self.tokenizer.tokenize(preprocess_text(chunk, lang)) for chunk in chunks]
 
     def synthesize(self, request: AdapterSynthesisRequest,
                    session: onnxruntime.InferenceSession) -> AdapterSynthesisResult:

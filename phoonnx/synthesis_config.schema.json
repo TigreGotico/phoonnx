@@ -42,11 +42,6 @@
         "super_resolution": {"type": "boolean"},
         "super_resolution_model": {"type": ["string", "null"]},
         "stretch_pace": {"type": "boolean"},
-        "expression": {"type": "boolean", "description": "Act a tale and a joke: whisper, shout, laugh or sob where the words say so."},
-        "pauses": {
-          "type": ["null", "boolean", "string", "object"],
-          "description": "The silence at each punctuation mark: \"auto\", \"natural\", \"story\", or an object with a style and the milliseconds of each mark. null keeps the voice's own pauses."
-        },
         "voice_conversion": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/speaker_reference"}]},
         "voice_conversion_engine": {"type": ["string", "null"]}
       }

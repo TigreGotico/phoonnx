@@ -122,13 +122,6 @@
     "keep_punctuation": {
       "type": "boolean"
     },
-    "final_marks": {
-      "type": "object",
-      "additionalProperties": {"type": "string"}
-    },
-    "sounds": {
-      "type": ["string", "null"]
-    },
     "text_casing": {
       "enum": [
         "ignore",

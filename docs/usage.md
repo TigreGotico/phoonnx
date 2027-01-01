@@ -251,21 +251,6 @@ voice = TTSVoice.load(
 
 Pass `warmup=True` to `TTSVoice.load` to run one inference during the load. The first
 `synthesize` call then does not pay the kernel selection cost of ONNX Runtime.
-
-### Correcting what eSpeak misreads
-
-A voice reads the phonemes that its phonemizer gives, because it learned them. eSpeak misreads
-some words and liaisons of French and English. To mend them, set `correct_readings` on a voice
-with an eSpeak phonemizer:
-
-```python
-voice.correct_readings = True
-```
-
-The corrections are in `scriptconv-copyleft`, and they use only the phonemes that eSpeak itself
-writes. The switch is off by default, and it changes nothing for a voice of another phonemizer.
-The OVOS plugin has the same key: see [the plugin options](ovos_plugin.md).
-
 ### Reading text through another frontend
 
 A voice reads text through the frontend that its config describes. To give it another
@@ -445,96 +430,6 @@ hold, so the tokenizer drops the block with an out-of-vocabulary warning.
 A skipped block leaves one space between the words around it, or the line break next to it
 when there is one. Before a punctuation mark, it leaves nothing. An SSML `<phoneme>` on such
 a voice reads its written word.
-
-## Line Breaks
-
-A line break ends a phrase. A line that has no mark at its end gets a full stop, so a list, a title
-and a poem have a pause at each line: `Milk`, `Eggs`, `Bread` on three lines is not one phrase. The
-line gets a comma when it ends in a digit or when the next line starts in lower case. A line of 50
-characters or more before a single line break can be wrapped prose, so it stays as it is. So does a
-script with no upper and lower case, such as Chinese. `phoonnx.line_breaks.pause_at_line_breaks` is the function.
-
-## Expression
-
-A tale says how its characters speak, and a listener expects to hear it. `SynthesisConfig.audio.expression` reads these
-words, in French and in English, and acts them:
-
-```python
-config = SynthesisConfig(audio=AudioPost(pauses="auto", expression=True))
-voice.synthesize("« Approche », murmura le loup. Puis il hurla : « Je vais te manger ! »", config)
-```
-
-| In the text | What is heard |
-| --- | --- |
-| `« Approche », murmura le loup.`, `she said under her breath` | the quotation is whispered, the narrator is not |
-| `cria`, `hurla`, `roared`, `at the top of his voice` | a raised voice |
-| `d'une grosse voix`, `gronda`, `in a deep voice`; `d'une petite voix`, `in a tiny voice` | a lower voice; a higher voice |
-| `d'une voix douce`, `gently`; `d'une voix tremblante` | a soft voice; a trembling voice |
-| `en sanglotant`, `sobbed`; `en riant`, `chuckled`; `soupira`, `sighed` | the manner, after a sob, a giggle or a sigh |
-| `Il éclata de rire.`, `She burst into tears.` | the sentence, then a laugh or a sob |
-| `Ha ha ha !`, `Snif`, `Aaaah !` | a laugh, a sob or a scream in place of the letters |
-| a short text that starts as a joke does | the `joke` pauses, and a small laugh at the end |
-
-The sounds need a voice that has them (`sounds` in [the voice config](configuration.md)). Without them the manners still
-work, and the letters of a laugh are read. Words that did not happen change nothing: `sans crier`, `he did not laugh`.
-Neither does a report: `Le ministre a crié`, in the tense of the news. Markup of the author comes first: a part with a
-pitch, a length or an effect of its own stays as it is. A rate or a volume is the pace of the reader, and the manner comes on
-top of it: a book in `<prosody rate="88%">` is acted too. A `<break>` between a quotation and the words after it, or before
-the end of a joke, changes nothing.
-
-`phoonnx.expression.dramatized` is the function. It looks at words, not at meaning, so it can miss a manner that only the
-story explains, and it takes `cried` with no other word for an exclamation, not for tears.
-
-## Pauses
-
-Most voices learned from single sentences. They stop for about as long at a full stop as at a comma,
-and no longer between two paragraphs. `SynthesisConfig.audio.pauses` gives each mark its own time:
-
-```python
-from phoonnx.config import AudioPost, SynthesisConfig
-
-config = SynthesisConfig(audio=AudioPost(pauses="auto"))
-```
-
-| Setting | What it does |
-| --- | --- |
-| `None`, `False`, `"off"` | the pauses that the voice makes, the default |
-| `"natural"` | the times of an answer |
-| `"story"` | the times of a tale read aloud, at 80 % of the pace |
-| `"joke"` | the times of an answer, with 1 second after a question |
-| `"auto"`, `True` | `"story"` for a text of 90 words or more, and `"natural"` for the rest |
-| a mapping | a `style`, `"auto"` when it is left out, with other times: `{"style": "story", "comma": 300}` |
-
-| Mark, in milliseconds | `natural` | `story` |
-| --- | --- | --- |
-| `comma` | 300 | 420 |
-| `semicolon` | 550 | 800 |
-| `colon` | 500 | 700 |
-| `dash`: a dash with spaces around it | 420 | 600 |
-| `bracket` | 300 | 420 |
-| `stop` | 750 | 1100 |
-| `question` | 800 | 1150 |
-| `exclamation` | 750 | 1100 |
-| `ellipsis` | 900 | 1300 |
-| `aside`: a mark that the sentence runs past, as in `« Qui est là ? » demanda le loup.` | 260 | 380 |
-| `line`: a line that ends in no full stop, before a blank line | 500 | 700 |
-| `paragraph`: a blank line | 1200 | 1800 |
-
-A mapping can also set `pace` (0.9 is slower than the voice) and `breath` (the level of a breath, 0
-for none). A short phrase takes a shorter pause: `Oui, merci.` does not stop as long as a clause of
-three seconds. A voice sometimes makes a pause far longer than its mark asks for: above one and a half times, its
-silence is cut.
-
-The pause between two paragraphs, and after a sentence that ends in `?`, `!` or `…`, works with every engine. A
-pause between sentences that end in a full stop also does, except with an engine that reads several short sentences
-in one go, such as SuperTonic: they stay together, and the silences between them are found as those inside a sentence are. A pause inside
-a sentence is most exact with the duration of each phoneme, as [Phoneme Alignment](#phoneme-alignment) has it: a
-VITS voice gives it when the `onnx` package is installed. The durations are preferred, not required. With an engine that
-gives none, `phoonnx.pauses.heard` looks for the silence that the engine
-left near each mark, by the letters before it, and a mark with no silence near it gets none. `phoonnx.pauses.passages`
-reads the layout first: the line breaks of wrapped prose are spaces, the lines of a list are ends, and
-the lines of a poem stay lines. In a poem, a voice with
-[`correct_readings`](#correcting-what-espeak-misreads) says each mute e that the metre counts.
 
 ## Phonetic Spellings
 

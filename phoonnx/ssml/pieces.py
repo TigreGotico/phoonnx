@@ -8,7 +8,7 @@ from dataclasses import dataclass
 class Sound:
     """A piece that is only a sound."""
 
-    kind: str  # "beep", "breath" or a sound of phoonnx.sounds
+    kind: str  # "beep" or "breath"
     ms: int
     volume: float = 1.0
 
@@ -38,7 +38,7 @@ class Piece:
     as a factor of the voice's own (``<prosody range>``; only an engine with a range control of its
     own follows it); `tract` is the part of `pitch` that ``vocal-tract-length`` asks for, a shift of
     the voice and its formants together, always made on the finished audio; `effects` are names
-    from :mod:`phoonnx.audio_fx` (``"whisper"``, ``"soft"``, ``"shout"``, ``"tremble"``, ``"drc"``); `marks` are the events at
+    from :mod:`phoonnx.audio_fx` (``"whisper"``, ``"soft"``, ``"drc"``); `marks` are the events at
     the start of the piece, each with how much of `pause_ms` comes before it (a mark written ahead
     of a ``<break>`` is heard before the silence, one written after it is heard after); `sound` is
     set for a piece that is only a sound (``text`` is then empty); `duration_ms` is the time
@@ -46,9 +46,7 @@ class Piece:
     ``amazon:max-duration`` allows (speech is stretched or squeezed to fit, within a factor of
     two). `voice_lang` is the first language of ``<voice languages>``, without its accent: it picks
     the voice (the language id of a multilingual one) and leaves `lang`, the language of the text,
-    alone. `broke` says that a ``<break>`` is in the pause, and `edge` is ``"p"`` or ``"s"`` when a
-    paragraph or a sentence edge is; `reading` is the style of :mod:`phoonnx.pauses` that
-    ``<amazon:domain>`` names; `own_pitch` says that the author set the pitch, also to the voice's own.
+    alone.
     """
 
     text: str
@@ -66,7 +64,3 @@ class Piece:
     duration_ms: int | None = None
     max_duration_ms: int | None = None
     voice_lang: str | None = None
-    broke: bool = False
-    edge: str = ""
-    reading: str = ""
-    own_pitch: bool = False

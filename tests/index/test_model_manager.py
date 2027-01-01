@@ -1173,37 +1173,6 @@ class TestPhonemizerLangOverride(HubTestCase):
         self.assertEqual(entry["lang"], "tdt-TL")
 
 
-class TestIndexPunctuation(HubTestCase):
-    """The Kokoro configs do not say that the model learned punctuation, so a question reached
-    the voice as a statement and a comma as nothing. The index entry says it."""
-
-    CONFIG = {"phoonnx_version": "1", "engine": "styletts2", "phoneme_type": "espeak", "alphabet": "ipa",
-              "lang_code": "fr", "num_symbols": 4, "audio": {"sample_rate": 24000},
-              "phoneme_id_map": {"$": 0, ";": 1, "?": 2, "a": 3}}
-
-    def keeps(self, stated=None, **index):
-        config = dict(self.CONFIG, **({} if stated is None else {"keep_punctuation": stated}))
-        info = self.make_info(lang="fr", engine="styletts2", phoneme_type="espeak", alphabet="ipa",
-                              config_url="https://example.com/config.json", **index)
-        with patch.object(TTSModelInfo, "download_config", return_value=config):
-            return info.config.keep_punctuation
-
-    def test_the_index_fills_a_config_that_does_not_say(self):
-        self.assertFalse(self.keeps())
-        self.assertTrue(self.keeps(keep_punctuation=True))
-
-    def test_a_config_that_says_wins(self):
-        self.assertFalse(self.keeps(stated=False, keep_punctuation=True))
-        self.assertTrue(self.keeps(stated=True, keep_punctuation=False))
-
-    def test_every_english_and_french_kokoro_voice_keeps_punctuation(self):
-        index_dir = Path(__file__).resolve().parents[1] / "phoonnx" / "voice_index"
-        entries = json.loads((index_dir / "styletts2.json").read_text(encoding="utf-8"))
-        kokoro = {k: v for k, v in entries.items() if k.startswith("kokoro") and v["lang"][:2] in ("en", "fr")}
-        self.assertGreater(len(kokoro), 40)
-        self.assertEqual([k for k, v in kokoro.items() if v.get("keep_punctuation") is not True], [])
-
-
 class ManagerTestCase(unittest.TestCase):
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()

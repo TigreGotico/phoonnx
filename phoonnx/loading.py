@@ -23,8 +23,6 @@ def read_voice_files(config_path, vocab_path, tokenizer_config_path) -> Tuple[di
         raise VoiceLoadError(f"No voice config at {config_path}; pass config_path to TTSVoice.load")
     with open(config_path, "r", encoding="utf-8") as config_file:
         config_dict = json.load(config_file)
-    if config_dict.get("sounds"):  # a relative folder is one beside the config
-        config_dict["sounds"] = os.path.join(os.path.dirname(os.path.abspath(config_path)), config_dict["sounds"])
 
     vocab_dict = {}
     tokenizer_dict = {}

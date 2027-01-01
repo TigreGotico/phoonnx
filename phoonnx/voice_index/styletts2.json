@@ -11,7 +11,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "license": "other",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-ddatt-espeak"
   },
@@ -405,7 +404,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -422,7 +420,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_alloy.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -439,7 +436,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_aoede.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -456,7 +452,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_bella.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -473,7 +468,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_heart.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -490,7 +484,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_jessica.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -507,7 +500,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_kore.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -524,7 +516,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_nicole.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -541,7 +532,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_nova.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -558,7 +548,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_river.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -575,7 +564,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_sarah.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -592,7 +580,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_sky.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -609,7 +596,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/am_adam.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -626,7 +612,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/am_echo.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -643,7 +628,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/am_eric.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -660,7 +644,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/am_fenrir.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -677,7 +660,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/am_liam.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -694,7 +676,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/am_michael.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -711,7 +692,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/am_onyx.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -728,7 +708,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/am_puck.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -745,7 +724,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/am_santa.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -762,7 +740,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-GB",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/bf_alice.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -779,7 +756,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-GB",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/bf_emma.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -796,7 +772,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-GB",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/bf_isabella.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -813,7 +788,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-GB",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/bf_lily.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -830,7 +804,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-GB",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/bm_daniel.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -847,7 +820,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-GB",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/bm_fable.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -864,7 +836,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-GB",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/bm_george.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -881,7 +852,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-GB",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/bm_lewis.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -1106,7 +1076,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.1-zh-ONNX/resolve/6cc0f0d2ebe369a68b0df87c2b65c1af8c0ac3e3/voices/af_maple.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-v1.1-misaki"
@@ -1123,7 +1092,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.1-zh-ONNX/resolve/6cc0f0d2ebe369a68b0df87c2b65c1af8c0ac3e3/voices/af_sol.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-v1.1-misaki"
@@ -1140,7 +1108,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-GB",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.1-zh-ONNX/resolve/6cc0f0d2ebe369a68b0df87c2b65c1af8c0ac3e3/voices/bf_vale.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-v1.1-misaki"
@@ -2805,7 +2772,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "fr",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/ff_siwis.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-multi-kokoro-82m-espeak_misaki"
@@ -2966,7 +2932,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-ONNX/resolve/f46687f7e41512228ae953af24a11b2640ea0f22/voices/af.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en-kokoro-v0.19-misaki"
@@ -2983,7 +2948,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-ONNX/resolve/f46687f7e41512228ae953af24a11b2640ea0f22/voices/af_bella.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en-kokoro-v0.19-misaki"
@@ -3000,7 +2964,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-ONNX/resolve/f46687f7e41512228ae953af24a11b2640ea0f22/voices/af_nicole.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en-kokoro-v0.19-misaki"
@@ -3017,7 +2980,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-ONNX/resolve/f46687f7e41512228ae953af24a11b2640ea0f22/voices/af_sarah.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en-kokoro-v0.19-misaki"
@@ -3034,7 +2996,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-ONNX/resolve/f46687f7e41512228ae953af24a11b2640ea0f22/voices/af_sky.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en-kokoro-v0.19-misaki"
@@ -3051,7 +3012,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-ONNX/resolve/f46687f7e41512228ae953af24a11b2640ea0f22/voices/am_adam.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en-kokoro-v0.19-misaki"
@@ -3068,7 +3028,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-ONNX/resolve/f46687f7e41512228ae953af24a11b2640ea0f22/voices/am_michael.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en-kokoro-v0.19-misaki"
@@ -3085,7 +3044,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-GB",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-ONNX/resolve/f46687f7e41512228ae953af24a11b2640ea0f22/voices/bf_emma.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en-kokoro-v0.19-misaki"
@@ -3102,7 +3060,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-GB",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-ONNX/resolve/f46687f7e41512228ae953af24a11b2640ea0f22/voices/bf_isabella.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en-kokoro-v0.19-misaki"
@@ -3119,7 +3076,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-GB",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-ONNX/resolve/f46687f7e41512228ae953af24a11b2640ea0f22/voices/bm_george.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en-kokoro-v0.19-misaki"
@@ -3136,7 +3092,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-GB",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/onnx-community/Kokoro-82M-ONNX/resolve/f46687f7e41512228ae953af24a11b2640ea0f22/voices/bm_lewis.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en-kokoro-v0.19-misaki"
@@ -3289,7 +3244,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.1-espeak/resolve/e11a20ef949ec70aeb4e546440468097057465c8/expr-voice-2-m.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.1-espeak"
@@ -3306,7 +3260,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.1-espeak/resolve/e11a20ef949ec70aeb4e546440468097057465c8/expr-voice-2-f.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.1-espeak"
@@ -3323,7 +3276,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.1-espeak/resolve/e11a20ef949ec70aeb4e546440468097057465c8/expr-voice-3-m.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.1-espeak"
@@ -3340,7 +3292,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.1-espeak/resolve/e11a20ef949ec70aeb4e546440468097057465c8/expr-voice-3-f.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.1-espeak"
@@ -3357,7 +3308,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.1-espeak/resolve/e11a20ef949ec70aeb4e546440468097057465c8/expr-voice-4-m.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.1-espeak"
@@ -3374,7 +3324,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.1-espeak/resolve/e11a20ef949ec70aeb4e546440468097057465c8/expr-voice-4-f.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.1-espeak"
@@ -3391,7 +3340,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.1-espeak/resolve/e11a20ef949ec70aeb4e546440468097057465c8/expr-voice-5-m.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.1-espeak"
@@ -3408,7 +3356,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.1-espeak/resolve/e11a20ef949ec70aeb4e546440468097057465c8/expr-voice-5-f.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.1-espeak"
@@ -3425,7 +3372,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.2-espeak/resolve/11bcc0279aa5452e657e99fadd87c8dcce54a497/expr-voice-2-m.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.2-espeak"
@@ -3442,7 +3388,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.2-espeak/resolve/11bcc0279aa5452e657e99fadd87c8dcce54a497/expr-voice-2-f.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.2-espeak"
@@ -3459,7 +3404,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.2-espeak/resolve/11bcc0279aa5452e657e99fadd87c8dcce54a497/expr-voice-3-m.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.2-espeak"
@@ -3476,7 +3420,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.2-espeak/resolve/11bcc0279aa5452e657e99fadd87c8dcce54a497/expr-voice-3-f.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.2-espeak"
@@ -3493,7 +3436,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.2-espeak/resolve/11bcc0279aa5452e657e99fadd87c8dcce54a497/expr-voice-4-m.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.2-espeak"
@@ -3510,7 +3452,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.2-espeak/resolve/11bcc0279aa5452e657e99fadd87c8dcce54a497/expr-voice-4-f.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.2-espeak"
@@ -3527,7 +3468,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.2-espeak/resolve/11bcc0279aa5452e657e99fadd87c8dcce54a497/expr-voice-5-m.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.2-espeak"
@@ -3544,7 +3484,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.2-espeak/resolve/11bcc0279aa5452e657e99fadd87c8dcce54a497/expr-voice-5-f.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-nano_0.2-espeak"
@@ -3561,7 +3500,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-mini_0.1-espeak/resolve/4ae8bf19fcc0e2ba00b1f01efcb6ffdaee78f11f/expr-voice-2-m.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-mini_0.1-espeak"
@@ -3578,7 +3516,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-mini_0.1-espeak/resolve/4ae8bf19fcc0e2ba00b1f01efcb6ffdaee78f11f/expr-voice-2-f.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-mini_0.1-espeak"
@@ -3595,7 +3532,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-mini_0.1-espeak/resolve/4ae8bf19fcc0e2ba00b1f01efcb6ffdaee78f11f/expr-voice-3-m.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-mini_0.1-espeak"
@@ -3612,7 +3548,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-mini_0.1-espeak/resolve/4ae8bf19fcc0e2ba00b1f01efcb6ffdaee78f11f/expr-voice-3-f.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-mini_0.1-espeak"
@@ -3629,7 +3564,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-mini_0.1-espeak/resolve/4ae8bf19fcc0e2ba00b1f01efcb6ffdaee78f11f/expr-voice-4-m.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-mini_0.1-espeak"
@@ -3646,7 +3580,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-mini_0.1-espeak/resolve/4ae8bf19fcc0e2ba00b1f01efcb6ffdaee78f11f/expr-voice-4-f.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-mini_0.1-espeak"
@@ -3663,7 +3596,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-mini_0.1-espeak/resolve/4ae8bf19fcc0e2ba00b1f01efcb6ffdaee78f11f/expr-voice-5-m.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-mini_0.1-espeak"
@@ -3680,7 +3612,6 @@
     "alphabet": "ipa",
     "engine": "styletts2",
     "lang": "en-US",
-    "keep_punctuation": true,
     "style_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-mini_0.1-espeak/resolve/4ae8bf19fcc0e2ba00b1f01efcb6ffdaee78f11f/expr-voice-5-f.bin",
     "license": "Apache-2.0",
     "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/styletts2-en_us-kitten-mini_0.1-espeak"
