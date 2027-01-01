@@ -462,6 +462,8 @@ def test_a_loaded_voice_gives_the_audio_of_the_torch_model(tmp_path):
     import numpy as np
     from phoonnx.config import SynthesisConfig
     from phoonnx.phone_units import segment_vector
+    from phoonnx.postprocess import with_params
+    from phoonnx.request import build_request
     from phoonnx.voice import TTSVoice
 
     config = _export_config(phoonnx_version="1.0.0", phoneme_type="graphemes", alphabet="ipa", lang_code="pt-PT",
@@ -479,8 +481,10 @@ def test_a_loaded_voice_gives_the_audio_of_the_torch_model(tmp_path):
         features[0, position] = torch.tensor(segment_vector(segment, NAMES))
     assert list(utterance.ids) == ids[0].tolist()
     for language, lid in ((None, 2), ("es-ES", 1)):
-        got, _ = voice._infer(utterance.ids, voice._with_params(
-            SynthesisConfig(noise_scale=0.0, noise_w_scale=0.0, language=language), utterance))
+        call = with_params(SynthesisConfig(noise_scale=0.0, noise_w_scale=0.0, language=language), utterance)
+        request = build_request(voice.config, voice.adapter, utterance.ids, call,
+                                defaults=voice.adapter.default_params())
+        got = voice.adapter.synthesize(request, voice.session).audio
         expected = _torch_output(model.model_g, ids, segments, features, lid=torch.tensor([lid]))
         assert got.shape == expected.shape
         assert float(np.abs(got - expected).max()) < 1e-4, language
