@@ -97,6 +97,26 @@ def test_a_code_that_the_map_lacks_still_raises():
     assert _fed(voice) == []
 
 
+@pytest.mark.parametrize("language", [0, 2])
+def test_markup_takes_an_id_as_plain_text_does(language):
+    """0 is the id of a language, and not the absence of one."""
+    voice = _voice(lang_id_map=MULTI)
+    config = SynthesisConfig(language=language)
+    list(voice.synthesize("abc", config))
+    list(voice.synthesize_ssml("<speak>abc</speak>", config))
+    assert (voice.takes_language(language), _fed(voice)) == (True, [language, language])
+
+
+@pytest.mark.parametrize("language", [None, "", 3])
+def test_no_language_and_an_id_that_the_map_lacks_are_not_taken(language):
+    assert _voice(lang_id_map=MULTI).takes_language(language) is False
+
+
+@pytest.mark.parametrize("language", [None, "", 0, 1])
+def test_a_voice_with_no_map_takes_no_id(language):
+    assert _voice().takes_language(language) is False
+
+
 IBERIAN = {"und": 0, "pt-PT": 1, "pt-BR": 2, "gl": 3, "es-ES": 4, "es-CO": 5}
 
 
