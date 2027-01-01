@@ -77,6 +77,7 @@ The voice manager downloads these graphs with the main model and gives their loc
 
 | Concern | Owner | Registry or hook |
 |---|---|---|
+| A change of the text or the symbols of a call | `phoonnx/hooks.py`, run by `read_utterances` | [Hooks](hooks.md): the `phoonnx.hooks` entry-point group, or a callable |
 | Text to phonemes | `scriptconv.frontend.TextFrontend` and `scriptconv.phonemizers` | `TTSVoice.frontend`, with the phonemizer from the scriptconv registry by `phoneme_type` |
 | Phonemes to ids | `phoonnx/tokenizer.py` | `TTSTokenizer`, built from the voice config |
 | Text or symbols to model input | `phoonnx/encoders.py` | `BaseOnnxAdapter.make_encoder` |

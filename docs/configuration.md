@@ -161,6 +161,7 @@ syn_config = SynthesisConfig(
 | `audio` | `AudioPost` | the defaults below | What happens to the audio after the engine call. The audio table below lists its fields |
 | `phonetic_spellings` | `bool` | `True` | Apply word-level pronunciation overrides |
 | `input_alphabet` | `Alphabet` \| `None` | `None` | The alphabet of the input text. `None` means plain text. Set it to pass text that is already phonemic, such as IPA, so that scriptconv converts it and does not phonemize it |
+| `hooks` | `tuple` | `()` | The [hooks](hooks.md) of the call, run in order. An item is a name, `{"name": ..., "options": {...}}` or a callable. A list becomes a tuple. `to_dict` raises `ValueError` for a callable |
 
 A scale comes from the first of these that sets it: the call's `SynthesisConfig`, the voice's `engine_params`, the `inference` block of the voice's `config.json`, the engine's `default_params()`. The keys of `extra` are applied last and win over all four.
 
@@ -663,4 +664,4 @@ An entry that has only int8 files carries `"precision": "int8"` and no variant.
 
 ---
 
-[← Phoneme alignment](alignment.md) · [Home](index.md) · [Phonemizers →](phonemizers.md)
+[← Phoneme alignment](alignment.md) · [Home](index.md) · [Hooks →](hooks.md)
