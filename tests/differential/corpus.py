@@ -8,7 +8,7 @@ that *raise* are part of the corpus: which error a malformed config produces is
 behaviour too.
 
 The corpus is data, not assertions.  :mod:`tests.differential.runner` turns it
-into a snapshot; ``tests/test_config_differential.py`` compares that snapshot
+into a snapshot; ``tests/runtime/test_config_differential.py`` compares that snapshot
 against the committed golden file, and the same runner compares two git refs
 when a refactor needs to prove it changed nothing.
 """

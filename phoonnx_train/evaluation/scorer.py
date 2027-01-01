@@ -174,7 +174,7 @@ def build_encoder(config: Dict, noise_scale=None, length_scale=None, noise_w=Non
 
 
 def text_to_ids(text: str, frontend, tokenizer, lang):
-    """Replicate preprocess.py: ``frontend.phonemize_flat``
+    """Replicate phoonnx_train.preprocess: ``frontend.phonemize_flat``
     -> tokenizer.tokenize (intersperse pad + BOS/EOS)."""
     from scriptconv.frontend import Stages
 

@@ -6,10 +6,10 @@ frozen VAE. The model code is ours (``phoonnx_train/rapido/model.py``); the
 training loop (``phoonnx_train/rapido/lightning.py``) is ours too, because
 upstream ships none.
 
-Dataset: the shared ``preprocess.py`` output. The model reads the phoneme ids
+Dataset: the shared ``phoonnx_train.preprocess`` output. The model reads the phoneme ids
 without the interleaved blanks and learns letter durations by monotonic
 alignment search, so no external aligner is needed. Latents are cached beside
-the normalized-audio cache, by ``preprocess.py --engine rapido`` or on the
+the normalized-audio cache, by ``python -m phoonnx_train.preprocess --engine rapido`` or on the
 first training run.
 
 Fine-tuning from the released weights: pass the upstream ``rapido.pt`` as
@@ -243,7 +243,7 @@ class RapidoTrainingEngine(BaseTrainingEngine):
 
     def eval_text_to_ids(self, text: str,
                          config: Optional[Dict[str, Any]]) -> Optional[List[int]]:
-        """Phonemize and tokenize as ``preprocess.py`` does, then drop the blanks
+        """Phonemize and tokenize as ``phoonnx_train.preprocess`` does, then drop the blanks
         exactly as the training dataset does."""
         from phoonnx_train.evaluation.scorer import build_encoder, text_to_ids
         from phoonnx_train.rapido.dataset import strip_blanks
