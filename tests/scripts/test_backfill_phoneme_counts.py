@@ -118,7 +118,9 @@ def test_a_missing_file_gives_one_line(tmp_path, missing):
     done = _backfill(paths["config"], paths["dataset"], "--prev-config", str(paths["prev_config"]))
 
     assert done.returncode == 1
-    assert done.stderr.splitlines() == [f"[Errno 2] No such file or directory: '{tmp_path / 'absent'}'"]
+    # onnxruntime can write device warnings to stderr when it is imported
+    own = [line for line in done.stderr.splitlines() if "onnxruntime" not in line]
+    assert own == [f"[Errno 2] No such file or directory: '{tmp_path / 'absent'}'"]
 
 
 def test_a_cut_last_row_is_left_out_with_a_warning(tmp_path):

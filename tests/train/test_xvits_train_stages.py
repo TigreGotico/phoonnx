@@ -153,14 +153,14 @@ class TextTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             data, _ = _preprocess(Path(d), SENTENCES)
             voice = VoiceText(data / "config.json")
-        ids, words = voice.read("go in the car")
+        ids, words = voice.read("how in the car")  # each sound is in SENTENCES, so no symbol is replaced
         self.assertEqual(len(ids), len(words))
         self.assertEqual((words[0], words[-1]), (-1, -1))  # BOS and EOS
         self.assertEqual(sorted(set(words) - {-1}), [0, 1, 2, 3])
         symbols_of = [[voice.id_to_symbol[i] for i, w in zip(ids, words) if w == word and i != voice.pad_id]
                       for word in range(4)]
         self.assertEqual(symbols_of[3][0], "k")  # "car", after the merged "in the"
-        self.assertEqual(symbols_of[0][0], "ɡ")
+        self.assertEqual(symbols_of[0][0], "h")
 
     def test_emphasis_features_cover_the_marked_word(self):
         with tempfile.TemporaryDirectory() as d:
