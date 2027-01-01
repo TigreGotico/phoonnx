@@ -40,7 +40,7 @@ A symbols hook gets a list of the symbols of one utterance and returns a list. I
 - A symbol that the hook gets and keeps can be outside the map. The tokenizer reads it as it does without a hook.
 - Some phonemizers give a value for each symbol, such as a stress or a language id. On such a voice, a hook keeps the number of symbols and the place of each symbol: the values do not move with a symbol. `context.fixed_count` is `True` for such an utterance.
 
-A symbols hook runs only through a `SymbolEncoder`. An engine that has another encoder, such as a `TextEncoder`, raises `HookError`. An engine that reads plain text with its own rules (`READS_TEXT`) raises `HookError` for plain text. On phonemic input, such an engine with a `SymbolEncoder`, such as PAWP-TTS or x-vits, runs the symbols hook.
+A symbols hook runs only through a `SymbolEncoder`. An engine that has another encoder, such as a `TextEncoder`, raises `HookError`. An engine that reads plain text with its own rules (`READS_TEXT`) raises `HookError` for plain text. On phonemic input, such an engine with a `SymbolEncoder`, such as x-vits, runs the symbols hook.
 
 ## The context
 
@@ -126,8 +126,7 @@ phoonnx loads a hook at the first call that names it, and keeps it for the life 
 
 `HookError`, from `phoonnx.errors`, is a `ValueError`. It comes when the `SynthesisConfig` is made, when the first utterance of the call is read, or when the hook runs:
 
-- `hooks` that is a single name, mapping or callable.
-
+- `hooks` that is a single name, mapping or callable, or `None`.
 - a name that no installed package registers. The message lists the names that exist.
 - an item that is not a name, a mapping with `name` and `options`, or a callable.
 - a mapping whose `name` is not a `str`, or whose `options` is not a mapping.
