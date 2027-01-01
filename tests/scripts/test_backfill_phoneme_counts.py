@@ -1,0 +1,71 @@
+"""scripts/backfill_phoneme_counts.py: the key that preprocess writes, for a config that lacks it."""
+import json
+import subprocess
+import sys
+
+import pytest
+
+from tests.train.test_preprocess_parity import ROOT, _environment
+from tests.train.test_preprocess_phoneme_counts import ALL, ALL_COUNTS, _preprocess
+
+
+def _backfill(config, dataset, *args):
+    return subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "backfill_phoneme_counts.py"), str(config), str(dataset), *args],
+        cwd=ROOT, env=_environment(), capture_output=True, text=True, timeout=600)
+
+
+def _write(folder, id_map, rows, **extra):
+    config = folder / "config.json"
+    config.write_text(json.dumps({"phoneme_id_map": id_map, **extra}), encoding="utf-8")
+    dataset = folder / "dataset.jsonl"
+    dataset.write_text("".join(json.dumps({"phoneme_ids": ids}) + "\n" for ids in rows), encoding="utf-8")
+    return config, dataset
+
+
+def test_the_key_is_the_one_that_preprocess_writes(tmp_path):
+    written = _preprocess(tmp_path, ALL)
+    config = tmp_path / "voice.json"
+    config.write_text(json.dumps({k: v for k, v in written.items() if k != "phoneme_counts"}), encoding="utf-8")
+
+    done = _backfill(config, tmp_path / "out" / "dataset.jsonl")
+
+    assert done.returncode == 0, done.stderr
+    got = json.loads(config.read_text(encoding="utf-8"))
+    assert got == written
+    assert got["phoneme_counts"] == ALL_COUNTS
+
+
+def test_a_piper_map_of_id_lists_with_its_own_special_tokens_and_a_shared_id(tmp_path):
+    id_map = {"#": [0], "^": [1], "$": [2], "a": [3], ".": [4], "。": [4], "b": [5]}
+    config, dataset = _write(tmp_path, id_map, [[1, 0, 3, 0, 4, 0, 2], [1, 0, 3, 0, 2]], pad="#", blank="#")
+
+    done = _backfill(config, dataset)
+
+    assert done.returncode == 0, done.stderr
+    assert json.loads(config.read_text(encoding="utf-8"))["phoneme_counts"] == {".": 1, "a": 2, "。": 1}
+
+
+@pytest.mark.parametrize("counts, code", [({"a": 2}, 0), ({"a": 3}, 1), ({"a": 2, "b": 0}, 1), (None, 1)],
+                         ids=["right", "wrong_count", "zero_count_symbol", "missing"])
+def test_check_writes_nothing(tmp_path, counts, code):
+    extra = {} if counts is None else {"phoneme_counts": counts}
+    config, dataset = _write(tmp_path, {"_": 0, "^": 1, "$": 2, "a": 3, "b": 4}, [[1, 0, 3, 0, 3, 0, 2]], **extra)
+    before = config.read_bytes()
+
+    done = _backfill(config, dataset, "--check")
+
+    assert done.returncode == code, done.stderr
+    assert ("phoneme_counts" in done.stderr) == bool(code)
+    assert config.read_bytes() == before
+
+
+def test_an_id_without_a_symbol_stops_and_writes_nothing(tmp_path):
+    config, dataset = _write(tmp_path, {"_": 0, "^": 1, "$": 2, "a": 3}, [[1, 0, 3, 0, 9, 0, 2]])
+    before = config.read_bytes()
+
+    done = _backfill(config, dataset)
+
+    assert done.returncode == 1
+    assert "no symbol for the ids [9]" in done.stderr
+    assert config.read_bytes() == before

@@ -519,6 +519,7 @@ Preprocess writes a `config.json` that training and inference read. These are it
 | `phonemizer_model` | The model or variant, for the phonemizers that take one |
 | `phoneme_id_map` | The map from phoneme symbol to integer id |
 | `num_symbols` | The size of the phoneme map |
+| `phoneme_counts` | The number of times each symbol occurs in `dataset.jsonl`. See [Phoneme counts](preprocess.md#phoneme-counts) |
 | `num_speakers` | The number of speakers, 1 for a single speaker |
 | `speaker_id_map` | The map from speaker label to id, for many speakers |
 | `num_langs` | The number of language ids, from `--lang-id-map`. A config without the key is for one language |

@@ -7,6 +7,7 @@ from phoonnx_train.preprocess.checks import check_options
 from phoonnx_train.preprocess.dataset import assign_speakers, check_leaks, load_sources
 from phoonnx_train.preprocess.filtering import filter_utterances
 from phoonnx_train.preprocess.identity import prepare_text, record_phonemizer
+from phoonnx_train.preprocess.phoneme_counts import phoneme_counts
 from phoonnx_train.preprocess.phoneme_map import build_phoneme_map, dataset_config
 from phoonnx_train.preprocess.resume import (check_resumed_map, read_prior_config, resume_manifest,
                                               resumed_options)
@@ -74,6 +75,9 @@ def run(settings: Settings) -> None:
     publish_dataset(settings, config, config_data, counts, phone_rows, dataset_tmp, test_hashes, leaks_dropped)
 
     record_phonemizer(config_data, phonemizer, config.language, counts, prior_config, resume_rows)
+    # PhoneVITS has no phoneme_id_map: all its phones share one id
+    if not settings.phonevits:
+        config_data["phoneme_counts"] = phoneme_counts(counts.phoneme_ids, config_data)
 
     write_config(config_data, config.output_dir)
 

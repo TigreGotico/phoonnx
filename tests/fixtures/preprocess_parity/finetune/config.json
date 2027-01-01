@@ -208,5 +208,34 @@
     "frontend": null
   },
   "phonemes_phonemized": 8,
-  "phonemes_from_column": 0
+  "phonemes_from_column": 0,
+  "phoneme_counts": {
+    " ": 36,
+    "!": 2,
+    ",": 3,
+    ".": 4,
+    "?": 2,
+    "a": 13,
+    "b": 3,
+    "c": 2,
+    "d": 6,
+    "e": 28,
+    "f": 3,
+    "g": 5,
+    "h": 10,
+    "i": 10,
+    "k": 1,
+    "l": 7,
+    "m": 3,
+    "n": 10,
+    "o": 14,
+    "p": 3,
+    "r": 10,
+    "s": 10,
+    "t": 20,
+    "u": 3,
+    "v": 4,
+    "w": 3,
+    "y": 3
+  }
 }
