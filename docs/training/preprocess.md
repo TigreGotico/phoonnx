@@ -16,13 +16,36 @@ For the guided path, start with the [training quickstart](quickstart.md). For th
 python -m phoonnx_train.preprocess --input-dir SRC --output-dir DST --language LANG [options]
 ```
 
-Preprocess starts its worker processes with `spawn`. A script that calls `phoonnx_train.preprocess` from Python must make the call under `if __name__ == "__main__":`.
-
 ## What it writes
 
 - `<output-dir>/config.json`: the model and dataset configuration. See the [config.json reference](training.md#configjson-reference).
 - `<output-dir>/dataset.jsonl`: one utterance per line, with its text, phonemes, phoneme ids, audio paths and engine extras.
 - `<output-dir>/cache/<sample-rate>/`: the normalized audio and the cached spectrograms.
+
+## Call preprocess from Python
+
+Skip this section if you use only the command above.
+
+```python
+import logging
+
+import torch
+from phoonnx_train.preprocess import cli
+
+logging.basicConfig(filename="preprocess.log", level=logging.INFO)
+torch.set_num_threads(1)
+
+if __name__ == "__main__":
+    cli(["--input-dir", "SRC", "--output-dir", "DST", "--language", "LANG"], standalone_mode=False)
+```
+
+Preprocess starts its worker processes with the `spawn` method on every platform. Each worker is a new Python process that imports your script again. This gives three rules:
+
+- Make the call under `if __name__ == "__main__":`. In a script without this guard, the run stops with an error. This is also true on Linux with Python 3.11 to 3.13, where the default method of Python is `fork`.
+- Save the script as a file. A script on standard input (`python - < script.py`) stops with an error, even with the guard, because a worker cannot import it.
+- Put log handlers and torch settings at the top level of the script. Under the guard, they do not reach the workers, and no error tells you. Each worker opens the log file again, so do not use the file mode `"w"`, which erases it.
+
+Without `standalone_mode=False`, `cli` ends the script after the run.
 
 ## Text normalization
 
