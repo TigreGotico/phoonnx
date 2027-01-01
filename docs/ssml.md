@@ -246,14 +246,15 @@ punctuation mark, and [Pauses](usage.md#pauses) lists the times. The markup come
 
 * A `<break>` says the whole time of its pause: the mark before it or right after it adds nothing, and
   `strength="none"` takes the pause away.
-* The edge of a `<p>` is at least the `paragraph` time, also when its last sentence has no mark. A
-  blank line beside a tag counts as such an edge. Between two `<s>` it is only layout.
+* The edge of a `<p>` is at least the `paragraph` time, also when its last sentence has no mark.
+  A blank line in a document is only layout.
 * The time of a `<prosody duration>` is that of its words. The pause before it is not in it.
 * A sentence that ends just before a tag keeps its stop, as in `Il part. <prosody rate="slow">Elle
   reste.</prosody>`.
 * `<amazon:domain name="long-form">` reads its content as a story: longer pauses, a slower pace and
   a breath in the long pauses. `name="conversational"` goes back to the times of an answer. Both also
   work with `pauses` not set.
+* A `<mark>` is called after the pause of the punctuation before it, when the words after it start.
 
 ## Bounds
 

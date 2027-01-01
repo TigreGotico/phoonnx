@@ -36,6 +36,7 @@ from phoonnx.language_readers import LanguageReaders
 # streaming_graphs is a public name of this module
 from phoonnx.loading import (adapter_name, check_num_symbols, open_session, read_voice_files,
                              streaming_graphs as streaming_graphs)
+from phoonnx.pauses import paused, pauses_for
 from phoonnx.postprocess import (PostProcessing, PostRun, level_engine_audio, pace_stretch,
                                  with_params)
 from phoonnx.provenance import check_revision_packages, start_provenance_check
@@ -338,10 +339,17 @@ class TTSVoice:
         With *include_alignments*, each chunk also carries ``phoneme_id_samples`` and
         ``phoneme_alignments`` when the model exposes durations; the audio is the same
         either way, and both fields stay ``None`` when it does not.
+
+        With ``syn_config.audio.pauses``, :mod:`phoonnx.pauses` sets the silence at each punctuation mark,
+        and a chunk starts with the silence after the sentence before it.
         """
         syn_config = resolve_reference(self, syn_config or SynthesisConfig())
         # Loaded before the text is read, so a missing extra or reference fails first.
         post = _post_run or self._post.start(syn_config)
+        pauses = pauses_for(syn_config.audio.pauses, text)
+        if pauses is not None:
+            yield from paused(self, text, syn_config, include_alignments, post, pauses)
+            return
         for utterance in self.prepare(text, syn_config):
             yield self._render(utterance, syn_config, include_alignments, post)
 
@@ -350,12 +358,16 @@ class TTSVoice:
 
         An engine with ``synthesize_stream`` yields parts of a sentence, and any other
         engine one chunk per sentence. The parts join to the audio of :meth:`synthesize`.
-        Peak normalisation, a loudness target, voice conversion and super-resolution need
+        Peak normalisation, a loudness target, ``audio.pauses``, voice conversion and super-resolution need
         the whole sentence, so with any of them on each sentence is one chunk. The first
         part of a sentence carries its phonemes and ids.
         """
         config = resolve_reference(self, config or SynthesisConfig())
         post = self._post.start(config)
+        pauses = pauses_for(config.audio.pauses, text)
+        if pauses is not None:
+            yield from paused(self, text, config, False, post, pauses)
+            return
         whole_sentence = (config.audio.normalize or config.audio.target_loudness is not None
                           or post.active or pace_stretch(self, config) != 1.0)
         for utterance in self.prepare(text, config):

@@ -251,21 +251,6 @@ voice = TTSVoice.load(
 
 Pass `warmup=True` to `TTSVoice.load` to run one inference during the load. The first
 `synthesize` call then does not pay the kernel selection cost of ONNX Runtime.
-
-### Correcting what eSpeak misreads
-
-A voice reads the phonemes that its phonemizer gives, because it learned them. eSpeak misreads
-some words and liaisons of French and English. To mend them, set `correct_readings` on a voice
-with an eSpeak phonemizer:
-
-```python
-voice.correct_readings = True
-```
-
-The corrections are in `scriptconv-copyleft`, and they use only the phonemes that eSpeak itself
-writes. The switch is off by default, and it changes nothing for a voice of another phonemizer.
-The OVOS plugin has the same key: see [the plugin options](ovos_plugin.md).
-
 ### Reading text through another frontend
 
 A voice reads text through the frontend that its config describes. To give it another
@@ -446,14 +431,6 @@ A skipped block leaves one space between the words around it, or the line break 
 when there is one. Before a punctuation mark, it leaves nothing. An SSML `<phoneme>` on such
 a voice reads its written word.
 
-## Line Breaks
-
-A line break ends a phrase. A line that has no mark at its end gets a full stop, so a list, a title
-and a poem have a pause at each line: `Milk`, `Eggs`, `Bread` on three lines is not one phrase. The
-line gets a comma when it ends in a digit or when the next line starts in lower case. A line of 50
-characters or more before a single line break can be wrapped prose, so it stays as it is. So does a
-script with no upper and lower case, such as Chinese. `phoonnx.line_breaks.pause_at_line_breaks` is the function.
-
 ## Pauses
 
 Most voices learned from single sentences. They stop for about as long at a full stop as at a comma,
@@ -478,30 +455,41 @@ config = SynthesisConfig(audio=AudioPost(pauses="auto"))
 | `comma` | 300 | 420 |
 | `semicolon` | 550 | 800 |
 | `colon` | 500 | 700 |
-| `dash`: a dash with spaces around it | 420 | 600 |
+| `dash`: `—` or `–` | 420 | 600 |
 | `bracket` | 300 | 420 |
 | `stop` | 750 | 1100 |
 | `question` | 800 | 1150 |
 | `exclamation` | 750 | 1100 |
 | `ellipsis` | 900 | 1300 |
-| `aside`: a mark that the sentence runs past, as in `« Qui est là ? » demanda le loup.` | 260 | 380 |
-| `line`: a line that ends in no full stop, before a blank line | 500 | 700 |
-| `paragraph`: a blank line | 1200 | 1800 |
+| `aside`: the mark of an end that the sentence runs past, as in `"Stop!" he said.` | 260 | 380 |
+| `line`: a blank line after words that end no sentence, such as a title | 500 | 700 |
+| `paragraph`: a blank line after a sentence | 1200 | 1800 |
 
 A mapping can also set `pace` (0.9 is slower than the voice) and `breath` (the level of a breath, 0
 for none). A short phrase takes a shorter pause: `Oui, merci.` does not stop as long as a clause of
 three seconds.
 
-The pause between two paragraphs, and after a sentence that ends in `?`, `!` or `…`, works with every engine. A
-pause between sentences that end in a full stop also does, except with an engine that reads several short sentences
-in one go, such as SuperTonic: they stay together, and the silences between them are found as those inside a sentence are. A pause inside
-a sentence is most exact with the duration of each phoneme, as [Phoneme Alignment](#phoneme-alignment) has it: a
-VITS voice gives it when the `onnx` package is installed. The durations are preferred, not required. With an engine that
-gives none, `phoonnx.pauses.heard` looks for the silence that the engine
-left near each mark, by the letters before it, and a mark with no silence near it gets none. `phoonnx.pauses.passages`
-reads the layout first: the line breaks of wrapped prose are spaces, the lines of a list are ends, and
-the lines of a poem stay lines. In a poem, a voice with
-[`correct_readings`](#correcting-what-espeak-misreads) says each mute e that the metre counts.
+`"auto"` counts the words by the spaces of the text. A text in a script with no spaces between words,
+such as Chinese, is never a `"story"`: name the style for it.
+
+phoonnx reads the kind of a mark from the symbols that the voice reads (`phoonnx.pauses.MARKS`), and it
+changes no text:
+
+* A mark that the text frontend does not give to the voice has no time of its own. A voice that reads no
+  punctuation has only the pauses between its sentences and its paragraphs.
+* The text frontend, scriptconv, decides where a sentence and a paragraph end. A single line break ends
+  nothing.
+* An engine that reads text has the characters of its text as symbols. An engine that cuts a long text
+  itself and does not say which words are in a part keeps its own pauses between the parts.
+
+Inside a sentence, a pause makes the silence longer that the voice left at the mark. A mark where the voice
+left no silence stays as it is, because a stop there would cut a sound. The duration of each phoneme
+says where a mark is, as [Phoneme Alignment](#phoneme-alignment) has it: a VITS voice gives it when the `onnx`
+package is installed. For an engine that gives none, `phoonnx.pauses.heard` looks for a silence near the place
+where the mark comes at an even pace. The closed lips of a `p` are also silent, so a silence under 0.2 s
+counts only close to that place.
+
+With `pauses` on, `stream()` gives one chunk for each model call.
 
 ## Phonetic Spellings
 
@@ -620,7 +608,7 @@ dataclasses.FrozenInstanceError: cannot assign to field 'ids'
 
 ```
 
-It has six fields:
+It has seven fields:
 
 | Field | Value |
 |-------|-------|
@@ -630,6 +618,7 @@ It has six fields:
 | `streams` | Values that some phonemizers give for each ID, such as `language_ids` from Shami |
 | `params` | Values that the engine adapter learned from the text of this utterance. They join the request parameters of the engine call |
 | `language_id` | The language ID that `prepare()` chose for the text. A call that names a language overrides it. `None` for an utterance that you build yourself, for a voice with no language map, and for phonemic input with no `config.language` |
+| `ends_paragraph` | `True` when a paragraph of the text, or the text itself, ends with this utterance. `False` for an engine that cuts the text itself |
 
 `render()` runs the engine and then does the same audio steps as `synthesize()`: level,
 volume, clip, voice conversion and super-resolution. It always returns one `AudioChunk`.

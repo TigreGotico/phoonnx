@@ -46,8 +46,8 @@ class Piece:
     ``amazon:max-duration`` allows (speech is stretched or squeezed to fit, within a factor of
     two). `voice_lang` is the first language of ``<voice languages>``, without its accent: it picks
     the voice (the language id of a multilingual one) and leaves `lang`, the language of the text,
-    alone. `broke` says that a ``<break>`` is in the pause, and `edge` is ``"p"`` or ``"s"`` when a
-    paragraph or a sentence edge is; `reading` is the style of :mod:`phoonnx.pauses` that
+    alone. `broke` says that a ``<break>`` is in the pause, and `edge` is ``"p"`` or ``"s"`` when the edge
+    of a paragraph or of a sentence is. `reading` is the style of :mod:`phoonnx.pauses` that
     ``<amazon:domain>`` names.
     """
 

@@ -10,8 +10,7 @@ import numpy as np
 from phoonnx import audio_fx
 from phoonnx.audio import AudioChunk, PhonemeAlignment, stretched_counts
 from phoonnx.config import SynthesisConfig, spoken_lang_id
-from phoonnx.pacing import Join
-from phoonnx.pauses import edges, pauses_for
+from phoonnx.pauses import Join, joined, pauses_for, spoken, start_of
 from phoonnx.request import native_pitch
 from phoonnx.ssml.pieces import Mark, Piece
 
@@ -24,21 +23,21 @@ class Renderer:
     """Speaks the pieces of one document with *voice*. One instance serves one document.
 
     The arguments are those of :meth:`TTSVoice.synthesize_ssml`; *base* has its reference
-    resolved, and *post* is the one post-processing that every piece shares. *join* holds the pauses
-    of the document and the silence owed between its pieces.
+    resolved, and *post* is the one post-processing that every piece shares.
+
+    The renderer yields each silence between two pieces, the one of ``audio.pauses`` included, so a
+    mark is called at the time where the words after it start.
     """
 
     def __init__(self, voice: TTSVoice, base: SynthesisConfig, post: PostRun, lang: Optional[str],
                  include_alignments: bool, on_mark: Optional[Callable[[str, float], None]],
-                 seed: Optional[int], join: Optional[Join] = None):
+                 seed: Optional[int]):
         self.voice = voice
         self.base = base
         self.post = post
         self.include_alignments = include_alignments
         self.on_mark = on_mark
         self.seed = seed
-        self.join = join or Join(None, shared=True)
-        self.voice_pauses = self.join.pauses
         base_length = base.length_scale
         if base_length is None:
             # Unlike call_params(), a None in engine_params falls through, and extra is not read.
@@ -60,56 +59,94 @@ class Renderer:
         self.waiting: deque = deque()  # sounds and marks ahead of the first speech, made once rate is known
         self.written = 0  # samples yielded so far
         self.noises = 0  # whispers and breaths made so far: each gets its own seed
+        # the pauses of the punctuation, and the silence they still ask for after the last words
+        self.voice_pauses = None
+        self.join = Join(None)
         # pause and marks still owed ahead of the current piece's audio
         self.owed: Tuple[int, Sequence[Mark]] = (0, ())
 
     def chunks(self, pieces: Iterable[Piece]) -> Iterator[AudioChunk]:
         """The audio of *pieces*, as it is made."""
+        if self.base.audio.pauses is not None:
+            pieces = list(pieces)
+            self.voice_pauses = pauses_for(self.base.audio.pauses, " ".join(piece.text for piece in pieces))
         for piece in pieces:
-            yield from self._between(piece)
+            self._ask_before(piece)
             if piece.sound is not None or not piece.text:
                 if self.rate is None:
                     self.waiting.append(piece)
                 else:
+                    if piece.sound is not None:
+                        yield from self._owed_silence(self.rate)
                     yield from self._sound(piece, self.rate)
                 continue
             yield from self._speech(piece)
         for piece in self.waiting:  # no words at all: the model's own rate
             yield from self._sound(piece, self.voice.config.sample_rate)
 
-    def _between(self, piece: Piece) -> Iterator[AudioChunk]:
-        """The silence that the marks before *piece* still ask for, less the pause written ahead of it."""
+    def _ask_before(self, piece: Piece) -> None:
+        """Ask for the silence of the punctuation between the last words and *piece*.
+
+        The pause of the markup ahead of *piece* counts in it, and a ``<break>`` says the whole pause."""
         join = self.join
         join.pauses = pauses_for(piece.reading) if piece.reading else self.voice_pauses
         if piece.broke:
-            join.owed, join.broke = 0.0, True
-        elif piece.edge == "p" and join.pauses is not None and self.rate is not None:
-            join.at_least(join.pauses.paragraph)
-        join.paid(piece.pause_ms / 1000)
-        if piece.text and self.rate is not None and (join.pauses is None or piece.duration_ms is not None
-                                                     or piece.max_duration_ms is not None):
-            # The voice's own pauses add nothing to what is owed, and a duration is that of the words alone.
-            if join.owed:
-                yield self._passed(self._silence(int(join.owed * self.rate), self.rate))
-            join.follows(0.0)
+            join.clear()
+            return
+        if join.pauses is not None:
+            if piece.edge == "p":
+                join.at_least(join.pauses.paragraph)
+            elif piece.edge == "s" and not join.kind:
+                join.at_least(join.pauses.stop)
+            # "<emphasis>oui</emphasis>, puis": the mark belongs to the words before it, and the
+            # text frontend gives no symbol for it.
+            for kind in start_of(piece.text):
+                join.at_least(getattr(join.pauses, kind))
+        join.trailing += piece.pause_ms / 1000
+
+    def _owed_silence(self, at_rate: int) -> Iterator[AudioChunk]:
+        """The silence that the punctuation still asks for, when no words wait for it."""
+        samples = int(self.join.owed * at_rate)
+        self.join.clear()
+        if samples:
+            yield self._passed(self._silence(samples, at_rate))
+
+    def _spoken(self, piece: Piece, config: SynthesisConfig) -> Iterator[Tuple[np.ndarray, AudioChunk]]:
+        """The chunks of the words of *piece*, each with the samples to play before it."""
+        nothing = np.zeros(0, dtype=np.float32)
+        timed = piece.duration_ms is not None or piece.max_duration_ms is not None
+        if self.join.pauses is None:
+            made = ((nothing, chunk) for chunk in self.voice.synthesize(
+                piece.text, syn_config=config, include_alignments=self.include_alignments, _post_run=self.post))
+        else:
+            made = spoken(self.voice, piece.text, config, self.include_alignments, self.post, self.join, apart=True)
+        if not timed:
+            yield from made
+            return
+        # The time is that of the words: the silence before the first one is not in it.
+        pairs = list(made)
+        chunks = [joined(chunk, silence if index else nothing) for index, (silence, chunk) in enumerate(pairs)]
+        fitted = _fitted(chunks, piece)
+        if fitted and self.join.pauses is not None:
+            stop = self.join.stop  # the stretch changed the silence at the end, and not the one asked for
+            self.join.follows(fitted[-1], self.join.kind)
+            self.join.stop = stop
+        for index, chunk in enumerate(fitted):
+            yield (nothing if index else pairs[0][0]), chunk
 
     def _speech(self, piece: Piece) -> Iterator[AudioChunk]:
         """A piece with words, behind everything owed ahead of it."""
         self.owed = (piece.pause_ms, piece.marks)
         piece_config, effects_piece = self._configure(piece)
-        if self.rate is not None:
+        if self.rate is not None and self.join.pauses is None:
+            yield from self._owed_silence(self.rate)  # after a story, before words with no pauses of their own
+        if self.rate is not None and not self.join.owed:
             # The silence and the marks ahead of this speech do not wait for it to be made: a
             # listener should not wait for the model to hear the pause they asked for.
             yield from self._before_audio(self.rate)
-        spoken = self.voice.synthesize(piece.text, syn_config=piece_config,
-                                       include_alignments=self.include_alignments, _post_run=self.post,
-                                       _join=self.join)
-        if piece.duration_ms is not None or piece.max_duration_ms is not None:
-            spoken = _fitted(list(spoken), piece)
-            if spoken and self.join.pauses is not None:
-                last = np.asarray(spoken[-1].audio_float_array)
-                self.join.resized(edges(last, spoken[-1].sample_rate)[1] / spoken[-1].sample_rate)
-        for index, chunk in enumerate(spoken):
+        for index, (silence, chunk) in enumerate(self._spoken(piece, piece_config)):
+            if len(silence):
+                yield self._passed(replace(self._silence(0, chunk.sample_rate), audio_float_array=silence))
             # Silence is made at the rate of the speech that follows it, which post-processing
             # (e.g. super-resolution) may have moved off the model's native rate.
             yield from self._before_audio(chunk.sample_rate)
@@ -119,7 +156,8 @@ class Renderer:
             chunk = _with_effects(chunk, effects_piece,
                                   seed=None if self.seed is None else self.seed + 1000 + index)
             yield self._passed(_declicked(chunk))
-        self.join.broke = False
+            if self.join.pauses is None and self.join.started:  # words with no pauses of their own after a story
+                self.join.follows(chunk)
         # A piece that made no audio still owes its pause and its marks.
         yield from self._before_audio(self.rate or self.voice.config.sample_rate)
 

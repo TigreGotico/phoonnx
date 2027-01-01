@@ -28,7 +28,7 @@ class FakeVoice:
 
     adapter = session = _engine_defaults = None  # read by native_pitch, which no piece here needs
 
-    def synthesize(self, text, syn_config=None, include_alignments=False, _post_run=None, _join=None):
+    def synthesize(self, text, syn_config=None, include_alignments=False, _post_run=None):
         self.events.append(("synthesize", text))
         for _ in text.split() if text != "mute" else []:
             yield AudioChunk(sample_rate=SPEECH_RATE, sample_width=2, sample_channels=1,

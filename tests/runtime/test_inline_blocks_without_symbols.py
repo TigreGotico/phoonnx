@@ -67,7 +67,7 @@ def test_a_skipped_block_keeps_a_paragraph_break():
 
 def test_a_line_break_between_skipped_blocks_stays():
     assert _read("a [[x]]\n[[y]] b") == ["a\nb"]
-    assert _read("a\n[[x]]\n\n[[y]] b", SynthesisConfig(stages=Stages(chunk="paragraph"))) == ["a.", "b"]
+    assert _read("a\n[[x]]\n\n[[y]] b", SynthesisConfig(stages=Stages(chunk="paragraph"))) == ["a", "b"]
 
 
 def test_a_mark_after_the_last_skipped_block_keeps_its_word():

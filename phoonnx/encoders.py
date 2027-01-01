@@ -49,6 +49,10 @@ class Utterance:
     """The language id that :meth:`TTSVoice.prepare` chose for the text. A call that names a
     language overrides it. None for a caller-built utterance and for phonemic input."""
 
+    ends_paragraph: bool = False
+    """Whether a paragraph ends with this utterance, from ``Segment.ends_paragraph``. The end of the text
+    counts as one. False for an engine that cuts the text itself."""
+
 
 class Encoder(Protocol):
     def encode(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
@@ -88,7 +92,7 @@ class SymbolEncoder:
                 ids = self.tokenizer.tokenize(list(segment.phonemes))
             if ids:
                 yield Utterance(text=segment.text, symbols=tuple(segment.phonemes), ids=tuple(ids),
-                                streams=streams)
+                                streams=streams, ends_paragraph=segment.ends_paragraph)
 
     def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Iterator[Utterance]:
         yield Utterance(text=None, symbols=tuple(symbols), ids=tuple(self.tokenizer.tokenize(list(symbols))))
@@ -121,7 +125,8 @@ class TextEncoder:
         for segment in self.frontend.segments(text, stages):
             for ids in self.tokenize(segment.text, config):
                 if ids:
-                    yield Utterance(text=segment.text, symbols=None, ids=tuple(ids))
+                    yield Utterance(text=segment.text, symbols=None, ids=tuple(ids),
+                                    ends_paragraph=segment.ends_paragraph)
 
     def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Iterator[Utterance]:
         """A text engine reads symbols as the text they spell, one utterance per id list.

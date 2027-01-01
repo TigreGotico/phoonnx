@@ -23,7 +23,6 @@ _SENTENCE_MS = 150
 # A thousand breaks of ten seconds is asking for a hang too: the silence and the sounds of one document
 # (pauses, breaths, bleeps) share this budget; what does not fit is dropped, marks are kept.
 _MAX_NONSPEECH_MS = 120_000
-_BLANK_LINE = re.compile(r"\n[^\S\n]*\n\s*")
 
 
 def _language(element: ET.Element) -> str | None:
@@ -58,6 +57,7 @@ class _Reader:
         self.lead_break = 0
         # <mark> events wait here, with the pending pause that came before each, for the next piece.
         self.marks: list[Mark] = []
+        # Whether a <break> is in the pending pause, and the edge that is: "p", "s" or none.
         self.broke = False
         self.edge = ""
 
@@ -75,23 +75,17 @@ class _Reader:
         self.pieces.append(Piece("", self.style.lang, sound=Sound(kind, ms, volume), **self._carried()))
 
     def flush(self) -> None:
-        """Make a piece of the text gathered so far.
-
-        A blank line at the start or at the end of the text, beside a tag, is the edge of a paragraph."""
-        paragraphs = _BLANK_LINE.split(" ".join(self.text))
-        text = "\n\n".join(" ".join(paragraph.split()) for paragraph in paragraphs if paragraph.strip())
+        text = " ".join(" ".join(self.text).split())
         # A tag between a word and its full stop leaves a space nobody wrote.
         text = re.sub(r"\s+([.,;:!?])", r"\1", text)
         self.text = []
-        blank_first, blank_last = (len(paragraphs) > 1 and not paragraphs[i].strip() for i in (0, -1))
-        if blank_first and (text or not self.edge):  # between two <s>, a blank line is only layout
-            self.edge = "p"
-        # A lone "." left behind by a language switch has nothing to say, and
-        # a synthesiser asked to say it anyway answers with a click.
-        if self.style.volume > 0 and any(ch.isalnum() for ch in text):
-            self.pieces.append(replace(self.style, text=text, **self._carried()))
-        if text and blank_last:
-            self.edge = "p"
+        if not text or self.style.volume <= 0:
+            return
+        if not any(ch.isalnum() for ch in text):
+            # A lone "." left behind by a language switch: nothing to say, and
+            # a synthesiser asked to say it anyway answers with a click.
+            return
+        self.pieces.append(replace(self.style, text=text, **self._carried()))
 
     def silence(self, ms: int, *, boundary: bool = False) -> None:
         """Pause before whatever comes next. A <break> adds to what is pending;

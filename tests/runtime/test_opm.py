@@ -7,7 +7,6 @@ mocked so the tests stay fast and hermetic.
 """
 import os
 import tempfile
-import types
 import unittest
 import wave
 from unittest.mock import MagicMock, patch
@@ -488,13 +487,6 @@ class TestSuperResolutionConfigThreading(unittest.TestCase):
     def test_stretch_pace_is_off_unless_the_config_turns_it_on(self):
         self.assertIs(self._synthesize().audio.stretch_pace, False)
         self.assertIs(self._synthesize({"stretch_pace": True}).audio.stretch_pace, True)
-
-    def test_correct_readings_is_off_unless_the_config_turns_it_on(self):
-        for config, expected in ((None, False), ({"correct_readings": True}, True)):
-            info = _FakeVoiceInfo("OpenVoiceOS/v")
-            info.tts_voice = types.SimpleNamespace(correct_readings=False)
-            plugin, _ = _make_plugin(config=config, voices=[info])
-            self.assertIs(plugin._load(info).correct_readings, expected)
 
     def test_mycroft_conf_block_reaches_synthesis_config(self):
         """Exactly the keys a user would write under

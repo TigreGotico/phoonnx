@@ -6,10 +6,12 @@ from typing import TYPE_CHECKING, Any, Callable, Mapping, Optional, Union, Dict
 
 import text2spoken
 
-from phoonnx.pauses import Pauses
 from phoonnx.util import LOG, is_arabic, lookup_distance, normalize_lang
 from phoonnx.version import VERSION_STR
 from phoonnx.errors import UnsupportedVoiceLanguage
+
+if TYPE_CHECKING:
+    from phoonnx.pauses import Pauses
 from phoonnx.closest_symbol import ClosestSymbols, reads_ipa_phones
 from phoonnx.tokenizer import (TTSTokenizer, Vocabulary, BlankBetween,
                                  DEFAULT_BLANK_WORD_TOKEN, DEFAULT_BLANK_TOKEN,
@@ -90,9 +92,6 @@ ENGINE_ALIASES = {"kokoro": Engine.STYLETTS2.value}
 # pickles resolve to the same class everywhere.
 from scriptconv.phonemizers.enums import Alphabet, Phonemizer as PhonemeType
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend, spoken_normalizer
-
-if TYPE_CHECKING:
-    from scriptconv.frontend import Corrections
 
 TEXT_CASINGS: Dict[str, Callable[[str], str]] = {
     "ignore": lambda s: s,
@@ -486,7 +485,7 @@ class AudioPost:
     does nothing for an engine that changes its pace itself. :meth:`TTSVoice.stream` then
     yields each sentence as one chunk."""
 
-    pauses: Union[None, bool, str, Mapping[str, Any], Pauses] = None
+    pauses: 'Union[None, bool, str, Mapping[str, Any], Pauses]' = None
     """The silence at each punctuation mark and between paragraphs, read by
     :func:`phoonnx.pauses.pauses_for`: ``None`` keeps the voice's own; ``"auto"`` takes ``"story"``
     for a long text and ``"natural"`` for the rest; a mapping changes the times of a style, such as
@@ -706,13 +705,10 @@ def without_normalizer(phonemizer: 'Phonemizer') -> 'Phonemizer':
 
 
 def voice_frontend(phonemizer: 'Phonemizer', lang: str, stages: Stages = Stages(),
-                   strict: bool = False, phonemizer_lang: Optional[str] = None,
-                   corrections: 'Optional[Corrections]' = None) -> TextFrontend:
+                   strict: bool = False, phonemizer_lang: Optional[str] = None) -> TextFrontend:
     """The text frontend of a voice that reads *phonemizer*, in language *lang*.
 
     *phonemizer_lang* is the language the backend reads when it differs from *lang*.
-    *corrections* mend what the backend misreads, as :func:`scriptconv.frontend.espeak_corrections`
-    does for eSpeak. Without them the voice gets the phonemes of the backend as they are.
 
     The phonemizer's ``normalizer`` becomes the frontend's normalisation hook
     and the frontend reads a copy of the phonemizer without it. The frontend
@@ -728,9 +724,7 @@ def voice_frontend(phonemizer: 'Phonemizer', lang: str, stages: Stages = Stages(
     normalizer = phonemizer.normalizer
     if normalizer is None and "normalize" in phonemizer.owned_stages:
         normalizer = spoken_normalizer()
-    # A scriptconv without the step still builds every frontend that asks for no corrections.
-    options = {} if corrections is None else {"corrections": corrections}
     return TextFrontend(
         FrontendConfig(lang=lang, normalizer=normalizer, keep_punctuation=phonemizer.keep_punctuation,
-                       stages=stages, strict=strict, phonemizer_lang=phonemizer_lang, **options),
+                       stages=stages, strict=strict, phonemizer_lang=phonemizer_lang),
         backend=without_normalizer(phonemizer))
