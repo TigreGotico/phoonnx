@@ -275,17 +275,17 @@ The OpenVoiceOS plugin reads the cloning settings from `mycroft.conf`:
 {
   "module": "ovos-tts-plugin-phoonnx",
   "ovos-tts-plugin-phoonnx": {
-    "ref_wav": "/home/user/me.wav",
-    "ref_text": "olá tudo bem com você",
-    "ref_lang": "pt"
+    "speaker_reference": "/home/user/me.wav",
+    "speaker_reference_text": "olá tudo bem com você",
+    "speaker_reference_lang": "pt"
   }
 }
 ```
 
-The config keys map to the `SynthesisConfig` fields. `ref_wav` (or its aliases
-`clone_voice` and `speaker_reference`) sets the reference clip. `ref_text` sets
-`reference.text`, and `ref_lang` sets `reference.lang`. Only in-context
-engines need `ref_text` and `ref_lang`. d-vector voices use `ref_wav` alone.
+The config keys map to the `SynthesisConfig` fields. `speaker_reference` sets
+the reference clip. `speaker_reference_text` sets `reference.text`, and
+`speaker_reference_lang` sets `reference.lang`. Only in-context engines need the
+text and the language. d-vector voices use `speaker_reference` alone.
 
 ## Fine-tune your own cloning voice (YourTTS)
 
@@ -377,8 +377,8 @@ Load the exported voice from Python with `TTSVoice.load`, as in the first exampl
 page. Leave out `reference` to use the default speaker of the voice.
 
 The OVOS plugin loads a voice by its catalog id, so its `voice` setting does not accept a
-path to an `.onnx` file. The `ref_wav`, `ref_text` and `ref_lang` settings work for any
-catalog voice that clones.
+path to an `.onnx` file. The `speaker_reference`, `speaker_reference_text` and
+`speaker_reference_lang` settings work for any catalog voice that clones.
 
 ## Add a cloning model
 

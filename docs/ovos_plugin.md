@@ -83,7 +83,7 @@ The config of the Catalan multiaccent model has no `speaker_id_map`, so select i
 }
 ```
 
-`onnx_providers` can also be one string, for one provider. `providers` is an alias of the key. A GPU needs the matching ONNX Runtime build, such as `onnxruntime-gpu`, `onnxruntime-rocm` or `onnxruntime-directml`. Read [Execution providers](configuration.md#execution-providers).
+`onnx_providers` can also be one string, for one provider. A GPU needs the matching ONNX Runtime build, such as `onnxruntime-gpu`, `onnxruntime-rocm` or `onnxruntime-directml`. Read [Execution providers](configuration.md#execution-providers).
 
 ### Thread count
 
@@ -163,22 +163,22 @@ Each chunk reports the sample rate that the super-resolution engine gives. `synt
 
 ### Synthesis and cloning config keys
 
-The plugin reads these synthesis options from its config. Each option has an underscore name and can have aliases. The first key in the list that the config holds wins:
+The plugin reads these synthesis options from its config:
 
-| Option | Accepted keys | Meaning |
+| Option | Key | Meaning |
 |--------|---------------|---------|
-| Phonetic spellings | `enable_phonetic_spellings`, `enable_phonetic_spelling` | Turn the [phonetic spellings](usage.md#phonetic-spellings) of `PHOONNX_PHONETIC_SPELLINGS_DIR` on or off |
+| Phonetic spellings | `enable_phonetic_spellings` | Turn the [phonetic spellings](usage.md#phonetic-spellings) of `PHOONNX_PHONETIC_SPELLINGS_DIR` on or off |
 | Hooks | `hooks` | The [hooks](hooks.md) of each call: a list of names, or of names with options. The list applies to each voice of the plugin. A value that is no list of hooks, or a hook that a voice cannot run, raises `HookError` at each sentence of that voice. A sentence in the TTS cache keeps its audio when the key changes |
 | Diacritics | `add_diacritics` | Add diacritics, for Arabic and Hebrew voices |
-| Generator noise | `noise_scale`, `noise-scale` | VITS noise scale |
-| Phoneme length | `length_scale`, `length-scale` | VITS length scale |
-| Phoneme width noise | `noise_w_scale`, `noise_w`, `noise-w` | VITS noise W scale |
+| Generator noise | `noise_scale` | VITS noise scale |
+| Phoneme length | `length_scale` | VITS length scale |
+| Phoneme width noise | `noise_w_scale` | VITS noise W scale |
 | Speaker | `speaker_id`, `speaker` | Multi-speaker selection, see above |
 | Style | `style` | Speaking style of a voice that has styles, such as an [x-vits](training/engines/xvits.md) voice. Other voices ignore it |
-| Reference clip | `speaker_reference`, `ref_wav`, `clone_voice` | Cloning reference audio |
-| Reference text | `speaker_reference_text`, `ref_text` | In-context reference transcription |
-| Reference lang | `speaker_reference_lang`, `ref_lang` | In-context reference language |
-| Providers | `onnx_providers`, `providers` | ONNX Runtime execution providers |
+| Reference clip | `speaker_reference` | Cloning reference audio |
+| Reference text | `speaker_reference_text` | In-context reference transcription |
+| Reference lang | `speaker_reference_lang` | In-context reference language |
+| Providers | `onnx_providers` | ONNX Runtime execution providers |
 | Threads | `onnx_threads` | Threads per graph operator, see above |
 | Precision | `precision` | `auto`, `int8` or `full`, see above |
 | Super-resolution | `super_resolution` | Turn on 48 kHz upscaling, a bool that is off by default |
@@ -188,6 +188,23 @@ The plugin reads these synthesis options from its config. Each option has an und
 | Chunk | `chunk` | Text per engine call: `sentence` (default), `clause`, `paragraph` or `none` |
 
 [Voice cloning](cloning.md) describes the cloning keys.
+
+### Renamed options
+
+The plugin logs an error for an old key and does not read it.
+
+| Old key | Key |
+|---------|-----|
+| `noise-scale` | `noise_scale` |
+| `length-scale` | `length_scale` |
+| `noise_w` | `noise_w_scale` |
+| `noise-w` | `noise_w_scale` |
+| `providers` | `onnx_providers` |
+| `enable_phonetic_spelling` | `enable_phonetic_spellings` |
+| `ref_wav` | `speaker_reference` |
+| `clone_voice` | `speaker_reference` |
+| `ref_text` | `speaker_reference_text` |
+| `ref_lang` | `speaker_reference_lang` |
 
 ### Piper voice names
 
@@ -313,7 +330,7 @@ plugin = PhoonnxTTSPlugin(config={
 
 | Method | Description |
 |--------|-------------|
-| `get_tts(sentence, wav_file, lang=None, voice=None, ...)` | Synthesize `sentence`, write it to the WAV file path, and return `(wav_file, None)`. `lang` and `voice` select the voice for one call. Without `voice`, a call in the language of the plugin speaks the configured `voice`, and a call in another language uses the default voice of that language. The other keyword arguments set cloning (`speaker_reference`, `ref_wav` and the others), the speaker (`speaker_id`, `speaker`), the scales (`length_scale`, `noise_scale`, `noise_w_scale`) and the `style` for one call |
+| `get_tts(sentence, wav_file, lang=None, voice=None, ...)` | Synthesize `sentence`, write it to the WAV file path, and return `(wav_file, None)`. `lang` and `voice` select the voice for one call. Without `voice`, a call in the language of the plugin speaks the configured `voice`, and a call in another language uses the default voice of that language. The other keyword arguments set cloning (`speaker_reference`, `speaker_reference_text`, `speaker_reference_lang`), the speaker (`speaker_id`, `speaker`), the scales (`length_scale`, `noise_scale`, `noise_w_scale`) and the `style` for one call |
 | `get_default_voice(lang)` | Return the default `TTSModelInfo` for a language, from `lang2voice`, the environment or the voice index |
 | `refresh_voices(force=False)` | Merge the bundled voice index into the voice list, when the list is empty or `force` is set |
 
