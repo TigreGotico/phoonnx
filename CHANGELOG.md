@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.8.1a1](https://github.com/TigreGotico/phoonnx/tree/15.8.1a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.8.0a1...15.8.1a1)
+
+**Merged pull requests:**
+
+- fix: phonetic spellings leave phonemic input as the caller gave it [\#1793](https://github.com/TigreGotico/phoonnx/pull/1793) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.8.0a1](https://github.com/TigreGotico/phoonnx/tree/15.8.0a1) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.7.0a2...15.8.0a1)
@@ -310,10 +318,6 @@
 ## [15.3.5a1](https://github.com/TigreGotico/phoonnx/tree/15.3.5a1) (2026-12-30)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.4a5...15.3.5a1)
-
-**Merged pull requests:**
-
-- refactor\(engines\): one text chunker for each rule [\#1656](https://github.com/TigreGotico/phoonnx/pull/1656) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.4a5](https://github.com/TigreGotico/phoonnx/tree/15.3.4a5) (2026-12-30)
 
