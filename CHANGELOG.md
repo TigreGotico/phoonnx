@@ -1,5 +1,19 @@
 # Changelog
 
+## [20.0.0a1](https://github.com/TigreGotico/phoonnx/tree/20.0.0a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/19.0.0a1...20.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: the plugin reads each option under one name [\#1833](https://github.com/TigreGotico/phoonnx/pull/1833) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor!: the config converters are in phoonnx.formats [\#1826](https://github.com/TigreGotico/phoonnx/pull/1826) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+**Merged pull requests:**
+
+- test: hold the public names of phoonnx.formats [\#1831](https://github.com/TigreGotico/phoonnx/pull/1831) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: a call takes a numpy integer as a speaker or language id and refuses a bool or a float [\#1830](https://github.com/TigreGotico/phoonnx/pull/1830) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [19.0.0a1](https://github.com/TigreGotico/phoonnx/tree/19.0.0a1) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/18.0.0a1...19.0.0a1)
