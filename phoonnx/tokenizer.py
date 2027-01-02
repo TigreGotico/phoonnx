@@ -297,9 +297,14 @@ class Vocabulary:
         
         Returns:
             idx2char (Dict[int, str]): A dictionary mapping each token ID to its character.
-            A symbol with a list of ids has no entry of its own.
+            A symbol with a list of ids has no entry of its own, and the first
+            symbol of a shared id names it.
         """
-        return {idx: char for char, idx in self.char2idx.items() if isinstance(idx, int)}
+        symbols: Dict[int, str] = {}
+        for char, idx in self.char2idx.items():
+            if isinstance(idx, int):
+                symbols.setdefault(idx, char)
+        return symbols
 
     @property
     def pad_id(self) -> Optional[int]:

@@ -1,0 +1,45 @@
+{
+ "source": "The text settings of tts_models--en--ljspeech--speedy-speech/config.json in the v0.6.1_models release of coqui-ai/TTS. The ids are those of english_cleaners and the Gruut wrapper of coqui-ai/TTS v0.6.1 with gruut 2.4.0.",
+ "config": {
+  "use_phonemes": true,
+  "phonemizer": "gruut",
+  "phoneme_language": "en-us",
+  "text_cleaner": "english_cleaners",
+  "add_blank": false,
+  "enable_eos_bos_chars": false,
+  "characters": {
+   "pad": "_",
+   "eos": "~",
+   "bos": "^",
+   "characters": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!'(),-.:;? ",
+   "punctuations": "!'(),-.:;? ",
+   "phonemes": "iyɨʉɯuɪʏʊeøɘəɵɤoɛœɜɞʌɔæɐaɶɑɒᵻʘɓǀɗǃʄǂɠǁʛpbtdʈɖcɟkɡqɢʔɴŋɲɳnɱmʙrʀⱱɾɽɸβfvθðszʃʒʂʐçʝxɣχʁħʕhɦɬɮʋɹɻjɰlɭʎʟˈˌːˑʍwɥʜʢʡɕʑɺɧʲɚ˞ɫ"
+  }
+ },
+ "upstream": {
+  "I bought three books, and the train leaves at eight.": {
+   "phonemes": "aɪ bɔt θɹi bʊks, ænd ðə tɹeɪn livz æt eɪt.",
+   "ids": [3, 63, 129, 4, 43, 21, 129, 115, 77, 10, 129, 4, 89, 12, 20, 123, 129, 28, 15, 6, 129, 30, 48, 129, 21, 77, 7, 63, 15, 129, 13, 10, 23, 27, 129, 28, 21, 129, 7, 63, 21, 125]
+  },
+  "Where did you put the keys, my friend?": {
+   "phonemes": "wɛɹ dɪd ju pʊt ðə kiz, maɪ fɹɛnd?",
+   "ids": [24, 50, 77, 129, 6, 63, 6, 129, 11, 22, 129, 17, 89, 21, 129, 30, 48, 129, 12, 10, 27, 123, 129, 14, 3, 63, 129, 8, 77, 50, 15, 6, 128]
+  },
+  "Stop! The bridge is closed.": {
+   "phonemes": "stɑp! ðə bɹɪd͡ʒ ɪz kloʊzd.",
+   "ids": [20, 21, 40, 17, 119, 129, 30, 48, 129, 4, 77, 63, 6, 97, 129, 63, 27, 129, 12, 13, 16, 89, 27, 6, 125]
+  },
+  "There are three rules: listen, think, act.": {
+   "phonemes": "ðɛɹ ɑɹ θɹi ɹulz, lɪsən, θɪŋk, ækt.",
+   "ids": [30, 50, 77, 129, 40, 77, 129, 115, 77, 10, 129, 77, 22, 13, 27, 123, 129, 13, 63, 20, 48, 15, 123, 129, 115, 63, 33, 12, 123, 129, 28, 12, 21, 125]
+  },
+  "Going home; bring your copies.": {
+   "phonemes": "ɡoʊɪŋ hoʊm, bɹɪŋ jʊɹ kɑpiz.",
+   "ids": [55, 16, 89, 63, 33, 129, 9, 16, 89, 14, 123, 129, 4, 77, 63, 33, 129, 11, 89, 77, 129, 12, 40, 17, 10, 27, 125]
+  },
+  "It was late.": {
+   "phonemes": "ɪt wəz leɪt.",
+   "ids": [63, 21, 129, 24, 48, 27, 129, 13, 7, 63, 21, 125]
+  }
+ }
+}

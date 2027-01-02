@@ -53,7 +53,8 @@ def checkpoint_symbols(model, checkpoint_path: Path, config_path: Optional[Path]
 def _config_symbols(path: Path) -> Dict[str, int]:
     with open(path, encoding="utf-8") as f:
         id_map = json.load(f)["phoneme_id_map"]
-    return {s: _single_id(i) for s, i in id_map.items()}
+    # a symbol with no id has no row in the teacher
+    return {s: _single_id(i) for s, i in id_map.items() if i != []}
 
 
 def attach_teacher(model, checkpoint_path: Path) -> None:

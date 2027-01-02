@@ -121,13 +121,11 @@ def map_sha256(phoneme_id_map: dict) -> str:
 
 
 def id_symbols(phoneme_id_map: dict) -> Dict[int, str]:
-    """id -> symbol. A map value is one id or a list of ids."""
+    """id -> symbol. A map value is one id or a list of ids. The first symbol of an id names it."""
     symbols: Dict[int, str] = {}
     for symbol, ids in phoneme_id_map.items():
         for i in [ids] if isinstance(ids, int) else ids:
-            if i in symbols:
-                raise click.ClickException(f"id {i} is mapped by both {symbols[i]!r} and {symbol!r}")
-            symbols[i] = symbol
+            symbols.setdefault(i, symbol)
     return symbols
 
 

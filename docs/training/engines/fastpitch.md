@@ -57,7 +57,7 @@ The exporter uses a vendored copy of `ForwardTTS`, and the pretrained weights lo
 
 The export uses `torch.onnx.export(..., dynamo=False, opset_version=14)`. Then `add_pace.py` adds a `pace` input: the tracer stores the duration scale as a constant, and the script divides that constant by the new input.
 
-The tokens must follow Coqui's vocabulary. The `phonemizer` field of the Coqui config selects gruut or espeak, which give different IPA, and `is_sorted` sorts the symbol set before IDs are assigned. `voice_config_from_coqui` in `phoonnx.engines.coqui_config` handles both.
+The tokens must follow Coqui's vocabulary. The `phonemizer` field of the Coqui config selects gruut or espeak, which give different IPA, and `is_sorted` sorts the symbol set before IDs are assigned. Coqui also changes the text before the lookup. Its gruut wrapper removes the stress marks, and some of its text cleaners write `:` and `;` as `,`. The vocabulary still lists those symbols. `voice_config_from_coqui` in `phoonnx.engines.coqui_config` handles both. It keeps the punctuation (`keep_punctuation`) for each config. For a gruut voice, it gives the stress marks no id and gives the ASCII `g` the id of `ɡ`. When the `text_cleaner` field names a cleaner that writes `:` and `;` as `,`, it gives them the id of `,`.
 
 ## Train a model
 

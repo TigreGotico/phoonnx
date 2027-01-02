@@ -1018,8 +1018,8 @@
         "vocoder_type": "melgan",
         "vocoder_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/multiband_melgan-en_us-ljspeech/resolve/3031c245fd0d183de335ca29e052ccaffb74ca83/model.onnx",
         "vocoder_config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/multiband_melgan-en_us-ljspeech/resolve/3031c245fd0d183de335ca29e052ccaffb74ca83/vocoder.json",
-        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/glowtts-en_us-ljspeech-coqui-gruut/resolve/0fb268aceeb44e62ecca8ca675df4ffde2d21fd2/model.onnx",
-        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/glowtts-en_us-ljspeech-coqui-gruut/resolve/0fb268aceeb44e62ecca8ca675df4ffde2d21fd2/config.json",
+        "model_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/glowtts-en_us-ljspeech-coqui-gruut/resolve/8568c301239bfd9d5b1c139ed9869ba9c353385e/model.onnx",
+        "config_url": "https://huggingface.co/OpenVoiceOS-Model-Exports/glowtts-en_us-ljspeech-coqui-gruut/resolve/8568c301239bfd9d5b1c139ed9869ba9c353385e/config.json",
         "license": "other",
         "license_source": "https://huggingface.co/OpenVoiceOS-Model-Exports/glowtts-en_us-ljspeech-coqui-gruut"
     },

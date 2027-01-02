@@ -174,7 +174,10 @@ def ids(config: Dict[str, Any], piper: bool) -> Tuple[str, Optional[str]]:
     if "phonemes" in config or "characters" in config:
         raise UnsupportedExample("a mimic3 or Coqui config, which phoonnx reads with other files")
     lists = any(isinstance(v, list) for v in id_map.values())
-    ids = {k: v[0] if isinstance(v, list) else v for k, v in id_map.items()}
+    # piper writes each id as a one-item list. Other maps give a symbol no id, one or several
+    single = lists and all(isinstance(v, list) and len(v) == 1 for v in id_map.values())
+    several = lists and not single
+    ids = set(id_map)
     if piper:
         tokens, add_blank, at_start, at_end, eos_bos, blank_word, fold = PIPER_TOKENS, True, True, True, True, False, True
     else:
@@ -183,8 +186,17 @@ def ids(config: Dict[str, Any], piper: bool) -> Tuple[str, Optional[str]]:
         eos_bos, blank_word = config.get("use_eos_bos", True), config.get("add_blank_word", False)
         fold = config.get("fold_compounds", True)
     blank, bos, eos = (tokens[k] if tokens[k] in ids else None for k in ("blank", "bos", "eos"))
-    lines = ['id_map = {s: i[0] for s, i in config["phoneme_id_map"].items()}  # each id is a one-item list'
-             if lists else 'id_map = config["phoneme_id_map"]']
+    if single:
+        lines = ['id_map = {s: i[0] for s, i in config["phoneme_id_map"].items()}  # each id is a one-item list']
+    elif several:
+        lines = ['id_map = {s: i if isinstance(i, list) else [i] for s, i in config["phoneme_id_map"].items()}'
+                 '  # a symbol gives no id, one or several']
+    else:
+        lines = ['id_map = config["phoneme_id_map"]']
+
+    def at(token: str) -> str:
+        """The list of the ids of *token* in the generated code."""
+        return f'id_map["{token}"]' if several else f'[id_map["{token}"]]'
     folds = fold and any(len(s) > 1 for s in ids)
     if blank_word and not folds:
         lines.append('phonemes = [p for p in phonemes if p != " "]  # the config gives no word blank symbol')
@@ -200,8 +212,10 @@ def ids(config: Dict[str, Any], piper: bool) -> Tuple[str, Optional[str]]:
                       "        continue"]
         lines += ['    n = next((len(s) for s in symbols if "".join(phonemes[i:i + len(s)]) == s), 1)',
                   '    if "".join(phonemes[i:i + n]) in id_map:',
-                  '        ids.append(id_map["".join(phonemes[i:i + n])])',
+                  f'        ids.{"extend" if several else "append"}(id_map["".join(phonemes[i:i + n])])',
                   "    i += n"]
+    elif several:
+        lines.append("ids = [i for p in phonemes for i in id_map.get(p, [])]")
     else:
         lines.append("ids = [id_map[p] for p in phonemes if p in id_map]")
     if blank and add_blank:
@@ -211,9 +225,10 @@ def ids(config: Dict[str, Any], piper: bool) -> Tuple[str, Optional[str]]:
                       (False, False): "[x for i in ids for x in (i, blank)][:-1]"}[(at_start, at_end)]
         where = {(True, True): " and at both ends", (True, False): " and at the start",
                  (False, True): " and at the end", (False, False): ""}[(at_start, at_end)]
-        lines += [f'blank = id_map["{blank}"]', f"ids = {interleave}  # a blank between symbols{where}, as in training"]
+        value = f'id_map["{blank}"][0]' if several else f'id_map["{blank}"]'
+        lines += [f"blank = {value}", f"ids = {interleave}  # a blank between symbols{where}, as in training"]
     elif blank and at_start:
-        lines += [f'ids = [id_map["{blank}"]] + ids  # a blank at the start, as in training']
+        lines += [f"ids = {at(blank)} + ids  # a blank at the start, as in training"]
     if eos_bos and bos and eos:
-        lines.append(f'ids = [id_map["{bos}"]] + ids + [id_map["{eos}"]]  # start and end of sentence')
+        lines.append(f"ids = {at(bos)} + ids + {at(eos)}  # start and end of sentence")
     return "\n".join(lines), tokens["pad"] if tokens["pad"] in ids else None
