@@ -161,6 +161,25 @@ def test_to_dict_of_a_full_config_fits_the_schema():
         jsonschema.validate({"speaker_id": 1}, schema)
 
 
+@pytest.mark.parametrize("field", ["speaker", "language"])
+def test_the_schema_and_the_constructor_agree_on_an_id_or_a_name(field):
+    import json
+    from pathlib import Path
+
+    import jsonschema
+
+    schema = json.loads((Path(phoonnx.version.__file__).parent / "synthesis_config.schema.json").read_text())
+    for value in (1, "name"):
+        jsonschema.validate({field: value}, schema)
+        assert getattr(SynthesisConfig(**{field: value}), field) == value
+    # 1.0 is not here: JSON Schema counts it as an integer, and the constructor refuses it.
+    for value in (1.5, True):
+        with pytest.raises(jsonschema.ValidationError):
+            jsonschema.validate({field: value}, schema)
+        with pytest.raises(TypeError, match=field):
+            SynthesisConfig(**{field: value})
+
+
 def test_a_reference_with_samples_has_no_plain_data_form():
     config = SynthesisConfig(reference=SpeakerReference(audio=(np.zeros(4), 16000)))
     with pytest.raises(ValueError, match="path or URL"):

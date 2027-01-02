@@ -191,7 +191,7 @@ The plugin reads these synthesis options from its config:
 
 ### Renamed options
 
-The plugin logs an error for an old key and does not read it.
+The plugin does not read an old key. It logs an error for an old key when the key in the second column is absent or empty. `onnx_providers` and `enable_phonetic_spellings` are config options of the plugin. A request cannot set them, and the error for a request says so.
 
 | Old key | Key |
 |---------|-----|

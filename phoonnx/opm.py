@@ -52,11 +52,18 @@ RENAMED = {
 }
 
 
-def _report_renamed(options) -> None:
-    """Log one error for each old key of *options* whose new key is absent."""
+# Keys that only the plugin config takes: get_tts has no such argument.
+_CONFIG_ONLY = ("onnx_providers", "enable_phonetic_spellings")
+
+
+def _report_renamed(options, request: bool = False) -> None:
+    """Log one error for each old key of *options* whose new key is absent or empty."""
     for old, new in RENAMED.items():
-        if old in options and new not in options:
-            LOG.error(f"`{old}` is not read: use `{new}`")
+        value = options.get(new)
+        if old in options and (value is None or isinstance(value, (str, list)) and not value):
+            hint = (f"`{new}` is a config option of the plugin and is not read from a request"
+                    if request and new in _CONFIG_ONLY else f"use `{new}`")
+            LOG.error(f"`{old}` is not read: {hint}")
 
 
 class PhoonnxTTSPlugin(TTS):
@@ -192,10 +199,10 @@ class PhoonnxTTSPlugin(TTS):
                 return int(spk)
             smap = voice_info.config.speaker_id_map
             if spk in smap:
-                return smap[spk]
+                return int(smap[spk])
             bare = spk.split("/")[-1]
             if bare in smap:
-                return smap[bare]
+                return int(smap[bare])
             LOG.warning(f"Unknown speaker '{spk}' for voice "
                         f"{voice_info.voice_id}; known speakers: "
                         f"{sorted(smap.keys())}")
@@ -407,7 +414,7 @@ class PhoonnxTTSPlugin(TTS):
         """
         # The base class fills in the configured voice only when the key is absent.
         kwargs = dict(kwargs or {})
-        _report_renamed(kwargs)
+        _report_renamed(kwargs, request=True)
         if not kwargs.get("voice"):
             kwargs.pop("voice", None)
         ctxt = super()._get_ctxt(kwargs)
@@ -535,7 +542,7 @@ class PhoonnxTTSPlugin(TTS):
             #   ->   clone a Portuguese voice speaking English
             # the caller wins over the config
             reference = SpeakerReference(
-                audio=speaker_reference or self.config.get("speaker_reference"),
+                audio=speaker_reference or self.config.get("speaker_reference") or None,
                 text=speaker_reference_text or self.config.get("speaker_reference_text"),
                 lang=speaker_reference_lang or self.config.get("speaker_reference_lang"))
             spoken = lang or (self.lang if voice_info.langs else None)
