@@ -47,7 +47,22 @@
       }
     },
     "phonetic_spellings": {"type": "boolean"},
-    "input_alphabet": {"type": ["string", "null"], "description": "A scriptconv Alphabet value, such as \"ipa\". null means graphemes."}
+    "input_alphabet": {"type": ["string", "null"], "description": "A scriptconv Alphabet value, such as \"ipa\". null means graphemes."},
+    "hooks": {
+      "type": "array",
+      "description": "The hooks of the call, run in order. See docs/hooks.md.",
+      "items": {
+        "oneOf": [
+          {"type": "string"},
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {"name": {"type": "string"}, "options": {"type": "object"}}
+          }
+        ]
+      }
+    }
   },
   "$defs": {
     "speaker_reference": {

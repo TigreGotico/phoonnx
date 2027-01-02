@@ -14,6 +14,7 @@ import os
 import shutil
 import subprocess
 import sys
+from functools import partial
 from pathlib import Path
 
 import click.testing
@@ -22,6 +23,7 @@ import torch
 from pytorch_lightning import Trainer
 
 from phoonnx_train import train
+from phoonnx_train.vits import lightning, models
 from tests.conftest import release_memory
 from tests.train import train_roundtrip as rt
 
@@ -54,6 +56,40 @@ def test_help_text():
                           capture_output=True, text=True, timeout=600)
     assert done.returncode == 0, done.stderr
     _check(HELP, done.stdout)
+
+
+def _narrow(conv, in_channels: int, out_channels: int, *args, groups: int = 1, **kwargs) -> torch.nn.Module:
+    """The convolution *conv* with 1/32 of the channels, in one group."""
+    return conv(max(1, in_channels // 32), max(1, out_channels // 32), *args, **kwargs)
+
+
+class SmallDiscriminator(models.MultiPeriodDiscriminator):
+    """The discriminator with the same layers and names, and 1/32 of the channels.
+
+    The real one has 47 million parameters, whatever the size of the voice. With its optimizer state, it is most
+    of the time and the memory of a run with a tiny voice."""
+
+    def __init__(self, *args, **kwargs):
+        with pytest.MonkeyPatch.context() as patch:
+            for name in ("Conv1d", "Conv2d"):
+                patch.setattr(models, name, partial(_narrow, getattr(models, name)))
+            super().__init__(*args, **kwargs)
+
+
+def test_the_product_discriminator():
+    """test_runs trains the small one, so this builds the real one, with its channels and groups, and runs it."""
+    real = models.MultiPeriodDiscriminator(use_spectral_norm=False)
+    assert real.state_dict().keys() == SmallDiscriminator(use_spectral_norm=False).state_dict().keys()
+    assert sum(p.numel() for p in real.parameters()) == 46_747_132  # another group count gives another number
+    audio = torch.zeros(2, 1, 2048)
+    with torch.no_grad():
+        scores_real, scores_fake, maps_real, maps_fake = real(audio, audio)
+    assert [tuple(score.shape) for score in scores_real] == [(2, 8), (2, 26), (2, 27), (2, 30), (2, 28), (2, 33)]
+    assert [score.shape for score in scores_fake] == [score.shape for score in scores_real]
+    # the channels of each layer: the scale discriminator, then one discriminator for each period
+    assert [[layer.shape[1] for layer in maps] for maps in maps_real] == (
+        [[16, 64, 256, 1024, 1024, 1024, 1]] + [[32, 128, 512, 1024, 1024, 1]] * 5)
+    assert [len(maps) for maps in maps_fake] == [len(maps) for maps in maps_real]
 
 
 @pytest.fixture(scope="module")
@@ -116,6 +152,7 @@ def _run(monkeypatch, caplog, data: Path, root: Path, *args, start_seed=0):
 
 
 def test_runs(toy, tmp_path, monkeypatch, caplog):
+    monkeypatch.setattr(lightning, "MultiPeriodDiscriminator", SmallDiscriminator)
     caplog.set_level(logging.INFO, logger="phoonnx_train")
     sentences = tmp_path / "sentences.txt"
     sentences.write_text("hello there.\n", encoding="utf-8")

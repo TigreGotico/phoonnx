@@ -107,6 +107,11 @@ class TTSModelInfo:
     # phonemizer voice (Portuguese espeak).
     phonemizer_lang: Optional[str] = None
 
+    # Whether the model was trained with clause punctuation, for a voice whose
+    # config.json does not say. A config.json that states ``keep_punctuation`` wins.
+    # Unset leaves the default of the config format, which is False for a phoonnx config.
+    keep_punctuation: Optional[bool] = None
+
     # Every language a multi-language voice speaks, ``lang`` included; unset for a
     # voice that speaks only ``lang``. A lookup finds the voice under each of them.
     langs: Optional[List[str]] = None
@@ -139,6 +144,7 @@ class TTSModelInfo:
         A voice with a config.json takes its engine, phoneme_type, alphabet and
         phonemizer_model from that file; the index copies of these fields are
         catalogue data. A voice with no config.json takes them from the index.
+        The index gives ``keep_punctuation`` only where config.json does not.
         """
         if not self._config:
             options: Dict[str, Any] = {
@@ -157,6 +163,8 @@ class TTSModelInfo:
                 if self.phonemizer_model:
                     config["phonemizer_model"] = self.phonemizer_model
                 options.update(engine=self.engine, alphabet=self.alphabet, phoneme_type=self.phoneme_type)
+            if self.keep_punctuation is not None and config.get("keep_punctuation") is None:
+                config["keep_punctuation"] = self.keep_punctuation
             # A vosk pronunciation dictionary is a file of the index entry, and its
             # local path is the phonemizer_model. A failed fetch leaves it unset.
             if self.dictionary_url and not config.get("phonemizer_model"):
@@ -477,7 +485,8 @@ class TTSModelInfo:
             precision (str, optional): ``int8``, ``full`` or ``auto``. When omitted it comes
                 from ``PHOONNX_PRECISION``, else ``auto``. See :meth:`with_precision`.
             threads (int, optional): Threads per graph operator in every session of the voice.
-                When omitted it comes from ``PHOONNX_ORT_THREADS``, else ONNX Runtime's default.
+                When omitted it comes from ``PHOONNX_ORT_THREADS``, else the CPU limit of the process
+                or ONNX Runtime's default.
 
         Raises:
             PrecisionUnavailable: the voice has no files for ``precision``.

@@ -46,6 +46,8 @@ def no_thread_env(monkeypatch):
     monkeypatch.delenv(THREADS_ENV_VAR, raising=False)
     monkeypatch.delenv("PHOONNX_ORT_CACHE_DIR", raising=False)
     monkeypatch.delenv("PHOONNX_SHARE_ONNX_SESSIONS", raising=False)
+    # The CPU limit of the machine that runs the tests: tests/runtime/test_cpu_limit.py covers limits.
+    monkeypatch.setattr(providers, "default_threads", lambda: None)
 
 
 @pytest.mark.parametrize("argument, env, expected", [
