@@ -102,12 +102,12 @@ test = [
     "espyak>=0.0.3a1",
     # the voice-conversion end-to-end test runs the real engine (pure ONNX)
     "voiceclonnx>=0.0.3a3",
-    "orthography2ipa>=12.5.1a2",
+    "orthography2ipa>=13.0.2a2",
     # tests/train/test_features_json.py runs the feature-table generator, and
     # tests/train/test_segment_map.py cuts segments with its segment_spans();
     # 3.0 puts a tone on its tone-bearing segment as four features
     "phonematcher>=3.3.0a1",
-    "o2i-lexicons>=0.20.3a1",
+    "o2i-lexicons>=0.20.6a1",
     "arbtok>=0.0.3a2",
     # >=1.0.1a1: the first alpha that imports with text2spoken>=0.0.2a297
     "euskaphone>=1.0.1a1",
@@ -248,7 +248,7 @@ train-data = [
 # reads the tone of a toned phone as four of its own features.
 train-features = [
     "phonematcher>=3.0.1a1",
-    "orthography2ipa>=12.5.1a2",
+    "orthography2ipa>=13.0.2a2",
 ]
 # FastPitch and SpeedySpeech training need nothing past [train]
 train-fastpitch = []
@@ -391,8 +391,9 @@ zu = ["epitran"]
 cjk = ["pykakasi>=2.3.0", "spacy-pkuseg"]
 
 # multilingual data-driven IPA backend (hundreds of language specs).
-# o2i-lexicons 0.20 needs orthography2ipa 12.5, so the two floors rise together.
-o2i = ["orthography2ipa>=12.5.1a2", "o2i-lexicons>=0.20.3a1"]
+# The two floors rise together: o2i-lexicons 0.20 needs orthography2ipa 12.5 or
+# higher, and 13.0.2a2 keeps the memory of a long process flat.
+o2i = ["orthography2ipa>=13.0.2a2", "o2i-lexicons>=0.20.6a1"]
 
 # runtime deps for zero-shot voice cloning (reference loading + resampling)
 cloning = ["soundfile", "scipy"]
@@ -434,7 +435,7 @@ all = [
     "pycotovia>=0.4.0a1",
     "pykakasi>=2.3.0", "spacy-pkuseg",
     "soundfile", "scipy",
-    "orthography2ipa>=12.5.1a2", "o2i-lexicons>=0.20.3a1", "arbtok>=0.0.3a2", "euskaphone>=1.0.1a1",
+    "orthography2ipa>=13.0.2a2", "o2i-lexicons>=0.20.6a1", "arbtok>=0.0.3a2", "euskaphone>=1.0.1a1",
     "pydub",
     "audioop-lts; python_version >= '3.13'",
     # Indic Parler needs the compiled reader, and the image installs `all`
