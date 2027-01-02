@@ -13,6 +13,7 @@ from scriptconv.frontend import TextFrontend
 
 from phoonnx.ssml import values
 from phoonnx.ssml.lenient import build, repair, strip_ssml
+from phoonnx.ssml.manners import manner_of
 from phoonnx.ssml.pieces import Breaths, Mark, Piece, Recording, Sound
 from phoonnx.xsampa import xsampa_to_ipa
 
@@ -111,7 +112,7 @@ class _Reader:
 
     def read(self, element) -> None:
         """The words of `element` and its children: what speak, w, token, lookup, seq, par, amazon:domain,
-        amazon:emotion, alexa:name and anything unknown give."""
+        alexa:name and anything unknown give."""
         if element.text:
             self.text.append(element.text)
         for child in element:
@@ -289,6 +290,18 @@ class _Reader:
             volume = values.clamp(values.volume(element.get("soundLevel"), self.style.volume), 0.0, 2.0)
             self.sound(Recording(f"sound:{name}", take.ms, volume, take=take))
 
+    def _emotion(self, element) -> None:
+        manner = manner_of(element.get("name"), element.get("intensity"))
+        if manner is None:
+            self.read(element)
+            return
+        style = self.style
+        self.styled(element, replace(
+            style, rate=values.clamp(style.rate * manner.rate, 0.5, 2.0),
+            volume=values.clamp(style.volume * manner.volume, 0.0, 2.0),
+            pitch=values.clamp(style.pitch + manner.pitch, -values.MAX_SEMITONES, values.MAX_SEMITONES),
+            effects=style.effects + tuple(effect for effect in manner.effects if effect not in style.effects)))
+
 
 _TAGS: dict[str, Callable[[_Reader, ET.Element], None]] = {
     "speak": _Reader.read,
@@ -318,7 +331,7 @@ _TAGS: dict[str, Callable[[_Reader, ET.Element], None]] = {
     "amazon:auto-breaths": _Reader._auto_breaths,
     "amazon:breath": _Reader._breath,
     "amazon:domain": _Reader.read,
-    "amazon:emotion": _Reader.read,
+    "amazon:emotion": _Reader._emotion,
     "alexa:name": _Reader.read,
 }
 
