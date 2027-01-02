@@ -41,7 +41,6 @@ class TTSModelInfo:
     vocab_url: Optional[str] = None  # transformers provides vocab.json with tokens
     tokenizer_config_url: Optional[str] = None  # transformers provides tokenizer_config.json with metadata
     tokens_url: Optional[str] = None  # mimic3/sherpa provide phoneme_map in this format
-    phoneme_map_url: Optional[str] = None  # json lookup table for phoneme replacement
     dictionary_url: Optional[str] = None  # vosk: word -> phonemes pronunciation dictionary
     phoneme_type: Optional[PhonemeType] = None
     phonemizer_model: Optional[str] = None  # per-phonemizer variant (e.g. AhoTTS classic/modern/northern)

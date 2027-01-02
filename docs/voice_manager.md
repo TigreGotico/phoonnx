@@ -450,13 +450,13 @@ happens when the cache holds another commit of the voice.
 
 ### Fields
 
-`TTSModelInfo` has 35 fields:
+`TTSModelInfo` has 34 fields:
 
 ```python
 >>> from dataclasses import fields
 >>> from phoonnx.model_manager import TTSModelInfo
 >>> len(fields(TTSModelInfo))
-35
+34
 
 ```
 

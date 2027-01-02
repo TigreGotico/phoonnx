@@ -153,7 +153,6 @@ class TTSVoice:
             vocab_path: Optional[Union[str, Path]] = None,
             tokenizer_config_path: Optional[Union[str, Path]] = None,
             phonemes_txt: Optional[str] = None,
-            phoneme_map: Optional[str] = None,
             lang_code: Optional[str] = None,
             phoneme_type_str: Optional[str] = None,
             alphabet_str: Optional[str] = None,
@@ -172,7 +171,6 @@ class TTSVoice:
         :param vocab_path: A JSON vocabulary file.
         :param tokenizer_config_path: A JSON tokenizer config, read together with *vocab_path*.
         :param phonemes_txt: A tokens file (``.txt`` or ``.json``) that replaces the config's phoneme list.
-        :param phoneme_map: Not read.
         :param lang_code: Language code that replaces the config's.
         :param phoneme_type_str: Phoneme type that replaces the config's, e.g. "ipa".
         :param alphabet_str: Alphabet that replaces the config's.
