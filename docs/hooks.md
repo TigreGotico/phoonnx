@@ -38,7 +38,7 @@ A symbols hook gets a list of the symbols of one utterance and returns a list. I
 - A symbol that the hook gets and keeps can be outside the map. The tokenizer reads it as it does without a hook.
 - Some phonemizers give a value for each symbol, such as a stress or a language id. On such a voice, a hook keeps the number of symbols and the place of each symbol: the values do not move with a symbol.
 
-A symbols hook runs only through a `SymbolEncoder`. An engine that has another encoder, such as a `TextEncoder`, raises `HookError`. An engine that reads plain text with its own rules (`READS_TEXT`) raises `HookError` for plain text. On phonemic input, such an engine with a `SymbolEncoder`, such as PAWP-TTS or x-vits, runs the symbols hook.
+A symbols hook runs only through a `SymbolEncoder`. An engine that has another encoder, such as a `TextEncoder`, raises `HookError`. An engine that reads plain text with its own rules (`READS_TEXT`) raises `HookError` for plain text. On phonemic input, such an engine with a `SymbolEncoder`, such as x-vits, runs the symbols hook.
 
 ## The context
 
@@ -96,6 +96,27 @@ This voice reads characters. No model runs: `prepare` gives the model input.
 
 ```
 
+### Another mark at the end
+
+A model learns the melody of a mark from the sentences of its training that end with it. A voice with few
+exclamations can end them on a rise, as a question does. This hook gives the model other symbols in place of the
+last mark, and its table is an option:
+
+```python
+>>> def final_marks(symbols, context, table):
+...     if symbols and symbols[-1] in table:
+...         symbols[-1:] = table[symbols[-1]]
+...     return symbols
+>>> final_marks.point = "symbols"
+>>> final_marks(list("wait! stop!"), None, table={"!": ".!"})[-6:]
+['s', 't', 'o', 'p', '.', '!']
+
+```
+
+- The last symbol of an utterance is not always the end of a sentence: an SSML tag inside a sentence also ends one.
+- The symbols of the utterance and the alignments show the marks that the model got, `.` and `!`.
+- A voice with a value for each symbol refuses this hook with `HookError`, because it adds a symbol.
+
 ### English words that eSpeak misreads
 
 eSpeak misreads some English words: it gives `husband` the `s` of `sit`, and `algorithm` the `th` of `thin`.
@@ -148,8 +169,7 @@ phoonnx loads a hook at the first call that names it, and keeps it for the life 
 
 `HookError`, from `phoonnx.errors`, is a `ValueError`. It comes when the `SynthesisConfig` is made, when the first utterance of the call is read, or when the hook runs:
 
-- `hooks` that is a single name, mapping or callable.
-
+- `hooks` that is a single name, mapping or callable, or `None`.
 - a name that no installed package registers. The message lists the names that exist.
 - an item that is not a name, a mapping with `name` and `options`, or a callable.
 - a mapping whose `name` is not a `str`, or whose `options` is not a mapping.
