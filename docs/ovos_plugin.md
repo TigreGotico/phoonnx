@@ -168,6 +168,7 @@ The plugin reads these synthesis options from its config. Each option has an und
 | Option | Accepted keys | Meaning |
 |--------|---------------|---------|
 | Phonetic spellings | `enable_phonetic_spellings`, `enable_phonetic_spelling` | Turn the phonetic spelling replacements on or off |
+| Hooks | `hooks` | The [hooks](hooks.md) of each call: a list of names, or of names with options. The list applies to each voice of the plugin. A value that is no list of hooks, or a hook that a voice cannot run, raises `HookError` at each sentence of that voice. A sentence in the TTS cache keeps its audio when the key changes |
 | Diacritics | `add_diacritics` | Add diacritics, for Arabic and Hebrew voices |
 | Generator noise | `noise_scale`, `noise-scale` | VITS noise scale |
 | Phoneme length | `length_scale`, `length-scale` | VITS length scale |

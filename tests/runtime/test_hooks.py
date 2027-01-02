@@ -1,4 +1,5 @@
 """The ``text`` and ``symbols`` hooks of a call. The voices come from the real constructor. No model runs."""
+from collections import namedtuple
 from dataclasses import replace
 from functools import partial
 from importlib.metadata import EntryPoint
@@ -6,15 +7,18 @@ from importlib.metadata import EntryPoint
 import numpy as np
 import pytest
 
-from phoonnx.config import Alphabet, SynthesisConfig, VoiceConfig
+from scriptconv.frontend import Stages, TextFrontend
+from scriptconv.phonemizers.base import BasePhonemizer
+
+from phoonnx.config import Alphabet, PhonemeType, SynthesisConfig, VoiceConfig, _voice_phonemizer, voice_frontend
 from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.errors import HookError
 from phoonnx.hooks import HookContext, load_hook, resolve_hooks, run_symbol_hooks
-from phoonnx.reading import with_voice_defaults
+from phoonnx.reading import phoneme_type_of, with_voice_defaults
 from phoonnx.spellings import PhoneticSpellings
 from phoonnx.voice import TTSVoice
-from tests.runtime.test_phonemizer_by_lang import _voice as multilingual_voice
+from tests.runtime.test_phonemizer_by_lang import BY_LANG, _entry as by_lang_entry, _voice as multilingual_voice
 
 LETTERS = " abcdefghijklmnopqrstuvwxyz.!"
 CONFIG = {"phoonnx_version": "1.0", "engine": "phoonnx", "phoneme_type": "unicode", "alphabet": "unicode",
@@ -138,6 +142,11 @@ def test_the_symbols_hooks_run_in_the_order_of_the_list():
     assert said(voice(), "ab", to_c, to_b) == ["bc"]
 
 
+def test_the_text_of_the_utterance_is_the_text_that_the_hook_returns():
+    (utterance,) = voice().prepare("ab", SynthesisConfig(hooks=[suffix]))
+    assert utterance.text == "abq"
+
+
 @pytest.mark.parametrize("alphabet, expected", [(None, "a taxi"), (Alphabet.UNICODE, "a cab")])
 def test_the_phonetic_spellings_rewrite_plain_text_only(alphabet, expected):
     spoken = voice()
@@ -167,6 +176,96 @@ def test_the_context_names_the_call():
     seen.clear()
     list(voice().prepare("ab", SynthesisConfig(hooks=[text])))
     assert seen[0].lang == "en-US"
+
+
+def contexts_and_calls(monkeypatch, spoken, **config):
+    """The contexts that a text hook and a symbols hook get, and ``(backend class, lang)`` of each phonemizer call."""
+    seen, calls = [], []
+    frontends = [spoken.frontend] + [encoder.frontend for encoder in spoken._languages.encoders.values()]
+    for backend in {type(frontend.backend) for frontend in frontends}:
+        monkeypatch.setattr(backend, "phonemize_segments", lambda self, text, lang, read=backend.phonemize_segments:
+                            calls.append((type(self), lang)) or read(self, text, lang))
+    record = [hook(point, lambda value, context: seen.append(context) or value) for point in ("text", "symbols")]
+    list(spoken.prepare("ab.", SynthesisConfig(hooks=record, **config)))
+    return seen, calls
+
+
+@pytest.mark.parametrize("config,language", [
+    ({}, None), ({}, "pt-PT"), ({"phonemizer_lang": "lfn"}, None), ({"phonemizer_lang": "lfn"}, "EN_us"),
+    ({"phonemizer_lang": "lfn"}, "pt-PT")])
+def test_the_context_names_the_phonemizer_and_the_language_that_it_gets(monkeypatch, config, language):
+    seen, calls = contexts_and_calls(monkeypatch, voice(**config), language=language)
+    assert len(calls) == 1
+    assert [(c.lang, c.phonemizer, c.phonemizer_lang) for c in seen] == [(language or "en-US", "unicode", calls[0][1])] * 2
+    assert type(seen[0].phonemizer) is str
+
+
+def graphemes_frontend(spoken, **config):
+    backend = _voice_phonemizer(PhonemeType.GRAPHEMES, spoken.config.alphabet, None,
+                                keep_punctuation=spoken.config.keep_punctuation)
+    return voice_frontend(backend, "en-US", **config)
+
+
+@pytest.mark.parametrize("make,language,phonemizer,lang", [
+    (lambda v: v.with_frontend(TextFrontend(replace(v.frontend.config, phonemizer_lang="lfn"),
+                                            backend=v.frontend.backend)), None, "unicode", "lfn"),
+    (lambda v: v.with_frontend(TextFrontend(replace(v.frontend.config, lang="pt-PT"), backend=v.frontend.backend)),
+     None, "unicode", "pt-PT"),
+    (lambda v: v.with_frontend(TextFrontend(replace(v.frontend.config, stages=Stages(lang="pt-PT")),
+                                            backend=v.frontend.backend)), None, "unicode", "pt-PT"),
+    (lambda v: v.with_frontend(graphemes_frontend(v)), None, "graphemes", "en-US"),
+    (lambda v: v.with_frontend(graphemes_frontend(v, phonemizer_lang="lfn")), None, "graphemes", "lfn"),
+    (lambda v: v.with_frontend(graphemes_frontend(v, phonemizer_lang="lfn")), "pt-PT", "graphemes", "pt-PT"),
+    (lambda v: setattr(v, "phonemizer", graphemes_frontend(v).backend) or v, None, "graphemes", "en-US")])
+def test_the_context_names_the_phonemizer_of_the_frontend_that_reads(monkeypatch, make, language, phonemizer, lang):
+    spoken = make(voice())
+    seen, calls = contexts_and_calls(monkeypatch, spoken, language=language)
+    assert calls == [(type(spoken.frontend.backend), lang)]
+    assert [(c.phonemizer, c.phonemizer_lang) for c in seen] == [(phonemizer, lang)] * 2
+    # the language of the call, or else of the voice: not the language of the phonemizer
+    assert seen[0].lang == (language or "en-US")
+
+
+@pytest.mark.parametrize("by_lang,config,phonemizer,lang", [
+    (BY_LANG, {"language": "gl"}, "orthography2ipa", "gl-ES"),
+    (BY_LANG, {"language": "es-CO"}, "orthography2ipa", "es-419"),
+    (BY_LANG, {}, "tugaphone", "pt-PT"),
+    # the own language has no entry, so the phonemizer of the voice reads the stage language
+    ({"pt-BR": by_lang_entry("orthography2ipa", "pt-BR")}, {"stages": Stages(lang="pt-BR")}, "tugaphone", "pt-BR")])
+def test_the_context_names_the_phonemizer_of_the_language_of_a_multilingual_voice(monkeypatch, by_lang, config,
+                                                                                phonemizer, lang):
+    spoken = multilingual_voice(by_lang)
+    list(spoken.prepare("a casa", SynthesisConfig(**config)))  # builds the encoder of the language
+    seen, calls = contexts_and_calls(monkeypatch, spoken, **config)
+    assert len(calls) == 1 and calls[0][1] == lang
+    assert [(c.phonemizer, c.phonemizer_lang) for c in seen] == [(phonemizer, lang)] * 2
+    assert phoneme_type_of(calls[0][0]) == phonemizer
+
+
+@pytest.mark.parametrize("adapter", [TextEngine, Reader])
+def test_an_engine_that_reads_the_text_itself_names_no_phonemizer(adapter):
+    seen = []
+    record = hook("text", lambda value, context: seen.append(context) or value)
+    list(voice(adapter(), phonemizer_lang="lfn").prepare("ab", SynthesisConfig(hooks=[record])))
+    assert [(c.phonemizer, c.phonemizer_lang) for c in seen] == [(None, None)]
+
+
+def test_a_phonemizer_outside_the_registry_has_the_name_of_its_class():
+    backend = type(voice().frontend.backend)
+    assert phoneme_type_of(type("Mine", (backend,), {})) == "unicode"
+    assert phoneme_type_of(type("Other", (BasePhonemizer,), {})) == "Other"
+
+
+def test_the_older_fields_of_the_context_keep_their_places():
+    context = HookContext("en", "demo", "phoonnx", "unicode", 16000, "the text")
+    assert (context.text, context.phonemizer, context.phonemizer_lang) == ("the text", None, None)
+
+
+def test_phonemic_input_names_no_phonemizer():
+    seen = []
+    record = hook("symbols", lambda value, context: seen.append(context) or value)
+    list(voice(phonemizer_lang="lfn").prepare("ab", SynthesisConfig(hooks=[record], input_alphabet=Alphabet.UNICODE)))
+    assert [(c.phonemizer, c.phonemizer_lang) for c in seen] == [(None, None)]
 
 
 @pytest.mark.parametrize("method", ["synthesize", "stream", "synthesize_ssml"])
@@ -340,6 +439,21 @@ def test_a_symbols_hook_returns_a_list(returned, kind):
 def test_hooks_is_a_list(hooks):
     with pytest.raises(HookError, match=r"hooks is a list: give \[hook\]"):
         SynthesisConfig(hooks=hooks)
+
+
+@pytest.mark.parametrize("hooks", [[], (), iter(())])
+def test_no_hook_is_an_empty_tuple(hooks):
+    assert SynthesisConfig(hooks=hooks).hooks == ()
+
+
+def test_a_tuple_subclass_becomes_a_tuple():
+    names = namedtuple("names", "first second")("suffix", "swap")
+    assert type(SynthesisConfig(hooks=names).hooks) is tuple
+
+
+def test_hooks_can_be_an_array_of_names():
+    assert SynthesisConfig(hooks=np.array(["suffix", "swap"])).hooks == ("suffix", "swap")
+    assert SynthesisConfig(hooks=np.array([])).hooks == ()
 
 
 def test_phonemic_input_gives_the_symbols_hook_no_text():

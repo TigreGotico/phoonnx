@@ -26,6 +26,11 @@ class HookContext:
     sample_rate: int
     text: Optional[str] = None
     """For a ``symbols`` hook, the text of the utterance. None for phonemic input."""
+    phonemizer: Optional[str] = None
+    """The phonemizer that reads the text: its scriptconv registry name, or its class name.
+    None for phonemic input and for an engine that reads the text itself."""
+    phonemizer_lang: Optional[str] = None
+    """The language code that this phonemizer gets. None where ``phonemizer`` is None."""
 
 
 @dataclass(frozen=True)

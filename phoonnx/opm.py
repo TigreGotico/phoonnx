@@ -564,6 +564,7 @@ class PhoonnxTTSPlugin(TTS):
                 phonetic_spellings=self._cfg_opt(
                     True,
                     "enable_phonetic_spellings", "enable_phonetic_spelling"),
+                hooks=self._cfg_opt((), "hooks"),
                 stages=Stages(
                     diacritize=self._cfg_opt(
                         voice_info.config.add_diacritics,  # arabic and hebrew only
