@@ -1,5 +1,13 @@
 # Changelog
 
+## [21.0.1a1](https://github.com/TigreGotico/phoonnx/tree/21.0.1a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/21.0.0a2...21.0.1a1)
+
+## [21.0.0a2](https://github.com/TigreGotico/phoonnx/tree/21.0.0a2) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/21.0.0a1...21.0.0a2)
+
 ## [21.0.0a1](https://github.com/TigreGotico/phoonnx/tree/21.0.0a1) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/20.0.0a1...21.0.0a1)
