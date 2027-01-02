@@ -138,7 +138,7 @@ def _full_config():
                                           super_resolution=True, super_resolution_model="novasr",
                                           voice_conversion=SpeakerReference(audio="t.wav"),
                                           voice_conversion_engine="knnvc"),
-        phonetic_spellings=False, input_alphabet=Alphabet.IPA)
+        phonetic_spellings=False, input_alphabet=Alphabet.IPA, hooks=["my-hook"])
 
 
 def test_the_asdict_of_a_config_builds_the_same_config():
