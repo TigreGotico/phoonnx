@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.10.1a1](https://github.com/TigreGotico/phoonnx/tree/15.10.1a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.10.0a1...15.10.1a1)
+
+**Merged pull requests:**
+
+- fix: the phonetic spellings leave an inline phoneme block as written [\#1800](https://github.com/TigreGotico/phoonnx/pull/1800) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.10.0a1](https://github.com/TigreGotico/phoonnx/tree/15.10.0a1) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.9.3a1...15.10.0a1)
