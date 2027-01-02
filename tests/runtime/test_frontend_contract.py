@@ -41,7 +41,7 @@ MEMBERS_PHOONNX_NAMES = {
     "GRUUT": "gruut", "TINY_VANYA": "tiny_vanya", "UNICODE": "unicode", "VOSK": "vosk",
 }
 
-# The fields of a phonemizer_identity block in config.json.
+# The fields of a phonemizer_identity block in config.json. scriptconv can add a field after them.
 IDENTITY_FIELDS = ("backend", "distribution", "version", "lang", "revision", "frontend")
 
 # The Stages fields and the TextFrontend methods that phoonnx reads.
@@ -127,7 +127,10 @@ def test_the_registry_calls_take_the_arguments_phoonnx_passes():
 def test_the_identity_has_the_fields_that_a_config_records():
     import scriptconv.phonemizers as sc
     PhonemizerIdentity, = _public(sc, "PhonemizerIdentity")
-    assert tuple(field.name for field in dataclasses.fields(PhonemizerIdentity)) == IDENTITY_FIELDS
+    fields = dataclasses.fields(PhonemizerIdentity)
+    assert tuple(field.name for field in fields[:len(IDENTITY_FIELDS)]) == IDENTITY_FIELDS
+    # a recorded block holds these names only, so a later field must have a default
+    assert PhonemizerIdentity(**dict.fromkeys(IDENTITY_FIELDS, "x")).backend == "x"
 
 
 # ---------------------------------------------------------------------------

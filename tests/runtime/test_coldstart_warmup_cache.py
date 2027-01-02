@@ -184,8 +184,7 @@ class TestProviderFallbackWarning(unittest.TestCase):
             cpu_only = lambda path, *a, **kw: real_session(path, providers=[CPU_PROVIDER])
             with patch.object(providers, "resolve_providers",
                                return_value=["CUDAExecutionProvider", CPU_PROVIDER]):
-                with patch.object(providers.onnxruntime, "InferenceSession",
-                                   side_effect=cpu_only):
+                with patch.object(providers, "_CudaSession", side_effect=cpu_only):
                     with patch.object(providers.LOG, "warning") as warn:
                         make_session(model_path, providers=["CUDAExecutionProvider"])
             self.assertTrue(warn.called)

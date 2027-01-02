@@ -103,7 +103,7 @@ With a loaded voice, the same call is `write_wav(voice.synthesize("Hello"), wav_
 
 ### 4. Change one call
 
-`SynthesisConfig` holds the settings of one call. Each engine setting is `None` until you set it. A `None` scale takes the value of the voice's `engine_params`, then of the `inference` block in the voice's `config.json`, and then the engine's default.
+`SynthesisConfig` holds the settings of one call. Each engine setting is `None` until you set it. A `None` scale takes the value of the voice's `engine_params`, then of the `inference` block in the voice's `config.json`, and then the engine's default. See [Order of the settings](configuration.md#order-of-the-settings).
 
 ```python
 from phoonnx.config import SynthesisConfig
@@ -126,7 +126,7 @@ This config sets no scales and the call sets none, so the engine's own default a
 
 The keys of `SynthesisConfig.extra` come last and win over all four.
 
-An engine with a speed key of its own (`pace`, `speed` or `d_factor`) gets that key from the resolved `length_scale`, unless `engine_params` or `extra` names it. When `engine_params` names it, the configured value is the voice's normal pace: a call that changes the length scale scales it by the same ratio, and the `inference` block's `length_scale` does not change it. A key named in `extra` wins.
+An engine with a speed key of its own (`pace`, `speed` or `d_factor`) gets that key from the resolved `length_scale`, unless `engine_params` or `extra` names it. A key with a `None` value does not name it. When `engine_params` names it, the configured value is the voice's normal pace: a call that changes the length scale scales it by the same ratio, and the `inference` block's `length_scale` does not change it. A key named in `extra` wins.
 
 ## Part 2: Name list
 
@@ -137,7 +137,7 @@ This part lists the names that exist in the code. The package root exports eleve
 | Name | Module | Role |
 | --- | --- | --- |
 | `TTSVoice` | `phoonnx.voice` | A loaded voice. A dataclass built by `TTSVoice.load`. |
-| `TTSVoice.load` | `phoonnx.voice` | Takes `model_path`, `config_path`, `vocab_path`, `tokenizer_config_path`, `phonemes_txt`, `phoneme_map`, `lang_code`, `phoneme_type_str`, `alphabet_str`, `engine_params`, `providers`, `warmup`, `phonemizer_lang`, `threads` and `frontend`. |
+| `TTSVoice.load` | `phoonnx.voice` | Takes `model_path`, `config_path`, `vocab_path`, `tokenizer_config_path`, `phonemes_txt`, `lang_code`, `phoneme_type_str`, `alphabet_str`, `engine_params`, `providers`, `warmup`, `phonemizer_lang`, `threads` and `frontend`. |
 | `TTSVoice.prepare` | `phoonnx.voice` | Text to `Iterator[Utterance]`. |
 | `TTSVoice.render` | `phoonnx.voice` | One `Utterance` to one `AudioChunk`. |
 | `TTSVoice.synthesize` | `phoonnx.voice` | Text to `Iterable[AudioChunk]`. Argument `syn_config`, flag `include_alignments`. |
@@ -270,7 +270,7 @@ This part is a design, not a description of the code. Its objects do not exist, 
 3. Every config is plain data with `to_dict()` and `from_dict()`, and a JSON Schema ships in the wheel. A config holds no callable and no instance.
 4. One precedence rule: call, then voice injection, then `config.json`, then engine default.
 5. A loaded voice does not change. A different frontend makes another voice that shares the ONNX session.
-6. The runtime reads one config format: the native `config.json`. Other formats are converted once, offline, by `phoonnx.formats`. `phoonnx.compat` gives the same public names.
+6. The runtime reads one config format: the native `config.json`. Other formats are converted once, offline, by `phoonnx.formats`.
 
 ### Target objects and the names they replace
 
@@ -286,7 +286,7 @@ This part is a design, not a description of the code. Its objects do not exist, 
 | `SynthesisConfig.speaker`, `language`, `reference` | Exist in the code. Replace `speaker_id`, `lang_id`, `speaker_reference`, `speaker_reference_text`, `speaker_reference_lang` |
 | `SynthesisConfig.audio: AudioPost` | Exists in the code. Replaces `normalize_audio`, `target_loudness`, `volume`, `super_resolution`, `super_resolution_model`, `vc_reference`, `vc_engine` |
 | `SynthesisConfig.extra` | Exists in the code. Replaces `extra_params` |
-| `TTSVoice.load(model, config=None, *, frontend=None, providers=None, runtime=None, warmup=False)` | `TTSVoice.load(model_path, config_path, vocab_path, tokenizer_config_path, phonemes_txt, phoneme_map, lang_code, phoneme_type_str, alphabet_str, engine_params, providers, warmup)` |
+| `TTSVoice.load(model, config=None, *, frontend=None, providers=None, runtime=None, warmup=False)` | `TTSVoice.load(model_path, config_path, vocab_path, tokenizer_config_path, phonemes_txt, lang_code, phoneme_type_str, alphabet_str, engine_params, providers, warmup)` |
 | `voice.with_frontend(frontend)` | Reassignment of `voice.phonemizer`, `phoneme_type` and `alphabet` after load, as the model manager does |
 | `voice.prepare`, `voice.render` | Exist in the code with this signature |
 | `voice.synthesize(text, config=None, *, alignments=False)` | `syn_config` and `include_alignments` |
@@ -294,7 +294,7 @@ This part is a design, not a description of the code. Its objects do not exist, 
 | `EngineRequest`, `EngineResult` | `AdapterSynthesisRequest`, `AdapterSynthesisResult` |
 | Adapter hooks `build_feed`, `parse_outputs`, `default_params`, `detect` | `build_feed_dict`. The adapter has no `param_labels` or `parse_config` |
 | `Runtime(fetch, open_session)` | No such class. A host with its own download and session code replaces `phoonnx.downloads.resolve`, `TTSModelInfo._fetch_onnx`, `make_session` and `detect_engine` |
-| `TTSModelInfo` as the index entry only | Index fields `phonemizer_lang`, `phoneme_type`, `phonemizer_model`, `alphabet`, `vocab_override`, the format-valued `engine`, `phoneme_map_url`, and the `info.config` property |
+| `TTSModelInfo` as the index entry only | Index fields `phonemizer_lang`, `phoneme_type`, `phonemizer_model`, `alphabet`, `vocab_override`, the format-valued `engine`, and the `info.config` property |
 | `phoonnx.formats.convert_config` | Direct calls to the `phoonnx.formats` loaders `from_piper_config`, `from_vosk_config`, `from_mimic3_config`, `from_coqui_config` and `from_tokens_txt` |
 | `phoonnx.formats.export_piper`, `export_sherpa` | Exist in the code. The training side-cars use their writers, `to_piper_config` and `to_sherpa_tokens` |
 | `OPTION_ALIASES` in the OPM plugin | The per-key handling of `mycroft.conf` options |
@@ -308,7 +308,7 @@ This part is a design, not a description of the code. Its objects do not exist, 
 - `stages`: the scriptconv `Stages` class, with `diacritize`, `diacritizer_model`, `normalize`, `chunk` and `lang`.
 - Flat engine fields: `speaker` (a name or an id), `language`, `length_scale`, `noise_scale`, `noise_w_scale`, `temperature`, `top_p`, `exaggeration`, `reference` and `extra`.
 - `audio`: `normalize`, `target_loudness`, `volume`, `super_resolution`, `super_resolution_model`, `voice_conversion`, `voice_conversion_engine`, `stretch_pace` and `pauses`.
-- Text options: `phonetic_spellings` and `input_alphabet` (the alphabet of the caller's text).
+- Text options: `phonetic_spellings` (the [user spellings table](usage.md#phonetic-spellings)) and `input_alphabet` (the alphabet of the caller's text).
 
 ### Voice steps
 

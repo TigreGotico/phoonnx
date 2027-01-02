@@ -566,6 +566,30 @@ def test_a_seeded_decode_holds_the_seed_lock_until_it_reseeds(monkeypatch):
     assert not orpheus._SEED_LOCK.locked()
 
 
+@pytest.mark.parametrize("threads, env, limit, expected", [
+    (None, None, 2, 2),  # nothing sets a count: the CPU limit
+    (None, None, None, 0),  # no limit: the count of ONNX Runtime
+    (None, "3", 2, 3),
+    (5, None, 2, 5),
+    (0, None, 2, 0),
+])
+def test_a_seeded_decode_follows_the_cpu_limit(monkeypatch, threads, env, limit, expected):
+    """It builds its own session options, so make_session does not apply the limit for it."""
+    from phoonnx.engines import orpheus
+    seen = []
+    monkeypatch.delenv("PHOONNX_ORT_THREADS", raising=False)
+    if env is not None:
+        monkeypatch.setenv("PHOONNX_ORT_THREADS", env)
+    monkeypatch.setattr(orpheus, "default_threads", lambda: limit)
+    monkeypatch.setattr(orpheus.onnxruntime, "set_seed", lambda seed: None)
+    monkeypatch.setattr(orpheus, "make_session", lambda path, providers, sess_options: seen.append(
+        sess_options.intra_op_num_threads) or _FakeSnac())
+    adapter = OrpheusAdapter()
+    adapter.snac_path, adapter.snac_threads = "snac.onnx", threads
+    adapter.decode_codes_seeded([[0], [0, 0], [0, 0, 0, 0]], seed=7)
+    assert seen == [expected]
+
+
 def test_a_failed_seeded_decode_still_reseeds_and_releases_the_lock(monkeypatch):
     """When the decode raises, the error reaches the caller, onnxruntime is reseeded
     from entropy and the seed lock is free again."""

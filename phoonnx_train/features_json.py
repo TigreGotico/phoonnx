@@ -202,6 +202,16 @@ def non_phone_reason(symbol: str, extra: Dict[str, str]) -> Optional[str]:
     return None
 
 
+def _check_affricate(features: dict) -> None:
+    """Refuse a tied symbol that is not an affricate: a stop (not continuant) with a delayed release.
+
+    orthography2ipa drops a tie bar and merges any two letters.
+    """
+    if features["continuant"] is not False or not features["delayed_release"]:
+        raise ValueError("orthography2ipa reads a tie bar in an affricate only; a double "
+                         "articulation reads with --source phonematcher")
+
+
 def build_features(phoneme_id_map: dict, source: str,
                    non_phones: Sequence[str] = (), pauses: Sequence[str] = (), lenient: bool = False
                    ) -> Tuple[dict, List[Tuple[int, str, str]], List[Tuple[int, str, List[str]]]]:
@@ -253,15 +263,15 @@ def build_features(phoneme_id_map: dict, source: str,
                 if tone_at is None and (marked := split_tone_marks(symbol)):
                     phone, tone = marked[0], tone_block(marked[1])
                 try:
-                    vector = [_value(v) for v in vectorize(phone)]
+                    values = vectorize(phone)
+                    if source == "orthography2ipa" and TIE_BARS & set(symbol):
+                        _check_affricate(dict(zip(names, values)))
+                    vector = [_value(v) for v in values]
                     if tone is None:
                         vector += [0] * len(PROSODY) + tail
                     else:
                         vector = with_tone(vector, tone)
                 except ValueError as e:
-                    if source == "orthography2ipa" and TIE_BARS & set(symbol):
-                        e = ("orthography2ipa feats.py does not read tie bars; a tied affricate or "
-                             "double articulation reads with --source phonematcher")
                     if lenient:
                         reason = f"{source} cannot read it"
                         unread_nulls.append(symbol)

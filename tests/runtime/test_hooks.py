@@ -1,4 +1,5 @@
 """The ``text`` and ``symbols`` hooks of a call. The voices come from the real constructor. No model runs."""
+from collections import namedtuple
 from dataclasses import replace
 from functools import partial
 from importlib.metadata import EntryPoint
@@ -6,14 +7,18 @@ from importlib.metadata import EntryPoint
 import numpy as np
 import pytest
 
-from phoonnx.config import Alphabet, SynthesisConfig, VoiceConfig
+from scriptconv.frontend import Stages, TextFrontend
+from scriptconv.phonemizers.base import BasePhonemizer
+
+from phoonnx.config import Alphabet, PhonemeType, SynthesisConfig, VoiceConfig, _voice_phonemizer, voice_frontend
 from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.errors import HookError
 from phoonnx.hooks import HookContext, load_hook, resolve_hooks, run_symbol_hooks
+from phoonnx.reading import phoneme_type_of, with_voice_defaults
 from phoonnx.spellings import PhoneticSpellings
 from phoonnx.voice import TTSVoice
-from tests.runtime.test_phonemizer_by_lang import _voice as multilingual_voice
+from tests.runtime.test_phonemizer_by_lang import BY_LANG, _entry as by_lang_entry, _voice as multilingual_voice
 
 LETTERS = " abcdefghijklmnopqrstuvwxyz.!"
 CONFIG = {"phoonnx_version": "1.0", "engine": "phoonnx", "phoneme_type": "unicode", "alphabet": "unicode",
@@ -137,6 +142,18 @@ def test_the_symbols_hooks_run_in_the_order_of_the_list():
     assert said(voice(), "ab", to_c, to_b) == ["bc"]
 
 
+def test_the_text_of_the_utterance_is_the_text_that_the_hook_returns():
+    (utterance,) = voice().prepare("ab", SynthesisConfig(hooks=[suffix]))
+    assert utterance.text == "abq"
+
+
+@pytest.mark.parametrize("alphabet, expected", [(None, "a taxi"), (Alphabet.UNICODE, "a cab")])
+def test_the_phonetic_spellings_rewrite_plain_text_only(alphabet, expected):
+    spoken = voice()
+    spoken.phonetic_spellings = PhoneticSpellings({"cab": "taxi"})
+    assert ["".join(u.symbols) for u in spoken.prepare("a cab", SynthesisConfig(input_alphabet=alphabet))] == [expected]
+
+
 def test_a_text_hook_runs_before_the_phonetic_spellings():
     spoken = voice()
     spoken.phonetic_spellings = PhoneticSpellings({"cab": "taxi"})
@@ -159,6 +176,97 @@ def test_the_context_names_the_call():
     seen.clear()
     list(voice().prepare("ab", SynthesisConfig(hooks=[text])))
     assert seen[0].lang == "en-US"
+
+
+def contexts_and_calls(monkeypatch, spoken, **config):
+    """The contexts that a text hook and a symbols hook get, and ``(backend class, lang)`` of each phonemizer call."""
+    seen, calls = [], []
+    frontends = [spoken.frontend] + [encoder.frontend for encoder in spoken._languages.encoders.values()]
+    for backend in {type(frontend.backend) for frontend in frontends}:
+        monkeypatch.setattr(backend, "phonemize_segments", lambda self, text, lang, read=backend.phonemize_segments:
+                            calls.append((type(self), lang)) or read(self, text, lang))
+    record = [hook(point, lambda value, context: seen.append(context) or value) for point in ("text", "symbols")]
+    list(spoken.prepare("ab.", SynthesisConfig(hooks=record, **config)))
+    return seen, calls
+
+
+@pytest.mark.parametrize("config,language", [
+    ({}, None), ({}, "pt-PT"), ({"phonemizer_lang": "lfn"}, None), ({"phonemizer_lang": "lfn"}, "EN_us"),
+    ({"phonemizer_lang": "lfn"}, "pt-PT")])
+def test_the_context_names_the_phonemizer_and_the_language_that_it_gets(monkeypatch, config, language):
+    seen, calls = contexts_and_calls(monkeypatch, voice(**config), language=language)
+    assert len(calls) == 1
+    assert [(c.lang, c.phonemizer, c.phonemizer_lang) for c in seen] == [(language or "en-US", "unicode", calls[0][1])] * 2
+    assert type(seen[0].phonemizer) is str
+
+
+def graphemes_frontend(spoken, **config):
+    backend = _voice_phonemizer(PhonemeType.GRAPHEMES, spoken.config.alphabet, None,
+                                keep_punctuation=spoken.config.keep_punctuation)
+    return voice_frontend(backend, "en-US", **config)
+
+
+@pytest.mark.parametrize("make,language,phonemizer,lang", [
+    (lambda v: v.with_frontend(TextFrontend(replace(v.frontend.config, phonemizer_lang="lfn"),
+                                            backend=v.frontend.backend)), None, "unicode", "lfn"),
+    (lambda v: v.with_frontend(TextFrontend(replace(v.frontend.config, lang="pt-PT"), backend=v.frontend.backend)),
+     None, "unicode", "pt-PT"),
+    (lambda v: v.with_frontend(TextFrontend(replace(v.frontend.config, stages=Stages(lang="pt-PT")),
+                                            backend=v.frontend.backend)), None, "unicode", "pt-PT"),
+    (lambda v: v.with_frontend(graphemes_frontend(v)), None, "graphemes", "en-US"),
+    (lambda v: v.with_frontend(graphemes_frontend(v, phonemizer_lang="lfn")), None, "graphemes", "lfn"),
+    (lambda v: v.with_frontend(graphemes_frontend(v, phonemizer_lang="lfn")), "pt-PT", "graphemes", "pt-PT"),
+    (lambda v: setattr(v, "phonemizer", graphemes_frontend(v).backend) or v, None, "graphemes", "en-US")])
+def test_the_context_names_the_phonemizer_of_the_frontend_that_reads(monkeypatch, make, language, phonemizer, lang):
+    spoken = make(voice())
+    seen, calls = contexts_and_calls(monkeypatch, spoken, language=language)
+    assert calls == [(type(spoken.frontend.backend), lang)]
+    assert [(c.phonemizer, c.phonemizer_lang) for c in seen] == [(phonemizer, lang)] * 2
+    # the language of the call, or else of the voice: not the language of the phonemizer
+    assert seen[0].lang == (language or "en-US")
+
+
+@pytest.mark.parametrize("by_lang,config,phonemizer,lang", [
+    (BY_LANG, {"language": "gl"}, "orthography2ipa", "gl-ES"),
+    (BY_LANG, {"language": "es-CO"}, "orthography2ipa", "es-419"),
+    (BY_LANG, {}, "tugaphone", "pt-PT"),
+    # the own language has no entry, so the phonemizer of the voice reads the stage language
+    ({"pt-BR": by_lang_entry("orthography2ipa", "pt-BR")}, {"stages": Stages(lang="pt-BR")}, "tugaphone", "pt-BR")])
+def test_the_context_names_the_phonemizer_of_the_language_of_a_multilingual_voice(monkeypatch, by_lang, config,
+                                                                                phonemizer, lang):
+    spoken = multilingual_voice(by_lang)
+    list(spoken.prepare("a casa", SynthesisConfig(**config)))  # builds the encoder of the language
+    seen, calls = contexts_and_calls(monkeypatch, spoken, **config)
+    assert len(calls) == 1 and calls[0][1] == lang
+    assert [(c.phonemizer, c.phonemizer_lang) for c in seen] == [(phonemizer, lang)] * 2
+    assert phoneme_type_of(calls[0][0]) == phonemizer
+
+
+@pytest.mark.parametrize("adapter", [TextEngine, Reader])
+def test_an_engine_that_reads_the_text_itself_names_no_phonemizer(adapter):
+    seen = []
+    record = hook("text", lambda value, context: seen.append(context) or value)
+    list(voice(adapter(), phonemizer_lang="lfn").prepare("ab", SynthesisConfig(hooks=[record])))
+    assert [(c.phonemizer, c.phonemizer_lang) for c in seen] == [(None, None)]
+
+
+def test_a_phonemizer_outside_the_registry_has_the_name_of_its_class():
+    backend = type(voice().frontend.backend)
+    assert phoneme_type_of(type("Mine", (backend,), {})) == "unicode"
+    assert phoneme_type_of(type("Other", (BasePhonemizer,), {})) == "Other"
+
+
+def test_the_older_fields_of_the_context_keep_their_places():
+    context = HookContext("en", "demo", "phoonnx", "unicode", 16000, "the text")
+    assert (context.text, context.phonemizer, context.phonemizer_lang) == ("the text", None, None)
+    assert context.symbol_values == {}
+
+
+def test_phonemic_input_names_no_phonemizer():
+    seen = []
+    record = hook("symbols", lambda value, context: seen.append(context) or value)
+    list(voice(phonemizer_lang="lfn").prepare("ab", SynthesisConfig(hooks=[record], input_alphabet=Alphabet.UNICODE)))
+    assert [(c.phonemizer, c.phonemizer_lang) for c in seen] == [(None, None)]
 
 
 @pytest.mark.parametrize("method", ["synthesize", "stream", "synthesize_ssml"])
@@ -228,31 +336,100 @@ def test_a_symbol_that_the_hook_got_can_be_outside_the_map():
     assert said(voice(), "a9", keep) == ["a9"]
 
 
-def test_a_voice_with_side_streams_keeps_the_number_of_symbols():
+def values_after(symbols, stress, *hooks):
+    """``(symbols, stress)`` after *hooks*, for an utterance with one stress value for each symbol."""
+    _, resolved = resolve_hooks(hooks)
+    context = HookContext("en", "demo", "phoonnx", "unicode", 16000)
+    symbols, values = run_symbol_hooks(resolved, context, voice().encoder.tokenizer, list(symbols), symbols,
+                                       {"stress": stress})
+    return "".join(symbols), values["stress"]
+
+
+@pytest.mark.parametrize("given, stress, returned, expected", [
+    ("ab", [1, 2], "zb", [1, 2]),  # a symbol changes in its place
+    ("abc", [1, 2, 3], "xyz", [1, 2, 3]),  # each symbol changes in its place
+    ("ab", [1, 2], "b", [2]),  # the first symbol goes
+    ("ab", [1, 2], "aba", [1, 2, 0]),  # a symbol comes at the end
+    ("ab", [1, 2], "a.b", [1, 0, 2]),  # a symbol comes between two
+    ("abc", [1, 2, 3], "azzc", [1, 0, 0, 3]),  # two symbols come for one
+    ("abc", [1, 2, 3], "ac", [1, 3]),  # a symbol between two goes
+    ("abc", [1, 2, 3], "zbcd", [1, 2, 3, 0]),  # a symbol changes in its place and another comes
+    ("abcd", [1, 2, 3, 4], "xyd", [0, 0, 4]),  # two symbols come for three: they are new
+    ("aab", [1, 2, 3], "abb", [1, 2, 3]),  # a change in its place beside an equal symbol
+    ("ab", [1, 2], "ba", [1, 2]),  # the values belong to the places
+    ("aab", [1, 2, 3], "ab", [2, 3]),  # one of two equal symbols goes: the longest equal run decides which
+    ("ab", [1, 2], "", []),
+])
+def test_the_value_of_a_symbol_stays_with_it(given, stress, returned, expected):
+    change = hook("symbols", lambda symbols, context: list(returned))
+    assert values_after(given, stress, change) == (returned, expected)
+
+
+def test_the_values_of_a_long_utterance_stay_with_their_symbols():
+    symbols = "ab" * 150
+    stress = list(range(1, 301))
+    drop_first = hook("symbols", lambda symbols, context: symbols[1:])
+    assert values_after(symbols, stress, drop_first) == (symbols[1:], stress[1:])
+
+
+def test_a_tuple_of_two_symbols_is_a_list_of_symbols():
+    pair = hook("symbols", lambda symbols, context: ("z", "b"))
+    assert values_after("ab", [1, 2], pair) == ("zb", [1, 2])
+
+
+def test_a_context_is_a_key_of_a_cache():
+    context = HookContext("en", "demo", "phoonnx", "unicode", 16000, symbol_values={"stress": (1, 2)})
+    assert {context: 1}[replace(context)] == 1
+    assert replace(context, symbol_values={}) != context
+
+
+def test_a_symbols_hook_sees_the_values_of_the_symbols_that_it_gets():
+    seen = []
+    record = hook("symbols", lambda symbols, context: seen.append(context.symbol_values) or symbols)
+    drop_first = hook("symbols", lambda symbols, context: symbols[1:])
+    values_after("ab", [1, 2], record, drop_first, record)
+    assert seen == [{"stress": (1, 2)}, {"stress": (2,)}]
+
+
+def test_a_symbols_hook_can_give_the_values_of_its_symbols():
+    stressed = hook("symbols", lambda symbols, context: (symbols + ["a"], {"stress": [*context.symbol_values["stress"], 5]}))
+    assert values_after("ab", [1, 2], stressed) == ("aba", [1, 2, 5])
+
+
+@pytest.mark.parametrize("values", [{"stress": [1]}, {}, {"stress": [1, 2], "language_ids": [0, 0]}, {"tone": [1, 2]}])
+def test_values_that_do_not_fit_the_symbols_are_refused(values):
+    wrong = hook("symbols", lambda symbols, context: (symbols, values))
+    with pytest.raises(HookError, match=r"its values must hold 2 of each of \['stress'\]"):
+        values_after("ab", [1, 2], wrong)
+
+
+def test_a_voice_with_no_value_for_each_symbol_shows_none():
+    seen = []
+    record = hook("symbols", lambda symbols, context: seen.append(context.symbol_values) or (symbols, {}))
+    assert said(voice(), "ab", record) == ["ab"]
+    assert said(voice(), "ab", record, input_alphabet=Alphabet.UNICODE) == ["ab"]
+    assert seen == [{}, {}]
+
+
+@pytest.mark.parametrize("returned, stress", [("zb", [1, 2]), ("b", [2]), ("ab.", [1, 2, 0])])
+def test_the_values_of_the_ids_follow_the_symbols_of_the_hook(returned, stress):
     class Segment:
-        phonemes, text, streams, ends_paragraph = ("a", "b"), "ab", {"stress": [1, 0]}, False
+        phonemes, text, streams, ends_paragraph = ("a", "b"), "ab", {"stress": [1, 2]}, False
 
     class Frontend:
         def segments(self, text, stages, join_sentences):
             return [Segment()]
 
     own = voice().encoder
+    _, resolved = resolve_hooks([hook("symbols", lambda symbols, context: list(returned))])
     context = HookContext("en", "demo", "phoonnx", "unicode", 16000)
-
-    def encoded(*hooks):
-        _, resolved = resolve_hooks(hooks)
-        encoder = replace(own, frontend=Frontend(),
-                          rewrite=partial(run_symbol_hooks, resolved, context, own.tokenizer))
-        return list(encoder.encode("ab", SynthesisConfig()))
-
-    (utterance,) = encoded(upper_a)
-    assert utterance.symbols == ("z", "b")
-    assert utterance.ids == tuple(own.tokenizer.tokenize(["z", "b"]))
-    assert len(utterance.streams["stress"]) == len(utterance.ids)
-    with pytest.raises(HookError, match="must keep 2 symbols, not give 1"):
-        encoded(hook("symbols", lambda symbols, context: symbols[1:]))
-    with pytest.raises(HookError, match="must keep 2 symbols, not give 3"):
-        encoded(hook("symbols", lambda symbols, context: symbols + ["a"]))
+    encoder = replace(own, frontend=Frontend(), rewrite=partial(run_symbol_hooks, resolved, context, own.tokenizer))
+    (utterance,) = encoder.encode("ab", SynthesisConfig())
+    ids, streams = own.tokenizer.tokenize_with_streams(list(returned), {"stress": stress})
+    assert utterance.symbols == tuple(returned)
+    assert (utterance.ids, utterance.streams) == (tuple(ids), streams)
+    # the tokenizer puts a blank with the value 0 at each side of a symbol
+    assert [value for value in utterance.streams["stress"] if value] == [value for value in stress if value]
 
 
 def test_an_utterance_with_no_symbols_left_is_not_read():
@@ -328,10 +505,25 @@ def test_a_symbols_hook_returns_a_list(returned, kind):
         said(voice(), "a", hook("symbols", lambda symbols, context: returned))
 
 
-@pytest.mark.parametrize("hooks", ["suffix", {"name": "suffix"}, suffix])
+@pytest.mark.parametrize("hooks", ["suffix", {"name": "suffix"}, suffix, None])
 def test_hooks_is_a_list(hooks):
     with pytest.raises(HookError, match=r"hooks is a list: give \[hook\]"):
         SynthesisConfig(hooks=hooks)
+
+
+@pytest.mark.parametrize("hooks", [[], (), iter(())])
+def test_no_hook_is_an_empty_tuple(hooks):
+    assert SynthesisConfig(hooks=hooks).hooks == ()
+
+
+def test_a_tuple_subclass_becomes_a_tuple():
+    names = namedtuple("names", "first second")("suffix", "swap")
+    assert type(SynthesisConfig(hooks=names).hooks) is tuple
+
+
+def test_hooks_can_be_an_array_of_names():
+    assert SynthesisConfig(hooks=np.array(["suffix", "swap"])).hooks == ("suffix", "swap")
+    assert SynthesisConfig(hooks=np.array([])).hooks == ()
 
 
 def test_phonemic_input_gives_the_symbols_hook_no_text():
@@ -374,6 +566,18 @@ def test_a_text_hook_is_refused_where_plain_text_reads_as_ipa(language):
     # a symbols hook runs there, and phonemic input that the caller names is not plain text
     assert said(spoken, "a", upper_a, language=language) == ["z"]
     assert said(spoken, "a", suffix, language=language, input_alphabet=Alphabet.IPA) == ["a"]
+
+
+@pytest.mark.parametrize("change, language", [
+    ({"lang_code": "fr-FR"}, None),  # the language of the voice is not in its map
+    ({"phonemizer_identity_by_lang": {}}, 0),  # one phonemizer reads each language
+    ({}, 3),
+    ({}, "gl"),
+])
+def test_a_text_hook_is_not_refused_where_a_phonemizer_reads_the_text(change, language):
+    config = replace(multilingual_voice().config, **change)
+    asked = SynthesisConfig(hooks=[suffix], language=language)
+    assert with_voice_defaults(config, asked).hooks == (suffix,)
 
 
 def test_a_text_hook_is_refused_for_a_voice_whose_own_language_is_id_0():

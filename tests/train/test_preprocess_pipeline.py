@@ -488,13 +488,15 @@ class TestPhonemizerProvenance(unittest.TestCase):
             # The engine itself: scriptconv's grapheme backend reading English.
             # preprocess calls the backend directly, not through TextFrontend,
             # so scriptconv gives no frontend version.
-            self.assertEqual(config["phonemizer_identity"], {
+            # scriptconv can add a field after these six
+            self.assertLessEqual({
                 "backend": "graphemes", "distribution": "scriptconv",
                 "version": importlib.metadata.version("scriptconv"),
                 "lang": "en", "frontend": None,
                 # preprocess keeps punctuation by default, and the revision covers that setting.
                 "revision": _voice_phonemizer(PhonemeType.GRAPHEMES, Alphabet.UNICODE, None,
-                                                 keep_punctuation=True).identity("en").revision})
+                                                 keep_punctuation=True).identity("en").revision}.items(),
+                config["phonemizer_identity"].items())
 
     def test_column_run_claims_no_producer(self):
         with TemporaryDirectory() as tmp:
@@ -755,12 +757,13 @@ class TestPhonemizerProvenance(unittest.TestCase):
 
     def test_a_column_only_resume_keeps_the_engine_of_the_earlier_rows(self):
         resumed = self._column_only_resume(strip_identity=False)
-        self.assertEqual(resumed["phonemizer_identity"], {
+        self.assertLessEqual({
             "backend": "graphemes", "distribution": "scriptconv",
             "version": importlib.metadata.version("scriptconv"),
             "lang": "en", "frontend": None,
             "revision": _voice_phonemizer(PhonemeType.GRAPHEMES, Alphabet.IPA, None,
-                                          keep_punctuation=True).identity("en").revision})
+                                          keep_punctuation=True).identity("en").revision}.items(),
+            resumed["phonemizer_identity"].items())
         self.assertEqual((resumed["phonemes_phonemized"], resumed["phonemes_from_column"]), (1, 1))
 
     def test_a_column_only_resume_onto_a_config_without_an_engine_names_none(self):

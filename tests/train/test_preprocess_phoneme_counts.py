@@ -17,7 +17,7 @@ from phoonnx.closest_symbol import ClosestSymbols
 from phoonnx.config import VoiceConfig
 from phoonnx_train import preprocess
 from phoonnx_train.preprocess.phoneme_counts import phoneme_counts
-from tests.train.test_preprocess_parity import BASE_ARGS, ROOT, _environment
+from tests.train.test_preprocess_parity import BASE_ARGS, IDENTITY_NAMES, ROOT, _environment
 
 FIRST = ["abba.", "ab ab"]
 ALL = FIRST + ["cab!"]
@@ -69,7 +69,7 @@ def test_the_other_keys_of_the_config_stay_as_they_are(tmp_path):
     assert config.pop("phoneme_counts") == ALL_COUNTS
     # these follow the installed releases
     del config["phoonnx_version"], config["phonemizer_registry_version"]
-    del config["phonemizer_identity"]["version"], config["phonemizer_identity"]["revision"]
+    config["phonemizer_identity"] = {name: config["phonemizer_identity"][name] for name in IDENTITY_NAMES}
     assert config == {
         "dataset": "toy",
         "audio": {"sample_rate": 22050, "quality": "low"},

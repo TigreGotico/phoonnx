@@ -1084,8 +1084,10 @@ def test_the_record_names_the_phonemizer_that_the_voice_resolved(monkeypatch):
     identity = PhonemizerIdentity("espeak", "espyak", "9.9", "en-us", "espyak==9.9", 1)
     record = synthesise(monkeypatch, lambda n: speechlike(3.0),
                         frontend=SimpleNamespace(identity=lambda: identity))
-    assert record["resolved"]["phonemizer"] == {"backend": "espeak", "distribution": "espyak", "version": "9.9",
-                                                "lang": "en-us", "revision": "espyak==9.9", "frontend": 1}
+    # scriptconv can add a field after these six
+    assert record["resolved"]["phonemizer"].items() >= {
+        "backend": "espeak", "distribution": "espyak", "version": "9.9", "lang": "en-us",
+        "revision": "espyak==9.9", "frontend": 1}.items()
 
 
 def test_the_record_and_the_load_use_the_path_of_the_run(monkeypatch):

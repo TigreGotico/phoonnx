@@ -41,7 +41,6 @@ class TTSModelInfo:
     vocab_url: Optional[str] = None  # transformers provides vocab.json with tokens
     tokenizer_config_url: Optional[str] = None  # transformers provides tokenizer_config.json with metadata
     tokens_url: Optional[str] = None  # mimic3/sherpa provide phoneme_map in this format
-    phoneme_map_url: Optional[str] = None  # json lookup table for phoneme replacement
     dictionary_url: Optional[str] = None  # vosk: word -> phonemes pronunciation dictionary
     phoneme_type: Optional[PhonemeType] = None
     phonemizer_model: Optional[str] = None  # per-phonemizer variant (e.g. AhoTTS classic/modern/northern)
@@ -107,6 +106,11 @@ class TTSModelInfo:
     # phonemizer voice (Portuguese espeak).
     phonemizer_lang: Optional[str] = None
 
+    # Whether the model was trained with clause punctuation, for a voice whose
+    # config.json does not say. A config.json that states ``keep_punctuation`` wins.
+    # Unset leaves the default of the config format, which is False for a phoonnx config.
+    keep_punctuation: Optional[bool] = None
+
     # Every language a multi-language voice speaks, ``lang`` included; unset for a
     # voice that speaks only ``lang``. A lookup finds the voice under each of them.
     langs: Optional[List[str]] = None
@@ -139,6 +143,7 @@ class TTSModelInfo:
         A voice with a config.json takes its engine, phoneme_type, alphabet and
         phonemizer_model from that file; the index copies of these fields are
         catalogue data. A voice with no config.json takes them from the index.
+        The index gives ``keep_punctuation`` only where config.json does not.
         """
         if not self._config:
             options: Dict[str, Any] = {
@@ -157,6 +162,8 @@ class TTSModelInfo:
                 if self.phonemizer_model:
                     config["phonemizer_model"] = self.phonemizer_model
                 options.update(engine=self.engine, alphabet=self.alphabet, phoneme_type=self.phoneme_type)
+            if self.keep_punctuation is not None and config.get("keep_punctuation") is None:
+                config["keep_punctuation"] = self.keep_punctuation
             # A vosk pronunciation dictionary is a file of the index entry, and its
             # local path is the phonemizer_model. A failed fetch leaves it unset.
             if self.dictionary_url and not config.get("phonemizer_model"):
@@ -477,7 +484,8 @@ class TTSModelInfo:
             precision (str, optional): ``int8``, ``full`` or ``auto``. When omitted it comes
                 from ``PHOONNX_PRECISION``, else ``auto``. See :meth:`with_precision`.
             threads (int, optional): Threads per graph operator in every session of the voice.
-                When omitted it comes from ``PHOONNX_ORT_THREADS``, else ONNX Runtime's default.
+                When omitted it comes from ``PHOONNX_ORT_THREADS``, else the CPU limit of the process
+                or ONNX Runtime's default.
 
         Raises:
             PrecisionUnavailable: the voice has no files for ``precision``.
@@ -523,12 +531,13 @@ VARIANT_FIELDS = frozenset(name for name in _INDEX_FIELDS
 def _known_fields(entry: Dict[str, Any]) -> Dict[str, Any]:
     """An index or cache record without the keys this release does not know.
 
-    Each unknown key is logged once as a warning, so a typo in a hand-written
-    entry is seen, and a field that a newer index adds cannot stop the voice
-    from loading.
+    Each unknown key with a value is logged once as a warning, so a typo in a
+    hand-written entry is seen, and a field that a newer index adds cannot stop
+    the voice from loading. An unknown key with no value says nothing: a cache
+    file of another release has such keys.
     """
     for key in sorted(entry.keys() - _INDEX_FIELDS):
-        if key not in _LOGGED_UNKNOWN_KEYS:
+        if entry[key] is not None and key not in _LOGGED_UNKNOWN_KEYS:
             _LOGGED_UNKNOWN_KEYS.add(key)
             LOG.warning(f"ignoring key {key!r} of voice {entry.get('voice_id')!r}: "
                         f"this phoonnx release does not know it")

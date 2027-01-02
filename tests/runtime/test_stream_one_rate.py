@@ -18,7 +18,9 @@ CLONER_RATE = 16000
 
 def _voice():
     v = TTSVoice.__new__(TTSVoice)
-    v.config = MagicMock(sample_rate=VOICE_RATE, alphabet=Alphabet.IPA)
+    v.config = MagicMock(sample_rate=VOICE_RATE, alphabet=Alphabet.IPA, engine_params={},
+                         noise_scale=None, length_scale=None, noise_w_scale=None)
+    v._engine_defaults = {}
     v.phonetic_spellings = None
     v.session = None  # read by native_pitch, which no piece here needs
     return v
@@ -39,6 +41,7 @@ def _ssml_voice():
     v = _voice()
     v.adapter = MagicMock(PACE_CONTROL=False, takes_symbols=False)
     v.adapter.default_params.return_value = {"length_scale": 1.0}
+    v._engine_defaults = {"length_scale": 1.0}
     v.config.length_scale = 1.0
     v.config.engine_params = {}
     v.config.lang_id_map = {}

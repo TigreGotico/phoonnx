@@ -4,6 +4,7 @@ The engine adapters of ``phoonnx.engines`` do the ONNX input and output, so one 
 """
 import copy
 import json
+import numbers
 import threading
 import wave
 from dataclasses import dataclass, field, replace
@@ -82,10 +83,9 @@ class TTSVoice:
         return LanguageReaders()
 
     def __post_init__(self):
-        try:
-            self.phonetic_spellings = PhoneticSpellings.from_lang(self.config.lang_code)
-        except FileNotFoundError:
-            pass
+        spellings = PhoneticSpellings.from_lang(self.config.lang_code)
+        if spellings.replacements:
+            self.phonetic_spellings = spellings
 
         # The model file name, e.g. "tdt-TL_joao": the full path is a cache path.
         voice_name = Path(self.model_path).stem if self.model_path else "<voice>"
@@ -117,6 +117,8 @@ class TTSVoice:
                 # A training-only engine is refused here; any other name probes the session.
                 self.adapter = detect_engine(config={"engine": self.config.engine.value}, session=self.session)
 
+        # a None in engine_params is not set, for every reader of the voice
+        self.config.engine_params = {key: value for key, value in self.config.engine_params.items() if value is not None}
         # Engine runtime state, e.g. the vocoder of Matcha.
         self.adapter.configure(self.config)
         check_revision_packages(self, voice_name)
@@ -133,7 +135,7 @@ class TTSVoice:
                 phoneme_lengths=np.array([1], dtype=np.int64),
                 speaker_id=0,
                 language_id=0,
-                # Not voice_params(): the adapter's defaults only, with no inference block or engine_params.
+                # the adapter's defaults only
                 params=dict(self._engine_defaults),
             )
             self.adapter.synthesize(request, self.session)
@@ -154,7 +156,6 @@ class TTSVoice:
             vocab_path: Optional[Union[str, Path]] = None,
             tokenizer_config_path: Optional[Union[str, Path]] = None,
             phonemes_txt: Optional[str] = None,
-            phoneme_map: Optional[str] = None,
             lang_code: Optional[str] = None,
             phoneme_type_str: Optional[str] = None,
             alphabet_str: Optional[str] = None,
@@ -173,7 +174,6 @@ class TTSVoice:
         :param vocab_path: A JSON vocabulary file.
         :param tokenizer_config_path: A JSON tokenizer config, read together with *vocab_path*.
         :param phonemes_txt: A tokens file (``.txt`` or ``.json``) that replaces the config's phoneme list.
-        :param phoneme_map: Not read.
         :param lang_code: Language code that replaces the config's.
         :param phoneme_type_str: Phoneme type that replaces the config's, e.g. "ipa".
         :param alphabet_str: Alphabet that replaces the config's.
@@ -184,7 +184,7 @@ class TTSVoice:
         :param warmup: Run :meth:`warmup` before returning.
         :param phonemizer_lang: The language the phonemizer reads when it differs from *lang_code*.
         :param threads: Threads per graph operator in every session of the voice. By default
-            ``PHOONNX_ORT_THREADS``, else ONNX Runtime's one per core.
+            ``PHOONNX_ORT_THREADS``, else :func:`~phoonnx.providers.default_threads`.
         :param frontend: A text frontend for :meth:`with_frontend`.
         """
         if config_path is None:
@@ -382,7 +382,8 @@ class TTSVoice:
                 yield AudioChunk(sample_rate=self.config.sample_rate, sample_width=2,
                                  sample_channels=1, phonemes=phonemes, phoneme_ids=ids,
                                  audio_float_array=level_engine_audio(
-                                     part.audio, self.config, self.adapter, config, self.model_path))
+                                     part.audio, self.config, self.adapter, config, self.model_path,
+                                     defaults=self._engine_defaults))
                 phonemes, ids = [], []
 
     def render(self, utterance: Utterance, config: Optional[SynthesisConfig] = None, *,
@@ -424,18 +425,20 @@ class TTSVoice:
             text=utterance.text)
 
         spoken = np.size(audio)
-        audio = level_engine_audio(audio, self.config, self.adapter, syn_config, self.model_path, factor)
-        if factor != 1.0 and phoneme_id_samples is not None:
-            phoneme_id_samples = stretched_counts(phoneme_id_samples, audio.size / max(1, spoken))
+        audio = level_engine_audio(audio, self.config, self.adapter, syn_config, self.model_path, factor,
+                                   defaults=self._engine_defaults)
+
+        # VC and SR each change the rate of the samples, so the chunk must
+        # report the rate that came back with them, not the voice's native one
+        audio, chunk_sr = post.apply(audio, self.config.sample_rate)
+        if phoneme_id_samples is not None and np.size(audio) != spoken:
+            # the counts are samples of the audio that leaves, as chunk_sr is its rate
+            phoneme_id_samples = stretched_counts(phoneme_id_samples, np.size(audio) / max(1, spoken))
 
         ids = list(utterance.ids)
         phoneme_alignments = None
         if include_alignments and phoneme_id_samples is not None:
             phoneme_alignments = fold_alignments(ids, phoneme_id_samples, tokenizer)
-
-        # VC and SR each change the rate of the samples, so the chunk must
-        # report the rate that came back with them, not the voice's native one
-        audio, chunk_sr = post.apply(audio, self.config.sample_rate)
 
         return AudioChunk(
             sample_rate=chunk_sr,
@@ -520,16 +523,17 @@ class TTSVoice:
         yield from renderer.chunks(parse_ssml(ssml, renderer.voice_lang, self.frontend,
                                               self.adapter.takes_symbols))
 
-    def takes_language(self, code: Optional[str]) -> bool:
+    def takes_language(self, code: Union[int, str, None]) -> bool:
         """Whether this voice speaks the language *code* when a call asks for it as
         ``SynthesisConfig.language``, through an engine that is told the tag itself
-        (SuperTonic). A voice with a ``lang_id_map`` takes the codes that :func:`spoken_lang_id` finds in it."""
-        if not code:
+        (SuperTonic). A voice with a ``lang_id_map`` takes the codes that :func:`spoken_lang_id` finds in it, and
+        the ids of the map, 0 included."""
+        if code is None or code == "":
             return False
         if self.config.lang_id_map:
-            if isinstance(code, int):
+            if isinstance(code, numbers.Integral) and not isinstance(code, bool):
                 return code in self.config.lang_id_map.values()
-            return spoken_lang_id(self.config.lang_id_map, code) is not None
+            return isinstance(code, str) and spoken_lang_id(self.config.lang_id_map, code) is not None
         return self.adapter.takes_language(code) is True
 
     def synthesize_ssml_wav(

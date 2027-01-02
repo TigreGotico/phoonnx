@@ -211,8 +211,9 @@ and then detects the providers that the installed ONNX Runtime has. See the
 [Configuration reference](configuration.md#execution-providers).
 
 The `threads` argument sets the threads per graph operator in each session of the voice.
-When you omit it, phoonnx reads `PHOONNX_ORT_THREADS`, and then uses the ONNX Runtime
-default of one thread per core.
+When you omit it, phoonnx reads `PHOONNX_ORT_THREADS`, and then uses the count of ONNX
+Runtime, or the CPU limit of the process when that is lower. See
+[Thread count](configuration.md#thread-count).
 
 Set `PHOONNX_ORT_CACHE_DIR` to a writable directory to cache the graph that ONNX Runtime
 optimizes. Later processes load the optimized graph and skip the optimization pass.
@@ -493,13 +494,16 @@ With `pauses` on, `stream()` gives one chunk for each model call.
 
 ## Phonetic Spellings
 
-Phonetic spellings replace words in the text before phonemization. The
-`phonetic_spellings` setting turns them on, and it is on by default. The packaged
-spellings are in `phoonnx/locale/<lang>/phonetic_spellings.txt`, one `word: spelling` per
-line. A `#` starts a comment. Matches are whole words, and case does not matter.
+A voice can read a name, a brand or a place wrong. A spellings table gives such a word another
+spelling before phonemization. The table is [the spellings step of scriptconv](https://github.com/TigreGotico/scriptconv/blob/dev/docs/spellings.md),
+and `PhoneticSpellings` is that step for a voice. phoonnx packages no table: you give the words.
 
-To add your own, put `<lang>.txt` files in a directory and set
-`PHOONNX_PHONETIC_SPELLINGS_DIR` to it. You can also give the directory to
+The `phonetic_spellings` setting turns the step on, and it is on by default. Input in a phonemic
+alphabet (`input_alphabet`) has no phonemization, so the spellings do not change it. They also leave
+an inline `[[...]]` block and an SSML `<phoneme>` element as written.
+
+Put `<lang>.txt` files in a directory and set `PHOONNX_PHONETIC_SPELLINGS_DIR` to it. Each line
+holds one row, `word: spelling`, and a `#` starts a comment. You can also give the directory to
 `PhoneticSpellings.from_lang` as `user_dir`:
 
 ```python
@@ -514,8 +518,15 @@ To add your own, put `<lang>.txt` files in a directory and set
 ```
 
 Name a file by the primary language (`fr.txt`) or by the full tag (`fr-CA.txt`), or both.
-The user files apply over the packaged file, and the full tag applies over the primary
-language. `voice.phonetic_spellings` holds the `PhoneticSpellings` of a voice, or `None`.
+The full tag wins over the primary language. A match is a whole word, case does not matter,
+and the longest word wins. The step makes one pass, so it does not change a spelling again. It
+writes the spelling as literal text.
+
+With no file for the language, the table is empty.
+`voice.phonetic_spellings` holds the `PhoneticSpellings` of a voice, or `None` when the
+directory has no row for its language. To change the words of a loaded voice, give it a new table:
+`voice.phonetic_spellings = PhoneticSpellings({"gif": "jif"})`. A row that you add to
+`replacements` after the first call has no effect.
 
 ## SSML
 

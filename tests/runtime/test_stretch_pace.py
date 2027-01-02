@@ -4,6 +4,8 @@ The engines are recorded fakes, so no model runs. A fake codec engine makes the 
 half second of a 220 Hz tone for every call, whatever the length scale, as Orpheus or
 Llasa do; a fake VITS engine makes a length that follows the length scale itself.
 """
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
@@ -13,7 +15,8 @@ from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.engines.supertonic import SuperTonicAdapter
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.errors import NonFiniteAudioError
-from phoonnx.postprocess import voice_length_scale
+from phoonnx.postprocess import VoiceConversion
+from phoonnx.settings import voice_settings
 from phoonnx.voice import AudioChunk, TTSVoice, Utterance
 
 RATE = 16000
@@ -136,6 +139,36 @@ def test_phoneme_samples_follow_the_stretched_audio():
                          SynthesisConfig(length_scale=1.5, audio=ON))
     assert int(np.sum(chunk.phoneme_id_samples)) == chunk.audio_float_array.size
     assert list(chunk.phoneme_id_samples) == [4500, 7500]
+
+
+@pytest.mark.parametrize("length_scale, expected", [(1.0, [6000, 10000]), (1.5, [9000, 15000])])
+def test_phoneme_samples_follow_the_rate_of_super_resolution(length_scale, expected):
+    class Upscaler:
+        def upscale(self, audio, rate):
+            return np.repeat(audio, 2), 2 * rate
+
+    voice = _voice(_Codec())
+    voice._infer = lambda ids, cfg, alignments=False, streams=None, text=None: (_tone(), np.array([3000, 5000]))
+    voice._post.super_resolution = lambda config: Upscaler()
+    chunk = voice.render(Utterance(text="a", symbols=("a", "a"), ids=(3, 3)),
+                         SynthesisConfig(length_scale=length_scale, audio=ON), alignments=True)
+    assert chunk.sample_rate == 2 * RATE
+    assert list(chunk.phoneme_id_samples) == expected
+    assert [alignment.num_samples for alignment in chunk.phoneme_alignments] == expected
+
+
+def test_phoneme_samples_follow_the_rate_of_voice_conversion():
+    """A chunk too short to convert still leaves at the rate of the cloner."""
+    voice = _voice(_Codec())
+    voice._infer = lambda ids, cfg, alignments=False, streams=None, text=None: (_tone(0.2), np.array([1200, 2000]))
+    cloner = SimpleNamespace(sample_rate=24000)
+    voice._post.voice_conversion = lambda config: VoiceConversion(cloner, "/no/reference.wav")
+    chunk = voice.render(Utterance(text="a", symbols=("a", "a"), ids=(3, 3)),
+                         SynthesisConfig(audio=OFF), alignments=True)
+    assert chunk.sample_rate == 24000
+    assert chunk.audio_float_array.size == 4800
+    assert list(chunk.phoneme_id_samples) == [1800, 3000]
+    assert [alignment.num_samples for alignment in chunk.phoneme_alignments] == [1800, 3000]
 
 
 def test_stream_yields_a_stretched_sentence_as_one_chunk():
@@ -281,7 +314,8 @@ def test_a_length_scale_in_extra_is_stretched_not_passed_to_the_engine():
 def test_the_voices_own_pace_stays_the_engines(inference, engine_params, speed, seconds):
     adapter = _Approximate()
     voice = _voice(adapter, inference=inference, engine_params=engine_params)
-    own = voice_length_scale(voice.config, voice._engine_defaults)
+    own = voice_settings(voice.config, voice._engine_defaults).get("length_scale")
+    own = 1.0 if own is None else own
     slow = _seconds(voice, SynthesisConfig(length_scale=own * 1.5, audio=ON))
     assert adapter.speeds == [pytest.approx(speed)]
     assert slow == pytest.approx(seconds * 1.5, abs=2 / RATE)

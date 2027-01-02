@@ -93,3 +93,36 @@ def test_a_block_on_a_raw_text_engine_warns_and_sends_no_brackets(monkeypatch):
     assert len(warnings) == 1, warnings
     (warning,) = warnings
     assert "test-voice" in warning and "[[wɜːld]]" in warning
+
+
+def _spelling_voice():
+    from phoonnx.spellings import PhoneticSpellings
+    from tests.runtime.test_hooks import voice
+    spoken = voice()
+    spoken.phonetic_spellings = PhoneticSpellings({"cab": "taxi"})
+    return spoken
+
+
+def _said(voice, text, **config):
+    return "".join("".join(u.symbols) for u in voice.prepare(text, SynthesisConfig(**config)))
+
+
+def test_the_phonetic_spellings_do_not_change_a_block():
+    voice = _spelling_voice()
+    assert _said(voice, "a cab [[cab]] cab") == "a taxi cab taxi"
+    assert _said(voice, "a cab [[cab]] cab", phonetic_spellings=False) == "a cab cab cab"
+    # a word that ends where a block starts, and text with no block
+    assert _said(voice, "cab[[cab]]cab") == "taxicabtaxi"
+    assert _said(voice, "a cab") == "a taxi"
+    # a block at each end of the text
+    assert _said(voice, "[[cab]] cab [[cab]]") == "cab taxi cab"
+
+
+def test_the_phonetic_spellings_do_not_change_an_ssml_phoneme():
+    voice = _spelling_voice()
+    list(voice.synthesize_ssml('<speak>a cab <phoneme alphabet="ipa" ph="cab">cab</phoneme> cab</speak>'))
+    ids = [i for request in voice.adapter.requests for i in request.phoneme_ids[0].tolist()]
+    with_spellings_off = _spelling_voice()
+    with_spellings_off.phonetic_spellings = None
+    list(with_spellings_off.synthesize_ssml('<speak>a taxi <phoneme alphabet="ipa" ph="cab">cab</phoneme> taxi</speak>'))
+    assert ids == [i for request in with_spellings_off.adapter.requests for i in request.phoneme_ids[0].tolist()]

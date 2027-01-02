@@ -1,4 +1,5 @@
 import copy
+import numbers
 import os
 from dataclasses import asdict, dataclass, field, fields
 from enum import Enum
@@ -308,36 +309,6 @@ class VoiceConfig:
             if key not in self.lang_id_map:
                 LOG.warning("phonemizer_identity_by_lang key %r is not in lang_id_map", key)
 
-    @staticmethod
-    def is_mimic3(config: dict[str, Any]) -> bool:
-        """Whether *config* is a mimic3 voice."""
-        from phoonnx.formats import LoadRequest, Mimic3Loader
-        return Mimic3Loader.detect(LoadRequest(config=config))
-
-    @staticmethod
-    def is_piper(config: dict[str, Any]) -> bool:
-        """Whether *config* is a piper voice."""
-        from phoonnx.formats import LoadRequest, PiperLoader
-        return PiperLoader.detect(LoadRequest(config=config))
-
-    @staticmethod
-    def is_vosk(config: dict[str, Any]) -> bool:
-        """Whether *config* is an alphacep vosk-tts voice."""
-        from phoonnx.formats import LoadRequest, VoskLoader
-        return VoskLoader.detect(LoadRequest(config=config))
-
-    @staticmethod
-    def is_coqui_vits(config: dict[str, Any]) -> bool:
-        """Whether *config* is a Coqui VITS grapheme voice."""
-        from phoonnx.formats import CoquiLoader, LoadRequest
-        return CoquiLoader.detect(LoadRequest(config=config))
-
-    @staticmethod
-    def is_phoonnx(config: dict[str, Any]) -> bool:
-        """Whether *config* is a native phoonnx voice."""
-        from phoonnx.formats import LoadRequest, PhoonnxLoader
-        return PhoonnxLoader.detect(LoadRequest(config=config))
-
     @property
     def frontend(self) -> FrontendConfig:
         """What the text frontend is built from. The voice adds the normaliser, a callable."""
@@ -497,6 +468,15 @@ def _as_group(group: type, value: Any) -> Any:
     return group(**value) if isinstance(value, Mapping) else value
 
 
+def _id_or_name(field_name: str, value):
+    """An integer id as ``int``, a name as it is. A bool or a float is neither."""
+    if value is None or isinstance(value, str):
+        return value
+    if isinstance(value, numbers.Integral) and not isinstance(value, bool):
+        return int(value)
+    raise TypeError(f"{field_name} is an integer id or a name, not {value!r}")
+
+
 @dataclass(frozen=True, kw_only=True)
 class SynthesisConfig:
     """What one synthesis call asks for. A ``None`` takes the voice's own value."""
@@ -555,10 +535,13 @@ class SynthesisConfig:
     or a callable. See ``docs/hooks.md``."""
 
     def __post_init__(self):
-        if isinstance(self.hooks, (str, Mapping)) or callable(self.hooks):
-            raise HookError(f"hooks is a list: give [hook], not {self.hooks!r}")
-        object.__setattr__(self, "hooks", tuple(self.hooks))
+        if type(self.hooks) is not tuple:
+            if self.hooks is None or isinstance(self.hooks, (str, Mapping)) or callable(self.hooks):
+                raise HookError(f"hooks is a list: give [hook], not {self.hooks!r}")
+            object.__setattr__(self, "hooks", tuple(self.hooks))
         object.__setattr__(self, "stages", _as_group(Stages, self.stages))
+        object.__setattr__(self, "speaker", _id_or_name("speaker", self.speaker))
+        object.__setattr__(self, "language", _id_or_name("language", self.language))
         object.__setattr__(self, "reference", _as_group(SpeakerReference, self.reference))
         if isinstance(self.audio, Mapping):
             audio = dict(self.audio)

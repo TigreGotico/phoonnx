@@ -54,15 +54,15 @@ The voice and the synthesis options come from `mycroft.conf`. Mount one into the
     "ovos-tts-plugin-phoonnx": {
       "voice": "<voice-id>",
 
-      "ref_wav": "/ref/me.wav",
-      "ref_text": "olá tudo bem com você",
-      "ref_lang": "pt"
+      "speaker_reference": "/ref/me.wav",
+      "speaker_reference_text": "olá tudo bem com você",
+      "speaker_reference_lang": "pt"
     }
   }
 }
 ```
 
-`ref_wav`, `ref_text` and `ref_lang` turn on zero-shot [voice cloning](cloning.md). In-context engines, such as ZipVoice, need the text and the language. D-vector voices clone from `ref_wav` alone. The [OVOS plugin](ovos_plugin.md) page lists every option.
+`speaker_reference`, `speaker_reference_text` and `speaker_reference_lang` turn on zero-shot [voice cloning](cloning.md). In-context engines, such as ZipVoice, need the text and the language. D-vector voices clone from `speaker_reference` alone. The [OVOS plugin](ovos_plugin.md) page lists every option.
 
 ## Keep the cache on a volume
 

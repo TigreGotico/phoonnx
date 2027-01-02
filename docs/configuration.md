@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: every VoiceConfig and SynthesisConfig field, the native config.json schema, phonemizer provenance, the Engine enum, execution providers and precision
-source: phoonnx/config.py:VoiceConfig, phoonnx/config.py:SynthesisConfig, phoonnx/config.py:Engine, phoonnx/formats/registry.py:LOADERS, phoonnx/providers.py, phoonnx/precision.py:PRECISIONS
+source: phoonnx/config.py:VoiceConfig, phoonnx/config.py:SynthesisConfig, phoonnx/config.py:Engine, phoonnx/settings.py, phoonnx/formats/registry.py:LOADERS, phoonnx/providers.py, phoonnx/precision.py:PRECISIONS
 generated: no
 verify: .venv/bin/python -W ignore -c "import re,sys,dataclasses as d; from phoonnx.config import VoiceConfig,SynthesisConfig,Engine,AudioPost,SpeakerReference; from scriptconv.frontend import Stages; from phoonnx.formats import LOADERS; p=open('docs/configuration.md').read(); q=chr(96); n=chr(10); rows=lambda h: [[re.findall(q+'([^'+q+']*)'+q,c) for c in re.split('(?<!'+chr(92)*2+')[|]',l)[1:4]] for l in p.split(n+h,1)[1].split(n+'#',1)[0].splitlines() if l.startswith('| '+q)]; vc=VoiceConfig.from_dict({'phoonnx_version':'1.0','audio':{'sample_rate':22050},'phoneme_type':'graphemes','alphabet':'unicode','phoneme_id_map':{'_':[0],'^':[1],'$':[2],' ':[3]}}); sc=SynthesisConfig(); T=[('### VoiceConfig fields',vc,VoiceConfig),('### SynthesisConfig fields',sc,SynthesisConfig),('### stages fields',Stages(),Stages),('### reference fields',SpeakerReference(),SpeakerReference),('### audio fields',AudioPost(),AudioPost)]; same=lambda t,v: t.strip(chr(34))==str(v) or t==getattr(v,'name',None); bad=[]; [bad.append(h) for h,o,C in T if sorted(r[0][0] for r in rows(h))!=sorted(f.name for f in d.fields(C))]; [bad.append(h+' '+r[0][0]) for h,o,C in T for r in rows(h) if r[2] and not same(r[2][0],getattr(o,r[0][0]))]; eng=[r[0][0] for r in rows('## Engine Enum') if r[0][0]!='Engine']; bad+=[] if sorted(eng)==sorted(e.value for e in Engine) else ['engine table']; ld=[l.__name__ for l in LOADERS]; bad+=[x for x in re.findall(q+'([A-Za-z0-9]+Loader)'+q,p) if x not in ld]; print(bad); sys.exit(1 if bad else 0)"
 see: usage.md, phonemizers.md, precision.md
@@ -40,7 +40,7 @@ The default is the value that `VoiceConfig.from_dict` gives when a native config
 | `add_diacritics` | `bool` | Depends on the config format, see the description | Add diacritics before phonemization. A native config reads it from `inference.add_diacritics`. Without the key, an Arabic `lang_code` gives `True`. A Piper config ignores the key, and an Arabic `lang_code` gives `True`. A Chatterbox config gives `True` for Arabic and Hebrew. A config with no format marker reads the key and defaults to `False`. Every other format gives `False` |
 | `diacritizer_model` | `str` \| `None` | `None` | Diacritizer model name, read from the config's `inference` block. `None` lets scriptconv pick the default of each backend, `rawi-ensemble` for Arabic |
 | `phonemizer_model` | `str` \| `None` | `None` | Model path/id or variant selector for phonemizers that take one (ByT5, AhoTTS, Cotovia, arbtok) |
-| `keep_punctuation` | `bool` | `False` (`True` for Piper configs) | The model was trained with clause punctuation (`, . ? ! : ;`), so synthesis keeps it. A phoonnx config without the key, or a Piper side-car phoonnx exported (`piper_version` starting with `phoonnx`, or an `alphabet` key), was trained without it |
+| `keep_punctuation` | `bool` | `False` (`True` for Piper configs) | The model was trained with clause punctuation (`, . ? ! : ;`), so synthesis keeps it. A phoonnx config without the key, or a Piper side-car phoonnx exported (`piper_version` starting with `phoonnx`, or an `alphabet` key), was trained without it, unless the [voice index entry](voice_manager.md#fields) says otherwise |
 | `text_casing` | `str` | `"ignore"` | The casing training applied to the text: `lower`, `upper`, `casefold` or `ignore`. Synthesis applies the same casing after normalisation. A backend that normalises its own text, such as tugaphone, euskaphone, dizione or tltk, receives no casing, and scriptconv logs a warning. A config without the key keeps the text as written |
 | `phonemizer_identity` | `dict` \| `None` | `None` | The phonemizer that made the training phonemes. See [Phonemizer provenance](#phonemizer-provenance) |
 | `phonemizer_identity_by_lang` | `dict` | `{}` | The phonemizer of each language of a multi-language voice. See [Phonemizer for each language](#phonemizer-for-each-language) |
@@ -125,7 +125,7 @@ A config that names its `engine` is not given to the loader of another engine. A
 
 ## SynthesisConfig
 
-`SynthesisConfig` holds the settings of one synthesis call. Each field is optional and has the default in the table below. A `None` default has a different effect for each field, and the Description column gives it. For the speaker, the language and the three scales, `None` uses the value of the voice. The config is frozen: build a changed copy with `dataclasses.replace`.
+`SynthesisConfig` holds the settings of one synthesis call. Each field is optional and has the default in the table below. A `None` default has a different effect for each field, and the Description column gives it. For the speaker, the language and the three scales, `None` uses the value of the voice. [Order of the settings](#order-of-the-settings) gives the levels of the engine parameters. The config is frozen: build a changed copy with `dataclasses.replace`.
 
 ```python
 from phoonnx.config import AudioPost, SynthesisConfig
@@ -159,11 +159,23 @@ syn_config = SynthesisConfig(
 | `reference` | `SpeakerReference` \| `None` | `None` | The speaker that a cloning engine imitates. The reference table below lists its fields. `None` means no clip |
 | `extra` | `dict` | `{}` | Engine-specific per-call parameters (e.g. `d_factor`, `p_factor`, `e_factor`) |
 | `audio` | `AudioPost` | the defaults below | What happens to the audio after the engine call. The audio table below lists its fields |
-| `phonetic_spellings` | `bool` | `True` | Apply word-level pronunciation overrides |
+| `phonetic_spellings` | `bool` | `True` | Apply the [user spellings table](usage.md#phonetic-spellings) to the text |
 | `input_alphabet` | `Alphabet` \| `None` | `None` | The alphabet of the input text. `None` means plain text. Set it to pass text that is already phonemic, such as IPA, so that scriptconv converts it and does not phonemize it |
 | `hooks` | `tuple` | `()` | The [hooks](hooks.md) of the call, run in order. An item is a name, `{"name": ..., "options": {...}}` or a callable. A list becomes a tuple. `to_dict` raises `ValueError` for a callable |
 
-A scale comes from the first of these that sets it: the call's `SynthesisConfig`, the voice's `engine_params`, the `inference` block of the voice's `config.json`, the engine's `default_params()`. The keys of `extra` are applied last and win over all four.
+## Order of the settings
+
+The engine parameters of a call come from five levels. A later level wins:
+
+1. The defaults of the engine, `default_params()`.
+2. The scales of the `inference` block in the voice's `config.json`.
+3. The `engine_params` of the voice.
+4. The scales of the call's `SynthesisConfig`.
+5. The keys of `SynthesisConfig.extra`.
+
+Above level 1, a `None` is not set: it does not replace the value of a lower level. A call cannot unset a value of the voice config with a `None`. For example, `extra={"seed": None}` keeps the seed of the voice config. A `null` in the `engine_params` of a config file is not set: the voice drops the key when it loads, and the value of the level below applies. The `engine_params` argument of `TTSVoice.load` merges over those of the file before that, so a `None` in the argument removes the key of the file.
+
+The speed keys of an engine, the reference clip, `exaggeration`, `temperature` and `top_p` are set after these levels.
 
 ### stages fields
 
@@ -565,10 +577,38 @@ import onnxruntime
 print(onnxruntime.get_available_providers())
 ```
 
+### GPU memory
+
+ONNX Runtime keeps the GPU memory of a run for the next one. Each sentence has its own length, so the
+memory of a server grows for hours, until the GPU is full. On `CUDAExecutionProvider`, a phoonnx session
+frees the memory that it no longer uses at the end of a run, at most ten times a second. A voice that reads
+token by token runs its models hundreds of times for a sentence, and these runs share a release. The weights
+of the loaded voices stay on the GPU.
+
+The release also applies when you pass your own provider options. phoonnx does not set
+`arena_extend_strategy`. With `kSameAsRequested` the weights take less GPU memory. But a freed block then
+cannot hold the next, larger tensor of a voice that reads token by token, so its memory rises and falls
+more during a sentence. Measure your voice before you set it.
+
+To turn the release off, set this variable before the voice loads:
+
+```bash
+export PHOONNX_CUDA_RELEASE_MEMORY=0
+```
+
 ### Thread count
 
-ONNX Runtime runs each graph operator on one thread per core. Several voices in
-one process, or a voice beside other jobs, then compete for every core. To limit
+ONNX Runtime selects its thread count from the machine: at least one thread per core.
+When the process may use fewer CPUs than the machine has cores (a container limit, a CPU
+affinity), phoonnx uses one thread for each CPU that the process may use. A limit at or
+above the core count keeps the count of ONNX Runtime.
+
+ONNX Runtime ignores a CPU affinity: its own threads also run on CPUs outside the mask.
+phoonnx keeps to the mask, so a process with a CPU affinity runs on fewer threads than
+ONNX Runtime selects, and can be slower. `threads=0` or `PHOONNX_ORT_THREADS=0` gives the
+count of ONNX Runtime.
+
+Several voices in one process, or a voice beside other jobs, compete for the CPUs. To limit
 a voice, pass `threads`. The voice model and every auxiliary graph of the voice
 run each operator on that many threads (`intra_op_num_threads`):
 
@@ -583,8 +623,8 @@ export PHOONNX_ORT_THREADS=2
 ```
 
 The `threads` argument comes first, then `PHOONNX_ORT_THREADS`. With neither,
-ONNX Runtime keeps its default. `threads=0` asks for that default too, also when
-`PHOONNX_ORT_THREADS` is set. `TTSModelInfo.load` takes the same
+the count above applies. `threads=0` asks for the count of ONNX Runtime, also when
+`PHOONNX_ORT_THREADS` is set or the process has a CPU limit. `TTSModelInfo.load` takes the same
 argument, and the OVOS plugin reads the `onnx_threads` key. A voice with a
 different thread count gets its own session, so voices share a session only when
 they ask for the same count. The decoder of a [streaming VITS voice](streaming.md)

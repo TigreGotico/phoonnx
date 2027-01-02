@@ -36,7 +36,7 @@ def params(config: Dict[str, Any], defaults: Dict[str, Any], speed_key: str = ""
     ``1 / length_scale`` when the engine reads a rate, else ``length_scale``. ``engine_params`` wins.
     """
     inference = config.get("inference") or {}
-    engine_params = config.get("engine_params") or {}
+    engine_params = {key: value for key, value in (config.get("engine_params") or {}).items() if value is not None}
     scales = {"noise_scale": inference.get("noise_scale"), "length_scale": inference.get("length_scale"),
               "noise_w_scale": inference.get("noise_w")}
     params = {**defaults, **{k: v for k, v in scales.items() if v is not None}, **engine_params}

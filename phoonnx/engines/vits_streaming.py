@@ -49,7 +49,7 @@ from typing import Any, Dict, Iterator, List, Optional, Tuple
 import numpy as np
 import onnxruntime
 
-from phoonnx.providers import make_session, resolve_threads
+from phoonnx.providers import make_session, resolve_threads, usable_cpus
 from phoonnx.util import LOG
 from phoonnx.engines.base import (
     AdapterSynthesisRequest,
@@ -149,7 +149,7 @@ class VitsStreamingAdapter(BaseOnnxAdapter):
         import os
         so = onnxruntime.SessionOptions()
         if threads is None:
-            threads = max(1, (os.cpu_count() or 4) // 2)
+            threads = min(max(1, (os.cpu_count() or 4) // 2), usable_cpus())
         so.intra_op_num_threads = int(threads)
         so.inter_op_num_threads = 1
         return make_session(path, providers=providers, sess_options=so)
