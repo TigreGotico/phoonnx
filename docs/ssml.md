@@ -119,6 +119,7 @@ or a status on this page differs from its table.
 | amazon:effect vocal-tract-length | extension | words kept, pitch +3.9 st |
 | amazon:auto-breaths | extension | words kept, breath every 2 sentences (250 ms) |
 | amazon:breath | extension | says "words then (a sound) then x", breath 500 ms |
+| amazon:domain name=long-form | extension | read with the `story` pauses |
 | amazon:domain | degraded | words kept |
 | amazon:emotion name=excited intensity=high | extension | words kept, pitch +2.25 st, rate x1.08, volume x1.15 |
 | amazon:emotion name=sad | extension | words kept, pitch +0.5 st, rate x0.9, effects tremble |
@@ -241,6 +242,23 @@ The normal pace itself had 8.2% word errors.
 * `seed=` on `synthesize_ssml` makes whispers and breaths repeat: the same markup and seed
   give the same samples.
 
+## Pauses at the punctuation
+
+With `SynthesisConfig.audio.pauses` set, plain text and SSML get a pause of a known length at each
+punctuation mark, and [Pauses](usage.md#pauses) lists the times. The markup comes first:
+
+* A `<break>` says the whole time of its pause: the mark before it or right after it adds nothing, and
+  `strength="none"` takes the pause away.
+* The edge of a `<p>` is at least the `paragraph` time, also when its last sentence has no mark.
+  A blank line in a document is only layout.
+* The time of a `<prosody duration>` is that of its words. The pause before it is not in it.
+* A sentence that ends just before a tag keeps its stop, as in `Il part. <prosody rate="slow">Elle
+  reste.</prosody>`.
+* `<amazon:domain name="long-form">` reads its content as a story: longer pauses, a slower pace and
+  a breath in the long pauses. `name="conversational"` goes back to the times of an answer. Both also
+  work with `pauses` not set.
+* A `<mark>` is called after the pause of the punctuation before it, when the words after it start.
+
 ## Emotions
 
 `<amazon:emotion name>` changes the pitch, the pace and the level of its words. These changes add to those of the
@@ -313,7 +331,7 @@ the audio it changes.
   in force, as SSML 1.1 section 3.2.1 asks.
 * `<par>` and `<media>` timing (`begin`, `end`, `repeatCount`, `soundLevel`, fades): the
   children are read one after the other.
-* `<w role>`, `<amazon:domain>`, `<amazon:emotion>` with a name that [Emotions](#emotions) lacks, and `<alexa:name>`: this engine has no
+* `<w role>`, `<amazon:domain>` with a name other than `long-form`, `story` or `conversational`, `<amazon:emotion>` with a name that [Emotions](#emotions) lacks, and `<alexa:name>`: this engine has no
   styles and no parts of speech. The words are read.
 * `<say-as detail>` on any type other than `cardinal`: the reader gives it to the text
   frontend, and text2spoken reads the text as if no detail were given (SSML 1.1 section

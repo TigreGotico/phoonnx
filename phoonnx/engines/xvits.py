@@ -403,7 +403,8 @@ class XVitsAdapter(BaseOnnxAdapter):
                           "word_flags": flags if marked else None}
             start += len(symbols)
             if ids:
-                yield Utterance(text=segment.text, symbols=tuple(symbols), ids=tuple(ids), params=params)
+                yield Utterance(text=segment.text, symbols=tuple(symbols), ids=tuple(ids), params=params,
+                                ends_paragraph=segment.ends_paragraph)
 
     def _token_words(self, tokenizer: Any, symbols: List[str], words: List[int], ids: List[int]) -> List[int]:
         """The word of each of *ids*, which *tokenizer* made from *symbols*, the word of each of them *words*."""

@@ -452,6 +452,7 @@ def test_a_mark_keeps_the_paragraph_breaks():
     voice, _ = _voice()
     utterances = list(voice.prepare("one *two*\n\nthree four.", SynthesisConfig()))
     assert [u.text for u in utterances] == ["one two", "three four."]
+    assert [u.ends_paragraph for u in utterances] == [True, True]
     assert [_spelled(voice, u) for u in utterances] == [{0: "one", 1: "two"}, {2: "three", 3: "four"}]
     assert utterances[0].params["word_flags"] == [False, True, False, False]
 

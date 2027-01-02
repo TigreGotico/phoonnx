@@ -3,13 +3,16 @@ import numbers
 import os
 from dataclasses import asdict, dataclass, field, fields
 from enum import Enum
-from typing import Any, Callable, Mapping, Optional, Tuple, Union, Dict
+from typing import TYPE_CHECKING, Any, Callable, Mapping, Optional, Tuple, Union, Dict
 
 import text2spoken
 
 from phoonnx.util import LOG, is_arabic, lookup_distance, normalize_lang
 from phoonnx.version import VERSION_STR
 from phoonnx.errors import HookError, UnsupportedVoiceLanguage
+
+if TYPE_CHECKING:
+    from phoonnx.pauses import Pauses
 from phoonnx.closest_symbol import ClosestSymbols, reads_ipa_phones
 from phoonnx.tokenizer import (TTSTokenizer, Vocabulary, BlankBetween,
                                  DEFAULT_BLANK_WORD_TOKEN, DEFAULT_BLANK_TOKEN,
@@ -452,6 +455,12 @@ class AudioPost:
     own length scale. A WSOLA time stretch keeps the pitch and stays within 0.5x and 2x. It
     does nothing for an engine that changes its pace itself. :meth:`TTSVoice.stream` then
     yields each sentence as one chunk."""
+
+    pauses: 'Union[None, bool, str, Mapping[str, Any], Pauses]' = None
+    """The silence at each punctuation mark and between paragraphs, read by
+    :func:`phoonnx.pauses.pauses_for`: ``None`` keeps the voice's own; ``"auto"`` takes ``"story"``
+    for a long text and ``"natural"`` for the rest; a mapping changes the times of a style, such as
+    ``{"style": "story", "comma": 300}``."""
 
 
 def _as_group(group: type, value: Any) -> Any:

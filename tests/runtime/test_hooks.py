@@ -414,7 +414,7 @@ def test_a_voice_with_no_value_for_each_symbol_shows_none():
 @pytest.mark.parametrize("returned, stress", [("zb", [1, 2]), ("b", [2]), ("ab.", [1, 2, 0])])
 def test_the_values_of_the_ids_follow_the_symbols_of_the_hook(returned, stress):
     class Segment:
-        phonemes, text, streams = ("a", "b"), "ab", {"stress": [1, 2]}
+        phonemes, text, streams, ends_paragraph = ("a", "b"), "ab", {"stress": [1, 2]}, False
 
     class Frontend:
         def segments(self, text, stages, join_sentences):

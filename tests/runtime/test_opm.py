@@ -593,6 +593,11 @@ class TestSuperResolutionConfigThreading(unittest.TestCase):
         self.assertIs(self._synthesize().audio.stretch_pace, False)
         self.assertIs(self._synthesize({"stretch_pace": True}).audio.stretch_pace, True)
 
+    def test_pauses_reach_synthesis_config_as_the_config_gives_them(self):
+        self.assertIsNone(self._synthesize().audio.pauses)
+        for value in ("auto", {"style": "story", "comma": 300}):
+            self.assertEqual(self._synthesize({"pauses": value}).audio.pauses, value)
+
     def test_target_loudness_is_read_from_the_config(self):
         """A sentence at the full sample range clips in a player that resamples it."""
         self.assertIsNone(self._synthesize().audio.target_loudness)

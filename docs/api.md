@@ -65,7 +65,7 @@ for utterance in voice.prepare("hi hi"):
 
 ```text
 [['h', 'i']]
-Utterance(text='hi hi', symbols=('h', 'i', ' ', 'h', 'i'), ids=(1, 0, 4, 0, 5, 0, 3, 0, 4, 0, 5, 0, 2), streams={}, params={}, language_id=None)
+Utterance(text='hi hi', symbols=('h', 'i', ' ', 'h', 'i'), ids=(1, 0, 4, 0, 5, 0, 3, 0, 4, 0, 5, 0, 2), streams={}, params={}, language_id=None, ends_paragraph=True, continues=False)
 ```
 
 The ids hold the blank id `0` between symbols and the start and end ids `1` and `2`. The tokenizer adds them.
@@ -147,7 +147,7 @@ This part lists the names that exist in the code. The package root exports eleve
 | `TTSVoice.frontend` | `phoonnx.voice` | The scriptconv `TextFrontend` of the voice. |
 | `TTSVoice.phonemize` | `phoonnx.voice` | Text to phonemes. |
 | `TTSVoice.encoder` | `phoonnx.voice` | The `Encoder` that turns text into the ids of the voice's engine. |
-| `Utterance` | `phoonnx.encoders` | Frozen: `text`, `symbols`, `ids`, `streams`, `params`, `language_id`. `prepare` sets `language_id` to the language id of the text; a caller-built utterance has `None`. `phoonnx.voice` re-exports it. |
+| `Utterance` | `phoonnx.encoders` | Frozen: `text`, `symbols`, `ids`, `streams`, `params`, `language_id`, `ends_paragraph`, `continues`. `prepare` sets `language_id` to the language id of the text; a caller-built utterance has `None`. `phoonnx.voice` re-exports it. |
 | `AudioChunk` | `phoonnx.voice` | Audio plus `phoneme_ids`, `phoneme_id_samples` and `phoneme_alignments`. |
 | `write_wav` | `phoonnx.audio` | Writes any chunk stream to a WAV writer. |
 
@@ -255,7 +255,7 @@ The adapter builds the encoder of a voice in `BaseOnnxAdapter.make_encoder`. An 
 
 `TTSVoice.stream(text, config)` yields the audio as the engine makes it. An engine that makes audio in steps, such as Pocket TTS, yields parts of a sentence. Every other engine yields one chunk for each sentence. Joined, the parts give the audio of `synthesize`. The first part of a sentence carries its phonemes and ids.
 
-Peak normalisation, a loudness target, voice conversion and super-resolution need the whole sentence. When one of them is on, each sentence is one chunk. Peak normalisation is on by default, so pass `SynthesisConfig(audio=AudioPost(normalize=False))` to get parts of a sentence.
+Peak normalisation, a loudness target, `audio.pauses`, voice conversion and super-resolution need the whole sentence. When one of them is on, each sentence is one chunk. Peak normalisation is on by default, so pass `SynthesisConfig(audio=AudioPost(normalize=False))` to get parts of a sentence.
 
 An adapter streams by overriding `BaseOnnxAdapter.synthesize_stream(request, session)`. The default yields the one result of `synthesize`.
 
@@ -307,7 +307,7 @@ This part is a design, not a description of the code. Its objects do not exist, 
 
 - `stages`: the scriptconv `Stages` class, with `diacritize`, `diacritizer_model`, `normalize`, `chunk` and `lang`.
 - Flat engine fields: `speaker` (a name or an id), `language`, `length_scale`, `noise_scale`, `noise_w_scale`, `temperature`, `top_p`, `exaggeration`, `reference` and `extra`.
-- `audio`: `normalize`, `target_loudness`, `volume`, `super_resolution`, `super_resolution_model`, `voice_conversion`, `voice_conversion_engine` and `stretch_pace`.
+- `audio`: `normalize`, `target_loudness`, `volume`, `super_resolution`, `super_resolution_model`, `voice_conversion`, `voice_conversion_engine`, `stretch_pace` and `pauses`.
 - Text options: `phonetic_spellings` (the [user spellings table](usage.md#phonetic-spellings)) and `input_alphabet` (the alphabet of the caller's text).
 
 ### Voice steps

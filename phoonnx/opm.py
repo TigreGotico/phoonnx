@@ -581,6 +581,8 @@ class PhoonnxTTSPlugin(TTS):
                     target_loudness=self.config.get("target_loudness"),
                     super_resolution=bool(self.config.get("super_resolution", False)),
                     super_resolution_model=self.config.get("super_resolution_model"),
+                    # pauses: "auto", "natural", "story" or the time of each mark (phoonnx.pauses).
+                    pauses=self.config.get("pauses"),
                     stretch_pace=bool(self.config.get("stretch_pace", False))),
             )
             # Written beside the target and moved into place only once the

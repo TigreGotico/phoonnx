@@ -252,9 +252,13 @@ class RampVoice(TTSVoice):
                              audio_float_array=np.linspace(-0.5, 0.5, 2205, dtype=np.float32))
 
 
+ONLY_SET = {"broke", "edge", "reading"}
+"""The fields that most pieces leave at their default."""
+
+
 def plain(pieces) -> list[dict]:
     """The pieces as the JSON file holds them: a sound and breaths as lists of their values, the
-    marks as one list of names and one of their times."""
+    marks as one list of names and one of their times, and the fields of :data:`ONLY_SET` where they are set."""
     out = []
     for piece in pieces:
         fields = asdict(piece)
@@ -262,7 +266,7 @@ def plain(pieces) -> list[dict]:
         fields["breaths"] = piece.breaths and list(fields["breaths"].values())
         fields["marks"] = [mark.name for mark in piece.marks]
         fields["mark_pauses"] = [mark.at_ms for mark in piece.marks]
-        out.append(fields)
+        out.append({key: value for key, value in fields.items() if value or key not in ONLY_SET})
     return json.loads(json.dumps(out))
 
 

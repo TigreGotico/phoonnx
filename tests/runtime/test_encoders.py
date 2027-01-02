@@ -19,7 +19,7 @@ LETTERS = "abcdefghijklmnopqrstuvwxyz"
 
 def _segment(text, phonemes=(), streams=None):
     return types.SimpleNamespace(text=text, phonemes=tuple(phonemes), streams=streams or {},
-                                 bounded=False, ends_sentence=True)
+                                 bounded=False, ends_sentence=True, ends_paragraph=False)
 
 
 def _frontend(segments, prepared=""):

@@ -432,6 +432,69 @@ A skipped block leaves one space between the words around it, or the line break 
 when there is one. Before a punctuation mark, it leaves nothing. An SSML `<phoneme>` on such
 a voice reads its written word.
 
+## Pauses
+
+Most voices learned from single sentences. They stop for about as long at a full stop as at a comma,
+and no longer between two paragraphs. `SynthesisConfig.audio.pauses` gives each mark its own time:
+
+```python
+from phoonnx.config import AudioPost, SynthesisConfig
+
+config = SynthesisConfig(audio=AudioPost(pauses="auto"))
+```
+
+| Setting | What it does |
+| --- | --- |
+| `None`, `False`, `"off"` | the pauses that the voice makes, the default |
+| `"natural"` | the times of an answer |
+| `"story"` | the times of a tale read aloud, at 80 % of the pace, with a breath in the long pauses |
+| `"auto"`, `True` | `"story"` for a text of 90 words or more, and `"natural"` for the rest |
+| a mapping | a `style`, `"auto"` when it is left out, with other times: `{"style": "story", "comma": 300}` |
+
+| Mark, in milliseconds | `natural` | `story` |
+| --- | --- | --- |
+| `comma` | 300 | 420 |
+| `semicolon` | 550 | 800 |
+| `colon` | 500 | 700 |
+| `dash`: `—` or `–` | 420 | 600 |
+| `bracket` | 300 | 420 |
+| `stop` | 750 | 1100 |
+| `question` | 800 | 1150 |
+| `exclamation` | 750 | 1100 |
+| `ellipsis` | 900 | 1300 |
+| `aside`: the mark of an end that the sentence runs past, as in `"Stop!" he said.` | 260 | 380 |
+| `line`: a blank line after words that end no sentence, such as a title | 500 | 700 |
+| `paragraph`: a blank line after a sentence | 1200 | 1800 |
+
+A mapping can also set `pace` (0.9 is slower than the voice) and `breath` (the level of a breath, 0
+for none). A short phrase takes a shorter pause: `Oui, merci.` does not stop as long as a clause of
+three seconds.
+
+`"auto"` counts the words by the spaces of the text. A text in a script with no spaces between words,
+such as Chinese, is never a `"story"`: name the style for it.
+
+phoonnx reads the kind of a mark from the symbols that the voice reads (`phoonnx.pauses.MARKS`), and it
+changes no text:
+
+* A mark that the text frontend does not give to the voice has no time of its own. A voice that reads no
+  punctuation has only the pauses between its sentences and its paragraphs.
+* The text frontend, scriptconv, decides where a sentence and a paragraph end. A single line break ends
+  nothing.
+* An engine that reads text has the characters of its text as symbols. An engine that cuts a long text
+  itself and does not say which words are in a part keeps its own pauses between the parts.
+
+Inside a sentence, a pause makes the silence longer that the voice left at the mark. A mark where the voice
+left no silence stays as it is, because a stop there would cut a sound. The duration of each phoneme
+says where a mark is, as [Phoneme Alignment](#phoneme-alignment) has it: a VITS voice gives it when the `onnx`
+package is installed. For an engine that gives none, `phoonnx.pauses.heard` looks for a silence near the place
+where the mark comes at an even pace. The closed lips of a `p` are also silent, so a silence under 0.2 s
+counts only close to that place.
+
+With `pauses` on, `stream()` gives one chunk for each model call.
+
+`synthesize()`, `stream()` and `synthesize_ssml()` apply the pauses, because a pause needs the sentence before
+it. `render()` reads one utterance alone, so it applies neither the pauses nor the `pace` of the style.
+
 ## Phonetic Spellings
 
 A voice can read a name, a brand or a place wrong. A spellings table gives such a word another
@@ -559,7 +622,7 @@ dataclasses.FrozenInstanceError: cannot assign to field 'ids'
 
 ```
 
-It has six fields:
+It has eight fields:
 
 | Field | Value |
 |-------|-------|
@@ -569,6 +632,8 @@ It has six fields:
 | `streams` | Values that some phonemizers give for each ID, such as `language_ids` from Shami |
 | `params` | Values that the engine adapter learned from the text of this utterance. They join the request parameters of the engine call |
 | `language_id` | The language ID that `prepare()` chose for the text. A call that names a language overrides it. `None` for an utterance that you build yourself, for a voice with no language map, and for phonemic input with no `config.language` |
+| `ends_paragraph` | `True` when a paragraph of the text, or the text itself, ends with this utterance. `False` for an engine that cuts the text itself |
+| `continues` | `True` when the engine reads one sentence in several calls and this utterance is not the first part |
 
 `render()` runs the engine and then does the same audio steps as `synthesize()`: level,
 volume, clip, voice conversion and super-resolution. It always returns one `AudioChunk`.
@@ -578,7 +643,8 @@ chunk.
 The two steps let you do work between them. For example, you can keep the utterances of a
 text and render them again with another speaker or another length scale. The text settings
 of `SynthesisConfig` (diacritics, phonetic spellings, input alphabet, chunk) apply in
-`prepare()`, and the engine and audio settings apply in `render()`.
+`prepare()`, and the engine and audio settings apply in `render()`. The exception is `audio.pauses`:
+`render()` [does not apply it](#pauses).
 
 `phonemize()` gives the phonemes of a text with no diacritizer, one list for each sentence.
 It accepts an optional `lang`, so that a cloning reference can be phonemized in its own

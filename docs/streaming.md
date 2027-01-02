@@ -33,7 +33,8 @@ chunks before the next call starts, so the first chunk never waits for the model
 later text. A `libratts` call that makes no audio gives no chunk.
 
 Some settings need the whole audio of a model call: `audio.normalize`, which is `True` by
-default, `audio.target_loudness`, voice conversion, super-resolution and a pace stretch.
+default, `audio.target_loudness`, `audio.pauses`, voice conversion, super-resolution and a
+pace stretch.
 With one of them on, `stream()` gives exactly one chunk for each model call. An engine that
 makes parts inside a call does so only when all of them are off.
 
