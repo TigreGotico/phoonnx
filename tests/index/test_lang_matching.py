@@ -230,9 +230,9 @@ class TestPhoneticSpellingsDefaultRegion(unittest.TestCase):
         spellings = PhoneticSpellings.from_lang("pt", self._locale("pt-BR", "pt-PT"))
         self.assertEqual(spellings.replacements, {"word": "pt-PT"})
 
-    def test_unknown_language_raises(self):
-        with self.assertRaises(FileNotFoundError):
-            PhoneticSpellings.from_lang("zz-ZZ", self._locale("en-GB", "pt-PT"))
+    def test_unknown_language_has_an_empty_table(self):
+        spellings = PhoneticSpellings.from_lang("zz-ZZ", self._locale("en-GB", "pt-PT"))
+        self.assertEqual(spellings.replacements, {})
 
 
 if __name__ == "__main__":

@@ -74,7 +74,7 @@ The script times each step of synthesis on its own. It runs each step over the w
 
 - `config_parse` and `session_create` load the voice: the first parses its JSON config, the second builds the ONNX Runtime session. The script reports them one time, because a deployment loads a voice one time.
 - `cold_warmup_run` is the first synthesis after the session is made. ONNX Runtime optimizes the graph and selects kernels during this run, one time per process. The runs after it are faster for that reason alone.
-- `text_normalize` applies the phonetic spellings of the voice, when the voice has a spelling table.
+- `text_normalize` applies the phonetic spellings of the voice, when the user directory has a table for its language.
 - `diacritics` adds diacritics, for voices that ask for them, such as Arabic voices. It is zero for other voices.
 - `phonemize` turns the text into phonemes, one sequence per sentence.
 - `tokenize` maps the phonemes to the integer ids of the model.
