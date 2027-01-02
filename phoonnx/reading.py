@@ -15,7 +15,7 @@ from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, st
 from phoonnx.engines.base import BaseOnnxAdapter
 from phoonnx.errors import FrontendMismatchError, HookError
 from phoonnx.hooks import HookContext, resolve_hooks, run_symbol_hooks, run_text_hooks
-from phoonnx.phonemic import inline_blocks, phonemic_chunks
+from phoonnx.phonemic import inline_blocks, outside_blocks, phonemic_chunks
 from phoonnx.reference_audio import load_reference_audio
 from phoonnx.tokenizer import TTSTokenizer
 from phoonnx.util import LOG
@@ -170,7 +170,7 @@ def read_utterances(voice: "TTSVoice", text: str, config: SynthesisConfig,
         if graphemes:
             spoken = run_text_hooks(text_hooks, context, spoken)
     if graphemes and voice.phonetic_spellings and config.phonetic_spellings:
-        spoken = voice.phonetic_spellings.apply(spoken)
+        spoken = outside_blocks(spoken, voice.phonetic_spellings.apply)
 
     if graphemes:
         spoken = inline_blocks(spoken, voice.config.alphabet, voice.adapter.takes_symbols,
