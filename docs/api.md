@@ -103,7 +103,7 @@ With a loaded voice, the same call is `write_wav(voice.synthesize("Hello"), wav_
 
 ### 4. Change one call
 
-`SynthesisConfig` holds the settings of one call. Each engine setting is `None` until you set it. A `None` scale takes the value of the voice's `engine_params`, then of the `inference` block in the voice's `config.json`, and then the engine's default.
+`SynthesisConfig` holds the settings of one call. Each engine setting is `None` until you set it. A `None` scale takes the value of the voice's `engine_params`, then of the `inference` block in the voice's `config.json`, and then the engine's default. See [Order of the settings](configuration.md#order-of-the-settings).
 
 ```python
 from phoonnx.config import SynthesisConfig
@@ -126,7 +126,7 @@ This config sets no scales and the call sets none, so the engine's own default a
 
 The keys of `SynthesisConfig.extra` come last and win over all four.
 
-An engine with a speed key of its own (`pace`, `speed` or `d_factor`) gets that key from the resolved `length_scale`, unless `engine_params` or `extra` names it. When `engine_params` names it, the configured value is the voice's normal pace: a call that changes the length scale scales it by the same ratio, and the `inference` block's `length_scale` does not change it. A key named in `extra` wins.
+An engine with a speed key of its own (`pace`, `speed` or `d_factor`) gets that key from the resolved `length_scale`, unless `engine_params` or `extra` names it. A key with a `None` value does not name it. When `engine_params` names it, the configured value is the voice's normal pace: a call that changes the length scale scales it by the same ratio, and the `inference` block's `length_scale` does not change it. A key named in `extra` wins.
 
 ## Part 2: Name list
 

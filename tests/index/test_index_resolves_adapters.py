@@ -33,7 +33,7 @@ def _resolve(index: Dict[str, dict]) -> Tuple[int, List[str]]:
             patch.object(voice, "check_revision_packages"):
         for voice_id, entry in index.items():
             try:
-                config = SimpleNamespace(lang_code=entry["lang"], engine=Engine(entry["engine"]))
+                config = SimpleNamespace(lang_code=entry["lang"], engine=Engine(entry["engine"]), engine_params={})
                 tts = voice.TTSVoice(session=None, config=config, phonemizer=MagicMock())
             except (ValueError, LookupError) as e:
                 failures.append(f"{voice_id}: {e}")
@@ -73,7 +73,7 @@ class TestIndexResolvesAdapters(unittest.TestCase):
                 patch.object(voice, "start_provenance_check", return_value=None), \
                 patch.object(voice, "check_revision_packages"), \
                 patch.object(VitsAdapter, "configure"):
-            config = SimpleNamespace(lang_code="en-US", engine=Engine("vosk"))
+            config = SimpleNamespace(lang_code="en-US", engine=Engine("vosk"), engine_params={})
             tts = voice.TTSVoice(session=None, config=config, phonemizer=MagicMock())
         lookup.assert_called_once_with("vosk")
         self.assertIs(type(tts.adapter), VitsAdapter)

@@ -370,7 +370,9 @@ class TestSynthesisPipelineWiring(unittest.TestCase):
         from phoonnx.config import Alphabet
 
         v = TTSVoice.__new__(TTSVoice)
-        v.config = MagicMock(sample_rate=22050, alphabet=Alphabet.IPA)
+        v.config = MagicMock(sample_rate=22050, alphabet=Alphabet.IPA, engine_params={},
+                             noise_scale=None, length_scale=None, noise_w_scale=None)
+        v._engine_defaults = {}
         v.phonetic_spellings = None
         return v
 

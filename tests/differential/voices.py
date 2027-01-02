@@ -150,6 +150,12 @@ def vits_native(folder):
     return _write_voice(folder, _native(inference=_inference(0.5, 1.1, 0.7)))
 
 
+def vits_unset(folder):
+    """A ``null`` length scale in ``engine_params``, over one in the ``inference`` block."""
+    return _write_voice(folder, _native(inference=_inference(0.5, 1.3, 0.7),
+                                        engine_params={"length_scale": None}))
+
+
 def vits_speakers(folder):
     """No ``inference`` block. The own language and the default speaker are not id 0."""
     return _write_voice(folder, _native(num_speakers=3, num_langs=2, speaker_id_map={"a": 0, "b": 1, "c": 2},
@@ -230,7 +236,7 @@ def tinyvoca_vanya(folder):
 
 # A new engine is one builder, ``(folder) -> (model_path, config_path)``, and one row here.
 VOICES = {"vits-native": vits_native, "vits-speakers": vits_speakers, "vits-piper": vits_piper,
-          "vits-streaming": vits_streaming, "vits-espeak": vits_espeak,
+          "vits-unset": vits_unset, "vits-streaming": vits_streaming, "vits-espeak": vits_espeak,
           "tinyvoca-vanya": tinyvoca_vanya}
 
 # the voices whose phonemizer a machine may lack, and a text that shows whether it runs
@@ -274,6 +280,8 @@ def calls_of(voice_name):
         voice, doc, on_mark if "<mark" in doc else None) for name, doc in SSML.items()})
     calls["slow"] = lambda voice, _: speak(voice, "Hello there, world.",
                                            {"length_scale": 1.5, "noise_scale": 0.3, "noise_w_scale": 0.9})
+    calls["unset extra"] = lambda voice, _: speak(voice, "Hello there, world.",
+                                                  {"length_scale": 1.5, "extra": {"length_scale": None}})
     calls["stream"] = lambda voice, _: stream(voice, (HELLO + " ") * 2)
     # peak normalisation, on by default, gives one chunk per sentence: with it off the parts show
     calls["stream parts"] = lambda voice, _: stream(voice, (HELLO + " ") * 2, {"audio": {"normalize": False}})
