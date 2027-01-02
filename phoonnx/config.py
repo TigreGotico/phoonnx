@@ -1,4 +1,5 @@
 import copy
+import numbers
 import os
 from dataclasses import asdict, dataclass, field, fields
 from enum import Enum
@@ -488,6 +489,15 @@ def _as_group(group: type, value: Any) -> Any:
     return group(**value) if isinstance(value, Mapping) else value
 
 
+def _id_or_name(field_name: str, value):
+    """An integer id as ``int``, a name as it is. A bool or a float is neither."""
+    if value is None or isinstance(value, str):
+        return value
+    if isinstance(value, numbers.Integral) and not isinstance(value, bool):
+        return int(value)
+    raise TypeError(f"{field_name} is an integer id or a name, not {value!r}")
+
+
 @dataclass(frozen=True, kw_only=True)
 class SynthesisConfig:
     """What one synthesis call asks for. A ``None`` takes the voice's own value."""
@@ -551,6 +561,8 @@ class SynthesisConfig:
                 raise HookError(f"hooks is a list: give [hook], not {self.hooks!r}")
             object.__setattr__(self, "hooks", tuple(self.hooks))
         object.__setattr__(self, "stages", _as_group(Stages, self.stages))
+        object.__setattr__(self, "speaker", _id_or_name("speaker", self.speaker))
+        object.__setattr__(self, "language", _id_or_name("language", self.language))
         object.__setattr__(self, "reference", _as_group(SpeakerReference, self.reference))
         if isinstance(self.audio, Mapping):
             audio = dict(self.audio)
