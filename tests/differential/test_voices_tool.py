@@ -70,7 +70,7 @@ def test_every_voice_speaks_plain_text():
     records = voices.make_records("/ plain")
     assert sorted(records) == sorted(f"{name} / plain" for name in (
         "vits-native", "vits-speakers", "vits-piper", "vits-streaming", "vits-espeak",
-        "tinyvoca-vanya"))
+        "tinyvoca-vanya", "vits-unset"))
     for name, record in records.items():
         if "skipped" not in record:
             assert "error" not in record, (name, record["error"])
