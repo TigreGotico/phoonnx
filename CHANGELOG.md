@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.10.0a1](https://github.com/TigreGotico/phoonnx/tree/15.10.0a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.9.3a1...15.10.0a1)
+
+**Merged pull requests:**
+
+- feat: a hook sees the phonemizer and its language; the OVOS plugin takes hooks [\#1799](https://github.com/TigreGotico/phoonnx/pull/1799) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.9.3a1](https://github.com/TigreGotico/phoonnx/tree/15.9.3a1) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.9.2a1...15.9.3a1)
