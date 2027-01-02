@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how to load an OptiSpeech voice, control duration, pitch and energy, and train one
-source: phoonnx/engines/optispeech.py, phoonnx/engines/optispeech_config.py, phoonnx_train/engines/optispeech.py, phoonnx/voice_index/optispeech.json
+source: phoonnx/engines/optispeech.py, phoonnx/formats/optispeech_config.py, phoonnx_train/engines/optispeech.py, phoonnx/voice_index/optispeech.json
 generated: no
 verify: .venv/bin/python -c "import re,sys,json; from phoonnx.engines.optispeech import OptiSpeechAdapter as A; from phoonnx_train.engines.optispeech import _QUALITY_PRESETS as Q; p=open('docs/training/engines/optispeech.md').read().replace(chr(96),''); d={k:float(v) for k,v in re.findall(r'^\| ([a-z_]+) \| ([\d.]+) \| [A-Z]',p,re.M)}; q={r[0]:tuple(map(int,r[1:])) for r in re.findall(r'^\| ([\w-]+) \| (\d+) \| (\d+) / (\d+) \| (\d+) / (\d+) \|',p,re.M)}; ids=set(re.findall(r'^\| (hf_community/[\w/-]+) \|',p,re.M)); sys.exit(0 if d==A().default_params() and q=={k:(v['dim'],v['encoder_num_layers'],v['decoder_num_layers'],v['vocoder_dim'],v['vocoder_num_layers']) for k,v in Q.items()} and ids==set(json.load(open('phoonnx/voice_index/optispeech.json'))) else 1)"
 see: ../training.md, ../export.md, ../../engines.md
@@ -49,7 +49,7 @@ OptiSpeech stores its config in the ONNX model under the `inference` metadata ke
 ```python
 import onnxruntime as ort
 from phoonnx.engines.optispeech import OptiSpeechAdapter
-from phoonnx.engines.optispeech_config import voice_config_from_optispeech_meta
+from phoonnx.formats.optispeech_config import voice_config_from_optispeech_meta
 
 sess = ort.InferenceSession("model.onnx")
 meta = OptiSpeechAdapter().parse_onnx_meta(sess)

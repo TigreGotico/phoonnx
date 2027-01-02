@@ -37,6 +37,27 @@ with open(os.path.join(os.path.dirname(__file__), "default_voices.json"), encodi
 
 __all__ = ["PhoonnxTTSPlugin", "VoiceExceedsMemoryBudget"]
 
+# Old option keys and the one name that is read.
+RENAMED = {
+    "noise-scale": "noise_scale",
+    "length-scale": "length_scale",
+    "noise_w": "noise_w_scale",
+    "noise-w": "noise_w_scale",
+    "providers": "onnx_providers",
+    "enable_phonetic_spelling": "enable_phonetic_spellings",
+    "ref_wav": "speaker_reference",
+    "clone_voice": "speaker_reference",
+    "ref_text": "speaker_reference_text",
+    "ref_lang": "speaker_reference_lang",
+}
+
+
+def _report_renamed(options) -> None:
+    """Log one error for each old key of *options* whose new key is absent."""
+    for old, new in RENAMED.items():
+        if old in options and new not in options:
+            LOG.error(f"`{old}` is not read: use `{new}`")
+
 
 class PhoonnxTTSPlugin(TTS):
     """Interface to Phoonnx TTS."""
@@ -52,6 +73,7 @@ class PhoonnxTTSPlugin(TTS):
         	config (dict | None): Optional configuration passed to the base TTS initializer.
         """
         super().__init__(config=config)
+        _report_renamed(self.config)
         # The base class keeps SSML whole (and strips tags it does not list) only when
         # "speak" is among the supported tags; synthesize_ssml reads them.
         self.ssml_tags = list(SUPPORTED_TAGS)
@@ -118,38 +140,16 @@ class PhoonnxTTSPlugin(TTS):
                 LOG.error(f"pinned voice '{name}' failed to load: {e}")
         return resolved
 
-    def _cfg_opt(self, default, *keys):
-        """
-        Read a synthesis option from the plugin config, accepting any of the
-        given key aliases.
-
-        Historically some option keys drifted from what the docs advertise
-        (e.g. ``noise-scale`` vs ``noise_scale``). The documented underscore
-        names are listed first; legacy hyphenated names are kept as fallbacks
-        so existing configs keep working.
-
-        Parameters:
-            default: Value returned when none of the keys are present.
-            *keys (str): Config keys to try, in priority order.
-
-        Returns:
-            The first present config value, otherwise ``default``.
-        """
-        for key in keys:
-            if key in self.config:
-                return self.config[key]
-        return default
-
     def _providers(self) -> Optional[List[str]]:
         """
         Read the ONNX Runtime execution providers from the plugin config.
 
-        ``onnx_providers`` (or ``providers``) takes an ordered list, e.g.
+        ``onnx_providers`` takes an ordered list, e.g.
         ``["ROCMExecutionProvider", "CPUExecutionProvider"]``; a bare string is
         accepted for a single provider. Unset, providers come from
         ``PHOONNX_ONNX_PROVIDERS`` or auto-detection.
         """
-        providers = self._cfg_opt(None, "onnx_providers", "providers")
+        providers = self.config.get("onnx_providers")
         if isinstance(providers, str):
             return [providers]
         return list(providers) if providers else None
@@ -181,8 +181,8 @@ class PhoonnxTTSPlugin(TTS):
             when nothing is configured (the engine then uses the voice's own
             speaker, or speaker 0 when the voice names none).
         """
-        spk = requested if requested is not None else self._cfg_opt(
-            None, "speaker_id", "speaker")
+        spk = requested if requested is not None else self.config.get(
+            "speaker_id", self.config.get("speaker"))
         if spk is None or isinstance(spk, bool):  # bools are ints in python
             return None
         if isinstance(spk, int):
@@ -407,6 +407,7 @@ class PhoonnxTTSPlugin(TTS):
         """
         # The base class fills in the configured voice only when the key is absent.
         kwargs = dict(kwargs or {})
+        _report_renamed(kwargs)
         if not kwargs.get("voice"):
             kwargs.pop("voice", None)
         ctxt = super()._get_ctxt(kwargs)
@@ -416,9 +417,9 @@ class PhoonnxTTSPlugin(TTS):
             ctxt.voice = f"{ctxt.voice}#int8"
         reference = tuple(
             kwargs.get(key) for key in
-            ("speaker_reference", "ref_wav",
-             "speaker_reference_text", "ref_text",
-             "speaker_reference_lang", "ref_lang",
+            ("speaker_reference",
+             "speaker_reference_text",
+             "speaker_reference_lang",
              "speaker_id", "speaker",
              "length_scale", "noise_scale", "noise_w_scale"))
         # added only when set, so the identity of a call without a style stays the same
@@ -474,7 +475,6 @@ class PhoonnxTTSPlugin(TTS):
     def get_tts(self, sentence, wav_file, lang=None, voice=None,
                 speaker_reference=None, speaker_reference_text=None,
                 speaker_reference_lang=None,
-                ref_wav=None, ref_text=None, ref_lang=None,
                 speaker_id=None, speaker=None,
                 length_scale=None, noise_scale=None, noise_w_scale=None, style=None):
         """
@@ -491,8 +491,6 @@ class PhoonnxTTSPlugin(TTS):
             speaker_reference_text (str, optional): What the reference clip says.
                 In-context engines such as ZipVoice need it.
             speaker_reference_lang (str, optional): Language of that transcription.
-            ref_wav, ref_text, ref_lang: short aliases for the three above,
-                matching the config key aliases.
             speaker_id (int or str, optional): Speaker index of a multi-speaker
                 voice; ``speaker`` names one through the voice's speaker map.
             length_scale, noise_scale, noise_w_scale (float or str, optional):
@@ -509,11 +507,6 @@ class PhoonnxTTSPlugin(TTS):
         Returns:
             tuple: (`wav_file`, `phonemes`) where `wav_file` is the path to the written WAV file and `phonemes` is `None` when no phoneme output is produced.
         """
-        # The caller wins over the config; the aliases are equal citizens, so
-        # whichever of the pair was sent is the one that counts.
-        speaker_reference = speaker_reference or ref_wav
-        speaker_reference_text = speaker_reference_text or ref_text
-        speaker_reference_lang = speaker_reference_lang or ref_lang
         # The voice info is read from the manager only after the load, which
         # refreshes it: a configured voice that has never been fetched is not
         # in the catalog until then.
@@ -536,18 +529,18 @@ class PhoonnxTTSPlugin(TTS):
             # zero-shot voice cloning. A path to a reference wav; cloning engines turn
             # it into the conditioning signal. In-context engines (ZipVoice) also need
             # the reference's transcription + its language, e.g.:
-            #   {"ref_wav": "ref.wav", "ref_text": "olá tudo bem",
-            #    "ref_lang": "pt"}   ->   clone a Portuguese voice speaking English
+            #   {"speaker_reference": "ref.wav",
+            #    "speaker_reference_text": "olá tudo bem",
+            #    "speaker_reference_lang": "pt"}
+            #   ->   clone a Portuguese voice speaking English
+            # the caller wins over the config
             reference = SpeakerReference(
-                audio=speaker_reference or self._cfg_opt(
-                    None, "speaker_reference", "ref_wav", "clone_voice"),
-                text=speaker_reference_text or self._cfg_opt(
-                    None, "speaker_reference_text", "ref_text"),
-                lang=speaker_reference_lang or self._cfg_opt(
-                    None, "speaker_reference_lang", "ref_lang"))
+                audio=speaker_reference or self.config.get("speaker_reference"),
+                text=speaker_reference_text or self.config.get("speaker_reference_text"),
+                lang=speaker_reference_lang or self.config.get("speaker_reference_lang"))
             spoken = lang or (self.lang if voice_info.langs else None)
             asked_of_many = lang and voice_info.langs
-            style = style or self._cfg_opt(None, "style")
+            style = style or self.config.get("style")
             synth_params = SynthesisConfig(
                 extra={"style": style} if style else {},
                 # A voice of a model that is told its language as a tag (SuperTonic), or a
@@ -561,24 +554,20 @@ class PhoonnxTTSPlugin(TTS):
                 # voices, which only have speaker 0.
                 speaker=self._resolve_speaker(
                     voice_info, speaker_id if speaker_id is not None else speaker),
-                phonetic_spellings=self._cfg_opt(
-                    True,
-                    "enable_phonetic_spellings", "enable_phonetic_spelling"),
-                hooks=self._cfg_opt((), "hooks"),
+                phonetic_spellings=self.config.get("enable_phonetic_spellings", True),
+                hooks=self.config.get("hooks", ()),
                 stages=Stages(
-                    diacritize=self._cfg_opt(
-                        voice_info.config.add_diacritics,  # arabic and hebrew only
-                        "add_diacritics"),
-                    chunk=self._cfg_opt(None, "chunk")),
-                noise_scale=float(noise_scale) if noise_scale is not None else self._cfg_opt(
-                    None,  # unset: the loaded voice's own default
-                    "noise_scale", "noise-scale"),
-                length_scale=float(length_scale) if length_scale is not None else self._cfg_opt(
-                    None,  # unset: the loaded voice's own default
-                    "length_scale", "length-scale"),
-                noise_w_scale=float(noise_w_scale) if noise_w_scale is not None else self._cfg_opt(
-                    None,  # unset: the loaded voice's own default
-                    "noise_w_scale", "noise_w", "noise-w"),
+                    diacritize=self.config.get(
+                        "add_diacritics",
+                        voice_info.config.add_diacritics),  # arabic and hebrew only
+                    chunk=self.config.get("chunk")),
+                # an unset scale is the loaded voice's own default
+                noise_scale=float(noise_scale) if noise_scale is not None
+                else self.config.get("noise_scale"),
+                length_scale=float(length_scale) if length_scale is not None
+                else self.config.get("length_scale"),
+                noise_w_scale=float(noise_w_scale) if noise_w_scale is not None
+                else self.config.get("noise_w_scale"),
                 reference=reference if reference != SpeakerReference() else None,
                 # optional post-synthesis audio super-resolution (audiosronnx), off unless
                 # switched on in mycroft.conf. The core TTSVoice loads the engine lazily and
@@ -589,10 +578,10 @@ class PhoonnxTTSPlugin(TTS):
                 # target_loudness: a loudness in LUFS, with room above the peaks. Unset, each
                 # sentence is scaled to the full sample range.
                 audio=AudioPost(
-                    target_loudness=self._cfg_opt(None, "target_loudness"),
-                    super_resolution=bool(self._cfg_opt(False, "super_resolution")),
-                    super_resolution_model=self._cfg_opt(None, "super_resolution_model"),
-                    stretch_pace=bool(self._cfg_opt(False, "stretch_pace"))),
+                    target_loudness=self.config.get("target_loudness"),
+                    super_resolution=bool(self.config.get("super_resolution", False)),
+                    super_resolution_model=self.config.get("super_resolution_model"),
+                    stretch_pace=bool(self.config.get("stretch_pace", False))),
             )
             # Written beside the target and moved into place only once the
             # synthesis has finished. Opening the target directly creates it
