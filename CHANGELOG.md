@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.9.3a1](https://github.com/TigreGotico/phoonnx/tree/15.9.3a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.9.2a1...15.9.3a1)
+
+**Merged pull requests:**
+
+- fix\(providers\): the default thread count follows the CPU limit of the process [\#1741](https://github.com/TigreGotico/phoonnx/pull/1741) ([goldyfruit](https://github.com/goldyfruit))
+
 ## [15.9.2a1](https://github.com/TigreGotico/phoonnx/tree/15.9.2a1) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.9.1a2...15.9.2a1)
@@ -350,10 +358,6 @@
 ## [15.3.5a3](https://github.com/TigreGotico/phoonnx/tree/15.3.5a3) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.5a2...15.3.5a3)
-
-**Merged pull requests:**
-
-- refactor\(scripts\): the repository tools are in scripts/ [\#1673](https://github.com/TigreGotico/phoonnx/pull/1673) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.5a2](https://github.com/TigreGotico/phoonnx/tree/15.3.5a2) (2026-12-30)
 
