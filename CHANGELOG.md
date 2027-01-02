@@ -1,5 +1,25 @@
 # Changelog
 
+## [15.9.0a1](https://github.com/TigreGotico/phoonnx/tree/15.9.0a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.8.3a2...15.9.0a1)
+
+## [15.8.3a2](https://github.com/TigreGotico/phoonnx/tree/15.8.3a2) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.8.3a1...15.8.3a2)
+
+## [15.8.3a1](https://github.com/TigreGotico/phoonnx/tree/15.8.3a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.8.2a1...15.8.3a1)
+
+**Merged pull requests:**
+
+- fix\(alignment\): the sample counts follow voice conversion and super-resolution [\#1794](https://github.com/TigreGotico/phoonnx/pull/1794) ([goldyfruit](https://github.com/goldyfruit))
+
+## [15.8.2a1](https://github.com/TigreGotico/phoonnx/tree/15.8.2a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.8.1a1...15.8.2a1)
+
 ## [15.8.1a1](https://github.com/TigreGotico/phoonnx/tree/15.8.1a1) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.8.0a1...15.8.1a1)
@@ -308,8 +328,6 @@
 - refactor\(scripts\): the repository tools are in scripts/ [\#1673](https://github.com/TigreGotico/phoonnx/pull/1673) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - docs\(engines\): the two kinds of engine and their shared modules [\#1671](https://github.com/TigreGotico/phoonnx/pull/1671) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - test\(ssml\): measure the cost of the reader with the garbage collector off [\#1665](https://github.com/TigreGotico/phoonnx/pull/1665) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor\(engines\): the adapter gives the config engine and the tokenizer file of a voice [\#1660](https://github.com/TigreGotico/phoonnx/pull/1660) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor\(ssml\): the renderer of SSML pieces is phoonnx/ssml/render.py [\#1657](https://github.com/TigreGotico/phoonnx/pull/1657) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.5a2](https://github.com/TigreGotico/phoonnx/tree/15.3.5a2) (2026-12-30)
 

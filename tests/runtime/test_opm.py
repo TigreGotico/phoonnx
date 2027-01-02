@@ -503,6 +503,11 @@ class TestSuperResolutionConfigThreading(unittest.TestCase):
         self.assertIs(self._synthesize().audio.stretch_pace, False)
         self.assertIs(self._synthesize({"stretch_pace": True}).audio.stretch_pace, True)
 
+    def test_target_loudness_is_read_from_the_config(self):
+        """A sentence at the full sample range clips in a player that resamples it."""
+        self.assertIsNone(self._synthesize().audio.target_loudness)
+        self.assertEqual(self._synthesize({"target_loudness": -18.0}).audio.target_loudness, -18.0)
+
     def test_mycroft_conf_block_reaches_synthesis_config(self):
         """Exactly the keys a user would write under
         ``tts/ovos-tts-plugin-phoonnx`` in mycroft.conf."""

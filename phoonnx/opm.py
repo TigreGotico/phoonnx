@@ -586,7 +586,10 @@ class PhoonnxTTSPlugin(TTS):
                 # chunk, so the WAV header follows.
                 # stretch_pace: an engine that cannot change its pace (Orpheus, Llasa, ...)
                 # follows length_scale and SSML rate by a time stretch; off unless asked for.
+                # target_loudness: a loudness in LUFS, with room above the peaks. Unset, each
+                # sentence is scaled to the full sample range.
                 audio=AudioPost(
+                    target_loudness=self._cfg_opt(None, "target_loudness"),
                     super_resolution=bool(self._cfg_opt(False, "super_resolution")),
                     super_resolution_model=self._cfg_opt(None, "super_resolution_model"),
                     stretch_pace=bool(self._cfg_opt(False, "stretch_pace"))),
