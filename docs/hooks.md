@@ -158,7 +158,7 @@ hook serves each voice that reads a mark better as another:
 
 eSpeak misreads some English words: it gives `husband` the `s` of `sit`, and `algorithm` the `th` of `thin`.
 `correct` of `scriptconv_copyleft.espeak_corrections` gives these words their right phonemes. It needs the text and the
-phonemes of an utterance, and a symbols hook has both. It has words for two eSpeak voices, `en-us` and `en-gb-x-rp`:
+phonemes of an utterance, and a symbols hook has both. Its English words are for two eSpeak voices, `en-us` and `en-gb-x-rp`:
 
 ```text
 from scriptconv_copyleft.espeak_corrections import correct
@@ -179,8 +179,8 @@ The hook leaves an utterance as it is:
 - when another phonemizer reads the text.
 - when `context.text` is empty or `None`, or when a symbol has more than one character: the words and the phonemes
   cannot be matched then.
-- when eSpeak reads with a voice other than `en-us` and `en-gb-x-rp`. The languages `en-US` and `en-GB` have these two.
-  `en`, `en-AU` and `en-IN` read with the voice `en-gb`, which has no words.
+- when `correct` has nothing for the eSpeak voice. Of the English ones it has `en-us` and `en-gb-x-rp`, which read
+  `en-US` and `en-GB`. `en`, `en-AU` and `en-IN` read with `en-gb`, and nothing is corrected there.
 
 It takes the language from `context.phonemizer_lang`, because a voice config can give eSpeak another language than the
 one of the voice.

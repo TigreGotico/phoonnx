@@ -9,7 +9,7 @@ from phoonnx.config import SynthesisConfig
 from phoonnx.errors import HookError
 from tests.runtime.test_hooks import voice
 
-pytest.importorskip("scriptconv_copyleft.espeak_corrections")
+pytest.importorskip("scriptconv_copyleft.espeak_corrections.en")  # the releases before the English words have no such module
 pytestmark = pytest.mark.skipif(not shutil.which("espeak-ng"), reason="needs the espeak-ng program")
 
 PAGE = Path(__file__).resolve().parents[2] / "docs" / "hooks.md"
@@ -51,7 +51,7 @@ def test_the_hook_corrects_what_espeak_misreads(lang, text, misread, right):
     assert corrected_texts == texts
 
 
-@pytest.mark.parametrize("lang, text", [("fr-FR", "Il a cent ans."), ("en-AU", "My husband, Tom.")])
+@pytest.mark.parametrize("lang, text", [("de-DE", "Mein Mann ist da."), ("en-AU", "My husband, Tom.")])
 def test_the_hook_changes_nothing_for_a_voice_of_espeak_with_no_words(lang, text):
     assert read(lang, text, espeak_sounds) == read(lang, text)
 
