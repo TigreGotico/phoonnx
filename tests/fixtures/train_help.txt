@@ -1,0 +1,105 @@
+Usage: python -m phoonnx_train.train [OPTIONS]
+
+Options:
+  --dataset-dir DIRECTORY         Path to pre-processed dataset directory
+                                  [required]
+  --engine TEXT                   TTS architecture to train (default: vits)
+  --checkpoint-epochs INTEGER     Save checkpoint every N epochs (default: 1)
+  --keep-checkpoints INTEGER RANGE
+                                  Keep the newest N periodic checkpoints; -1
+                                  keeps every checkpoint (default: 3)  [x>=-1]
+  --quality TEXT                  Quality/size of model (default: medium)
+  --resume-from-checkpoint TEXT   Load an existing checkpoint and resume
+                                  training
+  --weights-only                  Take only the weights of the checkpoint to
+                                  resume from: the optimizer state, the epoch
+                                  and the step count start again
+  --resume-from-single-speaker-checkpoint TEXT
+                                  Convert a single-speaker checkpoint to
+                                  multi-speaker
+  --seed INTEGER                  Random seed
+  --max-epochs INTEGER
+  --devices TEXT
+  --accelerator TEXT
+  --default-root-dir DIRECTORY
+  --precision TEXT
+  --batch-size INTEGER
+  --validation-split FLOAT
+  --num-workers INTEGER
+  --log-audio-samples / --no-log-audio-samples
+                                  Log synthesized validation audio samples to
+                                  the logger each epoch (requires a
+                                  TensorBoard logger)
+  --discard-encoder
+  --input-layer [ids|residual|composition]
+                                  VITS text-encoder input: an embedding per id
+                                  (default), or a projection of the feature
+                                  table plus a learned vector per id
+                                  (residual) or per base symbol and mark
+                                  (composition)
+  --input-features FILE           features.json table for the residual or
+                                  composition input layer; it must be made
+                                  from the dataset config's phoneme_id_map
+  --c-ctc FLOAT                   PhoneVITS: weight of the IPA head CTC loss
+                                  (default: 0.1)
+  --c-cons FLOAT                  PhoneVITS: weight of the text/IPA
+                                  consistency loss (default: 0.1)
+  --cons-warmup-steps INTEGER     PhoneVITS: steps of the linear ramp of the
+                                  consistency weight (default: 0, no ramp)
+  --cons-every-n INTEGER          PhoneVITS: compute the consistency loss
+                                  every N steps (default: 1)
+  --freeze-backbone               PhoneVITS: train only the text encoder, the
+                                  duration predictor and the IPA head; the
+                                  decoder, flow, posterior encoder and
+                                  embeddings stay fixed, with no
+                                  discriminator. Needs a warm start
+  --duration-start-step INTEGER   PhoneVITS: the duration loss counts from
+                                  this step; needs the frozen backbone
+                                  (default: 0)
+  --consistency-teacher FILE      PhoneVITS: a VITS checkpoint whose frozen
+                                  text encoder gives the target of the
+                                  consistency loss. It reads each row as
+                                  teacher_ids, in its own tokenization
+  --init-phone-emb-from-checkpoint
+                                  PhoneVITS: start the input layer from the
+                                  text embedding rows of the VITS warm-start
+                                  checkpoint: fit the feature projection to
+                                  the rows of the phone segments, and keep
+                                  what the fit misses in the residual rows.
+                                  Needs a warm start
+  --checkpoint-config FILE        PhoneVITS: config.json with the
+                                  phoneme_id_map of the warm-start VITS
+                                  checkpoint, when it does not record its
+                                  symbols
+  --residual-dropout FLOAT RANGE  PhoneVITS: probability that the residual row
+                                  of a phone position is zeroed in training,
+                                  so that the features alone also give a
+                                  usable input (default: 0.1)  [0.0<=x<1.0]
+  --feature-dropout FLOAT RANGE   PhoneVITS: probability that one feature
+                                  value is zeroed in training (default: 0.0)
+                                  [0.0<=x<1.0]
+  --modality-probs TEXT           PhoneVITS: probabilities of text, IPA and
+                                  mixed input (default: 0.4,0.3,0.3)
+  --mix-word-ratio TEXT           PhoneVITS: range of the fraction of words a
+                                  mixed input replaces (default: 0.3,0.5)
+  --eval-sentences FILE           Held-out sentences file (one per line);
+                                  enables in-training scoring
+  --eval-every INTEGER            Score the newest checkpoint every N epochs
+                                  (0 = off, default)
+  --early-stop-patience INTEGER   Stop after this many scored epochs without
+                                  improvement (0 = off)
+  --eval-speaker-ref-dir DIRECTORY
+                                  Reference-speaker wav dir enabling the
+                                  speaker-similarity gate
+  --min-spk-sim FLOAT             Similarity gate floor for best-checkpoint
+                                  selection
+  --eval-speaker-id INTEGER       Speaker id used for in-training evaluation
+                                  synthesis on multi-speaker models (default:
+                                  None = engine default voice)
+  --eval-seed INTEGER             Base seed for per-utterance evaluation
+                                  synthesis (default: 1234)
+  --compile                       Compile the model with torch.compile for
+                                  faster training (default: False)
+  --compile-mode [default|reduce-overhead|max-autotune|max-autotune-no-cudagraphs]
+                                  torch.compile mode (default: default)
+  --help                          Show this message and exit.

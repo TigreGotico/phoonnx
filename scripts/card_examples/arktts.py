@@ -1,0 +1,117 @@
+"""The ArkTTS example."""
+import json
+from typing import Any, Dict, Optional
+
+from .common import UnsupportedExample, hub, write_wav
+
+
+_ARKTTS_FEEDS = {"model": ({"codes", "input_pos"}, {"logits", "slow_hidden"}),
+                 "fast_ar_path": ({"slow_hidden", "token_id", "use_slow_hidden", "input_pos"}, {"logits"}),
+                 "codec_decoder_path": ({"codes"}, set())}
+
+
+def arktts(config: Dict[str, Any], files: Dict[str, Any], *, repo_id: str, text: Optional[str]) -> str:
+    for key, (inputs, outputs) in _ARKTTS_FEEDS.items():
+        if key not in files:
+            raise UnsupportedExample(f"an ArkTTS voice with no {key}")
+        if "inputs" in files[key] and not (inputs <= set(files[key]["inputs"]) and outputs <= set(files[key]["outputs"])):
+            raise UnsupportedExample(f"ArkTTS {files[key]['file']} has inputs {sorted(files[key]['inputs'])}")
+    for key in ("bpe_tokenizer_path", "voice_codes_path"):
+        if key not in files:
+            raise UnsupportedExample(f"an ArkTTS voice with no {key}")
+    sentence = json.dumps(text, ensure_ascii=False) if text else f'"..."  # a sentence in {config.get("lang")}'
+    return "\n".join([
+        '# pip install onnxruntime numpy huggingface_hub "tokenizers>=1.0"',
+        "import json",
+        "import wave",
+        "",
+        "import numpy as np",
+        "import onnxruntime",
+        "from huggingface_hub import hf_hub_download",
+        "from tokenizers import Tokenizer",
+        "",
+        f'repo = "{repo_id}"',
+        f"tokenizer = Tokenizer.from_file({hub(files['bpe_tokenizer_path'], repo_id)}).compile()",
+        f"slow = onnxruntime.InferenceSession({hub(files['model'], repo_id)})  # one token per frame: codebook 0",
+        f"fast = onnxruntime.InferenceSession({hub(files['fast_ar_path'], repo_id)})  # codebooks 1 to 9 of the frame",
+        f"decoder = onnxruntime.InferenceSession({hub(files['codec_decoder_path'], repo_id)})",
+        "# the voice is the codec codes (10 codebooks) of a short clip and what the clip says; to clone",
+        "# your own voice, encode a clip with the upstream ArkTTS codec encoder into the same JSON",
+        f"voice = json.load(open({hub(files['voice_codes_path'], repo_id)}, encoding=\"utf-8\"))",
+        'reference, speaker = np.array(voice["codes"]), voice["reference_text"].strip()',
+        'if "<|speaker:" not in speaker:',
+        '    speaker = "<|speaker:0|>" + speaker',
+        "",
+        f"text = {sentence}",
+        "# each part is encoded on its own, as upstream builds the prompt",
+        'prefix = ["<|im_start|>system\\n", "convert the provided text to speech reference to the following:\\n\\nText:\\n",',
+        '          speaker, "\\n\\nSpeech:\\n"]',
+        'suffix = ["<|im_end|>\\n", "<|im_start|>user\\n", " ".join(text.split()), "<|im_end|>\\n", "<|im_start|>assistant\\n<|voice|>"]',
+        "prefix, suffix = ([i for part in parts for i in tokenizer.encode(part).ids] for parts in (prefix, suffix))",
+        "semantic = 151678  # the text vocabulary id of codebook-0 value 0",
+        "ids = prefix + [semantic + c for c in reference[0]] + suffix",
+        "step = np.zeros((1, 11, len(ids)), np.int64)  # row 0: the tokens; rows 1-10: the reference codes under them",
+        "step[0, 0] = ids",
+        "step[0, 1:, len(prefix):len(prefix) + reference.shape[1]] = reference",
+        "",
+        "temperature, top_k, top_p = 0.8, 50, 0.95  # the model cards' settings: greedy decoding loops",
+        "rng = np.random.default_rng()",
+        "",
+        "",
+        "def nucleus(logits, top_p):  # upstream's order: top-k and top-p on the raw logits, before temperature",
+        '    order = np.argsort(-logits, kind="stable")',
+        "    p = np.exp(logits[order] - logits[order].max())",
+        "    drop = (np.cumsum(p / p.sum()) > top_p) | (np.arange(logits.size) >= top_k)",
+        "    drop[0] = False",
+        "    kept = logits.copy()",
+        "    kept[order[drop]] = -np.inf",
+        "    return kept",
+        "",
+        "",
+        "def draw(scores):",
+        "    p = np.exp(scores - scores.max())",
+        "    return int(rng.choice(p.size, p=p / p.sum()))",
+        "",
+        "",
+        "def window_cache(session):  # a fixed window: each step writes its keys and values at its positions",
+        '    return {i.name: np.zeros(i.shape, np.float16 if "16" in i.type else np.float32)',
+        '            for i in session.get_inputs() if i.name.startswith("cache_")}',
+        "",
+        "",
+        "def write(cache, out, positions):",
+        "    for name in cache:",
+        '        kind, layer = name.split("_")[1:]',
+        '        cache[name][:, :, positions] = out[f"{kind}_delta_{layer}"]',
+        "",
+        "",
+        "slow_names, fast_names = [o.name for o in slow.get_outputs()], [o.name for o in fast.get_outputs()]",
+        "cache, positions, window, frames = window_cache(slow), np.arange(len(ids)), [], []",
+        "for _ in range(min(512, 2048 - len(ids))):  # 512 frames: about 24 s",
+        '    out = dict(zip(slow_names, slow.run(None, {"codes": step, "input_pos": positions, **cache})))',
+        "    write(cache, out, positions)",
+        '    logits = out["logits"][0, -1].astype(np.float64)  # 4096 codebook-0 values, then the end of speech',
+        "    first = draw(nucleus(logits, top_p) / temperature)",
+        "    if first != 4096 and semantic + first in window:  # a repeat: draw again, tighter, as upstream",
+        "        first = draw(nucleus(logits, 0.9))",
+        "    if first == 4096:",
+        "        break",
+        '    hidden, fast_cache, frame = out["slow_hidden"][:, -1:], window_cache(fast), [first]',
+        "    for position in range(10):  # position 0 reads the slow hidden state; its logits are not used",
+        "        out = dict(zip(fast_names, fast.run(None, {",
+        "            \"slow_hidden\": hidden if position == 0 else np.zeros_like(hidden),",
+        '            "token_id": np.array([[frame[-1] if position else 0]]),',
+        '            "use_slow_hidden": np.array([position == 0]),',
+        '            "input_pos": np.array([position]), **fast_cache})))',
+        "        write(fast_cache, out, np.array([position]))",
+        "        if position:",
+        '            frame.append(draw(nucleus(out["logits"][0, -1].astype(np.float64), top_p) / temperature))',
+        "    frames.append(frame)",
+        "    window = (window + [semantic + first])[-10:] if window else [0] * 10",
+        "    positions = positions[-1:] + 1",
+        "    step = np.array([semantic + first] + frame).reshape(1, 11, 1)",
+        "",
+        "codes = np.array(frames).T  # (10, frames)",
+        'audio = decoder.run(None, {"codes": codes[None]})[0].reshape(-1)',
+        "",
+        write_wav("44100"),
+    ])

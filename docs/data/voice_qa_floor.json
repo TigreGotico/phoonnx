@@ -1,0 +1,282 @@
+{
+ "fr": {
+  "fleurs": "fr_fr",
+  "tried": [
+   {
+    "model": "nemo-parakeet-tdt-0.6b-v3",
+    "repo": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+    "commit": "14bad591109f9512ad41f964d38c55b3c5d4a67e",
+    "precision": "int8",
+    "clips": 15,
+    "wer": 0.059602649006622516,
+    "cer": 0.016569200779727095,
+    "seconds": 14.2
+   }
+  ],
+  "metric": "wer",
+  "limit": 0.3,
+  "model": "nemo-parakeet-tdt-0.6b-v3",
+  "repo": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+  "commit": "14bad591109f9512ad41f964d38c55b3c5d4a67e",
+  "precision": "int8",
+  "wer": 0.059602649006622516,
+  "cer": 0.016569200779727095,
+  "versions": {
+   "phoonnx": "15.6.19a1",
+   "onnx-asr": "0.13.0",
+   "onnxruntime": "1.32.0",
+   "text2spoken": "0.0.2a347",
+   "scriptconv": "0.0.4a237"
+  },
+  "verified": true,
+  "sentences": [
+   "La professeur Pamela Ferguson, de l’université de Dundee, note que « les journalistes semblent suivre une ligne dangereuse s’ils publient des photos, etc. de suspects ».",
+   "Mais ces plans sont devenus obsolètes presque du jour au lendemain, quand plus de 800 000 soldats de l’Armée rouge de l’Union soviétique sont arrivés et ont créé le front biélorusse et ukrainien après avoir envahi les régions est de la Pologne, violant ainsi le Traité de Paix de Riga, le pacte de non-agression soviéto-polonais, ainsi que d’autres traités internationaux, qu’ils soient bilatéraux ou multilatéraux."
+  ]
+ },
+ "it": {
+  "fleurs": "it_it",
+  "tried": [
+   {
+    "model": "nemo-parakeet-tdt-0.6b-v3",
+    "repo": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+    "commit": "14bad591109f9512ad41f964d38c55b3c5d4a67e",
+    "precision": "int8",
+    "clips": 15,
+    "wer": 0.02425876010781671,
+    "cer": 0.008844953173777315,
+    "seconds": 5.9
+   }
+  ],
+  "metric": "wer",
+  "limit": 0.3,
+  "model": "nemo-parakeet-tdt-0.6b-v3",
+  "repo": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+  "commit": "14bad591109f9512ad41f964d38c55b3c5d4a67e",
+  "precision": "int8",
+  "wer": 0.02425876010781671,
+  "cer": 0.008844953173777315,
+  "versions": {
+   "phoonnx": "15.6.19a1",
+   "onnx-asr": "0.13.0",
+   "onnxruntime": "1.32.0",
+   "text2spoken": "0.0.2a347",
+   "scriptconv": "0.0.4a237"
+  },
+  "verified": true,
+  "sentences": [
+   "Si tratta di spiagge adatte alle famiglie a volte un po' affollate, circondate da un'ampia scelta di negozi. Si può fare il bagno in modo sicuro.",
+   "È collegata, anche se solitamente non li comprende, allo sci touring o allo skimo, che vengono praticati su terreni scoscesi e richiedono sci e scarponi molto più rigidi."
+  ]
+ },
+ "de": {
+  "fleurs": "de_de",
+  "tried": [
+   {
+    "model": "nemo-parakeet-tdt-0.6b-v3",
+    "repo": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+    "commit": "14bad591109f9512ad41f964d38c55b3c5d4a67e",
+    "precision": "int8",
+    "clips": 15,
+    "wer": 0.042328042328042326,
+    "cer": 0.018287243532560213,
+    "seconds": 6.7
+   }
+  ],
+  "metric": "wer",
+  "limit": 0.3,
+  "model": "nemo-parakeet-tdt-0.6b-v3",
+  "repo": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+  "commit": "14bad591109f9512ad41f964d38c55b3c5d4a67e",
+  "precision": "int8",
+  "wer": 0.042328042328042326,
+  "cer": 0.018287243532560213,
+  "versions": {
+   "phoonnx": "15.6.19a1",
+   "onnx-asr": "0.13.0",
+   "onnxruntime": "1.32.0",
+   "text2spoken": "0.0.2a347",
+   "scriptconv": "0.0.4a237"
+  },
+  "verified": true,
+  "sentences": [
+   "Diese Paare können sich für einen Adoptionsplan für ihr Baby entscheiden.",
+   "Am 15. August 1940 fielen die Alliierten in Südfrankreich ein; die Invasion wurde „Operation Dragoon“ genannt."
+  ]
+ },
+ "nl": {
+  "fleurs": "nl_nl",
+  "tried": [
+   {
+    "model": "OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-nl-onnx",
+    "repo": "OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-nl-onnx",
+    "commit": "f1621d8a0df0f69ba3831e9d7d1b345bfb9cead8",
+    "precision": "int8",
+    "clips": 15,
+    "wer": 0.16286644951140064,
+    "cer": 0.06264501160092807,
+    "seconds": 15.2
+   }
+  ],
+  "metric": "wer",
+  "limit": 0.3,
+  "model": "OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-nl-onnx",
+  "repo": "OpenVoiceOS-Model-Exports/yuriyvnv-parakeet-tdt-0.6b-nl-onnx",
+  "commit": "f1621d8a0df0f69ba3831e9d7d1b345bfb9cead8",
+  "precision": "int8",
+  "wer": 0.16286644951140064,
+  "cer": 0.06264501160092807,
+  "versions": {
+   "phoonnx": "15.6.19a1",
+   "onnx-asr": "0.13.0",
+   "onnxruntime": "1.32.0",
+   "text2spoken": "0.0.2a347",
+   "scriptconv": "0.0.4a237"
+  },
+  "verified": true,
+  "sentences": [
+   "De satelliet is de ruimte ingeschoten door een raket. Wetenschappers maken in de ruimte gebruik van telescopen, omdat de dampkring van de aarde een deel van ons licht en beeld vervormt.",
+   "Van het Latijnse civilis, wat burgerlijk betekent, komt de term beschaving, gerelateerd aan het Latijnse civis, wat dan weer voor burger staat, en civitas, hetgeen stad of stadstaat inhoudt; en dat definieert ook op een bepaalde wijze het formaat van de samenleving."
+  ]
+ },
+ "da": {
+  "fleurs": "da_dk",
+  "tried": [
+   {
+    "model": "nemo-parakeet-tdt-0.6b-v3",
+    "repo": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+    "commit": "14bad591109f9512ad41f964d38c55b3c5d4a67e",
+    "precision": "int8",
+    "clips": 15,
+    "wer": 0.21122994652406418,
+    "cer": 0.07602339181286549,
+    "seconds": 5.7
+   }
+  ],
+  "metric": "wer",
+  "limit": 0.3,
+  "model": "nemo-parakeet-tdt-0.6b-v3",
+  "repo": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+  "commit": "14bad591109f9512ad41f964d38c55b3c5d4a67e",
+  "precision": "int8",
+  "wer": 0.21122994652406418,
+  "cer": 0.07602339181286549,
+  "versions": {
+   "phoonnx": "15.6.19a1",
+   "onnx-asr": "0.13.0",
+   "onnxruntime": "1.32.0",
+   "text2spoken": "0.0.2a347",
+   "scriptconv": "0.0.4a237"
+  },
+  "verified": true,
+  "sentences": [
+   "På trods af at Goma er rimelig sikkert, bør alle besøg uden for Goma undersøges, for at forstå de kampe, der finder sted i Nordkivu-provinsen.",
+   "Vilde børn kan have oplevet alvorlig børnemishandling eller traumer, før de blev forladt eller løb bort."
+  ]
+ },
+ "hi": {
+  "fleurs": "hi_in",
+  "tried": [
+   {
+    "model": "onnx-community/whisper-large-v3-turbo",
+    "repo": "onnx-community/whisper-large-v3-turbo",
+    "commit": "20ccdf3fb3c2a33b7f66a4da0ce50b4b1c2db0c0",
+    "precision": "int8",
+    "clips": 15,
+    "wer": 0.291358024691358,
+    "cer": 0.10223835450695705,
+    "seconds": 132.0
+   }
+  ],
+  "metric": "wer",
+  "limit": 0.3,
+  "model": "onnx-community/whisper-large-v3-turbo",
+  "repo": "onnx-community/whisper-large-v3-turbo",
+  "commit": "20ccdf3fb3c2a33b7f66a4da0ce50b4b1c2db0c0",
+  "precision": "int8",
+  "wer": 0.291358024691358,
+  "cer": 0.10223835450695705,
+  "versions": {
+   "phoonnx": "15.6.19a1",
+   "onnx-asr": "0.13.0",
+   "onnxruntime": "1.32.0",
+   "text2spoken": "0.0.2a347",
+   "scriptconv": "0.0.4a237"
+  },
+  "verified": true,
+  "sentences": [
+   "विशेष रूप से सवाना पर बेहतरीन अफ़्रीकी वन्य जीवन को संपूर्ण रूप से देखने के लिए आमतौर पर सफ़ारी शब्द का उपयोग किया जाता है.",
+   "गंभीर मौसम किसी भी खतरनाक मौसमी घटना के लिए वर्गीय शब्द है जिसमें नुकसान, गंभीर सामाजिक व्यवधान, या मानव जीवन की हानि की संभावना है।"
+  ]
+ },
+ "bn": {
+  "fleurs": "bn_in",
+  "tried": [
+   {
+    "model": "onnx-community/whisper-large-v3-turbo",
+    "repo": "onnx-community/whisper-large-v3-turbo",
+    "commit": "20ccdf3fb3c2a33b7f66a4da0ce50b4b1c2db0c0",
+    "precision": "int8",
+    "clips": 15,
+    "wer": 0.971875,
+    "cer": 0.3514908256880734,
+    "seconds": 186.2
+   }
+  ],
+  "metric": "wer",
+  "limit": 0.3,
+  "model": "onnx-community/whisper-large-v3-turbo",
+  "repo": "onnx-community/whisper-large-v3-turbo",
+  "commit": "20ccdf3fb3c2a33b7f66a4da0ce50b4b1c2db0c0",
+  "precision": "int8",
+  "wer": 0.971875,
+  "cer": 0.3514908256880734,
+  "versions": {
+   "phoonnx": "15.6.19a1",
+   "onnx-asr": "0.13.0",
+   "onnxruntime": "1.32.0",
+   "text2spoken": "0.0.2a347",
+   "scriptconv": "0.0.4a237"
+  },
+  "verified": false,
+  "sentences": [
+   "পুলিশ সুপার চন্দ্র শেখর সোলঙ্কি জানিয়েছিলেন, অভিযুক্তরা মুখ ঢাকা অবস্থায় আদালতে হাজির হয়েছিল।",
+   "সম্ভবত প্রত্যন্ত দ্বীপগুলিতে ক্রেডিট কার্ড গ্রহণ করা হয় না, যদিও ব্রিটিশ এবং মার্কিন যুক্তরাষ্ট্রের মুদ্রা নেওয়া হয়; অর্থ প্রদানের সঠিক পদ্ধতি সম্পর্কে জানার জন্য অগ্রিম ভাবে মালিকদের সাথে যোগাযোগ করুন।"
+  ]
+ },
+ "es": {
+  "fleurs": "es_419",
+  "tried": [
+   {
+    "model": "nemo-parakeet-tdt-0.6b-v3",
+    "repo": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+    "commit": "14bad591109f9512ad41f964d38c55b3c5d4a67e",
+    "precision": "int8",
+    "clips": 15,
+    "wer": 0.03064066852367688,
+    "cer": 0.011325028312570781,
+    "seconds": 6.3
+   }
+  ],
+  "metric": "wer",
+  "limit": 0.3,
+  "model": "nemo-parakeet-tdt-0.6b-v3",
+  "repo": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+  "commit": "14bad591109f9512ad41f964d38c55b3c5d4a67e",
+  "precision": "int8",
+  "wer": 0.03064066852367688,
+  "cer": 0.011325028312570781,
+  "versions": {
+   "phoonnx": "15.6.19a1",
+   "onnx-asr": "0.13.0",
+   "onnxruntime": "1.32.0",
+   "text2spoken": "0.0.2a347",
+   "scriptconv": "0.0.4a237"
+  },
+  "verified": true,
+  "sentences": [
+   "La superficie de la luna se compone de rocas y polvo y su capa exterior se denomina corteza.",
+   "El color del jugo de repollo se verá alterado en función de cuán ácida o básica (alcalina) sea la sustancia química."
+  ]
+ }
+}

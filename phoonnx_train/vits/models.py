@@ -7,8 +7,11 @@ from torch.nn import Conv1d, Conv2d, ConvTranspose1d
 from torch.nn import functional as F
 from torch.nn.utils import remove_weight_norm, spectral_norm, weight_norm
 
+from phoonnx_train.alignment_search import sequence_mask
+
 from . import attentions, commons, modules, monotonic_align
 from .commons import get_padding, init_weights
+from .input_features import make_input_layer
 
 
 class StochasticDurationPredictor(nn.Module):
@@ -60,12 +63,16 @@ class StochasticDurationPredictor(nn.Module):
         if gin_channels != 0:
             self.cond = nn.Conv1d(gin_channels, filter_channels, 1)
 
-    def forward(self, x, x_mask, w=None, g=None, reverse=False, noise_scale=1.0):
+    def forward(self, x, x_mask, w=None, g=None, reverse=False, noise_scale=1.0, h_add=None):
+        """``h_add``: additive conditioning [b, filter_channels, 1 or t], applied
+        where the speaker embedding enters, such as a style embedding."""
         x = torch.detach(x)
         x = self.pre(x)
         if g is not None:
             g = torch.detach(g)
             x = x + self.cond(g)
+        if h_add is not None:
+            x = x + h_add
         x = self.convs(x, x_mask)
         x = self.proj(x) * x_mask
 
@@ -165,6 +172,36 @@ class DurationPredictor(nn.Module):
         return x * x_mask
 
 
+def interp_prosody_frames(prosody, w, n_frames):
+    """Per-token prosody [b, C, t] and durations w [b, 1, t] (frames) -> frame-level
+    [b, C, n_frames], piecewise linear between token centres.
+
+    Channel 0 (log-F0) uses only the voiced tokens (channel 1 above 0.5) as knots,
+    so the contour runs through unvoiced stretches. The other channels use every
+    token that has frames.
+    """
+    b, c, t = prosody.shape
+    out = prosody.new_zeros(b, c, n_frames)
+    frames = torch.arange(n_frames, device=w.device, dtype=prosody.dtype) + 0.5
+    for i in range(b):
+        d = w[i, 0].to(prosody.dtype)
+        centres = torch.cumsum(d, 0) - d / 2
+        has = d > 0
+        for ch in range(c):
+            knots = has & (prosody[i, 1] > 0.5) if ch == 0 and c > 1 else has
+            if knots.sum() == 0:
+                continue
+            xs, ys = centres[knots], prosody[i, ch][knots]
+            if xs.numel() == 1:
+                out[i, ch] = ys[0]
+                continue
+            j = torch.searchsorted(xs, frames).clamp(1, xs.numel() - 1)
+            x0, x1, y0, y1 = xs[j - 1], xs[j], ys[j - 1], ys[j]
+            a = ((frames - x0) / (x1 - x0).clamp_min(1e-6)).clamp(0.0, 1.0)
+            out[i, ch] = y0 + a * (y1 - y0)
+    return out
+
+
 class TextEncoder(nn.Module):
     def __init__(
         self,
@@ -176,6 +213,8 @@ class TextEncoder(nn.Module):
         n_layers: int,
         kernel_size: int,
         p_dropout: float,
+        input_layer: typing.Optional[nn.Module] = None,
+        n_langs: int = 0,
     ):
         super().__init__()
         self.n_vocab = n_vocab
@@ -187,19 +226,52 @@ class TextEncoder(nn.Module):
         self.kernel_size = kernel_size
         self.p_dropout = p_dropout
 
-        self.emb = nn.Embedding(n_vocab, hidden_channels)
-        nn.init.normal_(self.emb.weight, 0.0, hidden_channels**-0.5)
+        # a feature table replaces the id embedding; export bakes it back into one
+        self.input_layer = input_layer
+        if input_layer is None:
+            self.emb = nn.Embedding(n_vocab, hidden_channels)
+            nn.init.normal_(self.emb.weight, 0.0, hidden_channels**-0.5)
+
+        # A language vector added to every input token. It starts at zero, so a
+        # model without it and one with it give the same output.
+        self.enc_lang = None
+        if n_langs > 1:
+            self.enc_lang = nn.Embedding(n_langs, hidden_channels)
+            nn.init.zeros_(self.enc_lang.weight)
 
         self.encoder = attentions.Encoder(
             hidden_channels, filter_channels, n_heads, n_layers, kernel_size, p_dropout
         )
         self.proj = nn.Conv1d(hidden_channels, out_channels * 2, 1)
 
-    def forward(self, x, x_lengths):
-        x = self.emb(x) * math.sqrt(self.hidden_channels)  # [b, t, h]
+    def bake_input(self) -> None:
+        """Replace a feature input layer with the id embedding that gives the same values."""
+        if self.input_layer is None:
+            return
+        with torch.no_grad():
+            table = self.input_layer.table()
+            emb = nn.Embedding.from_pretrained(table / math.sqrt(self.hidden_channels), freeze=False)
+            ids = torch.arange(table.size(0), device=table.device)
+            baked = emb(ids) * math.sqrt(self.hidden_channels)
+            if not torch.allclose(baked, table, rtol=1e-5, atol=1e-5):
+                raise RuntimeError("the baked id table differs from the feature input layer by "
+                                   f"{(baked - table).abs().max().item():.3g}")
+        self.emb = emb
+        self.input_layer = None
+
+    def forward(self, x, x_lengths, lid=None, features=None, segment_index=None):
+        if self.input_layer is None:
+            x = self.emb(x) * math.sqrt(self.hidden_channels)  # [b, t, h]
+        elif features is None:
+            x = self.input_layer(x)
+        else:
+            # a PhoneVITS input layer also reads the phone features
+            x = self.input_layer(x, features, segment_index)
+        if self.enc_lang is not None and lid is not None:
+            x = x + self.enc_lang(lid)[:, None, :]
         x = torch.transpose(x, 1, -1)  # [b, h, t]
         x_mask = torch.unsqueeze(
-            commons.sequence_mask(x_lengths, x.size(2)), 1
+            sequence_mask(x_lengths, x.size(2)), 1
         ).type_as(x)
 
         x = self.encoder(x * x_mask, x_mask)
@@ -286,7 +358,7 @@ class PosteriorEncoder(nn.Module):
 
     def forward(self, x, x_lengths, g=None):
         x_mask = torch.unsqueeze(
-            commons.sequence_mask(x_lengths, x.size(2)), 1
+            sequence_mask(x_lengths, x.size(2)), 1
         ).type_as(x)
         x = self.pre(x) * x_mask
         x = self.enc(x, x_mask, g=g)
@@ -519,6 +591,33 @@ class MultiPeriodDiscriminator(torch.nn.Module):
         return y_d_rs, y_d_gs, fmap_rs, fmap_gs
 
 
+def maximum_path_attn(z_p, m_p, logs_p, x_mask, y_mask):
+    """The monotonic alignment ``[b, 1, t_t, t_s]`` of the prior ``m_p``, ``logs_p`` to ``z_p``."""
+    with torch.no_grad():
+        # negative cross-entropy
+        s_p_sq_r = torch.exp(-2 * logs_p)  # [b, d, t]
+        neg_cent1 = torch.sum(
+            -0.5 * math.log(2 * math.pi) - logs_p, [1], keepdim=True
+        )  # [b, 1, t_s]
+        neg_cent2 = torch.matmul(
+            -0.5 * (z_p**2).transpose(1, 2), s_p_sq_r
+        )  # [b, t_t, d] x [b, d, t_s] = [b, t_t, t_s]
+        neg_cent3 = torch.matmul(
+            z_p.transpose(1, 2), (m_p * s_p_sq_r)
+        )  # [b, t_t, d] x [b, d, t_s] = [b, t_t, t_s]
+        neg_cent4 = torch.sum(
+            -0.5 * (m_p**2) * s_p_sq_r, [1], keepdim=True
+        )  # [b, 1, t_s]
+        neg_cent = neg_cent1 + neg_cent2 + neg_cent3 + neg_cent4
+
+        attn_mask = torch.unsqueeze(x_mask, 2) * torch.unsqueeze(y_mask, -1)
+        return (
+            monotonic_align.maximum_path(neg_cent, attn_mask.squeeze(1))
+            .unsqueeze(1)
+            .detach()
+        )
+
+
 class SynthesizerTrn(nn.Module):
     """
     Synthesizer for Training
@@ -545,7 +644,51 @@ class SynthesizerTrn(nn.Module):
         n_speakers: int = 1,
         gin_channels: int = 0,
         use_sdp: bool = True,
+        n_langs: int = 0,
+        external_speaker_embedding: bool = False,
+        speaker_embedding_dim: int = 512,
+        input_layer: str = "ids",
+        input_features: typing.Optional[typing.Dict[str, typing.Any]] = None,
+        encoder_lang: bool = False,
+        prosody_channels: int = 0,
+        prosody_frame: bool = False,
     ):
+        """
+        Parameters
+        ----------
+        encoder_lang : bool
+            Give the text encoder a language embedding (``enc_p.enc_lang``), added to
+            every input token. Needs ``n_langs`` above 1 and ``gin_channels`` above 0.
+        input_layer : str
+            ``"ids"`` for the id embedding (default), or ``"residual"`` or
+            ``"composition"`` to build the text-encoder input from
+            ``input_features``, as :mod:`phoonnx_train.vits.input_features` describes.
+        input_features : dict, optional
+            A feature table read by
+            :func:`phoonnx_train.vits.input_features.load_input_features`.
+        n_langs : int
+            Number of languages for an additive language embedding, added on
+            top of the speaker-conditioning vector ``g``. ``0`` disables it
+            (default, backward compatible with plain/multi-speaker VITS).
+        external_speaker_embedding : bool
+            When ``True``, ``g`` is *not* looked up from ``emb_g`` via a
+            speaker id, but instead supplied directly to ``forward``/``infer``
+            as a precomputed embedding (e.g. a YourTTS d-vector). A linear
+            projection maps it from ``speaker_embedding_dim`` to
+            ``gin_channels`` when the two differ. This leaves the plain-VITS
+            ``sid``-based path (``n_speakers > 1``, ``external_speaker_embedding=False``)
+            completely unchanged.
+        speaker_embedding_dim : int
+            Dimensionality of the externally supplied speaker embedding
+            (512 for the Coqui ResNet d-vector used by YourTTS).
+        prosody_channels : int
+            Channels of a per-token prosody input (log-F0, voicing, energy and
+            optionally vocal effort) added to the text encoder output before the
+            prior projection. ``0`` disables it.
+        prosody_frame : bool
+            Also add the prosody, interpolated between token centres, to the
+            prior mean of each frame. Needs ``prosody_channels`` above 0.
+        """
 
         super().__init__()
         self.n_vocab = n_vocab
@@ -566,6 +709,9 @@ class SynthesizerTrn(nn.Module):
         self.segment_size = segment_size
         self.n_speakers = n_speakers
         self.gin_channels = gin_channels
+        self.n_langs = n_langs
+        self.external_speaker_embedding = external_speaker_embedding
+        self.speaker_embedding_dim = speaker_embedding_dim
 
         self.use_sdp = use_sdp
 
@@ -578,6 +724,8 @@ class SynthesizerTrn(nn.Module):
             n_layers,
             kernel_size,
             p_dropout,
+            input_layer=make_input_layer(input_layer, input_features, hidden_channels),
+            n_langs=n_langs if encoder_lang and gin_channels != 0 else 0,
         )
         self.dec = Generator(
             inter_channels,
@@ -611,43 +759,100 @@ class SynthesizerTrn(nn.Module):
                 hidden_channels, 256, 3, 0.5, gin_channels=gin_channels
             )
 
-        if n_speakers > 1:
+        if n_speakers > 1 and not external_speaker_embedding:
             self.emb_g = nn.Embedding(n_speakers, gin_channels)
 
-    def forward(self, x, x_lengths, y, y_lengths, sid=None):
+        # Projects an external speaker embedding (a YourTTS d-vector) into the
+        # conditioning space; no identity layer when the dimensions match.
+        self.speaker_embedding_proj = None
+        if external_speaker_embedding and gin_channels != 0 and speaker_embedding_dim != gin_channels:
+            self.speaker_embedding_proj = nn.Linear(speaker_embedding_dim, gin_channels)
 
-        x, m_p, logs_p, x_mask = self.enc_p(x, x_lengths)
-        if self.n_speakers > 1:
-            g = self.emb_g(sid).unsqueeze(-1)  # [b, h, 1]
-        else:
-            g = None
+        self.emb_l = nn.Embedding(n_langs, gin_channels) if n_langs > 1 and gin_channels != 0 else None
 
-        z, m_q, logs_q, y_mask = self.enc_q(y, y_lengths, g=g)
-        z_p = self.flow(z, y_mask, g=g)
-
-        with torch.no_grad():
-            # negative cross-entropy
-            s_p_sq_r = torch.exp(-2 * logs_p)  # [b, d, t]
-            neg_cent1 = torch.sum(
-                -0.5 * math.log(2 * math.pi) - logs_p, [1], keepdim=True
-            )  # [b, 1, t_s]
-            neg_cent2 = torch.matmul(
-                -0.5 * (z_p**2).transpose(1, 2), s_p_sq_r
-            )  # [b, t_t, d] x [b, d, t_s] = [b, t_t, t_s]
-            neg_cent3 = torch.matmul(
-                z_p.transpose(1, 2), (m_p * s_p_sq_r)
-            )  # [b, t_t, d] x [b, d, t_s] = [b, t_t, t_s]
-            neg_cent4 = torch.sum(
-                -0.5 * (m_p**2) * s_p_sq_r, [1], keepdim=True
-            )  # [b, 1, t_s]
-            neg_cent = neg_cent1 + neg_cent2 + neg_cent3 + neg_cent4
-
-            attn_mask = torch.unsqueeze(x_mask, 2) * torch.unsqueeze(y_mask, -1)
-            attn = (
-                monotonic_align.maximum_path(neg_cent, attn_mask.squeeze(1))
-                .unsqueeze(1)
-                .detach()
+        # The last layer of each prosody module starts at zero, so a checkpoint
+        # without the module gives the same output with it.
+        self.prosody_channels = prosody_channels
+        self.prosody_enc = None
+        if prosody_channels > 0:
+            self.prosody_enc = nn.Sequential(
+                nn.Conv1d(prosody_channels, hidden_channels, 3, padding=1),
+                nn.SiLU(),
+                nn.Conv1d(hidden_channels, hidden_channels, 3, padding=1),
             )
+            nn.init.zeros_(self.prosody_enc[-1].weight)
+            nn.init.zeros_(self.prosody_enc[-1].bias)
+        self.prosody_frame = None
+        if prosody_channels > 0 and prosody_frame:
+            self.prosody_frame = nn.Sequential(
+                nn.Conv1d(prosody_channels, hidden_channels, 5, padding=2),
+                nn.SiLU(),
+                nn.Conv1d(hidden_channels, inter_channels, 1),
+            )
+            nn.init.zeros_(self.prosody_frame[-1].weight)
+            nn.init.zeros_(self.prosody_frame[-1].bias)
+
+    def _prosody_prior(self, x, m_p, logs_p, x_mask, prosody):
+        """The prior statistics with per-token prosody added to the text encoder
+        output. ``prosody=None`` is the all-zero "not given" input."""
+        if self.prosody_enc is None:
+            return m_p, logs_p
+        if prosody is None:
+            prosody = x.new_zeros(x.size(0), self.prosody_channels, x.size(2))
+        h = x + self.prosody_enc(prosody * x_mask) * x_mask
+        stats = self.enc_p.proj(h) * x_mask
+        return torch.split(stats, self.enc_p.out_channels, dim=1)
+
+    def _frame_prosody(self, m_p, prosody, w, y_mask):
+        """Add the frame-level prosody term to the expanded prior mean."""
+        if self.prosody_frame is None:
+            return m_p
+        if prosody is None:
+            prosody = m_p.new_zeros(w.size(0), self.prosody_channels, w.size(2))
+        frames = interp_prosody_frames(prosody, w, m_p.size(2))
+        return m_p + self.prosody_frame(frames * y_mask) * y_mask
+
+    def _speaker_embedding_to_g(self, speaker_embedding):
+        """Project an external [b, speaker_embedding_dim] embedding to [b, gin_channels, 1]."""
+        g = speaker_embedding
+        if self.speaker_embedding_proj is not None:
+            g = self.speaker_embedding_proj(g)
+        return g.unsqueeze(-1)
+
+    def _compute_g(self, sid=None, speaker_embedding=None, lid=None):
+        """
+        Resolve the conditioning vector ``g`` from either a speaker id
+        (plain multi-speaker VITS) or an external speaker embedding
+        (YourTTS d-vector), optionally summed with a language embedding.
+        """
+        g = None
+        if self.external_speaker_embedding:
+            if speaker_embedding is not None:
+                g = self._speaker_embedding_to_g(speaker_embedding)
+        elif self.n_speakers > 1:
+            assert sid is not None, "Missing speaker id"
+            g = self.emb_g(sid).unsqueeze(-1)  # [b, h, 1]
+
+        if self.emb_l is not None and lid is not None:
+            g_lang = self.emb_l(lid).unsqueeze(-1)
+            g = g_lang if g is None else g + g_lang
+
+        return g
+
+    def forward(self, x, x_lengths, y, y_lengths, sid=None, speaker_embedding=None, lid=None,
+                prior_only=False, features=None, segment_index=None, prosody=None):
+        """Training pass. With ``prior_only``, the posterior encoder and the flow run
+        with no gradient and the decoder does not run: ``o`` and ``ids_slice`` are None."""
+
+        x, m_p, logs_p, x_mask = self.enc_p(x, x_lengths, lid, features, segment_index)
+        m_p, logs_p = self._prosody_prior(x, m_p, logs_p, x_mask, prosody)
+        g = self._compute_g(sid=sid, speaker_embedding=speaker_embedding, lid=lid)
+
+        with torch.set_grad_enabled(torch.is_grad_enabled() and not prior_only):
+            z, m_q, logs_q, y_mask = self.enc_q(y, y_lengths, g=g)
+            z_p = self.flow(z, y_mask, g=g)
+
+        attn = maximum_path_attn(z_p, m_p, logs_p, x_mask, y_mask)
 
         w = attn.sum(2)
         if self.use_sdp:
@@ -663,11 +868,15 @@ class SynthesizerTrn(nn.Module):
         # expand prior
         m_p = torch.matmul(attn.squeeze(1), m_p.transpose(1, 2)).transpose(1, 2)
         logs_p = torch.matmul(attn.squeeze(1), logs_p.transpose(1, 2)).transpose(1, 2)
+        m_p = self._frame_prosody(m_p, prosody, w, y_mask)
 
-        z_slice, ids_slice = commons.rand_slice_segments(
-            z, y_lengths, self.segment_size
-        )
-        o = self.dec(z_slice, g=g)
+        if prior_only:
+            o = ids_slice = None
+        else:
+            z_slice, ids_slice = commons.rand_slice_segments(
+                z, y_lengths, self.segment_size
+            )
+            o = self.dec(z_slice, g=g)
         return (
             o,
             l_length,
@@ -687,23 +896,34 @@ class SynthesizerTrn(nn.Module):
         length_scale=1,
         noise_scale_w=0.8,
         max_len=None,
+        speaker_embedding=None,
+        lid=None,
+        features=None,
+        segment_index=None,
+        prosody=None,
+        durations=None,
+        dp_cond=None,
     ):
-        x, m_p, logs_p, x_mask = self.enc_p(x, x_lengths)
-        if self.n_speakers > 1:
-            assert sid is not None, "Missing speaker id"
-            g = self.emb_g(sid).unsqueeze(-1)  # [b, h, 1]
-        else:
-            g = None
+        """``prosody``: [b, prosody_channels, t_x] per-token features (None = not
+        given). ``durations``: [b, t_x] frames per token, in place of the duration
+        predictor (``length_scale`` still applies). ``dp_cond``: additive
+        conditioning of the stochastic duration predictor (its ``h_add``)."""
+        x, m_p, logs_p, x_mask = self.enc_p(x, x_lengths, lid, features, segment_index)
+        m_p, logs_p = self._prosody_prior(x, m_p, logs_p, x_mask, prosody)
+        g = self._compute_g(sid=sid, speaker_embedding=speaker_embedding, lid=lid)
 
-        if self.use_sdp:
-            logw = self.dp(x, x_mask, g=g, reverse=True, noise_scale=noise_scale_w)
+        if durations is not None:
+            w_ceil = torch.round(durations.unsqueeze(1).to(x.dtype) * length_scale) * x_mask
         else:
-            logw = self.dp(x, x_mask, g=g)
-        w = torch.exp(logw) * x_mask * length_scale
-        w_ceil = torch.ceil(w)
+            if self.use_sdp:
+                logw = self.dp(x, x_mask, g=g, reverse=True, noise_scale=noise_scale_w, h_add=dp_cond)
+            else:
+                logw = self.dp(x, x_mask, g=g)
+            w = torch.exp(logw) * x_mask * length_scale
+            w_ceil = torch.ceil(w)
         y_lengths = torch.clamp_min(torch.sum(w_ceil, [1, 2]), 1).long()
         y_mask = torch.unsqueeze(
-            commons.sequence_mask(y_lengths, y_lengths.max()), 1
+            sequence_mask(y_lengths, y_lengths.max()), 1
         ).type_as(x_mask)
         attn_mask = torch.unsqueeze(x_mask, 2) * torch.unsqueeze(y_mask, -1)
         attn = commons.generate_path(w_ceil, attn_mask)
@@ -714,6 +934,7 @@ class SynthesizerTrn(nn.Module):
         logs_p = torch.matmul(attn.squeeze(1), logs_p.transpose(1, 2)).transpose(
             1, 2
         )  # [b, t', t], [b, t, d] -> [b, d, t']
+        m_p = self._frame_prosody(m_p, prosody, w_ceil, y_mask)
 
         z_p = m_p + torch.randn_like(m_p) * torch.exp(logs_p) * noise_scale
         z = self.flow(z_p, y_mask, g=g, reverse=True)

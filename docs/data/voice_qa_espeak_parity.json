@@ -1,0 +1,14 @@
+{
+ "binary": "espeak-ng 1.52.0",
+ "port": "espyak 0.1.0a1",
+ "method": "the symbol sequences that the frontend of each voice gives for the sentences of its row",
+ "languages": {
+  "pt-BR": {"sentences": 20, "equal": 1},
+  "es-CO": {"sentences": 22, "equal": 3},
+  "fr-FR": {"sentences": 22, "equal": 2},
+  "it-IT": {"sentences": 22, "equal": 18},
+  "de-DE": {"sentences": 22, "equal": 18},
+  "nl-NL": {"sentences": 22, "equal": 7}
+ },
+ "issue": "https://github.com/TigreGotico/espyak/issues/31"
+}
