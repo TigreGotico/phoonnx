@@ -502,7 +502,7 @@ ids out: 9
 wrote small_features.json (phonematcher <version>, <n> features, 7 prosody, 4 tone)
 ```
 
-A codepoint-level map has a separate id for each combining mark and modifier letter, and the source reads none of them alone. Such a map is refused. Use a map with one id per whole segment. orthography2ipa's `feats.py` does not read tie bars, so with `--source orthography2ipa` the command refuses a tied segment such as `d͡ʒ`, `t͡ʃ` or `k͜p`. A tied affricate or double articulation reads with `--source phonematcher`. phonematcher reads tied affricates, but it refuses a tied diphthong such as `a͡i`, because a diphthong is two segments.
+A codepoint-level map has a separate id for each combining mark and modifier letter, and the source reads none of them alone. Such a map is refused. Use a map with one id per whole segment. With `--source orthography2ipa` the command reads a tied affricate such as `d͡ʒ` or `t͡ʃ`, also with a length mark or an ejective mark. It refuses an affricate with an aspiration, voicing or dental mark, such as `t͡ʃʰ`, and any other tied segment, such as `k͜p` or `a͡i`. A double articulation reads with `--source phonematcher`. phonematcher reads tied affricates, but it refuses a tied diphthong such as `a͡i`, because a diphthong is two segments.
 
 ### Training with a feature table
 
@@ -585,7 +585,7 @@ Preprocess writes a `config.json` that training and inference read. These are it
 | `text_casing` | The casing of the text before phonemization (`ignore`, `lower`, `upper` or `casefold`, from `--text-casing`). Synthesis applies the same casing |
 | `fold_compounds` | `true` with `--segment-map`, so the tokenizer finds the longest segment first |
 | `phonemizer_registry`, `phonemizer_registry_version` | The distribution that resolved the phonemizer, and its version |
-| `phonemizer_identity` | The engine that phonemized the rows. Its keys are `backend`, `distribution`, `version` (for espeak-ng, the binary), `lang` (the resolved lect), `revision` and `frontend`. `revision` is the scriptconv hash of the source, package versions, engine release and data files that make the phonemes. `frontend` is null, because preprocess reads the identity from the backend. The object is empty when every row came from a phonemes column |
+| `phonemizer_identity` | The engine that phonemized the rows. Its keys are `backend`, `distribution`, `version` (for espeak-ng, the binary), `lang` (the resolved lect), `revision` and `frontend`. `revision` is the scriptconv hash of the source, package versions, engine release and data files that make the phonemes. `frontend` is null, because preprocess reads the identity from the backend. A later scriptconv release can add a key after these six. The object is empty when every row came from a phonemes column |
 | `phonemes_phonemized`, `phonemes_from_column` | The number of rows that preprocess phonemized, and the number that came from a phonemes column |
 
 The [Configuration reference](../configuration.md) describes the full loaded form, with the tokenizer flags, the special tokens and `engine_params`.

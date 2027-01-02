@@ -309,7 +309,8 @@ class TestOneModelOneSession(unittest.TestCase):
     def test_a_session_nobody_uses_is_not_kept_alive(self):
         import gc
         key = providers.session_key(self.model_path, [CPU_PROVIDER], None)
-        session = make_session(self.model_path, providers=[CPU_PROVIDER])
+        # threads=0: on a machine with a CPU limit, the default count would be in the key
+        session = make_session(self.model_path, providers=[CPU_PROVIDER], threads=0)
         self.assertIn(key, providers.shared_sessions())
         del session
         gc.collect()
@@ -333,7 +334,7 @@ class TestBuildLocksDoNotGrowForever(unittest.TestCase):
 
     def test_the_build_lock_is_dropped_once_the_session_is_published(self):
         key = providers.session_key(self.model_path, [CPU_PROVIDER], None)
-        make_session(self.model_path, providers=[CPU_PROVIDER])
+        make_session(self.model_path, providers=[CPU_PROVIDER], threads=0)
         self.assertNotIn(
             key, providers._BUILD_LOCKS,
             "a per-key build lock is only needed while the session it "

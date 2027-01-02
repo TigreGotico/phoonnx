@@ -163,7 +163,7 @@ class TestMakeSession(unittest.TestCase):
         import os
         os.environ.pop(PROVIDERS_ENV_VAR, None)
         with _available(CUDA_BOX):
-            with patch.object(providers.onnxruntime, "InferenceSession") as session:
+            with patch.object(providers, "_CudaSession") as session:
                 make_session("model.onnx", providers=["CUDAExecutionProvider"])
         _, kwargs = session.call_args
         self.assertEqual(
