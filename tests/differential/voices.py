@@ -58,8 +58,6 @@ def phonemize(voice, text):
 SAMPLES_PER_ID = 64
 SYMBOLS = "_ abcdefghijklmnopqrstuvwxyz.,!?;:'-0123456789"
 IPA_SYMBOLS = "ɑɐæɓəɚɔɕɖɗɘɛɜɝɞɟɠɡɢɣɤɥɦɧɨɪɫɬɭɮɯɰɱɲɳɴɵɶɸɹɺɻɽɾʀʁʂʃʄʈʉʊʋʌʍʎʏʐʑʒʔʕˈˌːˑθðŋβχᵻʲʰ̩̃\u0361"
-# dizione's tokens of more than one character: its sentence bounds and its long phones
-DIZIONE_TOKENS = "<bos> <eos> <sp> <unk> aɪ aɪə aɪɚ aʊ dʒ eɪ iə iː n̩ oʊ oː oːɹ tʃ uː ɑː ɑːɹ ɔɪ ɔː ɔːɹ əl ɛɹ ɜː ɪɹ ʊɹ".split()
 
 
 def _tensor(name, kind, shape):
@@ -196,15 +194,9 @@ def vits_espeak(folder):
                                         inference=_inference(0.6, 0.9, 0.6)))
 
 
-def vits_bounded(folder):
-    """dizione gives bounded clauses, which the encoder joins to one utterance per sentence."""
-    return _write_voice(folder, _native([*SYMBOLS, *IPA_SYMBOLS, *DIZIONE_TOKENS], phoneme_type="dizione",
-                                        alphabet="ipa", inference=_inference(0.3, 1.3, 0.4)))
-
-
 # A new engine is one builder, ``(folder) -> (model_path, config_path)``, and one row here.
 VOICES = {"vits-native": vits_native, "vits-speakers": vits_speakers, "vits-piper": vits_piper,
-          "vits-streaming": vits_streaming, "vits-espeak": vits_espeak, "vits-bounded": vits_bounded}
+          "vits-streaming": vits_streaming, "vits-espeak": vits_espeak}
 
 # ---------------------------------------------------------------------------
 # The cases
