@@ -158,27 +158,35 @@ hook serves each voice that reads a mark better as another:
 
 eSpeak misreads some English words: it gives `husband` the `s` of `sit`, and `algorithm` the `th` of `thin`.
 `correct` of `scriptconv_copyleft.espeak_corrections` gives these words their right phonemes. It needs the text and the
-phonemes of an utterance, and a symbols hook has both:
+phonemes of an utterance, and a symbols hook has both. It has words for two eSpeak voices, `en-us` and `en-gb-x-rp`:
 
 ```text
 from scriptconv_copyleft.espeak_corrections import correct
 from scriptconv_copyleft.phonemizers.mul import EspeakPhonemizer
 
 def espeak_sounds(symbols, context):
-    if not context.text or any(len(symbol) != 1 for symbol in symbols):
+    if context.phonemizer != "espeak" or not context.text or any(len(symbol) != 1 for symbol in symbols):
         return symbols
-    return list(correct(context.text, "".join(symbols), EspeakPhonemizer.get_lang(context.lang)))
+    return list(correct(context.text, "".join(symbols), EspeakPhonemizer.get_lang(context.phonemizer_lang)))
 
 espeak_sounds.point = "symbols"
 
 SynthesisConfig(hooks=[espeak_sounds])
 ```
 
-The hook leaves an utterance as it is when `context.text` is empty or `None`, or when a symbol has more than one
-character: the words and the phonemes cannot be matched then.
+The hook leaves an utterance as it is:
 
-Name it only for a voice that reads through eSpeak in IPA: the context does not say which phonemizer a voice has. It
-changes nothing in a language other than English.
+- when another phonemizer reads the text.
+- when `context.text` is empty or `None`, or when a symbol has more than one character: the words and the phonemes
+  cannot be matched then.
+- when eSpeak reads with a voice other than `en-us` and `en-gb-x-rp`. The languages `en-US` and `en-GB` have these two.
+  `en`, `en-AU` and `en-IN` read with the voice `en-gb`, which has no words.
+
+It takes the language from `context.phonemizer_lang`, because a voice config can give eSpeak another language than the
+one of the voice.
+
+A correction can need a symbol that eSpeak does not give for that word, such as the `ɒ` of `Conley`. A voice with no
+such symbol in its symbol map raises `HookError`.
 
 Some words need another spelling before eSpeak reads them, such as the past tense `read` or the liaison of `cent ans`.
 Do not respell in a text hook: it runs before the normalizer, so it does not see the words of a number, and the
