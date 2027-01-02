@@ -7,7 +7,7 @@ import json
 import random
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, Mock
 
 import numpy as np
 import pytest
@@ -19,6 +19,15 @@ from phoonnx.engines import detect_engine
 from phoonnx.engines.base import AdapterSynthesisRequest
 from phoonnx.engines.tinyvoca import TinyVocaAdapter
 from phoonnx.voice import TTSVoice
+from tests.harness.fake_engine import FakeAdapter, FakeSession
+
+
+class _SpyAdapter(FakeAdapter):
+    """The fake adapter, with its ``synthesize`` calls recorded."""
+
+    def __init__(self):
+        self.synthesize = Mock(wraps=self.synthesize)
+
 
 CONFIG = json.loads((Path(__file__).parent.parent / "fixtures" / "tinyvoca_config.json").read_text())
 BOS, EOS, GAP, COMMA, STOP, BANG, QUOTE, K, SCHWA = 1, 2, 3, 5, 6, 8, 11, 21, 43
@@ -241,10 +250,9 @@ class TestDizioneTokens:
              "On Jan. 1, 2000 we met Dr. Patel. He paid $5."]
 
     def _voice(self):
-        adapter = MagicMock()
-        adapter.default_params.return_value = {}
+        adapter = _SpyAdapter()
         adapter.synthesize.return_value = SimpleNamespace(audio=np.zeros(4, np.float32), extras={})
-        return TTSVoice(session=MagicMock(), config=_config(), adapter=adapter)
+        return TTSVoice(session=FakeSession(), config=_config(), adapter=adapter)
 
     def _sent(self, text, **stages):
         voice = self._voice()

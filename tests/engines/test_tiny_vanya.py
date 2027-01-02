@@ -8,7 +8,7 @@ and ``onnx_infer.Speech`` feeds the place of the voice in ``voices``.
 import json
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, Mock
 
 import numpy as np
 import pytest
@@ -22,6 +22,15 @@ from phoonnx.engines.tinyvoca import TinyVocaAdapter
 from phoonnx.model_manager import TTSModelManager
 from phoonnx.voice import TTSVoice
 from tests.conftest import retry_download
+from tests.harness.fake_engine import FakeAdapter, FakeSession
+
+
+class _SpyAdapter(FakeAdapter):
+    """The fake adapter, with its ``synthesize`` calls recorded."""
+
+    def __init__(self):
+        self.synthesize = Mock(wraps=self.synthesize)
+
 
 UPSTREAM = json.loads((Path(__file__).parent.parent / "fixtures" / "tiny_vanya_m1.json").read_text(encoding="utf-8"))
 
@@ -51,10 +60,9 @@ def test_token_ids_are_the_places_in_symbols():
 
 
 def _sent(text):
-    adapter = MagicMock()
-    adapter.default_params.return_value = {}
+    adapter = _SpyAdapter()
     adapter.synthesize.return_value = SimpleNamespace(audio=np.zeros(4, np.float32), extras={})
-    voice = TTSVoice(session=MagicMock(), config=_config(), adapter=adapter)
+    voice = TTSVoice(session=FakeSession(), config=_config(), adapter=adapter)
     list(voice.synthesize(text, SynthesisConfig(audio=AudioPost(normalize=False), stages=Stages())))
     return [(c.args[0].phoneme_ids[0].tolist(), c.args[0].stress[0].tolist())
             for c in adapter.synthesize.call_args_list]
