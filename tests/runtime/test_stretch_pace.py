@@ -138,6 +138,22 @@ def test_phoneme_samples_follow_the_stretched_audio():
     assert list(chunk.phoneme_id_samples) == [4500, 7500]
 
 
+@pytest.mark.parametrize("length_scale, expected", [(1.0, [6000, 10000]), (1.5, [9000, 15000])])
+def test_phoneme_samples_follow_the_rate_of_super_resolution(length_scale, expected):
+    class Upscaler:
+        def upscale(self, audio, rate):
+            return np.repeat(audio, 2), 2 * rate
+
+    voice = _voice(_Codec())
+    voice._infer = lambda ids, cfg, alignments=False, streams=None, text=None: (_tone(), np.array([3000, 5000]))
+    voice._post.super_resolution = lambda config: Upscaler()
+    chunk = voice.render(Utterance(text="a", symbols=("a", "a"), ids=(3, 3)),
+                         SynthesisConfig(length_scale=length_scale, audio=ON), alignments=True)
+    assert chunk.sample_rate == 2 * RATE
+    assert list(chunk.phoneme_id_samples) == expected
+    assert [alignment.num_samples for alignment in chunk.phoneme_alignments] == expected
+
+
 def test_stream_yields_a_stretched_sentence_as_one_chunk():
     voice = _voice(_Codec())
     voice.prepare = lambda text, config: iter([Utterance(text="a", symbols=("a",), ids=(3,))])
