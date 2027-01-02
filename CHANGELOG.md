@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.9.2a1](https://github.com/TigreGotico/phoonnx/tree/15.9.2a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.9.1a2...15.9.2a1)
+
+**Merged pull requests:**
+
+- fix\(providers\): a CUDA session gives its spare GPU memory back after each run [\#1740](https://github.com/TigreGotico/phoonnx/pull/1740) ([goldyfruit](https://github.com/goldyfruit))
+
 ## [15.9.1a2](https://github.com/TigreGotico/phoonnx/tree/15.9.1a2) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.9.1a1...15.9.1a2)
@@ -346,7 +354,6 @@
 **Merged pull requests:**
 
 - refactor\(scripts\): the repository tools are in scripts/ [\#1673](https://github.com/TigreGotico/phoonnx/pull/1673) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- docs\(engines\): the two kinds of engine and their shared modules [\#1671](https://github.com/TigreGotico/phoonnx/pull/1671) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.5a2](https://github.com/TigreGotico/phoonnx/tree/15.3.5a2) (2026-12-30)
 
