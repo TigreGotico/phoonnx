@@ -648,7 +648,8 @@ def test_ssml_lang_and_the_call_language_reach_supertonic():
 
         def __init__(self):
             self.config = SimpleNamespace(sample_rate=44100, length_scale=1.0, lang_code="en",
-                                          lang_id_map=None, engine_params={})
+                                          lang_id_map=None, engine_params={}, noise_scale=None,
+                                          noise_w_scale=None)
             self.adapter = adapter
 
         def synthesize(self, text, syn_config=None, include_alignments=False, **_):

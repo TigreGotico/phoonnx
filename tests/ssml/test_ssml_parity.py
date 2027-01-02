@@ -139,7 +139,9 @@ def test_a_breath_is_quiet_has_the_asked_length_and_is_never_the_same_twice():
 
 class _Config:
     sample_rate = SR
+    noise_scale = None
     length_scale = 1.0
+    noise_w_scale = None
     lang_code = "en"
     lang_id_map = None
     engine_params = {}
@@ -150,6 +152,7 @@ class _Config:
 class _Voice(TTSVoice):
     frontend = None  # no phonemizer: these documents hold no say-as but an expletive
     adapter = MagicMock()
+    _engine_defaults = {}
     session = object()
 
 

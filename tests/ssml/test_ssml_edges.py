@@ -245,10 +245,12 @@ class FakeVoice(TTSVoice):
 
     frontend = None  # no phonemizer: these documents hold no say-as
     adapter = MagicMock()
+    _engine_defaults = {}
     session = object()
 
     def __init__(self, rate: int = SR, seconds: float = 1.0, sentences: int = 1, edge: bool = False):
         self.config = SimpleNamespace(sample_rate=rate, length_scale=1.0, lang_code="en", lang_id_map={},
+                                      noise_scale=None, noise_w_scale=None,
                                       engine_params={}, num_speakers=1, default_speaker_id=None)
         self.rate, self.seconds, self.sentences, self.edge = rate, seconds, sentences, edge
         self.calls: list[str] = []

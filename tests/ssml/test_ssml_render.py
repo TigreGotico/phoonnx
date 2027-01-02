@@ -19,7 +19,8 @@ MODEL_RATE, SPEECH_RATE, SENTENCE = 22050, 16000, 100
 
 class FakeVoice:
     config = SimpleNamespace(sample_rate=MODEL_RATE, length_scale=1.0, engine_params={},
-                             lang_code="en-US", lang_id_map={})
+                             lang_code="en-US", lang_id_map={},
+                             noise_scale=None, noise_w_scale=None)
 
     def __init__(self):
         self.events = []  # what was synthesized and yielded, in order
@@ -27,7 +28,8 @@ class FakeVoice:
     def takes_language(self, code):
         return False
 
-    adapter = session = _engine_defaults = None  # read by native_pitch, which no piece here needs
+    adapter = session = None  # read by native_pitch, which no piece here needs
+    _engine_defaults = {}
 
     def synthesize(self, text, syn_config=None, include_alignments=False, _post_run=None):
         self.events.append(("synthesize", text))
