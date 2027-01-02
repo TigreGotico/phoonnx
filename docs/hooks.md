@@ -96,19 +96,15 @@ This voice reads characters. No model runs: `prepare` gives the model input.
 
 ```
 
-### Words that eSpeak misreads
+### English words that eSpeak misreads
 
-`scriptconv_copyleft.espeak_corrections` corrects words and liaisons that eSpeak misreads in French and English.
-`respell` changes the text before eSpeak, and `correct` changes what no spelling can fix, so a voice needs two hooks:
+eSpeak misreads some English words: it gives `husband` the `s` of `sit`, and `algorithm` the `th` of `thin`.
+`correct` of `scriptconv_copyleft.espeak_corrections` gives these words their right phonemes. It needs the text and the
+phonemes of an utterance, and a symbols hook has both:
 
 ```text
-from scriptconv_copyleft.espeak_corrections import correct, respell
+from scriptconv_copyleft.espeak_corrections import correct
 from scriptconv_copyleft.phonemizers.mul import EspeakPhonemizer
-
-def espeak_spelling(text, context):
-    return respell(text, EspeakPhonemizer.get_lang(context.lang))
-
-espeak_spelling.point = "text"
 
 def espeak_sounds(symbols, context):
     if not context.text or any(len(symbol) != 1 for symbol in symbols):
@@ -117,12 +113,16 @@ def espeak_sounds(symbols, context):
 
 espeak_sounds.point = "symbols"
 
-SynthesisConfig(hooks=[espeak_spelling, espeak_sounds])
+SynthesisConfig(hooks=[espeak_sounds])
 ```
 
-Name them only for a voice that reads through eSpeak: the context does not say which phonemizer a voice has. The text
-of each utterance is then the respelled text. A text hook runs before the normalizer, so `cent ans` is corrected and
-`100 ans` is not.
+Name it only for a voice that reads through eSpeak in IPA: the context does not say which phonemizer a voice has. It
+changes nothing in a language other than English.
+
+Some words need another spelling before eSpeak reads them, such as the past tense `read` or the liaison of `cent ans`.
+Do not respell in a text hook: it runs before the normalizer, so it does not see the words of a number, and the
+respelled text becomes the text of the utterance. That step belongs to the text front end, in
+[scriptconv#608](https://github.com/TigreGotico/scriptconv/pull/608).
 
 ## How a package registers a hook
 
