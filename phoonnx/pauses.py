@@ -21,7 +21,8 @@ from phoonnx import audio_fx
 from phoonnx.alignment import fold_alignments
 from phoonnx.audio import AudioChunk
 from phoonnx.encoders import Utterance
-from phoonnx.postprocess import PostRun, voice_length_scale
+from phoonnx.postprocess import PostRun
+from phoonnx.settings import voice_settings
 
 if TYPE_CHECKING:
     from phoonnx.config import SynthesisConfig
@@ -492,7 +493,8 @@ def spoken(voice: "TTSVoice", text: str, config: "SynthesisConfig", include_alig
     if pauses.pace != 1.0:
         length = config.length_scale
         if length is None:
-            length = voice_length_scale(voice.config, voice._engine_defaults)
+            length = voice_settings(voice.config, voice._engine_defaults).get("length_scale")
+            length = 1.0 if length is None else length
         config = replace(config, length_scale=length / pauses.pace)
     sentence = config.stages.chunk in (None, Chunk.SENTENCE)
     marked = bool(voice.config.keep_punctuation)  # the voice shows its marks
