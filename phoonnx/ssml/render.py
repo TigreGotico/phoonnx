@@ -36,7 +36,7 @@ class Renderer:
         self.seed = seed
         base_length = call_settings(voice.config, voice._engine_defaults, base).get("length_scale")
         self.base_length = 1.0 if base_length is None else base_length
-        if "length_scale" in base.extra:
+        if base.extra.get("length_scale") is not None:
             # the pieces carry the length in the field, where a rate scales it
             base = replace(base, length_scale=self.base_length,
                            extra={key: value for key, value in base.extra.items() if key != "length_scale"})

@@ -115,6 +115,8 @@ class TTSVoice:
                 # A training-only engine is refused here; any other name probes the session.
                 self.adapter = detect_engine(config={"engine": self.config.engine.value}, session=self.session)
 
+        # a None in engine_params is not set, for every reader of the voice
+        self.config.engine_params = {key: value for key, value in self.config.engine_params.items() if value is not None}
         # Engine runtime state, e.g. the vocoder of Matcha.
         self.adapter.configure(self.config)
         check_revision_packages(self, voice_name)
