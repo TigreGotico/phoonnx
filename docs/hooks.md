@@ -15,7 +15,7 @@ A hook is a callable that changes a value during a synthesis call. This page is 
 | `point` | Signature | Where it runs |
 |---------|-----------|---------------|
 | `"text"` | `hook(text, context) -> str` | Once on the text of a call, before the [phonetic spellings](usage.md) and the text front end |
-| `"symbols"` | `hook(symbols, context) -> list` | Once for each utterance, after the phonemizer and before the ids |
+| `"symbols"` | `hook(symbols, context) -> list`, or `-> (list, values)` | Once for each utterance, after the phonemizer and before the ids |
 
 A hook declares its point in its `point` attribute. The hooks of one point run in the order of the list. Each one gets the result of the one before it.
 
@@ -38,9 +38,40 @@ A symbols hook gets a list of the symbols of one utterance and returns a list. I
 - A symbol that a hook adds is a key of the `phoneme_id_map` of the voice. A symbol outside the map is refused, so the closest phone never stands in for it. A map symbol that has no training count still reads as its closest phone, as it does without a hook.
 - On a voice with `add_blank_word`, a hook can also add a space.
 - A symbol that the hook gets and keeps can be outside the map. The tokenizer reads it as it does without a hook.
-- Some phonemizers give a value for each symbol, such as a stress or a language id. On such a voice, a hook keeps the number of symbols and the place of each symbol: the values do not move with a symbol.
 
 A symbols hook runs only through a `SymbolEncoder`. An engine that has another encoder, such as a `TextEncoder`, raises `HookError`. An engine that reads plain text with its own rules (`READS_TEXT`) raises `HookError` for plain text. On phonemic input, such an engine with a `SymbolEncoder`, such as x-vits, runs the symbols hook.
+
+### A value for each symbol
+
+Some phonemizers give a value for each symbol, beside the symbols: dizione gives a `stress`, and the Shami phonemizer gives `language_ids`. The model reads these values together with the symbols. `context.symbol_values` holds them by name, with one value for each symbol that the hook gets. It is empty for a voice with no such value.
+
+A hook that returns a list leaves the values to phoonnx, which compares the list with the symbols that the hook got:
+
+- A symbol that stays keeps its value.
+- Each symbol of a run that gives place to a run of the same length keeps its value, so a hook that changes a symbol in its place changes no value.
+- A symbol that goes takes its value with it.
+- Each other symbol is an added one and gets the value 0, as a blank of the tokenizer does.
+
+```python
+>>> from phoonnx.hooks import kept_values
+>>> kept_values(list("stop!"), [0, 0, 1, 0, 0], list("stop.!"))
+[0, 0, 1, 0, 0, 0]
+>>> kept_values(list("stop!"), [0, 0, 1, 0, 0], list("stup"))
+[0, 0, 1, 0]
+
+```
+
+Where the same symbol occurs twice in sequence and the hook removes one, phoonnx cannot know which one went: the first keeps its value.
+
+A hook that knows the values of its result returns them with it, as `(symbols, values)`. `values` has each name of `context.symbol_values`, with one value for each symbol of the result:
+
+```python
+>>> def with_end_mark(symbols, context):
+...     values = {name: [*found, 0] for name, found in context.symbol_values.items()}
+...     return symbols + ["!"], values
+>>> with_end_mark.point = "symbols"
+
+```
 
 ## The context
 
@@ -55,6 +86,7 @@ Each hook gets a `HookContext` from `phoonnx.hooks`:
 | `sample_rate` | The sample rate of the model, in Hz |
 | `phonemizer` | The phonemizer that reads the text of the call: its name in the scriptconv registry, such as `espeak`, or its class name when the registry does not hold it. It is the phonemizer of the front end that reads, also for a voice from `with_frontend` and for a language of `phonemizer_identity_by_lang`. `None` for phonemic input, and for an engine that reads the text itself: a `READS_TEXT` engine or an engine with a `TextEncoder` |
 | `phonemizer_lang` | The language code that this phonemizer gets. It is the `phonemizer_lang` of the front end when the call is in the language of the front end, else the language of the call. `None` where `phonemizer` is `None` |
+| `symbol_values` | For a symbols hook, the [values](#a-value-for-each-symbol) that the phonemizer gives for each symbol, by name. Empty for a voice with no such value, and for a text hook |
 | `text` | For a symbols hook, the text of the utterance. It is `""` when the text of the utterance before covers it, and `None` for phonemic input. `None` for a text hook |
 
 ## How to name a hook
@@ -120,7 +152,7 @@ last mark, and its table is an option:
 
 - The last symbol of an utterance is not always the end of a sentence: an SSML tag inside a sentence also ends one.
 - The symbols of the utterance and the alignments show the marks that the model got, `.` and `!`.
-- A voice with a value for each symbol refuses this hook with `HookError`, because it adds a symbol.
+- On a voice with a [value for each symbol](#a-value-for-each-symbol), the `!` keeps its value and the added `.` gets the value 0.
 
 ## How a package registers a hook
 
@@ -155,7 +187,7 @@ phoonnx loads a hook at the first call that names it, and keeps it for the life 
 - a symbols hook that returns `None` or a `str`.
 - a text hook on plain text that a voice reads as IPA (language id 0 with `phonemizer_identity_by_lang`).
 - a symbols hook that adds a symbol that the voice does not have. The message names the hook and the symbol.
-- a symbols hook that changes the number of symbols on a voice with a value for each symbol.
+- a symbols hook whose `values` do not have each name of `context.symbol_values` with one value for each symbol.
 - a symbols hook on an engine that takes no symbols.
 
 ---
