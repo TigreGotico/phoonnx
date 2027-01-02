@@ -1,5 +1,13 @@
 # Changelog
 
+## [21.0.1a2](https://github.com/TigreGotico/phoonnx/tree/21.0.1a2) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/21.0.1a1...21.0.1a2)
+
+**Merged pull requests:**
+
+- test: a differential that compares what tiny real voices give on two trees [\#1824](https://github.com/TigreGotico/phoonnx/pull/1824) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [21.0.1a1](https://github.com/TigreGotico/phoonnx/tree/21.0.1a1) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/21.0.0a2...21.0.1a1)
@@ -362,10 +370,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.0a1...15.6.0a2)
 
-**Merged pull requests:**
-
-- refactor\(voice\): the engine request is built in phoonnx/request.py [\#1714](https://github.com/TigreGotico/phoonnx/pull/1714) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [15.6.0a1](https://github.com/TigreGotico/phoonnx/tree/15.6.0a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.5.0a1...15.6.0a1)
@@ -389,10 +393,6 @@
 ## [15.4.0a2](https://github.com/TigreGotico/phoonnx/tree/15.4.0a2) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.4.0a1...15.4.0a2)
-
-**Merged pull requests:**
-
-- docs\(streaming\): say what one streamed part is for each engine [\#1713](https://github.com/TigreGotico/phoonnx/pull/1713) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.4.0a1](https://github.com/TigreGotico/phoonnx/tree/15.4.0a1) (2026-12-31)
 
