@@ -94,6 +94,7 @@ def _takes(folder: str, name: str) -> Tuple[Take, ...]:
     """The files of the sound *name* in *folder*, in the order of their numbers: ``name.wav``, then ``name-1.wav``.
 
     :raises ValueError: For a file that leaves *folder* through a link, or that is not a WAV file of a sound.
+    :raises OSError: When the files of *folder* cannot be listed.
     """
     found: List[Tuple[int, Path]] = []
     for path in Path(folder).glob(f"{name}*.wav"):
@@ -122,7 +123,7 @@ class Sounds:
             return None
         try:
             takes = _takes(self.folder, name)
-        except ValueError as error:
+        except (OSError, ValueError) as error:
             LOG.warning("the sound %r cannot play: %s", name, error)
             return None
         if not takes:

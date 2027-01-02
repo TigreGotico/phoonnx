@@ -2,6 +2,7 @@
 import json
 import wave
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -178,6 +179,22 @@ def test_a_damaged_file_leaves_the_rest_of_the_document_as_it_is(tmp_path, warne
     ssml = '<speak>hi<break time="100ms"/><audio src="sound:laugh">ha</audio></speak>'
     assert levels(voice_of(tmp_path, sounds="sounds"), ssml) == [SAID, (1600, 0.0), SAID]
     assert len(warned) == 1 and reason in warned[0]
+
+
+@pytest.mark.parametrize("error", [OSError(5, "Input/output error"), PermissionError(13, "Permission denied")])
+def test_a_folder_that_cannot_be_listed_leaves_the_rest_of_the_document_as_it_is(tmp_path, monkeypatch, warned, error):
+    write(tmp_path / "sounds" / "laugh.wav")
+    glob = Path.glob
+
+    def listed(self, pattern, **options):
+        if self == tmp_path / "sounds":
+            raise error
+        return glob(self, pattern, **options)
+
+    monkeypatch.setattr(Path, "glob", listed)
+    ssml = '<speak>hi<break time="100ms"/><audio src="sound:laugh">ha</audio></speak>'
+    assert levels(voice_of(tmp_path, sounds="sounds"), ssml) == [SAID, (1600, 0.0), SAID]
+    assert len(warned) == 1 and "the sound 'laugh' cannot play" in warned[0] and error.strerror in warned[0]
 
 
 def test_a_link_to_itself_does_not_play(tmp_path, warned):
