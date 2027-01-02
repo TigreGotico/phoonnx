@@ -258,15 +258,14 @@ def test_a_phonemizer_outside_the_registry_has_the_name_of_its_class():
 
 def test_the_older_fields_of_the_context_keep_their_places():
     context = HookContext("en", "demo", "phoonnx", "unicode", 16000, "the text")
-    assert (context.text, context.phonemizer, context.phonemizer_lang, context.can_change_length) == (
-        "the text", None, None, True)
+    assert (context.text, context.phonemizer, context.phonemizer_lang) == ("the text", None, None)
 
 
 def test_phonemic_input_names_no_phonemizer():
     seen = []
     record = hook("symbols", lambda value, context: seen.append(context) or value)
     list(voice(phonemizer_lang="lfn").prepare("ab", SynthesisConfig(hooks=[record], input_alphabet=Alphabet.UNICODE)))
-    assert [(c.phonemizer, c.phonemizer_lang, c.can_change_length) for c in seen] == [(None, None, True)]
+    assert [(c.phonemizer, c.phonemizer_lang) for c in seen] == [(None, None)]
 
 
 @pytest.mark.parametrize("method", ["synthesize", "stream", "synthesize_ssml"])
@@ -357,9 +356,6 @@ def test_a_voice_with_side_streams_keeps_the_number_of_symbols():
     assert utterance.symbols == ("z", "b")
     assert utterance.ids == tuple(own.tokenizer.tokenize(["z", "b"]))
     assert len(utterance.streams["stress"]) == len(utterance.ids)
-    final_mark = hook("symbols", lambda symbols, context: symbols + ["."] if context.can_change_length else symbols)
-    assert encoded(final_mark)[0].symbols == ("a", "b")
-    assert said(voice(), "ab", final_mark) == ["ab."]
     with pytest.raises(HookError, match="must keep 2 symbols, not give 1"):
         encoded(hook("symbols", lambda symbols, context: symbols[1:]))
     with pytest.raises(HookError, match="must keep 2 symbols, not give 3"):

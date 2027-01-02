@@ -38,7 +38,7 @@ A symbols hook gets a list of the symbols of one utterance and returns a list. I
 - A symbol that a hook adds is a key of the `phoneme_id_map` of the voice. A symbol outside the map is refused, so the closest phone never stands in for it. A map symbol that has no training count still reads as its closest phone, as it does without a hook.
 - On a voice with `add_blank_word`, a hook can also add a space.
 - A symbol that the hook gets and keeps can be outside the map. The tokenizer reads it as it does without a hook.
-- Some phonemizers give a value for each symbol, such as a stress or a language id. On such a voice, a hook keeps the number of symbols and the place of each symbol: the values do not move with a symbol. `context.can_change_length` is `False` for such an utterance, so a hook that adds or removes a symbol can leave it as it is.
+- Some phonemizers give a value for each symbol, such as a stress or a language id. On such a voice, a hook keeps the number of symbols and the place of each symbol: the values do not move with a symbol.
 
 A symbols hook runs only through a `SymbolEncoder`. An engine that has another encoder, such as a `TextEncoder`, raises `HookError`. An engine that reads plain text with its own rules (`READS_TEXT`) raises `HookError` for plain text. On phonemic input, such an engine with a `SymbolEncoder`, such as x-vits, runs the symbols hook.
 
@@ -55,7 +55,6 @@ Each hook gets a `HookContext` from `phoonnx.hooks`:
 | `sample_rate` | The sample rate of the model, in Hz |
 | `phonemizer` | The phonemizer that reads the text of the call: its name in the scriptconv registry, such as `espeak`, or its class name when the registry does not hold it. It is the phonemizer of the front end that reads, also for a voice from `with_frontend` and for a language of `phonemizer_identity_by_lang`. `None` for phonemic input, and for an engine that reads the text itself: a `READS_TEXT` engine or an engine with a `TextEncoder` |
 | `phonemizer_lang` | The language code that this phonemizer gets. It is the `phonemizer_lang` of the front end when the call is in the language of the front end, else the language of the call. `None` where `phonemizer` is `None` |
-| `can_change_length` | For a symbols hook, `False` when the hook must return as many symbols as it got, each in its place: the phonemizer gives a stress, a tone or a language id for each symbol. `True` in each other case |
 | `text` | For a symbols hook, the text of the utterance. It is `""` when the text of the utterance before covers it, and `None` for phonemic input. `None` for a text hook |
 
 ## How to name a hook

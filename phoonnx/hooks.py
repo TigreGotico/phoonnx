@@ -31,9 +31,6 @@ class HookContext:
     None for phonemic input and for an engine that reads the text itself."""
     phonemizer_lang: Optional[str] = None
     """The language code that this phonemizer gets. None where ``phonemizer`` is None."""
-    can_change_length: bool = True
-    """For a ``symbols`` hook: False when the hook must return as many symbols as it got, each in its place.
-    That is so when the phonemizer gives a stress, a tone or a language id for each symbol."""
 
 
 @dataclass(frozen=True)
@@ -95,15 +92,15 @@ def run_text_hooks(hooks: Sequence[Hook], context: HookContext, text: str) -> st
 
 
 def run_symbol_hooks(hooks: Sequence[Hook], context: HookContext, tokenizer: Any, symbols: Sequence[str],
-                     text: Optional[str], can_change_length: bool) -> List[str]:
+                     text: Optional[str], one_per_symbol: bool) -> List[str]:
     """*symbols* of one utterance after each of *hooks*.
 
     A symbol that a hook adds is a key of the symbol map of *tokenizer*. A symbol that
     the hook got and keeps is the tokenizer's to read, in the map or not.
 
-    Without *can_change_length* the utterance has a value for each symbol, so a hook keeps their number.
+    With *one_per_symbol* the utterance has a value for each symbol, so a hook keeps their number.
     """
-    context = replace(context, text=text, can_change_length=can_change_length)
+    context = replace(context, text=text)
     known = tokenizer.vocabulary.char2idx
     symbols = list(symbols)
     for hook in hooks:
@@ -118,7 +115,7 @@ def run_symbol_hooks(hooks: Sequence[Hook], context: HookContext, tokenizer: Any
         for symbol in result:
             if symbol not in given and symbol not in known:
                 raise HookError(f"hook {hook.name}: symbol {symbol!r} is not in the symbol map of the voice")
-        if not can_change_length and len(result) != len(symbols):
+        if one_per_symbol and len(result) != len(symbols):
             raise HookError(f"hook {hook.name}: this voice has a value for each symbol, so the hook "
                             f"must keep {len(symbols)} symbols, not give {len(result)}")
         symbols = result
