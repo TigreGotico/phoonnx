@@ -112,6 +112,7 @@ or a status on this page differs from its table.
 | meta | degraded | words kept |
 | seq, par, media | degraded | says "words then one then two", pause 150 ms |
 | amazon:effect name=whispered | extension | words kept, effects whisper |
+| amazon:effect name=shouted | extension | words kept, effects shout |
 | amazon:effect name=drc | extension | words kept, effects drc |
 | amazon:effect phonation=soft | extension | words kept, effects soft |
 | amazon:effect name=phonation value=soft | extension | words kept, effects soft |
@@ -270,6 +271,7 @@ length of the audio, and it does not include the model:
 | `<prosody duration>`, `amazon:max-duration` | a WSOLA time stretch |
 | `<prosody rate>`, `<emphasis>` with `stretch_pace`, on an [engine without pace control](#engines-without-pace-control) or [SuperTonic](#supertonics-pace) | a WSOLA time stretch, 15 to 30 ms per 2 s of 24 kHz audio |
 | `<amazon:effect name="whispered">`, `phonation="soft"` | shaped breath noise from a short-time Fourier transform |
+| `<amazon:effect name="shouted">` | a filter that makes 2 to 4 kHz louder, a gain, and a limiter |
 | `<amazon:effect name="drc">` | a dynamic range compressor, under 1 ms per second of audio |
 | `<amazon:auto-breaths>`, `<amazon:breath>` | a short generated breath |
 | edge fade | under 0.1 ms per second of audio |
