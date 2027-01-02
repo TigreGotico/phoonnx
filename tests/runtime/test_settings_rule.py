@@ -134,9 +134,54 @@ def test_a_none_in_extra_leaves_the_stretch_to_the_scale_of_the_call():  # row 2
     assert pace_stretch(_voice(_NoPace()), call) == 1.5
 
 
-def test_a_rate_of_ssml_is_relative_to_the_length_scale_in_extra():  # row 22
+def _sent(call, rate):
+    """The params of each engine call for one word at *rate*."""
     voice = _voice(_Engine())
     voice.prepare = lambda text, config: iter([Utterance(text="a", symbols=("a",), ids=(3,))])
-    list(voice.synthesize_ssml('<speak><prosody rate="200%">a</prosody></speak>',
-                               SynthesisConfig(extra=_length(2.0))))
-    assert [params["length_scale"] for params in voice.adapter.seen] == [1.0]
+    list(voice.synthesize_ssml(f'<speak><prosody rate="{rate}">a</prosody></speak>', call))
+    return voice.adapter.seen
+
+
+def test_a_rate_of_ssml_is_relative_to_the_length_scale_in_extra():  # row 22
+    sent = _sent(SynthesisConfig(extra=_length(2.0)), "200%")
+    assert [params["length_scale"] for params in sent] == [1.0]
+
+
+@pytest.mark.parametrize("call, rate, expected", [
+    pytest.param(SynthesisConfig(extra=_length(2.0)), "100%", {"length_scale": 2.0}, id="22b-no-rate"),
+    pytest.param(SynthesisConfig(length_scale=1.5, extra=_length(None)), "200%", {"length_scale": 0.75},
+                 id="22c-extra-none"),
+    pytest.param(SynthesisConfig(extra={**_length(2.0), "other": 7}), "200%", {"length_scale": 1.0, "other": 7},
+                 id="22d-other-keys-stay"),
+])
+def test_the_pieces_of_ssml_carry_the_length_of_the_call(call, rate, expected):
+    sent = _sent(call, rate)
+    assert len(sent) == 1
+    for key, value in expected.items():
+        assert sent[0][key] == value
+
+
+class _Speed(_Engine):
+    """An engine with a speed key of its own."""
+
+    def length_scale_params(self, length_scale):
+        return {"speed": 1.0 / length_scale}
+
+
+@pytest.mark.parametrize("engine_params, extra", [
+    pytest.param({"speed": None}, {}, id="23-none-in-engine-params"),
+    pytest.param({}, {"speed": None}, id="24-none-in-extra"),
+])
+def test_a_none_names_no_speed_key(engine_params, extra):
+    call = SynthesisConfig(length_scale=2.0, extra=extra)
+    request = build_request(_config(engine_params=engine_params), _Speed(), [3], call, defaults=_length(1.0))
+    assert request.params["speed"] == 0.5
+
+
+class _Stretched(_Speed):
+    PACE_BY_STRETCH = True
+
+
+def test_a_none_speed_in_extra_leaves_the_stretch_on():  # row 24, the stretch
+    call = SynthesisConfig(length_scale=1.5, extra={"speed": None}, audio=AudioPost(stretch_pace=True))
+    assert pace_stretch(_voice(_Stretched()), call) == 1.5
