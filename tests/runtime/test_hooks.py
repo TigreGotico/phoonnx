@@ -259,6 +259,7 @@ def test_a_phonemizer_outside_the_registry_has_the_name_of_its_class():
 def test_the_older_fields_of_the_context_keep_their_places():
     context = HookContext("en", "demo", "phoonnx", "unicode", 16000, "the text")
     assert (context.text, context.phonemizer, context.phonemizer_lang) == ("the text", None, None)
+    assert context.symbol_values == {}
 
 
 def test_phonemic_input_names_no_phonemizer():
@@ -335,31 +336,77 @@ def test_a_symbol_that_the_hook_got_can_be_outside_the_map():
     assert said(voice(), "a9", keep) == ["a9"]
 
 
-def test_a_voice_with_side_streams_keeps_the_number_of_symbols():
+def values_after(symbols, stress, *hooks):
+    """``(symbols, stress)`` after *hooks*, for an utterance with one stress value for each symbol."""
+    _, resolved = resolve_hooks(hooks)
+    context = HookContext("en", "demo", "phoonnx", "unicode", 16000)
+    symbols, values = run_symbol_hooks(resolved, context, voice().encoder.tokenizer, list(symbols), symbols,
+                                       {"stress": stress})
+    return "".join(symbols), values["stress"]
+
+
+@pytest.mark.parametrize("given, stress, returned, expected", [
+    ("ab", [1, 2], "zb", [1, 2]),  # a symbol changes in its place
+    ("abc", [1, 2, 3], "xyz", [1, 2, 3]),  # each symbol changes in its place
+    ("ab", [1, 2], "b", [2]),  # the first symbol goes
+    ("ab", [1, 2], "aba", [1, 2, 0]),  # a symbol comes at the end
+    ("ab", [1, 2], "a.b", [1, 0, 2]),  # a symbol comes between two
+    ("abc", [1, 2, 3], "azzc", [1, 0, 0, 3]),  # two symbols come for one
+    ("abc", [1, 2, 3], "ac", [1, 3]),  # a symbol between two goes
+    ("ab", [1, 2], "", []),
+])
+def test_the_value_of_a_symbol_stays_with_it(given, stress, returned, expected):
+    change = hook("symbols", lambda symbols, context: list(returned))
+    assert values_after(given, stress, change) == (returned, expected)
+
+
+def test_a_symbols_hook_sees_the_values_of_the_symbols_that_it_gets():
+    seen = []
+    record = hook("symbols", lambda symbols, context: seen.append(context.symbol_values) or symbols)
+    drop_first = hook("symbols", lambda symbols, context: symbols[1:])
+    values_after("ab", [1, 2], record, drop_first, record)
+    assert seen == [{"stress": (1, 2)}, {"stress": (2,)}]
+
+
+def test_a_symbols_hook_can_give_the_values_of_its_symbols():
+    stressed = hook("symbols", lambda symbols, context: (symbols + ["a"], {"stress": [*context.symbol_values["stress"], 5]}))
+    assert values_after("ab", [1, 2], stressed) == ("aba", [1, 2, 5])
+
+
+@pytest.mark.parametrize("values", [{"stress": [1]}, {}, {"stress": [1, 2], "language_ids": [0, 0]}, {"tone": [1, 2]}])
+def test_values_that_do_not_fit_the_symbols_are_refused(values):
+    wrong = hook("symbols", lambda symbols, context: (symbols, values))
+    with pytest.raises(HookError, match=r"its values must hold 2 of each of \['stress'\]"):
+        values_after("ab", [1, 2], wrong)
+
+
+def test_a_voice_with_no_value_for_each_symbol_shows_none():
+    seen = []
+    record = hook("symbols", lambda symbols, context: seen.append(context.symbol_values) or (symbols, {}))
+    assert said(voice(), "ab", record) == ["ab"]
+    assert said(voice(), "ab", record, input_alphabet=Alphabet.UNICODE) == ["ab"]
+    assert seen == [{}, {}]
+
+
+@pytest.mark.parametrize("returned, stress", [("zb", [1, 2]), ("b", [2]), ("ab.", [1, 2, 0])])
+def test_the_values_of_the_ids_follow_the_symbols_of_the_hook(returned, stress):
     class Segment:
-        phonemes, text, streams = ("a", "b"), "ab", {"stress": [1, 0]}
+        phonemes, text, streams = ("a", "b"), "ab", {"stress": [1, 2]}
 
     class Frontend:
         def segments(self, text, stages, join_sentences):
             return [Segment()]
 
     own = voice().encoder
+    _, resolved = resolve_hooks([hook("symbols", lambda symbols, context: list(returned))])
     context = HookContext("en", "demo", "phoonnx", "unicode", 16000)
-
-    def encoded(*hooks):
-        _, resolved = resolve_hooks(hooks)
-        encoder = replace(own, frontend=Frontend(),
-                          rewrite=partial(run_symbol_hooks, resolved, context, own.tokenizer))
-        return list(encoder.encode("ab", SynthesisConfig()))
-
-    (utterance,) = encoded(upper_a)
-    assert utterance.symbols == ("z", "b")
-    assert utterance.ids == tuple(own.tokenizer.tokenize(["z", "b"]))
-    assert len(utterance.streams["stress"]) == len(utterance.ids)
-    with pytest.raises(HookError, match="must keep 2 symbols, not give 1"):
-        encoded(hook("symbols", lambda symbols, context: symbols[1:]))
-    with pytest.raises(HookError, match="must keep 2 symbols, not give 3"):
-        encoded(hook("symbols", lambda symbols, context: symbols + ["a"]))
+    encoder = replace(own, frontend=Frontend(), rewrite=partial(run_symbol_hooks, resolved, context, own.tokenizer))
+    (utterance,) = encoder.encode("ab", SynthesisConfig())
+    ids, streams = own.tokenizer.tokenize_with_streams(list(returned), {"stress": stress})
+    assert utterance.symbols == tuple(returned)
+    assert (utterance.ids, utterance.streams) == (tuple(ids), streams)
+    # the tokenizer puts a blank with the value 0 at each side of a symbol
+    assert [value for value in utterance.streams["stress"] if value] == [value for value in stress if value]
 
 
 def test_an_utterance_with_no_symbols_left_is_not_read():
