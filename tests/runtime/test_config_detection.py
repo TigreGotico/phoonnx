@@ -3,96 +3,98 @@ import tempfile
 import unittest
 
 from phoonnx.config import Alphabet, Engine, PhonemeType, VoiceConfig
+from phoonnx.formats import CoquiLoader, LoadRequest, Mimic3Loader, PhoonnxLoader, PiperLoader
 
 
 class TestIsMimic3(unittest.TestCase):
     def test_missing_phonemizer_key_is_false(self):
-        self.assertFalse(VoiceConfig.is_mimic3({"phonemes": {}}))
+        self.assertFalse(Mimic3Loader.detect(LoadRequest(config={"phonemes": {}})))
 
     def test_non_string_phonemizer_is_false(self):
-        self.assertFalse(VoiceConfig.is_mimic3({"phonemizer": 123, "phonemes": {}}))
+        self.assertFalse(Mimic3Loader.detect(LoadRequest(config={"phonemizer": 123, "phonemes": {}})))
 
     def test_missing_phonemes_key_is_false(self):
-        self.assertFalse(VoiceConfig.is_mimic3({"phonemizer": "gruut"}))
+        self.assertFalse(Mimic3Loader.detect(LoadRequest(config={"phonemizer": "gruut"})))
 
     def test_phonemes_not_a_dict_is_false(self):
-        self.assertFalse(VoiceConfig.is_mimic3({"phonemizer": "gruut", "phonemes": ["a", "b"]}))
+        self.assertFalse(Mimic3Loader.detect(LoadRequest(config={"phonemizer": "gruut", "phonemes": ["a", "b"]})))
 
     def test_unknown_phonemizer_string_returns_false_not_raise(self):
         # detection must degrade gracefully on an unrecognised value, never raise
-        self.assertFalse(VoiceConfig.is_mimic3({"phonemizer": "not_a_real_phonemizer", "phonemes": {}}))
+        cfg = {"phonemizer": "not_a_real_phonemizer", "phonemes": {}}
+        self.assertFalse(Mimic3Loader.detect(LoadRequest(config=cfg)))
 
     def test_each_known_phonemizer_value_is_true(self):
         for val in ("symbols", "gruut", "espeak", "epitran"):
             with self.subTest(val=val):
-                self.assertTrue(VoiceConfig.is_mimic3({"phonemizer": val, "phonemes": {}}))
+                self.assertTrue(Mimic3Loader.detect(LoadRequest(config={"phonemizer": val, "phonemes": {}})))
 
 
 class TestIsPiper(unittest.TestCase):
     def test_piper_version_key_short_circuits_true(self):
-        self.assertTrue(VoiceConfig.is_piper({"piper_version": "1.0.0"}))
+        self.assertTrue(PiperLoader.detect(LoadRequest(config={"piper_version": "1.0.0"})))
 
     def test_declared_non_piper_engine_wins_over_shape_sniffing(self):
         # a canonical coqui/phoonnx config with an espeak-shaped phoneme_id_map
         # must not be misdetected as piper just because it phonemizes with espeak
         cfg = {"engine": "coqui", "phoneme_type": "espeak",
                "phoneme_id_map": {"a": [0], "b": [1]}}
-        self.assertFalse(VoiceConfig.is_piper(cfg))
+        self.assertFalse(PiperLoader.detect(LoadRequest(config=cfg)))
 
     def test_missing_phoneme_type_is_false(self):
-        self.assertFalse(VoiceConfig.is_piper({"phoneme_id_map": {"a": [0]}}))
+        self.assertFalse(PiperLoader.detect(LoadRequest(config={"phoneme_id_map": {"a": [0]}})))
 
     def test_non_string_phoneme_type_is_false(self):
-        self.assertFalse(VoiceConfig.is_piper({"phoneme_type": 5, "phoneme_id_map": {"a": [0]}}))
+        self.assertFalse(PiperLoader.detect(LoadRequest(config={"phoneme_type": 5, "phoneme_id_map": {"a": [0]}})))
 
     def test_flat_phoneme_id_map_is_not_piper(self):
         # piper's phoneme_id_map values are lists; a flat phoneme->int map is the
         # canonical phoonnx/coqui shape, not piper
         cfg = {"phoneme_type": "espeak", "phoneme_id_map": {"a": 0, "b": 1}}
-        self.assertFalse(VoiceConfig.is_piper(cfg))
+        self.assertFalse(PiperLoader.detect(LoadRequest(config=cfg)))
 
     def test_empty_phoneme_id_map_is_false(self):
         cfg = {"phoneme_type": "espeak", "phoneme_id_map": {}}
-        self.assertFalse(VoiceConfig.is_piper(cfg))
+        self.assertFalse(PiperLoader.detect(LoadRequest(config=cfg)))
 
     def test_missing_phoneme_id_map_is_false(self):
-        self.assertFalse(VoiceConfig.is_piper({"phoneme_type": "espeak"}))
+        self.assertFalse(PiperLoader.detect(LoadRequest(config={"phoneme_type": "espeak"})))
 
     def test_unknown_phonemizer_type_is_false(self):
         cfg = {"phoneme_type": "not_espeak_or_text", "phoneme_id_map": {"a": [0]}}
-        self.assertFalse(VoiceConfig.is_piper(cfg))
+        self.assertFalse(PiperLoader.detect(LoadRequest(config=cfg)))
 
     def test_valid_piper_shape_is_true(self):
         cfg = {"phoneme_type": "espeak", "phoneme_id_map": {"a": [0], "b": [1]}}
-        self.assertTrue(VoiceConfig.is_piper(cfg))
+        self.assertTrue(PiperLoader.detect(LoadRequest(config=cfg)))
 
 
 class TestIsCoquiVits(unittest.TestCase):
     def test_missing_characters_key_is_false(self):
-        self.assertFalse(VoiceConfig.is_coqui_vits({}))
+        self.assertFalse(CoquiLoader.detect(LoadRequest(config={})))
 
     def test_characters_not_a_dict_is_false(self):
-        self.assertFalse(VoiceConfig.is_coqui_vits({"characters": "nope"}))
+        self.assertFalse(CoquiLoader.detect(LoadRequest(config={"characters": "nope"})))
 
     def test_unrecognised_characters_class_is_false(self):
         cfg = {"characters": {"characters_class": "some.other.Class"}}
-        self.assertFalse(VoiceConfig.is_coqui_vits(cfg))
+        self.assertFalse(CoquiLoader.detect(LoadRequest(config=cfg)))
 
     def test_recognised_vits_characters_class_is_true(self):
         cfg = {"characters": {"characters_class": "TTS.tts.models.vits.VitsCharacters"}}
-        self.assertTrue(VoiceConfig.is_coqui_vits(cfg))
+        self.assertTrue(CoquiLoader.detect(LoadRequest(config=cfg)))
 
     def test_recognised_graphemes_class_is_true(self):
         cfg = {"characters": {"characters_class": "TTS.tts.utils.text.characters.Graphemes"}}
-        self.assertTrue(VoiceConfig.is_coqui_vits(cfg))
+        self.assertTrue(CoquiLoader.detect(LoadRequest(config=cfg)))
 
 
 class TestIsPhoonnx(unittest.TestCase):
     def test_missing_version_key_is_false(self):
-        self.assertFalse(VoiceConfig.is_phoonnx({}))
+        self.assertFalse(PhoonnxLoader.detect(LoadRequest(config={})))
 
     def test_version_key_present_is_true(self):
-        self.assertTrue(VoiceConfig.is_phoonnx({"phoonnx_version": "1.0"}))
+        self.assertTrue(PhoonnxLoader.detect(LoadRequest(config={"phoonnx_version": "1.0"})))
 
 
 class TestFromDictChatterbox(unittest.TestCase):

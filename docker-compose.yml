@@ -12,7 +12,7 @@ services:
       # the image's pre-filled index is seeded on first run)
       - phoonnx-cache:/home/ovos/.cache
       # optional: mount a mycroft.conf to pick the voice / configure cloning, e.g.
-      #   {"tts": {"ovos-tts-plugin-phoonnx": {"voice": "...", "ref_wav": "/ref/me.wav"}}}
+      #   {"tts": {"ovos-tts-plugin-phoonnx": {"voice": "...", "speaker_reference": "/ref/me.wav"}}}
       # - ./mycroft.conf:/home/ovos/.config/mycroft/mycroft.conf:ro
     # environment:
     #   # download these voices' ONNX weights before the server starts, so the

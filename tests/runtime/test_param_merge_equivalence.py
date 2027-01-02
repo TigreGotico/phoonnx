@@ -16,8 +16,9 @@ import pytest
 from phoonnx.config import AudioPost, SynthesisConfig, VoiceConfig
 from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.engines.vits import VitsAdapter
-from phoonnx.postprocess import level_engine_audio, pace_stretch, voice_length_scale
+from phoonnx.postprocess import level_engine_audio, pace_stretch
 from phoonnx.request import build_request, native_pitch
+from phoonnx.settings import voice_settings
 from phoonnx.ssml.pieces import Piece
 from phoonnx.ssml.render import Renderer
 from phoonnx.voice import TTSVoice
@@ -124,11 +125,12 @@ def read(point):
     adapter = _Plain(layers["default"])
     voice.config, voice.adapter, voice.session, voice.model_path = config, adapter, None, None
     out["ssml_base_length"] = Renderer(voice, call, None, None, False, None, None).base_length
-    out["voice_length_scale"] = voice_length_scale(voice.config, voice._engine_defaults)
+    out["voice_length"] = voice_settings(voice.config, voice._engine_defaults).get("length_scale")
     out["pace_stretch"] = pace_stretch(voice, call)
     native_pitch(voice.config, voice.adapter, voice.session, Piece(text="a", pitch=2.0, pitch_range=1.5), call,
                  voice._engine_defaults)
-    level_engine_audio(np.zeros(1, dtype=np.float32), voice.config, voice.adapter, call, voice.model_path)
+    level_engine_audio(np.zeros(1, dtype=np.float32), voice.config, voice.adapter, call, voice.model_path,
+                       defaults=voice._engine_defaults)
     voice.warmup()
     out.update(adapter.seen)
     return out

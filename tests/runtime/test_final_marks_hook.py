@@ -49,6 +49,11 @@ def test_a_mark_before_the_last_symbol_stays():
     assert marks(utterance) == "!.!"
 
 
+def test_the_symbols_of_the_utterance_show_the_marks_that_the_model_got():
+    utterance, = voice(keep_punctuation=True).prepare("stop!", config({"!": ".!"}))
+    assert utterance.symbols[-2:] == (".", "!")
+
+
 def test_each_piece_of_a_document_has_its_last_mark():
     speaker = voice(keep_punctuation=True)
     list(speaker.synthesize_ssml("<speak>he said <emphasis>stop!</emphasis> and left.</speak>", config({"!": ".!"})))

@@ -2,6 +2,7 @@
 import json
 
 from phoonnx.config import VoiceConfig
+from phoonnx.formats import LoadRequest, PhoonnxLoader, PiperLoader
 from phoonnx_train.engines.vits import write_sidecars
 
 TRAIN_CONFIG = {
@@ -24,7 +25,7 @@ def test_native_config_is_always_written_and_loads(tmp_path):
     write_sidecars(dict(TRAIN_CONFIG), tmp_path, "voice")
     native = json.loads((tmp_path / "voice.json").read_text(encoding="utf-8"))
     assert native == TRAIN_CONFIG
-    assert VoiceConfig.is_phoonnx(native)
+    assert PhoonnxLoader.detect(LoadRequest(config=native))
     assert VoiceConfig.from_dict(native).lang_code.split("-")[0] == "an"  # phoonnx expands it to a full tag
     assert not (tmp_path / "voice.piper.json").exists()
     assert not (tmp_path / "voice.tokens.txt").exists()
@@ -36,7 +37,7 @@ def test_piper_config_has_list_ids_and_the_language(tmp_path):
     assert piper["phoneme_id_map"] == {p: [i] for p, i in TRAIN_CONFIG["phoneme_id_map"].items()}
     assert piper["espeak"] == {"voice": "an"}
     assert piper["language"] == {"code": "an"}
-    assert VoiceConfig.is_piper(piper)
+    assert PiperLoader.detect(LoadRequest(config=piper))
     assert VoiceConfig.from_dict(piper).lang_code.split("-")[0] == "an"
     # the native config beside it is untouched by the piper export
     assert json.loads((tmp_path / "voice.json").read_text(encoding="utf-8")) == TRAIN_CONFIG

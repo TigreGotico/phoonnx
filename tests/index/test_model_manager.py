@@ -1174,8 +1174,7 @@ class TestPhonemizerLangOverride(HubTestCase):
 
 
 class TestIndexPunctuation(HubTestCase):
-    """The Kokoro configs do not say that the model learned punctuation, so a question reached
-    the voice as a statement and a comma as nothing. The index entry says it."""
+    """``keep_punctuation`` of an index entry reaches the voice when its config file does not state it."""
 
     CONFIG = {"phoonnx_version": "1", "engine": "styletts2", "phoneme_type": "espeak", "alphabet": "ipa",
               "lang_code": "fr", "num_symbols": 4, "audio": {"sample_rate": 24000},
@@ -1540,7 +1539,6 @@ class TestFullSerializationRoundTrip(ManagerTestCase):
             vocab_url="https://example.com/vocab.json",
             tokenizer_config_url="https://example.com/tokenizer_config.json",
             tokens_url="https://example.com/tokens.txt",
-            phoneme_map_url="https://example.com/phoneme_map.json",
             phoneme_type="espeak",
             phonemizer_model="modern",
             alphabet="ipa",
@@ -1599,7 +1597,6 @@ class TestFullSerializationRoundTrip(ManagerTestCase):
             "config_url": None,
             "vocab_url": None,
             "tokens_url": None,
-            "phoneme_map_url": None,
             "phoneme_type": "unicode",
             "alphabet": "unicode",
             "engine": "chatterbox",

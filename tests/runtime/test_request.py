@@ -64,11 +64,11 @@ def test_each_later_layer_of_the_parameters_wins():
 @pytest.mark.parametrize("engine_params, call, expected", [
     ({}, SynthesisConfig(), 0.2),
     ({"noise_scale": 0.3}, SynthesisConfig(), 0.3),
-    ({"noise_scale": None}, SynthesisConfig(), None),
+    ({"noise_scale": None}, SynthesisConfig(), 0.2),
     ({"noise_scale": 0.3}, SynthesisConfig(noise_scale=0.5), 0.5),
-    ({}, SynthesisConfig(extra={"noise_scale": None}), None),
+    ({}, SynthesisConfig(extra={"noise_scale": None}), 0.2),
 ])
-def test_a_none_wins_and_an_unset_scale_is_skipped(engine_params, call, expected):
+def test_a_none_is_not_set_at_any_level_above_the_defaults(engine_params, call, expected):
     config = voice_config(engine_params=engine_params, noise_scale=0.2)
     assert request(config, call, {"noise_scale": 0.1}).params["noise_scale"] == expected
 
@@ -152,8 +152,8 @@ def test_the_range_is_applied_before_the_shift():
     base = SynthesisConfig(noise_scale=0.5, extra={"x": 3})
     keys = native_pitch(config, adapter, None, Piece(text="a", pitch=2.0, pitch_range=1.5), base, {"d": 1})
     assert keys == ({"range": 1.5, "shift": 2.0}, True)
-    assert adapter.calls == [("range", 1.5, {"d": 1, "e": 2, "x": 3}, 2),
-                             ("shift", 2.0, {"d": 1, "e": 2, "x": 3, "range": 1.5}, 2)]
+    assert adapter.calls == [("range", 1.5, {"d": 1, "noise_scale": 0.5, "e": 2, "x": 3}, 2),
+                             ("shift", 2.0, {"d": 1, "noise_scale": 0.5, "e": 2, "x": 3, "range": 1.5}, 2)]
 
 
 @pytest.mark.parametrize("pitch, tract, semitones", [(12.0, -12.0, 12.0), (-12.0, 12.0, -12.0)])

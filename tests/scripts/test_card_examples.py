@@ -1146,3 +1146,10 @@ def test_the_tokenizer_of_an_example_encodes(engine):
     for line in lines:
         assert names[line.split(" = ")[0]].encode("b").ids == [1]
     assert '"tokenizers>=1.0"' in code.splitlines()[1]
+
+
+def test_a_null_of_engine_params_is_not_set():
+    config = {"inference": {"length_scale": 1.3}, "engine_params": {"length_scale": None, "speed": None}}
+    params = card_examples.graph.params(config, {"length_scale": 1.0, "speed": 1.0}, "speed", True)
+    assert params["length_scale"] == 1.3
+    assert params["speed"] == pytest.approx(1 / 1.3)

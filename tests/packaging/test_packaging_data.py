@@ -72,6 +72,10 @@ def test_wheel_carries_runtime_data_file(wheel_contents, relpath):
     assert relpath in wheel_contents
 
 
+def test_wheel_has_no_spelling_table(wheel_contents):
+    assert [name for name in wheel_contents if name.endswith("phonetic_spellings.txt")] == []
+
+
 def test_wheel_has_only_the_two_packages(wheel_contents):
     top_level = {
         name.split("/")[0] for name in wheel_contents
