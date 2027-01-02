@@ -2,10 +2,11 @@
 
 A hook is a callable with a ``point`` attribute, one of :data:`POINTS`. See ``docs/hooks.md``.
 """
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
+from difflib import SequenceMatcher
 from functools import lru_cache
 from importlib.metadata import entry_points
-from typing import Any, Callable, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from phoonnx.errors import HookError
 
@@ -31,6 +32,9 @@ class HookContext:
     None for phonemic input and for an engine that reads the text itself."""
     phonemizer_lang: Optional[str] = None
     """The language code that this phonemizer gets. None where ``phonemizer`` is None."""
+    symbol_values: Mapping[str, Tuple[int, ...]] = field(default_factory=dict, hash=False)
+    """For a ``symbols`` hook, the values that the phonemizer gives beside the symbols, such as
+    ``stress`` or ``language_ids``: one value for each symbol that the hook gets. Empty for most voices."""
 
 
 @dataclass(frozen=True)
@@ -91,23 +95,45 @@ def run_text_hooks(hooks: Sequence[Hook], context: HookContext, text: str) -> st
     return text
 
 
+def kept_values(before: Sequence[str], values: Sequence[int], after: Sequence[str]) -> List[int]:
+    """*values* of the symbols *before*, in step with the symbols *after*.
+
+    With the same number of symbols, each place keeps its value. Otherwise a symbol that stays keeps
+    its value, and so does each symbol of a run that gives place to a run of the same length. Each
+    other symbol of *after* is new and gets the neutral value 0, as an id that the tokenizer adds does.
+    """
+    if len(before) == len(after):
+        return list(values)
+    kept = [0] * len(after)
+    for _, i1, i2, j1, j2 in SequenceMatcher(None, before, after, autojunk=False).get_opcodes():
+        if i2 - i1 == j2 - j1:
+            kept[j1:j2] = values[i1:i2]
+    return kept
+
+
 def run_symbol_hooks(hooks: Sequence[Hook], context: HookContext, tokenizer: Any, symbols: Sequence[str],
-                     text: Optional[str], one_per_symbol: bool) -> List[str]:
-    """*symbols* of one utterance after each of *hooks*.
+                     text: Optional[str], values: Mapping[str, Sequence[int]]
+                     ) -> Tuple[List[str], Dict[str, List[int]]]:
+    """``(symbols, values)`` of one utterance after each of *hooks*.
 
     A symbol that a hook adds is a key of the symbol map of *tokenizer*. A symbol that
     the hook got and keeps is the tokenizer's to read, in the map or not.
 
-    With *one_per_symbol* the utterance has a value for each symbol, so a hook keeps their number.
+    *values* holds one value for each symbol, by name. A hook that returns only symbols leaves
+    them to :func:`kept_values`. A hook that returns ``(symbols, values)`` sets them.
     """
-    context = replace(context, text=text)
     known = tokenizer.vocabulary.char2idx
     symbols = list(symbols)
+    values = {name: list(stream) for name, stream in values.items()}
     for hook in hooks:
         given = set(symbols)
         if tokenizer.add_blank_word:
             given.add(" ")
-        result = hook.function(list(symbols), context, **hook.options)
+        seen = replace(context, text=text, symbol_values={name: tuple(stream) for name, stream in values.items()})
+        result = hook.function(list(symbols), seen, **hook.options)
+        own = None
+        if isinstance(result, tuple) and len(result) == 2 and isinstance(result[1], Mapping):
+            result, own = result
         if result is None or isinstance(result, str):
             raise HookError(f"hook {hook.name}: a symbols hook returns a list of symbols, "
                             f"not {type(result).__name__}")
@@ -115,8 +141,14 @@ def run_symbol_hooks(hooks: Sequence[Hook], context: HookContext, tokenizer: Any
         for symbol in result:
             if symbol not in given and symbol not in known:
                 raise HookError(f"hook {hook.name}: symbol {symbol!r} is not in the symbol map of the voice")
-        if one_per_symbol and len(result) != len(symbols):
-            raise HookError(f"hook {hook.name}: this voice has a value for each symbol, so the hook "
-                            f"must keep {len(symbols)} symbols, not give {len(result)}")
+        if own is None:
+            values = {name: kept_values(symbols, stream, result) for name, stream in values.items()}
+        else:
+            own = {name: list(stream) for name, stream in own.items()}
+            lengths = {name: len(stream) for name, stream in own.items()}
+            if lengths != dict.fromkeys(values, len(result)):
+                raise HookError(f"hook {hook.name}: its values must hold {len(result)} of each of "
+                                f"{sorted(values)}, not {lengths}")
+            values = own
         symbols = result
-    return symbols
+    return symbols, values
