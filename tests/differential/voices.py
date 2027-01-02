@@ -323,9 +323,9 @@ def _chunk(chunk):
 @contextlib.contextmanager
 def _captured(runs, messages):
     """Collect the feed of each ONNX Runtime run, and each Python warning and phoonnx log warning."""
-    from onnxruntime.capi.onnxruntime_inference_collection import Session
+    from onnxruntime import InferenceSession
 
-    run, handle = Session.run, logging.Logger.callHandlers
+    run, handle = InferenceSession.run, logging.Logger.callHandlers
 
     def recorded(session, output_names, input_feed, run_options=None):
         runs.append({"inputs": {name: _array(value) for name, value in input_feed.items()}})
@@ -337,7 +337,7 @@ def _captured(runs, messages):
             messages.append(f"{record.levelname}: {record.getMessage()}")
         handle(logger, record)
 
-    with patch.object(Session, "run", recorded), patch.object(logging.Logger, "callHandlers", logged), \
+    with patch.object(InferenceSession, "run", recorded), patch.object(logging.Logger, "callHandlers", logged), \
             warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         yield
