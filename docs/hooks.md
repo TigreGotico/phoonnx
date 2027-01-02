@@ -154,6 +154,45 @@ hook serves each voice that reads a mark better as another:
 - `Utterance.symbols` and the alignments show the marks that the model got, `.` and `!`.
 - On a voice with a [value for each symbol](#a-value-for-each-symbol), the symbols end with `<eos>` when the phonemizer gives symbols for the text of the call, so this hook changes nothing there. A hook for such a voice looks for the mark before `<eos>`. Phonemic input, and a text where only its inline blocks give symbols, have no `<eos>`, and the hook changes the last mark.
 
+### English words that eSpeak misreads
+
+eSpeak misreads some English words: it gives `husband` the `s` of `sit`, and `algorithm` the `th` of `thin`.
+`correct` of `scriptconv_copyleft.espeak_corrections` gives these words their right phonemes. It needs the text and the
+phonemes of an utterance, and a symbols hook has both. The function is in scriptconv-copyleft 0.9.0a1 and later. Its
+English words are for two eSpeak voices, `en-us` and `en-gb-x-rp`:
+
+```text
+from scriptconv_copyleft.espeak_corrections import correct
+from scriptconv_copyleft.phonemizers.mul import EspeakPhonemizer
+
+def espeak_sounds(symbols, context):
+    if context.phonemizer != "espeak" or not context.text or any(len(symbol) != 1 for symbol in symbols):
+        return symbols
+    return list(correct(context.text, "".join(symbols), EspeakPhonemizer.get_lang(context.phonemizer_lang)))
+
+espeak_sounds.point = "symbols"
+
+SynthesisConfig(hooks=[espeak_sounds])
+```
+
+The hook leaves an utterance as it is:
+
+- when another phonemizer reads the text.
+- when `context.text` is empty or `None`, or when a symbol has more than one character: the words and the phonemes
+  cannot be matched then.
+- when `correct` has nothing for the eSpeak voice. Of the English ones it has `en-us` and `en-gb-x-rp`, which read
+  `en-US` and `en-GB`. `en`, `en-AU` and `en-IN` read with `en-gb`, and nothing is corrected there.
+
+It takes the language from `context.phonemizer_lang`, because a voice config can give eSpeak another language than the
+one of the voice.
+
+A correction can need a symbol that eSpeak does not give for that word, such as the `ɒ` of `Conley`. A voice with no
+such symbol in its symbol map raises `HookError`.
+
+Some words need another spelling before eSpeak reads them, such as the past tense `read` or the liaison of `cent ans`.
+Do not respell in a text hook: it runs before the normalizer, so it does not see the words of a number, and the
+respelled text becomes the text of the utterance. That step belongs to the text front end of scriptconv.
+
 ## How a package registers a hook
 
 A package registers each hook in the entry-point group `phoonnx.hooks`. The entry-point name is the name of the hook.
