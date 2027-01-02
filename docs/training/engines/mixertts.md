@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how to load an English or Arabic Mixer-TTS voice, pair it with a vocoder, and train one
-source: phoonnx/engines/mixertts.py, phoonnx/engines/mixertts_config.py, phoonnx_train/engines/mixer.py, phoonnx/voice_index/mixertts.json
+source: phoonnx/engines/mixertts.py, phoonnx/formats/mixertts_config.py, phoonnx_train/engines/mixer.py, phoonnx/voice_index/mixertts.json
 generated: no
 verify: .venv/bin/python -c "import re,sys,json; from phoonnx.engines.mixertts import MixerTTSAdapter as A; from phoonnx_train.engines.mixer import _QUALITY_PRESETS as Q; p=open('docs/training/engines/mixertts.md').read().replace(chr(96),''); d={k:float(v) for k,v in re.findall(r'^\| ([a-z_]+) \| ([\d.]+) \| [A-Z]',p,re.M)}; q={k:int(v) for k,v in re.findall(r'^\| ([\w-]+) \| (\d+) \|$',p,re.M)}; idx=json.load(open('phoonnx/voice_index/mixertts.json')); v=dict(re.findall(r'^\| (nipponjo/[\w-]+) \| [^|]+ \| (\w+) \|',p,re.M)); sys.exit(0 if d=={k:float(x) for k,x in A().default_params().items()} and q=={k:x['symbols_embedding_dim'] for k,x in Q.items()} and v=={k:x['vocoder_type'] for k,x in idx.items()} else 1)"
 see: fastpitch.md, ../training.md, ../../vocoders.md
@@ -36,7 +36,7 @@ for chunk in voice.synthesize("Hello from Mixer-TTS.",
     audio = chunk.audio_float_array
 ```
 
-The English voices use a fixed symbol table (pad, punctuation, letters and IPA) and espeak IPA input. `phoonnx.engines.mixertts_config.voice_config_from_mixer` builds a native `VoiceConfig` from that ordered list. The indexed voices ship it as a native `config.json` (`engine: mixertts`).
+The English voices use a fixed symbol table (pad, punctuation, letters and IPA) and espeak IPA input. `phoonnx.formats.mixertts_config.voice_config_from_mixer` builds a native `VoiceConfig` from that ordered list. The indexed voices ship it as a native `config.json` (`engine: mixertts`).
 
 The argument `keep_punctuation` of the builder sets whether the voice reads punctuation. Its default is `True`, as the English models need, and `False` for `phoneme_type: mantoq`, as the published Arabic configs have it.
 

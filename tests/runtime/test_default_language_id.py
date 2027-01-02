@@ -7,6 +7,7 @@ import pytest
 from phoonnx.config import (Alphabet, AudioPost, Stages, SynthesisConfig, VoiceConfig, lang_id_for,
                             spoken_lang_id)
 from phoonnx.engines import get_adapter
+from phoonnx.engines.supertonic import SuperTonicAdapter
 from phoonnx.model_manager import TTSModelInfo, TTSModelManager
 from phoonnx.voice import TTSVoice, Utterance
 
@@ -95,6 +96,68 @@ def test_a_code_that_the_map_lacks_still_raises():
     with pytest.raises(ValueError, match="has no language 'fr'"):
         list(voice.synthesize("abc", SynthesisConfig(language="fr")))
     assert _fed(voice) == []
+
+
+@pytest.mark.parametrize("language", [0, 2])
+def test_markup_takes_an_id_as_plain_text_does(language):
+    """0 is the id of a language, and not the absence of one."""
+    voice = _voice(lang_id_map=MULTI)
+    config = SynthesisConfig(language=language)
+    list(voice.synthesize("abc", config))
+    list(voice.synthesize_ssml("<speak>abc</speak>", config))
+    assert (voice.takes_language(language), _fed(voice)) == (True, [language, language])
+
+
+@pytest.mark.parametrize("language", [None, "", 3])
+def test_no_language_and_an_id_that_the_map_lacks_are_not_taken(language):
+    assert _voice(lang_id_map=MULTI).takes_language(language) is False
+
+
+@pytest.mark.parametrize("language", [None, "", 0, 1])
+def test_a_voice_with_no_map_takes_no_id(language):
+    assert _voice().takes_language(language) is False
+
+
+EN_PT = {"en": 0, "pt": 1}
+
+
+@pytest.mark.parametrize("code,expected", [
+    (1, True), (0, True), (np.int64(1), True), (np.int32(0), True), (5, False), (np.int64(5), False),
+    (True, False), (False, False), (1.0, False), ("pt", True), ("xx", False), (None, False), ("", False)])
+def test_a_voice_with_a_map_takes_its_codes_and_its_integer_ids(code, expected):
+    assert _voice(lang_id_map=EN_PT).takes_language(code) is expected
+
+
+@pytest.mark.parametrize("name", ["language", "speaker"])
+def test_a_numpy_integer_in_a_call_is_an_int_id(name):
+    value = SynthesisConfig(**{name: np.int64(1)}).__dict__[name]
+    assert (type(value), value) == (int, 1)
+
+
+@pytest.mark.parametrize("name", ["language", "speaker"])
+@pytest.mark.parametrize("value", [True, False, 1.0, 2.5, b"pt"])
+def test_a_call_refuses_an_id_that_is_a_bool_a_float_or_bytes(name, value):
+    with pytest.raises(TypeError, match=f"{name} is an integer id or a name"):
+        SynthesisConfig(**{name: value})
+
+
+@pytest.mark.parametrize("asked,fed", [(np.int64(0), [0]), (np.int32(1), [1]), (0, [0])])
+def test_ssml_with_a_numpy_language_id_feeds_that_id(asked, fed):
+    voice = _voice(lang_id_map=EN_PT)
+    list(voice.synthesize_ssml("<speak>abc</speak>", SynthesisConfig(language=asked)))
+    assert _fed(voice) == fed
+
+
+@pytest.mark.parametrize("code", [True, 1.0, 1, np.int64(1)])
+def test_a_voice_with_no_map_takes_no_number(code):
+    assert _voice().takes_language(code) is False
+
+
+@pytest.mark.parametrize("code", [True, 1.0, 1, np.int64(1)])
+def test_a_supertonic_voice_with_no_map_takes_no_number(code):
+    voice = _voice()
+    voice.adapter = SuperTonicAdapter()
+    assert voice.takes_language(code) is False
 
 
 IBERIAN = {"und": 0, "pt-PT": 1, "pt-BR": 2, "gl": 3, "es-ES": 4, "es-CO": 5}

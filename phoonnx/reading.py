@@ -1,19 +1,21 @@
 """The text side of a voice: its frontend and encoder, the utterances of a text and the cloning reference."""
 import copy
 from dataclasses import replace
-from functools import partial
+from functools import lru_cache, partial
 from typing import TYPE_CHECKING, Any, Dict, Iterable, Iterator, List, Optional, Tuple, Union
 
+from linguatag import standardize_lang
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 from scriptconv.graph import DEFAULT_GRAPH
 from scriptconv.phonemizers.base import BasePhonemizer
+from scriptconv.phonemizers.registry import PHONEMIZER_REGISTRY
 
 from phoonnx.config import Alphabet, SynthesisConfig, VoiceConfig, get_text_casing, spoken_lang_id, voice_frontend, without_normalizer
 from phoonnx.encoders import SIDE_STREAMS, Encoder, SymbolEncoder, Utterance, stages_of
 from phoonnx.engines.base import BaseOnnxAdapter
 from phoonnx.errors import FrontendMismatchError, HookError
 from phoonnx.hooks import HookContext, resolve_hooks, run_symbol_hooks, run_text_hooks
-from phoonnx.phonemic import inline_blocks, phonemic_chunks
+from phoonnx.phonemic import inline_blocks, outside_blocks, phonemic_chunks
 from phoonnx.reference_audio import load_reference_audio
 from phoonnx.tokenizer import TTSTokenizer
 from phoonnx.util import LOG
@@ -125,6 +127,21 @@ def iter_phonemes(
                                        if name in SIDE_STREAMS}, segment.text
 
 
+@lru_cache(maxsize=None)
+def phoneme_type_of(backend: type) -> str:
+    """The name of the phonemizer class *backend* in the scriptconv registry, or its class name."""
+    names = {name: member.value for member, (_, name, _) in PHONEMIZER_REGISTRY.items()}
+    return next((names[cls.__name__] for cls in backend.__mro__ if cls.__name__ in names), backend.__name__)
+
+
+def phonemizer_of(frontend: TextFrontend, lang: Optional[str]) -> Tuple[str, str]:
+    """``(phoneme type, language code)`` of the phonemizer call of *frontend* for a call in *lang*."""
+    config = frontend.config
+    lang = lang or config.stages.lang or config.lang
+    same = standardize_lang(lang) == standardize_lang(config.lang)
+    return phoneme_type_of(type(frontend.backend)), config.phonemizer_lang if config.phonemizer_lang and same else lang
+
+
 def read_utterances(voice: "TTSVoice", text: str, config: SynthesisConfig,
                     encoder: Encoder) -> Iterator[Utterance]:
     """The utterances of :meth:`TTSVoice.prepare`, with no language id."""
@@ -136,9 +153,14 @@ def read_utterances(voice: "TTSVoice", text: str, config: SynthesisConfig,
     symbol_encoder = None
     if config.hooks:
         text_hooks, symbol_hooks = resolve_hooks(config.hooks)
-        context = HookContext(lang=stages_of(config).lang or voice.config.lang_code, voice_name=voice._voice_name,
+        lang = stages_of(config).lang
+        # the frontend of a SymbolEncoder phonemizes; another encoder and a READS_TEXT engine read the text themselves
+        phonemizer, phonemizer_lang = (phonemizer_of(encoder.frontend, lang) if graphemes and isinstance(
+            encoder, SymbolEncoder) and voice.adapter.READS_TEXT is not True else (None, None))
+        context = HookContext(lang=lang or voice.config.lang_code, voice_name=voice._voice_name,
                               engine=voice.config.engine.value, alphabet=voice.config.alphabet.value,
-                              sample_rate=voice.config.sample_rate)
+                              sample_rate=voice.config.sample_rate, phonemizer=phonemizer,
+                              phonemizer_lang=phonemizer_lang)
         if symbol_hooks:
             symbol_encoder = encoder if graphemes else voice.encoder
             if not isinstance(symbol_encoder, SymbolEncoder) or (graphemes and voice.adapter.READS_TEXT is True):
@@ -148,7 +170,7 @@ def read_utterances(voice: "TTSVoice", text: str, config: SynthesisConfig,
         if graphemes:
             spoken = run_text_hooks(text_hooks, context, spoken)
     if graphemes and voice.phonetic_spellings and config.phonetic_spellings:
-        spoken = voice.phonetic_spellings.apply(spoken)
+        spoken = outside_blocks(spoken, voice.phonetic_spellings.apply)
 
     if graphemes:
         spoken = inline_blocks(spoken, voice.config.alphabet, voice.adapter.takes_symbols,

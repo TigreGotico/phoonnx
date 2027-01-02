@@ -15,6 +15,15 @@ from phoonnx.voice import TTSVoice
 ROOT = ["TTSVoice", "AudioChunk", "Utterance", "VoiceConfig", "SynthesisConfig", "AudioPost",
         "SpeakerReference", "TTSModelManager", "Stages", "FrontendConfig", "Chunk"]
 
+FORMATS = ["CanonicalLoader", "ChatterboxLoader", "ConfigLoader", "CoquiLoader", "LOADERS", "LoadRequest",
+           "LoadedFields", "Mimic3Loader", "PINYIN_GROUP_END", "PIPER_DIPHTHONGS", "PIPER_GRAPH_INPUTS",
+           "PIPER_PHONEMIZERS", "PawpLoader", "PhoonnxLoader", "PiperLoader", "RawTextLoader",
+           "TinyVanyaLoader", "TokensTxtLoader", "TransformersLoader", "VoskLoader", "build_voice_config",
+           "convert_config", "export_piper", "export_sherpa", "from_coqui_config", "from_mimic3_config",
+           "from_piper_config", "from_tokens_txt", "from_vosk_config", "load_voice_fields",
+           "resolve_overrides", "to_piper_config", "to_sherpa_tokens", "vocabulary_from_coqui_config",
+           "vocabulary_from_mimic3_config", "vocabulary_from_piper_config", "vocabulary_from_tokens_txt"]
+
 # Names that code outside the module imports from it.
 MODULE_NAMES = {
     "phoonnx.voice": ["TTSVoice", "AudioChunk", "Utterance", "PhonemeAlignment", "PhoneticSpellings",
@@ -39,7 +48,7 @@ VOICE_MEMBERS = ["adapter", "encoder", "frontend", "load", "model_path", "phonem
 # parameter (leading underscore) is not part of the API.
 SIGNATURES = {
     "load": "(model_path, config_path=None, vocab_path=None, tokenizer_config_path=None, phonemes_txt=None, "
-            "phoneme_map=None, lang_code=None, phoneme_type_str=None, alphabet_str=None, engine_params=None, "
+            "lang_code=None, phoneme_type_str=None, alphabet_str=None, engine_params=None, "
             "providers=None, warmup=False, phonemizer_lang=None, threads=None, frontend=None)",
     "phonemize": "(self, text, lang=None)",
     "prepare": "(self, text, config=None)",
@@ -71,6 +80,12 @@ def test_the_root_package_exports_these_names():
 def test_a_module_gives_the_names_that_callers_import(module):
     loaded = importlib.import_module(module)
     assert [name for name in MODULE_NAMES[module] if getattr(loaded, name, None) is None] == []
+
+
+def test_the_formats_package_exports_these_names():
+    formats = importlib.import_module("phoonnx.formats")
+    assert sorted(formats.__all__) == FORMATS
+    assert [name for name in FORMATS if getattr(formats, name, None) is None] == []
 
 
 def test_the_root_names_are_the_objects_of_their_modules():
