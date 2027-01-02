@@ -24,6 +24,7 @@ from phoonnx.voice import TTSVoice
 from phoonnx_train import preprocess
 from phoonnx_train.dataset_loaders import PreprocessorConfig, Utterance
 from phoonnx_train.evaluation.scorer import text_to_ids
+from tests.harness.fake_engine import FakeAdapter
 
 
 def _tokenizer():
@@ -42,7 +43,7 @@ def _voice(lang, add_diacritics=False):
     config = VoiceConfig(num_symbols=1, num_speakers=1, num_langs=1, sample_rate=22050,
                          lang_code=lang, phoneme_type=PhonemeType.UNICODE, alphabet=Alphabet.UNICODE,
                          phonemizer_model=None, add_diacritics=add_diacritics)
-    voice = TTSVoice(config=config, session=MagicMock(), adapter=MagicMock())
+    voice = TTSVoice(config=config, session=MagicMock(), adapter=FakeAdapter())
     voice.config.tokenizer = _tokenizer()
     return voice
 

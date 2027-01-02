@@ -13,7 +13,6 @@ import warnings
 from pathlib import Path
 from unittest.mock import MagicMock
 
-import numpy as np
 import pytest
 import text2spoken
 from scriptconv.frontend import FrontendConfig, TextFrontend
@@ -25,13 +24,14 @@ from phoonnx.config import Alphabet, PhonemeType, SynthesisConfig, VoiceConfig, 
 from phoonnx.ssml import parse_ssml
 from phoonnx.ssml.pieces import Sound
 from phoonnx.voice import TTSVoice
+from tests.harness.fake_engine import FakeAdapter, FakeSession
 
 
 def _voice(lang="en-US"):
     config = VoiceConfig(num_symbols=1, num_speakers=1, num_langs=1, sample_rate=22050,
                          lang_code=lang, phoneme_type=PhonemeType.UNICODE, alphabet=Alphabet.UNICODE,
                          phonemizer_model=None, add_diacritics=False, keep_punctuation=False)
-    voice = TTSVoice(config=config, session=MagicMock(), adapter=MagicMock())
+    voice = TTSVoice(config=config, session=MagicMock(), adapter=FakeAdapter())
     voice.config.tokenizer = types.SimpleNamespace(tokenize=lambda phonemes: list(range(len(phonemes))))
     return voice
 
@@ -166,16 +166,13 @@ PLAIN = ["I have 3 cats.", "It is 2026-11-09, at 9:21 PM.", "Dr. Patel paid $12.
 
 def _tinyvoca():
     """The dizione fixture voice: its backend owns the ``normalize`` stage."""
-    adapter = MagicMock()
-    adapter.default_params.return_value = {}
-    adapter.synthesize.return_value = types.SimpleNamespace(audio=np.zeros(4, np.float32), extras={})
     config = VoiceConfig.from_dict(json.loads(TINYVOCA.read_text()))
-    return TTSVoice(session=MagicMock(), config=config, adapter=adapter)
+    return TTSVoice(session=FakeSession(), config=config, adapter=FakeAdapter())
 
 
 def _sent_ids(voice):
-    ids = [i for call in voice.adapter.synthesize.call_args_list for i in call.args[0].phoneme_ids[0].tolist()]
-    voice.adapter.synthesize.reset_mock()
+    ids = [i for feed in voice.session.runs for i in feed["input"][0].tolist()]
+    voice.session.runs.clear()
     return ids
 
 

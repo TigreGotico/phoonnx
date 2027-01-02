@@ -7,7 +7,7 @@ input, so a request without them speaks code-switched text with the pad tag on
 every symbol.
 """
 import json
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, Mock
 
 import numpy as np
 import pytest
@@ -17,6 +17,15 @@ from phoonnx.config import SynthesisConfig, VoiceConfig
 from phoonnx.encoders import Utterance
 from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.voice import TTSVoice
+from tests.harness.fake_engine import FakeAdapter
+
+
+class _SpyAdapter(FakeAdapter):
+    """The fake adapter, with its ``synthesize`` calls recorded."""
+
+    def __init__(self):
+        self.synthesize = Mock(wraps=self.synthesize)
+
 
 TEXT = "مرحبا كيفك؟ I am fine, شكرا."
 
@@ -33,8 +42,7 @@ def _shami_voice():
         "use_eos_bos": False, "blank_at_start": False, "blank_at_end": False,
         "add_diacritics": False,
     }
-    adapter = MagicMock()
-    adapter.default_params.return_value = {}
+    adapter = _SpyAdapter()
     adapter.synthesize.return_value = AdapterSynthesisResult(audio=np.zeros(8, dtype=np.float32))
     voice = TTSVoice(session=MagicMock(), config=VoiceConfig.from_dict(json.loads(json.dumps(config))),
                      adapter=adapter)

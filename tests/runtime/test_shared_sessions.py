@@ -30,6 +30,7 @@ from phoonnx import _onnx_external, providers
 from phoonnx.downloads import sidecar_urls
 from phoonnx.providers import CPU_PROVIDER, SHARE_SESSIONS_ENV_VAR, make_session
 from tests.conftest import count_walks
+from tests.harness.fake_engine import FakeAdapter
 
 MB = 10 ** 6
 GB = 10 ** 9
@@ -106,7 +107,7 @@ class TestOneModelOneSession(unittest.TestCase):
 
         seen = []
         for voice in (english, spanish):
-            adapter = MagicMock()
+            adapter = FakeAdapter()
             adapter.configure = lambda cfg, _s=seen: None
             voice.adapter = adapter
         for voice in (english, spanish):

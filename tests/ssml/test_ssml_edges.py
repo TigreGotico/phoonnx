@@ -5,7 +5,6 @@ import gc
 import time
 from dataclasses import replace
 from types import SimpleNamespace
-from unittest.mock import MagicMock
 
 import numpy as np
 import pytest
@@ -14,6 +13,7 @@ from phoonnx import audio_fx
 from phoonnx.config import SynthesisConfig
 from phoonnx.ssml import looks_like_ssml, parse_ssml, strip_ssml
 from phoonnx.voice import AudioChunk, PhonemeAlignment, TTSVoice
+from tests.harness.fake_engine import FakeAdapter
 
 SR = 22050
 
@@ -244,7 +244,7 @@ class FakeVoice(TTSVoice):
     """A voice with no model: each synthesize() call yields `sentences` bursts of `seconds`."""
 
     frontend = None  # no phonemizer: these documents hold no say-as
-    adapter = MagicMock()
+    adapter = FakeAdapter()
     _engine_defaults = {}
     session = object()
 

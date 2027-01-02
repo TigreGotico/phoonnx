@@ -10,12 +10,13 @@ from phoonnx.engines.xvits import XVitsAdapter
 from phoonnx.engines.yourtts import YourTTSAdapter
 from phoonnx.errors import PhoonnxError, VoiceLoadError
 from phoonnx.voice import TTSVoice
+from tests.harness.fake_engine import FakeAdapter
 
 
 @pytest.fixture
 def fake_runtime():
     with patch("phoonnx.loading.make_session", return_value=MagicMock()) as session, \
-            patch("phoonnx.loading.detect_engine", return_value=MagicMock(ENGINE=None)):
+            patch("phoonnx.loading.detect_engine", return_value=FakeAdapter()):
         yield session
 
 
@@ -54,7 +55,7 @@ def _vits_voice(tmp_path, adapter_cls, num_symbols, id_map=None):
     if num_symbols is not None:
         config["num_symbols"] = num_symbols
     (tmp_path / "model.onnx.json").write_text(json.dumps(config))
-    adapter = MagicMock(spec=adapter_cls or VitsAdapter)
+    adapter = FakeAdapter()
     adapter.VITS_GRAPH = (adapter_cls or VitsAdapter).VITS_GRAPH
     adapter.ENGINE = (adapter_cls or VitsAdapter).ENGINE
     with patch("phoonnx.loading.detect_engine", return_value=adapter):

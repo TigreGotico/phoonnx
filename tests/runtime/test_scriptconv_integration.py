@@ -9,6 +9,7 @@ Covers:
 import pytest
 from scriptconv.phonemizers.base import BasePhonemizer
 from phoonnx.config import AudioPost
+from tests.harness.fake_engine import FakeAdapter
 
 
 
@@ -248,14 +249,13 @@ def test_shami_module_reexports_frontend_helpers():
 def _phonemic_voice(model_alphabet):
     """Minimal voice for the already-phonemic dispatch."""
     import types
-    from unittest.mock import MagicMock
     from phoonnx.voice import TTSVoice
     from phoonnx.config import PhonemeType
     from scriptconv.phonemizers.base import GraphemePhonemizer
     voice = TTSVoice.__new__(TTSVoice)
     voice.phonemizer = GraphemePhonemizer()
     voice.phonetic_spellings = None
-    voice.adapter = MagicMock()
+    voice.adapter = FakeAdapter()
     voice.config = types.SimpleNamespace(phonemizer_identity_by_lang={}, text_casing="ignore", lang_code="en", lang_id_map={}, phonemizer_lang=None, alphabet=model_alphabet,
                                          phoneme_type=PhonemeType.UNICODE,
                                          add_diacritics=False, diacritizer_model=None)

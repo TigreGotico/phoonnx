@@ -11,6 +11,16 @@ from phoonnx.audio import write_wav
 from phoonnx.config import Alphabet, SynthesisConfig
 from phoonnx.postprocess import PostProcessing, VoiceConversion, write_wav_file
 from phoonnx.voice import TTSVoice, Utterance
+from tests.harness.fake_engine import FakeAdapter
+
+
+class _NoPaceAdapter(FakeAdapter):
+    PACE_CONTROL = False
+    takes_symbols = False
+
+    def default_params(self):
+        return {"length_scale": 1.0}
+
 
 VOICE_RATE = 22050
 CLONER_RATE = 16000
@@ -39,8 +49,7 @@ def _synthesize(lengths, vc=None, sr_engine=None):
 
 def _ssml_voice():
     v = _voice()
-    v.adapter = MagicMock(PACE_CONTROL=False, takes_symbols=False)
-    v.adapter.default_params.return_value = {"length_scale": 1.0}
+    v.adapter = _NoPaceAdapter()
     v._engine_defaults = {"length_scale": 1.0}
     v.config.length_scale = 1.0
     v.config.engine_params = {}

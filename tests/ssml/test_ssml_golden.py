@@ -19,6 +19,13 @@ import pytest
 from phoonnx.config import Alphabet, PhonemeType, VoiceConfig
 from phoonnx.ssml import parse_ssml
 from phoonnx.voice import AudioChunk, TTSVoice
+from tests.harness.fake_engine import FakeAdapter
+
+
+class _NoDefaultsAdapter(FakeAdapter):
+    def default_params(self):
+        return {}
+
 
 GOLDEN = Path(__file__).parent.parent / "fixtures" / "ssml_golden.json"
 
@@ -228,7 +235,7 @@ def frontend():
     config = VoiceConfig(num_symbols=1, num_speakers=1, num_langs=1, sample_rate=22050,
                          lang_code="en-US", phoneme_type=PhonemeType.UNICODE, alphabet=Alphabet.UNICODE,
                          phonemizer_model=None, add_diacritics=False, keep_punctuation=False)
-    voice = TTSVoice(config=config, session=MagicMock(), adapter=MagicMock())
+    voice = TTSVoice(config=config, session=MagicMock(), adapter=FakeAdapter())
     voice.config.tokenizer = types.SimpleNamespace(tokenize=lambda phonemes: list(range(len(phonemes))))
     return voice.frontend
 
@@ -237,7 +244,7 @@ class RampVoice(TTSVoice):
     """A voice with no model: each synthesize() call yields three equal ramps."""
 
     frontend = None
-    adapter = MagicMock(**{"default_params.return_value": {}})
+    adapter = _NoDefaultsAdapter()
     session = object()
 
     def __init__(self):  # no model: skip TTSVoice.__init__
