@@ -227,6 +227,10 @@ def _with_effects(chunk: AudioChunk, piece: Piece, seed: Optional[int] = None) -
         samples = audio_fx.pitch_shift(samples, chunk.sample_rate, piece.pitch)
     if "whisper" in piece.effects:
         samples = audio_fx.whisper(samples, chunk.sample_rate, **({} if seed is None else {"seed": seed}))
+    if "tremble" in piece.effects:
+        samples = audio_fx.tremble(samples, chunk.sample_rate)
+    if "shout" in piece.effects:
+        samples = audio_fx.shout(samples, chunk.sample_rate)
     if "soft" in piece.effects:
         samples = audio_fx.soft(samples, chunk.sample_rate)
     if "drc" in piece.effects:

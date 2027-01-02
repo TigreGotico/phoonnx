@@ -509,11 +509,12 @@ class TTSVoice:
         yield from renderer.chunks(parse_ssml(ssml, renderer.voice_lang, self.frontend,
                                               self.adapter.takes_symbols))
 
-    def takes_language(self, code: Optional[str]) -> bool:
+    def takes_language(self, code: Union[int, str, None]) -> bool:
         """Whether this voice speaks the language *code* when a call asks for it as
         ``SynthesisConfig.language``, through an engine that is told the tag itself
-        (SuperTonic). A voice with a ``lang_id_map`` takes the codes that :func:`spoken_lang_id` finds in it."""
-        if not code:
+        (SuperTonic). A voice with a ``lang_id_map`` takes the codes that :func:`spoken_lang_id` finds in it, and
+        the ids of the map, 0 included."""
+        if code is None or code == "":
             return False
         if self.config.lang_id_map:
             if isinstance(code, int):

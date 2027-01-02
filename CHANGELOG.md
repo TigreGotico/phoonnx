@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.10.1a2](https://github.com/TigreGotico/phoonnx/tree/15.10.1a2) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.10.1a1...15.10.1a2)
+
+**Merged pull requests:**
+
+- test: notes of the reviews of \#1794, \#1613, \#1602 and \#1802; the o2i floors rise together [\#1815](https://github.com/TigreGotico/phoonnx/pull/1815) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.10.1a1](https://github.com/TigreGotico/phoonnx/tree/15.10.1a1) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.10.0a1...15.10.1a1)
@@ -341,7 +349,6 @@
 **Merged pull requests:**
 
 - refactor\(voice\): TTSVoice.load reads in three steps [\#1682](https://github.com/TigreGotico/phoonnx/pull/1682) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor\(train\): the training entry point reads as its steps [\#1680](https://github.com/TigreGotico/phoonnx/pull/1680) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.5a9](https://github.com/TigreGotico/phoonnx/tree/15.3.5a9) (2026-12-31)
 

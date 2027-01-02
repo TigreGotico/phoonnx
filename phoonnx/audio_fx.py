@@ -9,6 +9,7 @@ A VITS voice has no pitch or phonation controls, so these work on the finished s
 * :func:`whisper` re-synthesizes the signal with random STFT phase, which keeps the spectral
   envelope (the words) and drops the voicing (the pitch): an approximation of whispered speech.
 * :func:`soft` is a quieter, breathier, duller voice (``phonation="soft"``).
+* :func:`shout` is a raised voice, and :func:`tremble` one close to tears.
 * :func:`compress` evens out the loudness (``<amazon:effect name="drc">``).
 * :func:`breath` and :func:`beep` make the short sounds between sentences and over an expletive.
 * :func:`normalize_loudness` sets the loudness in LUFS (ITU-R BS.1770-4) and limits the peak.
@@ -192,6 +193,59 @@ def soft(audio: np.ndarray, sample_rate: int) -> np.ndarray:
     dull = np.convolve(audio, response)[: audio.size].astype(np.float32)
     mixed = 0.8 * dull + 0.2 * _breath_noise(audio, sample_rate)
     return np.clip(mixed * 0.6, -1.0, 1.0).astype(np.float32)
+
+
+def _limited(audio: np.ndarray, sample_rate: int, top: float = 0.97, window_ms: float = 12.0) -> np.ndarray:
+    """`audio` with its peaks under `top`, by a gain that goes down before each peak and comes back after it.
+
+    The gain is the least one that any sample within `window_ms` needs, averaged over that same time: the average is
+    never above what the peak in its middle needs, and it moves too slowly to change the shape of a wave.
+    """
+    half = max(1, int(sample_rate * window_ms / 2000))
+    need = np.minimum(1.0, top / np.maximum(np.abs(audio), _EPS))
+    # The minimum over a sliding window, from the running minimum of blocks in both directions.
+    size = 2 * half + 1
+    padded = np.pad(need, (half, half + size - (audio.size + 2 * half) % size), constant_values=1.0)
+    blocks = padded.reshape(-1, size)
+    ahead = np.minimum.accumulate(blocks, axis=1).reshape(-1)
+    behind = np.minimum.accumulate(blocks[:, ::-1], axis=1)[:, ::-1].reshape(-1)
+    least = np.minimum(behind[: audio.size], ahead[size - 1: size - 1 + audio.size])
+    total = np.cumsum(np.pad(least, (half + 1, half), mode="edge"))
+    gain = (total[size:] - total[:-size]) / size
+    return np.clip(audio * gain, -top, top).astype(np.float32)
+
+
+def shout(audio: np.ndarray, sample_rate: int, gain_db: float = 5.0, bright_db: float = 7.0) -> np.ndarray:
+    """A raised voice: louder, with more of it above 1 kHz, as the throat of a person who shouts makes it.
+
+    A gain that moves smoothly holds the peaks under 0.97 (:func:`_limited`), so the voice is louder and not distorted.
+    Louder audio alone is only a voice that is closer.
+    """
+    audio = _as_float(audio)
+    if audio.size < 512:
+        return np.clip(audio, -1.0, 1.0)
+    pad = 1024  # the filter must not wrap the end of the clip onto its start
+    spectrum = np.fft.rfft(np.pad(audio, pad))
+    freqs = np.fft.rfftfreq(audio.size + 2 * pad, 1.0 / sample_rate)
+    # A shelf that rises from 500 Hz to 2 kHz, and comes back down above 6 kHz: an "s" is not shouted.
+    rise = _smoothstep(np.log2(np.maximum(freqs, 1.0) / 500.0) / 2.0) * (1.0 - _smoothstep((freqs - 4500.0) / 2500.0))
+    out = np.fft.irfft(spectrum * 10.0 ** ((bright_db * rise - 2.0) / 20.0), audio.size + 2 * pad)[pad:-pad]
+    return _limited(out * 10.0 ** (gain_db / 20.0), sample_rate)
+
+
+def tremble(audio: np.ndarray, sample_rate: int, rate_hz: float = 5.5, depth: float = 0.02) -> np.ndarray:
+    """A voice close to tears: its pitch and its level waver, `depth` of the pitch either way. The length stays."""
+    audio = _as_float(audio)
+    if audio.size < 512:
+        return audio
+    time = np.arange(audio.size) / sample_rate
+    # Two rates, not one: a single one is a vibrato, which is sung.
+    waver = 0.65 * np.sin(2 * np.pi * rate_hz * time) + 0.35 * np.sin(2 * np.pi * rate_hz * 1.37 * time + 1.0)
+    ends = np.minimum(1.0, np.minimum(time, time[::-1]) / 0.05)
+    # The derivative of this shift is the change of the pitch.
+    shift = depth * waver * ends * sample_rate / (2 * np.pi * rate_hz)
+    moved = np.interp(np.arange(audio.size) + shift, np.arange(audio.size), audio)
+    return (moved * (1.0 - 0.18 * (0.5 + 0.5 * waver) * ends)).astype(np.float32)
 
 
 def compress(audio: np.ndarray, sample_rate: int, threshold_db: float = -26.0,
