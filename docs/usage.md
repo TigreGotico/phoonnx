@@ -464,7 +464,9 @@ writes the spelling as literal text.
 
 With no file for the language, the table is empty.
 `voice.phonetic_spellings` holds the `PhoneticSpellings` of a voice, or `None` when the
-directory has no row for its language.
+directory has no row for its language. To change the words of a loaded voice, give it a new table:
+`voice.phonetic_spellings = PhoneticSpellings({"gif": "jif"})`. A row that you add to
+`replacements` after the first call has no effect.
 
 ## SSML
 

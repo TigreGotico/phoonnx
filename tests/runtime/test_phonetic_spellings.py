@@ -145,6 +145,18 @@ def test_no_word_is_respelled_without_a_table(lang):
     assert ps.apply("OpenVoiceOS and mycroft") == "OpenVoiceOS and mycroft"
 
 
+def test_the_user_rows_stay_when_the_locale_has_no_folder_for_the_language(tmp_path):
+    locale = a_locale(tmp_path, "cab: coche\n", lang="eu")
+    (tmp_path / "en.txt").write_text("cab: taxi\n")
+    assert PhoneticSpellings.from_lang("en-US", locale, user_dir=str(tmp_path)).replacements == {"cab": "taxi"}
+
+
+def test_an_empty_user_directory_argument_turns_off_the_environment_variable(tmp_path, monkeypatch):
+    (tmp_path / "en.txt").write_text("cab: taxi\n")
+    monkeypatch.setenv(USER_SPELLINGS_DIR_ENV, str(tmp_path))
+    assert PhoneticSpellings.from_lang("en-US", user_dir="").replacements == {}
+
+
 def test_an_empty_user_directory_name_does_not_read_the_current_directory(tmp_path, monkeypatch):
     (tmp_path / "en.txt").write_text("cab: taxi\n")
     monkeypatch.chdir(tmp_path)
@@ -178,3 +190,10 @@ def test_a_voice_takes_the_user_table_of_its_language(tmp_path, monkeypatch):
 def test_a_voice_keeps_the_table_of_the_caller_when_the_user_has_none():
     table = PhoneticSpellings({"cab": "taxi"})
     assert replace(voice(), phonetic_spellings=table).phonetic_spellings is table
+
+
+def test_the_user_table_replaces_the_table_of_the_caller(tmp_path, monkeypatch):
+    (tmp_path / "en.txt").write_text("cab: taxi\n")
+    monkeypatch.setenv(USER_SPELLINGS_DIR_ENV, str(tmp_path))
+    own = replace(voice(), phonetic_spellings=PhoneticSpellings({"cab": "coach"}))
+    assert own.phonetic_spellings == PhoneticSpellings({"cab": "taxi"})
