@@ -4,6 +4,7 @@ The engine adapters of ``phoonnx.engines`` do the ONNX input and output, so one 
 """
 import copy
 import json
+import numbers
 import threading
 import wave
 from dataclasses import dataclass, field, replace
@@ -516,9 +517,9 @@ class TTSVoice:
         if code is None or code == "":
             return False
         if self.config.lang_id_map:
-            if isinstance(code, int):
+            if isinstance(code, numbers.Integral) and not isinstance(code, bool):
                 return code in self.config.lang_id_map.values()
-            return spoken_lang_id(self.config.lang_id_map, code) is not None
+            return isinstance(code, str) and spoken_lang_id(self.config.lang_id_map, code) is not None
         return self.adapter.takes_language(code) is True
 
     def synthesize_ssml_wav(
