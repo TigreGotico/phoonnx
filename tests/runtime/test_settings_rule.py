@@ -11,6 +11,7 @@ from phoonnx.postprocess import pace_stretch
 from phoonnx.request import build_request
 from phoonnx.settings import call_settings, voice_settings
 from phoonnx.voice import TTSVoice, Utterance
+from tests.differential import voices
 
 ABSENT = object()
 CONFIG = {"phoonnx_version": "1.0", "engine": "phoonnx", "phoneme_type": "unicode",
@@ -189,3 +190,91 @@ class _Stretched(_Speed):
 def test_a_none_speed_in_extra_leaves_the_stretch_on():  # row 24, the stretch; on dev: 1.0
     call = SynthesisConfig(length_scale=1.5, extra={"speed": None}, audio=AudioPost(stretch_pace=True))
     assert pace_stretch(_voice(_Stretched()), call) == 1.5
+
+
+def test_a_loaded_voice_drops_a_none_of_engine_params(tmp_path):
+    model, config = voices.vits_unset(tmp_path)
+    voice = TTSVoice.load(model, config)
+    assert "length_scale" not in voice.config.engine_params
+
+
+class _Configured(_Engine):
+    """Records the ``engine_params`` that ``configure`` reads."""
+
+    def configure(self, voice_config):
+        self.configured = dict(voice_config.engine_params)
+
+
+def test_configure_does_not_see_a_none_of_engine_params():
+    config = _config(engine_params={"speed": None, "steps": 4})
+    voice = TTSVoice(config=config, session=None, adapter=_Configured())
+    assert "steps" in voice.adapter.configured
+    assert "speed" not in voice.adapter.configured
+
+
+class _NoLength(_Engine):
+    def default_params(self):
+        return {}
+
+
+def test_a_none_in_extra_gives_ssml_no_length_scale():
+    voice = _voice(_NoLength())
+    voice.prepare = lambda text, config: iter([Utterance(text="a", symbols=("a",), ids=(3,))])
+    list(voice.synthesize_ssml("<speak>a</speak>", SynthesisConfig(extra=_length(None))))
+    assert len(voice.adapter.seen) == 1
+    assert "length_scale" not in voice.adapter.seen[0]
+
+
+class _Levelled(_Engine):
+    """Records the params that ``output_gain`` gets; ``level`` is set by its defaults only."""
+
+    def __init__(self):
+        super().__init__()
+        self.levelled = []
+
+    def default_params(self):
+        return {"level": 3}
+
+    def output_gain(self, params):
+        self.levelled.append(dict(params))
+        return 1.0
+
+
+def test_render_gives_the_engine_defaults_to_the_output_gain():
+    voice = _voice(_Levelled())
+    voice.render(Utterance(text="a", symbols=("a",), ids=(3,)), SynthesisConfig())
+    assert [params["level"] for params in voice.adapter.levelled] == [3]
+
+
+def test_stream_gives_the_engine_defaults_to_the_output_gain():
+    voice = _voice(_Levelled())
+    voice.prepare = lambda text, config: iter([Utterance(text="a", symbols=("a",), ids=(3,))])
+    assert len(list(voice.stream("a", SynthesisConfig(audio=AudioPost(normalize=False))))) == 1
+    assert [params["level"] for params in voice.adapter.levelled] == [3]
+
+
+# The ``inference`` block and the fields of a call hold the scales only; ``engine_params`` and
+# ``extra`` hold any key. Each level sets its value over 1.5 of the level below.
+FALSY_ROWS = [
+    pytest.param(level, key, value, id=f"{level}-{value!r}")
+    for level, scale_only in (("inference", True), ("engine_params", False), ("call", True), ("extra", False))
+    for value in (0, 0.0, False, "")
+    for key in ["style" if not scale_only and (value is False or value == "") else "length_scale"]
+]
+
+
+@pytest.mark.parametrize("level, key, value", FALSY_ROWS)
+def test_a_falsy_value_replaces_the_level_below(level, key, value):
+    below = {key: 1.5}
+    defaults, inference, engine_params, call = below, {}, {}, {}
+    if level == "inference":
+        inference = {key: value}
+    elif level == "engine_params":
+        engine_params = {key: value}
+    elif level == "call":
+        engine_params, call = below, {key: value}
+    else:
+        engine_params, call = below, {"extra": {key: value}}
+    result = call_settings(_config(inference, engine_params), defaults, SynthesisConfig(**call))
+    assert result[key] == value
+    assert type(result[key]) is type(value)
