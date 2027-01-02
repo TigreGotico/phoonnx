@@ -87,7 +87,7 @@ The config of the Catalan multiaccent model has no `speaker_id_map`, so select i
 
 ### Thread count
 
-`onnx_threads` sets the number of threads that each graph operator of a voice runs on. When the key is unset, the value comes from the `PHOONNX_ORT_THREADS` environment variable. Without both, ONNX Runtime uses one thread per core. Set it on a host that serves several voices or shares the CPU with other jobs. Read [Thread count](configuration.md#thread-count).
+`onnx_threads` sets the number of threads that each graph operator of a voice runs on. When the key is unset, the value comes from the `PHOONNX_ORT_THREADS` environment variable. Without both, a voice uses the count of ONNX Runtime, or the CPU limit of the process when that is lower. Set it on a host that serves several voices or shares the CPU with other jobs. Read [Thread count](configuration.md#thread-count).
 
 ```json
 {
@@ -168,6 +168,7 @@ The plugin reads these synthesis options from its config. Each option has an und
 | Option | Accepted keys | Meaning |
 |--------|---------------|---------|
 | Phonetic spellings | `enable_phonetic_spellings`, `enable_phonetic_spelling` | Turn the [phonetic spellings](usage.md#phonetic-spellings) of `PHOONNX_PHONETIC_SPELLINGS_DIR` on or off |
+| Hooks | `hooks` | The [hooks](hooks.md) of each call: a list of names, or of names with options. The list applies to each voice of the plugin. A value that is no list of hooks, or a hook that a voice cannot run, raises `HookError` at each sentence of that voice. A sentence in the TTS cache keeps its audio when the key changes |
 | Diacritics | `add_diacritics` | Add diacritics, for Arabic and Hebrew voices |
 | Generator noise | `noise_scale`, `noise-scale` | VITS noise scale |
 | Phoneme length | `length_scale`, `length-scale` | VITS length scale |

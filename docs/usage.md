@@ -211,8 +211,9 @@ and then detects the providers that the installed ONNX Runtime has. See the
 [Configuration reference](configuration.md#execution-providers).
 
 The `threads` argument sets the threads per graph operator in each session of the voice.
-When you omit it, phoonnx reads `PHOONNX_ORT_THREADS`, and then uses the ONNX Runtime
-default of one thread per core.
+When you omit it, phoonnx reads `PHOONNX_ORT_THREADS`, and then uses the count of ONNX
+Runtime, or the CPU limit of the process when that is lower. See
+[Thread count](configuration.md#thread-count).
 
 Set `PHOONNX_ORT_CACHE_DIR` to a writable directory to cache the graph that ONNX Runtime
 optimizes. Later processes load the optimized graph and skip the optimization pass.
@@ -438,7 +439,8 @@ spelling before phonemization. The table is [the spellings step of scriptconv](h
 and `PhoneticSpellings` is that step for a voice. phoonnx packages no table: you give the words.
 
 The `phonetic_spellings` setting turns the step on, and it is on by default. Input in a phonemic
-alphabet (`input_alphabet`) has no phonemization, so the spellings do not change it.
+alphabet (`input_alphabet`) has no phonemization, so the spellings do not change it. They also leave
+an inline `[[...]]` block and an SSML `<phoneme>` element as written.
 
 Put `<lang>.txt` files in a directory and set `PHOONNX_PHONETIC_SPELLINGS_DIR` to it. Each line
 holds one row, `word: spelling`, and a `#` starts a comment. You can also give the directory to

@@ -546,7 +546,7 @@ class SynthesisConfig:
     or a callable. See ``docs/hooks.md``."""
 
     def __post_init__(self):
-        if self.hooks != ():
+        if type(self.hooks) is not tuple:
             if self.hooks is None or isinstance(self.hooks, (str, Mapping)) or callable(self.hooks):
                 raise HookError(f"hooks is a list: give [hook], not {self.hooks!r}")
             object.__setattr__(self, "hooks", tuple(self.hooks))

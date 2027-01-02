@@ -25,6 +25,8 @@ The `pieces` and `audio` points are not in this version.
 
 A text hook gets the text as the caller wrote it, with any inline `[[...]]` blocks. It returns a `str`. It does not run on phonemic input (`input_alphabet` other than graphemes).
 
+The hook runs before the text front end, so the normalizer has not read the text: a number is still in digits. The `text` of an [`Utterance`](api.md) comes from the text that the hook returns, and not from the text of the caller.
+
 [SSML](ssml.md) gives each piece of a document as one call, so a text hook runs once for each piece.
 
 A voice with `phonemizer_identity_by_lang` reads plain text as IPA for language id 0. A text hook on such a call raises `HookError`.
@@ -51,6 +53,8 @@ Each hook gets a `HookContext` from `phoonnx.hooks`:
 | `engine` | The engine name of the voice config |
 | `alphabet` | The alphabet of the voice, such as `ipa` |
 | `sample_rate` | The sample rate of the model, in Hz |
+| `phonemizer` | The phonemizer that reads the text of the call: its name in the scriptconv registry, such as `espeak`, or its class name when the registry does not hold it. It is the phonemizer of the front end that reads, also for a voice from `with_frontend` and for a language of `phonemizer_identity_by_lang`. `None` for phonemic input, and for an engine that reads the text itself: a `READS_TEXT` engine or an engine with a `TextEncoder` |
+| `phonemizer_lang` | The language code that this phonemizer gets. It is the `phonemizer_lang` of the front end when the call is in the language of the front end, else the language of the call. `None` where `phonemizer` is `None` |
 | `text` | For a symbols hook, the text of the utterance. It is `""` when the text of the utterance before covers it, and `None` for phonemic input. `None` for a text hook |
 
 ## How to name a hook
@@ -61,6 +65,8 @@ Each hook gets a `HookContext` from `phoonnx.hooks`:
 - a name with options, such as `{"name": "my-hook", "options": {"mark": "!"}}`. The options reach the hook as keyword arguments.
 - a callable.
 
+The [OVOS plugin](ovos_plugin.md) reads the same list from its config key `hooks`. A JSON config holds names and names with options.
+
 `hooks` is a list: a single name, mapping or callable raises `HookError`. `to_dict` writes names and options, and it writes no `hooks` key for an empty list. It raises `ValueError` for a callable. A voice config or a voice index entry never names a hook: only the caller does. A call with no hooks looks up no entry point.
 
 ## Where no hook runs
@@ -68,7 +74,6 @@ Each hook gets a `HookContext` from `phoonnx.hooks`:
 - `TTSVoice.phonemize`.
 - The transcription of a cloning reference.
 - `TTSVoice.render`, which reads ids.
-- The [OVOS plugin](ovos_plugin.md). It builds its own `SynthesisConfig` with no `hooks`.
 
 ## Example
 
