@@ -21,8 +21,22 @@ def run_diff(tmp_path, first, second):
 def test_diff_of_a_file_with_itself(tmp_path):
     records = {"v / plain": RECORD}
     result = run_diff(tmp_path, records, records)
-    assert result.stdout == "0 different records\n"
+    assert result.stdout == "compared 1 cases (0 skipped, 0 with an error)\n0 different records\n"
     assert result.returncode == 0
+
+
+def test_diff_counts_the_skipped_cases_and_the_errors(tmp_path):
+    records = {"v / plain": RECORD, "w / plain": {"skipped": "no phonemizer"},
+               "v / slow": {**RECORD, "error": "ValueError: no"}}
+    result = run_diff(tmp_path, records, records)
+    assert result.stdout.splitlines() == ["compared 3 cases (1 skipped, 1 with an error)", "0 different records"]
+    assert result.returncode == 0
+
+
+def test_diff_of_no_case_is_not_a_pass(tmp_path):
+    result = run_diff(tmp_path, {}, {})
+    assert result.stdout == "no cases to compare\n"
+    assert result.returncode == 2
 
 
 def test_diff_names_the_case_that_differs(tmp_path):
@@ -33,6 +47,7 @@ def test_diff_names_the_case_that_differs(tmp_path):
         "v / slow",
         "  chunks A: [[64, 22050, 0.5, 1.0]]",
         "  chunks B: [[128, 22050, 0.5, 1.0]]",
+        "compared 2 cases (0 skipped, 0 with an error)",
         "1 different records",
     ]
     assert result.returncode == 1
@@ -54,7 +69,8 @@ def test_two_runs_give_equal_records():
 def test_every_voice_speaks_plain_text():
     records = voices.make_records("/ plain")
     assert sorted(records) == sorted(f"{name} / plain" for name in (
-        "vits-native", "vits-speakers", "vits-piper", "vits-streaming", "vits-espeak"))
+        "vits-native", "vits-speakers", "vits-piper", "vits-streaming", "vits-espeak",
+        "vits-bounded"))
     for name, record in records.items():
         if "skipped" not in record:
             assert "error" not in record, (name, record["error"])

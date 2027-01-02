@@ -21,7 +21,7 @@ import warnings
 from pathlib import Path
 from unittest.mock import patch
 
-# The four calls into phoonnx: a change of the API edits only these.
+# Each call into phoonnx: a change of a call edits only these. The records read the result fields.
 
 
 def load(model, config):
@@ -43,6 +43,14 @@ def stream(voice, text, config=None):
     return voice.stream(text, None if config is None else SynthesisConfig(**config))
 
 
+def prepare(voice, text):
+    return voice.prepare(text)
+
+
+def phonemize(voice, text):
+    return voice.phonemize(text)
+
+
 # ---------------------------------------------------------------------------
 # The tiny voices
 # ---------------------------------------------------------------------------
@@ -50,7 +58,8 @@ def stream(voice, text, config=None):
 SAMPLES_PER_ID = 64
 SYMBOLS = "_ abcdefghijklmnopqrstuvwxyz.,!?;:'-0123456789"
 IPA_SYMBOLS = "ɑɐæɓəɚɔɕɖɗɘɛɜɝɞɟɠɡɢɣɤɥɦɧɨɪɫɬɭɮɯɰɱɲɳɴɵɶɸɹɺɻɽɾʀʁʂʃʄʈʉʊʋʌʍʎʏʐʑʒʔʕˈˌːˑθðŋβχᵻʲʰ̩̃\u0361"
-ID_MAP = {symbol: index for index, symbol in enumerate(SYMBOLS)}
+# dizione's tokens of more than one character: its sentence bounds and its long phones
+DIZIONE_TOKENS = "<bos> <eos> <sp> <unk> aɪ aɪə aɪɚ aʊ dʒ eɪ iə iː n̩ oʊ oː oːɹ tʃ uː ɑː ɑːɹ ɔɪ ɔː ɔːɹ əl ɛɹ ɜː ɪɹ ʊɹ".split()
 
 
 def _tensor(name, kind, shape):
@@ -72,7 +81,7 @@ def _save(path, nodes, inputs, outputs, constants):
 
 def _frames(speakers=False):
     """Nodes, inputs and constants that give ``frames`` [1, T] float: for each id
-    ``id / 100 * scales[1] + scales[0] / 10 + scales[2] / 100``, plus ``sid / 10 + langid / 5``."""
+    ``id / 100 * scales[1] + scales[0] / 10 + scales[2] / 100``, plus ``sid / 10 + langid / 7``."""
     import numpy as np
     from onnx import TensorProto, helper
 
@@ -92,11 +101,11 @@ def _frames(speakers=False):
         nodes += [helper.make_node("Cast", ["sid"], ["speaker"], to=TensorProto.FLOAT),
                   helper.make_node("Cast", ["langid"], ["language"], to=TensorProto.FLOAT),
                   helper.make_node("Mul", ["speaker", "tenth"], ["f"]),
-                  helper.make_node("Mul", ["language", "fifth"], ["g"]),
+                  helper.make_node("Mul", ["language", "seventh"], ["g"]),
                   helper.make_node("Add", ["plain", "f"], ["h"]),
                   helper.make_node("Add", ["h", "g"], ["frames"])]
         inputs += [_tensor("sid", "INT64", [1]), _tensor("langid", "INT64", [1])]
-        constants["fifth"] = np.float32(0.2)
+        constants["seventh"] = np.float32(1 / 7)
     return nodes, inputs, constants
 
 
@@ -113,11 +122,16 @@ def _wave(source):
     return nodes, constants
 
 
-def _native(**extra):
+def _inference(noise_scale, length_scale, noise_w):
+    """The ``inference`` block of a config. No value here is an adapter default, so a feed shows
+    which of the two it got; a voice with no block gets the defaults."""
+    return {"noise_scale": noise_scale, "length_scale": length_scale, "noise_w": noise_w}
+
+
+def _native(symbols=SYMBOLS, **extra):
     return {"phoonnx_version": "1.0.0", "engine": "vits", "phoneme_type": "unicode", "alphabet": "unicode",
             "lang_code": "en-US", "audio": {"sample_rate": 22050}, "num_speakers": 1,
-            "inference": {"noise_scale": 0.667, "length_scale": 1.0, "noise_w": 0.8},
-            "phoneme_id_map": ID_MAP, **extra}
+            "phoneme_id_map": {symbol: index for index, symbol in enumerate(symbols)}, **extra}
 
 
 def _write_voice(folder, config, speakers=False):
@@ -131,12 +145,14 @@ def _write_voice(folder, config, speakers=False):
 
 
 def vits_native(folder):
-    return _write_voice(folder, _native())
+    return _write_voice(folder, _native(inference=_inference(0.5, 1.1, 0.7)))
 
 
 def vits_speakers(folder):
+    """No ``inference`` block. The own language and the default speaker are not id 0."""
     return _write_voice(folder, _native(num_speakers=3, num_langs=2, speaker_id_map={"a": 0, "b": 1, "c": 2},
-                                        lang_id_map={"en-US": 0, "pt-PT": 1}), speakers=True)
+                                        default_speaker_id=1, lang_id_map={"pt-PT": 0, "en-US": 1}),
+                        speakers=True)
 
 
 def vits_piper(folder):
@@ -144,7 +160,7 @@ def vits_piper(folder):
     return _write_voice(folder, {
         "phoneme_type": "text", "phoneme_id_map": {symbol: [index] for index, symbol in enumerate(symbols)},
         "audio": {"sample_rate": 22050}, "num_speakers": 1, "espeak": {"voice": "en-us"},
-        "inference": {"noise_scale": 0.667, "length_scale": 1.0, "noise_w": 0.8}})
+        "inference": _inference(0.4, 1.2, 0.5)})
 
 
 def vits_streaming(folder):
@@ -176,14 +192,19 @@ def vits_streaming(folder):
 
 
 def vits_espeak(folder):
-    symbols = SYMBOLS + IPA_SYMBOLS
-    return _write_voice(folder, _native(phoneme_type="espeak", alphabet="ipa",
-                                        phoneme_id_map={symbol: i for i, symbol in enumerate(symbols)}))
+    return _write_voice(folder, _native(SYMBOLS + IPA_SYMBOLS, phoneme_type="espeak", alphabet="ipa",
+                                        inference=_inference(0.6, 0.9, 0.6)))
+
+
+def vits_bounded(folder):
+    """dizione gives bounded clauses, which the encoder joins to one utterance per sentence."""
+    return _write_voice(folder, _native([*SYMBOLS, *IPA_SYMBOLS, *DIZIONE_TOKENS], phoneme_type="dizione",
+                                        alphabet="ipa", inference=_inference(0.3, 1.3, 0.4)))
 
 
 # A new engine is one builder, ``(folder) -> (model_path, config_path)``, and one row here.
 VOICES = {"vits-native": vits_native, "vits-speakers": vits_speakers, "vits-piper": vits_piper,
-          "vits-streaming": vits_streaming, "vits-espeak": vits_espeak}
+          "vits-streaming": vits_streaming, "vits-espeak": vits_espeak, "vits-bounded": vits_bounded}
 
 # ---------------------------------------------------------------------------
 # The cases
@@ -200,10 +221,12 @@ SSML = {
     "ssml prosody": '<speak><prosody rate="slow" volume="-6dB">slow words</prosody> then fast.</speak>',
     "ssml phoneme": '<speak>say <phoneme alphabet="ipa" ph="həˈloʊ">hello</phoneme> now</speak>',
     "ssml marks": '<speak>one <mark name="a"/>two<break time="200ms"/><mark name="b"/>three</speak>',
+    "ssml edges": "<speak><p><s>First one.</s><s>Second one.</s></p><p>Third one.</p></speak>",
 }
 TEXTS = {"plain": HELLO, "digits": "It costs 12 euros and 50 cents on 3 May 2021.",
          "lines": "First line here.\n\nSecond line, after a blank one!", "long": LONG,
-         "inline block": "say [[ h ə l oʊ ]] now", "empty": "", "only marks": "..."}
+         "inline block": "say [[ h ə l oʊ ]] now", "spelled": "I use OpenVoiceOS every day.",
+         "empty": "", "only marks": "..."}
 
 
 def calls_of(voice_name):
@@ -212,14 +235,15 @@ def calls_of(voice_name):
     calls.update({name: lambda voice, on_mark, doc=doc: speak_ssml(
         voice, doc, on_mark if "<mark" in doc else None) for name, doc in SSML.items()})
     calls["slow"] = lambda voice, _: speak(voice, "Hello there, world.",
-                                           {"length_scale": 1.5, "noise_scale": 0.3})
+                                           {"length_scale": 1.5, "noise_scale": 0.3, "noise_w_scale": 0.9})
     calls["stream"] = lambda voice, _: stream(voice, (HELLO + " ") * 2)
     # peak normalisation, on by default, gives one chunk per sentence: with it off the parts show
     calls["stream parts"] = lambda voice, _: stream(voice, (HELLO + " ") * 2, {"audio": {"normalize": False}})
-    calls["prepare"] = lambda voice, _: voice.prepare(HELLO)
+    calls["prepare"] = lambda voice, _: prepare(voice, HELLO)
     if voice_name == "vits-speakers":
         calls["speaker 2"] = lambda voice, _: speak(voice, "Hello there.", {"speaker": 2})
-        calls["language 1"] = lambda voice, _: speak(voice, "Hello there.", {"language": "pt-PT"})
+        calls["speaker c"] = lambda voice, _: speak(voice, "Hello there.", {"speaker": "c"})
+        calls["other language"] = lambda voice, _: speak(voice, "Hello there.", {"language": "pt-PT"})
     return calls
 
 
@@ -296,7 +320,7 @@ def record_of(call, model, config, folder):
 def _unavailable(model, config, folder):
     """Why the eSpeak phonemizer cannot run on this machine, or None."""
     try:
-        load(model, config).phonemize("hello")
+        phonemize(load(model, config), "hello")
     except Exception as error:
         return f"{type(error).__name__}: {error}".replace(str(folder), "<tmp>")
     return None
@@ -321,8 +345,12 @@ def make_records(only=""):
 
 
 def diff(first, second):
-    """Print each case that differs between two record files, and give their number."""
+    """Print each case that differs between two record files and the counts. The result is
+    the number of different cases, or None when neither file holds a case."""
     a, b = (json.loads(Path(path).read_text(encoding="utf-8")) for path in (first, second))
+    if not a and not b:
+        print("no cases to compare")
+        return None
     different = [name for name in sorted({*a, *b}) if a.get(name) != b.get(name)]
     for name in different:
         print(name)
@@ -334,6 +362,10 @@ def diff(first, second):
             if old.get(key) != new.get(key):
                 for side, record in (("A", old), ("B", new)):
                     print(f"  {key} {side}: {json.dumps(record.get(key), ensure_ascii=False)}")
+    names = {*a, *b}
+    skipped, failed = (sum(key in a.get(name, {}) or key in b.get(name, {}) for name in names)
+                       for key in ("skipped", "error"))
+    print(f"compared {len(names)} cases ({skipped} skipped, {failed} with an error)")
     print(f"{len(different)} different records")
     return len(different)
 
@@ -344,7 +376,8 @@ def main():
     parser.add_argument("--diff", nargs=2, metavar=("A.json", "B.json"), help="compare two record files")
     args = parser.parse_args()
     if args.diff:
-        return 1 if diff(*args.diff) else 0
+        different = diff(*args.diff)
+        return 2 if different is None else int(different > 0)
     # the OVOS LOG handlers write to the sys.stdout of the time they are made
     with contextlib.redirect_stdout(sys.stderr):
         records = make_records(args.only)
