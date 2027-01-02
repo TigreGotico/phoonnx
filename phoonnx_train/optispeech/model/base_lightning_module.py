@@ -19,6 +19,22 @@ from phoonnx_train.optispeech.utils.segments import get_segments_numpy
 log = get_pylogger(__name__)
 
 
+def _check_eval_options(train_args) -> None:
+    if train_args.evaluate_utmos:
+        raise NotImplementedError(
+            "evaluate_utmos is not available: this repository does not "
+            "include phoonnx_train.optispeech.vendor.metrics.UTMOS; turn "
+            "evaluate_utmos off, or use the train-eval UTMOS metric in "
+            "phoonnx_train.evaluation.scorer"
+        )
+    if train_args.evaluate_periodicity:
+        raise NotImplementedError(
+            "evaluate_periodicity is not available: this repository does not "
+            "include phoonnx_train.optispeech.vendor.metrics.periodicity; "
+            "turn evaluate_periodicity off"
+        )
+
+
 class BaseLightningModule(LightningModule, ABC):
     def _process_batch(self, batch):
         sids = batch["sids"]
@@ -189,13 +205,10 @@ class BaseLightningModule(LightningModule, ABC):
         return loss
 
     def on_validation_epoch_start(self):
-        if self.train_args.evaluate_utmos:
-            from phoonnx_train.optispeech.vendor.metrics.UTMOS import UTMOSScore
-
-            if not hasattr(self, "utmos_model"):
-                self.utmos_model = UTMOSScore(device=self.device)
+        _check_eval_options(self.train_args)
 
     def validation_step(self, batch, batch_idx, **kwargs):
+        _check_eval_options(self.train_args)
         log_outputs = {}
         gen_outputs = self._process_batch(batch)
         gen_am_loss = gen_outputs["loss"]
@@ -218,22 +231,7 @@ class BaseLightningModule(LightningModule, ABC):
         # perceptual eval
         audio_16_khz = torchaudio.functional.resample(wav, orig_freq=self.sample_rate, new_freq=16000)
         audio_hat_16khz = torchaudio.functional.resample(wav_hat, orig_freq=self.sample_rate, new_freq=16000)
-        if self.train_args.evaluate_periodicity:
-            from phoonnx_train.optispeech.vendor.metrics.periodicity import calculate_periodicity_metrics
-
-            periodicity_loss, perio_pitch_loss, f1_score = calculate_periodicity_metrics(audio_16_khz, audio_hat_16khz)
-            log_outputs.update(
-                {
-                    "val/periodicity_loss": periodicity_loss.item(),
-                    "val/perio_pitch_loss": perio_pitch_loss.item(),
-                    "val/f1_score": f1_score.item(),
-                }
-            )
-        if self.train_args.evaluate_utmos:
-            utmos_score = self.utmos_model.score(audio_hat_16khz.unsqueeze(1)).mean()
-            utmos_loss = 5 - utmos_score
-        else:
-            utmos_loss = torch.zeros(1, device=self.device)
+        utmos_loss = torch.zeros(1, device=self.device)
         if self.train_args.evaluate_pesq:
             from pesq import pesq
 

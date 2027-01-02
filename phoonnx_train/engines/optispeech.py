@@ -295,6 +295,13 @@ class OptiSpeechEngineConfig:
         params = dict(_QUALITY_PRESETS[preset_name])
         params.update(extra)
 
+        for name in ("evaluate_utmos", "evaluate_periodicity"):
+            if params.get(name):
+                raise NotImplementedError(
+                    f"{name} is not available in the OptiSpeech engine config; "
+                    "set it to false"
+                )
+
         known = {f.name for f in fields(cls)}
         ignored = set(params) - known
         if ignored:
@@ -316,6 +323,13 @@ def _build_feature_extractor(ocfg: "OptiSpeechEngineConfig"):
         PyinPitchExtractor,
     )
 
+    if ocfg.f0_method in ("jdc", "ensemble"):
+        raise NotImplementedError(
+            f"f0_method {ocfg.f0_method!r} is not available: this repository "
+            "does not include the JDC pitch extractor "
+            "(phoonnx_train.optispeech.vendor.jdc); use 'pyin', 'dio' or "
+            "'harvest'"
+        )
     pitch_extractor_classes = {
         "pyin": PyinPitchExtractor,
         "dio": DIOPitchExtractor,
