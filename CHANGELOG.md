@@ -1,5 +1,13 @@
 # Changelog
 
+## [17.0.0a1](https://github.com/TigreGotico/phoonnx/tree/17.0.0a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/16.1.0a1...17.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: remove the VoiceConfig.is\_\* format checks [\#1825](https://github.com/TigreGotico/phoonnx/pull/1825) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [16.1.0a1](https://github.com/TigreGotico/phoonnx/tree/16.1.0a1) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/16.0.0a1...16.1.0a1)
