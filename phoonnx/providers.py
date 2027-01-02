@@ -26,8 +26,10 @@ CUDA needs ``onnxruntime-gpu``.
 
 The number of threads a session runs one operator with comes from a
 ``threads`` argument, then the ``PHOONNX_ORT_THREADS`` environment variable.
-Unset, ONNX Runtime uses one thread per core. A voice passes its thread count
-to every auxiliary graph, as it does its providers.
+Unset, ONNX Runtime selects the count from the cores of the machine, or phoonnx
+uses one per CPU that the process may use when that is fewer (a container limit,
+a CPU affinity). A voice passes its thread count to every auxiliary graph, as it
+does its providers.
 """
 import hashlib
 import os
@@ -74,8 +76,8 @@ CACHE_DIR_ENV_VAR = "PHOONNX_ORT_CACHE_DIR"
 SHARE_SESSIONS_ENV_VAR = "PHOONNX_SHARE_ONNX_SESSIONS"
 
 #: Environment variable holding the number of threads a session runs one graph
-#: operator with (``intra_op_num_threads``). Unset or ``0``, ONNX Runtime uses
-#: one thread per core.
+#: operator with (``intra_op_num_threads``). ``0`` gives the count of ONNX Runtime.
+#: Unset, :func:`default_threads` gives the count.
 THREADS_ENV_VAR = "PHOONNX_ORT_THREADS"
 
 #: Environment variable that turns the release of spare GPU memory off. Set it
@@ -214,20 +216,121 @@ def resolve_threads(threads: Optional[Union[int, str]] = None) -> Optional[int]:
             return resolve_threads(raw)
         except ValueError:
             LOG.warning(f"{THREADS_ENV_VAR}={raw!r} is not a whole number of zero or more; "
-                        "ONNX Runtime uses one thread per core")
+                        "it is ignored")
             return None
     if isinstance(threads, bool) or not str(threads).strip().isdigit():
         raise ValueError(f"threads must be a whole number of zero or more, got {threads!r}")
     return int(threads)
 
 
+#: Where Linux lists the cores and the CPU feature flags.
+_CPUINFO = "/proc/cpuinfo"
+
+#: Where Linux gives the cgroups of this process, and the folders they are mounted on.
+_PROC_CGROUP = "/proc/self/cgroup"
+_PROC_MOUNTS = "/proc/self/mountinfo"
+
+
+def _lines(path: str) -> List[str]:
+    """The lines of a system file, or none when it cannot be read."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            return handle.read().splitlines()
+    except OSError:
+        return []
+
+
+def _cgroup_folders() -> List[str]:
+    """The folders of the process's CPU cgroup and of every group above it, v2 and v1."""
+    member = {}
+    for line in _lines(_PROC_CGROUP):  # "0::/path" for v2, "4:cpu,cpuacct:/path" for v1
+        _, _, rest = line.partition(":")
+        controllers, _, path = rest.partition(":")
+        if not controllers:
+            member["cgroup2"] = path
+        elif "cpu" in controllers.split(","):
+            member["cgroup"] = path
+    folders = []
+    for line in _lines(_PROC_MOUNTS):  # "... ROOT FOLDER options - TYPE source super-options"
+        left, _, right = line.partition(" - ")
+        fields, kind = left.split(), right.split()
+        if len(fields) < 5 or len(kind) < 3 or kind[0] not in member:
+            continue
+        if kind[0] == "cgroup" and "cpu" not in kind[2].split(","):
+            continue
+        root, folder, path = fields[3].rstrip("/"), fields[4], member[kind[0]].rstrip("/")
+        # A container often sees its own group as the root of the mount.
+        inside = path[len(root):] if (path + "/").startswith(root + "/") else ""
+        parts = [part for part in inside.split("/") if part]
+        if ".." not in parts:
+            folders += [os.path.join(folder, *parts[:n]) for n in range(len(parts), -1, -1)]
+    return folders
+
+
+def _cgroup_cpus() -> Optional[float]:
+    """The CPUs that the tightest limit above the process gives it, or ``None`` without a limit."""
+    limits = []
+    for folder in _cgroup_folders():
+        words = " ".join(_lines(os.path.join(folder, "cpu.max")) or
+                         _lines(os.path.join(folder, "cpu.cfs_quota_us")) +
+                         _lines(os.path.join(folder, "cpu.cfs_period_us"))).split()
+        try:
+            quota, period = (int(word) for word in words)
+        except ValueError:  # "max", no such file, or an unknown format
+            continue
+        if quota > 0 and period > 0:
+            limits.append(quota / period)
+    return min(limits, default=None)
+
+
+def usable_cpus() -> int:
+    """How many CPUs this process may keep busy: its affinity and its container's limit.
+
+    A limit of 2.5 CPUs gives 2: a third thread would spend its time waiting for the others.
+    """
+    try:
+        count = len(os.sched_getaffinity(0))
+    except (AttributeError, OSError):  # not Linux
+        count = os.cpu_count() or 1
+    limit = _cgroup_cpus()
+    return max(1, count if limit is None else min(count, int(limit)))
+
+
+def _physical_cores() -> int:
+    """The cores of the machine, without their second hardware threads.
+
+    ONNX Runtime can start more threads than this by itself, one for each CPU that the
+    machine shows: 1.32.0 started 24 threads on 12 cores, and ignored an affinity mask.
+    """
+    cores, package = set(), ""
+    try:
+        with open(_CPUINFO, encoding="utf-8", errors="replace") as handle:
+            for line in handle:
+                name, _, value = line.partition(":")
+                if name.strip() == "physical id":
+                    package = value.strip()
+                elif name.strip() == "core id":
+                    cores.add((package, value.strip()))
+    except OSError:
+        pass
+    return len(cores) or os.cpu_count() or 1
+
+
+def default_threads() -> Optional[int]:
+    """The thread count when nothing sets one: ``None`` leaves it to ONNX Runtime.
+
+    ONNX Runtime counts the cores of the machine, also in a container that may use two of
+    them. Its threads spin while they wait, so they use up the container's share and the
+    process is stopped for the rest of each period: with a limit of 2 CPUs on 16 cores, a
+    small voice took 2.0 s for a sentence that 2 threads read in 0.08 s.
+    """
+    usable = usable_cpus()
+    return usable if usable < _physical_cores() else None
+
+
 def uses_gpu(providers: Sequence[ProviderSpec]) -> bool:
     """Whether a resolved provider list holds a GPU provider."""
     return any(_name(p) in GPU_PROVIDERS for p in providers)
-
-
-#: Where Linux lists the CPU feature flags.
-_CPUINFO = "/proc/cpuinfo"
 
 
 def _cpu_identity() -> str:
@@ -435,6 +538,8 @@ def make_session(
     """
     resolved = resolve_providers(providers)
     threads = resolve_threads(threads)
+    if threads is None:
+        threads = default_threads()
     cache_dir = cache_dir if cache_dir is not None else os.environ.get(CACHE_DIR_ENV_VAR)
 
     if sess_options is not None or not _sharing_enabled():

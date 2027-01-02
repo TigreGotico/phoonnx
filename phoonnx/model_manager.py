@@ -485,7 +485,8 @@ class TTSModelInfo:
             precision (str, optional): ``int8``, ``full`` or ``auto``. When omitted it comes
                 from ``PHOONNX_PRECISION``, else ``auto``. See :meth:`with_precision`.
             threads (int, optional): Threads per graph operator in every session of the voice.
-                When omitted it comes from ``PHOONNX_ORT_THREADS``, else ONNX Runtime's default.
+                When omitted it comes from ``PHOONNX_ORT_THREADS``, else the CPU limit of the process
+                or ONNX Runtime's default.
 
         Raises:
             PrecisionUnavailable: the voice has no files for ``precision``.
