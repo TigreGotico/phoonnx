@@ -6,10 +6,9 @@ OptiSpeech embeds all of its config inside the ONNX model metadata (under the
 that embedded metadata into a phoonnx :class:`VoiceConfig` (with its tokenizer)
 so the rest of the pipeline works unchanged.
 
-Usage (from ``TTSVoice.load``)::
+The OptiSpeech export of ``phoonnx_train`` writes the result as the voice's ``config.json``::
 
-    meta = adapter.parse_onnx_meta(session)
-    config = voice_config_from_optispeech_meta(meta)
+    config = voice_config_from_optispeech_meta(inference_meta).to_dict()
 """
 import logging
 from typing import Any, Dict, Optional
