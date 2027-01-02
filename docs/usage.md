@@ -439,7 +439,8 @@ Phonetic spellings replace words in the text before phonemization. The
 spellings are in `phoonnx/locale/<lang>/phonetic_spellings.txt`, one `word: spelling` per
 line. A `#` starts a comment. Matches are whole words, and case does not matter.
 Input in a phonemic alphabet (`input_alphabet`) has no phonemization, so the spellings
-do not change it.
+do not change it. They also leave an inline `[[...]]` block and an SSML `<phoneme>` element
+as written.
 
 To add your own, put `<lang>.txt` files in a directory and set
 `PHOONNX_PHONETIC_SPELLINGS_DIR` to it. You can also give the directory to

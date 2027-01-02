@@ -80,7 +80,8 @@ Each alignment is a `PhonemeAlignment` with two fields:
 
 ```
 
-Divide `num_samples` by `chunk.sample_rate` and multiply by 1000 to get milliseconds.
+Divide `num_samples` by `chunk.sample_rate` and multiply by 1000 to get milliseconds. The counts are
+samples of the audio of the chunk, so they follow a time stretch, voice conversion and super-resolution.
 
 ### `AudioChunk` alignment fields
 

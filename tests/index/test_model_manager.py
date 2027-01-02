@@ -1174,8 +1174,7 @@ class TestPhonemizerLangOverride(HubTestCase):
 
 
 class TestIndexPunctuation(HubTestCase):
-    """The Kokoro configs do not say that the model learned punctuation, so a question reached
-    the voice as a statement and a comma as nothing. The index entry says it."""
+    """``keep_punctuation`` of an index entry reaches the voice when its config file does not state it."""
 
     CONFIG = {"phoonnx_version": "1", "engine": "styletts2", "phoneme_type": "espeak", "alphabet": "ipa",
               "lang_code": "fr", "num_symbols": 4, "audio": {"sample_rate": 24000},

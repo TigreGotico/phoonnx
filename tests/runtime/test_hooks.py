@@ -353,12 +353,32 @@ def values_after(symbols, stress, *hooks):
     ("ab", [1, 2], "a.b", [1, 0, 2]),  # a symbol comes between two
     ("abc", [1, 2, 3], "azzc", [1, 0, 0, 3]),  # two symbols come for one
     ("abc", [1, 2, 3], "ac", [1, 3]),  # a symbol between two goes
+    ("aab", [1, 2, 3], "abb", [1, 2, 3]),  # a change in its place beside an equal symbol
+    ("ab", [1, 2], "ba", [1, 2]),  # the values belong to the places
     ("aab", [1, 2, 3], "ab", [2, 3]),  # one of two equal symbols goes: the longest equal run decides which
     ("ab", [1, 2], "", []),
 ])
 def test_the_value_of_a_symbol_stays_with_it(given, stress, returned, expected):
     change = hook("symbols", lambda symbols, context: list(returned))
     assert values_after(given, stress, change) == (returned, expected)
+
+
+def test_the_values_of_a_long_utterance_stay_with_their_symbols():
+    symbols = "ab" * 150
+    stress = list(range(1, 301))
+    drop_first = hook("symbols", lambda symbols, context: symbols[1:])
+    assert values_after(symbols, stress, drop_first) == (symbols[1:], stress[1:])
+
+
+def test_a_tuple_of_two_symbols_is_a_list_of_symbols():
+    pair = hook("symbols", lambda symbols, context: ("z", "b"))
+    assert values_after("ab", [1, 2], pair) == ("zb", [1, 2])
+
+
+def test_a_context_is_a_key_of_a_cache():
+    context = HookContext("en", "demo", "phoonnx", "unicode", 16000, symbol_values={"stress": (1, 2)})
+    assert {context: 1}[replace(context)] == 1
+    assert replace(context, symbol_values={}) != context
 
 
 def test_a_symbols_hook_sees_the_values_of_the_symbols_that_it_gets():

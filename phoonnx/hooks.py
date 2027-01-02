@@ -32,7 +32,7 @@ class HookContext:
     None for phonemic input and for an engine that reads the text itself."""
     phonemizer_lang: Optional[str] = None
     """The language code that this phonemizer gets. None where ``phonemizer`` is None."""
-    symbol_values: Mapping[str, Tuple[int, ...]] = field(default_factory=dict)
+    symbol_values: Mapping[str, Tuple[int, ...]] = field(default_factory=dict, hash=False)
     """For a ``symbols`` hook, the values that the phonemizer gives beside the symbols, such as
     ``stress`` or ``language_ids``: one value for each symbol that the hook gets. Empty for most voices."""
 
@@ -98,10 +98,12 @@ def run_text_hooks(hooks: Sequence[Hook], context: HookContext, text: str) -> st
 def kept_values(before: Sequence[str], values: Sequence[int], after: Sequence[str]) -> List[int]:
     """*values* of the symbols *before*, in step with the symbols *after*.
 
-    A symbol that stays keeps its value. So does each symbol of a run that gives place to a run
-    of the same length. Each other symbol of *after* is new and gets the neutral value 0, as an
-    id that the tokenizer adds does.
+    With the same number of symbols, each place keeps its value. Otherwise a symbol that stays keeps
+    its value, and so does each symbol of a run that gives place to a run of the same length. Each
+    other symbol of *after* is new and gets the neutral value 0, as an id that the tokenizer adds does.
     """
+    if len(before) == len(after):
+        return list(values)
     kept = [0] * len(after)
     for _, i1, i2, j1, j2 in SequenceMatcher(None, before, after, autojunk=False).get_opcodes():
         if i2 - i1 == j2 - j1:
@@ -142,10 +144,11 @@ def run_symbol_hooks(hooks: Sequence[Hook], context: HookContext, tokenizer: Any
         if own is None:
             values = {name: kept_values(symbols, stream, result) for name, stream in values.items()}
         else:
+            own = {name: list(stream) for name, stream in own.items()}
             lengths = {name: len(stream) for name, stream in own.items()}
             if lengths != dict.fromkeys(values, len(result)):
                 raise HookError(f"hook {hook.name}: its values must hold {len(result)} of each of "
                                 f"{sorted(values)}, not {lengths}")
-            values = {name: list(stream) for name, stream in own.items()}
+            values = own
         symbols = result
     return symbols, values
