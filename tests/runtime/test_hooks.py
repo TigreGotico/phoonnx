@@ -353,7 +353,7 @@ def values_after(symbols, stress, *hooks):
     ("ab", [1, 2], "a.b", [1, 0, 2]),  # a symbol comes between two
     ("abc", [1, 2, 3], "azzc", [1, 0, 0, 3]),  # two symbols come for one
     ("abc", [1, 2, 3], "ac", [1, 3]),  # a symbol between two goes
-    ("aab", [1, 2, 3], "ab", [1, 3]),  # one of two equal symbols goes: the first keeps its value
+    ("aab", [1, 2, 3], "ab", [2, 3]),  # one of two equal symbols goes: the longest equal run decides which
     ("ab", [1, 2], "", []),
 ])
 def test_the_value_of_a_symbol_stays_with_it(given, stress, returned, expected):

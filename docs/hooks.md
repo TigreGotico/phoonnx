@@ -61,9 +61,9 @@ A hook that returns a list leaves the values to phoonnx, which compares the list
 
 ```
 
-Where the same symbol occurs twice in sequence and the hook removes one, phoonnx cannot know which one went: the first keeps its value.
+Where the same symbol occurs twice in sequence and the hook removes one, phoonnx cannot know which one went, so the value that stays can be the value of the other. A hook that must be exact returns the values itself.
 
-A hook that knows the values of its result returns them with it, as `(symbols, values)`. `values` has each name of `context.symbol_values`, with one value for each symbol of the result:
+Such a hook returns `(symbols, values)`. `values` has each name of `context.symbol_values`, with one value for each symbol of the result:
 
 ```python
 >>> def with_end_mark(symbols, context):
