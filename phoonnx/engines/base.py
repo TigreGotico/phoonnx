@@ -273,11 +273,10 @@ class BaseOnnxAdapter(ABC):
                            session: Any, speaker: Optional[int] = None) -> Dict[str, float]:
         """The engine's own pitch keys for a shift of *semitones*, or nothing.
 
-        *params* are the engine's settings as the voice resolves them (the engine's defaults,
-        the voice's ``engine_params`` and the call's ``extra``), so a pitch the voice already
-        sets is shifted from where it is. *session* is the voice's model, for an engine whose
-        graph may lack the inputs. *speaker* is the speaker id the call resolves to, for an
-        engine whose pitch depends on the speaker. ``None`` means the engine's first speaker
+        *params* are the parameters of the call (:func:`phoonnx.settings.call_settings`), so a
+        pitch the voice already sets is shifted from where it is. *session* is the voice's model,
+        for an engine whose graph may lack the inputs. *speaker* is the speaker id the call
+        resolves to, for an engine whose pitch depends on the speaker. ``None`` means the engine's first speaker
         (speaker 0): a single-speaker voice, or a multi-speaker voice with no default speaker,
         whose engine is fed speaker 0. Returning nothing leaves the shift to the finished audio
         (:func:`phoonnx.audio_fx.pitch_shift`). An engine that returns keys makes the shift

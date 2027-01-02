@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: every VoiceConfig and SynthesisConfig field, the native config.json schema, phonemizer provenance, the Engine enum, execution providers and precision
-source: phoonnx/config.py:VoiceConfig, phoonnx/config.py:SynthesisConfig, phoonnx/config.py:Engine, phoonnx/formats/registry.py:LOADERS, phoonnx/providers.py, phoonnx/precision.py:PRECISIONS
+source: phoonnx/config.py:VoiceConfig, phoonnx/config.py:SynthesisConfig, phoonnx/config.py:Engine, phoonnx/settings.py, phoonnx/formats/registry.py:LOADERS, phoonnx/providers.py, phoonnx/precision.py:PRECISIONS
 generated: no
 verify: .venv/bin/python -W ignore -c "import re,sys,dataclasses as d; from phoonnx.config import VoiceConfig,SynthesisConfig,Engine,AudioPost,SpeakerReference; from scriptconv.frontend import Stages; from phoonnx.formats import LOADERS; p=open('docs/configuration.md').read(); q=chr(96); n=chr(10); rows=lambda h: [[re.findall(q+'([^'+q+']*)'+q,c) for c in re.split('(?<!'+chr(92)*2+')[|]',l)[1:4]] for l in p.split(n+h,1)[1].split(n+'#',1)[0].splitlines() if l.startswith('| '+q)]; vc=VoiceConfig.from_dict({'phoonnx_version':'1.0','audio':{'sample_rate':22050},'phoneme_type':'graphemes','alphabet':'unicode','phoneme_id_map':{'_':[0],'^':[1],'$':[2],' ':[3]}}); sc=SynthesisConfig(); T=[('### VoiceConfig fields',vc,VoiceConfig),('### SynthesisConfig fields',sc,SynthesisConfig),('### stages fields',Stages(),Stages),('### reference fields',SpeakerReference(),SpeakerReference),('### audio fields',AudioPost(),AudioPost)]; same=lambda t,v: t.strip(chr(34))==str(v) or t==getattr(v,'name',None); bad=[]; [bad.append(h) for h,o,C in T if sorted(r[0][0] for r in rows(h))!=sorted(f.name for f in d.fields(C))]; [bad.append(h+' '+r[0][0]) for h,o,C in T for r in rows(h) if r[2] and not same(r[2][0],getattr(o,r[0][0]))]; eng=[r[0][0] for r in rows('## Engine Enum') if r[0][0]!='Engine']; bad+=[] if sorted(eng)==sorted(e.value for e in Engine) else ['engine table']; ld=[l.__name__ for l in LOADERS]; bad+=[x for x in re.findall(q+'([A-Za-z0-9]+Loader)'+q,p) if x not in ld]; print(bad); sys.exit(1 if bad else 0)"
 see: usage.md, phonemizers.md, precision.md
@@ -125,7 +125,7 @@ A config that names its `engine` is not given to the loader of another engine. A
 
 ## SynthesisConfig
 
-`SynthesisConfig` holds the settings of one synthesis call. Each field is optional and has the default in the table below. A `None` default has a different effect for each field, and the Description column gives it. For the speaker, the language and the three scales, `None` uses the value of the voice. The config is frozen: build a changed copy with `dataclasses.replace`.
+`SynthesisConfig` holds the settings of one synthesis call. Each field is optional and has the default in the table below. A `None` default has a different effect for each field, and the Description column gives it. For the speaker, the language and the three scales, `None` uses the value of the voice. [Order of the settings](#order-of-the-settings) gives the levels of the engine parameters. The config is frozen: build a changed copy with `dataclasses.replace`.
 
 ```python
 from phoonnx.config import AudioPost, SynthesisConfig
@@ -163,7 +163,19 @@ syn_config = SynthesisConfig(
 | `input_alphabet` | `Alphabet` \| `None` | `None` | The alphabet of the input text. `None` means plain text. Set it to pass text that is already phonemic, such as IPA, so that scriptconv converts it and does not phonemize it |
 | `hooks` | `tuple` | `()` | The [hooks](hooks.md) of the call, run in order. An item is a name, `{"name": ..., "options": {...}}` or a callable. A list becomes a tuple. `to_dict` raises `ValueError` for a callable |
 
-A scale comes from the first of these that sets it: the call's `SynthesisConfig`, the voice's `engine_params`, the `inference` block of the voice's `config.json`, the engine's `default_params()`. The keys of `extra` are applied last and win over all four.
+## Order of the settings
+
+The engine parameters of a call come from five levels. A later level wins:
+
+1. The defaults of the engine, `default_params()`.
+2. The scales of the `inference` block in the voice's `config.json`.
+3. The `engine_params` of the voice.
+4. The scales of the call's `SynthesisConfig`.
+5. The keys of `SynthesisConfig.extra`.
+
+Above level 1, a `None` is not set: it does not replace the value of a lower level. A call cannot unset a value of the voice config with a `None`. For example, `extra={"seed": None}` keeps the seed of the voice config. A `null` in the `engine_params` of a config file is no value, so the engine default applies.
+
+The speed keys of an engine, the reference clip, `exaggeration`, `temperature` and `top_p` are set after these levels.
 
 ### stages fields
 

@@ -11,6 +11,7 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | `phoonnx/encoders.py` | `Encoder` and `Utterance`: the step from the frontend output to the ids that a model reads |
 | `phoonnx/reference_audio.py` | The load of a cloning reference clip from samples, a path or a URL, with limits on a URL |
 | `phoonnx/ssml/`, `phoonnx/xsampa.py` | The SSML reader (`parse_ssml`) and its pieces, in `render.py` the chunks and mark events of a document, and X-SAMPA to IPA for `<phoneme>` |
+| `phoonnx/settings.py` | The order of the engine settings of a voice and of a call |
 | `phoonnx/request.py` | The engine request of one id sequence: parameters, speaker, language, pitch keys |
 | `phoonnx/postprocess.py` | The pace and level of the engine's audio, then voice conversion and super-resolution |
 | `phoonnx/language_readers.py`, `phoonnx/provenance.py` | The phonemizer of each language of a multilingual voice, and the check of the phonemizer of training |
