@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.10.2a1](https://github.com/TigreGotico/phoonnx/tree/15.10.2a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.10.1a2...15.10.2a1)
+
+**Merged pull requests:**
+
+- fix\(voice\): markup takes the language id 0 that a call asks for [\#1797](https://github.com/TigreGotico/phoonnx/pull/1797) ([goldyfruit](https://github.com/goldyfruit))
+
 ## [15.10.1a2](https://github.com/TigreGotico/phoonnx/tree/15.10.1a2) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.10.1a1...15.10.1a2)
@@ -345,10 +353,6 @@
 ## [15.3.5a10](https://github.com/TigreGotico/phoonnx/tree/15.3.5a10) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.5a9...15.3.5a10)
-
-**Merged pull requests:**
-
-- refactor\(voice\): TTSVoice.load reads in three steps [\#1682](https://github.com/TigreGotico/phoonnx/pull/1682) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.5a9](https://github.com/TigreGotico/phoonnx/tree/15.3.5a9) (2026-12-31)
 

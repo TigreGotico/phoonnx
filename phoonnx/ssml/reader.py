@@ -247,6 +247,8 @@ class _Reader:
             effects += ("whisper",)
         if name == "drc" and "drc" not in effects:
             effects += ("drc",)
+        if name in ("shouted", "shout") and "shout" not in effects:
+            effects += ("shout",)
         phonation = element.get("phonation") or (element.get("value") if name == "phonation" else "")
         if (phonation or "").lower() == "soft" and "soft" not in effects:
             effects += ("soft",)
