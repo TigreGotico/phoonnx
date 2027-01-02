@@ -29,7 +29,7 @@ import numpy as np
 import onnxruntime
 
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
-from phoonnx.providers import make_session
+from phoonnx.providers import default_threads, make_session
 from phoonnx.tokenizer import BPETokenizer
 from phoonnx.util import LOG
 
@@ -535,6 +535,8 @@ def _spinless_options(threads: Optional[int]) -> onnxruntime.SessionOptions:
     # the graphs run in turns a few ms long, and spinning thread pools fight over the cores
     # (onnx_backend.py:26)
     so = onnxruntime.SessionOptions()
+    if threads is None:
+        threads = default_threads()
     if threads:
         so.intra_op_num_threads = int(threads)
     so.add_session_config_entry("session.intra_op.allow_spinning", "0")

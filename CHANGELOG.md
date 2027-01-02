@@ -1,5 +1,25 @@
 # Changelog
 
+## [15.9.1a2](https://github.com/TigreGotico/phoonnx/tree/15.9.1a2) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.9.1a1...15.9.1a2)
+
+**Merged pull requests:**
+
+- test: each test that pins the phonemizer identity accepts a field that scriptconv adds [\#1802](https://github.com/TigreGotico/phoonnx/pull/1802) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.9.1a1](https://github.com/TigreGotico/phoonnx/tree/15.9.1a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.9.0a2...15.9.1a1)
+
+## [15.9.0a2](https://github.com/TigreGotico/phoonnx/tree/15.9.0a2) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.9.0a1...15.9.0a2)
+
+**Merged pull requests:**
+
+- test: train the runs of test\_train\_parity with a small discriminator [\#1745](https://github.com/TigreGotico/phoonnx/pull/1745) ([goldyfruit](https://github.com/goldyfruit))
+
 ## [15.9.0a1](https://github.com/TigreGotico/phoonnx/tree/15.9.0a1) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.8.3a2...15.9.0a1)
@@ -327,7 +347,6 @@
 
 - refactor\(scripts\): the repository tools are in scripts/ [\#1673](https://github.com/TigreGotico/phoonnx/pull/1673) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - docs\(engines\): the two kinds of engine and their shared modules [\#1671](https://github.com/TigreGotico/phoonnx/pull/1671) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- test\(ssml\): measure the cost of the reader with the garbage collector off [\#1665](https://github.com/TigreGotico/phoonnx/pull/1665) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.5a2](https://github.com/TigreGotico/phoonnx/tree/15.3.5a2) (2026-12-30)
 

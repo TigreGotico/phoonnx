@@ -87,7 +87,7 @@ The config of the Catalan multiaccent model has no `speaker_id_map`, so select i
 
 ### Thread count
 
-`onnx_threads` sets the number of threads that each graph operator of a voice runs on. When the key is unset, the value comes from the `PHOONNX_ORT_THREADS` environment variable. Without both, ONNX Runtime uses one thread per core. Set it on a host that serves several voices or shares the CPU with other jobs. Read [Thread count](configuration.md#thread-count).
+`onnx_threads` sets the number of threads that each graph operator of a voice runs on. When the key is unset, the value comes from the `PHOONNX_ORT_THREADS` environment variable. Without both, a voice uses the count of ONNX Runtime, or the CPU limit of the process when that is lower. Set it on a host that serves several voices or shares the CPU with other jobs. Read [Thread count](configuration.md#thread-count).
 
 ```json
 {

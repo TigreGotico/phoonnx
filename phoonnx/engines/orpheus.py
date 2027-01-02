@@ -83,7 +83,7 @@ from phoonnx.engines._sampling import apply_repetition_penalty
 from phoonnx.engines._sampling import NUCLEUS_HEAD, ranked, softmax
 from phoonnx.engines.base import AdapterSynthesisRequest, AdapterSynthesisResult, BaseOnnxAdapter, graph_inputs
 from phoonnx.engines.token_loop import read_kv_shape
-from phoonnx.providers import make_session, resolve_threads
+from phoonnx.providers import default_threads, make_session, resolve_threads
 from phoonnx.util import LOG
 
 SAMPLE_RATE = 24000
@@ -326,7 +326,8 @@ class OrpheusAdapter(BaseOnnxAdapter):
             onnxruntime.set_seed(seed % _ORT_SEED_RANGE)
             try:
                 options = onnxruntime.SessionOptions()
-                options.intra_op_num_threads = resolve_threads(self.snac_threads) or 0
+                threads = resolve_threads(self.snac_threads)
+                options.intra_op_num_threads = (default_threads() if threads is None else threads) or 0
                 snac = make_session(self.snac_path, providers=self.snac_providers, sess_options=options)
                 return self.decode_codes(streams, snac)
             finally:
