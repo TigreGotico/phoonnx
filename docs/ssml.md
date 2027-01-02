@@ -120,6 +120,8 @@ or a status on this page differs from its table.
 | amazon:auto-breaths | extension | words kept, breath every 2 sentences (250 ms) |
 | amazon:breath | extension | says "words then (a sound) then x", breath 500 ms |
 | amazon:domain | degraded | words kept |
+| amazon:emotion name=excited intensity=high | extension | words kept, pitch +2.25 st, rate x1.08, volume x1.15 |
+| amazon:emotion name=sad | extension | words kept, pitch +0.5 st, rate x0.9, effects tremble |
 | amazon:emotion | degraded | words kept |
 | alexa:name | degraded | words kept |
 | amazon prefix declared by the document | extension | words kept, effects whisper |
@@ -239,6 +241,23 @@ The normal pace itself had 8.2% word errors.
 * `seed=` on `synthesize_ssml` makes whispers and breaths repeat: the same markup and seed
   give the same samples.
 
+## Emotions
+
+`<amazon:emotion name>` changes the pitch, the pace and the level of its words. These changes add to those of the
+`<prosody>` around it.
+
+| Name | Pitch | Pace | Level | Effect |
+| --- | --- | --- | --- | --- |
+| `excited`, `happy` | +1.5 st | x1.05 | x1.1 | |
+| `laughing` | +1 st | x1.05 | | |
+| `disappointed` | -0.7 st | x0.92 | | |
+| `sad`, `crying` | +0.5 st | x0.9 | | a trembling voice |
+| `angry` | +2 st | x1.03 | | a raised voice, as `<amazon:effect name="shouted">` |
+
+`intensity` is `low`, `medium` (the default) or `high`. `low` changes the pitch, the pace and the level half as much as
+the table says, and `high` one and a half times as much. The effect does not change. The words of any other name are
+read with no change. The numbers are in `phoonnx/ssml/manners.py`. They are chosen values: no listening test was made.
+
 ## Bounds
 
 | What | Limit |
@@ -294,7 +313,7 @@ the audio it changes.
   in force, as SSML 1.1 section 3.2.1 asks.
 * `<par>` and `<media>` timing (`begin`, `end`, `repeatCount`, `soundLevel`, fades): the
   children are read one after the other.
-* `<w role>`, `<amazon:domain>`, `<amazon:emotion>` and `<alexa:name>`: this engine has no
+* `<w role>`, `<amazon:domain>`, `<amazon:emotion>` with a name that [Emotions](#emotions) lacks, and `<alexa:name>`: this engine has no
   styles and no parts of speech. The words are read.
 * `<say-as detail>` on any type other than `cardinal`: the reader gives it to the text
   frontend, and text2spoken reads the text as if no detail were given (SSML 1.1 section
