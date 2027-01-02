@@ -69,11 +69,19 @@ def test_two_runs_give_equal_records():
 def test_every_voice_speaks_plain_text():
     records = voices.make_records("/ plain")
     assert sorted(records) == sorted(f"{name} / plain" for name in (
-        "vits-native", "vits-speakers", "vits-piper", "vits-streaming", "vits-espeak"))
+        "vits-native", "vits-speakers", "vits-piper", "vits-streaming", "vits-espeak",
+        "tinyvoca-vanya"))
     for name, record in records.items():
         if "skipped" not in record:
             assert "error" not in record, (name, record["error"])
             assert record["runs"] and record["chunks"], name
+
+
+def test_the_spellings_of_the_machine_do_not_reach_the_records(tmp_path, monkeypatch):
+    plain = voices.make_records("vits-native / spelled")
+    (tmp_path / "en.txt").write_text("OpenVoiceOS: something else\nevery: each\n", encoding="utf-8")
+    monkeypatch.setenv("PHOONNX_PHONETIC_SPELLINGS_DIR", str(tmp_path))
+    assert voices.make_records("vits-native / spelled") == plain
 
 
 def test_the_streaming_voice_streams_a_sentence_in_parts():

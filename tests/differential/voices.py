@@ -58,6 +58,10 @@ def phonemize(voice, text):
 SAMPLES_PER_ID = 64
 SYMBOLS = "_ abcdefghijklmnopqrstuvwxyz.,!?;:'-0123456789"
 IPA_SYMBOLS = "ɑɐæɓəɚɔɕɖɗɘɛɜɝɞɟɠɡɢɣɤɥɦɧɨɪɫɬɭɮɯɰɱɲɳɴɵɶɸɹɺɻɽɾʀʁʂʃʄʈʉʊʋʌʍʎʏʐʑʒʔʕˈˌːˑθðŋβχᵻʲʰ̩̃\u0361"
+# the symbol table of a Tiny Vanya config: a token id is its index
+VANYA_SYMBOLS = """<pad> <bos> <eos> <sp> <unk> , . ? ! ; : " ' ( ) — … p b t d k ɡ f v s z ʃ ʒ x m n r l ɭ j ts tʃ dʒ ɕ
+pʲ bʲ tʲ dʲ kʲ ɡʲ fʲ vʲ sʲ nʲ mʲ rʲ ɭʲ xʲ tʃʲ dʒʲ tsʲ ʒʲ ʂ ʐ tɕ ʑ h θ ð ŋ ɹ w u" ɪ^ a ɑ ɐ ə ɛ e i ɪ y ɨ o ɔ ɵ u
+ʊ ʌ ja ju æ iː uː eɪ aɪ ɔɪ aʊ oʊ əʊ ɑː ɜː ɚ ɾ ʔ n̩ ᵻ ɔː iə oː ɑːɹ ɔːɹ oːɹ ɪɹ ɛɹ ʊɹ aɪɚ aɪə əl""".split()
 
 
 def _tensor(name, kind, shape):
@@ -194,9 +198,43 @@ def vits_espeak(folder):
                                         inference=_inference(0.6, 0.9, 0.6)))
 
 
+def tinyvoca_vanya(folder):
+    """The graph inputs of tiny-voca: each token gives 64 samples of
+    ``tokens / 100 * speed + stress / 10 + voice / 7 + pitch_shift + pitch_range / 100 + pitch_offset``.
+    The ``tiny_vanya`` phonemizer gives one bounded segment per clause."""
+    import numpy as np
+    from onnx import TensorProto, helper
+
+    model, config_path = folder / "model.onnx", folder / "model.onnx.json"
+    nodes = [*(helper.make_node("Cast", [name], [f"{name}_f"], to=TensorProto.FLOAT)
+               for name in ("tokens", "stress", "voice")),
+             helper.make_node("Mul", ["tokens_f", "hundredth"], ["a"]),
+             helper.make_node("Mul", ["a", "speed"], ["b"]),
+             helper.make_node("Mul", ["stress_f", "tenth"], ["c"]),
+             helper.make_node("Mul", ["voice_f", "seventh"], ["d"]),
+             helper.make_node("Mul", ["pitch_range", "hundredth"], ["e"]),
+             helper.make_node("Sum", ["b", "c", "d", "e", "pitch_shift", "pitch_offset"], ["frames"])]
+    wave_nodes, constants = _wave("frames")
+    constants.update(hundredth=np.float32(0.01), tenth=np.float32(0.1), seventh=np.float32(1 / 7))
+    inputs = [_tensor("tokens", "INT64", [1, "N"]), _tensor("stress", "INT64", [1, "N"]),
+              _tensor("voice", "INT64", [1]), _tensor("speed", "FLOAT", [1]),
+              _tensor("pitch_shift", "FLOAT", [1]), _tensor("pitch_range", "FLOAT", [1]),
+              _tensor("pitch_offset", "FLOAT", [1, "N"])]
+    _save(model, nodes + wave_nodes, inputs, [_tensor("output", "FLOAT", [1, 1, "S"])], constants)
+    config_path.write_text(json.dumps({
+        "frontend": "espeak-ru-dizione-v1", "symbols": VANYA_SYMBOLS, "voices": ["a", "b"],
+        "sample_rate": 24000, "hop": SAMPLES_PER_ID, "inference": {"length_scale": 1.1}},
+        ensure_ascii=False), encoding="utf-8")
+    return model, config_path
+
+
 # A new engine is one builder, ``(folder) -> (model_path, config_path)``, and one row here.
 VOICES = {"vits-native": vits_native, "vits-speakers": vits_speakers, "vits-piper": vits_piper,
-          "vits-streaming": vits_streaming, "vits-espeak": vits_espeak}
+          "vits-streaming": vits_streaming, "vits-espeak": vits_espeak,
+          "tinyvoca-vanya": tinyvoca_vanya}
+
+# the voices whose phonemizer a machine may lack, and a text that shows whether it runs
+PROBES = {"vits-espeak": "hello", "tinyvoca-vanya": "привет"}
 
 # ---------------------------------------------------------------------------
 # The cases
@@ -219,11 +257,16 @@ TEXTS = {"plain": HELLO, "digits": "It costs 12 euros and 50 cents on 3 May 2021
          "lines": "First line here.\n\nSecond line, after a blank one!", "long": LONG,
          "inline block": "say [[ h ə l oʊ ]] now", "spelled": "I use OpenVoiceOS every day.",
          "empty": "", "only marks": "..."}
+VOICE_TEXTS = {"tinyvoca-vanya": {"comma": "One thing, then another, and that is all.",
+                                  "russian": "Привет, как дела? Сегодня хорошая погода."}}
+# the only table of phonetic spellings that a run reads, whatever the machine has
+SPELLINGS = "OpenVoiceOS: Open Voice O S\n"
 
 
 def calls_of(voice_name):
     """Call name -> ``(voice, on_mark) -> `` the audio chunks, or the utterances of ``prepare``."""
-    calls = {name: lambda voice, _, text=text: speak(voice, text) for name, text in TEXTS.items()}
+    calls = {name: lambda voice, _, text=text: speak(voice, text)
+             for name, text in {**TEXTS, **VOICE_TEXTS.get(voice_name, {})}.items()}
     calls.update({name: lambda voice, on_mark, doc=doc: speak_ssml(
         voice, doc, on_mark if "<mark" in doc else None) for name, doc in SSML.items()})
     calls["slow"] = lambda voice, _: speak(voice, "Hello there, world.",
@@ -309,10 +352,10 @@ def record_of(call, model, config, folder):
     return record
 
 
-def _unavailable(model, config, folder):
-    """Why the eSpeak phonemizer cannot run on this machine, or None."""
+def _unavailable(text, model, config, folder):
+    """Why the phonemizer of the voice cannot run on this machine, or None."""
     try:
-        phonemize(load(model, config), "hello")
+        phonemize(load(model, config), text)
     except Exception as error:
         return f"{type(error).__name__}: {error}".replace(str(folder), "<tmp>")
     return None
@@ -321,18 +364,23 @@ def _unavailable(model, config, folder):
 def make_records(only=""):
     """Case name ``<voice> / <call>`` -> record, for each case whose name holds *only*."""
     records = {}
-    with patch.dict(os.environ, PHOONNX_ORT_THREADS="1"), tempfile.TemporaryDirectory() as temporary:
-        for voice_name, build in VOICES.items():
-            calls = {f"{voice_name} / {name}": call for name, call in calls_of(voice_name).items()}
-            calls = {name: call for name, call in calls.items() if only in name}
-            if not calls:
-                continue
-            folder = Path(temporary) / voice_name
-            folder.mkdir()
-            model, config = build(folder)
-            reason = _unavailable(model, config, folder) if voice_name == "vits-espeak" else None
-            for name, call in calls.items():
-                records[name] = {"skipped": reason} if reason else record_of(call, model, config, folder)
+    with tempfile.TemporaryDirectory() as temporary:
+        spellings = Path(temporary) / "spellings"
+        spellings.mkdir()
+        (spellings / "en.txt").write_text(SPELLINGS, encoding="utf-8")
+        with patch.dict(os.environ, PHOONNX_ORT_THREADS="1", PHOONNX_PHONETIC_SPELLINGS_DIR=str(spellings)):
+            for voice_name, build in VOICES.items():
+                calls = {f"{voice_name} / {name}": call for name, call in calls_of(voice_name).items()}
+                calls = {name: call for name, call in calls.items() if only in name}
+                if not calls:
+                    continue
+                folder = Path(temporary) / voice_name
+                folder.mkdir()
+                model, config = build(folder)
+                probe = PROBES.get(voice_name)
+                reason = probe and _unavailable(probe, model, config, folder)
+                for name, call in calls.items():
+                    records[name] = {"skipped": reason} if reason else record_of(call, model, config, folder)
     return records
 
 
