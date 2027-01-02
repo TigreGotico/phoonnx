@@ -817,7 +817,7 @@ class OptiSpeechTrainingEngine(BaseTrainingEngine):
         if model_config is None:
             _LOG.warning("No training config was given, so no config was written beside %s", output_path)
         else:
-            from phoonnx.engines.optispeech_config import voice_config_from_optispeech_meta
+            from phoonnx.formats.optispeech_config import voice_config_from_optispeech_meta
 
             # Training tokenizes with the TextProcessor of the model, not the phoneme map
             # of the dataset config: the voice config takes the table of the metadata.

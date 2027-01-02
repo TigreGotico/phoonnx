@@ -9,10 +9,10 @@ import pytest
 
 import phoonnx
 from phoonnx.config import TEXT_CASINGS, Alphabet, Engine, PhonemeType, VoiceConfig
-from phoonnx.engines.coqui_config import voice_config_from_coqui
-from phoonnx.engines.glowtts_config import voice_config_from_larynx
-from phoonnx.engines.mixertts_config import voice_config_from_mixer
-from phoonnx.engines.optispeech_config import voice_config_from_optispeech_meta
+from phoonnx.formats.coqui_config import voice_config_from_coqui
+from phoonnx.formats.glowtts_config import voice_config_from_larynx
+from phoonnx.formats.mixertts_config import voice_config_from_mixer
+from phoonnx.formats.optispeech_config import voice_config_from_optispeech_meta
 from phoonnx.version import __version__
 from tests.config_fixtures import (CANONICAL, COQUI, PIPER, TRANSFORMERS, VOSK, assert_same_voice,
                                    piper_ids)

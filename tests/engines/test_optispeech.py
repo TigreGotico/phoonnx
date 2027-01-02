@@ -6,7 +6,7 @@ import pytest
 from phoonnx.engines import get_adapter, detect_engine
 from phoonnx.engines.base import AdapterSynthesisRequest
 from phoonnx.engines.optispeech import OptiSpeechAdapter
-from phoonnx.engines.optispeech_config import voice_config_from_optispeech_meta
+from phoonnx.formats.optispeech_config import voice_config_from_optispeech_meta
 from phoonnx.config import Engine, VoiceConfig
 
 

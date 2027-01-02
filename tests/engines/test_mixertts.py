@@ -5,7 +5,7 @@ import pytest
 from phoonnx.engines import get_adapter, detect_engine
 from phoonnx.engines.base import AdapterSynthesisRequest
 from phoonnx.engines.mixertts import MixerTTSAdapter
-from phoonnx.engines.mixertts_config import voice_config_from_mixer
+from phoonnx.formats.mixertts_config import voice_config_from_mixer
 from phoonnx.engines.vocoders.base import BaseVocoder
 from phoonnx.config import Engine, VoiceConfig, PhonemeType, Alphabet
 

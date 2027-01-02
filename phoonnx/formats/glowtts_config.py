@@ -18,7 +18,7 @@ from typing import Any, Dict
 from phoonnx.config import Alphabet, Engine, PhonemeType, VoiceConfig
 from phoonnx.formats import from_tokens_txt
 from phoonnx.tokenizer import BlankBetween, TTSTokenizer, Vocabulary
-from phoonnx.engines.coqui_config import voice_config_from_coqui  # noqa: F401  (re-export)
+from phoonnx.formats.coqui_config import voice_config_from_coqui  # noqa: F401  (re-export)
 
 _GLOW_PAD = "_"
 

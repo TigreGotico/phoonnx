@@ -2,7 +2,7 @@
 import pytest
 
 from phoonnx.config import PhonemeType
-from phoonnx.engines.mixertts_config import voice_config_from_mixer
+from phoonnx.formats.mixertts_config import voice_config_from_mixer
 from phoonnx.model_manager import TTSModelManager
 from tests.conftest import retry_download
 
