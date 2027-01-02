@@ -12,6 +12,8 @@ import unittest
 import wave
 from unittest.mock import MagicMock, patch
 
+import numpy as np
+
 from linguatag import default_region
 
 import phoonnx.opm as opm
@@ -507,6 +509,12 @@ class TestRenamedOptions(unittest.TestCase):
                          ["`ref_wav` is not read: use `speaker_reference`"])
         self.assertNotIn("ref_wav", ctxt.synth_kwargs)
         self.assertNotIn("#", ctxt.tts_id)
+
+    def test_an_old_key_beside_a_numpy_value_of_the_one_name_is_silent(self):
+        plugin, _ = _make_plugin(voices=[_FakeVoiceInfo("OpenVoiceOS/v")])
+        with patch.object(opm, "LOG") as log:
+            plugin._get_ctxt({"noise-scale": 0.2, "noise_scale": np.float32(0.5)})
+        self.assertEqual(log.error.call_args_list, [])
 
     def test_an_old_key_beside_an_empty_one_name_is_reported(self):
         for empty in ("", None):
