@@ -175,8 +175,11 @@ def test_a_length_scale_in_engine_params_is_the_voices_own(adapter, key, expecte
 
 
 @pytest.mark.parametrize("adapter, key, expected", OWN_SPEED_KEY)
-def test_a_speed_the_config_sets_to_none_is_left_alone(adapter, key, expected):
-    assert _sent_params(adapter(), {}, SynthesisConfig(length_scale=2.0), {key: None})[key] is None
+def test_a_speed_the_config_sets_to_none_is_not_set(adapter, key, expected):
+    call = SynthesisConfig(length_scale=2.0)
+    sent = _sent_params(adapter(), {}, call, {key: None})[key]
+    assert sent is not None
+    assert sent == _sent_params(adapter(), {}, call, {})[key]
 
 
 @pytest.mark.parametrize("adapter, key, expected", OWN_SPEED_KEY)

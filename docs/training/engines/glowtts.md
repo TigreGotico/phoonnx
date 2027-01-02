@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how to load a GlowTTS voice with its vocoder, convert a Larynx or Coqui voice and train a mel model
-source: phoonnx/engines/glowtts.py, phoonnx/engines/glowtts_config.py, phoonnx/engines/coqui_config.py, scripts/conversion/coqui_glowtts_export/export.py, phoonnx_train/engines/glowtts.py, phoonnx/voice_index/glowtts.json
+source: phoonnx/engines/glowtts.py, phoonnx/formats/glowtts_config.py, phoonnx/formats/coqui_config.py, scripts/conversion/coqui_glowtts_export/export.py, phoonnx_train/engines/glowtts.py, phoonnx/voice_index/glowtts.json
 generated: no
 verify: .venv/bin/python -c "import re,sys,json; from phoonnx.engines.glowtts import GlowTTSAdapter as A; from phoonnx_train.engines.glowtts import _QUALITY_PRESETS as Q; p=open('docs/training/engines/glowtts.md').read().replace(chr(96),''); d=dict(re.findall(r'^\| ([a-z_]+) \| ([\d.]+) \| [A-Z]',p,re.M)); q={r[0]:tuple(map(int,r[1:])) for r in re.findall(r'^\| ([\w-]+) \| (\d+) \| (\d+) \| (\d+) / (\d+) \| (\d+) / (\d+) \|',p,re.M)}; idx=json.load(open('phoonnx/voice_index/glowtts.json')); n=int(re.search(r'holds (\d+) voices',p).group(1)); ids=set(re.findall(r'\"((?:larynx/|coqui-)[\w-]+)\"',p)); sys.exit(0 if d=={k:str(v) for k,v in A().default_params().items()} and q=={k:(v['hidden_channels'],v['filter_channels'],v['n_heads'],v['n_layers'],v['dec_n_blocks'],v['dec_n_layers']) for k,v in Q.items()} and n==len(idx) and ids<=set(idx) else 1)"
 see: matcha.md, ../training.md, ../../vocoders.md
@@ -44,7 +44,7 @@ A Larynx GlowTTS voice ships a training `config.json` and a `phonemes.txt` symbo
 
 ```python
 import json
-from phoonnx.engines.glowtts_config import voice_config_from_larynx
+from phoonnx.formats.glowtts_config import voice_config_from_larynx
 
 cfg = json.load(open("config.json"))
 config = voice_config_from_larynx(cfg, open("phonemes.txt").read(), lang_code="en-us")
@@ -54,7 +54,7 @@ The indexed voices already ship this native `config.json` (`engine: glowtts`), s
 
 ### Coqui
 
-`scripts/conversion/coqui_glowtts_export/export.py` converts a Coqui-TTS GlowTTS model to ONNX without the `coqui-tts` package. It vendors only the pure-torch encoder and decoder, and it gives an ONNX graph with the Larynx inputs and outputs. The paired Coqui vocoder (HiFi-GAN or multiband MelGAN) is converted in the same way. A model with no paired vocoder uses Griffin-Lim. `voice_config_from_coqui` (in `phoonnx.engines.coqui_config`, also importable from `phoonnx.engines.glowtts_config`) builds the native config, with graphemes, or with espeak when the model sets `use_phonemes`.
+`scripts/conversion/coqui_glowtts_export/export.py` converts a Coqui-TTS GlowTTS model to ONNX without the `coqui-tts` package. It vendors only the pure-torch encoder and decoder, and it gives an ONNX graph with the Larynx inputs and outputs. The paired Coqui vocoder (HiFi-GAN or multiband MelGAN) is converted in the same way. A model with no paired vocoder uses Griffin-Lim. `voice_config_from_coqui` (in `phoonnx.formats.coqui_config`) builds the native config, with graphemes, or with espeak when the model sets `use_phonemes`.
 
 ## Train a model
 

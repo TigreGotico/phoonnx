@@ -5,8 +5,8 @@ pitch>``, ``<emphasis>``); another language (``<lang>``); how to read a run of t
 (``<say-as interpret-as=...>``, which the voice's text frontend reads, and ``expletive``, a
 bleep), ``<sub>`` and phonemes (``<phoneme>`` in IPA or X-SAMPA,
 which phoonnx reads as ``[[ ... ]]``); ``<mark>`` events; and Amazon's extensions
-(``<amazon:effect name="whispered|drc">``, ``phonation="soft"``, ``vocal-tract-length``,
-``<amazon:auto-breaths>``, ``<amazon:breath>``). Each piece is some text, the language to say it
+(``<amazon:effect name="whispered|shouted|drc">``, ``phonation="soft"``, ``vocal-tract-length``,
+``<amazon:emotion name="excited|happy|laughing|disappointed|sad|crying|angry">``, ``<amazon:auto-breaths>``, ``<amazon:breath>``). Each piece is some text, the language to say it
 in, how fast (a divisor of the voice's length scale), how loud (a multiplier on the samples), its
 pitch shift in semitones, the effects to apply, and how long a silence comes before it. Pitch and
 effects are applied to the finished samples (see :mod:`phoonnx.audio_fx`). Anything unknown is

@@ -140,11 +140,13 @@ class RecordingVoice(TTSVoice):
 
     frontend = None  # no phonemizer: these documents hold no say-as
     adapter = MagicMock()
+    _engine_defaults = {}
     session = object()
 
     def __init__(self, lang_id_map=None):  # no model: skip TTSVoice.__init__
         self.config = SimpleNamespace(sample_rate=22050, length_scale=1.0, lang_code="en-US",
                                       lang_id_map=lang_id_map or {}, engine_params={},
+                                      noise_scale=None, noise_w_scale=None,
                                       num_speakers=1, default_speaker_id=None)
         self.calls = []
 
@@ -223,13 +225,16 @@ def test_silence_before_speech_uses_the_speech_rate():
     class _Voice(TTSVoice):
         frontend = None  # no phonemizer: the document holds no say-as
         adapter = MagicMock()
+        _engine_defaults = {}
         session = object()
 
     voice = _Voice.__new__(_Voice)
 
     class _Config:
         sample_rate = 22050
+        noise_scale = None
         length_scale = 1.0
+        noise_w_scale = None
         lang_code = "en"
         lang_id_map = None
         engine_params = {}

@@ -101,7 +101,9 @@ def _outputs(tmp: Path) -> dict:
     config = json.loads((out / "config.json").read_text(encoding="utf-8"))
     del config["phoonnx_version"]
     del config["phonemizer_registry_version"]
-    config["phonemizer_identity"] = {name: config["phonemizer_identity"][name] for name in IDENTITY_NAMES}
+    # the order of the recorded keys stays in the comparison
+    config["phonemizer_identity"] = {name: value for name, value in config["phonemizer_identity"].items()
+                                     if name in IDENTITY_NAMES}
     files = sorted(_without_paths(str(p.relative_to(out)), tmp) for p in out.rglob("*") if p.is_file())
     return {
         "dataset.jsonl": _without_paths((out / "dataset.jsonl").read_text(encoding="utf-8"), tmp),

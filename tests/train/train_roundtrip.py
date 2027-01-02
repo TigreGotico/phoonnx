@@ -13,6 +13,7 @@ from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
+from unittest.mock import patch
 
 import numpy as np
 
@@ -129,13 +130,11 @@ def speak(voice, text: str = SPOKEN, syn_config=None) -> Tuple[np.ndarray, List[
                 fed.append(value.reshape(-1, value.shape[-1])[0].tolist())
         return run(session, output_names, feed, *args, **kwargs)
 
-    onnxruntime.InferenceSession.run = recording_run
-    try:
+    # patch, not an assignment: the class inherits run, and an assignment would leave it an attribute of its own
+    with patch.object(onnxruntime.InferenceSession, "run", recording_run):
         utterances = list(voice.prepare(text, config))
         assert len(utterances) == 1, f"{text!r} gave {len(utterances)} utterances"
         audio = voice.render(utterances[0], config).audio_float_array
-    finally:
-        onnxruntime.InferenceSession.run = run
     return np.asarray(audio, dtype=np.float32), fed
 
 
