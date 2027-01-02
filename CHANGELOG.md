@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.9.1a2](https://github.com/TigreGotico/phoonnx/tree/15.9.1a2) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.9.1a1...15.9.1a2)
+
+**Merged pull requests:**
+
+- test: each test that pins the phonemizer identity accepts a field that scriptconv adds [\#1802](https://github.com/TigreGotico/phoonnx/pull/1802) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.9.1a1](https://github.com/TigreGotico/phoonnx/tree/15.9.1a1) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.9.0a2...15.9.1a1)
