@@ -26,7 +26,7 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | `phoonnx/precision.py` | The `precision` setting: int8 or full files |
 | `phoonnx/voice_index/*.json` | The bundled voice index, one file per source, checked by `phoonnx/index_schema.py` |
 | `phoonnx/config.schema.json` | The schema of the native `config.json` |
-| `phoonnx/formats/` | Readers for the Piper, Mimic 3, Coqui and other config formats, one module per format; `registry.py` holds their order, `export.py` writes Piper and sherpa-onnx. `phoonnx/compat.py` gives the same public names |
+| `phoonnx/formats/` | Readers for the Piper, Mimic 3, Coqui and other config formats, one module per format; `registry.py` holds their order, `export.py` writes Piper and sherpa-onnx, and the `*_config.py` modules convert a Coqui, Larynx GlowTTS, Mixer-TTS or OptiSpeech config to a native `VoiceConfig`. `phoonnx/compat.py` gives the same public names |
 | `phoonnx/engines/`, `phoonnx/_safetensors.py` | One inference adapter per engine, the shared parts of the token loop in `token_loop.py`, the text chunker in `text_chunks.py`, the speaker encoders in `speaker_encoders/`, the vocoders in `vocoders/`, and a safetensors reader |
 | `phoonnx/tokenizer.py`, `phoonnx/providers.py`, `phoonnx/voice_cache.py` | Tokenizers, ONNX Runtime sessions and providers, the voice cache of the plugin |
 | `phoonnx/_bpe.py`, `phoonnx/_sentencepiece.py`, `phoonnx/lang_preprocess.py` | Pure Python readers of `tokenizer.json` and SentencePiece models; the script transforms of the Chatterbox tokenizer |

@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how to load a FastPitch voice with its vocoder, convert a Coqui FastPitch model and train one
-source: phoonnx/engines/fastpitch.py, phoonnx/engines/mixertts.py, phoonnx/engines/coqui_config.py, phoonnx_train/engines/fastpitch.py, phoonnx/voice_index/fastpitch.json, scripts/conversion/coqui_fastpitch_export/
+source: phoonnx/engines/fastpitch.py, phoonnx/engines/mixertts.py, phoonnx/formats/coqui_config.py, phoonnx_train/engines/fastpitch.py, phoonnx/voice_index/fastpitch.json, scripts/conversion/coqui_fastpitch_export/
 generated: no
 verify: .venv/bin/python -c "import re,sys,json; from phoonnx_train.engines.fastpitch import _QUALITY_PRESETS as Q; p=open('docs/training/engines/fastpitch.md').read().replace(chr(96),''); q={r[0]:tuple(map(int,r[1:])) for r in re.findall(r'^\| ([\w-]+) \| (\d+) \| (\d+) \| (\d+) / (\d+) \| (\d+) \|',p,re.M)}; v={k:(a,b) for k,a,b in re.findall(r'^\| ([\w-]+/[\w/-]+) \| (\w+) \| (\w+) \|$',p,re.M)}; idx=json.load(open('phoonnx/voice_index/fastpitch.json')); sys.exit(0 if q=={k:(x['hidden_channels'],x['hidden_channels_ffn'],x['encoder_num_layers'],x['decoder_num_layers'],x['num_heads']) for k,x in Q.items()} and v=={k:(x['phoneme_type'],x['vocoder_type']) for k,x in idx.items()} else 1)"
 see: mixertts.md, ../training.md, ../../vocoders.md
@@ -57,7 +57,7 @@ The exporter uses a vendored copy of `ForwardTTS`, and the pretrained weights lo
 
 The export uses `torch.onnx.export(..., dynamo=False, opset_version=14)`. Then `add_pace.py` adds a `pace` input: the tracer stores the duration scale as a constant, and the script divides that constant by the new input.
 
-The tokens must follow Coqui's vocabulary. The `phonemizer` field of the Coqui config selects gruut or espeak, which give different IPA, and `is_sorted` sorts the symbol set before IDs are assigned. `voice_config_from_coqui` in `phoonnx.engines.coqui_config` handles both.
+The tokens must follow Coqui's vocabulary. The `phonemizer` field of the Coqui config selects gruut or espeak, which give different IPA, and `is_sorted` sorts the symbol set before IDs are assigned. `voice_config_from_coqui` in `phoonnx.formats.coqui_config` handles both.
 
 ## Train a model
 
