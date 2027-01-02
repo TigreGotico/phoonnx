@@ -12,6 +12,7 @@ from phoonnx.tokenizer import DEFAULT_IPA_PHONEME_ID_MAP
 from phoonnx.voice import TTSVoice
 from phoonnx_train.evaluation.scorer import build_encoder, text_to_ids
 from tests.train import train_roundtrip as rt
+from tests.harness.fake_engine import FakeAdapter
 
 TEXT = "Yes, I find 25 old US houses by the river."
 
@@ -41,7 +42,7 @@ def _scorer_ids(config, text=TEXT):
 
 
 def _synthesis_ids(config):
-    voice = TTSVoice(session=MagicMock(), config=VoiceConfig.from_dict(copy.deepcopy(config)), adapter=MagicMock())
+    voice = TTSVoice(session=MagicMock(), config=VoiceConfig.from_dict(copy.deepcopy(config)), adapter=FakeAdapter())
     [utterance] = voice.prepare(TEXT, SynthesisConfig(phonetic_spellings=False))
     return list(utterance.ids)
 
