@@ -1,5 +1,13 @@
 # Changelog
 
+## [22.0.0a1](https://github.com/TigreGotico/phoonnx/tree/22.0.0a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/21.0.1a2...22.0.0a1)
+
+**Breaking changes:**
+
+- fix\(settings\)!: one order for the engine settings, and a None sets nothing [\#1835](https://github.com/TigreGotico/phoonnx/pull/1835) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [21.0.1a2](https://github.com/TigreGotico/phoonnx/tree/21.0.1a2) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/21.0.1a1...21.0.1a2)
@@ -381,10 +389,6 @@
 ## [15.5.0a1](https://github.com/TigreGotico/phoonnx/tree/15.5.0a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.4.1a1...15.5.0a1)
-
-**Merged pull requests:**
-
-- feat\(mosstts\): MOSS-TTS-Nano cuts its text with the one text chunker [\#1716](https://github.com/TigreGotico/phoonnx/pull/1716) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.4.1a1](https://github.com/TigreGotico/phoonnx/tree/15.4.1a1) (2026-12-31)
 
