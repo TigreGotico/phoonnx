@@ -5,6 +5,7 @@ owns — and what is tested here — is recognising a vosk voice and turning its
 phoneme tokens into the exact id stream the model was trained on.
 """
 from phoonnx.config import VoiceConfig, Engine, Alphabet, PhonemeType
+from phoonnx.formats import LoadRequest, VoskLoader
 from phoonnx import formats
 from phoonnx.tokenizer import TTSTokenizer
 
@@ -33,13 +34,13 @@ def _vosk_config():
 # config detection / construction
 # --------------------------------------------------------------------------- #
 def test_is_vosk_detects_inventory():
-    assert VoiceConfig.is_vosk(_vosk_config()) is True
+    assert VoskLoader.detect(LoadRequest(config=_vosk_config())) is True
 
 
 def test_is_vosk_rejects_non_vosk():
     # piper espeak config: no a0/sch markers
-    assert VoiceConfig.is_vosk({"phoneme_id_map": {"a": [0], "b": [1]}}) is False
-    assert VoiceConfig.is_vosk({}) is False
+    assert VoskLoader.detect(LoadRequest(config={"phoneme_id_map": {"a": [0], "b": [1]}})) is False
+    assert VoskLoader.detect(LoadRequest(config={})) is False
 
 
 def test_from_dict_builds_vosk_voice():

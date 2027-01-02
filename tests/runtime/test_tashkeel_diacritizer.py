@@ -31,7 +31,8 @@ class TestSynthesisConfigDiacritizerModelDefaults(unittest.TestCase):
 class TestVoiceConfigDiacritizerModelRoundtrip(unittest.TestCase):
     def _voice_config(self, diacritizer_model="rawi-ensemble"):
         # a native phoonnx config (carries phoonnx_version) so from_dict takes the
-        # is_phoonnx() path, where diacritizer_model round-trips through "inference"
+        # PhoonnxLoader.detect path, where diacritizer_model round-trips through
+        # "inference"
         cfg = {
             "phoonnx_version": "1.0",
             "phoneme_type": "espeak",

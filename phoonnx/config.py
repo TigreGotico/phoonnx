@@ -305,36 +305,6 @@ class VoiceConfig:
             if key not in self.lang_id_map:
                 LOG.warning("phonemizer_identity_by_lang key %r is not in lang_id_map", key)
 
-    @staticmethod
-    def is_mimic3(config: dict[str, Any]) -> bool:
-        """Whether *config* is a mimic3 voice."""
-        from phoonnx.formats import LoadRequest, Mimic3Loader
-        return Mimic3Loader.detect(LoadRequest(config=config))
-
-    @staticmethod
-    def is_piper(config: dict[str, Any]) -> bool:
-        """Whether *config* is a piper voice."""
-        from phoonnx.formats import LoadRequest, PiperLoader
-        return PiperLoader.detect(LoadRequest(config=config))
-
-    @staticmethod
-    def is_vosk(config: dict[str, Any]) -> bool:
-        """Whether *config* is an alphacep vosk-tts voice."""
-        from phoonnx.formats import LoadRequest, VoskLoader
-        return VoskLoader.detect(LoadRequest(config=config))
-
-    @staticmethod
-    def is_coqui_vits(config: dict[str, Any]) -> bool:
-        """Whether *config* is a Coqui VITS grapheme voice."""
-        from phoonnx.formats import CoquiLoader, LoadRequest
-        return CoquiLoader.detect(LoadRequest(config=config))
-
-    @staticmethod
-    def is_phoonnx(config: dict[str, Any]) -> bool:
-        """Whether *config* is a native phoonnx voice."""
-        from phoonnx.formats import LoadRequest, PhoonnxLoader
-        return PhoonnxLoader.detect(LoadRequest(config=config))
-
     @property
     def frontend(self) -> FrontendConfig:
         """What the text frontend is built from. The voice adds the normaliser, a callable."""
