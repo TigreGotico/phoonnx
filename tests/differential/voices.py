@@ -252,13 +252,16 @@ SSML = {
     "ssml phoneme": '<speak>say <phoneme alphabet="ipa" ph="həˈloʊ">hello</phoneme> now</speak>',
     "ssml marks": '<speak>one <mark name="a"/>two<break time="200ms"/><mark name="b"/>three</speak>',
     "ssml edges": "<speak><p><s>First one.</s><s>Second one.</s></p><p>Third one.</p></speak>",
+    "ssml pitch": '<speak><prosody pitch="+2st" range="x-high">Higher words.</prosody> Then plain.</speak>',
 }
 TEXTS = {"plain": HELLO, "digits": "It costs 12 euros and 50 cents on 3 May 2021.",
          "lines": "First line here.\n\nSecond line, after a blank one!", "long": LONG,
          "inline block": "say [[ h ə l oʊ ]] now", "spelled": "I use OpenVoiceOS every day.",
          "empty": "", "only marks": "..."}
 VOICE_TEXTS = {"tinyvoca-vanya": {"comma": "One thing, then another, and that is all.",
-                                  "russian": "Привет, как дела? Сегодня хорошая погода."}}
+                                  "russian": "Привет, как дела? Сегодня хорошая погода.",
+                                  "longer": LONG[:-1] + ", and " + LONG,
+                                  "quoted": 'He said "hello there"'}}
 # the only table of phonetic spellings that a run reads, whatever the machine has
 SPELLINGS = "OpenVoiceOS: Open Voice O S\n"
 
@@ -279,6 +282,8 @@ def calls_of(voice_name):
         calls["speaker 2"] = lambda voice, _: speak(voice, "Hello there.", {"speaker": 2})
         calls["speaker c"] = lambda voice, _: speak(voice, "Hello there.", {"speaker": "c"})
         calls["other language"] = lambda voice, _: speak(voice, "Hello there.", {"language": "pt-PT"})
+    if voice_name == "tinyvoca-vanya":
+        calls["speaker b"] = lambda voice, _: speak(voice, "Hello there.", {"speaker": "b"})
     return calls
 
 
