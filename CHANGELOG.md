@@ -1,5 +1,13 @@
 # Changelog
 
+## [16.0.0a1](https://github.com/TigreGotico/phoonnx/tree/16.0.0a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.11.0a2...16.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: remove the phoonnx.compat module [\#1823](https://github.com/TigreGotico/phoonnx/pull/1823) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.11.0a2](https://github.com/TigreGotico/phoonnx/tree/15.11.0a2) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.11.0a1...15.11.0a2)
@@ -199,7 +207,6 @@
 **Merged pull requests:**
 
 - fix\(preprocess\): a resume keeps the phoneme ids of the kept rows [\#1694](https://github.com/TigreGotico/phoonnx/pull/1694) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(train\): a dataset value and engine\_params cannot disagree on one key [\#1692](https://github.com/TigreGotico/phoonnx/pull/1692) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.6.7a2](https://github.com/TigreGotico/phoonnx/tree/15.6.7a2) (2027-01-01)
 
