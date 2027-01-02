@@ -564,10 +564,38 @@ import onnxruntime
 print(onnxruntime.get_available_providers())
 ```
 
+### GPU memory
+
+ONNX Runtime keeps the GPU memory of a run for the next one. Each sentence has its own length, so the
+memory of a server grows for hours, until the GPU is full. On `CUDAExecutionProvider`, a phoonnx session
+frees the memory that it no longer uses at the end of a run, at most ten times a second. A voice that reads
+token by token runs its models hundreds of times for a sentence, and these runs share a release. The weights
+of the loaded voices stay on the GPU.
+
+The release also applies when you pass your own provider options. phoonnx does not set
+`arena_extend_strategy`. With `kSameAsRequested` the weights take less GPU memory. But a freed block then
+cannot hold the next, larger tensor of a voice that reads token by token, so its memory rises and falls
+more during a sentence. Measure your voice before you set it.
+
+To turn the release off, set this variable before the voice loads:
+
+```bash
+export PHOONNX_CUDA_RELEASE_MEMORY=0
+```
+
 ### Thread count
 
-ONNX Runtime runs each graph operator on one thread per core. Several voices in
-one process, or a voice beside other jobs, then compete for every core. To limit
+ONNX Runtime selects its thread count from the machine: at least one thread per core.
+When the process may use fewer CPUs than the machine has cores (a container limit, a CPU
+affinity), phoonnx uses one thread for each CPU that the process may use. A limit at or
+above the core count keeps the count of ONNX Runtime.
+
+ONNX Runtime ignores a CPU affinity: its own threads also run on CPUs outside the mask.
+phoonnx keeps to the mask, so a process with a CPU affinity runs on fewer threads than
+ONNX Runtime selects, and can be slower. `threads=0` or `PHOONNX_ORT_THREADS=0` gives the
+count of ONNX Runtime.
+
+Several voices in one process, or a voice beside other jobs, compete for the CPUs. To limit
 a voice, pass `threads`. The voice model and every auxiliary graph of the voice
 run each operator on that many threads (`intra_op_num_threads`):
 
@@ -582,8 +610,8 @@ export PHOONNX_ORT_THREADS=2
 ```
 
 The `threads` argument comes first, then `PHOONNX_ORT_THREADS`. With neither,
-ONNX Runtime keeps its default. `threads=0` asks for that default too, also when
-`PHOONNX_ORT_THREADS` is set. `TTSModelInfo.load` takes the same
+the count above applies. `threads=0` asks for the count of ONNX Runtime, also when
+`PHOONNX_ORT_THREADS` is set or the process has a CPU limit. `TTSModelInfo.load` takes the same
 argument, and the OVOS plugin reads the `onnx_threads` key. A voice with a
 different thread count gets its own session, so voices share a session only when
 they ask for the same count. The decoder of a [streaming VITS voice](streaming.md)

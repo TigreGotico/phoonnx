@@ -211,8 +211,9 @@ and then detects the providers that the installed ONNX Runtime has. See the
 [Configuration reference](configuration.md#execution-providers).
 
 The `threads` argument sets the threads per graph operator in each session of the voice.
-When you omit it, phoonnx reads `PHOONNX_ORT_THREADS`, and then uses the ONNX Runtime
-default of one thread per core.
+When you omit it, phoonnx reads `PHOONNX_ORT_THREADS`, and then uses the count of ONNX
+Runtime, or the CPU limit of the process when that is lower. See
+[Thread count](configuration.md#thread-count).
 
 Set `PHOONNX_ORT_CACHE_DIR` to a writable directory to cache the graph that ONNX Runtime
 optimizes. Later processes load the optimized graph and skip the optimization pass.
