@@ -1,5 +1,13 @@
 # Changelog
 
+## [16.1.0a1](https://github.com/TigreGotico/phoonnx/tree/16.1.0a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/16.0.0a1...16.1.0a1)
+
+**Merged pull requests:**
+
+- feat: the values that a phonemizer gives for each symbol stay with the symbols of a hook [\#1818](https://github.com/TigreGotico/phoonnx/pull/1818) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [16.0.0a1](https://github.com/TigreGotico/phoonnx/tree/16.0.0a1) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.11.0a2...16.0.0a1)
@@ -203,10 +211,6 @@
 ## [15.6.8a1](https://github.com/TigreGotico/phoonnx/tree/15.6.8a1) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.7a2...15.6.8a1)
-
-**Merged pull requests:**
-
-- fix\(preprocess\): a resume keeps the phoneme ids of the kept rows [\#1694](https://github.com/TigreGotico/phoonnx/pull/1694) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.6.7a2](https://github.com/TigreGotico/phoonnx/tree/15.6.7a2) (2027-01-01)
 
