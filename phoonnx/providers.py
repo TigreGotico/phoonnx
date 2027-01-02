@@ -35,6 +35,7 @@ import platform
 import shutil
 import tempfile
 import threading
+import time
 import weakref
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
@@ -48,6 +49,12 @@ from phoonnx.util import LOG
 ProviderSpec = Union[str, Tuple[str, Dict[str, Any]]]
 
 CPU_PROVIDER = "CPUExecutionProvider"
+CUDA_PROVIDER = "CUDAExecutionProvider"
+#: The run option that frees the unused blocks of the named memory arenas after the run.
+ARENA_SHRINKAGE = "memory.enable_memory_arena_shrinkage"
+#: Seconds from one release of a session to its next. A token loop runs its models hundreds of
+#: times for a sentence, and a release after each of these runs costs it a quarter of its speed.
+RELEASE_INTERVAL = 0.1
 
 #: Environment variable holding a comma-separated provider list, or ``auto``.
 PROVIDERS_ENV_VAR = "PHOONNX_ONNX_PROVIDERS"
@@ -70,6 +77,11 @@ SHARE_SESSIONS_ENV_VAR = "PHOONNX_SHARE_ONNX_SESSIONS"
 #: operator with (``intra_op_num_threads``). Unset or ``0``, ONNX Runtime uses
 #: one thread per core.
 THREADS_ENV_VAR = "PHOONNX_ORT_THREADS"
+
+#: Environment variable that turns the release of spare GPU memory off. Set it
+#: to ``0``/``false``/``no`` before a voice loads, and ONNX Runtime keeps the GPU
+#: memory of a run for the next one. See :class:`_CudaSession`.
+CUDA_RELEASE_ENV_VAR = "PHOONNX_CUDA_RELEASE_MEMORY"
 
 #: Auto-detection preference order, best first. Only providers the installed
 #: runtime reports as available are kept.
@@ -96,6 +108,9 @@ GPU_PROVIDERS = frozenset({
 #: Default session options per provider, applied when a provider is requested
 #: by name only.
 PROVIDER_OPTIONS: Dict[str, Dict[str, Any]] = {
+    # No arena_extend_strategy: between two releases (see _CudaSession) the tensors of a token
+    # loop grow, and with kSameAsRequested a freed block cannot hold the next, larger one. A
+    # Magpie sentence then added 890 MiB before a release, against 296 MiB.
     "CUDAExecutionProvider": {"cudnn_conv_algo_search": "HEURISTIC"},
 }
 
@@ -304,12 +319,14 @@ _SHARED_LOCK = threading.Lock()
 _BUILD_LOCKS: Dict[tuple, threading.Lock] = {}
 
 
+def _switched_on(variable: str) -> bool:
+    """Whether the environment variable *variable* leaves its feature on (the default)."""
+    return os.environ.get(variable, "").strip().lower() not in ("0", "false", "no", "off")
+
+
 def _sharing_enabled() -> bool:
     """Whether identical sessions may be shared (the default)."""
-    value = os.environ.get(SHARE_SESSIONS_ENV_VAR)
-    if value is None:
-        return True
-    return value.strip().lower() not in ("0", "false", "no", "off")
+    return _switched_on(SHARE_SESSIONS_ENV_VAR)
 
 
 def _external_data_paths(*model_paths: str) -> List[str]:
@@ -462,6 +479,63 @@ def _thread_options(threads: Optional[int]) -> Optional[onnxruntime.SessionOptio
     return options
 
 
+class _CudaSession(onnxruntime.InferenceSession):
+    """A session on CUDA that gives its spare GPU memory back after a run.
+
+    ONNX Runtime keeps the GPU memory of a run for the next one. Every sentence has its own
+    length, so every run asks for other sizes, and the memory a session holds only grows: a
+    server that reads a few hundred short sentences can hold several times what its voices
+    need, until another program, or its own next sentence, finds the GPU full. The option
+    :data:`ARENA_SHRINKAGE` frees the blocks that no tensor uses at the end of a run. Runs that
+    follow each other within :data:`RELEASE_INTERVAL` share one release. A caller that passes
+    its own run options keeps them as they are.
+    """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        """Load the model, and prepare the run options of its CUDA device."""
+        self._release_options: Optional[onnxruntime.RunOptions] = None
+        self._released_at = float("-inf")
+        super().__init__(*args, **kwargs)
+        self._point_release_options()
+
+    def set_providers(self, providers: Optional[Sequence[ProviderSpec]] = None,
+                      provider_options: Optional[Sequence[Dict[Any, Any]]] = None) -> None:
+        """Change the providers, and free the memory of the new CUDA device only, if there is one."""
+        super().set_providers(providers, provider_options)
+        self._point_release_options()
+
+    def _point_release_options(self) -> None:
+        """Make the run options name the arena of the active CUDA device, or no arena.
+
+        ONNX Runtime refuses a run that names a device with no arena: a session that left CUDA,
+        or one whose memory comes from an allocator of the caller. When a CUDA run fails, ONNX
+        Runtime moves the session to the CPU and runs again with the same options object, so
+        this object is changed in place. An empty value turns the option off.
+        """
+        cuda = self.get_provider_options().get(CUDA_PROVIDER)
+        has_arena = cuda is not None and str(cuda.get("gpu_external_alloc") or "0") == "0"
+        if has_arena and self._release_options is None:
+            self._release_options = onnxruntime.RunOptions()
+        if self._release_options is not None:
+            self._release_options.add_run_config_entry(
+                ARENA_SHRINKAGE, f"gpu:{cuda.get('device_id', 0)}" if has_arena else "")
+
+    def run(self, output_names: Optional[Sequence[str]], input_feed: Dict[str, Any],
+            run_options: Optional[onnxruntime.RunOptions] = None) -> List[Any]:
+        """Run the model, then free the unused GPU memory, if the last release is not recent."""
+        if (run_options is not None or self._release_options is None
+                or (now := time.monotonic()) - self._released_at < RELEASE_INTERVAL):
+            return super().run(output_names, input_feed, run_options)
+        self._released_at = now
+        return super().run(output_names, input_feed, self._release_options)
+
+
+def _session_class(resolved: Sequence[ProviderSpec]) -> type:
+    """The session class for a resolved provider list, with :data:`CUDA_RELEASE_ENV_VAR` applied."""
+    on_cuda = any(_name(p) == CUDA_PROVIDER for p in resolved)
+    return _CudaSession if on_cuda and _switched_on(CUDA_RELEASE_ENV_VAR) else onnxruntime.InferenceSession
+
+
 def _build_session(
         model_path: Any,
         resolved: Sequence[ProviderSpec],
@@ -469,8 +543,9 @@ def _build_session(
         cache_dir: Optional[Union[str, Path]],
 ) -> onnxruntime.InferenceSession:
     """Load a fresh session; see :func:`make_session` for the sharing."""
+    session_class = _session_class(resolved)
     if not cache_dir:
-        session = onnxruntime.InferenceSession(
+        session = session_class(
             str(model_path),
             sess_options=sess_options or onnxruntime.SessionOptions(),
             providers=resolved,
@@ -487,7 +562,7 @@ def _build_session(
             cached_options.graph_optimization_level = (
                 onnxruntime.GraphOptimizationLevel.ORT_DISABLE_ALL
             )
-            session = onnxruntime.InferenceSession(
+            session = session_class(
                 str(cache_path), sess_options=cached_options, providers=resolved,
             )
             _warn_on_provider_fallback(resolved, session)
@@ -516,7 +591,7 @@ def _build_session(
         build_options.add_session_config_entry(
             "session.optimized_model_external_initializers_file_name",
             os.path.basename(staged_weights))
-        session = onnxruntime.InferenceSession(
+        session = session_class(
             str(model_path), sess_options=build_options, providers=resolved,
         )
         if os.path.isfile(staged_weights):

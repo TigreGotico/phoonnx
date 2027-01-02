@@ -564,6 +564,25 @@ import onnxruntime
 print(onnxruntime.get_available_providers())
 ```
 
+### GPU memory
+
+ONNX Runtime keeps the GPU memory of a run for the next one. Each sentence has its own length, so the
+memory of a server grows for hours, until the GPU is full. On `CUDAExecutionProvider`, a phoonnx session
+frees the memory that it no longer uses at the end of a run, at most ten times a second. A voice that reads
+token by token runs its models hundreds of times for a sentence, and these runs share a release. The weights
+of the loaded voices stay on the GPU.
+
+The release also applies when you pass your own provider options. phoonnx does not set
+`arena_extend_strategy`. With `kSameAsRequested` the weights take less GPU memory. But a freed block then
+cannot hold the next, larger tensor of a voice that reads token by token, so its memory rises and falls
+more during a sentence. Measure your voice before you set it.
+
+To turn the release off, set this variable before the voice loads:
+
+```bash
+export PHOONNX_CUDA_RELEASE_MEMORY=0
+```
+
 ### Thread count
 
 ONNX Runtime runs each graph operator on one thread per core. Several voices in
