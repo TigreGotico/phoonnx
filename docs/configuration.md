@@ -37,6 +37,7 @@ The default is the value that `VoiceConfig.from_dict` gives when a native config
 | `length_scale` | `float` \| `None` | `None` | Phoneme length scale from `inference.length_scale`. `None` gives the engine's default |
 | `noise_w_scale` | `float` \| `None` | `None` | Phoneme width noise scale from `inference.noise_w`. `None` gives the engine's default |
 | `sounds` | `str` \| `None` | `None` | The folder of the laughs, sobs and other sounds of the voice, from `inference.sounds`. See [Sounds of a voice](#sounds-of-a-voice) |
+| `sounds_folder` | `str` \| `None` | `None` | The absolute path of that folder. `TTSVoice.load` sets it from `sounds`. `to_dict` does not write it |
 | `hop_length` | `int` | `256` | Model frames → audio samples factor for [phoneme alignment](alignment.md) |
 | `add_diacritics` | `bool` | Depends on the config format, see the description | Add diacritics before phonemization. A native config reads it from `inference.add_diacritics`. Without the key, an Arabic `lang_code` gives `True`. A Piper config ignores the key, and an Arabic `lang_code` gives `True`. A Chatterbox config gives `True` for Arabic and Hebrew. A config with no format marker reads the key and defaults to `False`. Every other format gives `False` |
 | `diacritizer_model` | `str` \| `None` | `None` | Diacritizer model name, read from the config's `inference` block. `None` lets scriptconv pick the default of each backend, `rawi-ensemble` for Arabic |
@@ -260,8 +261,9 @@ sounds/sob.wav
 
 - The name of a sound has the characters `a-z`, `0-9` and `_`, and starts with a letter. `laugh.wav` and `laugh-1.wav` are takes of `laugh`.
 - A file is a 16-bit WAV file, mono or stereo, at a rate of at most 192 kHz, and at most 10 seconds long.
-- The folder is inside the folder of the config file. `TTSVoice.load` raises `VoiceLoadError` for an absolute path, for a path that leaves that folder, also through a link, and for a value that is not text. A `VoiceConfig` keeps the value as written, so `to_dict` gives a config that loads again. `VoiceConfig.from_dict` knows no folder, so a voice made from a dict plays no sound.
-- phoonnx reads a file when a text asks for it. When the folder or the file is missing, or the file cannot play, the text inside the `<audio>` is read. A file that cannot play, or that is a link to a file outside the folder, gives a warning in the log.
+- The folder is inside the folder of the config file. `TTSVoice.load` raises `VoiceLoadError` for an absolute path, for a path that leaves that folder, also through a link, and for a value that is not text. `VoiceConfig.sounds` keeps the value as written, so `to_dict` gives a config that loads again.
+- `TTSVoice.load` puts the absolute path in `VoiceConfig.sounds_folder`. `VoiceConfig.from_dict` does not know the place of the file. Set `sounds_folder` on a config made from a dict. Without it, a text that asks for a sound gives a warning in the log.
+- phoonnx reads a file when a text asks for it. A new or changed file plays from the next call. When the folder or the file is missing, or the file cannot play, the text inside the `<audio>` is read. A file that cannot play, that is not a regular file, or that is a link to a file outside the folder, gives a warning in the log.
 
 ### Tokenizer keys
 

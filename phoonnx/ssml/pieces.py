@@ -1,7 +1,7 @@
 """What the reader gives and a voice speaks."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -21,7 +21,7 @@ class Sound:
 class Recording(Sound):
     """A sound of the voice. The reader picks the *take*, so the time that it counts is the time that plays."""
 
-    take: Take | None = None
+    take: Take = field(kw_only=True)
 
 
 @dataclass(frozen=True)

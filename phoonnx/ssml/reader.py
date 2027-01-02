@@ -73,12 +73,8 @@ class _Reader:
         self.pause, self.marks = 0, []
         return fields
 
-    def sound(self, kind: str, ms: int, volume: float = 1.0) -> None:
-        """A piece that is only a sound: a breath, or a bleep over an expletive."""
-        self.played(Sound(kind, ms, volume))
-
-    def played(self, sound: Sound) -> None:
-        """A piece that is only *sound*."""
+    def sound(self, sound: Sound) -> None:
+        """A piece that is only *sound*: a breath, a bleep over an expletive, or a sound of the voice."""
         self.flush()
         self.pieces.append(Piece("", self.style.lang, sound=sound, **self._carried()))
 
@@ -214,7 +210,7 @@ class _Reader:
         kind = (element.get("interpret-as") or "").lower()
         written = "".join(element.itertext())
         if kind == "expletive":
-            self.sound("beep", 350)
+            self.sound(Sound("beep", 350))
         elif self.frontend is None:
             LOG.warning("ssml: say-as %r needs a text frontend; reading %.60r as written", kind, written)
             self.text.append(written)
@@ -278,7 +274,7 @@ class _Reader:
 
     def _breath(self, element) -> None:
         ms = values.BREATH_MS.get((element.get("duration") or "medium").lower(), 350)
-        self.sound("breath", ms, values.volume(element.get("volume"), 1.0))
+        self.sound(Sound("breath", ms, values.volume(element.get("volume"), 1.0)))
 
     def _audio(self, element) -> None:
         """A sound of the voice, or the text inside. Any other source is not fetched."""
@@ -289,7 +285,7 @@ class _Reader:
             self.read(element)
         else:
             volume = values.clamp(values.volume(element.get("soundLevel"), self.style.volume), 0.0, 2.0)
-            self.played(Recording(f"sound:{name}", take.ms, volume, take))
+            self.sound(Recording(f"sound:{name}", take.ms, volume, take=take))
 
 
 _TAGS: dict[str, Callable[[_Reader, ET.Element], None]] = {

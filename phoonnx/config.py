@@ -190,9 +190,10 @@ class VoiceConfig:
     length_scale: Optional[float] = None
     noise_scale: Optional[float] = None
     noise_w_scale: Optional[float] = None
-    # The folder of the voice's laughs, sobs and other sounds (phoonnx.sounds), from the same block.
-    # A config that a file gives has a phoonnx.sounds.SoundsFolder here, which also knows the path.
+    # The folder of the voice's laughs, sobs and other sounds (phoonnx.sounds), from the same block, as the file has it
     sounds: Optional[str] = None
+    # The absolute path of that folder. TTSVoice.load sets it, because a written config does not name a place on a machine
+    sounds_folder: Optional[str] = None
     add_diacritics: bool = None # arabic and hebrew
     # diacritizer model for languages that need one; scriptconv routes it to the
     # right backend: Arabic text2tashkeel model name (e.g. "rawi-ensemble"),
@@ -412,7 +413,7 @@ class VoiceConfig:
             "text_casing": self.text_casing,
             "inference": {
                 **{key: value for key, value in scales.items() if value is not None},
-                **({"sounds": str(self.sounds)} if self.sounds is not None else {}),
+                **({"sounds": self.sounds} if self.sounds is not None else {}),
                 "add_diacritics": self.add_diacritics,
                 "diacritizer_model": self.diacritizer_model,
             },

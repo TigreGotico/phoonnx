@@ -1,9 +1,11 @@
 """The sounds of a voice: the key ``inference.sounds``, the files, and ``<audio src="sound:NAME">``."""
 import json
+import os
 import wave
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 import numpy as np
 import pytest
@@ -12,7 +14,6 @@ from phoonnx import sounds
 from phoonnx.config import AudioPost, SpeakerReference, SynthesisConfig, VoiceConfig
 from phoonnx.engines import get_adapter
 from phoonnx.errors import VoiceLoadError
-from phoonnx.loading import read_voice_files
 from phoonnx.sounds import Sounds, Take, sounds_folder
 from phoonnx.ssml import parse_ssml
 from phoonnx.ssml.render import Renderer
@@ -68,12 +69,12 @@ def config_dict(**inference):
 
 
 def voice_of(tmp_path, **inference):
-    """A voice whose config file is in *tmp_path*, read as :meth:`TTSVoice.load` reads it."""
+    """A voice whose config file is in *tmp_path*, loaded with a model that is not real."""
     path = tmp_path / "config.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(config_dict(**inference)), encoding="utf-8")
-    config, _, _ = read_voice_files(path, None, None)
-    return TTSVoice(session=_Session(), config=VoiceConfig.from_dict(config), adapter=get_adapter("vits"))
+    with mock.patch("phoonnx.voice.open_session", lambda model_path, *_: (_Session(), get_adapter("vits"), model_path, {})):
+        return TTSVoice.load(tmp_path / "voice.onnx", path)
 
 
 def levels(voice, ssml, config=None):
@@ -92,7 +93,7 @@ def test_a_relative_folder_is_one_beside_the_config(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path.parent)
     voice = voice_of(tmp_path, sounds="my/sounds")
     assert voice.config.sounds == "my/sounds"
-    assert voice.config.sounds.path == str((tmp_path / "my" / "sounds").resolve())
+    assert voice.config.sounds_folder == str((tmp_path / "my" / "sounds").resolve())
 
 
 @pytest.mark.parametrize("value", ["../outside", "sounds/../../outside", "/etc"])
@@ -123,7 +124,8 @@ def test_a_value_that_is_not_text_is_an_error_of_the_load(tmp_path, value):
 @pytest.mark.parametrize("inference", [{}, {"sounds": None}])
 def test_a_voice_without_the_key_has_no_sounds(tmp_path, inference):
     voice = voice_of(tmp_path, **inference)
-    assert voice.config.sounds is None and "sounds" not in voice.config.to_dict()["inference"]
+    assert voice.config.sounds is None and voice.config.sounds_folder is None
+    assert "sounds" not in voice.config.to_dict()["inference"]
 
 
 def test_the_key_is_in_the_inference_block_of_a_written_config():
@@ -134,12 +136,21 @@ def test_the_key_is_in_the_inference_block_of_a_written_config():
 
 
 def test_the_written_config_of_a_loaded_voice_loads_again(tmp_path):
-    first = voice_of(tmp_path / "first", sounds="sounds")
+    written = voice_of(tmp_path / "first", sounds="sounds").config.to_dict()
+    assert str(tmp_path) not in json.dumps(written)
     write(tmp_path / "second" / "sounds" / "laugh.wav")
-    (tmp_path / "second" / "config.json").write_text(json.dumps(first.config.to_dict()), encoding="utf-8")
-    config, _, _ = read_voice_files(tmp_path / "second" / "config.json", None, None)
-    assert config["inference"]["sounds"] == "sounds"
-    assert Sounds(config["inference"]["sounds"].path).next("laugh").ms == 100
+    voice = voice_of(tmp_path / "second", **written["inference"])
+    assert levels(voice, '<speak>hi <audio src="sound:laugh"/></speak>') == [SAID, (1600, 0.25)]
+
+
+def test_a_config_with_no_file_warns_and_plays_from_the_folder_that_it_is_given(tmp_path, warned):
+    write(tmp_path / "laugh.wav")
+    voice = TTSVoice(session=_Session(), config=VoiceConfig.from_dict(config_dict(sounds="sounds")), adapter=get_adapter("vits"))
+    ssml = '<speak><audio src="sound:laugh">hi</audio></speak>'
+    assert levels(voice, ssml) == [SAID]
+    assert len(warned) == 1 and "names the folder 'sounds', and its sounds_folder is not set" in warned[0]
+    voice.config.sounds_folder = str(tmp_path)
+    assert levels(voice, ssml) == [(1600, 0.25)]
 
 
 # -- a voice whose sounds are not right ---------------------------------------------------------------------------------
@@ -209,8 +220,42 @@ def test_a_file_that_goes_away_during_the_call_still_plays(tmp_path):
     chunks = voice_of(tmp_path, sounds="sounds").synthesize_ssml('<speak>hi <audio src="sound:laugh"/></speak>', config)
     next(chunks)
     path.unlink()
-    sounds._takes.cache_clear()
+    sounds._read.cache_clear()
     assert [len(chunk.audio_float_array) for chunk in chunks] == [1600]
+
+
+def test_a_call_finds_a_sound_that_an_earlier_call_did_not_find(tmp_path):
+    voice = voice_of(tmp_path, sounds="sounds")
+    ssml = '<speak><audio src="sound:laugh">hi</audio></speak>'
+    assert levels(voice, ssml) == [SAID]
+    write(tmp_path / "sounds" / "laugh.wav")
+    assert levels(voice, ssml) == [(1600, 0.25)]
+
+
+def test_a_call_plays_the_file_that_replaced_another(tmp_path):
+    """Also a file with the size and the time of the old one."""
+    path = write(tmp_path / "sounds" / "laugh.wav", 0.25)
+    voice = voice_of(tmp_path, sounds="sounds")
+    ssml = '<speak><audio src="sound:laugh"/></speak>'
+    assert levels(voice, ssml) == [(1600, 0.25)]
+    other, before = write(tmp_path / "other.wav", 0.5), path.stat()
+    os.utime(other, ns=(before.st_atime_ns, before.st_mtime_ns))
+    os.replace(other, path)
+    assert levels(voice, ssml) == [(1600, 0.5)]
+
+
+def test_a_file_is_read_one_time(tmp_path):
+    write(tmp_path / "laugh.wav")
+    first, second = Sounds(str(tmp_path)), Sounds(str(tmp_path))
+    assert first.next("laugh") is first.next("laugh") is second.next("laugh")
+
+
+@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="no named pipes")
+def test_a_named_pipe_does_not_stop_the_call(tmp_path, warned):
+    os.mkfifo(tmp_path / "laugh.wav")
+    with mock.patch.object(wave, "open", side_effect=AssertionError("the pipe is opened")):
+        assert Sounds(str(tmp_path)).next("laugh") is None
+    assert len(warned) == 1 and "laugh.wav is not a regular file" in warned[0]
 
 
 def test_a_link_to_a_file_outside_does_not_play(tmp_path, warned):
@@ -255,6 +300,46 @@ def test_a_sound_has_the_rate_and_the_level_of_the_speech(tmp_path):
     ssml = '<speak>hi <prosody volume="50"><audio src="sound:laugh" soundLevel="-6.02dB"/></prosody></speak>'
     samples, level = levels(voice, ssml, config)[-1]
     assert (samples, level) == (1600, pytest.approx(0.05, abs=0.002))
+
+
+def test_the_channels_of_a_stereo_file_are_mixed(tmp_path):
+    path = write(tmp_path / "laugh.wav")
+    with wave.open(str(path), "wb") as wav:
+        wav.setparams((2, 2, RATE, 0, "NONE", ""))
+        wav.writeframes(np.tile(np.array([0.25, 0.75]) * 32768, 800).astype("<i2").tobytes())
+    take = Sounds(str(tmp_path)).next("laugh")
+    assert take.samples.shape == (800,) and np.allclose(take.samples, 0.5)
+
+
+def test_the_name_in_a_text_can_have_capitals(tmp_path):
+    write(tmp_path / "sounds" / "laugh.wav")
+    voice = voice_of(tmp_path, sounds="sounds")
+    assert levels(voice, '<speak><audio src=" SOUND:Laugh ">hi</audio></speak>') == [(1600, 0.25)]
+
+
+def test_a_part_of_a_millisecond_plays_and_counts_as_a_whole_one(tmp_path):
+    samples = np.full(1601, 0.25, np.float32)
+    take = Take(samples, RATE)
+    assert take.ms == 101
+    piece, = parse_ssml('<speak><audio src="sound:laugh"/></speak>', take_of=lambda name: take)
+    assert piece.sound.ms == 101
+    assert len(take.at(RATE, 1.0)) == 1601
+
+
+def test_the_rate_of_a_sound_is_converted_one_time_and_before_the_first_chunk(tmp_path, monkeypatch):
+    converted = []
+    resample = sounds.resample
+    monkeypatch.setattr(sounds, "resample", lambda audio, *rates: converted.append(rates) or resample(audio, *rates))
+    write(tmp_path / "sounds" / "laugh-1.wav", rate=48000)
+    write(tmp_path / "sounds" / "laugh-2.wav", rate=8000)
+    voice = voice_of(tmp_path, sounds="sounds")
+    ssml = "<speak>hi " + '<audio src="sound:laugh"/>' * 4 + "</speak>"
+    chunks = voice.synthesize_ssml(ssml)
+    next(chunks)
+    assert converted == [(48000, RATE), (8000, RATE)]
+    assert [len(chunk.audio_float_array) for chunk in chunks] == [1600] * 4
+    list(voice.synthesize_ssml(ssml))
+    assert len(converted) == 2
 
 
 @pytest.mark.parametrize("around, level, gain", [

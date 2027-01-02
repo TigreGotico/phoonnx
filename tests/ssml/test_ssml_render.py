@@ -9,7 +9,8 @@ import numpy as np
 
 from phoonnx import audio_fx
 from phoonnx.config import SynthesisConfig
-from phoonnx.ssml.pieces import Breaths, Mark, Piece, Sound
+from phoonnx.sounds import Take
+from phoonnx.ssml.pieces import Breaths, Mark, Piece, Recording, Sound
 from phoonnx.ssml.render import Renderer
 from phoonnx.voice import AudioChunk
 
@@ -18,7 +19,7 @@ MODEL_RATE, SPEECH_RATE, SENTENCE = 22050, 16000, 100
 
 class FakeVoice:
     config = SimpleNamespace(sample_rate=MODEL_RATE, length_scale=1.0, engine_params={},
-                             lang_code="en-US", lang_id_map={}, sounds=None)
+                             lang_code="en-US", lang_id_map={}, sounds=None, sounds_folder=None)
 
     def __init__(self):
         self.events = []  # what was synthesized and yielded, in order
@@ -87,6 +88,17 @@ def test_a_sound_before_the_first_speech_waits_for_its_rate():
     assert shape(chunks) == [(160, SPEECH_RATE), (320, SPEECH_RATE), (SENTENCE, SPEECH_RATE)]
     assert events[0] == ("synthesize", "one")
     assert marks == [("m", 160 / SPEECH_RATE)]
+
+
+def test_a_recording_is_converted_to_the_rate_of_the_speech_before_the_first_chunk():
+    take = Take(np.full(800, 0.01, np.float32), 8000)
+    recording = Recording("sound:laugh", take.ms, take=take)
+    voice = FakeVoice()
+    chunks = Renderer(voice, SynthesisConfig(), None, None, False, None, None).chunks(
+        [Piece("one"), Piece("", sound=recording)])
+    assert next(chunks).sample_rate == SPEECH_RATE
+    assert len(take._converted[SPEECH_RATE]) == 1600
+    assert shape(chunks) == [(1600, SPEECH_RATE)]
 
 
 def test_sounds_with_no_speech_at_all_are_made_at_the_rate_of_the_model():

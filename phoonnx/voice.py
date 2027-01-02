@@ -34,7 +34,7 @@ from phoonnx.ssml import parse_ssml
 from phoonnx.ssml.render import Renderer
 from phoonnx.language_readers import LanguageReaders
 # streaming_graphs is a public name of this module
-from phoonnx.loading import (adapter_name, check_num_symbols, open_session, read_voice_files,
+from phoonnx.loading import (adapter_name, check_num_symbols, open_session, read_sounds_folder, read_voice_files,
                              streaming_graphs as streaming_graphs)
 from phoonnx.postprocess import (PostProcessing, PostRun, level_engine_audio, pace_stretch,
                                  with_params)
@@ -189,6 +189,7 @@ class TTSVoice:
         if config_path is None:
             config_path = f"{model_path}.json"
         config_dict, vocab_dict, tokenizer_dict = read_voice_files(config_path, vocab_path, tokenizer_config_path)
+        sounds_folder = read_sounds_folder(config_dict, config_path)
         session, adapter, model_path, engine_params = open_session(
             model_path, config_path, config_dict, engine_params, providers, threads)
 
@@ -201,6 +202,7 @@ class TTSVoice:
             raise  # an unreadable tokens file, not a fault of the config
         except ValueError as e:
             raise ValueError(f"{config_path}: {e}") from e
+        voice_config.sounds_folder = sounds_folder
         if "num_symbols" in config_dict:
             check_num_symbols(voice_config, adapter, config_path)
 
