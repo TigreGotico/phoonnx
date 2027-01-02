@@ -28,7 +28,7 @@ def _resolve(index: Dict[str, dict]) -> Tuple[int, List[str]]:
     resolved, failures = 0, []
     with patch.object(voice, "get_adapter", side_effect=adapter_mock), \
             patch.object(voice, "detect_engine", side_effect=no_detection), \
-            patch.object(voice.PhoneticSpellings, "from_lang", side_effect=FileNotFoundError), \
+            patch.object(voice.PhoneticSpellings, "from_lang", return_value=voice.PhoneticSpellings({})), \
             patch.object(voice, "start_provenance_check", return_value=None), \
             patch.object(voice, "check_revision_packages"):
         for voice_id, entry in index.items():
@@ -69,7 +69,7 @@ class TestIndexResolvesAdapters(unittest.TestCase):
 
     def test_vosk_resolves_through_the_registry(self):
         with patch.object(voice, "get_adapter", wraps=get_adapter) as lookup, \
-                patch.object(voice.PhoneticSpellings, "from_lang", side_effect=FileNotFoundError), \
+                patch.object(voice.PhoneticSpellings, "from_lang", return_value=voice.PhoneticSpellings({})), \
                 patch.object(voice, "start_provenance_check", return_value=None), \
                 patch.object(voice, "check_revision_packages"), \
                 patch.object(VitsAdapter, "configure"):

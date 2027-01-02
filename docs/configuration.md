@@ -159,7 +159,7 @@ syn_config = SynthesisConfig(
 | `reference` | `SpeakerReference` \| `None` | `None` | The speaker that a cloning engine imitates. The reference table below lists its fields. `None` means no clip |
 | `extra` | `dict` | `{}` | Engine-specific per-call parameters (e.g. `d_factor`, `p_factor`, `e_factor`) |
 | `audio` | `AudioPost` | the defaults below | What happens to the audio after the engine call. The audio table below lists its fields |
-| `phonetic_spellings` | `bool` | `True` | Apply word-level pronunciation overrides |
+| `phonetic_spellings` | `bool` | `True` | Apply the [user spellings table](usage.md#phonetic-spellings) to the text |
 | `input_alphabet` | `Alphabet` \| `None` | `None` | The alphabet of the input text. `None` means plain text. Set it to pass text that is already phonemic, such as IPA, so that scriptconv converts it and does not phonemize it |
 | `hooks` | `tuple` | `()` | The [hooks](hooks.md) of the call, run in order. An item is a name, `{"name": ..., "options": {...}}` or a callable. A list becomes a tuple. `to_dict` raises `ValueError` for a callable |
 
