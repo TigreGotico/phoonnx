@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.11.0a1](https://github.com/TigreGotico/phoonnx/tree/15.11.0a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.10.2a1...15.11.0a1)
+
+**Merged pull requests:**
+
+- feat\(ssml\): a raised voice for `<amazon:effect name="shouted">` [\#1796](https://github.com/TigreGotico/phoonnx/pull/1796) ([goldyfruit](https://github.com/goldyfruit))
+
 ## [15.10.2a1](https://github.com/TigreGotico/phoonnx/tree/15.10.2a1) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.10.1a2...15.10.2a1)
@@ -204,7 +212,6 @@
 **Merged pull requests:**
 
 - fix\(encoders\): give phonemic input one utterance for each piece [\#1718](https://github.com/TigreGotico/phoonnx/pull/1718) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(formats\): a null block of a Piper config reads as an absent one [\#1690](https://github.com/TigreGotico/phoonnx/pull/1690) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.6.5a1](https://github.com/TigreGotico/phoonnx/tree/15.6.5a1) (2027-01-01)
 
@@ -265,10 +272,6 @@
 ## [15.6.1a3](https://github.com/TigreGotico/phoonnx/tree/15.6.1a3) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.1a2...15.6.1a3)
-
-**Merged pull requests:**
-
-- ci: the docs checks run in a job of their own [\#1689](https://github.com/TigreGotico/phoonnx/pull/1689) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.6.1a2](https://github.com/TigreGotico/phoonnx/tree/15.6.1a2) (2026-12-31)
 
@@ -365,10 +368,6 @@
 ## [15.3.5a7](https://github.com/TigreGotico/phoonnx/tree/15.3.5a7) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.5a6...15.3.5a7)
-
-**Merged pull requests:**
-
-- refactor\(voice\): the engine request reads its parameters from one merge [\#1688](https://github.com/TigreGotico/phoonnx/pull/1688) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.5a6](https://github.com/TigreGotico/phoonnx/tree/15.3.5a6) (2026-12-31)
 
