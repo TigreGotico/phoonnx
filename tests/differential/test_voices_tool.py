@@ -74,7 +74,15 @@ def test_every_voice_speaks_plain_text():
     for name, record in records.items():
         if "skipped" not in record:
             assert "error" not in record, (name, record["error"])
-            assert record["runs"] and record["chunks"], name
+            assert record["runs"], name
+            assert record["chunks"], name
+
+
+def test_the_runs_are_recorded_when_the_session_class_has_a_run_of_its_own(monkeypatch):
+    # a helper that assigns to InferenceSession.run leaves such an attribute behind
+    import onnxruntime
+    monkeypatch.setattr(onnxruntime.InferenceSession, "run", onnxruntime.InferenceSession.run)
+    assert voices.make_records("vits-native / plain")["vits-native / plain"]["runs"]
 
 
 def test_the_spellings_of_the_machine_do_not_reach_the_records(tmp_path, monkeypatch):
