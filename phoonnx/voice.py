@@ -412,17 +412,18 @@ class TTSVoice:
 
         spoken = np.size(audio)
         audio = level_engine_audio(audio, self.config, self.adapter, syn_config, self.model_path, factor)
-        if factor != 1.0 and phoneme_id_samples is not None:
-            phoneme_id_samples = stretched_counts(phoneme_id_samples, audio.size / max(1, spoken))
+
+        # VC and SR each change the rate of the samples, so the chunk must
+        # report the rate that came back with them, not the voice's native one
+        audio, chunk_sr = post.apply(audio, self.config.sample_rate)
+        if phoneme_id_samples is not None and np.size(audio) != spoken:
+            # the counts are samples of the audio that leaves, as chunk_sr is its rate
+            phoneme_id_samples = stretched_counts(phoneme_id_samples, np.size(audio) / max(1, spoken))
 
         ids = list(utterance.ids)
         phoneme_alignments = None
         if include_alignments and phoneme_id_samples is not None:
             phoneme_alignments = fold_alignments(ids, phoneme_id_samples, tokenizer)
-
-        # VC and SR each change the rate of the samples, so the chunk must
-        # report the rate that came back with them, not the voice's native one
-        audio, chunk_sr = post.apply(audio, self.config.sample_rate)
 
         return AudioChunk(
             sample_rate=chunk_sr,

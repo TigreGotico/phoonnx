@@ -373,17 +373,36 @@ def test_bad_flag_value_writes_nothing(tmp_path, args):
     assert "ids in" not in result.output
 
 
-@pytest.mark.parametrize("tied", ["d͡ʒ", "t͡ʃ", "k\u035cp"])
-def test_orthography2ipa_refuses_tie_bars_with_advice(tmp_path, tied):
+@pytest.mark.parametrize("tied", ["d͡ʒ", "t͡ʃ", "t͡ɕ", "p͡f"])
+def test_orthography2ipa_reads_a_tied_affricate(tmp_path, tied):
+    result, table = run(tmp_path, {**TINY_MAP, tied: [4]}, "orthography2ipa")
+    assert result.exit_code == 0, result.output
+    values = dict(zip(table["feature_names"], table["vectors"]["4"]["vector"]))
+    # a stop with a fricative release
+    assert (values["continuant"], values["delayed_release"]) == (-1, 1)
+
+
+@pytest.mark.parametrize("tied", ["k\u035cp", "a͡i", "k͡ɬ", "k͡ɕ", "ʃ͡ɕ"])
+def test_orthography2ipa_refuses_a_tied_non_affricate(tmp_path, tied):
     result, table = run(tmp_path, {**TINY_MAP, tied: [4]}, "orthography2ipa")
     assert result.exit_code != 0
     assert table is None
-    assert ("orthography2ipa feats.py does not read tie bars; a tied affricate or "
-            "double articulation reads with --source phonematcher") in result.output.replace("\n", " ")
-    (tmp_path / "pm").mkdir()
-    result, table = run(tmp_path / "pm", {**TINY_MAP, tied: [4]}, "phonematcher")
+    assert ("orthography2ipa reads a tie bar in an affricate only; a double "
+            "articulation reads with --source phonematcher") in result.output.replace("\n", " ")
+
+
+def test_an_unread_mark_on_an_affricate_gives_its_own_reason(tmp_path):
+    result, table = run(tmp_path, {**TINY_MAP, "t͡ʃʰ": [4]}, "orthography2ipa")
+    assert result.exit_code != 0
+    assert table is None
+    assert "t͡ʃʰ" in result.output
+    assert "in an affricate only" not in result.output.replace("\n", " ")
+
+
+def test_phonematcher_reads_a_double_articulation(tmp_path):
+    result, table = run(tmp_path, {**TINY_MAP, "k\u035cp": [4]}, "phonematcher")
     assert result.exit_code == 0, result.output
-    assert table["vectors"]["4"]["vector"] == ternary(phonematcher.vectorize_phones(tied)) + NO_PROSODY
+    assert table["vectors"]["4"]["vector"] == ternary(phonematcher.vectorize_phones("k\u035cp")) + NO_PROSODY
 
 
 def test_merged_segments_glottalised_and_diphthong(tmp_path):
