@@ -152,8 +152,8 @@ def test_the_range_is_applied_before_the_shift():
     base = SynthesisConfig(noise_scale=0.5, extra={"x": 3})
     keys = native_pitch(config, adapter, None, Piece(text="a", pitch=2.0, pitch_range=1.5), base, {"d": 1})
     assert keys == ({"range": 1.5, "shift": 2.0}, True)
-    assert adapter.calls == [("range", 1.5, {"d": 1, "e": 2, "x": 3}, 2),
-                             ("shift", 2.0, {"d": 1, "e": 2, "x": 3, "range": 1.5}, 2)]
+    assert adapter.calls == [("range", 1.5, {"d": 1, "noise_scale": 0.5, "e": 2, "x": 3}, 2),
+                             ("shift", 2.0, {"d": 1, "noise_scale": 0.5, "e": 2, "x": 3, "range": 1.5}, 2)]
 
 
 @pytest.mark.parametrize("pitch, tract, semitones", [(12.0, -12.0, 12.0), (-12.0, 12.0, -12.0)])
