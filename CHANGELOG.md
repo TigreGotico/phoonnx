@@ -1,5 +1,37 @@
 # Changelog
 
+## [18.0.0a1](https://github.com/TigreGotico/phoonnx/tree/18.0.0a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/17.0.0a1...18.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: remove phoneme\_map from TTSVoice.load and phoneme\_map\_url from the index [\#1827](https://github.com/TigreGotico/phoonnx/pull/1827) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [17.0.0a1](https://github.com/TigreGotico/phoonnx/tree/17.0.0a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/16.1.0a1...17.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: remove the VoiceConfig.is\_\* format checks [\#1825](https://github.com/TigreGotico/phoonnx/pull/1825) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [16.1.0a1](https://github.com/TigreGotico/phoonnx/tree/16.1.0a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/16.0.0a1...16.1.0a1)
+
+**Merged pull requests:**
+
+- feat: the values that a phonemizer gives for each symbol stay with the symbols of a hook [\#1818](https://github.com/TigreGotico/phoonnx/pull/1818) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [16.0.0a1](https://github.com/TigreGotico/phoonnx/tree/16.0.0a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.11.0a2...16.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: remove the phoonnx.compat module [\#1823](https://github.com/TigreGotico/phoonnx/pull/1823) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.11.0a2](https://github.com/TigreGotico/phoonnx/tree/15.11.0a2) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.11.0a1...15.11.0a2)
@@ -196,11 +228,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.7a2...15.6.8a1)
 
-**Merged pull requests:**
-
-- fix\(preprocess\): a resume keeps the phoneme ids of the kept rows [\#1694](https://github.com/TigreGotico/phoonnx/pull/1694) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(train\): a dataset value and engine\_params cannot disagree on one key [\#1692](https://github.com/TigreGotico/phoonnx/pull/1692) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [15.6.7a2](https://github.com/TigreGotico/phoonnx/tree/15.6.7a2) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.6.7a1...15.6.7a2)
@@ -325,10 +352,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.4.0a2...15.4.1a1)
 
-**Merged pull requests:**
-
-- fix\(streaming\): the VITS adapters own the split of a voice that streams, and no other engine is split [\#1701](https://github.com/TigreGotico/phoonnx/pull/1701) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [15.4.0a2](https://github.com/TigreGotico/phoonnx/tree/15.4.0a2) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.4.0a1...15.4.0a2)
@@ -352,10 +375,6 @@
 ## [15.3.5a11](https://github.com/TigreGotico/phoonnx/tree/15.3.5a11) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.5a10...15.3.5a11)
-
-**Merged pull requests:**
-
-- test: a guard for module size, function size and the layout of the repository [\#1699](https://github.com/TigreGotico/phoonnx/pull/1699) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.5a10](https://github.com/TigreGotico/phoonnx/tree/15.3.5a10) (2026-12-31)
 

@@ -6,7 +6,6 @@
         "vocab_url": null,
         "tokenizer_config_url": null,
         "tokens_url": null,
-        "phoneme_map_url": null,
         "phoneme_type": "graphemes",
         "alphabet": "unicode",
         "engine": "coqui",

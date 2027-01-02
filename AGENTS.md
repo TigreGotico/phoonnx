@@ -27,14 +27,14 @@ phoonnx loads text-to-speech voices from many ecosystems and runs them through O
 | `phoonnx/precision.py` | The `precision` setting: int8 or full files |
 | `phoonnx/voice_index/*.json` | The bundled voice index, one file per source, checked by `phoonnx/index_schema.py` |
 | `phoonnx/config.schema.json` | The schema of the native `config.json` |
-| `phoonnx/formats/` | Readers for the Piper, Mimic 3, Coqui and other config formats, one module per format; `registry.py` holds their order, `export.py` writes Piper and sherpa-onnx. |
+| `phoonnx/formats/` | Readers for the Piper, Mimic 3, Coqui and other config formats, one module per format; `registry.py` holds their order, `export.py` writes Piper and sherpa-onnx, and the `*_config.py` modules convert a Coqui, Larynx GlowTTS, Mixer-TTS or OptiSpeech config to a native `VoiceConfig`. |
 | `phoonnx/engines/`, `phoonnx/_safetensors.py` | One inference adapter per engine, the shared parts of the token loop in `token_loop.py`, the text chunker in `text_chunks.py`, the speaker encoders in `speaker_encoders/`, the vocoders in `vocoders/`, and a safetensors reader |
 | `phoonnx/tokenizer.py`, `phoonnx/providers.py`, `phoonnx/voice_cache.py` | Tokenizers, ONNX Runtime sessions and providers, the voice cache of the plugin |
 | `phoonnx/_bpe.py`, `phoonnx/_sentencepiece.py`, `phoonnx/lang_preprocess.py` | Pure Python readers of `tokenizer.json` and SentencePiece models; the script transforms of the Chatterbox tokenizer |
 | `phoonnx/cli.py`, `phoonnx/opm.py` | The `phoonnx-voices` command and the `ovos-tts-plugin-phoonnx` plugin |
 | `phoonnx/errors.py`, `phoonnx/util.py`, `phoonnx/log.py` | The typed failures; the language-tag helpers; the logger |
 | `phoonnx_train/` | `preprocess/`, `train.py` (options in `train_settings.py`), `export_onnx.py`, `eval_loop.py` with `evaluation/`, `alignment_search.py` (alignment paths and masks), the training engine registry and its modules in `engines/`, the model packages of the engines (such as `vits/`), the separate MOSS-TTS-Nano trainer in `mosstts/`, the `vocos/` vocoder trainer and the audio trim in `norm_audio/` |
-| `scripts/` | `engine_matrix.py`, `voices_md.py`, `voice_sweep.py`, `bench_latency.py`, `model_card.py`, `build_voice_table.py`, `index_licenses.py`, `download_sizes.py`, `split_mirrors.py`, `vc_gate.py`, `id_parity_fixture.py`, `make_sentencepiece_fixtures.py`, `backfill_phoneme_counts.py`, the card example package `card_examples/` and the model conversion scripts |
+| `scripts/` | `engine_matrix.py`, `voices_md.py`, `voice_sweep.py`, `bench_latency.py`, `model_card.py`, `build_voice_table.py`, `index_licenses.py`, `download_sizes.py`, `vc_gate.py`, `id_parity_fixture.py`, `make_sentencepiece_fixtures.py`, `backfill_phoneme_counts.py`, the card example package `card_examples/` and the model conversion scripts |
 | `docs/` | User and contributor docs. [docs/index.md](docs/index.md) lists every page. |
 
 The phonemizers are in other packages: `scriptconv` (Apache-2.0), `scriptconv-copyleft` (GPL) and `scriptconv-nonfree` (non-commercial). Change a phonemizer in its own repository. See [Phonemizers](docs/phonemizers.md).
