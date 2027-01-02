@@ -45,7 +45,7 @@ A symbols hook runs only through a `SymbolEncoder`. An engine that has another e
 
 Some phonemizers give a value for each symbol, beside the symbols: dizione and Tiny Vanya give a `stress`, and the Shami phonemizer gives `language_ids`. The model reads these values together with the symbols. `context.symbol_values` holds them by name, with one value for each symbol that the hook gets. It is empty for a voice with no such value.
 
-When such a phonemizer reads text, its symbols start with `<bos>` and end with `<eos>`. They are symbols like the others, with the value 0, and a hook keeps them in their places. Phonemic input, and text that holds only inline `[[...]]` blocks, have no `<bos>` and no `<eos>`.
+When such a phonemizer gives symbols for the text of a call, the symbols of each utterance start with `<bos>` and end with `<eos>`. They are symbols like the others, with the value 0, and a hook keeps them in their places. When the phonemizer gives no symbol for the call, there is no `<bos>` and no `<eos>`: that is phonemic input, and a text where only its inline `[[...]]` blocks give symbols, such as `[[ana]]!`.
 
 A hook that returns a list leaves the values to phoonnx:
 
@@ -152,7 +152,7 @@ hook serves each voice that reads a mark better as another:
 
 - The last symbol of an utterance is not always the end of a sentence: an SSML tag inside a sentence also ends one.
 - `Utterance.symbols` and the alignments show the marks that the model got, `.` and `!`.
-- On a voice with a [value for each symbol](#a-value-for-each-symbol), the symbols of text that the phonemizer reads end with `<eos>`, so this hook changes nothing there. A hook for such a voice looks for the mark before `<eos>`. Phonemic input has no `<eos>`, and the hook changes its last mark.
+- On a voice with a [value for each symbol](#a-value-for-each-symbol), the symbols end with `<eos>` when the phonemizer gives symbols for the text of the call, so this hook changes nothing there. A hook for such a voice looks for the mark before `<eos>`. Phonemic input, and a text where only its inline blocks give symbols, have no `<eos>`, and the hook changes the last mark.
 
 ## How a package registers a hook
 
