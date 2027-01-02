@@ -5,6 +5,7 @@ refresh-on-miss, and synthesis-parameter mapping - without any network
 access or real ONNX models. The model manager, voices and ``wave`` are
 mocked so the tests stay fast and hermetic.
 """
+import inspect
 import os
 import tempfile
 import unittest
@@ -166,7 +167,7 @@ class TestVoiceResolution(unittest.TestCase):
 
     def test_single_provider_string_is_wrapped_in_a_list(self):
         v = _FakeVoiceInfo("OpenVoiceOS/known")
-        plugin, _ = _make_plugin(config={"providers": "ROCMExecutionProvider"},
+        plugin, _ = _make_plugin(config={"onnx_providers": "ROCMExecutionProvider"},
                                  voices=[v])
         plugin.get_model(v.voice_id)
         self.assertEqual(v.load_providers, ["ROCMExecutionProvider"])
@@ -303,13 +304,13 @@ class TestGetTts(unittest.TestCase):
         self.assertEqual(dict(self._synth_config_from_call(v.tts_voice).extra), {})
 
     def test_documented_underscore_config_keys_are_honoured(self):
-        """Regression: documented keys (noise_scale, length_scale, noise_w,
+        """Regression: documented keys (noise_scale, length_scale, noise_w_scale,
         enable_phonetic_spellings) used to be ignored due to key drift."""
         v = _FakeVoiceInfo("OpenVoiceOS/v")
         plugin, _ = _make_plugin(config={
             "noise_scale": 0.1,
             "length_scale": 2.0,
-            "noise_w": 0.3,
+            "noise_w_scale": 0.3,
             "enable_phonetic_spellings": False,
         }, voices=[v])
         with patch.object(opm, "wave"):
@@ -335,20 +336,22 @@ class TestGetTts(unittest.TestCase):
             plugin.get_tts("hi", "/tmp/out.wav")
         self.assertEqual(self._synth_config_from_call(v.tts_voice).hooks, ())
 
-    def test_legacy_hyphen_config_keys_still_work(self):
-        """Backwards compat: old hyphenated keys remain accepted as fallbacks."""
+    def test_hyphenated_config_keys_are_reported_and_not_read(self):
         v = _FakeVoiceInfo("OpenVoiceOS/v")
-        plugin, _ = _make_plugin(config={
-            "noise-scale": 0.2,
-            "length-scale": 3.0,
-            "noise-w": 0.4,
-        }, voices=[v])
+        with patch.object(opm, "LOG") as log:
+            plugin, _ = _make_plugin(config={
+                "noise-scale": 0.2,
+                "length-scale": 3.0,
+                "noise-w": 0.4,
+            }, voices=[v])
         with patch.object(opm, "wave"):
             plugin.get_tts("hi", "/tmp/out.wav")
         cfg = self._synth_config_from_call(v.tts_voice)
-        self.assertAlmostEqual(cfg.noise_scale, 0.2)
-        self.assertAlmostEqual(cfg.length_scale, 3.0)
-        self.assertAlmostEqual(cfg.noise_w_scale, 0.4)
+        self.assertEqual((cfg.noise_scale, cfg.length_scale, cfg.noise_w_scale), (None, None, None))
+        self.assertEqual(sorted(call.args[0] for call in log.error.call_args_list),
+                         ["`length-scale` is not read: use `length_scale`",
+                          "`noise-scale` is not read: use `noise_scale`",
+                          "`noise-w` is not read: use `noise_w_scale`"])
 
     def test_get_tts_without_a_voice_speaks_the_configured_voice(self):
         default = _FakeVoiceInfo("OpenVoiceOS/default")
@@ -428,6 +431,88 @@ class TestGetTts(unittest.TestCase):
         self.assertTrue(lazy.tts_voice.synthesize_wav.called)
 
 
+# old key, the one name, value under the old key, value under the one name,
+# where the value arrives, value there when the option is unset
+_RENAMED_CASES = [
+    ("noise-scale", "noise_scale", 0.2, 0.3, lambda cfg, v: cfg.noise_scale, None),
+    ("length-scale", "length_scale", 2.0, 3.0, lambda cfg, v: cfg.length_scale, None),
+    ("noise_w", "noise_w_scale", 0.4, 0.5, lambda cfg, v: cfg.noise_w_scale, None),
+    ("noise-w", "noise_w_scale", 0.4, 0.5, lambda cfg, v: cfg.noise_w_scale, None),
+    ("providers", "onnx_providers", ["ROCMExecutionProvider"], ["CPUExecutionProvider"],
+     lambda cfg, v: v.load_providers, None),
+    ("enable_phonetic_spelling", "enable_phonetic_spellings", False, False,
+     lambda cfg, v: cfg.phonetic_spellings, True),
+    ("ref_wav", "speaker_reference", "/tmp/old.wav", "/tmp/new.wav",
+     lambda cfg, v: cfg.reference and cfg.reference.audio, None),
+    ("clone_voice", "speaker_reference", "/tmp/old.wav", "/tmp/new.wav",
+     lambda cfg, v: cfg.reference and cfg.reference.audio, None),
+    ("ref_text", "speaker_reference_text", "old words", "new words",
+     lambda cfg, v: cfg.reference and cfg.reference.text, None),
+    ("ref_lang", "speaker_reference_lang", "pt", "gl",
+     lambda cfg, v: cfg.reference and cfg.reference.lang, None),
+]
+
+
+class TestRenamedOptions(unittest.TestCase):
+    def _run(self, config):
+        """The errors the plugin logs, its SynthesisConfig and its voice."""
+        v = _FakeVoiceInfo("OpenVoiceOS/v")
+        with patch.object(opm, "LOG") as log:
+            plugin, _ = _make_plugin(config=config, voices=[v])
+            with patch.object(opm, "wave"):
+                plugin.get_tts("hi", "/tmp/out.wav")
+        cfg = v.tts_voice.synthesize_wav.call_args.args[2]
+        return [call.args[0] for call in log.error.call_args_list], cfg, v
+
+    def test_the_table_of_renamed_keys(self):
+        self.assertEqual(opm.RENAMED, {
+            "noise-scale": "noise_scale",
+            "length-scale": "length_scale",
+            "noise_w": "noise_w_scale",
+            "noise-w": "noise_w_scale",
+            "providers": "onnx_providers",
+            "enable_phonetic_spelling": "enable_phonetic_spellings",
+            "ref_wav": "speaker_reference",
+            "clone_voice": "speaker_reference",
+            "ref_text": "speaker_reference_text",
+            "ref_lang": "speaker_reference_lang",
+        })
+
+    def test_an_old_key_is_reported_and_not_read(self):
+        for old, new, value, _, read, unset in _RENAMED_CASES:
+            with self.subTest(old=old):
+                errors, cfg, v = self._run({old: value})
+                self.assertEqual(errors, [f"`{old}` is not read: use `{new}`"])
+                self.assertEqual(read(cfg, v), unset)
+
+    def test_an_old_key_beside_the_one_name_is_silent(self):
+        for old, new, old_value, new_value, read, _ in _RENAMED_CASES:
+            with self.subTest(old=old):
+                errors, cfg, v = self._run({old: old_value, new: new_value})
+                self.assertEqual(errors, [])
+                self.assertEqual(read(cfg, v), new_value)
+
+    def test_the_one_name_is_read(self):
+        for old, new, _, value, read, _unset in _RENAMED_CASES:
+            with self.subTest(new=new):
+                errors, cfg, v = self._run({new: value})
+                self.assertEqual(errors, [])
+                self.assertEqual(read(cfg, v), value)
+
+    def test_an_old_key_of_a_request_is_reported_and_dropped(self):
+        plugin, _ = _make_plugin(voices=[_FakeVoiceInfo("OpenVoiceOS/v")])
+        with patch.object(opm, "LOG") as log:
+            ctxt = plugin._get_ctxt({"ref_wav": "x.wav"})
+        self.assertEqual([call.args[0] for call in log.error.call_args_list],
+                         ["`ref_wav` is not read: use `speaker_reference`"])
+        self.assertNotIn("ref_wav", ctxt.synth_kwargs)
+        self.assertNotIn("#", ctxt.tts_id)
+
+    def test_get_tts_has_no_second_name_for_the_reference(self):
+        params = inspect.signature(opm.PhoonnxTTSPlugin.get_tts).parameters
+        self.assertEqual({"ref_wav", "ref_text", "ref_lang"} & set(params), set())
+
+
 class TestSpeakerSelection(unittest.TestCase):
     """``speaker_id`` / ``speaker`` config -> SynthesisConfig.speaker."""
 
@@ -466,6 +551,11 @@ class TestSpeakerSelection(unittest.TestCase):
     def test_unknown_speaker_name_is_none(self):
         self.assertIsNone(
             self._speaker_id_for({"speaker": "nope"}, self.CAT_MAP))
+
+    def test_a_speaker_id_present_as_none_hides_the_name(self):
+        self.assertIsNone(
+            self._speaker_id_for({"speaker_id": None, "speaker": "elia"},
+                                 self.CAT_MAP))
 
     def test_speaker_id_takes_priority_over_name(self):
         self.assertEqual(
@@ -887,12 +977,12 @@ class TestPiperVoiceNames(unittest.TestCase):
         self.assertNotEqual(tts_id(noise_w_scale=0), base)
         self.assertNotEqual(tts_id(style="happy"), base)
         self.assertNotEqual(tts_id(style="happy"), tts_id(style="sad"))
-        for unset in ({"speaker_reference": ""}, {"ref_text": ""}, {"speaker": ""},
+        for unset in ({"speaker_reference": ""}, {"speaker_reference_text": ""}, {"speaker": ""},
                       {"speaker_id": False}, {"speaker_reference": []}):
             self.assertEqual(tts_id(**unset), base, unset)
         self.assertNotEqual(tts_id(speaker_id=0), tts_id(speaker_id=1))
         self.assertEqual(tts_id(speaker_id=1),
-                         "ovos-tts-plugin-phoonnx/piper/en_US-lessac-medium#0304d7b3fddd/en-US")
+                         "ovos-tts-plugin-phoonnx/piper/en_US-lessac-medium#8a8632f26877/en-US")
 
     def test_voice_none_means_the_default_voice(self):
         """voice None or "" is a request with no voice key: same identity, same

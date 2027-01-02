@@ -82,7 +82,7 @@ class TestTheRequestReachesTheEngine(unittest.TestCase):
                           got["noise_w_scale"]), (None, None, None))
 
     def test_configured_scales_apply_when_none_is_sent(self):
-        got = _sent_config(self, _plugin(self, length_scale=1.2, noise_scale=0.3, noise_w=0.5))
+        got = _sent_config(self, _plugin(self, length_scale=1.2, noise_scale=0.3, noise_w_scale=0.5))
         self.assertEqual((got["length_scale"], got["noise_scale"],
                           got["noise_w_scale"]), (1.2, 0.3, 0.5))
 
