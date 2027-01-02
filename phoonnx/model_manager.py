@@ -531,12 +531,13 @@ VARIANT_FIELDS = frozenset(name for name in _INDEX_FIELDS
 def _known_fields(entry: Dict[str, Any]) -> Dict[str, Any]:
     """An index or cache record without the keys this release does not know.
 
-    Each unknown key is logged once as a warning, so a typo in a hand-written
-    entry is seen, and a field that a newer index adds cannot stop the voice
-    from loading.
+    Each unknown key with a value is logged once as a warning, so a typo in a
+    hand-written entry is seen, and a field that a newer index adds cannot stop
+    the voice from loading. An unknown key with no value says nothing: a cache
+    file of another release has such keys.
     """
     for key in sorted(entry.keys() - _INDEX_FIELDS):
-        if key not in _LOGGED_UNKNOWN_KEYS:
+        if entry[key] is not None and key not in _LOGGED_UNKNOWN_KEYS:
             _LOGGED_UNKNOWN_KEYS.add(key)
             LOG.warning(f"ignoring key {key!r} of voice {entry.get('voice_id')!r}: "
                         f"this phoonnx release does not know it")
