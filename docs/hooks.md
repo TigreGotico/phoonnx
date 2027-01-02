@@ -137,13 +137,15 @@ espeak_sounds.point = "symbols"
 SynthesisConfig(hooks=[espeak_sounds])
 ```
 
+The hook leaves an utterance as it is when `context.text` is empty or `None`, or when a symbol has more than one
+character: the words and the phonemes cannot be matched then.
+
 Name it only for a voice that reads through eSpeak in IPA: the context does not say which phonemizer a voice has. It
 changes nothing in a language other than English.
 
 Some words need another spelling before eSpeak reads them, such as the past tense `read` or the liaison of `cent ans`.
 Do not respell in a text hook: it runs before the normalizer, so it does not see the words of a number, and the
-respelled text becomes the text of the utterance. That step belongs to the text front end, in
-[scriptconv#608](https://github.com/TigreGotico/scriptconv/pull/608).
+respelled text becomes the text of the utterance. That step belongs to the text front end of scriptconv.
 
 ## How a package registers a hook
 
