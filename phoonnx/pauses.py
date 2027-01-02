@@ -135,14 +135,15 @@ def marks_in(symbols: Sequence[str], sentence: bool = False) -> List[Tuple[int, 
     return marks
 
 
-def end_of(symbols: Sequence[str]) -> str:
+def end_of(symbols: Sequence[str], pauses: Optional[Pauses] = None) -> str:
     """The kind of the mark after the last sound of *symbols*, or ``""`` when none is there.
 
-    A bracket that closes after the end of a sentence, as in "(Really?)", gives the kind of that end."""
+    Marks side by side are one: the one that *pauses* gives the longest time. But a bracket that closes after the end
+    of a sentence, as in "(Really?)", gives the kind of that end."""
     last = max((place for place, symbol in enumerate(symbols) if _is_sound(symbol)), default=-1)
     kinds = [kind for place, kind in marks_in(symbols) if place > last]
     ends = [kind for kind in kinds if kind in SENTENCE_ENDS]
-    return ends[-1] if ends else kinds[0] if kinds else ""
+    return ends[-1] if ends else max(kinds, key=vars(pauses or Pauses()).__getitem__, default="")
 
 
 def start_of(symbols: Sequence[str]) -> List[str]:
@@ -470,8 +471,11 @@ def symbols_of(utterance: Utterance) -> Optional[Sequence[str]]:
 
 def _ask_between(last: Optional[Utterance], utterance: Utterance, join: Join, sentence: bool, marked: bool) -> None:
     """Ask *join* for the silence between *last* and *utterance*, two utterances of one text."""
-    if last is None or symbols_of(last) is None or (last.symbols is None and last.text == utterance.text):
-        return  # the start of the text, or two parts of one sentence
+    if utterance.continues:
+        join.clear()  # the mark that the last part showed is the one at the end of the whole sentence
+        return
+    if last is None or symbols_of(last) is None:
+        return
     pauses = join.pauses
     if last.ends_paragraph:
         join.at_least(pauses.paragraph if join.kind in SENTENCE_ENDS or not marked else pauses.line)
@@ -505,7 +509,7 @@ def spoken(voice: "TTSVoice", text: str, config: "SynthesisConfig", include_alig
         marked = marked or bool(marks_in(symbols or ()))
         chunk = with_pauses(voice._render(utterance, config, True, post), utterance, pauses,
                             voice.config.tokenizer, include_alignments, sentence and utterance.symbols is not None)
-        kind = end_of(symbols) if symbols else ""
+        kind = end_of(symbols, pauses) if symbols else ""
         silence = join.silence(chunk)
         if apart and marked and symbols and not kind:
             chunk = joined(chunk, silence[:0], trailing=True)
@@ -513,7 +517,7 @@ def spoken(voice: "TTSVoice", text: str, config: "SynthesisConfig", include_alig
         yield silence, chunk
         last = utterance
     if last is not None and symbols_of(last) is None:
-        join.follows(chunk, end_of(text))
+        join.follows(chunk, end_of(text, pauses))
 
 
 def paused(voice: "TTSVoice", text: str, config: "SynthesisConfig", include_alignments: bool, post: PostRun,

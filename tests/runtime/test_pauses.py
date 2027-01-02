@@ -12,7 +12,7 @@ import pytest
 
 from phoonnx.audio import AudioChunk
 from phoonnx.config import Alphabet, AudioPost, SynthesisConfig, VoiceConfig
-from phoonnx.encoders import Utterance
+from phoonnx.encoders import TextEncoder
 from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.engines.vits import VitsAdapter
 from phoonnx.pauses import (MARKS, STYLES, Join, Pauses, edges, end_of, heard, joined, marks_in, pauses_for, start_of,
@@ -159,10 +159,24 @@ def test_an_engine_that_does_not_name_its_words_keeps_its_own_pauses(voice):
     assert _silences(voice.synthesize("un. Trois", _config(FLAT))) == [50]
 
 
-def test_the_parts_of_one_sentence_are_not_two_sentences(voice):
+def _reads_text(voice, parts):
+    """Make *voice* an engine that reads text, in *parts* calls for each sentence."""
+    encoder = TextEncoder(voice.frontend, lambda text, config: [[5, 6]] * parts)
+    voice.prepare = lambda text, config=None: encoder.encode(text, config)
+
+
+@pytest.mark.parametrize("text", ["un deux", "un deux."])
+def test_the_parts_of_one_sentence_are_not_two_sentences(voice, text):
     """An engine that reads text cuts a long sentence, and each part has the text of the whole sentence."""
-    voice.prepare = lambda text, config=None: [Utterance(text=text, symbols=None, ids=(5, 6)) for _ in range(2)]
-    assert len(_audio(voice.synthesize("un deux", _config(FLAT)))) == 4 * SOUND
+    _reads_text(voice, 2)
+    assert len(_audio(voice.synthesize(text, _config(FLAT)))) == 4 * SOUND
+
+
+@pytest.mark.parametrize("parts", [1, 2])
+def test_two_paragraphs_with_the_same_words_are_two_paragraphs(voice, parts):
+    _reads_text(voice, parts)
+    same = _silences(voice.synthesize("un.\n\nun.", _config(FLAT)))
+    assert same == _silences(voice.synthesize("un.\n\ndeux.", _config(FLAT))) == [pytest.approx(900, abs=10)]
 
 
 def test_the_last_sentence_adds_no_silence(voice):
@@ -297,6 +311,18 @@ def test_the_long_form_domain_reads_a_story(voice):
     assert _ssml(voice, '<amazon:domain name="news">un. Deux</amazon:domain>', False) == [50]
 
 
+def test_a_comma_after_a_bracket_keeps_its_time_before_a_tag(voice):
+    pauses = {**FLAT, "bracket": 0, "comma": 1000}
+    assert _ssml(voice, "<emphasis>un (deux),</emphasis> trois", pauses)[-1] == pytest.approx(0.9 * 1000, abs=10)
+
+
+def test_a_story_after_plain_words_starts_with_its_paragraph(voice):
+    body = 'un<amazon:domain name="long-form"><p>Deux</p></amazon:domain>'
+    assert _ssml(voice, body, "off") == [pytest.approx(STYLES["story"].paragraph, abs=10)]
+    first = next(iter(voice.synthesize_ssml(f"<speak>{body[2:]}</speak>", _config("off"))))
+    assert edges(first.audio_float_array, RATE)[0] == 0  # nothing is owed before the first words
+
+
 @pytest.mark.parametrize("mark", [",", ".", "\u2026"])
 def test_a_break_wins_over_the_mark_after_it(voice, mark):
     assert _ssml(voice, f'un<break time="1s"/>{mark} deux') == [pytest.approx(1000, abs=10)]
@@ -380,6 +406,12 @@ def test_the_kind_of_a_mark_comes_from_its_symbol():
     ("", ""), ("你好。", "stop")])
 def test_the_mark_that_ends_the_symbols(symbols, kind):
     assert end_of(symbols) == kind
+
+
+def test_marks_side_by_side_at_the_end_are_the_one_with_the_longest_pause():
+    assert end_of("hi (ðˈɛə),", Pauses(bracket=0, comma=1000)) == "comma"
+    assert end_of("hi (ðˈɛə),", Pauses(bracket=1000, comma=0)) == "bracket"
+    assert end_of("(rˈiːəli?)", Pauses(bracket=1000, question=100)) == "question"
 
 
 def test_the_marks_before_the_first_sound():

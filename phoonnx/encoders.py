@@ -53,6 +53,10 @@ class Utterance:
     """Whether a paragraph ends with this utterance, from ``Segment.ends_paragraph``. The end of the text
     counts as one. False for an engine that cuts the text itself."""
 
+    continues: bool = False
+    """Whether this utterance is a further part of the sentence of the previous one, which the engine
+    reads in several calls."""
+
 
 class Encoder(Protocol):
     def encode(self, text: str, config: SynthesisConfig) -> Iterator[Utterance]:
@@ -135,10 +139,10 @@ class TextEncoder:
                     yield Utterance(text=chunk_text, symbols=None, ids=tuple(ids))
             return
         for segment in self.frontend.segments(text, stages):
-            for ids in self.tokenize(segment.text, config):
-                if ids:
-                    yield Utterance(text=segment.text, symbols=None, ids=tuple(ids),
-                                    ends_paragraph=segment.ends_paragraph)
+            parts = [ids for ids in self.tokenize(segment.text, config) if ids]
+            for number, ids in enumerate(parts):
+                yield Utterance(text=segment.text, symbols=None, ids=tuple(ids),
+                                ends_paragraph=segment.ends_paragraph, continues=number > 0)
 
     def encode_symbols(self, symbols: Sequence[str], config: SynthesisConfig) -> Iterator[Utterance]:
         """A text engine reads symbols as the text they spell, one utterance per id list.

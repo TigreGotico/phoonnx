@@ -154,7 +154,7 @@ class Renderer:
             chunk = _with_effects(chunk, effects_piece,
                                   seed=None if self.seed is None else self.seed + 1000 + index)
             yield self._passed(_declicked(chunk))
-            if self.join.pauses is None and self.join.started:  # words with no pauses of their own after a story
+            if self.join.pauses is None:  # words with no pauses of their own: a story can come after them
                 self.join.follows(chunk)
         # A piece that made no audio still owes its pause and its marks.
         yield from self._before_audio(self.rate or self.voice.config.sample_rate)

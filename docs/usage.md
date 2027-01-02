@@ -492,6 +492,9 @@ counts only close to that place.
 
 With `pauses` on, `stream()` gives one chunk for each model call.
 
+`synthesize()`, `stream()` and `synthesize_ssml()` apply the pauses, because a pause needs the sentence before
+it. `render()` reads one utterance alone, so it applies neither the pauses nor the `pace` of the style.
+
 ## Phonetic Spellings
 
 A voice can read a name, a brand or a place wrong. A spellings table gives such a word another
@@ -619,7 +622,7 @@ dataclasses.FrozenInstanceError: cannot assign to field 'ids'
 
 ```
 
-It has seven fields:
+It has eight fields:
 
 | Field | Value |
 |-------|-------|
@@ -630,6 +633,7 @@ It has seven fields:
 | `params` | Values that the engine adapter learned from the text of this utterance. They join the request parameters of the engine call |
 | `language_id` | The language ID that `prepare()` chose for the text. A call that names a language overrides it. `None` for an utterance that you build yourself, for a voice with no language map, and for phonemic input with no `config.language` |
 | `ends_paragraph` | `True` when a paragraph of the text, or the text itself, ends with this utterance. `False` for an engine that cuts the text itself |
+| `continues` | `True` when the engine reads one sentence in several calls and this utterance is not the first part |
 
 `render()` runs the engine and then does the same audio steps as `synthesize()`: level,
 volume, clip, voice conversion and super-resolution. It always returns one `AudioChunk`.
@@ -639,7 +643,8 @@ chunk.
 The two steps let you do work between them. For example, you can keep the utterances of a
 text and render them again with another speaker or another length scale. The text settings
 of `SynthesisConfig` (diacritics, phonetic spellings, input alphabet, chunk) apply in
-`prepare()`, and the engine and audio settings apply in `render()`.
+`prepare()`, and the engine and audio settings apply in `render()`. The exception is `audio.pauses`:
+`render()` [does not apply it](#pauses).
 
 `phonemize()` gives the phonemes of a text with no diacritizer, one list for each sentence.
 It accepts an optional `lang`, so that a cloning reference can be phonemized in its own
