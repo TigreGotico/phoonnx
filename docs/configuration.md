@@ -173,7 +173,7 @@ The engine parameters of a call come from five levels. A later level wins:
 4. The scales of the call's `SynthesisConfig`.
 5. The keys of `SynthesisConfig.extra`.
 
-Above level 1, a `None` is not set: it does not replace the value of a lower level. A call cannot unset a value of the voice config with a `None`. For example, `extra={"seed": None}` keeps the seed of the voice config. A `null` in the `engine_params` of a config file is no value, so the engine default applies.
+Above level 1, a `None` is not set: it does not replace the value of a lower level. A call cannot unset a value of the voice config with a `None`. For example, `extra={"seed": None}` keeps the seed of the voice config. A `null` in the `engine_params` of a config file is not set: the voice drops the key when it loads, and the value of the level below applies.
 
 The speed keys of an engine, the reference clip, `exaggeration`, `temperature` and `top_p` are set after these levels.
 
