@@ -148,9 +148,12 @@ def test_a_rate_of_ssml_is_relative_to_the_length_scale_in_extra():  # row 22
 
 
 @pytest.mark.parametrize("call, rate, expected", [
+    # on dev: 2.0
     pytest.param(SynthesisConfig(extra=_length(2.0)), "100%", {"length_scale": 2.0}, id="22b-no-rate"),
+    # on dev: None
     pytest.param(SynthesisConfig(length_scale=1.5, extra=_length(None)), "200%", {"length_scale": 0.75},
                  id="22c-extra-none"),
+    # on dev: length_scale 2.0, other 7
     pytest.param(SynthesisConfig(extra={**_length(2.0), "other": 7}), "200%", {"length_scale": 1.0, "other": 7},
                  id="22d-other-keys-stay"),
 ])
@@ -169,6 +172,7 @@ class _Speed(_Engine):
 
 
 @pytest.mark.parametrize("engine_params, extra", [
+    # on dev, both rows: a speed of None
     pytest.param({"speed": None}, {}, id="23-none-in-engine-params"),
     pytest.param({}, {"speed": None}, id="24-none-in-extra"),
 ])
@@ -182,6 +186,6 @@ class _Stretched(_Speed):
     PACE_BY_STRETCH = True
 
 
-def test_a_none_speed_in_extra_leaves_the_stretch_on():  # row 24, the stretch
+def test_a_none_speed_in_extra_leaves_the_stretch_on():  # row 24, the stretch; on dev: 1.0
     call = SynthesisConfig(length_scale=1.5, extra={"speed": None}, audio=AudioPost(stretch_pace=True))
     assert pace_stretch(_voice(_Stretched()), call) == 1.5
