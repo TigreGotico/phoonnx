@@ -45,18 +45,20 @@ A symbols hook runs only through a `SymbolEncoder`. An engine that has another e
 
 Some phonemizers give a value for each symbol, beside the symbols: dizione and Tiny Vanya give a `stress`, and the Shami phonemizer gives `language_ids`. The model reads these values together with the symbols. `context.symbol_values` holds them by name, with one value for each symbol that the hook gets. It is empty for a voice with no such value.
 
-The symbols of these phonemizers start with `<bos>` and end with `<eos>`. They are symbols like the others, with the value 0, and a hook keeps them in their places.
+When such a phonemizer reads text, its symbols start with `<bos>` and end with `<eos>`. They are symbols like the others, with the value 0, and a hook keeps them in their places. Phonemic input, and text that holds only inline `[[...]]` blocks, have no `<bos>` and no `<eos>`.
 
 A hook that returns a list leaves the values to phoonnx:
 
 - With the same number of symbols, each place keeps its value. So a hook that changes a symbol in its place changes no value.
-- With another number, phoonnx compares the list with the symbols that the hook got. A symbol that stays keeps its value, a symbol that goes takes its value with it, and an added symbol gets the value 0, as a blank of the tokenizer does.
+- With another number, phoonnx compares the list with the symbols that the hook got. A symbol that stays keeps its value, and a symbol that goes takes its value with it. A group of symbols that gives place to a group of the same length keeps its values, place for place. Each other added symbol gets the value 0, as a blank of the tokenizer does.
 
 ```python
 >>> from phoonnx.hooks import kept_values
 >>> kept_values(list("stop!"), [0, 0, 1, 0, 0], list("stap!"))
 [0, 0, 1, 0, 0]
 >>> kept_values(list("stop!"), [0, 0, 1, 0, 0], list("stop.!"))
+[0, 0, 1, 0, 0, 0]
+>>> kept_values(list("stop!"), [0, 0, 1, 0, 0], list("stap.!"))
 [0, 0, 1, 0, 0, 0]
 
 ```
@@ -150,7 +152,7 @@ hook serves each voice that reads a mark better as another:
 
 - The last symbol of an utterance is not always the end of a sentence: an SSML tag inside a sentence also ends one.
 - `Utterance.symbols` and the alignments show the marks that the model got, `.` and `!`.
-- On a voice with a [value for each symbol](#a-value-for-each-symbol), the symbols end with `<eos>`, so this hook changes nothing. A hook for such a voice looks for the mark before `<eos>`.
+- On a voice with a [value for each symbol](#a-value-for-each-symbol), the symbols of text that the phonemizer reads end with `<eos>`, so this hook changes nothing there. A hook for such a voice looks for the mark before `<eos>`. Phonemic input has no `<eos>`, and the hook changes its last mark.
 
 ## How a package registers a hook
 

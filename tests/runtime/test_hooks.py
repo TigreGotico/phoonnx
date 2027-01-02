@@ -353,6 +353,8 @@ def values_after(symbols, stress, *hooks):
     ("ab", [1, 2], "a.b", [1, 0, 2]),  # a symbol comes between two
     ("abc", [1, 2, 3], "azzc", [1, 0, 0, 3]),  # two symbols come for one
     ("abc", [1, 2, 3], "ac", [1, 3]),  # a symbol between two goes
+    ("abc", [1, 2, 3], "zbcd", [1, 2, 3, 0]),  # a symbol changes in its place and another comes
+    ("abcd", [1, 2, 3, 4], "xyd", [0, 0, 4]),  # two symbols come for three: they are new
     ("aab", [1, 2, 3], "abb", [1, 2, 3]),  # a change in its place beside an equal symbol
     ("ab", [1, 2], "ba", [1, 2]),  # the values belong to the places
     ("aab", [1, 2, 3], "ab", [2, 3]),  # one of two equal symbols goes: the longest equal run decides which
