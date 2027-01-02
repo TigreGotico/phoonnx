@@ -12,7 +12,8 @@ from phoonnx.audio import AudioChunk, PhonemeAlignment, stretched_counts
 from phoonnx.config import SynthesisConfig, spoken_lang_id
 from phoonnx.request import native_pitch
 from phoonnx.settings import call_settings
-from phoonnx.ssml.pieces import Mark, Piece
+from phoonnx.sounds import Sounds
+from phoonnx.ssml.pieces import Mark, Piece, Recording
 
 if TYPE_CHECKING:
     from phoonnx.postprocess import PostRun
@@ -47,6 +48,10 @@ class Renderer:
         if isinstance(asked, int):  # an id of lang_id_map: the markup reads codes
             asked = next(code for code, ident in voice.config.lang_id_map.items() if ident == asked)
         self.voice_lang = lang or asked or voice.config.lang_code
+        # A cloned or converted voice has none: they are in the timbre of this voice.
+        other = base.reference is not None or base.audio.voice_conversion is not None
+        self.sounds = Sounds(None) if other else Sounds(voice.config.sounds_folder, voice.config.sounds)
+        self.recordings: Sequence[Recording] = ()
         # Set by the first speech chunk: voice conversion and super-resolution can move it off
         # the model's own rate, and every chunk of one stream must share it.
         self.rate: Optional[int] = None
@@ -58,6 +63,8 @@ class Renderer:
 
     def chunks(self, pieces: Iterable[Piece]) -> Iterator[AudioChunk]:
         """The audio of *pieces*, as it is made."""
+        pieces = list(pieces)
+        self.recordings = [piece.sound for piece in pieces if isinstance(piece.sound, Recording)]
         for piece in pieces:
             if piece.sound is not None or not piece.text:
                 if self.rate is None:
@@ -132,7 +139,13 @@ class Renderer:
         """A piece with no words: its pause and marks, then its sound if it has one."""
         yield from self._lead_in(piece.pause_ms, piece.marks, at_rate)
         if piece.sound is not None:
-            yield self._passed(self._tone(piece.sound.kind, piece.sound.ms, piece.sound.volume, at_rate))
+            sound = piece.sound
+            if isinstance(sound, Recording):
+                samples = sound.take.at(at_rate, sound.volume * self.base.audio.volume)
+                yield self._passed(AudioChunk(sample_rate=at_rate, sample_width=2, sample_channels=1,
+                                              audio_float_array=samples))
+            else:
+                yield self._passed(self._tone(sound.kind, sound.ms, sound.volume, at_rate))
 
     def _lead_in(self, pause_ms: int, marks: Sequence[Mark], at_rate: int) -> Iterable[AudioChunk]:
         """A pause with its marks inside it, each at the millisecond it was written at."""
@@ -151,6 +164,9 @@ class Renderer:
         return self.written / self.rate if self.rate else 0.0
 
     def _passed(self, chunk: AudioChunk) -> AudioChunk:
+        if self.rate is None:  # the first chunk: convert the recordings now, and not in the middle of the stream
+            for sound in self.recordings:
+                sound.take.samples_at(chunk.sample_rate)
         self.rate = chunk.sample_rate
         self.written += len(chunk.audio_float_array)
         return chunk

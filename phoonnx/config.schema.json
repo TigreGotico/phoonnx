@@ -143,6 +143,13 @@
         "noise_w": {
           "type": "number"
         },
+        "sounds": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The folder of the sounds of the voice, inside the folder of this file."
+        },
         "add_diacritics": {
           "type": [
             "boolean",

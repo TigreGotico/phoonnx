@@ -11,6 +11,7 @@ from phoonnx.engines import detect_engine, get_adapter, list_engines
 from phoonnx.engines.base import BaseOnnxAdapter, config_files as config_files
 from phoonnx.errors import VoiceLoadError
 from phoonnx.providers import ProviderSpec, make_session, resolve_providers, resolve_threads
+from phoonnx.sounds import sounds_folder
 from phoonnx.tokenizer import TTSTokenizer
 
 # config formats whose voices are single VITS graphs, read by the vits adapter
@@ -33,6 +34,20 @@ def read_voice_files(config_path, vocab_path, tokenizer_config_path) -> Tuple[di
             with open(tokenizer_config_path, "r", encoding="utf-8") as tokenizer_file:
                 tokenizer_dict = json.load(tokenizer_file)
     return config_dict, vocab_dict, tokenizer_dict
+
+
+def read_sounds_folder(config_dict: dict, config_path: Any) -> Optional[str]:
+    """The absolute path of the folder that ``inference.sounds`` names, or ``None`` without the key.
+
+    :raises VoiceLoadError: When the value is not the name of a folder in the folder of *config_path*.
+    """
+    inference = config_dict.get("inference")
+    if not isinstance(inference, dict) or inference.get("sounds") is None:
+        return None
+    try:
+        return sounds_folder(inference["sounds"], os.path.dirname(os.path.abspath(config_path)))
+    except ValueError as error:
+        raise VoiceLoadError(f"{config_path}: {error}") from error
 
 
 def adapter_name(engine) -> str:

@@ -6,6 +6,7 @@ import re
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from dataclasses import replace
+from typing import TYPE_CHECKING
 from xml.parsers import expat
 
 from scriptconv.frontend import TextFrontend
@@ -13,10 +14,16 @@ from scriptconv.frontend import TextFrontend
 from phoonnx.ssml import values
 from phoonnx.ssml.lenient import build, repair, strip_ssml
 from phoonnx.ssml.manners import manner_of
-from phoonnx.ssml.pieces import Breaths, Mark, Piece, Sound
+from phoonnx.ssml.pieces import Breaths, Mark, Piece, Recording, Sound
 from phoonnx.xsampa import xsampa_to_ipa
 
+if TYPE_CHECKING:
+    from phoonnx.sounds import Take
+
 LOG = logging.getLogger("phoonnx.ssml")
+
+_SOUND = re.compile(r"\s*sound:([a-z][a-z0-9_]*)\s*", re.IGNORECASE)
+"""``<audio src>`` that names a sound of the voice."""
 
 # What a paragraph or sentence edge adds.
 _PARAGRAPH_MS = 750
@@ -46,8 +53,9 @@ class _Reader:
     """Walks the tree once, gathering text into pieces."""
 
     def __init__(self, lang: str | None, frontend: TextFrontend | None = None,
-                 symbols: bool = True) -> None:
+                 symbols: bool = True, take_of: Callable[[str], Take | None] | None = None) -> None:
         self.frontend = frontend
+        self.take_of = take_of or (lambda name: None)
         self.symbols = symbols
         self.pieces: list[Piece] = []
         self.text: list[str] = []
@@ -66,10 +74,10 @@ class _Reader:
         self.pause, self.marks = 0, []
         return fields
 
-    def sound(self, kind: str, ms: int, volume: float = 1.0) -> None:
-        """A piece that is only a sound: a breath, or a bleep over an expletive."""
+    def sound(self, sound: Sound) -> None:
+        """A piece that is only *sound*: a breath, a bleep over an expletive, or a sound of the voice."""
         self.flush()
-        self.pieces.append(Piece("", self.style.lang, sound=Sound(kind, ms, volume), **self._carried()))
+        self.pieces.append(Piece("", self.style.lang, sound=sound, **self._carried()))
 
     def flush(self) -> None:
         text = " ".join(" ".join(self.text).split())
@@ -103,8 +111,8 @@ class _Reader:
         self.style = before
 
     def read(self, element) -> None:
-        """The words of `element` and its children: what speak, w, token, lookup, seq, par, audio
-        (an <audio src> is not fetched: its fallback text is read), amazon:domain, alexa:name and anything unknown give."""
+        """The words of `element` and its children: what speak, w, token, lookup, seq, par, amazon:domain,
+        alexa:name and anything unknown give."""
         if element.text:
             self.text.append(element.text)
         for child in element:
@@ -203,7 +211,7 @@ class _Reader:
         kind = (element.get("interpret-as") or "").lower()
         written = "".join(element.itertext())
         if kind == "expletive":
-            self.sound("beep", 350)
+            self.sound(Sound("beep", 350))
         elif self.frontend is None:
             LOG.warning("ssml: say-as %r needs a text frontend; reading %.60r as written", kind, written)
             self.text.append(written)
@@ -269,7 +277,18 @@ class _Reader:
 
     def _breath(self, element) -> None:
         ms = values.BREATH_MS.get((element.get("duration") or "medium").lower(), 350)
-        self.sound("breath", ms, values.volume(element.get("volume"), 1.0))
+        self.sound(Sound("breath", ms, values.volume(element.get("volume"), 1.0)))
+
+    def _audio(self, element) -> None:
+        """A sound of the voice, or the text inside. Any other source is not fetched."""
+        source = _SOUND.fullmatch(element.get("src") or "")
+        name = source and source[1].lower()
+        take = self.take_of(name) if name else None
+        if take is None:
+            self.read(element)
+        else:
+            volume = values.clamp(values.volume(element.get("soundLevel"), self.style.volume), 0.0, 2.0)
+            self.sound(Recording(f"sound:{name}", take.ms, volume, take=take))
 
     def _emotion(self, element) -> None:
         manner = manner_of(element.get("name"), element.get("intensity"))
@@ -300,7 +319,7 @@ _TAGS: dict[str, Callable[[_Reader, ET.Element], None]] = {
     "token": _Reader.read,
     "lookup": _Reader.read,
     "mark": _Reader._mark,
-    "audio": _Reader.read,
+    "audio": _Reader._audio,
     "seq": _Reader.read,
     "par": _Reader.read,
     "media": _Reader._edge,
@@ -363,12 +382,15 @@ def _plain(ssml: str, lang: str | None) -> list[Piece]:
 
 
 def parse_ssml(ssml: str, lang: str | None = None,
-               frontend: TextFrontend | None = None, symbols: bool = True) -> list[Piece]:
+               frontend: TextFrontend | None = None, symbols: bool = True,
+               take_of: Callable[[str], Take | None] | None = None) -> list[Piece]:
     """Read `ssml` into pieces to synthesise one after another.
 
     `frontend` reads each ``<say-as>`` with :meth:`scriptconv.frontend.TextFrontend.say_as`, in
     the language in force at the element. Without a frontend, a ``<say-as>`` reads as written.
     A voice with no symbol input sets `symbols` to False, and a ``<phoneme>`` then reads its written word.
+    `take_of` gives the recording of a sound of the voice, for each ``<audio src="sound:laugh">`` in turn. The text
+    inside is read for a sound that it answers ``None`` for, and for every sound when it is not given.
 
     Silence after the last piece is dropped, and so is the pause an opening
     <p> or <s> implies. A <break> before the first words is kept: a story
@@ -385,7 +407,7 @@ def parse_ssml(ssml: str, lang: str | None = None,
     except (expat.ExpatError, ET.ParseError, ValueError) as error:
         LOG.info("ssml: not well-formed (%s); reading the text without it", error)
         return _plain(ssml, lang)
-    reader = _Reader(lang, frontend, symbols)
+    reader = _Reader(lang, frontend, symbols, take_of)
     try:
         reader.visit(root)
         reader.flush()
