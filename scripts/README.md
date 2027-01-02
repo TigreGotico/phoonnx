@@ -19,4 +19,3 @@ Run each script from the repository root. These scripts are not part of the inst
 | `conversion/` | conversion | Exports upstream checkpoints to the phoonnx ONNX format. See [conversion/README.md](conversion/README.md). |
 | `card_examples/` | other | Renders the onnxruntime example of a model card. `model_card.py` uses it. |
 | `model_card.py` | other | Renders the Hugging Face model card of a phoonnx or Piper voice. It reads `model_card_provenance.json`. |
-| `split_mirrors.py` | other | Plans the split of a mirror repository into one Hugging Face repository for each model. |

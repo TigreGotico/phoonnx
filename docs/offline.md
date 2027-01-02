@@ -113,6 +113,8 @@ All files of one voice come from the same snapshot, so a model and its config al
 <file> of <repo> at commit <commit> is not in the hub cache, and the hub cannot be reached. The cached snapshot of that commit is incomplete, as after an interrupted download, so phoonnx does not mix it with another commit. A download while online repairs it.
 ```
 
+A voice that an old release cached under a `Phoonnx/phoonnx-*` repository downloads again from its own repository.
+
 A later release can also name a file that no cached snapshot holds, for example the native `phoonnx.json` config of a voice. Offline, that voice then fails with the error of the previous section, which names the file. So after an upgrade, load each voice once while online. A download while online fetches only the files that changed.
 
 For servers and containers, [Deployment](deployment.md) shows how to keep the cache on a volume and prefetch voices before the server starts.

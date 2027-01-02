@@ -757,9 +757,7 @@ def synthesise_voice(record: dict, entry: dict, sentences: list, args) -> None:
     model = HF_URL.match(entry["model_url"].split("?")[0])
     if model:
         from huggingface_hub import try_to_load_from_cache
-        from phoonnx.downloads import fetch_source
-        repo_id, revision, filename = fetch_source(model["repo"], model["rev"], model["path"])
-        path = try_to_load_from_cache(repo_id, filename, revision=revision)
+        path = try_to_load_from_cache(model["repo"], model["path"], revision=model["rev"])
         if isinstance(path, str) and "/snapshots/" in path:
             record["snapshot"] = path.split("/snapshots/")[1].split("/")[0]
     # Engines that draw noise in numpy read `seed` from the call's extra parameters; the
