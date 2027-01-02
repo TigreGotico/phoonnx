@@ -103,9 +103,8 @@ This voice reads characters. No model runs: `prepare` gives the model input.
 
 ### Another mark at the end
 
-A model learns the melody of a mark from the sentences of its training that end with it. A voice with few
-exclamations can end them on a rise, as a question does. This hook gives the model other symbols in place of the
-last mark, and its table is an option:
+This hook gives the model other symbols in place of the last mark of an utterance. Its table is an option, so one
+hook serves each voice that reads a mark better as another:
 
 ```python
 >>> def final_marks(symbols, context, table):
@@ -119,7 +118,7 @@ last mark, and its table is an option:
 ```
 
 - The last symbol of an utterance is not always the end of a sentence: an SSML tag inside a sentence also ends one.
-- The symbols of the utterance and the alignments show the marks that the model got, `.` and `!`.
+- `Utterance.symbols` and the alignments show the marks that the model got, `.` and `!`.
 - A voice with a value for each symbol refuses this hook with `HookError`, because it adds a symbol.
 
 ## How a package registers a hook

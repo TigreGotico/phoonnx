@@ -106,7 +106,7 @@ test = [
     # tests/train/test_segment_map.py cuts segments with its segment_spans();
     # 3.0 puts a tone on its tone-bearing segment as four features
     "phonematcher>=3.3.0a1",
-    "o2i-lexicons>=0.15.1a1",
+    "o2i-lexicons>=0.20.3a1",
     "arbtok>=0.0.3a2",
     # >=1.0.1a1: the first alpha that imports with text2spoken>=0.0.2a297
     "euskaphone>=1.0.1a1",
@@ -389,8 +389,9 @@ za = ["epitran"]
 zu = ["epitran"]
 cjk = ["pykakasi>=2.3.0", "spacy-pkuseg"]
 
-# multilingual data-driven IPA backend (hundreds of language specs)
-o2i = ["orthography2ipa>=12.1.0a2", "o2i-lexicons>=0.15.1a1"]
+# multilingual data-driven IPA backend (hundreds of language specs).
+# o2i-lexicons 0.20 needs orthography2ipa 12.5, so the two floors rise together.
+o2i = ["orthography2ipa>=12.5.1a2", "o2i-lexicons>=0.20.3a1"]
 
 # runtime deps for zero-shot voice cloning (reference loading + resampling)
 cloning = ["soundfile", "scipy"]
@@ -432,7 +433,7 @@ all = [
     "pycotovia>=0.4.0a1",
     "pykakasi>=2.3.0", "spacy-pkuseg",
     "soundfile", "scipy",
-    "orthography2ipa>=12.1.0a2", "o2i-lexicons>=0.15.1a1", "arbtok>=0.0.3a2", "euskaphone>=1.0.1a1",
+    "orthography2ipa>=12.5.1a2", "o2i-lexicons>=0.20.3a1", "arbtok>=0.0.3a2", "euskaphone>=1.0.1a1",
     "pydub",
     "audioop-lts; python_version >= '3.13'",
     # Indic Parler needs the compiled reader, and the image installs `all`
