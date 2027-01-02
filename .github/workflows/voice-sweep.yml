@@ -53,7 +53,7 @@ jobs:
           persist-credentials: false  # later steps run packages and model files from outside
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'  # misaki declares Python <3.13
+          python-version: '3.15'  # misaki declares Python <3.13
       - name: Free disk space  # the largest voice of the default list downloads 13.3 GB
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
