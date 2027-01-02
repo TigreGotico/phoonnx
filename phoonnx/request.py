@@ -1,9 +1,8 @@
 """The engine request of one id sequence: what ``BaseOnnxAdapter.synthesize`` reads.
 
-Later layers of the parameters win: the adapter's defaults, the config's ``inference`` block,
-``engine_params``, the call's scales, then its ``extra``. An unset scale is skipped, and a
-``None`` in ``engine_params`` or ``extra`` wins. The speed keys of the engine, the reference
-clip, ``exaggeration``, ``temperature`` and ``top_p`` are set on top of that. ``defaults`` is ``adapter.default_params()``, which the voice reads once. ``model_path``
+The parameters are those of :func:`phoonnx.settings.call_settings`. The speed keys of the
+engine, the reference clip, ``exaggeration``, ``temperature`` and ``top_p`` are set on top.
+``defaults`` is ``adapter.default_params()``, which the voice reads once. ``model_path``
 names the voice in an error.
 """
 from pathlib import Path
@@ -15,35 +14,12 @@ import onnxruntime
 from phoonnx.config import SpeakerReference, SynthesisConfig, VoiceConfig, spoken_lang_id
 from phoonnx.engines.base import AdapterSynthesisRequest, BaseOnnxAdapter
 from phoonnx.reference_audio import load_reference_audio
+from phoonnx.settings import call_settings, voice_settings
 from phoonnx.ssml.pieces import Piece
 
 
 def _voice_name(model_path: Optional[str]) -> str:
     return Path(model_path).stem if model_path else "<voice>"
-
-
-def voice_params(config: VoiceConfig, defaults: Mapping[str, Any]) -> Dict[str, Any]:
-    """The voice's own engine parameters before a call: the adapter's defaults, then the
-    config's ``inference`` block, then ``engine_params``. An unset ``inference`` scale is
-    skipped; a ``None`` in ``engine_params`` wins."""
-    inference = {"noise_scale": config.noise_scale,
-                 "length_scale": config.length_scale,
-                 "noise_w_scale": config.noise_w_scale}
-    return {**defaults,
-            **{key: value for key, value in inference.items() if value is not None},
-            **config.engine_params}
-
-
-def call_params(config: VoiceConfig, defaults: Mapping[str, Any],
-                syn_config: SynthesisConfig) -> Dict[str, Any]:
-    """:func:`voice_params`, then the call's scales, then its ``extra``. An unset scale is
-    skipped; a ``None`` in ``extra`` wins."""
-    scales = {"noise_scale": syn_config.noise_scale,
-              "length_scale": syn_config.length_scale,
-              "noise_w_scale": syn_config.noise_w_scale}
-    return {**voice_params(config, defaults),
-            **{key: value for key, value in scales.items() if value is not None},
-            **syn_config.extra}
 
 
 def speaker_id(config: VoiceConfig, adapter: BaseOnnxAdapter, speaker: Optional[Union[int, str]],
@@ -109,19 +85,16 @@ def native_pitch(config: VoiceConfig, adapter: BaseOnnxAdapter, session: onnxrun
     """The engine's own pitch keys for a piece's ``<prosody pitch>`` and ``range``, and
     whether they make the pitch shift (else it is left to the finished audio).
 
-    The keys build on the engine's defaults, the voice's ``engine_params``, then the call's
-    ``extra``. The range is applied first, then
-    the shift. The part of the pitch that ``vocal-tract-length`` asks for is never sent to
-    the engine: it moves the formants too, which only the audio shift does.
+    The keys build on the parameters of the call. The range is applied first, then the shift.
+    The part of the pitch that ``vocal-tract-length`` asks for is never sent to the engine:
+    it moves the formants too, which only the audio shift does.
     """
     # pitch and tract are each within +-12 st, so their difference can reach 24
     semitones = max(-12.0, min(12.0, piece.pitch - piece.tract))
     pitch_range = piece.pitch_range
     if not semitones and pitch_range == 1.0:
         return {}, False
-    # Not call_params(): the pitch hooks get no inference block and no call scales.
-    params = {**defaults,
-              **config.engine_params, **base.extra}
+    params = call_settings(config, defaults, base)
     speaker = _pitch_speaker(config, adapter, base)
     keys: Dict[str, Any] = {}
     if pitch_range != 1.0:
@@ -147,19 +120,20 @@ def _set_speed_keys(config: VoiceConfig, adapter: BaseOnnxAdapter, params: Dict[
     # still scales a speed the voice config names: the configured speed is the
     # voice's normal pace, and the call's change is relative to the voice's own
     # length scale. A speed the call names wins outright.
+    named = {key for key, value in config.engine_params.items() if value is not None}
+    asked = {key for key, value in syn_config.extra.items() if value is not None}
     if "length_scale" in params:
-        named, extra = config.engine_params, syn_config.extra
         own = adapter.length_scale_params(params["length_scale"])
         params.update({key: value for key, value in own.items()
-                       if key not in named and key not in extra})
+                       if key not in named and key not in asked})
         base = 1.0 if voice_length is None else voice_length
         if params["length_scale"] != base:
             normal = adapter.length_scale_params(base)
-            params.update({key: float(named[key]) * value / normal[key]
+            params.update({key: float(config.engine_params[key]) * value / normal[key]
                            for key, value in own.items()
-                           if key in named and key not in extra and normal.get(key)
-                           and isinstance(named[key], (int, float))
-                           and not isinstance(named[key], bool)})
+                           if key in named and key not in asked and normal.get(key)
+                           and isinstance(config.engine_params[key], (int, float))
+                           and not isinstance(config.engine_params[key], bool)})
 
 
 def build_request(
@@ -176,8 +150,8 @@ def build_request(
         [phoneme_ids_array.shape[1]], dtype=np.int64
     )
     # The voice's own length scale, before the call changes it
-    voice_length = voice_params(config, defaults).get("length_scale")
-    params = call_params(config, defaults, syn_config)
+    voice_length = voice_settings(config, defaults).get("length_scale")
+    params = call_settings(config, defaults, syn_config)
     _set_speed_keys(config, adapter, params, voice_length, syn_config)
     # Voice cloning: hand the cloning adapter the reference clip and — for
     # in-context engines (ZipVoice) — the prompt tokens of its transcription.

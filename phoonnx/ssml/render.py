@@ -11,6 +11,7 @@ from phoonnx import audio_fx
 from phoonnx.audio import AudioChunk, PhonemeAlignment, stretched_counts
 from phoonnx.config import SynthesisConfig, spoken_lang_id
 from phoonnx.request import native_pitch
+from phoonnx.settings import call_settings
 from phoonnx.ssml.pieces import Mark, Piece
 
 if TYPE_CHECKING:
@@ -29,20 +30,17 @@ class Renderer:
                  include_alignments: bool, on_mark: Optional[Callable[[str, float], None]],
                  seed: Optional[int]):
         self.voice = voice
-        self.base = base
         self.post = post
         self.include_alignments = include_alignments
         self.on_mark = on_mark
         self.seed = seed
-        base_length = base.length_scale
-        if base_length is None:
-            # Unlike call_params(), a None in engine_params falls through, and extra is not read.
-            base_length = voice.config.engine_params.get("length_scale")
-        if base_length is None:
-            base_length = voice.config.length_scale
-        if base_length is None:
-            base_length = voice._engine_defaults.get("length_scale", 1.0)
-        self.base_length = base_length
+        base_length = call_settings(voice.config, voice._engine_defaults, base).get("length_scale")
+        self.base_length = 1.0 if base_length is None else base_length
+        if "length_scale" in base.extra:
+            # the pieces carry the length in the field, where a rate scales it
+            base = replace(base, length_scale=self.base_length,
+                           extra={key: value for key, value in base.extra.items() if key != "length_scale"})
+        self.base = base
         # The language of the text where the markup says none: the caller's, which an engine
         # that is told the tag may also get as SynthesisConfig.language, else the voice's.
         asked = base.language if voice.takes_language(base.language) else None

@@ -20,21 +20,11 @@ from phoonnx.encoders import Utterance
 from phoonnx.engines.base import BaseOnnxAdapter
 from phoonnx.errors import NonFiniteAudioError
 from phoonnx.reference_audio import load_reference_audio
+from phoonnx.settings import call_settings, voice_settings
 from phoonnx.util import LOG
 
 if TYPE_CHECKING:
     from phoonnx.voice import TTSVoice
-
-
-def voice_length_scale(config: VoiceConfig, defaults: Mapping[str, Any]) -> Any:
-    """The voice's own length scale, the one a call's is measured against: the voice's
-    ``engine_params``, then its ``inference`` block, then the engine's default, then 1."""
-    # Unlike voice_params(), a None in engine_params falls through to the next layer, and the last value is 1.
-    for value in (config.engine_params.get("length_scale"), config.length_scale,
-                  defaults.get("length_scale")):
-        if value is not None:
-            return value
-    return 1.0
 
 
 def pace_stretch(voice: "TTSVoice", syn_config: SynthesisConfig) -> float:
@@ -43,21 +33,25 @@ def pace_stretch(voice: "TTSVoice", syn_config: SynthesisConfig) -> float:
     Only an engine without pace control, or one that sets ``PACE_BY_STRETCH``, is
     stretched, and the latter not when the call names the engine's own speed key. The
     factor is the call's length scale (``extra`` first, then ``length_scale``) over the
-    voice's own (:func:`voice_length_scale`), within 0.5 to 2.
+    voice's own (:func:`phoonnx.settings.voice_settings`, else 1), within 0.5 to 2.
 
     It takes the voice because the adapter and its defaults are read only for a stretch.
     """
     if not syn_config.audio.stretch_pace:
         return 1.0
+    asked = {key for key, value in syn_config.extra.items() if value is not None}
     if voice.adapter.PACE_CONTROL and (
             not voice.adapter.PACE_BY_STRETCH
-            or any(key in syn_config.extra for key in voice.adapter.length_scale_params(1.0))):
+            or any(key in asked for key in voice.adapter.length_scale_params(1.0))):
         return 1.0
-    call = syn_config.extra.get("length_scale", syn_config.length_scale)
+    call = syn_config.extra.get("length_scale")
+    if call is None:
+        call = syn_config.length_scale
     if call is None:
         return 1.0
     try:
-        factor = float(call) / float(voice_length_scale(voice.config, voice._engine_defaults))
+        own = voice_settings(voice.config, voice._engine_defaults).get("length_scale")
+        factor = float(call) / float(1.0 if own is None else own)
     except (TypeError, ValueError, ZeroDivisionError):
         return 1.0
     if not np.isfinite(factor) or factor <= 0 or abs(factor - 1.0) < 1e-3:
@@ -76,7 +70,7 @@ def with_params(syn_config: SynthesisConfig, utterance: Utterance) -> SynthesisC
 
 def level_engine_audio(audio: np.ndarray, config: VoiceConfig, adapter: BaseOnnxAdapter,
                        syn_config: SynthesisConfig, model_path: Optional[str],
-                       stretch: float = 1.0) -> np.ndarray:
+                       stretch: float = 1.0, *, defaults: Mapping[str, Any]) -> np.ndarray:
     """The engine's *audio* levelled, scaled by ``syn_config.audio.volume`` and clipped to [-1, 1].
 
     One channel of samples is first time-stretched by *stretch* (:func:`pace_stretch`).
@@ -94,8 +88,7 @@ def level_engine_audio(audio: np.ndarray, config: VoiceConfig, adapter: BaseOnnx
     audio = level_audio(audio, syn_config, config.sample_rate)
     volume = syn_config.audio.volume
     if isinstance(adapter, BaseOnnxAdapter):
-        # Not call_params(): no adapter defaults, inference block or call scales reach output_gain.
-        volume *= adapter.output_gain({**config.engine_params, **syn_config.extra})
+        volume *= adapter.output_gain(call_settings(config, defaults, syn_config))
     if volume == 1.0:
         return np.clip(audio, -1.0, 1.0).astype(np.float32, copy=False)
     # A new array, so the clip writes into it. asarray: a 0-d audio times a float is a scalar.

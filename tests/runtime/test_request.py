@@ -64,11 +64,11 @@ def test_each_later_layer_of_the_parameters_wins():
 @pytest.mark.parametrize("engine_params, call, expected", [
     ({}, SynthesisConfig(), 0.2),
     ({"noise_scale": 0.3}, SynthesisConfig(), 0.3),
-    ({"noise_scale": None}, SynthesisConfig(), None),
+    ({"noise_scale": None}, SynthesisConfig(), 0.2),
     ({"noise_scale": 0.3}, SynthesisConfig(noise_scale=0.5), 0.5),
-    ({}, SynthesisConfig(extra={"noise_scale": None}), None),
+    ({}, SynthesisConfig(extra={"noise_scale": None}), 0.2),
 ])
-def test_a_none_wins_and_an_unset_scale_is_skipped(engine_params, call, expected):
+def test_a_none_is_not_set_at_any_level_above_the_defaults(engine_params, call, expected):
     config = voice_config(engine_params=engine_params, noise_scale=0.2)
     assert request(config, call, {"noise_scale": 0.1}).params["noise_scale"] == expected
 

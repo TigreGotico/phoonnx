@@ -131,7 +131,7 @@ class TTSVoice:
                 phoneme_lengths=np.array([1], dtype=np.int64),
                 speaker_id=0,
                 language_id=0,
-                # Not voice_params(): the adapter's defaults only, with no inference block or engine_params.
+                # the adapter's defaults only
                 params=dict(self._engine_defaults),
             )
             self.adapter.synthesize(request, self.session)
@@ -369,7 +369,8 @@ class TTSVoice:
                 yield AudioChunk(sample_rate=self.config.sample_rate, sample_width=2,
                                  sample_channels=1, phonemes=phonemes, phoneme_ids=ids,
                                  audio_float_array=level_engine_audio(
-                                     part.audio, self.config, self.adapter, config, self.model_path))
+                                     part.audio, self.config, self.adapter, config, self.model_path,
+                                     defaults=self._engine_defaults))
                 phonemes, ids = [], []
 
     def render(self, utterance: Utterance, config: Optional[SynthesisConfig] = None, *,
@@ -411,7 +412,8 @@ class TTSVoice:
             text=utterance.text)
 
         spoken = np.size(audio)
-        audio = level_engine_audio(audio, self.config, self.adapter, syn_config, self.model_path, factor)
+        audio = level_engine_audio(audio, self.config, self.adapter, syn_config, self.model_path, factor,
+                                   defaults=self._engine_defaults)
 
         # VC and SR each change the rate of the samples, so the chunk must
         # report the rate that came back with them, not the voice's native one
