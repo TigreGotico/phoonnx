@@ -10,10 +10,10 @@ import pytest
 from phoonnx import audio_fx
 from phoonnx.ssml import parse_ssml
 from phoonnx.ssml.pieces import Breaths, Mark, Sound
-from unittest.mock import MagicMock
 
 from phoonnx.voice import AudioChunk, TTSVoice
 from phoonnx.xsampa import xsampa_to_ipa
+from tests.harness.fake_engine import FakeAdapter
 
 SR = 22050
 
@@ -151,7 +151,7 @@ class _Config:
 
 class _Voice(TTSVoice):
     frontend = None  # no phonemizer: these documents hold no say-as but an expletive
-    adapter = MagicMock()
+    adapter = FakeAdapter()
     _engine_defaults = {}
     session = object()
 

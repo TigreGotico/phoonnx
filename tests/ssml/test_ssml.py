@@ -11,9 +11,9 @@ import pytest
 from phoonnx.config import SynthesisConfig, AudioPost
 from phoonnx.ssml import SUPPORTED_TAGS, Piece, looks_like_ssml, parse_ssml, strip_ssml
 from phoonnx.ssml.reader import _TAG
-from unittest.mock import MagicMock
 
 from phoonnx.voice import AudioChunk, TTSVoice
+from tests.harness.fake_engine import FakeAdapter
 
 # -- reading the markup -------------------------------------------------------------------
 
@@ -139,7 +139,7 @@ class RecordingVoice(TTSVoice):
     """A voice whose synthesize() records the text and settings instead of running a model."""
 
     frontend = None  # no phonemizer: these documents hold no say-as
-    adapter = MagicMock()
+    adapter = FakeAdapter()
     _engine_defaults = {}
     session = object()
 
@@ -224,7 +224,7 @@ def test_silence_before_speech_uses_the_speech_rate():
 
     class _Voice(TTSVoice):
         frontend = None  # no phonemizer: the document holds no say-as
-        adapter = MagicMock()
+        adapter = FakeAdapter()
         _engine_defaults = {}
         session = object()
 
