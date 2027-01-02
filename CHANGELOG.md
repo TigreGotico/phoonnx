@@ -1,5 +1,13 @@
 # Changelog
 
+## [19.0.0a1](https://github.com/TigreGotico/phoonnx/tree/19.0.0a1) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/18.0.0a1...19.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: remove the route through a cached mirror repository [\#1829](https://github.com/TigreGotico/phoonnx/pull/1829) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [18.0.0a1](https://github.com/TigreGotico/phoonnx/tree/18.0.0a1) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/17.0.0a1...18.0.0a1)
