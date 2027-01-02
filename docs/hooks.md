@@ -158,7 +158,8 @@ hook serves each voice that reads a mark better as another:
 
 eSpeak misreads some English words: it gives `husband` the `s` of `sit`, and `algorithm` the `th` of `thin`.
 `correct` of `scriptconv_copyleft.espeak_corrections` gives these words their right phonemes. It needs the text and the
-phonemes of an utterance, and a symbols hook has both. Its English words are for two eSpeak voices, `en-us` and `en-gb-x-rp`:
+phonemes of an utterance, and a symbols hook has both. The function is in scriptconv-copyleft 0.9.0a1 and later. Its
+English words are for two eSpeak voices, `en-us` and `en-gb-x-rp`:
 
 ```text
 from scriptconv_copyleft.espeak_corrections import correct

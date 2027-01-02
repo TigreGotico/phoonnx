@@ -9,7 +9,6 @@ from phoonnx.config import SynthesisConfig
 from phoonnx.errors import HookError
 from tests.runtime.test_hooks import voice
 
-pytest.importorskip("scriptconv_copyleft.espeak_corrections.en")  # the releases before the English words have no such module
 pytestmark = pytest.mark.skipif(not shutil.which("espeak-ng"), reason="needs the espeak-ng program")
 
 PAGE = Path(__file__).resolve().parents[2] / "docs" / "hooks.md"
