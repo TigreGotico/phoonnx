@@ -39,7 +39,7 @@ VOICE_MEMBERS = ["adapter", "encoder", "frontend", "load", "model_path", "phonem
 # parameter (leading underscore) is not part of the API.
 SIGNATURES = {
     "load": "(model_path, config_path=None, vocab_path=None, tokenizer_config_path=None, phonemes_txt=None, "
-            "phoneme_map=None, lang_code=None, phoneme_type_str=None, alphabet_str=None, engine_params=None, "
+            "lang_code=None, phoneme_type_str=None, alphabet_str=None, engine_params=None, "
             "providers=None, warmup=False, phonemizer_lang=None, threads=None, frontend=None)",
     "phonemize": "(self, text, lang=None)",
     "prepare": "(self, text, config=None)",
