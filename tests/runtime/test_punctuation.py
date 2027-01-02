@@ -18,6 +18,7 @@ import numpy as np
 import pytest
 
 from phoonnx.config import Alphabet, SynthesisConfig, VoiceConfig
+from phoonnx.formats import LoadRequest, PiperLoader
 from phoonnx.encoders import stages_of
 from phoonnx.reading import iter_phonemes, with_voice_defaults
 from phoonnx.tokenizer import DEFAULT_IPA_PHONEME_ID_MAP
@@ -215,7 +216,7 @@ class TestPhoonnxPiperSideCars:
     def test_published_side_car_has_no_punctuation(self):
         # the published OpenVoiceOS phoonnx sv-SE voice, loaded through its side-car
         config = json.loads(SIDE_CAR.read_text(encoding="utf-8"))
-        assert VoiceConfig.is_piper(config)
+        assert PiperLoader.detect(LoadRequest(config=config))
         voice_config, ids = synthesis_ids(config, "Hej, hur mår du? Bra! Tack.")
         assert voice_config.keep_punctuation is False
         punctuation = {config["phoneme_id_map"][p][0] for p in ",.?!"}

@@ -20,6 +20,7 @@ from phoonnx.engines import get_adapter, detect_engine
 from phoonnx.engines.styletts2 import StyleTTS2Adapter
 from phoonnx.engines.base import AdapterSynthesisRequest
 from phoonnx.config import VoiceConfig
+from phoonnx.formats import LoadRequest, PhoonnxLoader
 
 VOICE_INDEX = json.loads(
     (Path(__file__).parent.parent.parent / "phoonnx" / "voice_index" / "styletts2.json").read_text()
@@ -154,7 +155,7 @@ def test_kittentts_config_is_canonical_phoonnx_shape():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     cfg_dict = mod.build_config("nano-0.1")
-    assert VoiceConfig.is_phoonnx(cfg_dict)
+    assert PhoonnxLoader.detect(LoadRequest(config=cfg_dict))
     cfg = VoiceConfig.from_dict(cfg_dict)
     assert cfg.engine.value == "styletts2"
     assert cfg.sample_rate == 24000

@@ -5,6 +5,7 @@ tokenization, including models that differ from the phoonnx defaults (e.g. MMS /
 matcha use no BOS/EOS). The native config must carry the tokenizer flags.
 """
 from phoonnx.config import VoiceConfig
+from phoonnx.formats import LoadRequest, PiperLoader
 
 
 def _ids(vc):
@@ -72,7 +73,7 @@ def test_canonical_coqui_config_with_espeak_map_is_not_piper():
         "phoneme_id_map": {"_": 0, " ": 10, "l": 33, "s": 40, "ˈɔ": 125, "ʎ": 46},
         "pad": "_", "blank": "_",
     }
-    assert VoiceConfig.is_piper(cfg) is False
+    assert PiperLoader.detect(LoadRequest(config=cfg)) is False
     vc = VoiceConfig.from_dict(cfg)
     from phoonnx.config import Engine, PhonemeType
     assert vc.engine == Engine.COQUI
@@ -89,7 +90,7 @@ def test_piper_map_still_detected_as_piper():
         "phoneme_id_map": {"_": [0], "a": [3], "b": [4], " ": [7]},
         "espeak": {"voice": "ca"},
     }
-    assert VoiceConfig.is_piper(cfg) is True
+    assert PiperLoader.detect(LoadRequest(config=cfg)) is True
 
 
 def test_native_roundtrip_preserves_hop_length():

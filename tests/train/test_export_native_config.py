@@ -14,6 +14,7 @@ import pytest
 import torch
 
 from phoonnx.config import VoiceConfig
+from phoonnx.formats import LoadRequest, PhoonnxLoader
 from phoonnx.engines import detect_engine
 from phoonnx.voice import TTSVoice
 from phoonnx_train.engines import get_engine
@@ -60,7 +61,7 @@ def _export(engine_name: str, tmp_path: Path, training_config: dict) -> Path:
 
 def _assert_loads_with_training_facts(config_file: Path) -> None:
     written = json.loads(config_file.read_text(encoding="utf-8"))
-    assert VoiceConfig.is_phoonnx(written)
+    assert PhoonnxLoader.detect(LoadRequest(config=written))
     loaded = VoiceConfig.from_dict(written)
     assert loaded.phoneme_type.value == TRAINING_CONFIG["phoneme_type"]
     assert loaded.alphabet.value == TRAINING_CONFIG["alphabet"]
