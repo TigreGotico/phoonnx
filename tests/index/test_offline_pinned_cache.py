@@ -312,6 +312,13 @@ class TestOneSnapshotPerVoice(_Cache):
             self.assertIsNone(_cached_path(url(self.PAULA)))
         self.assertEqual(self.warnings(), [])
 
+    def test_a_pinned_snapshot_with_only_another_voice_leaves_the_fallback_open(self):
+        self.snapshot(OLD, {self.GRAPH: b"graph-old", self.ALBA: b"alba-old"}, mtime=1000)
+        self.snapshot(NEW, {self.ANNA: b"anna-new"}, mtime=2000)
+        with downloads._voice_scope(self.voice(self.ALBA)):
+            self.assertEqual(_hf_fetch(url(self.GRAPH)).read_bytes(), b"graph-old")
+            self.assertEqual(_hf_fetch(url(self.ALBA)).read_bytes(), b"alba-old")
+
     def test_disk_size_measures_the_files_of_one_snapshot(self):
         # graph-old is 9 bytes, the newer graph-mid 99, alba-old 5: the voice is 14 bytes
         self.snapshot(OLD, {self.GRAPH: b"g" * 9, self.ALBA: b"a" * 5}, mtime=1000)
