@@ -192,10 +192,10 @@ class PhoonnxTTSPlugin(TTS):
                 return int(spk)
             smap = voice_info.config.speaker_id_map
             if spk in smap:
-                return smap[spk]
+                return int(smap[spk])
             bare = spk.split("/")[-1]
             if bare in smap:
-                return smap[bare]
+                return int(smap[bare])
             LOG.warning(f"Unknown speaker '{spk}' for voice "
                         f"{voice_info.voice_id}; known speakers: "
                         f"{sorted(smap.keys())}")

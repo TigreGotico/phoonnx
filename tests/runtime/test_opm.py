@@ -548,6 +548,13 @@ class TestSpeakerSelection(unittest.TestCase):
         self.assertEqual(
             self._speaker_id_for({"speaker": "central/elia"}, self.CAT_MAP), 3)
 
+    def test_a_float_or_bool_id_of_the_speaker_map_is_an_integer_id(self):
+        for speaker in ("a", "central/a", "b"):
+            with self.subTest(speaker=speaker):
+                got = self._speaker_id_for({"speaker": speaker}, {"a": 1.0, "b": True})
+                self.assertIs(type(got), int)
+                self.assertEqual(got, 1)
+
     def test_unknown_speaker_name_is_none(self):
         self.assertIsNone(
             self._speaker_id_for({"speaker": "nope"}, self.CAT_MAP))
