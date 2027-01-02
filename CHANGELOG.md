@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.11.0a2](https://github.com/TigreGotico/phoonnx/tree/15.11.0a2) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.11.0a1...15.11.0a2)
+
+**Merged pull requests:**
+
+- refactor: the phonetic spellings are the spellings step of scriptconv; no packaged table [\#1809](https://github.com/TigreGotico/phoonnx/pull/1809) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.11.0a1](https://github.com/TigreGotico/phoonnx/tree/15.11.0a1) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.10.2a1...15.11.0a1)
@@ -332,10 +340,6 @@
 ## [15.4.0a1](https://github.com/TigreGotico/phoonnx/tree/15.4.0a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/phoonnx/compare/15.3.5a13...15.4.0a1)
-
-**Merged pull requests:**
-
-- feat\(engines\): one text chunker, each engine gives its limit [\#1691](https://github.com/TigreGotico/phoonnx/pull/1691) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [15.3.5a13](https://github.com/TigreGotico/phoonnx/tree/15.3.5a13) (2026-12-31)
 
