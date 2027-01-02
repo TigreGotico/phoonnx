@@ -508,6 +508,35 @@ class TestRenamedOptions(unittest.TestCase):
         self.assertNotIn("ref_wav", ctxt.synth_kwargs)
         self.assertNotIn("#", ctxt.tts_id)
 
+    def test_an_old_key_beside_an_empty_one_name_is_reported(self):
+        for empty in ("", None):
+            with self.subTest(empty=empty):
+                errors, cfg, _ = self._run({"ref_wav": "/tmp/old.wav", "speaker_reference": empty})
+                self.assertEqual(errors, ["`ref_wav` is not read: use `speaker_reference`"])
+                self.assertIsNone(cfg.reference)
+        errors, _, _ = self._run({"providers": ["ROCMExecutionProvider"], "onnx_providers": []})
+        self.assertEqual(errors, ["`providers` is not read: use `onnx_providers`"])
+        plugin, _ = _make_plugin(voices=[_FakeVoiceInfo("OpenVoiceOS/v")])
+        with patch.object(opm, "LOG") as log:
+            plugin._get_ctxt({"ref_wav": "x.wav", "speaker_reference": ""})
+        self.assertEqual([call.args[0] for call in log.error.call_args_list],
+                         ["`ref_wav` is not read: use `speaker_reference`"])
+
+    def test_an_old_key_beside_a_zero_or_false_one_name_is_silent(self):
+        errors, cfg, _ = self._run({"noise-scale": 0.2, "noise_scale": 0.0,
+                                    "enable_phonetic_spelling": True, "enable_phonetic_spellings": False})
+        self.assertEqual(errors, [])
+        self.assertEqual((cfg.noise_scale, cfg.phonetic_spellings), (0.0, False))
+
+    def test_a_request_is_not_told_to_send_a_config_option(self):
+        plugin, _ = _make_plugin(voices=[_FakeVoiceInfo("OpenVoiceOS/v")])
+        with patch.object(opm, "LOG") as log:
+            plugin._get_ctxt({"providers": ["CPUExecutionProvider"], "enable_phonetic_spelling": False})
+        self.assertEqual([call.args[0] for call in log.error.call_args_list], [
+            f"`{old}` is not read: `{new}` is a config option of the plugin and is not read from a request"
+            for old, new in (("providers", "onnx_providers"),
+                             ("enable_phonetic_spelling", "enable_phonetic_spellings"))])
+
     def test_get_tts_has_no_second_name_for_the_reference(self):
         params = inspect.signature(opm.PhoonnxTTSPlugin.get_tts).parameters
         self.assertEqual({"ref_wav", "ref_text", "ref_lang"} & set(params), set())

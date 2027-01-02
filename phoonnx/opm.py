@@ -52,11 +52,17 @@ RENAMED = {
 }
 
 
-def _report_renamed(options) -> None:
-    """Log one error for each old key of *options* whose new key is absent."""
+# Keys that only the plugin config takes: get_tts has no such argument.
+_CONFIG_ONLY = ("onnx_providers", "enable_phonetic_spellings")
+
+
+def _report_renamed(options, request: bool = False) -> None:
+    """Log one error for each old key of *options* whose new key is absent or empty."""
     for old, new in RENAMED.items():
-        if old in options and new not in options:
-            LOG.error(f"`{old}` is not read: use `{new}`")
+        if old in options and options.get(new) in (None, "", []):
+            hint = (f"`{new}` is a config option of the plugin and is not read from a request"
+                    if request and new in _CONFIG_ONLY else f"use `{new}`")
+            LOG.error(f"`{old}` is not read: {hint}")
 
 
 class PhoonnxTTSPlugin(TTS):
@@ -407,7 +413,7 @@ class PhoonnxTTSPlugin(TTS):
         """
         # The base class fills in the configured voice only when the key is absent.
         kwargs = dict(kwargs or {})
-        _report_renamed(kwargs)
+        _report_renamed(kwargs, request=True)
         if not kwargs.get("voice"):
             kwargs.pop("voice", None)
         ctxt = super()._get_ctxt(kwargs)
