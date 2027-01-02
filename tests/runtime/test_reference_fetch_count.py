@@ -12,6 +12,16 @@ from phoonnx.config import AudioPost, SpeakerReference, SynthesisConfig
 from phoonnx.postprocess import PostProcessing, write_wav_file
 from phoonnx.request import build_request
 from phoonnx.voice import TTSVoice, Utterance
+from tests.harness.fake_engine import FakeAdapter
+
+
+class _NoPaceAdapter(FakeAdapter):
+    PACE_CONTROL = False
+    takes_symbols = False
+
+    def default_params(self):
+        return {}
+
 
 URL = "https://example.org/ref.wav"
 
@@ -33,9 +43,7 @@ def _voice():
     v = TTSVoice.__new__(TTSVoice)
     v.config = MagicMock(sample_rate=22050, engine_params={}, lang_id_map={}, noise_scale=None,
                          length_scale=None, noise_w_scale=None, num_speakers=1)
-    v.adapter = MagicMock(PACE_CONTROL=False, takes_symbols=False)
-    v.adapter.default_params.return_value = {}
-    v.adapter.length_scale_params.return_value = {}
+    v.adapter = _NoPaceAdapter()
     v.phonetic_spellings = None
     v.session = None  # read by native_pitch, which no piece here needs
     return v

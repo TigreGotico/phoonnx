@@ -7,16 +7,25 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 import numpy as np
 
 from phoonnx import providers
+from phoonnx.engines.base import AdapterSynthesisResult
 from phoonnx.providers import (
     CACHE_DIR_ENV_VAR,
     CPU_PROVIDER,
     make_session,
 )
+from tests.harness.fake_engine import FakeAdapter
+
+
+class _SpyAdapter(FakeAdapter):
+    """The fake adapter, with its ``synthesize`` calls recorded."""
+
+    def __init__(self):
+        self.synthesize = Mock(wraps=self.synthesize)
 
 
 def _write_unicode_config(model_path: Path) -> str:
@@ -201,9 +210,8 @@ class TestTTSVoiceWarmup(unittest.TestCase):
         voice.config = MagicMock()
         voice.phonetic_spellings = None
         voice.phonemizer = MagicMock()
-        adapter = MagicMock()
-        adapter.default_params.return_value = {"noise_scale": 0.667}
-        adapter.synthesize.return_value = MagicMock(audio=np.zeros(4, dtype=np.float32))
+        adapter = _SpyAdapter()
+        adapter.synthesize.return_value = AdapterSynthesisResult(audio=np.zeros(4, dtype=np.float32))
         voice.adapter = adapter
         return voice
 
@@ -237,9 +245,8 @@ class TestTTSVoiceWarmup(unittest.TestCase):
             model_path = Path(tmp) / "model.onnx"
             _build_tiny_onnx_model(model_path)
 
-            fake_adapter = MagicMock(ENGINE=None)
-            fake_adapter.default_params.return_value = {}
-            fake_adapter.synthesize.return_value = MagicMock(audio=np.zeros(4, dtype=np.float32))
+            fake_adapter = _SpyAdapter()
+            fake_adapter.synthesize.return_value = AdapterSynthesisResult(audio=np.zeros(4, dtype=np.float32))
 
             with patch("phoonnx.loading.detect_engine", return_value=fake_adapter):
                 voice = TTSVoice.load(model_path=model_path, config_path=_write_unicode_config(model_path),
@@ -255,8 +262,7 @@ class TestTTSVoiceWarmup(unittest.TestCase):
             model_path = Path(tmp) / "model.onnx"
             _build_tiny_onnx_model(model_path)
 
-            fake_adapter = MagicMock(ENGINE=None)
-            fake_adapter.default_params.return_value = {}
+            fake_adapter = _SpyAdapter()
 
             with patch("phoonnx.loading.detect_engine", return_value=fake_adapter):
                 TTSVoice.load(model_path=model_path, config_path=_write_unicode_config(model_path),

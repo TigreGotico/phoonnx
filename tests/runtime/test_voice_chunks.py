@@ -22,6 +22,7 @@ from scriptconv.phonemizers.shami import ShamiPhonemizer
 
 from phoonnx.config import Alphabet, PhonemeType, SynthesisConfig, VoiceConfig
 from phoonnx.voice import TTSVoice
+from tests.harness.fake_engine import FakeAdapter
 
 
 def _unicode_voice(normalise: bool = False):
@@ -33,7 +34,7 @@ def _unicode_voice(normalise: bool = False):
     config = VoiceConfig(num_symbols=1, num_speakers=1, num_langs=1, sample_rate=22050,
                          lang_code="en", phoneme_type=PhonemeType.UNICODE, alphabet=Alphabet.UNICODE,
                          phonemizer_model=None, add_diacritics=False, keep_punctuation=False)
-    voice = TTSVoice(config=config, session=MagicMock(), adapter=MagicMock())
+    voice = TTSVoice(config=config, session=MagicMock(), adapter=FakeAdapter())
     voice.config.tokenizer = types.SimpleNamespace(tokenize=lambda phonemes: list(range(len(phonemes))))
     if not normalise:
         voice.phonemizer.normalizer = None
@@ -44,7 +45,7 @@ def _shami_voice():
     config = VoiceConfig(num_symbols=1, num_speakers=1, num_langs=1, sample_rate=22050,
                          lang_code="ar", phoneme_type=PhonemeType.SHAMI, alphabet=Alphabet.IPA,
                          phonemizer_model=None, add_diacritics=False, keep_punctuation=False)
-    voice = TTSVoice(config=config, session=MagicMock(), adapter=MagicMock())
+    voice = TTSVoice(config=config, session=MagicMock(), adapter=FakeAdapter())
     voice.config.tokenizer = types.SimpleNamespace(
         tokenize=lambda phonemes: list(range(len(phonemes))),
         tokenize_with_streams=lambda phonemes, streams: (list(range(len(phonemes))), streams))

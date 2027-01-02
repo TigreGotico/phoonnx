@@ -23,6 +23,7 @@ from phoonnx.encoders import stages_of
 from phoonnx.reading import iter_phonemes, with_voice_defaults
 from phoonnx.tokenizer import DEFAULT_IPA_PHONEME_ID_MAP
 from phoonnx.voice import TTSVoice
+from tests.harness.fake_engine import FakeAdapter
 
 SONGS = "Songs near this quiet river every morning, number 3."
 QUESTION = "Is it ready? Yes! We leave at 16:30; bring the bags: all of them."
@@ -48,7 +49,7 @@ def piper_config(**extra):
 
 def synthesis_ids(config: dict, text: str):
     voice_config = VoiceConfig.from_dict(json.loads(json.dumps(config)))
-    voice = TTSVoice(session=MagicMock(), config=voice_config, adapter=MagicMock())
+    voice = TTSVoice(session=MagicMock(), config=voice_config, adapter=FakeAdapter())
     return voice_config, [list(utterance.ids) for utterance in voice.prepare(
         text, SynthesisConfig(phonetic_spellings=False))]
 
@@ -172,7 +173,7 @@ class TestPreprocess:
             config, rows = _preprocess(tmp / "src", tmp / "out", rows=2)
             for text, row in rows.items():
                 voice_config = VoiceConfig.from_dict(json.loads(json.dumps(config)))
-                voice = TTSVoice(session=MagicMock(), config=voice_config, adapter=MagicMock())
+                voice = TTSVoice(session=MagicMock(), config=voice_config, adapter=FakeAdapter())
                 synth = [p for s, _, _ in iter_phonemes(
                     voice,                     text, Alphabet.GRAPHEMES, voice_config.alphabet,
                     stages_of(with_voice_defaults(voice.config, SynthesisConfig()))) for p in s]

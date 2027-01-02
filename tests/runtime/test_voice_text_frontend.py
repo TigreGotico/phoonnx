@@ -30,6 +30,7 @@ from text2spoken import normalize
 from phoonnx.encoders import stages_of
 from phoonnx.reading import with_voice_defaults
 from phoonnx.voice import TTSVoice
+from tests.harness.fake_engine import FakeAdapter
 
 ARABIC_DIGITS = "عندي 3 قطط."
 
@@ -55,7 +56,7 @@ def _voice(lang, phoneme_type=PhonemeType.UNICODE, alphabet=Alphabet.UNICODE,
                          lang_code=lang, phoneme_type=phoneme_type, alphabet=alphabet,
                          phonemizer_model=None, add_diacritics=add_diacritics,
                          keep_punctuation=keep_punctuation, diacritizer_model=diacritizer_model)
-    voice = TTSVoice(config=config, session=MagicMock(), adapter=MagicMock())
+    voice = TTSVoice(config=config, session=MagicMock(), adapter=FakeAdapter())
     voice.config.tokenizer = types.SimpleNamespace(
         tokenize=lambda phonemes: list(range(len(phonemes))),
         tokenize_with_streams=lambda phonemes, streams: (list(range(len(phonemes))), streams))
@@ -362,7 +363,7 @@ class TestOldConfigs(unittest.TestCase):
                                         "alphabet": "unicode",
                                         "phoneme_id_map": {"_": [0], "a": [1], "b": [2]},
                                         "audio": {"sample_rate": 22050}})
-        voice = TTSVoice(config=config, session=MagicMock(), adapter=MagicMock())
+        voice = TTSVoice(config=config, session=MagicMock(), adapter=FakeAdapter())
         self.assertEqual([list(utterance.ids) for utterance in _prepared(voice, "ab")],
                          [voice.tokenizer.tokenize(["a", "b"])])
 
@@ -375,7 +376,7 @@ class TestOldConfigs(unittest.TestCase):
                 "phonemizer": "symbols", "text_language": "en", "audio": {"sample_rate": 22050},
                 "phonemes": {"blank_between": "tokens_and_words"}})), tokens_txt=tokens)
         self.assertEqual(config.phoneme_type, PhonemeType.GRAPHEMES)
-        voice = TTSVoice(config=config, session=MagicMock(), adapter=MagicMock())
+        voice = TTSVoice(config=config, session=MagicMock(), adapter=FakeAdapter())
         self.assertEqual(voice.phonemize("ab"), [["a", "b"]])
 
 

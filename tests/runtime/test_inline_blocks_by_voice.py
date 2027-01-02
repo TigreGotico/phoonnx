@@ -16,6 +16,7 @@ from phoonnx.config import Alphabet, PhonemeType, SynthesisConfig, VoiceConfig
 from phoonnx.engines.chatterbox import ChatterboxAdapter
 from phoonnx.engines.tinyvoca import TinyVocaAdapter
 from phoonnx.voice import TTSVoice
+from tests.harness.fake_engine import FakeAdapter
 
 TINYVOCA = json.loads((Path(__file__).parent.parent / "fixtures" / "tinyvoca_config.json").read_text())
 
@@ -63,7 +64,7 @@ def _warnings(monkeypatch):
 
 
 def test_an_ipa_block_on_an_xsampa_voice_gives_xsampa_symbols():
-    voice = _voice(Alphabet.XSAMPA, MagicMock())
+    voice = _voice(Alphabet.XSAMPA, FakeAdapter())
     (utterance,) = voice.prepare("[[ʃə]]", SynthesisConfig())
     # X-SAMPA chart: ʃ is S, ə is @
     assert utterance.symbols == ("S", "@")
