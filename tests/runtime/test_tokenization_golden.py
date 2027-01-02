@@ -196,7 +196,7 @@ def test_tokenization_mimic3_gruut_ids():
 #     [pad, eos, bos, blank] + characters + punctuations (blank at id 3). ---
 
 def test_tokenization_coqui_vocab_order():
-    from phoonnx.formats.glowtts_config import voice_config_from_coqui
+    from phoonnx.formats.coqui_config import voice_config_from_coqui
     cfg = {"use_phonemes": False, "add_blank": True, "audio": {"sample_rate": 22050},
            "characters": {"pad": "_", "eos": "~", "bos": "^", "blank": "<BLNK>",
                           "characters": "abc", "punctuations": "!?"}}
@@ -205,7 +205,7 @@ def test_tokenization_coqui_vocab_order():
 
 
 def test_tokenization_coqui_vocab_order_no_blank():
-    from phoonnx.formats.glowtts_config import voice_config_from_coqui
+    from phoonnx.formats.coqui_config import voice_config_from_coqui
     cfg = {"use_phonemes": False, "add_blank": False, "audio": {"sample_rate": 22050},
            "characters": {"pad": "_", "eos": "~", "bos": "^",
                           "characters": "abc", "punctuations": "!?"}}

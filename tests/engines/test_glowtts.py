@@ -5,7 +5,8 @@ import pytest
 from phoonnx.engines import get_adapter, detect_engine
 from phoonnx.engines.base import AdapterSynthesisRequest
 from phoonnx.engines.glowtts import GlowTTSAdapter
-from phoonnx.formats.glowtts_config import voice_config_from_larynx, voice_config_from_coqui
+from phoonnx.formats.coqui_config import voice_config_from_coqui
+from phoonnx.formats.glowtts_config import voice_config_from_larynx
 from phoonnx.engines.vocoders import build_vocoder, list_vocoders
 from phoonnx.engines.vocoders.base import BaseVocoder
 from phoonnx.engines.vocoders.griffinlim import GriffinLimVocoder
