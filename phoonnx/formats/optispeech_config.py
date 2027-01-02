@@ -6,8 +6,9 @@ OptiSpeech embeds all of its config inside the ONNX model metadata (under the
 that embedded metadata into a phoonnx :class:`VoiceConfig` (with its tokenizer)
 so the rest of the pipeline works unchanged.
 
-The OptiSpeech export of ``phoonnx_train`` writes the result beside the model, with the
-speakers of the dataset config::
+With a training config, the OptiSpeech export of ``phoonnx_train`` writes the result to
+``model.json`` beside the model, and adds ``num_speakers`` and ``speaker_id_map`` from the
+dataset config::
 
     config = voice_config_from_optispeech_meta(inference_meta).to_dict()
 """

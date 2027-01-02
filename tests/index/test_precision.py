@@ -366,6 +366,17 @@ class TestUnknownIndexKeys(unittest.TestCase):
         self.assertEqual(info.model_url, f"{BASE}/model.onnx")
         log.warning.assert_not_called()
 
+    def test_an_unknown_key_with_a_falsy_value_still_warns(self):
+        for value in ({}, False):
+            with self.subTest(value=value):
+                model_manager._LOGGED_UNKNOWN_KEYS.clear()
+                entry = {"voice_id": "demo/voice", "lang": "pt-BR", "model_url": f"{BASE}/model.onnx",
+                         "a_future_field": value}
+                with patch.object(model_manager, "LOG") as log:
+                    TTSModelInfo(**model_manager._known_fields(entry))
+                log.warning.assert_called_once()
+                self.assertIn("a_future_field", log.warning.call_args.args[0])
+
     def test_a_cached_entry_with_an_unknown_key_is_listed(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "voices.json"
