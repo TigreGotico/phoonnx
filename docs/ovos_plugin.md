@@ -87,7 +87,7 @@ The config of the Catalan multiaccent model has no `speaker_id_map`, so select i
 
 ### Thread count
 
-`onnx_threads` sets the number of threads that each graph operator of a voice runs on. When the key is unset, the value comes from the `PHOONNX_ORT_THREADS` environment variable. Without both, ONNX Runtime uses one thread per core. Set it on a host that serves several voices or shares the CPU with other jobs. Read [Thread count](configuration.md#thread-count).
+`onnx_threads` sets the number of threads that each graph operator of a voice runs on. When the key is unset, the value comes from the `PHOONNX_ORT_THREADS` environment variable. Without both, a voice uses the count of ONNX Runtime, or the CPU limit of the process when that is lower. Set it on a host that serves several voices or shares the CPU with other jobs. Read [Thread count](configuration.md#thread-count).
 
 ```json
 {
@@ -182,6 +182,7 @@ The plugin reads these synthesis options from its config. Each option has an und
 | Precision | `precision` | `auto`, `int8` or `full`, see above |
 | Super-resolution | `super_resolution` | Turn on 48 kHz upscaling, a bool that is off by default |
 | Super-resolution model | `super_resolution_model` | The `audiosronnx` engine name, `novasr` by default |
+| Loudness | `target_loudness` | The loudness of each sentence in LUFS, such as `-18.0`, with room above the peaks. Needs `scipy`. Unset, each sentence is scaled to the full sample range |
 | Pace stretch | `stretch_pace` | Make an engine that cannot change its pace (Orpheus, Llasa, Pocket TTS and the other codec language models, and Shami), or whose pace control is not exact (SuperTonic), follow `length_scale` and SSML rate with a time stretch, a bool that is off by default |
 | Chunk | `chunk` | Text per engine call: `sentence` (default), `clause`, `paragraph` or `none` |
 

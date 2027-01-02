@@ -40,7 +40,7 @@ The default is the value that `VoiceConfig.from_dict` gives when a native config
 | `add_diacritics` | `bool` | Depends on the config format, see the description | Add diacritics before phonemization. A native config reads it from `inference.add_diacritics`. Without the key, an Arabic `lang_code` gives `True`. A Piper config ignores the key, and an Arabic `lang_code` gives `True`. A Chatterbox config gives `True` for Arabic and Hebrew. A config with no format marker reads the key and defaults to `False`. Every other format gives `False` |
 | `diacritizer_model` | `str` \| `None` | `None` | Diacritizer model name, read from the config's `inference` block. `None` lets scriptconv pick the default of each backend, `rawi-ensemble` for Arabic |
 | `phonemizer_model` | `str` \| `None` | `None` | Model path/id or variant selector for phonemizers that take one (ByT5, AhoTTS, Cotovia, arbtok) |
-| `keep_punctuation` | `bool` | `False` (`True` for Piper configs) | The model was trained with clause punctuation (`, . ? ! : ;`), so synthesis keeps it. A phoonnx config without the key, or a Piper side-car phoonnx exported (`piper_version` starting with `phoonnx`, or an `alphabet` key), was trained without it |
+| `keep_punctuation` | `bool` | `False` (`True` for Piper configs) | The model was trained with clause punctuation (`, . ? ! : ;`), so synthesis keeps it. A phoonnx config without the key, or a Piper side-car phoonnx exported (`piper_version` starting with `phoonnx`, or an `alphabet` key), was trained without it, unless the [voice index entry](voice_manager.md#fields) says otherwise |
 | `text_casing` | `str` | `"ignore"` | The casing training applied to the text: `lower`, `upper`, `casefold` or `ignore`. Synthesis applies the same casing after normalisation. A backend that normalises its own text, such as tugaphone, euskaphone, dizione or tltk, receives no casing, and scriptconv logs a warning. A config without the key keeps the text as written |
 | `phonemizer_identity` | `dict` \| `None` | `None` | The phonemizer that made the training phonemes. See [Phonemizer provenance](#phonemizer-provenance) |
 | `phonemizer_identity_by_lang` | `dict` | `{}` | The phonemizer of each language of a multi-language voice. See [Phonemizer for each language](#phonemizer-for-each-language) |
@@ -161,6 +161,7 @@ syn_config = SynthesisConfig(
 | `audio` | `AudioPost` | the defaults below | What happens to the audio after the engine call. The audio table below lists its fields |
 | `phonetic_spellings` | `bool` | `True` | Apply word-level pronunciation overrides |
 | `input_alphabet` | `Alphabet` \| `None` | `None` | The alphabet of the input text. `None` means plain text. Set it to pass text that is already phonemic, such as IPA, so that scriptconv converts it and does not phonemize it |
+| `hooks` | `tuple` | `()` | The [hooks](hooks.md) of the call, run in order. An item is a name, `{"name": ..., "options": {...}}` or a callable. A list becomes a tuple. `to_dict` raises `ValueError` for a callable |
 
 A scale comes from the first of these that sets it: the call's `SynthesisConfig`, the voice's `engine_params`, the `inference` block of the voice's `config.json`, the engine's `default_params()`. The keys of `extra` are applied last and win over all four.
 
@@ -563,10 +564,38 @@ import onnxruntime
 print(onnxruntime.get_available_providers())
 ```
 
+### GPU memory
+
+ONNX Runtime keeps the GPU memory of a run for the next one. Each sentence has its own length, so the
+memory of a server grows for hours, until the GPU is full. On `CUDAExecutionProvider`, a phoonnx session
+frees the memory that it no longer uses at the end of a run, at most ten times a second. A voice that reads
+token by token runs its models hundreds of times for a sentence, and these runs share a release. The weights
+of the loaded voices stay on the GPU.
+
+The release also applies when you pass your own provider options. phoonnx does not set
+`arena_extend_strategy`. With `kSameAsRequested` the weights take less GPU memory. But a freed block then
+cannot hold the next, larger tensor of a voice that reads token by token, so its memory rises and falls
+more during a sentence. Measure your voice before you set it.
+
+To turn the release off, set this variable before the voice loads:
+
+```bash
+export PHOONNX_CUDA_RELEASE_MEMORY=0
+```
+
 ### Thread count
 
-ONNX Runtime runs each graph operator on one thread per core. Several voices in
-one process, or a voice beside other jobs, then compete for every core. To limit
+ONNX Runtime selects its thread count from the machine: at least one thread per core.
+When the process may use fewer CPUs than the machine has cores (a container limit, a CPU
+affinity), phoonnx uses one thread for each CPU that the process may use. A limit at or
+above the core count keeps the count of ONNX Runtime.
+
+ONNX Runtime ignores a CPU affinity: its own threads also run on CPUs outside the mask.
+phoonnx keeps to the mask, so a process with a CPU affinity runs on fewer threads than
+ONNX Runtime selects, and can be slower. `threads=0` or `PHOONNX_ORT_THREADS=0` gives the
+count of ONNX Runtime.
+
+Several voices in one process, or a voice beside other jobs, compete for the CPUs. To limit
 a voice, pass `threads`. The voice model and every auxiliary graph of the voice
 run each operator on that many threads (`intra_op_num_threads`):
 
@@ -581,8 +610,8 @@ export PHOONNX_ORT_THREADS=2
 ```
 
 The `threads` argument comes first, then `PHOONNX_ORT_THREADS`. With neither,
-ONNX Runtime keeps its default. `threads=0` asks for that default too, also when
-`PHOONNX_ORT_THREADS` is set. `TTSModelInfo.load` takes the same
+the count above applies. `threads=0` asks for the count of ONNX Runtime, also when
+`PHOONNX_ORT_THREADS` is set or the process has a CPU limit. `TTSModelInfo.load` takes the same
 argument, and the OVOS plugin reads the `onnx_threads` key. A voice with a
 different thread count gets its own session, so voices share a session only when
 they ask for the same count. The decoder of a [streaming VITS voice](streaming.md)
@@ -663,4 +692,4 @@ An entry that has only int8 files carries `"precision": "int8"` and no variant.
 
 ---
 
-[← Phoneme alignment](alignment.md) · [Home](index.md) · [Phonemizers →](phonemizers.md)
+[← Phoneme alignment](alignment.md) · [Home](index.md) · [Hooks →](hooks.md)
